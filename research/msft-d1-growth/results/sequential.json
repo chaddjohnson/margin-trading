@@ -1,0 +1,1882 @@
+{
+ "stage": "sequential",
+ "protocol": "P9-MSFT 1.0.0",
+ "folds": [
+  {
+   "fold": "C19",
+   "slice": [
+    "2020-01-02",
+    "2021-12-31"
+   ],
+   "primaries": {
+    "D": "C19/D/refine/D.D1/R104#1 profit",
+    "D-A": "C19/D/refine/D.A0/R104#1 profit",
+    "G": "C19/G/refine/G.h1.s1/R104#1 profit",
+    "G-P": "C19/G/refine/G.h1.s1/R104#1 profit",
+    "G-U": "C19/G/refine/G.h0.s0/R104#1 profit",
+    "C": "C19/C/pair DF1×GF1",
+    "J": "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+    "J-P": "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+    "J-U": "C19/J/refine/J.B0.h0.s0/R107#1 profit",
+    "S": "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+    "S-P": "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+    "S-U": "C19/S/refine/S.C19F1.h0.s0/R104#1 profit"
+   },
+   "slice_record": {
+    "file": "research/msft-d1-growth/results/slices/C19.json",
+    "sha256": "95a5e9f73c2bc6e8967b20bc15e1bd4c5d7c96c481908f987868e09c2e0e139a"
+   }
+  },
+  {
+   "fold": "C21",
+   "slice": [
+    "2022-01-03",
+    "2023-12-29"
+   ],
+   "primaries": {
+    "D": "C21/D/refine/D.C1/R108#1 profit",
+    "D-A": "C21/D/refine/D.A0/R105#1 profit",
+    "G": "C21/G/refine/G.h0.s0/R105#1 profit",
+    "G-P": "C21/G/refine/G.h0.s1/R108#1 profit",
+    "G-U": "C21/G/refine/G.h0.s0/R105#1 profit",
+    "C": "C21/C/pair DF3×GF1",
+    "J": "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+    "J-P": "C21/J/refine/J.A1.h1.s1/R105#1 profit",
+    "J-U": "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+    "S": "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+    "S-P": "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+    "S-U": "C21/S/refine/S.C21F1.h0.s0/R101#1 profit"
+   },
+   "slice_record": {
+    "file": "research/msft-d1-growth/results/slices/C21.json",
+    "sha256": "5335ccf5df633933f0ec4766fa73a09abf96cc3897fd1f902248ade0b9adfcba"
+   }
+  },
+  {
+   "fold": "C23",
+   "slice": [
+    "2024-01-02",
+    "2024-12-31"
+   ],
+   "primaries": {
+    "D": "C23/D/refine/D.B1/R102#1 profit",
+    "D-A": "C23/D/refine/D.A0/R108#1 profit",
+    "G": "C23/G/refine/G.h2.s1/R103#1 profit",
+    "G-P": "C23/G/refine/G.h2.s1/R103#1 profit",
+    "G-U": "C23/G/refine/G.h0.s0/R104#1 profit",
+    "C": "C23/C/pair DF1×GF3",
+    "J": "C23/J/refine/J.D0.h1.s1/R102#1 profit",
+    "J-P": "C23/J/refine/J.D0.h1.s1/R102#1 profit",
+    "J-U": "C23/J/refine/J.D0.h0.s0/R106#1 profit",
+    "S": "C23/S/refine/S.C23F1.h2.s0/R101#1 profit",
+    "S-P": "C23/S/refine/S.C23F1.h2.s0/R101#1 profit",
+    "S-U": "C23/S/refine/S.C23F2.h0.s0/R104#1 profit"
+   },
+   "slice_record": {
+    "file": "research/msft-d1-growth/results/slices/C23.json",
+    "sha256": "ee1ab107946b2413d0833e6c99804a830c79f7a16961e31e4489ed0462f2e11b"
+   }
+  }
+ ],
+ "switchCharge": "5 bps of $100,000 per open lot closed or adopted at a switch",
+ "drawdown": "PROTOCOL.md §11.2 (Priority 5 AD4): the strict drawdown of the chain over every exactly observed GPU mark — each slice’s minute reset drawdown, every session close, every lot’s exact minute minimum",
+ "verdictRule": "supported iff every fold produced a primary, the sequential net > 0 and the sequential drawdown ≤ $35,000",
+ "procedures": [
+  {
+   "population": "D",
+   "armName": "MSFT D1 standalone",
+   "independent": true,
+   "nominating": true,
+   "name": "D/original",
+   "labels": [
+    "C19/D/refine/D.D1/R104#1 profit",
+    "C21/D/refine/D.C1/R108#1 profit",
+    "C23/D/refine/D.B1/R102#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/D/refine/D.D1/R104#1 profit",
+     "id": "rc1-7456a8c87dbf43d8",
+     "sliceNet": 19779.44,
+     "sliceDd": 30031.83,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -6488.37272360416,
+     "crossTerm": 6488.37272360416
+    },
+    {
+     "fold": "C21",
+     "label": "C21/D/refine/D.C1/R108#1 profit",
+     "id": "rc1-33404dcb03b2b458",
+     "sliceNet": -50778.28,
+     "sliceDd": 67539.44,
+     "charge": 50,
+     "offset": 19729.44,
+     "priorPeak": 29138.350000000006,
+     "minimum": -67357.5147599751,
+     "crossTerm": 76766.42475997511
+    },
+    {
+     "fold": "C23",
+     "label": "C23/D/refine/D.B1/R102#1 profit",
+     "id": "rc1-7df4df3a7fd18494",
+     "sliceNet": 5003.47,
+     "sliceDd": 19431.26,
+     "charge": 100,
+     "offset": -31148.84,
+     "priorPeak": 29138.350000000006,
+     "minimum": -2811.040000000008,
+     "crossTerm": 63098.23000000001
+    }
+   ],
+   "charges": 150,
+   "net": -26145.37,
+   "drawdown": 76766.42475997511,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "G",
+   "armName": "MSFT Growth standalone",
+   "independent": true,
+   "nominating": true,
+   "name": "G/original",
+   "labels": [
+    "C19/G/refine/G.h1.s1/R104#1 profit",
+    "C21/G/refine/G.h0.s0/R105#1 profit",
+    "C23/G/refine/G.h2.s1/R103#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/refine/G.h1.s1/R104#1 profit",
+     "id": "0ece8cbc26e9c3e4",
+     "sliceNet": -2994.66,
+     "sliceDd": 47429.55,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -18906.570000000007,
+     "crossTerm": 18906.570000000007
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/refine/G.h0.s0/R105#1 profit",
+     "id": "3e2cb7a40e070511",
+     "sliceNet": -1687.94,
+     "sliceDd": 44377.84,
+     "charge": 50,
+     "offset": -3044.66,
+     "priorPeak": 26947.97,
+     "minimum": -44063.90452201734,
+     "crossTerm": 74056.53452201735
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h2.s1/R103#1 profit",
+     "id": "740e16128e70fe70",
+     "sliceNet": 7374.33,
+     "sliceDd": 16567.57,
+     "charge": 100,
+     "offset": -4832.6,
+     "priorPeak": 26947.97,
+     "minimum": -2822.110000000015,
+     "crossTerm": 34602.680000000015
+    }
+   ],
+   "charges": 150,
+   "net": 2541.7299999999996,
+   "drawdown": 74056.53452201735,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "C",
+   "armName": "Fixed D1 + Growth combination (standalone selections, no re-optimization)",
+   "independent": true,
+   "nominating": true,
+   "name": "C/original",
+   "labels": [
+    "C19/C/pair DF1×GF1",
+    "C21/C/pair DF3×GF1",
+    "C23/C/pair DF1×GF3"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/C/pair DF1×GF1",
+     "id": "rc1-6f1afdd566bab0c5",
+     "sliceNet": 3954.91,
+     "sliceDd": 47429.55,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -18906.560000000012,
+     "crossTerm": 18906.560000000012
+    },
+    {
+     "fold": "C21",
+     "label": "C21/C/pair DF3×GF1",
+     "id": "rc1-540a8880defd6f63",
+     "sliceNet": -31718.99,
+     "sliceDd": 62054.4,
+     "charge": 50,
+     "offset": 3904.91,
+     "priorPeak": 26947.97999999998,
+     "minimum": -61740.46119047995,
+     "crossTerm": 84783.53119047993
+    },
+    {
+     "fold": "C23",
+     "label": "C23/C/pair DF1×GF3",
+     "id": "rc1-9912e77d796cea97",
+     "sliceNet": 5003.47,
+     "sliceDd": 19431.26,
+     "charge": 100,
+     "offset": -27914.08,
+     "priorPeak": 26947.97999999998,
+     "minimum": -2811.029999999999,
+     "crossTerm": 57673.08999999998
+    }
+   ],
+   "charges": 150,
+   "net": -22910.61,
+   "drawdown": 84783.53119047993,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "J",
+   "armName": "Fully joint D1 + Growth",
+   "independent": true,
+   "nominating": true,
+   "name": "J/original",
+   "labels": [
+    "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+    "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+    "C23/J/refine/J.D0.h1.s1/R102#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+     "id": "c6b3fc197b001039",
+     "sliceNet": 89478.96,
+     "sliceDd": 38988.36,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -6223.238754951919,
+     "crossTerm": 6223.238754951919
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+     "id": "rc1-53620cb494fee67c",
+     "sliceNet": 1690.26,
+     "sliceDd": 51681.74,
+     "charge": 100,
+     "offset": 89378.96,
+     "priorPeak": 94122.14000000001,
+     "minimum": -51333.12223183963,
+     "crossTerm": 56076.30223183964
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.D0.h1.s1/R102#1 profit",
+     "id": "rc2-938f22d0bbb26c2a",
+     "sliceNet": -1220.71,
+     "sliceDd": 16659.6,
+     "charge": 100,
+     "offset": 90969.22,
+     "priorPeak": 94618.02,
+     "minimum": -2809.1699999999837,
+     "crossTerm": 6457.969999999987
+    }
+   ],
+   "charges": 200,
+   "net": 89748.51,
+   "drawdown": 56076.30223183964,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "S",
+   "armName": "D1-first sequential (frozen D1 finalists + Growth searched in the shared slot)",
+   "independent": true,
+   "nominating": true,
+   "name": "S/original",
+   "labels": [
+    "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+    "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+    "C23/S/refine/S.C23F1.h2.s0/R101#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+     "id": "rc1-d42b5d010f5d9106",
+     "sliceNet": 39674.32,
+     "sliceDd": 33514.14,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -9970.681514156808,
+     "crossTerm": 9970.681514156808
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+     "id": "rc1-4c7298ab90aa2335",
+     "sliceNet": -52204.97,
+     "sliceDd": 82729,
+     "charge": 100,
+     "offset": 39574.32,
+     "priorPeak": 42523.48000000001,
+     "minimum": -82226.4400043443,
+     "crossTerm": 85175.6000043443
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/refine/S.C23F1.h2.s0/R101#1 profit",
+     "id": "rc1-8a1193348ee0dc09",
+     "sliceNet": 5003.47,
+     "sliceDd": 19431.26,
+     "charge": 100,
+     "offset": -12730.650000000001,
+     "priorPeak": 42523.48000000001,
+     "minimum": -2811.0299999999697,
+     "crossTerm": 58065.15999999998
+    }
+   ],
+   "charges": 200,
+   "net": -7727.180000000001,
+   "drawdown": 85175.6000043443,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  }
+ ],
+ "secondary": [
+  {
+   "population": "D-A",
+   "independent": true,
+   "nominating": false,
+   "name": "D-A/original (report-only)",
+   "labels": [
+    "C19/D/refine/D.A0/R104#1 profit",
+    "C21/D/refine/D.A0/R105#1 profit",
+    "C23/D/refine/D.A0/R108#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/D/refine/D.A0/R104#1 profit",
+     "id": "3d469d05673e616e",
+     "sliceNet": 33845.86,
+     "sliceDd": 43083.71,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -10096.877398048324,
+     "crossTerm": 10096.877398048324
+    },
+    {
+     "fold": "C21",
+     "label": "C21/D/refine/D.A0/R105#1 profit",
+     "id": "51face333e04bba4",
+     "sliceNet": -7776.65,
+     "sliceDd": 56930.36,
+     "charge": 50,
+     "offset": 33795.86,
+     "priorPeak": 47927.869999999995,
+     "minimum": -56741.324101111095,
+     "crossTerm": 70873.33410111109
+    },
+    {
+     "fold": "C23",
+     "label": "C23/D/refine/D.A0/R108#1 profit",
+     "id": "305de004d13d01dc",
+     "sliceNet": 9869.36,
+     "sliceDd": 17773.73,
+     "charge": 100,
+     "offset": 25919.21,
+     "priorPeak": 47927.869999999995,
+     "minimum": -2867.3800000000047,
+     "crossTerm": 24876.04
+    }
+   ],
+   "charges": 150,
+   "net": 35788.57,
+   "drawdown": 70873.33410111109,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "G-P",
+   "independent": true,
+   "nominating": false,
+   "name": "G-P/original (report-only)",
+   "labels": [
+    "C19/G/refine/G.h1.s1/R104#1 profit",
+    "C21/G/refine/G.h0.s1/R108#1 profit",
+    "C23/G/refine/G.h2.s1/R103#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/refine/G.h1.s1/R104#1 profit",
+     "id": "0ece8cbc26e9c3e4",
+     "sliceNet": -2994.66,
+     "sliceDd": 47429.55,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -18906.570000000007,
+     "crossTerm": 18906.570000000007
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/refine/G.h0.s1/R108#1 profit",
+     "id": "bbb796110a4d702e",
+     "sliceNet": -26634.65,
+     "sliceDd": 39239.58,
+     "charge": 50,
+     "offset": -3044.66,
+     "priorPeak": 26947.97,
+     "minimum": -38888.94796139421,
+     "crossTerm": 68881.57796139421
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h2.s1/R103#1 profit",
+     "id": "740e16128e70fe70",
+     "sliceNet": 7374.33,
+     "sliceDd": 16567.57,
+     "charge": 50,
+     "offset": -29729.31,
+     "priorPeak": 26947.97,
+     "minimum": -2822.110000000015,
+     "crossTerm": 59499.390000000014
+    }
+   ],
+   "charges": 100,
+   "net": -22354.980000000003,
+   "drawdown": 68881.57796139421,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "G-U",
+   "independent": true,
+   "nominating": false,
+   "name": "G-U/original (report-only)",
+   "labels": [
+    "C19/G/refine/G.h0.s0/R104#1 profit",
+    "C21/G/refine/G.h0.s0/R105#1 profit",
+    "C23/G/refine/G.h0.s0/R104#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/refine/G.h0.s0/R104#1 profit",
+     "id": "41b944056fd43495",
+     "sliceNet": -9807.91,
+     "sliceDd": 51470.81,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -18632.97,
+     "crossTerm": 18632.97
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/refine/G.h0.s0/R105#1 profit",
+     "id": "3e2cb7a40e070511",
+     "sliceNet": -1687.94,
+     "sliceDd": 44377.84,
+     "charge": 50,
+     "offset": -9857.91,
+     "priorPeak": 31046.640000000014,
+     "minimum": -44063.90452201734,
+     "crossTerm": 84968.45452201736
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h0.s0/R104#1 profit",
+     "id": "42ebdd2d37467a83",
+     "sliceNet": 3550.08,
+     "sliceDd": 18610.68,
+     "charge": 100,
+     "offset": -11645.85,
+     "priorPeak": 31046.640000000014,
+     "minimum": -2711.289999999979,
+     "crossTerm": 45403.77999999999
+    }
+   ],
+   "charges": 150,
+   "net": -8095.77,
+   "drawdown": 84968.45452201736,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "J-P",
+   "independent": true,
+   "nominating": false,
+   "name": "J-P/original (report-only)",
+   "labels": [
+    "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+    "C21/J/refine/J.A1.h1.s1/R105#1 profit",
+    "C23/J/refine/J.D0.h1.s1/R102#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/refine/J.A0.h2.s0/R104#1 profit",
+     "id": "c6b3fc197b001039",
+     "sliceNet": 89478.96,
+     "sliceDd": 38988.36,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -6223.238754951919,
+     "crossTerm": 6223.238754951919
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.A1.h1.s1/R105#1 profit",
+     "id": "rc1-0223ebe257864d74",
+     "sliceNet": -2432.55,
+     "sliceDd": 46068.56,
+     "charge": 100,
+     "offset": 89378.96,
+     "priorPeak": 94122.14000000001,
+     "minimum": -45711.302178321814,
+     "crossTerm": 50454.48217832182
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.D0.h1.s1/R102#1 profit",
+     "id": "rc2-938f22d0bbb26c2a",
+     "sliceNet": -1220.71,
+     "sliceDd": 16659.6,
+     "charge": 50,
+     "offset": 86896.41,
+     "priorPeak": 106289.33,
+     "minimum": -2809.1699999999837,
+     "crossTerm": 22202.089999999982
+    }
+   ],
+   "charges": 150,
+   "net": 85675.7,
+   "drawdown": 50454.48217832182,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "J-U",
+   "independent": true,
+   "nominating": false,
+   "name": "J-U/original (report-only)",
+   "labels": [
+    "C19/J/refine/J.B0.h0.s0/R107#1 profit",
+    "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+    "C23/J/refine/J.D0.h0.s0/R106#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/refine/J.B0.h0.s0/R107#1 profit",
+     "id": "rc2-db6097e40b922148",
+     "sliceNet": 32771.8,
+     "sliceDd": 40497.3,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -7510.4620264111145,
+     "crossTerm": 7510.4620264111145
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.C0.h0.s0/R104#1 profit",
+     "id": "rc1-53620cb494fee67c",
+     "sliceNet": 1690.26,
+     "sliceDd": 51681.74,
+     "charge": 50,
+     "offset": 32721.800000000003,
+     "priorPeak": 51650.46000000002,
+     "minimum": -51333.12223183963,
+     "crossTerm": 70261.78223183965
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.D0.h0.s0/R106#1 profit",
+     "id": "rc2-4ff3f93ffb984e1f",
+     "sliceNet": 9902.88,
+     "sliceDd": 17819.12,
+     "charge": 100,
+     "offset": 34312.060000000005,
+     "priorPeak": 51650.46000000002,
+     "minimum": -2874.50999999998,
+     "crossTerm": 20212.909999999996
+    }
+   ],
+   "charges": 150,
+   "net": 44214.94,
+   "drawdown": 70261.78223183965,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "S-P",
+   "independent": true,
+   "nominating": false,
+   "name": "S-P/original (report-only)",
+   "labels": [
+    "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+    "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+    "C23/S/refine/S.C23F1.h2.s0/R101#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/refine/S.C19F1.h1.s0/R108#1 profit",
+     "id": "rc1-d42b5d010f5d9106",
+     "sliceNet": 39674.32,
+     "sliceDd": 33514.14,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -9970.681514156808,
+     "crossTerm": 9970.681514156808
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F3.h2.s0/R104#1 profit",
+     "id": "rc1-4c7298ab90aa2335",
+     "sliceNet": -52204.97,
+     "sliceDd": 82729,
+     "charge": 100,
+     "offset": 39574.32,
+     "priorPeak": 42523.48000000001,
+     "minimum": -82226.4400043443,
+     "crossTerm": 85175.6000043443
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/refine/S.C23F1.h2.s0/R101#1 profit",
+     "id": "rc1-8a1193348ee0dc09",
+     "sliceNet": 5003.47,
+     "sliceDd": 19431.26,
+     "charge": 100,
+     "offset": -12730.650000000001,
+     "priorPeak": 42523.48000000001,
+     "minimum": -2811.0299999999697,
+     "crossTerm": 58065.15999999998
+    }
+   ],
+   "charges": 200,
+   "net": -7727.180000000001,
+   "drawdown": 85175.6000043443,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "population": "S-U",
+   "independent": true,
+   "nominating": false,
+   "name": "S-U/original (report-only)",
+   "labels": [
+    "C19/S/refine/S.C19F1.h0.s0/R104#1 profit",
+    "C21/S/refine/S.C21F1.h0.s0/R101#1 profit",
+    "C23/S/refine/S.C23F2.h0.s0/R104#1 profit"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/refine/S.C19F1.h0.s0/R104#1 profit",
+     "id": "rc1-ac9cd9b2814061ac",
+     "sliceNet": 38174.54,
+     "sliceDd": 29206.76,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -5663.3008365808055,
+     "crossTerm": 5663.3008365808055
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F1.h0.s0/R101#1 profit",
+     "id": "rc1-0740c524408408a7",
+     "sliceNet": -21935.01,
+     "sliceDd": 62342.75,
+     "charge": 50,
+     "offset": 38124.54,
+     "priorPeak": 41203.47,
+     "minimum": -61834.558720436646,
+     "crossTerm": 64913.488720436646
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/refine/S.C23F2.h0.s0/R104#1 profit",
+     "id": "rc1-2cf4c59acd787a3c",
+     "sliceNet": -4886.32,
+     "sliceDd": 28213.4,
+     "charge": 100,
+     "offset": 16089.530000000002,
+     "priorPeak": 41203.47,
+     "minimum": -5064.87182822742,
+     "crossTerm": 30178.81182822742
+    }
+   ],
+   "charges": 150,
+   "net": 11203.210000000003,
+   "drawdown": 64913.488720436646,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  }
+ ],
+ "descriptive": [
+  {
+   "name": "D: role robust-profit (descriptive)",
+   "labels": [
+    "C19/D/refine/D.B0/R104#2 robust",
+    "C21/D/refine/D.C1/R103#2 robust",
+    "C23/D/refine/D.C0/R103#2 robust"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/D/refine/D.B0/R104#2 robust",
+     "id": "rc2-9f0c9b30973d951d",
+     "sliceNet": 90088.9,
+     "sliceDd": 38582.87,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -5824.864044851434,
+     "crossTerm": 5824.864044851434
+    },
+    {
+     "fold": "C21",
+     "label": "C21/D/refine/D.C1/R103#2 robust",
+     "id": "rc2-a17e7a37018bc98c",
+     "sliceNet": -6311.59,
+     "sliceDd": 59355.9,
+     "charge": 100,
+     "offset": 89988.9,
+     "priorPeak": 94761.07,
+     "minimum": -59175.59156929258,
+     "crossTerm": 63947.76156929259
+    },
+    {
+     "fold": "C23",
+     "label": "C23/D/refine/D.C0/R103#2 robust",
+     "id": "rc1-4248a0d4512d1ad7",
+     "sliceNet": 579.64,
+     "sliceDd": 22568.89,
+     "charge": 100,
+     "offset": 83577.31,
+     "priorPeak": 94761.07,
+     "minimum": -2817.1199999999953,
+     "crossTerm": 14000.880000000005
+    }
+   ],
+   "charges": 200,
+   "net": 84156.95,
+   "drawdown": 63947.76156929259,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "D: role balanced (descriptive)",
+   "labels": [
+    "C19/D/refine/D.A0/R103#3 balanced",
+    "C21/D/refine/D.C1/R101#4 profit order",
+    "C23/D/refine/D.B1/R106#2 robust"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/D/refine/D.A0/R103#3 balanced",
+     "id": "8d2bbd8c0012f23b",
+     "sliceNet": 16537.3,
+     "sliceDd": 29331.19,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -5858.266796608208,
+     "crossTerm": 5858.266796608208
+    },
+    {
+     "fold": "C21",
+     "label": "C21/D/refine/D.C1/R101#4 profit order",
+     "id": "rc1-385ce0df6722e800",
+     "sliceNet": -37716.07,
+     "sliceDd": 67919.34,
+     "charge": 50,
+     "offset": 16487.3,
+     "priorPeak": 24387.569999999992,
+     "minimum": -67737.55310865684,
+     "crossTerm": 75637.82310865683
+    },
+    {
+     "fold": "C23",
+     "label": "C23/D/refine/D.B1/R106#2 robust",
+     "id": "rc1-88661a559edda2bb",
+     "sliceNet": 0,
+     "sliceDd": 0,
+     "charge": 50,
+     "offset": -21278.77,
+     "priorPeak": 24387.569999999992,
+     "minimum": 0,
+     "crossTerm": 45666.34
+    }
+   ],
+   "charges": 100,
+   "net": -21278.77,
+   "drawdown": 75637.82310865683,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "D: role lower-drawdown (descriptive)",
+   "labels": [
+    "C19/D/refine/D.A0/R105#5 profit order",
+    "C21/D/refine/D.C1/R103#6 profit order",
+    "C23/D/refine/D.C0/R108#6 profit order"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/D/refine/D.A0/R105#5 profit order",
+     "id": "aca37dedb5b6edc3",
+     "sliceNet": 29213.61,
+     "sliceDd": 24994.23,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -651.8349108645998,
+     "crossTerm": 651.8349108645998
+    },
+    {
+     "fold": "C21",
+     "label": "C21/D/refine/D.C1/R103#6 profit order",
+     "id": "rc1-1b77a8185acecd40",
+     "sliceNet": -21291.43,
+     "sliceDd": 21478.11,
+     "charge": 50,
+     "offset": 29163.61,
+     "priorPeak": 37453.579999999994,
+     "minimum": -21291.429999999993,
+     "crossTerm": 29581.399999999987
+    },
+    {
+     "fold": "C23",
+     "label": "C23/D/refine/D.C0/R108#6 profit order",
+     "id": "rc2-b4b6871ef8d64943",
+     "sliceNet": 0,
+     "sliceDd": 0,
+     "charge": 0,
+     "offset": 7872.18,
+     "priorPeak": 37453.579999999994,
+     "minimum": 0,
+     "crossTerm": 29581.399999999994
+    }
+   ],
+   "charges": 50,
+   "net": 7872.18,
+   "drawdown": 29581.399999999994,
+   "drawdownAt": "C23 (from an earlier peak across the boundary)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "G: role robust-profit (descriptive)",
+   "labels": [
+    "C19/G/refine/G.h1.s0/R101#5 profit order",
+    "C21/G/refine/G.h0.s0/R107#2 robust",
+    "C23/G/refine/G.h0.s0/R104#2 robust"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/refine/G.h1.s0/R101#5 profit order",
+     "id": "a363a8810f91b461",
+     "sliceNet": 25615.53,
+     "sliceDd": 51000.99,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -18257.207206112318,
+     "crossTerm": 18257.207206112318
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/refine/G.h0.s0/R107#2 robust",
+     "id": "aadee08f0b844cba",
+     "sliceNet": -4376.72,
+     "sliceDd": 48315.78,
+     "charge": 50,
+     "offset": 25565.53,
+     "priorPeak": 46891.07999999999,
+     "minimum": -47967.266309954866,
+     "crossTerm": 69292.81630995485
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h0.s0/R104#2 robust",
+     "id": "0b0a83456e415b42",
+     "sliceNet": 1028.64,
+     "sliceDd": 22903.97,
+     "charge": 100,
+     "offset": 21088.809999999998,
+     "priorPeak": 46891.07999999999,
+     "minimum": -2711.289999999979,
+     "crossTerm": 28513.55999999997
+    }
+   ],
+   "charges": 150,
+   "net": 22117.449999999997,
+   "drawdown": 69292.81630995485,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "G: role balanced (descriptive)",
+   "labels": [
+    "C19/G/broad/G.h2.s1/R122#2 robust",
+    "C21/G/broad/G.h2.s1/R115#2 robust",
+    "C23/G/refine/G.h0.s0/R107#3 balanced"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/broad/G.h2.s1/R122#2 robust",
+     "id": "b59caea747da9136",
+     "sliceNet": 32509.36,
+     "sliceDd": 44393.48,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -12869.589110426154,
+     "crossTerm": 12869.589110426154
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/broad/G.h2.s1/R115#2 robust",
+     "id": "90e909f25dc0074b",
+     "sliceNet": -7887.32,
+     "sliceDd": 28274.21,
+     "charge": 50,
+     "offset": 32459.36,
+     "priorPeak": 52854.18999999999,
+     "minimum": -28104.357348459962,
+     "crossTerm": 48499.18734845995
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h0.s0/R107#3 balanced",
+     "id": "a70c8655bd2d68a9",
+     "sliceNet": 8607.16,
+     "sliceDd": 15073.82,
+     "charge": 100,
+     "offset": 24472.04,
+     "priorPeak": 52854.18999999999,
+     "minimum": -2595.149999999994,
+     "crossTerm": 30977.29999999998
+    }
+   ],
+   "charges": 150,
+   "net": 33079.2,
+   "drawdown": 48499.18734845995,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "G: role lower-drawdown (descriptive)",
+   "labels": [
+    "C19/G/refine/G.h0.s1/R105#6 profit order",
+    "C21/G/refine/G.h2.s1/R103#3 balanced",
+    "C23/G/refine/G.h0.s0/R108#6 profit order"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/G/refine/G.h0.s1/R105#6 profit order",
+     "id": "1792862c5ece0ec9",
+     "sliceNet": 33533.5,
+     "sliceDd": 31321.41,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -14672.405122628443,
+     "crossTerm": 14672.405122628443
+    },
+    {
+     "fold": "C21",
+     "label": "C21/G/refine/G.h2.s1/R103#3 balanced",
+     "id": "03da19cb53467828",
+     "sliceNet": 7487.4,
+     "sliceDd": 21312.59,
+     "charge": 100,
+     "offset": 33433.5,
+     "priorPeak": 35756.05,
+     "minimum": -21163.516420423854,
+     "crossTerm": 23486.066420423856
+    },
+    {
+     "fold": "C23",
+     "label": "C23/G/refine/G.h0.s0/R108#6 profit order",
+     "id": "126cc0896cd022ec",
+     "sliceNet": -3825.7,
+     "sliceDd": 16970.73,
+     "charge": 100,
+     "offset": 40820.9,
+     "priorPeak": 43955.37999999999,
+     "minimum": -4004.2497067382646,
+     "crossTerm": 7138.729706738253
+    }
+   ],
+   "charges": 200,
+   "net": 36995.200000000004,
+   "drawdown": 31321.41,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "C: role robust-profit (descriptive)",
+   "labels": [
+    "C19/C/pair DF2×GF2",
+    "C21/C/pair DF3×GF1",
+    "C23/C/pair DF3×GF1"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/C/pair DF2×GF2",
+     "id": "rc2-f424619098209ec9",
+     "sliceNet": 75664.86,
+     "sliceDd": 52992.68,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -20248.89311388356,
+     "crossTerm": 20248.89311388356
+    },
+    {
+     "fold": "C21",
+     "label": "C21/C/pair DF3×GF1",
+     "id": "rc1-540a8880defd6f63",
+     "sliceNet": -31718.99,
+     "sliceDd": 62054.4,
+     "charge": 100,
+     "offset": 75564.86,
+     "priorPeak": 80337.04000000001,
+     "minimum": -61740.46119047995,
+     "crossTerm": 66512.64119047996
+    },
+    {
+     "fold": "C23",
+     "label": "C23/C/pair DF3×GF1",
+     "id": "rc1-0b428a663c1c627b",
+     "sliceNet": 7374.33,
+     "sliceDd": 16567.57,
+     "charge": 100,
+     "offset": 43745.869999999995,
+     "priorPeak": 80337.04000000001,
+     "minimum": -2822.109999999986,
+     "crossTerm": 39413.28
+    }
+   ],
+   "charges": 200,
+   "net": 51120.2,
+   "drawdown": 66512.64119047996,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "C: role balanced (descriptive)",
+   "labels": [
+    "C19/C/pair DF2×GF2",
+    "C21/C/pair DF2×GF1",
+    "C23/C/pair DF3×GF3"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/C/pair DF2×GF2",
+     "id": "rc2-f424619098209ec9",
+     "sliceNet": 75664.86,
+     "sliceDd": 52992.68,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -20248.89311388356,
+     "crossTerm": 20248.89311388356
+    },
+    {
+     "fold": "C21",
+     "label": "C21/C/pair DF2×GF1",
+     "id": "rc2-930279024bd30c73",
+     "sliceNet": 1529.01,
+     "sliceDd": 51648.92,
+     "charge": 100,
+     "offset": 75564.86,
+     "priorPeak": 80337.04000000001,
+     "minimum": -51334.9876422019,
+     "crossTerm": 56107.16764220191
+    },
+    {
+     "fold": "C23",
+     "label": "C23/C/pair DF3×GF3",
+     "id": "rc1-5bcd6ac80f7e75cd",
+     "sliceNet": 8607.16,
+     "sliceDd": 15073.82,
+     "charge": 100,
+     "offset": 76993.87,
+     "priorPeak": 80337.04000000001,
+     "minimum": -2595.149999999994,
+     "crossTerm": 5938.320000000007
+    }
+   ],
+   "charges": 200,
+   "net": 85601.03,
+   "drawdown": 56107.16764220191,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "C: role lower-drawdown (descriptive)",
+   "labels": [
+    "C19/C/pair DF2×GF2",
+    "C21/C/pair DF3×GF3",
+    "C23/C/pair DF3×GF3"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/C/pair DF2×GF2",
+     "id": "rc2-f424619098209ec9",
+     "sliceNet": 75664.86,
+     "sliceDd": 52992.68,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -20248.89311388356,
+     "crossTerm": 20248.89311388356
+    },
+    {
+     "fold": "C21",
+     "label": "C21/C/pair DF3×GF3",
+     "id": "rc1-f1c92aff06a13acf",
+     "sliceNet": -35851.79,
+     "sliceDd": 59282.5,
+     "charge": 100,
+     "offset": 75564.86,
+     "priorPeak": 80337.04000000001,
+     "minimum": -59100.71162922046,
+     "crossTerm": 63872.89162922047
+    },
+    {
+     "fold": "C23",
+     "label": "C23/C/pair DF3×GF3",
+     "id": "rc1-5bcd6ac80f7e75cd",
+     "sliceNet": 8607.16,
+     "sliceDd": 15073.82,
+     "charge": 100,
+     "offset": 39613.07,
+     "priorPeak": 80337.04000000001,
+     "minimum": -2595.149999999994,
+     "crossTerm": 43319.12
+    }
+   ],
+   "charges": 200,
+   "net": 48220.229999999996,
+   "drawdown": 63872.89162922047,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "J: role robust-profit (descriptive)",
+   "labels": [
+    "C19/J/refine/J.B0.h0.s0/R106#2 robust",
+    "C21/J/refine/J.A1.h1.s1/R105#2 robust",
+    "C23/J/refine/J.A1.h0.s0/R102#2 robust"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/refine/J.B0.h0.s0/R106#2 robust",
+     "id": "rc2-0e9cc44de1b7cfd5",
+     "sliceNet": 31016.24,
+     "sliceDd": 40697.81,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -7710.969932036474,
+     "crossTerm": 7710.969932036474
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.A1.h1.s1/R105#2 robust",
+     "id": "rc1-795e0e59db872695",
+     "sliceNet": -20853.72,
+     "sliceDd": 27300.72,
+     "charge": 50,
+     "offset": 30966.24,
+     "priorPeak": 49702.40000000002,
+     "minimum": -23964.38713604791,
+     "crossTerm": 42700.54713604793
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.A1.h0.s0/R102#2 robust",
+     "id": "rc1-fd58497043c532b5",
+     "sliceNet": 124.01,
+     "sliceDd": 20567.67,
+     "charge": 50,
+     "offset": 10062.52,
+     "priorPeak": 49702.40000000002,
+     "minimum": -2595.139999999985,
+     "crossTerm": 42235.020000000004
+    }
+   ],
+   "charges": 100,
+   "net": 10186.53,
+   "drawdown": 42700.54713604793,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "J: role balanced (descriptive)",
+   "labels": [
+    "C19/J/refine/J.B0.h1.s0/R102#3 balanced",
+    "C21/J/refine/J.A1.h1.s0/R102#2 robust",
+    "C23/J/refine/J.A1.h0.s1/R102#3 balanced"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/refine/J.B0.h1.s0/R102#3 balanced",
+     "id": "rc1-018e6c74fa81a510",
+     "sliceNet": 28831.66,
+     "sliceDd": 46145.06,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -14049.738531876108,
+     "crossTerm": 14049.738531876108
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.A1.h1.s0/R102#2 robust",
+     "id": "rc1-2087b9a9349342c1",
+     "sliceNet": -11522.23,
+     "sliceDd": 28428.07,
+     "charge": 50,
+     "offset": 28781.66,
+     "priorPeak": 52028.999999999985,
+     "minimum": -25502.28660270726,
+     "crossTerm": 48749.62660270724
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.A1.h0.s1/R102#3 balanced",
+     "id": "rc1-430618f3182097ca",
+     "sliceNet": 4900.64,
+     "sliceDd": 10702.36,
+     "charge": 50,
+     "offset": 17209.43,
+     "priorPeak": 52028.999999999985,
+     "minimum": -2652.3399999999965,
+     "crossTerm": 37471.90999999998
+    }
+   ],
+   "charges": 100,
+   "net": 22110.07,
+   "drawdown": 48749.62660270724,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "J: role lower-drawdown (descriptive)",
+   "labels": [
+    "C19/J/broad/J.D0.h0.s0/R101#3 Growth entry alternative",
+    "C21/J/refine/J.A1.h2.s1/R103#4 Growth gate alternative",
+    "C23/J/refine/J.A0.h0.s0/R101#3 balanced"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/J/broad/J.D0.h0.s0/R101#3 Growth entry alternative",
+     "id": "rc2-4a99b6351cf14874",
+     "sliceNet": 37984.84,
+     "sliceDd": 18865.75,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -294.2099999999991,
+     "crossTerm": 294.2099999999991
+    },
+    {
+     "fold": "C21",
+     "label": "C21/J/refine/J.A1.h2.s1/R103#4 Growth gate alternative",
+     "id": "rc1-b24545461cee7fb6",
+     "sliceNet": -13078.16,
+     "sliceDd": 13424.63,
+     "charge": 100,
+     "offset": 37884.84,
+     "priorPeak": 41724.049999999996,
+     "minimum": -13078.160000000003,
+     "crossTerm": 16917.370000000003
+    },
+    {
+     "fold": "C23",
+     "label": "C23/J/refine/J.A0.h0.s0/R101#3 balanced",
+     "id": "b64352035aef014c",
+     "sliceNet": -4361.81,
+     "sliceDd": 10793.69,
+     "charge": 50,
+     "offset": 24756.679999999997,
+     "priorPeak": 41724.049999999996,
+     "minimum": -4540.354708370869,
+     "crossTerm": 21507.724708370868
+    }
+   ],
+   "charges": 150,
+   "net": 20394.869999999995,
+   "drawdown": 21507.724708370868,
+   "drawdownAt": "C23 (from an earlier peak across the boundary)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "S: role robust-profit (descriptive)",
+   "labels": [
+    "C19/S/refine/S.C19F2.h0.s0/R104#2 robust",
+    "C21/S/refine/S.C21F3.h0.s1/R101#1 profit",
+    "C23/S/refine/S.C23F2.h0.s0/R104#2 robust"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/refine/S.C19F2.h0.s0/R104#2 robust",
+     "id": "rc2-90596811a9455aaa",
+     "sliceNet": 90088.9,
+     "sliceDd": 38582.87,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -5824.8667492070235,
+     "crossTerm": 5824.8667492070235
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F3.h0.s1/R101#1 profit",
+     "id": "rc1-2b06ec9501ce2c38",
+     "sliceNet": -41892.98,
+     "sliceDd": 72411.37,
+     "charge": 100,
+     "offset": 89988.9,
+     "priorPeak": 94761.06,
+     "minimum": -71914.45502662897,
+     "crossTerm": 76686.61502662898
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/refine/S.C23F2.h0.s0/R104#2 robust",
+     "id": "rc1-e6967af8af731bbf",
+     "sliceNet": -4749.33,
+     "sliceDd": 29853.4,
+     "charge": 100,
+     "offset": 47995.91999999999,
+     "priorPeak": 94761.06,
+     "minimum": -6704.8766314362,
+     "crossTerm": 53470.01663143621
+    }
+   ],
+   "charges": 200,
+   "net": 43246.58999999999,
+   "drawdown": 76686.61502662898,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "S: role balanced (descriptive)",
+   "labels": [
+    "C19/S/broad/S.C19F3.h0.s1/R114#2 robust",
+    "C21/S/refine/S.C21F3.h0.s1/R108#2 robust",
+    "C23/S/refine/S.C23F3.h0.s0/R103#3 balanced"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/broad/S.C19F3.h0.s1/R114#2 robust",
+     "id": "631b4bdef3562330",
+     "sliceNet": -2917.77,
+     "sliceDd": 36080.08,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -11489.437171324302,
+     "crossTerm": 11489.437171324302
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F3.h0.s1/R108#2 robust",
+     "id": "rc1-05fa73f8385c932b",
+     "sliceNet": -37336.95,
+     "sliceDd": 71896.62,
+     "charge": 50,
+     "offset": -2967.77,
+     "priorPeak": 23751.040000000008,
+     "minimum": -71411.00068907373,
+     "crossTerm": 98129.81068907374
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/refine/S.C23F3.h0.s0/R103#3 balanced",
+     "id": "rc1-e49447c383b90f2d",
+     "sliceNet": 5429.3,
+     "sliceDd": 14535.06,
+     "charge": 100,
+     "offset": -40404.719999999994,
+     "priorPeak": 23751.040000000008,
+     "minimum": -2529.429999999993,
+     "crossTerm": 66685.19
+    }
+   ],
+   "charges": 150,
+   "net": -34975.41999999999,
+   "drawdown": 98129.81068907374,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "S: role lower-drawdown (descriptive)",
+   "labels": [
+    "C19/S/broad/S.C19F1.h0.s0/R107#3 balanced",
+    "C21/S/refine/S.C21F3.h0.s0/R104#3 balanced",
+    "C23/S/broad/S.C23F3.h0.s0/R101#3 Growth entry alternative"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "C19/S/broad/S.C19F1.h0.s0/R107#3 balanced",
+     "id": "rc1-4c8f12d6e02a87c8",
+     "sliceNet": 19779.44,
+     "sliceDd": 30031.83,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -6488.368164685744,
+     "crossTerm": 6488.368164685744
+    },
+    {
+     "fold": "C21",
+     "label": "C21/S/refine/S.C21F3.h0.s0/R104#3 balanced",
+     "id": "rc1-7c3ba8d7733eb500",
+     "sliceNet": -11766.88,
+     "sliceDd": 52938.89,
+     "charge": 50,
+     "offset": 19729.44,
+     "priorPeak": 29138.350000000006,
+     "minimum": -52757.09694533344,
+     "crossTerm": 62166.00694533344
+    },
+    {
+     "fold": "C23",
+     "label": "C23/S/broad/S.C23F3.h0.s0/R101#3 Growth entry alternative",
+     "id": "rc1-bb4dea51c4e139c9",
+     "sliceNet": 0,
+     "sliceDd": 0,
+     "charge": 50,
+     "offset": 7912.5599999999995,
+     "priorPeak": 29138.350000000006,
+     "minimum": 0,
+     "crossTerm": 21225.790000000008
+    }
+   ],
+   "charges": 100,
+   "net": 7912.5599999999995,
+   "drawdown": 62166.00694533344,
+   "drawdownAt": "C21 (from an earlier peak across the boundary)",
+   "withinCeiling": false,
+   "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $35,000)",
+   "supported": false
+  },
+  {
+   "name": "control: New L0 on MSFT (arm D; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: New L0 on MSFT (arm D; external VGT phenotype)",
+    "control: New L0 on MSFT (arm D; external VGT phenotype)",
+    "control: New L0 on MSFT (arm D; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: New L0 on MSFT (arm D; external VGT phenotype)",
+     "id": "d492ad042d96ee3e",
+     "sliceNet": 4225.5,
+     "sliceDd": 19077.6,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -9678.679270909057,
+     "crossTerm": 9678.679270909057
+    },
+    {
+     "fold": "C21",
+     "label": "control: New L0 on MSFT (arm D; external VGT phenotype)",
+     "id": "d492ad042d96ee3e",
+     "sliceNet": 26691.84,
+     "sliceDd": 11145.06,
+     "charge": 0,
+     "offset": 4225.5,
+     "priorPeak": 9699.93,
+     "minimum": -2945.235716737978,
+     "crossTerm": 8419.665716737978
+    },
+    {
+     "fold": "C23",
+     "label": "control: New L0 on MSFT (arm D; external VGT phenotype)",
+     "id": "d492ad042d96ee3e",
+     "sliceNet": 0,
+     "sliceDd": 0,
+     "charge": 0,
+     "offset": 30917.34,
+     "priorPeak": 38042.45,
+     "minimum": 0,
+     "crossTerm": 7125.109999999997
+    }
+   ],
+   "charges": 0,
+   "net": 30917.34,
+   "drawdown": 19077.6,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "control: N/original on MSFT (arm D; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: N/original on MSFT (arm D; external VGT phenotype)",
+    "control: N/original on MSFT (arm D; external VGT phenotype)",
+    "control: N/original on MSFT (arm D; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: N/original on MSFT (arm D; external VGT phenotype)",
+     "id": "rc1-56bd99bf100994cb",
+     "sliceNet": 8625.35,
+     "sliceDd": 13257.26,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -5341.016847128193,
+     "crossTerm": 5341.016847128193
+    },
+    {
+     "fold": "C21",
+     "label": "control: N/original on MSFT (arm D; external VGT phenotype)",
+     "id": "rc1-56bd99bf100994cb",
+     "sliceNet": 26040.94,
+     "sliceDd": 12865.22,
+     "charge": 0,
+     "offset": 8625.35,
+     "priorPeak": 14123.53,
+     "minimum": -2275.1436736939795,
+     "crossTerm": 7773.32367369398
+    },
+    {
+     "fold": "C23",
+     "label": "control: N/original on MSFT (arm D; external VGT phenotype)",
+     "id": "rc1-56bd99bf100994cb",
+     "sliceNet": 0,
+     "sliceDd": 0,
+     "charge": 0,
+     "offset": 34666.29,
+     "priorPeak": 41823.94,
+     "minimum": 0,
+     "crossTerm": 7157.6500000000015
+    }
+   ],
+   "charges": 0,
+   "net": 34666.29,
+   "drawdown": 13257.26,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "control: New L0 on MSFT (arm G; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: New L0 on MSFT (arm G; external VGT phenotype)",
+    "control: New L0 on MSFT (arm G; external VGT phenotype)",
+    "control: New L0 on MSFT (arm G; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: New L0 on MSFT (arm G; external VGT phenotype)",
+     "id": "a30a4c6233df5ff3",
+     "sliceNet": 15086.56,
+     "sliceDd": 10607.6,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -297.5799999999999,
+     "crossTerm": 297.5799999999999
+    },
+    {
+     "fold": "C21",
+     "label": "control: New L0 on MSFT (arm G; external VGT phenotype)",
+     "id": "a30a4c6233df5ff3",
+     "sliceNet": 2327.19,
+     "sliceDd": 5732.09,
+     "charge": 0,
+     "offset": 15086.56,
+     "priorPeak": 23051.489999999998,
+     "minimum": -510.02754301783716,
+     "crossTerm": 8474.957543017836
+    },
+    {
+     "fold": "C23",
+     "label": "control: New L0 on MSFT (arm G; external VGT phenotype)",
+     "id": "a30a4c6233df5ff3",
+     "sliceNet": 2443.48,
+     "sliceDd": 10169.16,
+     "charge": 0,
+     "offset": 17413.75,
+     "priorPeak": 23051.489999999998,
+     "minimum": -2515.3600000000006,
+     "crossTerm": 8153.0999999999985
+    }
+   ],
+   "charges": 0,
+   "net": 19857.23,
+   "drawdown": 10607.6,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "control: N/original on MSFT (arm G; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: N/original on MSFT (arm G; external VGT phenotype)",
+    "control: N/original on MSFT (arm G; external VGT phenotype)",
+    "control: N/original on MSFT (arm G; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: N/original on MSFT (arm G; external VGT phenotype)",
+     "id": "594206e73bd5ae29",
+     "sliceNet": 15690.82,
+     "sliceDd": 10002.54,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -297.5799999999999,
+     "crossTerm": 297.5799999999999
+    },
+    {
+     "fold": "C21",
+     "label": "control: N/original on MSFT (arm G; external VGT phenotype)",
+     "id": "594206e73bd5ae29",
+     "sliceNet": 2494.04,
+     "sliceDd": 5741.06,
+     "charge": 0,
+     "offset": 15690.82,
+     "priorPeak": 23731.180000000004,
+     "minimum": -350.2531577884147,
+     "crossTerm": 8390.613157788419
+    },
+    {
+     "fold": "C23",
+     "label": "control: N/original on MSFT (arm G; external VGT phenotype)",
+     "id": "594206e73bd5ae29",
+     "sliceNet": 2457.54,
+     "sliceDd": 10179.38,
+     "charge": 0,
+     "offset": 18184.86,
+     "priorPeak": 23731.180000000004,
+     "minimum": -2519.0699999999997,
+     "crossTerm": 8065.390000000003
+    }
+   ],
+   "charges": 0,
+   "net": 20642.4,
+   "drawdown": 10179.38,
+   "drawdownAt": "C23 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "control: New L0 on MSFT (arm J; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: New L0 on MSFT (arm J; external VGT phenotype)",
+    "control: New L0 on MSFT (arm J; external VGT phenotype)",
+    "control: New L0 on MSFT (arm J; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: New L0 on MSFT (arm J; external VGT phenotype)",
+     "id": "97fdd4972e46e715",
+     "sliceNet": 19312.06,
+     "sliceDd": 19077.6,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -297.5799999999999,
+     "crossTerm": 297.5799999999999
+    },
+    {
+     "fold": "C21",
+     "label": "control: New L0 on MSFT (arm J; external VGT phenotype)",
+     "id": "97fdd4972e46e715",
+     "sliceNet": 29019.03,
+     "sliceDd": 11145.06,
+     "charge": 0,
+     "offset": 19312.06,
+     "priorPeak": 27276.979999999996,
+     "minimum": -2945.2265751700616,
+     "crossTerm": 10910.146575170056
+    },
+    {
+     "fold": "C23",
+     "label": "control: New L0 on MSFT (arm J; external VGT phenotype)",
+     "id": "97fdd4972e46e715",
+     "sliceNet": 2443.48,
+     "sliceDd": 10169.16,
+     "charge": 0,
+     "offset": 48331.09,
+     "priorPeak": 53129.020000000004,
+     "minimum": -2515.3699999999953,
+     "crossTerm": 7313.300000000003
+    }
+   ],
+   "charges": 0,
+   "net": 50774.57,
+   "drawdown": 19077.6,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  },
+  {
+   "name": "control: N/original on MSFT (arm J; external VGT phenotype), fixed (descriptive: an external VGT phenotype)",
+   "labels": [
+    "control: N/original on MSFT (arm J; external VGT phenotype)",
+    "control: N/original on MSFT (arm J; external VGT phenotype)",
+    "control: N/original on MSFT (arm J; external VGT phenotype)"
+   ],
+   "parts": [
+    {
+     "fold": "C19",
+     "label": "control: N/original on MSFT (arm J; external VGT phenotype)",
+     "id": "rc1-c37c1a4206ee7a7d",
+     "sliceNet": 24316.17,
+     "sliceDd": 13257.26,
+     "charge": 0,
+     "offset": 0,
+     "priorPeak": 0,
+     "minimum": -297.5799999999999,
+     "crossTerm": 297.5799999999999
+    },
+    {
+     "fold": "C21",
+     "label": "control: N/original on MSFT (arm J; external VGT phenotype)",
+     "id": "rc1-c37c1a4206ee7a7d",
+     "sliceNet": 28534.98,
+     "sliceDd": 12865.22,
+     "charge": 0,
+     "offset": 24316.17,
+     "priorPeak": 32356.530000000002,
+     "minimum": -2275.1469311664114,
+     "crossTerm": 10315.506931166416
+    },
+    {
+     "fold": "C23",
+     "label": "control: N/original on MSFT (arm J; external VGT phenotype)",
+     "id": "rc1-c37c1a4206ee7a7d",
+     "sliceNet": 2457.54,
+     "sliceDd": 10179.38,
+     "charge": 0,
+     "offset": 52851.149999999994,
+     "priorPeak": 57514.74999999999,
+     "minimum": -2519.060000000005,
+     "crossTerm": 7182.6600000000035
+    }
+   ],
+   "charges": 0,
+   "net": 55308.689999999995,
+   "drawdown": 13257.26,
+   "drawdownAt": "C19 (minute reset drawdown inside the slice)",
+   "withinCeiling": true,
+   "verdict": "supported (every fold produced a primary; sequential net > 0 and sequential drawdown ≤ $35,000)",
+   "supported": true
+  }
+ ],
+ "scope": "each arm’s procedure (D, G, C, J, S) is an INDEPENDENT chronological test of that arm’s complete search-and-selection procedure (every phenotype searched fresh at every cutoff from that cutoff’s door only; arm C pairs and arm S’s frozen D1 come from the same cutoff’s D and G selections); the sub-populations are report-only; roles and the external controls are descriptive",
+ "finished": "2026-11-29T22:11:28.405Z"
+}
