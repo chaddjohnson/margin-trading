@@ -2,15 +2,16 @@
 
 ## Top screen
 
-- **Updated:** 2026-11-28T13:22Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
-  **C19 COMPLETE** (09:32:15Z → 13:18:25Z, chain commits `e84cced1` → `4b99360f`); **next: C21** (one cutoff per launch). No chain
-  running at this update.
+- **Updated:** 2026-11-29T16:10Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
+  **C19 COMPLETE** (commits `e84cced1` → `4b99360f`), **C21 COMPLETE** (2026-11-28T13:19:54Z → 18:16:25Z, last chain commit
+  `5b29318e`); the diagnostics tool's D19 engineering test PASSED 2026-11-29T16:06:37Z → 16:06:51Z (bh, tail, lots, nbhd all exit 0; unit
+  peak 1.7 GB; log `cache/logs/diag-test.log`; non-official, outputs in git-ignored `cache/diag-test`); **next: C23**.
 - **Brief:** `brief/BRIEF.md` (256 lines, 28,460 bytes, sha256 `562e12eb3ab85ae1013bcda139cc7329e42ad80508bc9b1957f38ae116e6aad5`,
   read in full to its final line 2026-11-28T08:20Z). It authorizes implementation and the full optimization after the
   data, protocol-freeze and CPU/GPU gates; commit and push of the research branch; no trading, broker, deployment,
   adoption, merge into `main`, combination with any other security, or start of the additional-stocks study.
 - **Protocol:** `PROTOCOL.md` P9-MSFT 1.0.0 sha256 `a0ff207e246a263898804aa56861a03c0be637c11164840478ee1acdfcf184d4`; freeze record `results/protocol-freeze.json` `1c64559a4be976a9e0bffdb7f934d63ac1d8bca1c2a5029678e231b024d03aa7`; code digest `e014f8db…`; amendments: none.
-- **Next step:** `tools/msft-d1-growth/launch.sh msft9-chain-C21 $PWD/research/msft-d1-growth/cache/logs/chain-C21.log --wait -- /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C21` (run from the repository root; then C23, C24).
+- **Next step:** after the diag test: `tools/msft-d1-growth/launch.sh msft9-chain-C23 $PWD/research/msft-d1-growth/cache/logs/chain-C23.log --wait -- /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C23` (run from the repository root; then C24).
 
 ## Environment
 
@@ -92,9 +93,25 @@ committed by the chain itself (results paths only). Never run git commands that 
 | Cutoff | Status | Launch / log | Notes |
 |---|---|---|---|
 | C19 | **complete** 09:32:15Z → 13:18:25Z (unit runtime 3 h 46 min; cgroup memory peak 40.9 GB incl. page cache, swap 0) | `msft9-chain-C19`, `cache/logs/chain-C19.log`; harness task `b1hpnccna` (exit 0) | 24,490,478 requested in the eight search jobs (D 3.75 M, G 3.90 M, J 10.69 M, S 6.15 M); replicate round 1 did not fire in any arm (*triggers not met*); selection `results/selection/C19.json` `1e82edfea0d673cb3dc58e55dbc7130f2d54c05cea40841ab245c8a0fe0ab0a8` (C19-D `12bfffee…`, -G `f49fc962…`, -C `17726797…`, -J `6f8cceee…`, -S `e42d2e8a…`; frozen D1 `7abc2028…`); slice 2020–21 `results/slices/C19.json` `95a5e9f73c2bc6e8967b20bc15e1bd4c5d7c96c481908f987868e09c2e0e139a`; 18 job archives zstd-compressed and verified (`4b99360f`). Primaries: D `D.D1/R104#1` (dev net $134,721, 8 lots), G `G.h1.s1/R104#1` ($146,413, 4 lots), C `DF1×GF1` ($139,893), J `J.A0.h2.s0/R104#1` ($151,803, 3 lots), S `S.C19F1.h1.s0/R108#1` ($156,339, 12 lots); 2020–21 slice nets D +$19,779, G −$2,995, C +$3,955, J +$89,479, S +$39,674 (report-only fold evidence) |
-| C21 | not started | | |
+| C21 | **complete** 13:19:54Z → 18:16:25Z (unit runtime 4 h 56 min; cgroup memory peak 41.4 GB incl. page cache, swap 0; `msft9.slice` memory.events high 111, max 0, oom 0 — reclaim throttling at MemoryHigh, no kill) | `msft9-chain-C21`, `cache/logs/chain-C21.log`; harness task `bh5azlia1` (exit 0; its completion notice reached the session only at 2026-11-29T16:06Z, so the next step started then) | 25,226,991 requested in the eight search jobs (D 3.69 M, G 3.95 M, J 11.62 M, S 5.96 M); replicate round 1 did not fire in any arm; selection `results/selection/C21.json` `507a2415a61383fb9b8ce483dd11d9d559edfbfc2d4195f5c3448ca3cc0a573d` (C21-D `7ea4fa4a…`, -G `21df5c0f…`, -C `5bc29993…`, -J `04b26999…`, -S `01a7598f…`; frozen D1 `2aa9a997…`); slice 2022–23 `results/slices/C21.json` `5335ccf5df633933f0ec4766fa73a09abf96cc3897fd1f902248ade0b9adfcba`; archives zstd-compressed and verified (`5b29318e`). Primaries: D `D.C1/R108#1` (dev net $198,079, 38 lots), G `G.h0.s0/R105#1` ($231,083, 4 lots), C `DF3×GF1` ($187,654, 12 lots), J `J.C0.h0.s0/R104#1` ($241,123, 4 lots), S `S.C21F3.h2.s0/R104#1` ($233,066, 8 lots); 2022–23 slice nets D −$50,778, G −$1,688, C −$31,719, J +$1,690, S −$52,205 (report-only fold evidence) |
 | C23 | not started | | |
 | C24 | not started | | validation + outcome |
+
+## Prepared report tooling (during C21; committed 2026-11-29 before C23) and uncommitted drafts
+
+- `tools/msft-d1-growth/final-md.py` (new: FINAL_CANDIDATES.md and OUTCOME_IDENTITY_RECONCILIATION.md from the sealed records
+  and the reconciliation outputs), `tools/msft-d1-growth/diag.sh` (new: bh → tail → lots → nbhd, fail-fast, contained),
+  `tools/msft-d1-growth/bundle.sh` (fixed TSLA leftovers: base `ef0014bc`, "Priority 9", the four per-cutoff chain logs,
+  `DATA_DOOR_LOG.jsonl` and `OUTCOME_IDENTITY_RECONCILIATION.md` at the top level, the verified copies to `bundle/` and the
+  host handoff directory).
+- Uncommitted drafts: `DECISION_REGISTER.md` (section A, pre-freeze decisions; R/U sections after the outcome).
+- `reports/tables/*` (uncommitted) are DRY-RUN outputs of `gpu-jobs.py`, `analyze.ts` and `tables-md.ts` on the partial (C19) records
+  (tool checks only; regenerated after the outcome; never cited).
+- Done between C21 and C23 (no chain running; PASSED 16:06:51Z): the diagnostics tool's engineering test
+  `MSFT_DIAG_TEST=D19` (outputs in git-ignored `cache/diag-test`; C19 stand-in; never a report), contained:
+  `tools/msft-d1-growth/launch.sh msft9-diag-test $PWD/research/msft-d1-growth/cache/logs/diag-test.log --wait -- /usr/bin/env MSFT_DIAG_TEST=D19 /bin/bash $PWD/tools/msft-d1-growth/diag.sh`.
+- Memory observation (C19): unit peak 40.9 GB and slice peak 46.4 GB are mostly page cache (at C21's start the slice held
+  3.6 GB anonymous, 9.0 GB file); `msft9.slice` memory.events high 0, max 0, oom 0.
 
 ## Guards
 

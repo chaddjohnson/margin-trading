@@ -1,11 +1,14 @@
 #!/bin/bash
-# P9-MSFT portable handoff ZIP (brief §9). Contents: the required documents at the top level (READ_FIRST.md first), every
+# P9-MSFT portable handoff ZIP (brief Phase 8). Contents: the required documents at the top level (READ_FIRST.md first), every
 # committed file of research/msft-d1-growth/ under study/ except the bulky per-lane search and qualification records and
 # the bundle itself (committed at the commit named in IDENTITY.txt; listed with size and sha256 in OMITTED_ARTIFACTS.md;
-# their compact per-lane summary is study/reports/tables/lanes.csv), the chain log, the study's code (source/: src/ and
+# their compact per-lane summary is study/reports/tables/lanes.csv), the four per-cutoff chain logs, the data-door log at
+# the top level (DATA_DOOR_LOG.jsonl), the study's code (source/: src/ and
 # tools/ of the study, package.json, and the branch's whole code patch against its base), the unchanged inputs it cites
 # (reference/), IDENTITY.txt and SHA256SUMS.txt over every file. Verified after building: zip -T, every checksum after
-# extraction, a secrets / personal-data scan, no database, archive, binary or market-data file.
+# extraction, a secrets / personal-data scan, no database, archive, binary or market-data file. Then the verified ZIP is
+# copied (sha256 re-checked) to research/msft-d1-growth/bundle/ (with SHA256.txt) and to the host handoff directory
+# ~/.local/share/margin-trading-gpu/handoffs/ (with a .sha256 file).
 #   tools/msft-d1-growth/bundle.sh <scratch dir> <remote-verified commit>
 set -euo pipefail
 cd /home/chad/projects/margin-trading
@@ -13,7 +16,7 @@ S=$1; REMOTE_HEAD=$2
 NAME=msft-d1-growth-handoff
 P=research/msft-d1-growth
 BRANCH=$(git rev-parse --abbrev-ref HEAD); HEAD_SHA=$(git rev-parse HEAD)
-BASE=$(git rev-parse --verify dc023c3b^{commit})
+BASE=$(git rev-parse --verify ef0014bc^{commit})   # the branch base on main (RESEARCH_RECOVERY.md, Environment)
 [ "$REMOTE_HEAD" = "$HEAD_SHA" ] || { echo "HEAD $HEAD_SHA is not the remote-verified commit $REMOTE_HEAD"; exit 1; }
 [ -z "$(git status --porcelain -- $P src/msft-d1-growth tools/msft-d1-growth package.json | grep -v '^?? '"$P"'/bundle/')" ] || { echo "uncommitted study changes"; git status --short -- $P src/msft-d1-growth tools/msft-d1-growth package.json | head; exit 1; }
 rm -rf "$S/$NAME" "$S/$NAME.zip" "$S/x"; mkdir -p "$S/$NAME"
@@ -24,13 +27,14 @@ for f in READ_FIRST.md REPORT.md DECISION_REGISTER.md PROTOCOL.md AMENDMENTS.md 
   MSFT_DATA_AUDIT.md MSFT_DATA_AUDIT.json FUNCTIONALITY_AUDIT.md STORAGE_PRESERVATION_REPORT.md \
   STANDALONE_D1_REPORT.md STANDALONE_GROWTH_REPORT.md FIXED_COMBINATION_REPORT.md JOINT_REPORT.md SEQUENTIAL_REPORT.md \
   COMPARISON.md FINAL_CANDIDATES.md CHRONOLOGICAL_VALIDATION.md ROBUSTNESS_AND_RISK.md SEARCH_AND_CONVERGENCE_REPORT.md \
-  GPU_PARITY_AND_ACCEPTANCE.md RESEARCH_RECOVERY.md RUN_COMMANDS.md; do cp "$P/$f" "$B/$f"; done
+  OUTCOME_IDENTITY_RECONCILIATION.md GPU_PARITY_AND_ACCEPTANCE.md RESEARCH_RECOVERY.md RUN_COMMANDS.md; do cp "$P/$f" "$B/$f"; done
 cp $P/results/protocol-freeze.json "$B/PROTOCOL_FREEZE.json"
+cp $P/results/doors.jsonl "$B/DATA_DOOR_LOG.jsonl"
 
 # 2. the study directory (committed files), minus the bulky lane records and the bundle itself
 git ls-files $P | grep -v "^$P/bundle/" | grep -vE "^$P/results/(search|qualification)/" | while read -r f; do
   mkdir -p "$B/study/$(dirname "${f#$P/}")"; cp "$f" "$B/study/${f#$P/}"; done
-mkdir -p "$B/study/results/logs"; cp $P/cache/logs/chain.log "$B/study/results/logs/chain.log"
+mkdir -p "$B/study/results/logs"; for c in C19 C21 C23 C24; do cp $P/cache/logs/chain-$c.log "$B/study/results/logs/chain-$c.log"; done
 
 # 3. source: the study's code, the npm scripts, the whole code patch of the branch against its base
 git ls-files src/msft-d1-growth tools/msft-d1-growth package.json | while read -r f; do mkdir -p "$B/source/$(dirname "$f")"; cp "$f" "$B/source/$f"; done
@@ -39,8 +43,9 @@ git diff "$BASE" "$HEAD_SHA" -- src tools package.json > "$B/source/branch-code.
 # 4. unchanged inputs the study cites
 for f in config/gpu-backend/acceptance.json docs/research/OPTIMIZATION_STANDARD.md docs/research/optimization-standard.versions.json \
   docs/research/methods/NEW_L0_METHOD.md docs/gpu/PARITY_CHECKLIST.md docs/gpu/FEATURE_MATRIX.md CLAUDE.md docs/claude/context-recovery.md \
-  config/market-events/splits.json src/vg-l0-risk-envelope-pilot/search.ts src/vg-l0-full-joint/space.ts \
-  research/vg-l0-n-successor/PROTOCOL.md research/vg-l0-n-successor/READ_FIRST.md; do
+  config/market-events/splits.json src/vg-l0-risk-envelope-pilot/search.ts src/vg-l0-full-joint/space.ts src/research-outcome/identityJoin.ts \
+  research/vg-l0-n-successor/PROTOCOL.md research/vg-l0-n-successor/READ_FIRST.md research/tsla-d1-growth/READ_FIRST.md \
+  research/gdx-d1-growth/READ_FIRST.md config/research/date-ranges.json; do
   [ -f "$f" ] && { mkdir -p "$B/reference/$(dirname "$f")"; cp "$f" "$B/reference/$f"; }; done
 
 # 5. omitted artifacts (paths, sizes, sha256, restoration)
@@ -72,15 +77,14 @@ for f in config/gpu-backend/acceptance.json docs/research/OPTIMIZATION_STANDARD.
   echo
   echo "Current on-disk sizes: $(du -sb $P/cache/jobs 2>/dev/null | cut -f1) bytes under \`$P/cache/jobs\`."
   echo
-  echo "## 3. Priority 5's compressed job archives (Apollo only)"
+  echo "## 3. Other studies' archives and caches"
   echo
-  echo "29 archives under \`research/vg-l0-n-successor/cache/jobs/<job>/archive.sqlite.zst\`; inventory, actions and"
-  echo "post-verification in \`study/storage/\` (INVENTORY.json, ACTIONS.jsonl, POST_VERIFY.json); restore procedure in"
-  echo "\`STORAGE_PRESERVATION_REPORT.md\`."
+  echo "None was compressed, moved, deleted or rewritten by this study (\`STORAGE_PRESERVATION_REPORT.md\`); the sealed TSLA,"
+  echo "GDX, New L0 and N/original records are referenced unchanged (\`reference/\`)."
   echo
   echo "## 4. Engineering, pilot, diagnostic and door caches (Apollo only; git-ignored)"
   echo
-  echo "$(for d in engineering pilot diagnostics doors datasets independent strategy-lab-scratch diag-test; do [ -d $P/cache/$d ] && printf '`%s` %s bytes; ' "$P/cache/$d" "$(du -sb $P/cache/$d | cut -f1)"; done)"
+  echo "$(for d in engineering pilot diagnostics doors datasets independent strategy-lab-scratch diag-test lot-rows; do [ -d $P/cache/$d ] && printf '`%s` %s bytes; ' "$P/cache/$d" "$(du -sb $P/cache/$d | cut -f1)"; done)"
   echo "Regenerated by the engineering and diagnostic commands in \`RUN_COMMANDS.md\` (non-official)."
   echo
   echo "## 5. Market data (local, git-ignored; licensed)"
@@ -97,13 +101,13 @@ for f in config/gpu-backend/acceptance.json docs/research/OPTIMIZATION_STANDARD.
   echo
   echo "## 7. Logs and dependencies"
   echo
-  echo "Per-stage logs \`$P/cache/logs/chain/*.log\` ($(ls $P/cache/logs/chain | wc -l) files, $(du -sb $P/cache/logs/chain | cut -f1) bytes; the chain log is included as"
-  echo "\`study/results/logs/chain.log\`) and per-job logs stay on Apollo; \`node_modules\` is restored by \`npm ci\`."
+  echo "Per-stage logs \`$P/cache/logs/chain/*.log\` ($(ls $P/cache/logs/chain | wc -l) files, $(du -sb $P/cache/logs/chain | cut -f1) bytes; the four chain logs are included as"
+  echo "\`study/results/logs/chain-C19.log\` … \`chain-C24.log\`) and per-job logs stay on Apollo; \`node_modules\` is restored by \`npm ci\`."
 } > "$B/OMITTED_ARTIFACTS.md"
 
 # 6. identity
 {
-  echo "P9-MSFT (Priority 6: MSFT D1 + Growth comprehensive GPU research) — handoff identity"
+  echo "P9-MSFT (Priority 9: MSFT D1 + Growth, comprehensive GPU research) — handoff identity"
   echo "branch: $BRANCH"
   echo "commit: $HEAD_SHA"
   echo "remote: origin $(git remote get-url origin | sed -E 's#https://[^@]*@#https://#')"
@@ -133,3 +137,11 @@ if find "$S/x/$NAME" \( -name '*.sqlite*' -o -name '*.zst' -o -name 'data.csv' -
 if find "$S/x/$NAME" -type f -size +20M | grep -q .; then echo "A FILE OVER 20 MB IS IN THE BUNDLE"; find "$S/x/$NAME" -type f -size +20M; exit 1; fi
 echo "secrets / personal-data scan: clean (patterns and every .env value); no database, archive, binary or market-data file"
 sha256sum "$S/$NAME.zip"; stat -c '%s bytes' "$S/$NAME.zip"; unzip -l "$S/$NAME.zip" | tail -1
+
+# 8. the preserved copies: the study's bundle folder (committed afterwards) and the host handoff directory
+Z=$(sha256sum "$S/$NAME.zip" | cut -d' ' -f1)
+mkdir -p "$P/bundle" "$HOME/.local/share/margin-trading-gpu/handoffs"
+cp "$S/$NAME.zip" "$P/bundle/$NAME.zip"; ( cd "$P/bundle" && echo "$Z  $NAME.zip" > SHA256.txt && sha256sum -c --quiet SHA256.txt )
+H="$HOME/.local/share/margin-trading-gpu/handoffs"
+cp "$S/$NAME.zip" "$H/$NAME.zip"; ( cd "$H" && echo "$Z  $NAME.zip" > "$NAME.zip.sha256" && sha256sum -c --quiet "$NAME.zip.sha256" )
+echo "copies verified: $P/bundle/$NAME.zip and $H/$NAME.zip ($Z)"
