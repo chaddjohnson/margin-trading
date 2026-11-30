@@ -1,0 +1,43 @@
+▶ qqq-multi-hour-feasibility: exits on the scheduled trading clock
+  ✔ enters at the open of the anchor minute and exits h scheduled minutes later (1.44871ms)
+  ✔ censors an exit whose minute is missing beyond the 5-minute tolerance (never interpolated) (0.548864ms)
+  ✔ exits at the closing print when the horizon ends exactly at the close (0.400752ms)
+  ✔ continues into the next session on the trading clock (overnight = 0 minutes) and counts calendar nights (0.649454ms)
+  ✔ censors exits beyond the door (0.123681ms)
+  ✔ records no entry when no bar is present within the tolerance (0.201701ms)
+✔ qqq-multi-hour-feasibility: exits on the scheduled trading clock (3.932986ms)
+▶ qqq-multi-hour-feasibility: path extremes and barrier first passage
+  ✔ classifies a bar touching both barriers as ambiguous, never favourable-first (0.522244ms)
+  ✔ resolves a gap through the adverse barrier at the next session open (a gap, beyond the barrier) (0.991946ms)
+  ✔ separates a touch of the target from a penetration by one cent, and times the touch (0.419502ms)
+  ✔ includes the exit price in the extremes (MFE ≥ realized return ≥ MAE) (0.432023ms)
+  ✔ computes exact fractional-share net returns with per-side costs and calendar-night financing (0.062981ms)
+✔ qqq-multi-hour-feasibility: path extremes and barrier first passage (2.602547ms)
+▶ qqq-multi-hour-feasibility: causal event detectors
+  ✔ fires a breakout only on the first close above the previous window high, with the refractory period (3.08802ms)
+  ✔ fires the opening-range breakout once, after the first 30 minutes (1.864162ms)
+  ✔ arms a same-session dip, observes stabilization and rebound confirmations causally, and re-arms only after recovery (1.308458ms)
+  ✔ requires the M3 uptrend precondition at arming (1.51926ms)
+  ✔ lets the cross-session reference see the previous session high (and the same-session reference not) (2.254434ms)
+✔ qqq-multi-hour-feasibility: causal event detectors (10.194847ms)
+▶ qqq-multi-hour-feasibility: bins and the bootstrap
+  ✔ bins signed magnitudes with lower-inclusive edges (0.117131ms)
+  ✔ is deterministic and refuses sparse cells (1.867452ms)
+✔ qqq-multi-hour-feasibility: bins and the bootstrap (2.054233ms)
+▶ qqq-multi-hour-feasibility: FSW reference semantics on adversarial fixtures
+  ✔ F1 threshold-exact rebound, missing entry minute, stop and target in one bar (1.207458ms)
+  ✔ F2 breakout carried over a weekend, gap through the stop (0.148651ms)
+  ✔ F3 entry near the close, flat at the close; a last-bar signal expires (0.098361ms)
+  ✔ F4 synthetic 2:1 split adjusted by the door, carried across it, time exit (0.10593ms)
+  ✔ F5 carry across a year boundary, time exit exactly at the close (0.164621ms)
+  ✔ F6 target gap at the next open (0.112501ms)
+  ✔ F7 time exit on a missing minute; a close equal to the reference high does not signal (0.0685ms)
+✔ qqq-multi-hour-feasibility: FSW reference semantics on adversarial fixtures (2.465386ms)
+ℹ tests 25
+ℹ suites 5
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 109.725455

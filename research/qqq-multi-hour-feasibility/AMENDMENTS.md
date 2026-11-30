@@ -35,3 +35,15 @@ Criteria are never loosened after results they govern exist. Operational changes
   with both files' sha256). The sealed originals stay untouched; the frozen engine is not changed (its digest is unchanged).
 - **Results existing:** the sealed liquidity and market stage outputs (first and only run).
 - **Effect:** none on any value; reports and tables read the clean copies.
+
+## A2 — two report-only supplementary checks (additive; 2026-11-30T09:56:45Z)
+
+- **Change:** (1) `tools/qqq-multi-hour-feasibility/capacity-vgt-style.ts` computes, on D24, the earlier VGT study's capacity
+  DEFINITION ($100,000 ÷ the median minute dollar volume of the 30 minutes before the decision, flag > 10 %) at every
+  anchor k ≥ 30 (`results/execution/capacity-vgt-style.json`), so that brief question 2 can be answered on a common
+  definition; (2) `tools/qqq-multi-hour-feasibility/exdate-check.py` counts events on ex-dividend sessions and the average
+  price-only shortfall of overnight observations (`results/data/exdate-check.json`), which PROTOCOL.md §3 promised to label
+  but the frozen engine does not flag per observation.
+- **Why:** both are descriptive context for the execution and economics discussion; neither existed in the frozen panel.
+- **Results existing:** all sealed stage outputs. Neither check changes, filters or reweights any of them; no criterion,
+  cell or rubric changes. They are report-only and select nothing.
