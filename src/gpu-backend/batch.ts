@@ -29,7 +29,8 @@ import type { Door } from '../vg-d1-growth-joint/data.ts';
 import { type Rec, recordOf } from '../vg-d1-growth-joint/evaluate.ts';
 import type { FundingRecord, Lot, LotFill, PoolResult } from '../vg-d1-growth-joint/pool.ts';
 import { economics } from '../vg-d1-growth-joint/context.ts';
-import { isLegacy2, riskId2 } from '../d1-risk-controls-rc2/config.ts';
+import { isLegacy3, riskId3 } from '../d1-risk-controls-rc3/config.ts';
+import { hasRc3Book } from '../d1-risk-controls-rc3/evaluate.ts';
 import { type DRec, type RcLite, type SRec, riskInputsOf } from '../vg-l0-risk-families/evaluate.ts';
 import {
   BOOKS,
@@ -603,7 +604,20 @@ export const decodeRange = (
           adaptive: i32(bo + BO.adaptiveExtensions!),
           episodes: i32(bo + BO.episodes!),
           blocks: i32(bo + BO.blocks!),
-          blockedSessions: i32(bo + BO.blockedSessions!)
+          blockedSessions: i32(bo + BO.blockedSessions!),
+          // RC 3's counters only on a book with an RC 3 control (src/d1-risk-controls-rc3/evaluate.ts lite3)
+          ...(hasRc3Book(t.controls, book as 'D1:GDX')
+            ? {
+                rc3: {
+                  declineExits: i32(bo + BO.declineExits!),
+                  earlyExits: i32(bo + BO.earlyExits!),
+                  earlyGapExits: i32(bo + BO.earlyGapExits!),
+                  reentryArms: i32(bo + BO.reentryArms!),
+                  reentryBlockedSessions: i32(bo + BO.reentryBlockedSessions!),
+                  reentryBlockedMinutes: i32(bo + BO.reentryBlockedMinutes!)
+                }
+              }
+            : {})
         };
     }
 
@@ -784,8 +798,8 @@ export const decodeRange = (
 
     if (o.record ?? true) {
       const rec: Rec = recordOf(door, t.quad, { books: res.books, result: pool }, t.options);
-      const legacy = isLegacy2(t.controls);
-      const srec = { ...(legacy ? rec : { ...rec, id: riskId2(t.quad, t.controls) }), rc: res.rc } as SRec;
+      const legacy = isLegacy3(t.controls);
+      const srec = { ...(legacy ? rec : { ...rec, id: riskId3(t.quad, t.controls) }), rc: res.rc } as SRec;
 
       res.record = t.detail ? ({ ...srec, risk: riskInputsOf(door, { result: pool }, rec) } as DRec) : srec;
     }

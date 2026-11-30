@@ -59,9 +59,9 @@ CPU = the authoritative TypeScript engine; GPU = the accepted CUDA evaluator (Ph
 | Session hold unit | holdUnit | session-hold branch only | not on this branch | none | — | remains **excluded** |
 | S1 staged trailing stop | A, τ₂ | staged-stop branch only (EXCLUDED from integration) | not on this branch | I1 (probable) | — | **fixed OFF** by the user's P5-NS instruction ("do not reopen S1"); confirmation U4 |
 | Shadow eligibility, L1/L2, preemption, sizing | allocator options | experimental namespaces | refused | none | — | **fixed** (outside the study's scope; not "useless") |
-| **New A1** decline exit | on/off; L 20–100 (81); Q 20–150 (131); k 1–5; reference 3; activation 2 | d1-risk-controls-rc3 | yes / port pending | new (exempt) | SCREENING_RESULTS.md | **add** (T1, T7) |
-| **New A3** early stop | on/off; e 20–100 (81); N 1–10; activation 2 | d1-risk-controls-rc3 | yes / port pending | new | SCREENING_RESULTS.md | **add** (T3, T7) |
-| **New B2–B4** restriction | on/off; method 5; S 5–120 (116); D 10–100 (91); U 10–80 (71); upCloses 1–5; sma 3–30 (28); cooldown 1–15; expiry on/off; M 5–250 (246) | d1-risk-controls-rc3 | yes / port pending | new | SCREENING_RESULTS.md | **add** (T4–T6, T7) |
+| **New A1** decline exit | on/off; L 20–100 (81); Q 20–150 (131); k 1–5; reference 3; activation 2 | d1-risk-controls-rc3 | yes / CUDA port bit-identical on a development binary, not accepted | new (exempt) | SCREENING_RESULTS.md | **add** (T1, T7) |
+| **New A3** early stop | on/off; e 20–100 (81); N 1–10; activation 2 | d1-risk-controls-rc3 | yes / dev-binary parity, not accepted | new | SCREENING_RESULTS.md | **add** (T3, T7) |
+| **New B2–B4** restriction | on/off; method 5; S 5–120 (116); D 10–100 (91); U 10–80 (71); upCloses 1–5; sma 3–30 (28); cooldown 1–15; expiry on/off; M 5–250 (246) | d1-risk-controls-rc3 | yes / dev-binary parity, not accepted | new | SCREENING_RESULTS.md | **add** (T4–T6, T7) |
 
 **Result of the conservative pruning audit: this study prunes no existing D1 mechanism.** Every mechanism enabled by an
 endorsed candidate (N/original's protective stop, adaptive hold and decline gate included) is retained on BOTH books. The

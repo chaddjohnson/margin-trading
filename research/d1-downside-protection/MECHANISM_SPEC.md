@@ -4,7 +4,8 @@ Status: **research-only, opt-in, default OFF.** Nothing here is deployed, merged
 used by any incumbent. N/original and New L0 are unchanged. Implementation: `src/d1-risk-controls-rc3/` (`config.ts`,
 `book.ts`, `run.ts`), extending — never editing — RC 1 (`src/d1-risk-controls/`), RC 2 (`src/d1-risk-controls-rc2/`) and the
 frozen D1 engine (`src/shared-margin-portfolio/strategy.ts`, `src/multi-etf-allocator/shadow.ts`). Tests:
-`src/d1-risk-controls-rc3/tests/` (§13). The GPU status is in `ENGINEERING_VERIFICATION.md`.
+`src/d1-risk-controls-rc3/tests/` (§13). CUDA counterpart: `src/gpu-backend/cuda/gb_d1.cuh` (RC 3 block), bit-identical on a
+development binary, not accepted (`ENGINEERING_VERIFICATION.md` §5).
 
 ## 1. What already exists (audit before adding anything)
 

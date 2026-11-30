@@ -11,7 +11,7 @@
 #pragma once
 #include <stdint.h>
 
-#define GB_PROTOCOL_VERSION 2u
+#define GB_PROTOCOL_VERSION 3u
 #define GB_REQ_MAGIC 0x51324247u
 #define GB_RES_MAGIC 0x52324247u
 #define GB_DATASET_VERSION 2u
@@ -68,7 +68,10 @@ enum GbCandStatus : int32_t {
   C_G_PARTIAL_STATE = 42,
   C_G_EXPIRY_STATE = 43,
   C_G_NO_BAR = 44,
-  C_G_LOOP = 45  // a device loop exceeded its bound (never expected: fail closed instead of hanging)
+  C_G_LOOP = 45,  // a device loop exceeded its bound (never expected: fail closed instead of hanging)
+  // RC 3 (src/d1-risk-controls-rc3/book.ts)
+  C_PROFITABLE_EARLY = 46,  // a profitable early-stop exit (with the slippage stress)
+  C_REENTRY_STATE = 47      // a setup or continuation while the re-entry restriction blocks
 };
 
 // capability bits (a candidate's features; the server's supported set is GB_SUPPORTED). Bits outside the supported
@@ -110,7 +113,10 @@ enum GbFeature : uint64_t {
   F_POOL_GROWTH_FIRST = 1ull << 33,
   F_POOL_DETAIL = 1ull << 34,
   F_RISK_METRICS = 1ull << 35,
-  GB_SUPPORTED = (1ull << 36) - 1,
+  F_D1_DECLINE_EXIT = 1ull << 36,  // RC 3 A1
+  F_D1_EARLY_STOP = 1ull << 37,    // RC 3 A3
+  F_D1_REENTRY = 1ull << 38,       // RC 3 B2–B4
+  GB_SUPPORTED = (1ull << 39) - 1,
   // never supported by this evaluator (explicit refusal; outside the official optimization domain)
   F_RECORD_MARKS = 1ull << 48,
   F_D1_SWING = 1ull << 49,
@@ -134,7 +140,10 @@ enum GbReason : int32_t {
   RS_PROT_GAP = 5,    // RC 'protective stop gap'
   RS_ISTOP = 6,       // Growth 'initial stop'
   RS_ISTOP_GAP = 7,   // Growth 'initial stop gap'
-  RS_TREND = 8        // Growth 'trend exit'
+  RS_TREND = 8,       // Growth 'trend exit'
+  RS_DECLINE = 9,     // RC 3 'decline exit'
+  RS_EARLY = 10,      // RC 3 'early stop'
+  RS_EARLY_GAP = 11   // RC 3 'early stop gap'
 };
 
 // trade kinds
@@ -165,10 +174,14 @@ struct GbBatchHeader {  // 64 bytes
   uint64_t reserved2;
 };
 
-struct GbD1In {  // 128 bytes: one D1 book (the CPU's exact doubles for every fraction)
+struct GbD1In {  // 208 bytes: one D1 book (the CPU's exact doubles for every fraction)
   double X, Y, tsp, hold, buffer, pullback;
   double costBps, rate, slipBps;
   int32_t L, W, enabled, stopTenths, entryDay, holdMode, extHold, progTenths, gateOn, gateK, gateR, gateC, armStart, stopFill;
+  // RC 3 (0 = off; tenths of a percentage point; sessions; declRef 0 clamp / 1 full / 2 market; reMethod 0 adaptive /
+  // 1 upCloses / 2 sma / 3 rebound / 4 cooldown; reMax −1 = no expiry)
+  int32_t declOn, declL, declQ, declK, declRef, declEntryDay, earlyOn, earlyE, earlyN, earlyEntryDay;
+  int32_t reOn, reSev, reMethod, reD, reU, reUp, reSma, reCool, reMax, pad3;
 };
 
 struct GbGrowthIn {  // 328 bytes: one Growth 1.4.0 book (host-computed doubles by the CPU's own expressions)
@@ -186,7 +199,7 @@ struct GbGrowthIn {  // 328 bytes: one Growth 1.4.0 book (host-computed doubles 
       retOn, retL, retK, cont, coW, coF, coL, coM, pad;
 };
 
-struct GbCandIn {  // 1,016 bytes
+struct GbCandIn {  // 1,176 bytes
   uint32_t id, pad0;
   uint64_t features;
   int32_t first;       // 0 = D1 first, 1 = Growth first
@@ -211,17 +224,18 @@ struct GbTrade {  // 184 bytes: a virtual trade
   GbFill fills[GB_MAX_FILLS];
 };
 
-struct GbBookOut {  // 96 bytes
+struct GbBookOut {  // 112 bytes
   double net, realized, minuteDd, dailyDd;
   int32_t nTrades, signals, protectiveExits, protectiveGapExits, maximumHoldExits, adaptiveExtensions, episodes, blocks,
-      blockedSessions, blockedMinutes, entryDayExits, firstDS, status, errInfo, pad[2];
+      blockedSessions, blockedMinutes, entryDayExits, firstDS, status, errInfo, declineExits, earlyExits, earlyGapExits,
+      reentryArms, reentryBlockedSessions, reentryBlockedMinutes;
 };
 
 struct GbDD {  // 32 bytes
   double max, peakT, troughT, recoveryT;
 };
 
-struct GbCandOut {  // 624 bytes
+struct GbCandOut {  // 688 bytes
   uint32_t id;
   int32_t status, errInfo, nLots;
   GbBookOut book[4];
@@ -280,13 +294,13 @@ struct GbResultHeader {  // 64 bytes
 
 static_assert(sizeof(GbDatasetHeader) == 64, "dataset header");
 static_assert(sizeof(GbBatchHeader) == 64, "batch header");
-static_assert(sizeof(GbD1In) == 128, "d1 in");
+static_assert(sizeof(GbD1In) == 208, "d1 in");
 static_assert(sizeof(GbGrowthIn) == 328, "growth in");
-static_assert(sizeof(GbCandIn) == 1016, "cand in");
+static_assert(sizeof(GbCandIn) == 1176, "cand in");
 static_assert(sizeof(GbFill) == 48, "fill");
 static_assert(sizeof(GbTrade) == 184, "trade");
-static_assert(sizeof(GbBookOut) == 96, "book out");
-static_assert(sizeof(GbCandOut) == 624, "cand out");
+static_assert(sizeof(GbBookOut) == 112, "book out");
+static_assert(sizeof(GbCandOut) == 688, "cand out");
 static_assert(sizeof(GbLotFill) == 80, "lot fill");
 static_assert(sizeof(GbLot) == 320, "lot");
 static_assert(sizeof(GbFunding) == 56, "funding");

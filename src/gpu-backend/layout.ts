@@ -92,7 +92,28 @@ export const D1In = layout('GbD1In', [
   i('gateR'),
   i('gateC'),
   i('armStart'),
-  i('stopFill')
+  i('stopFill'),
+  // RC 3 (gb.h)
+  i('declOn'),
+  i('declL'),
+  i('declQ'),
+  i('declK'),
+  i('declRef'),
+  i('declEntryDay'),
+  i('earlyOn'),
+  i('earlyE'),
+  i('earlyN'),
+  i('earlyEntryDay'),
+  i('reOn'),
+  i('reSev'),
+  i('reMethod'),
+  i('reD'),
+  i('reU'),
+  i('reUp'),
+  i('reSma'),
+  i('reCool'),
+  i('reMax'),
+  i('pad3')
 ]);
 export const GrowthIn = layout('GbGrowthIn', [
   f('riseFactor'),
@@ -209,7 +230,12 @@ export const BookOut = layout('GbBookOut', [
   i('firstDS'),
   i('status'),
   i('errInfo'),
-  i('pad', 2)
+  i('declineExits'),
+  i('earlyExits'),
+  i('earlyGapExits'),
+  i('reentryArms'),
+  i('reentryBlockedSessions'),
+  i('reentryBlockedMinutes')
 ]);
 export const DD = layout('GbDD', [f('max'), f('peakT'), f('troughT'), f('recoveryT')]);
 export const CandOut = layout('GbCandOut', [
@@ -345,7 +371,7 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const DATASET_VERSION = 2;
 export const REQ_MAGIC = 0x51324247;
 export const RES_MAGIC = 0x52324247;
@@ -391,6 +417,9 @@ export const FEATURE = {
   POOL_GROWTH_FIRST: bit(33),
   POOL_DETAIL: bit(34),
   RISK_METRICS: bit(35),
+  D1_DECLINE_EXIT: bit(36),
+  D1_EARLY_STOP: bit(37),
+  D1_REENTRY: bit(38),
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -400,7 +429,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = (1n << 36n) - 1n; // GB_SUPPORTED
+export const SUPPORTED = (1n << 39n) - 1n; // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -451,7 +480,9 @@ export const CAND_STATUS: Record<number, string> = {
   42: 'a partial sale outside stage full',
   43: 'D1 window expiry disagrees with the episode state',
   44: 'no completed bar',
-  45: 'a device loop exceeded its bound'
+  45: 'a device loop exceeded its bound',
+  46: 'a profitable early-stop exit',
+  47: 'setup or continuation while the re-entry restriction blocks'
 };
 // capacity statuses: re-evaluated on the GPU with larger capacities (never on the CPU)
 export const CAPACITY_STATUSES = new Set([1, 2, 3, 5]);
@@ -466,7 +497,10 @@ export const REASONS = [
   'protective stop gap',
   'initial stop',
   'initial stop gap',
-  'trend exit'
+  'trend exit',
+  'decline exit',
+  'early stop',
+  'early stop gap'
 ];
 // trade kinds (gb.h GbKind)
 export const KINDS = ['deep', 'continuation', 'rise', 'trend_breakout', 'breakout', 'shallow_pullback', 'ma_cross'];

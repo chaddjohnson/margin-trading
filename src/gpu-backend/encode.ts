@@ -19,7 +19,9 @@ import { type EvalOptions, growthNextOpenSupported, isEnabled, poolOptionsOf } f
 import { tieOrderOf } from '../vg-d1-growth-joint/pool.ts';
 import type { Quad } from '../vg-d1-growth-joint/space.ts';
 import { economics, resolution } from '../vg-d1-growth-joint/context.ts';
-import { type RiskConfig2, canonicalConfig2, validateAgainstGrids2 } from '../d1-risk-controls-rc2/config.ts';
+import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
+import { type RiskConfig3, canonicalConfig3, reentryMethods, validateAgainstGrids3 } from '../d1-risk-controls-rc3/config.ts';
+import type { D1RiskControls3 } from '../d1-risk-controls-rc3/config.ts';
 import {
   assertTradingParams,
   entryMethodOf,
@@ -40,7 +42,7 @@ const fraction = (percent: number) => {
 export interface Task {
   k: string;
   quad: Quad;
-  controls: RiskConfig2 | null;
+  controls: RiskConfig2 | RiskConfig3 | null;
   options: EvalOptions;
   detail: boolean;
   risk?: boolean; // the risk-envelope inputs (trade principal loss, banked-capital drawdown)
@@ -227,15 +229,18 @@ export interface D1Encoding {
 export const encodeD1 = (
   door: Door,
   quad: Quad,
-  controls: RiskConfig2 | null,
+  controls: RiskConfig2 | RiskConfig3 | null,
   b: 'D1:GDX' | 'D1:VGT',
   o: EvalOptions
 ): D1Encoding => {
   const s = symbolOf(b) as 'GDX' | 'VGT';
   const fr = frictionOf(o);
-  const c = canonicalConfig2(controls);
+  const c = canonicalConfig3(controls);
   const p = d1StrategyParams(s, quad.d1[s]);
-  const ctl = c?.books[b];
+  const ctl = c?.books[b] as D1RiskControls3 | undefined;
+  const de = ctl?.declineExit;
+  const es = ctl?.earlyStop;
+  const re = ctl?.reentry;
   const ps = ctl?.protectiveStop;
   const h = ctl?.hold;
   const g = ctl?.declineGate;
@@ -247,6 +252,9 @@ export const encodeD1 = (
   if (fr.stopFill !== 'stop') features |= FEATURE.NEXT_OPEN;
   if (fr.stopSlippageBps !== 0) features |= FEATURE.SLIPPAGE;
   if (o.d1Arm === 'native') features |= FEATURE.ARM_START;
+  if (de?.mode === 'on') features |= FEATURE.D1_DECLINE_EXIT;
+  if (es?.mode === 'on') features |= FEATURE.D1_EARLY_STOP;
+  if (re?.mode === 'on') features |= FEATURE.D1_REENTRY;
 
   return {
     values: {
@@ -272,7 +280,27 @@ export const encodeD1 = (
       gateR: g?.mode === 'on' ? g.recoveryTenths : 0,
       gateC: g?.mode === 'on' ? g.maxBlockSessions : 0,
       armStart: o.d1Arm === 'native' ? indexOnOrAfter(door, '2017-06-15') : 0,
-      stopFill: fr.stopFill === 'stop' ? 0 : 1
+      stopFill: fr.stopFill === 'stop' ? 0 : 1,
+      // RC 3 (canonical: a 'full' reference never carries entry-day; cooldown has no expiry)
+      declOn: de?.mode === 'on' ? 1 : 0,
+      declL: de?.mode === 'on' ? de.lossTenths : 0,
+      declQ: de?.mode === 'on' ? de.declineTenths : 0,
+      declK: de?.mode === 'on' ? de.lookbackSessions : 0,
+      declRef: de?.mode === 'on' ? ['clamp', 'full', 'market'].indexOf(de.reference) : 0,
+      declEntryDay: de?.mode === 'on' && de.activation === 'entry-day' ? 1 : 0,
+      earlyOn: es?.mode === 'on' ? 1 : 0,
+      earlyE: es?.mode === 'on' ? es.stopTenths : 0,
+      earlyN: es?.mode === 'on' ? es.sessions : 0,
+      earlyEntryDay: es?.mode === 'on' && es.activation === 'entry-day' ? 1 : 0,
+      reOn: re?.mode === 'on' ? 1 : 0,
+      reSev: re?.mode === 'on' ? re.severityTenths : 0,
+      reMethod: re?.mode === 'on' ? reentryMethods.indexOf(re.method) : 0,
+      reD: re?.mode === 'on' ? (re.deeperTenths ?? 0) : 0,
+      reU: re?.mode === 'on' ? (re.reboundTenths ?? 0) : 0,
+      reUp: re?.mode === 'on' ? (re.upCloses ?? 0) : 0,
+      reSma: re?.mode === 'on' ? (re.smaSessions ?? 0) : 0,
+      reCool: re?.mode === 'on' ? (re.cooldownSessions ?? 0) : 0,
+      reMax: re?.mode === 'on' && re.method !== 'cooldown' && re.maxSessions !== undefined ? re.maxSessions : -1
     },
     features
   };
@@ -301,7 +329,7 @@ const writeStruct = (buf: Buffer, at: number, l: typeof D1In, values: Record<str
 
 // one task → GbCandIn (id = its index in the batch; range offsets relative to the batch's range block)
 export const encodeTask = (door: Door, t: Task, id: number, rangeBase: number, extraFeatures = 0n): Encoded => {
-  validateAgainstGrids2(canonicalConfig2(t.controls), t.quad.d1);
+  validateAgainstGrids3(canonicalConfig3(t.controls), t.quad.d1);
 
   const o = t.options;
   const fr = frictionOf(o);

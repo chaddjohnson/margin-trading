@@ -3,8 +3,9 @@
 Status: **PROPOSAL — not frozen, not authorized, nothing launched.** It becomes a study protocol only after the user's
 review and authorization, written from `docs/research/STUDY_PROTOCOL_TEMPLATE.md` under the standard in force
 (5.0.0, sha256 `68487de7…`), with its own adoption manifest (scope `optimization`, `evaluationBackend` gpu-required) and
-preflight. Official runs are **blocked** until RC 3 has its CUDA port, fresh Apollo parity evidence and a new ACCEPTED
-acceptance record (ENGINEERING_VERIFICATION.md §5). Budgets and resources: EXECUTION_PLAN.md. The domains of every new
+preflight. Official runs are **blocked** until RC 3's CUDA port (done in this assignment on a development binary, bit-identical
+on 20,125 candidates) passes the full acceptance campaign and a new ACCEPTED acceptance record exists
+(ENGINEERING_VERIFICATION.md §5). Budgets and resources: EXECUTION_PLAN.md. The domains of every new
 gene were frozen before any screening result (PROTOCOL.md Appendix A); the screening (SCREENING_RESULTS.md) changed none
 of them and excludes no family.
 
