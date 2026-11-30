@@ -1,0 +1,101 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/d1-downside-protection",
+ "scope": "diagnostic",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-11-30T21:41:03Z",
+ "adoptedAt": "2026-11-30T22:08:06Z",
+ "protocol": {
+  "path": "research/d1-downside-protection/PROTOCOL.md",
+  "sha256": "0829798709abee299b794e8e3107ce6620a420810b2c81a77a9ed4c4e1e4a4f9"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-30"
+  },
+  "commonCompleteEndpoint": "2026-10-30"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53395054,
+   "sha256": "2ee06310f2fa8926220fd9629c093ba77fe5d35fd2515da7f7c54caa50b5412e",
+   "through": "2026-10-30"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 80036100,
+   "sha256": "77dba9b21c4b684996283e7b8f17917696139f890441b1ca900d664b59ea5049",
+   "through": "2026-10-30"
+  }
+ },
+ "objective": {
+  "prioritizes": "not-applicable",
+  "primaryRule": "No primary and no roles: the development screening of fixed incumbents with opt-in D1 mechanism overlays selects, ranks for adoption and excludes nothing (AD1). The later optimization campaign is a separate proposal for the user's review (OPTIMIZATION_PROTOCOL_PROPOSED.md), not authorized by this manifest.",
+  "roles": []
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 35000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget (not peak account equity)"
+ },
+ "budget": {
+  "distinctProposals": 0,
+  "backendEvaluations": 20000,
+  "notes": "No search proposals. backendEvaluations caps fresh CPU pooled evaluations on the development door D24: the 7,125-configuration frozen screening design (PROTOCOL.md section 5) once, its pilot (benchmarks only), the baseline and path diagnostics (S1, S2), engineering tests on D24 and the CPU references of the S7 GPU parity cross-check. Synthetic fixtures are not counted."
+ },
+ "evaluationBackend": {
+  "policy": "non-official-cpu",
+  "purpose": "diagnostic",
+  "justification": "A development-only diagnostic of fixed incumbent phenotypes with opt-in RC 3 overlays (brief section 7): no fitness, promotion, qualification, selection or optimization validation depends on it, and the later optimization domains are frozen before any result (PROTOCOL.md AD3, Appendix A). The official GPU path cannot evaluate RC 3 until a new acceptance, which this assignment does not run. Never official optimization evidence (standard 5.0.0 section 9.8); a non-official GPU parity cross-check (purpose parity-test) follows the CUDA port."
+ },
+ "chronologicalConsequence": "not applicable: a diagnostic with no search for selection and no chronological verdict (AD2)",
+ "deviations": [
+  {
+   "id": "AD1",
+   "section": "\u00a72.3",
+   "kind": "adaptation",
+   "description": "no roles, no primary, no Pareto selection; nothing is selected or excluded",
+   "justification": "brief section 7: fixed-phenotype screening, not a re-optimization; a fixed-phenotype failure never excludes a family",
+   "userAgreement": null
+  },
+  {
+   "id": "AD2",
+   "section": "\u00a74",
+   "kind": "adaptation",
+   "description": "no search, no earlier-cutoff folds, no chronological verdict: fixed prespecified grids on fixed incumbents over the development door D24",
+   "justification": "brief section 7 and section 8 (the campaign with folds is proposed, not launched)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "\u00a79.1",
+   "kind": "adaptation",
+   "description": "the screening runs on the CPU under the non-official purpose diagnostic",
+   "justification": "not an official evaluation: nothing official depends on it and the optimization domains are frozen beforehand (PROTOCOL.md Appendix A); the accepted GPU path cannot evaluate RC 3 before a new acceptance",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "\u00a71.2",
+   "kind": "adaptation",
+   "description": "validation and post-validation data are not opened; no continuous full-history run in this assignment",
+   "justification": "brief section 2 and section 7: no validation or holdout runs in this stage",
+   "userAgreement": null
+  }
+ ]
+}
