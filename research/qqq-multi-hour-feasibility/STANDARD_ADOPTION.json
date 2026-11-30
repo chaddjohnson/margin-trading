@@ -1,0 +1,94 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/qqq-multi-hour-feasibility",
+ "scope": "diagnostic",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-11-30T09:03:42Z",
+ "adoptedAt": "2026-11-30T09:34:32Z",
+ "protocol": {
+  "path": "research/qqq-multi-hour-feasibility/PROTOCOL.md",
+  "sha256": "7ee2df7798014eb3a9ee02f60bf533795b9724487d6e545b17e03e0e4224986f"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-30"
+  },
+  "commonCompleteEndpoint": "2026-10-30"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "QQQ": {
+   "file": "data/QQQ/data.csv",
+   "bytes": 119166356,
+   "sha256": "54824d9cb39d21fe3239ce6dd02704188934ba570ee11875f568010fd63ba630",
+   "through": "2026-10-30"
+  }
+ },
+ "objective": {
+  "prioritizes": "not-applicable",
+  "primaryRule": "none: a development-only descriptive feasibility diagnostic; no candidate, primary, role, ranking or selection exists (PROTOCOL.md §1, §7)",
+  "roles": []
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 35000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget (not peak account equity); a reference for later studies only — this study runs no funded replay and claims no compliance"
+ },
+ "budget": {
+  "distinctProposals": null,
+  "backendEvaluations": null,
+  "notes": "No strategy search: no candidate proposals and no backend evaluations in the standard's sense. Descriptive observations (clock anchors, every-minute baseline anchors, fixed event types) are counted in results/market/event-counts.csv; the non-official GPU/CPU benchmark's fixed-workload configuration evaluations are counted in results/gpu/ as benchmark work, never as proposals or optimization evaluations."
+ },
+ "evaluationBackend": {
+  "policy": "non-official-cpu",
+  "purpose": "diagnostic",
+  "justification": "No official evaluation exists: nothing is searched, scored for selection, promoted, qualified or validated. Descriptive diagnostics run on the CPU under purpose diagnostic; the isolated FSW CUDA adapter runs under purposes benchmark/parity-test outside the official gate (PROTOCOL.md AD4, §12). Never official optimization evidence (§9.8)."
+ },
+ "deviations": [
+  {
+   "id": "AD1",
+   "section": "§0.1",
+   "kind": "adaptation",
+   "description": "Scope diagnostic for a development-only descriptive feasibility and infrastructure study that opens no validation data and has no frozen selection.",
+   "justification": "The standard's only non-search adoption path; the brief §0.1 directs the repository's diagnostic path for development-only diagnostics and infrastructure work. Inapplicable items are mapped in STANDARD_COMPLIANCE_MAP.md.",
+   "userAgreement": null
+  },
+  {
+   "id": "AD2",
+   "section": "§1.3",
+   "kind": "adaptation",
+   "description": "The R1 validation window and its common complete endpoint 2026-10-30 are declared and verified from timestamps only; the window is never opened for market analysis.",
+   "justification": "Brief §2.1: no strategy or opportunity analysis on 2025–2026; metadata-only integrity and coverage checks are allowed.",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§6.3",
+   "kind": "adaptation",
+   "description": "Observed resource use is reported instead of an optimization pilot's worker-count tuning; the CPU/GPU throughput benchmark is Priority 1C content.",
+   "justification": "§6.3 allows diagnostics to report observed use; the study chooses no search configuration.",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§9.3",
+   "kind": "adaptation",
+   "description": "GPU timing/parity uses an isolated non-official CUDA adapter (purposes benchmark/parity-test) outside src/gpu-backend and the official gate.",
+   "justification": "The accepted evaluator cannot express multi-hour minute semantics (FEATURE_MATRIX: session-hold unit and intraday Growth resolution refused); §9.8 permits non-official GPU tools; no evaluation-manifest or enforcement file changes.",
+   "userAgreement": null
+  }
+ ]
+}

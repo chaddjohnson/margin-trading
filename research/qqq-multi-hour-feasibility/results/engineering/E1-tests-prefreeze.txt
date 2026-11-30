@@ -1,0 +1,34 @@
+▶ qqq-multi-hour-feasibility: exits on the scheduled trading clock
+  ✔ enters at the open of the anchor minute and exits h scheduled minutes later (1.385819ms)
+  ✔ censors an exit whose minute is missing beyond the 5-minute tolerance (never interpolated) (0.521884ms)
+  ✔ exits at the closing print when the horizon ends exactly at the close (0.382572ms)
+  ✔ continues into the next session on the trading clock (overnight = 0 minutes) and counts calendar nights (0.541103ms)
+  ✔ censors exits beyond the door (0.128351ms)
+  ✔ records no entry when no bar is present within the tolerance (0.198392ms)
+✔ qqq-multi-hour-feasibility: exits on the scheduled trading clock (3.726144ms)
+▶ qqq-multi-hour-feasibility: path extremes and barrier first passage
+  ✔ classifies a bar touching both barriers as ambiguous, never favourable-first (0.477014ms)
+  ✔ resolves a gap through the adverse barrier at the next session open (a gap, beyond the barrier) (0.687574ms)
+  ✔ separates a touch of the target from a penetration by one cent, and times the touch (0.407042ms)
+  ✔ includes the exit price in the extremes (MFE ≥ realized return ≥ MAE) (0.424943ms)
+  ✔ computes exact fractional-share net returns with per-side costs and calendar-night financing (0.065281ms)
+✔ qqq-multi-hour-feasibility: path extremes and barrier first passage (2.219205ms)
+▶ qqq-multi-hour-feasibility: causal event detectors
+  ✔ fires a breakout only on the first close above the previous window high, with the refractory period (2.832749ms)
+  ✔ fires the opening-range breakout once, after the first 30 minutes (2.015593ms)
+  ✔ arms a same-session dip, observes stabilization and rebound confirmations causally, and re-arms only after recovery (1.234168ms)
+  ✔ requires the M3 uptrend precondition at arming (1.226988ms)
+  ✔ lets the cross-session reference see the previous session high (and the same-session reference not) (2.017233ms)
+✔ qqq-multi-hour-feasibility: causal event detectors (9.478602ms)
+▶ qqq-multi-hour-feasibility: bins and the bootstrap
+  ✔ bins signed magnitudes with lower-inclusive edges (0.120281ms)
+  ✔ is deterministic and refuses sparse cells (1.724811ms)
+✔ qqq-multi-hour-feasibility: bins and the bootstrap (1.912953ms)
+ℹ tests 18
+ℹ suites 4
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.184114
