@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** UPDATED_AT (clock, UTC). **Status: COMPLETE** — Priorities 1 and 2 done; **stopped at the end of Priority 2
+- **Updated:** 2026-11-30T10:11Z (clock, UTC). **Status: COMPLETE** — Priorities 1 and 2 done; **stopped at the end of Priority 2
   for user review** (brief §9 item 6). No strategy was searched, tuned, selected, validated or deployed; no 2025–2026 market
   outcome was analyzed; nothing was merged into `main`.
 - **Outcome:** momentum — *insufficient evidence for the tested horizon and observations*; dip recovery — *insufficient
@@ -32,7 +32,7 @@
   service untouched.
 - Containment: `qqqmh.slice` with MemoryHigh=44G, MemoryMax=48G, MemorySwapMax=0 applied at runtime
   (`tools/qqq-multi-hour-feasibility/launch.sh`; O1 discloses that the first three units had the limits on the unit only).
-  Observed unit peaks: analysis 1.15 GiB, FSW parity 1.2 GiB, npm test NPM_TEST_PEAK; GPU device use ≤ 70 MB per process.
+  Observed unit peaks: analysis 1.15 GiB, FSW parity 1.2 GiB, npm test 7.9 GiB; GPU device use ≤ 70 MB per process.
 - Credentials: Alpaca keys from the git-ignored `.env`, loaded only into download/quote subprocesses; never printed.
 
 ## Data and doors (no data in git)
@@ -68,7 +68,7 @@
 | Interruption test | PASS | `results/engineering/interruption-test.json` `1d65f9e1…` |
 | A2 checks | complete, sealed | `capacity-vgt-style.json` `7816197b…`, `results/data/exdate-check.json` |
 | Reports | complete | REPORT.md, MARKET_BEHAVIOR.md, EXECUTION_FEASIBILITY.md, GPU_READINESS.md, DATA_AUDIT.md, PRIOR_EVIDENCE_AND_INFRA_AUDIT.md |
-| Final checks | NPM_TEST_RESULT; preflight PASS; seals SEALS_RESULT; policy test 11/11 | `results/final/` |
+| Final checks | `npm test` 1,959 tests: 1,955 pass, **0 fail**, 4 skipped (the known data-pinned skips), 4 m 44 s; preflight PASS; seals 56/56 verified; policy test 11/11; acceptance VERIFIED (end) | `results/final/` |
 
 Seals: `results/seals.jsonl` (verify with `tools/qqq-multi-hour-feasibility/seal.ts --verify`). Resume semantics: every
 stage is complete; a replay of the market stage is deterministic (interruption test) but must not overwrite the sealed
@@ -98,4 +98,11 @@ only.
 
 ## Delivery
 
-DELIVERY_RECORD
+- Reports commit `9301c961` pushed to `origin/research/qqq-multi-hour-feasibility` and verified with `git ls-remote`
+  (remote = local `9301c961f28cf84b3254eda4f1df2df48065d13f`; committed 10:08:28Z, pushed 10:08:42Z per the remote-tracking reflog). The full `npm test` ran
+  10:06:11Z → 10:10:55Z on the working tree that became `9301c961` during the run (no source file changed; the sealed
+  summary's wording "HEAD 9301c961" refers to that tree).
+- The final commit (this checkpoint, `results/final/npm-test.txt`, `seals-verify.txt`) is pushed the same way
+  (`getent hosts github.com && timeout 120 git push origin research/qqq-multi-hour-feasibility`, outside the sandbox) and
+  verified with `git ls-remote origin research/qqq-multi-hour-feasibility`; its hash is reported in the session's final
+  message. Nothing was merged into `main`, force-pushed or deployed.
