@@ -25,11 +25,11 @@ FILES = ['FROZEN_SELECTION.json', 'results/sequential.json', 'results/validation
 CEILING = 35_000
 
 
-def fresh(case):
+def fresh(case, extra=()):
     root = os.path.join(SCRATCH, case)
     if os.path.exists(root):
         shutil.rmtree(root)
-    for rel in FILES:
+    for rel in [*FILES, *extra]:
         os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
         shutil.copyfile(os.path.join(STUDY, rel), os.path.join(root, rel))  # real copies, never links
     return root
@@ -57,6 +57,8 @@ def run(root):
 with open(os.path.join(STUDY, 'results', 'outcome.json'), encoding='utf-8') as f:
     OUTCOME = json.load(f)
 FIN = OUTCOME['finalists']
+with open(os.path.join(STUDY, 'FROZEN_SELECTION.json'), encoding='utf-8') as f:
+    FZ_FIN = json.load(f)['finalists']
 PRIM = [f for f in FIN if f['primary']]
 P0 = PRIM[0]                                  # a primary finalist (every case below targets identities that exist)
 OTHER_ARM = [a for a in 'DGCJS' if a != P0['arm']][0]
@@ -157,6 +159,21 @@ def m_subject_lots(s):          # arm selection: the C24 primary's lot count for
     e['centre']['episodes'] = max(e['centre']['episodes'], 100)
 
 
+def m_embedded_rows(fz):        # FROZEN_SELECTION (A1): a lot row removed from a primary's embedded rows (no cache in the copy)
+    f = [f for f in fz['finalists'] if f['arm'] == P0['arm'] and f['id'] == P0['id']][0]
+    f['lotRows']['rows'] = f['lotRows']['rows'][:-1]
+
+
+P0_ROWS = [s['file'] for f in FZ_FIN if f['arm'] == P0['arm'] and f['id'] == P0['id'] for s in f['lotRows']['sources']]
+P0_ROWS = [r[len('research/msft-d1-growth/'):] for r in P0_ROWS]
+
+
+def m_cache_rows(rows):         # the lot-rows cache (A1): a closed lot's entry date moved (the embedded copy kept)
+    x = [y for y in rows if y['label'] == P0['label']][0]
+    r = [r for r in x['rows'] if r['reason'] != 'open'][0]
+    r['entry'] = ('2016' if r['entry'][:4] != '2016' else '2017') + r['entry'][4:]
+
+
 CASES = [
     ('flip a V flag (validation row)', 'results/validation/validation.json', m_flip_v, 'V1–V3 recomputed from the raw figures'),
     ('raw validation P&L changed, flags kept', 'results/validation/validation.json', m_raw_net, 'V1–V3 recomputed from the raw figures'),
@@ -174,7 +191,11 @@ CASES = [
     ('development-only list forged in the outcome', 'results/outcome.json', m_devonly, 'development-only set equals'),
     ('outcome c flag flipped', 'results/outcome.json', m_outcome_c, 'the outcome V1–V3, c and d equal'),
     ('outcome validation set to null (P6-TSLA defect)', 'results/outcome.json', m_outcome_null, 'never validation null'),
-    ('arm-selection lot count forged across ES1', f'results/selection/C24-{P0["arm"]}.json', m_subject_lots, 'd (ES1–ES3) recomputed'),
+    # the forged lot count must fail the recomputed ES1–ES3 (per flag, or the aggregate d when it flips; d need not flip when
+    # another ES item already fails)
+    ('arm-selection lot count forged across ES1', f'results/selection/C24-{P0["arm"]}.json', m_subject_lots, 'ES1–ES3 recomputed'),
+    ('embedded lot rows forged (A1; a row removed)', 'FROZEN_SELECTION.json', m_embedded_rows, 'lot rows (embedded) agree with the sealed C24 evidence'),
+    ('lot-rows cache forged (A1; an entry date moved)', P0_ROWS[0], m_cache_rows, 'embeds equal the lot-rows file', P0_ROWS),
 ]
 
 os.makedirs(SCRATCH, exist_ok=True)
@@ -182,13 +203,13 @@ results = []
 base = fresh('unmodified')
 code, failed, err = run(base)
 results.append({'case': 'unmodified copy', 'exit': code, 'expected': 'exit 0, no failure', 'pass': code == 0 and not failed, 'failed': failed, 'stderr': err})
-for name, rel, fn, needle in CASES:
-    root = fresh(name.replace(' ', '-').replace('/', '-').replace('(', '').replace(')', ''))
+for name, rel, fn, needle, *extra in CASES:
+    root = fresh(name.replace(' ', '-').replace('/', '-').replace('(', '').replace(')', '').replace(';', ''), extra[0] if extra else ())
     rw(root, rel, fn)
     code, failed, err = run(root)
     semantic = [f for f in failed if needle in f]
     results.append({'case': name, 'file': rel, 'exit': code, 'expected': f'exit 1 and a failure containing "{needle}"',
-                    'pass': code == 1 and bool(semantic), 'semanticFailures': semantic,
+                    'pass': code == 1 and bool(semantic), 'semanticFailures': semantic, 'failed': failed,
                     'hashFailures': [f for f in failed if 'sha256' in f], 'stderr': err})
     shutil.rmtree(root)
 shutil.rmtree(base)

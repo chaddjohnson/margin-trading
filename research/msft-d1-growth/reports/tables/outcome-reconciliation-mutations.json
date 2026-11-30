@@ -1,0 +1,397 @@
+{
+ "kind": "P9-MSFT reconciliation mutation tests (report-only; tools/msft-d1-growth/reconcile-mutations.py)",
+ "ok": true,
+ "cases": 20,
+ "passed": 20,
+ "results": [
+  {
+   "case": "unmodified copy",
+   "exit": 0,
+   "expected": "exit 0, no failure",
+   "pass": true,
+   "failed": [],
+   "stderr": ""
+  },
+  {
+   "case": "flip a V flag (validation row)",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"V1\u2013V3 recomputed from the raw figures\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): V1\u2013V3 recomputed from the raw figures equal the row flags"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): V1\u2013V3 recomputed from the raw figures equal the row flags"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "raw validation P&L changed, flags kept",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"V1\u2013V3 recomputed from the raw figures\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): V1\u2013V3 recomputed from the raw figures equal the row flags"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): V1\u2013V3 recomputed from the raw figures equal the row flags",
+    "the outcome development-only set equals the recomputed set (3)",
+    "(D, rc2-a30872b6f620c3d7): the outcome V1\u2013V3, c and d equal the recomputation"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "duplicate a validation row",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"exactly one selected validation row\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 2; cross-arm 0)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 2; cross-arm 0)",
+    "no two selected validation rows share an identity",
+    "the outcome lists every finalist exactly once"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "cross-arm validation row",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"exactly one selected validation row\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 1)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 1)",
+    "the outcome lists every finalist exactly once"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "validation row re-kinded as a control",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"exactly one selected validation row\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 0)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 0)",
+    "the outcome lists every finalist exactly once"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "validation row with a forged candidate label",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"the row label equals the finalist label\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): the row label equals the finalist label (consistency only)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): the row label equals the finalist label (consistency only)"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "validation row removed (missing identity)",
+   "file": "results/validation/validation.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"exactly one selected validation row\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 0)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): exactly one selected validation row has this identity (found 0; cross-arm 0)",
+    "the outcome lists every finalist exactly once"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/results/validation/validation.json sha256 27bb2076bda14f77\u2026",
+    "seal log entry of research/msft-d1-growth/results/validation/validation.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "finalist removed from FROZEN_SELECTION",
+   "file": "FROZEN_SELECTION.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"frozen finalist identities equal the re-derived set\"",
+   "pass": true,
+   "semanticFailures": [
+    "the frozen finalist identities equal the re-derived set (18 vs 19)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256",
+    "the frozen finalist identities equal the re-derived set (18 vs 19)"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "frozen finalist id replaced",
+   "file": "FROZEN_SELECTION.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"frozen finalist identities equal the re-derived set\"",
+   "pass": true,
+   "semanticFailures": [
+    "the frozen finalist identities equal the re-derived set (19 vs 19)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256",
+    "the frozen finalist identities equal the re-derived set (19 vs 19)"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "frozen sufficiency flag forged",
+   "file": "FROZEN_SELECTION.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"d (ES1\u2013ES3) recomputed\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): d (ES1\u2013ES3) recomputed (False) equals the frozen flag (True)"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): d (ES1\u2013ES3) recomputed (False) equals the frozen flag (True)"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "sequential supported flag forged",
+   "file": "results/sequential.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"supported recomputed\"",
+   "pass": true,
+   "semanticFailures": [
+    "sequential D: supported recomputed (False) equals the sealed flag (True)"
+   ],
+   "failed": [
+    "frozen selection quotes research/msft-d1-growth/results/sequential.json sha256 a22242d63650479d\u2026",
+    "seal log entry of research/msft-d1-growth/results/sequential.json equals its sha256",
+    "sequential D: supported recomputed (False) equals the sealed flag (True)"
+   ],
+   "hashFailures": [
+    "frozen selection quotes research/msft-d1-growth/results/sequential.json sha256 a22242d63650479d\u2026",
+    "seal log entry of research/msft-d1-growth/results/sequential.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "sequential drawdown forged",
+   "file": "results/sequential.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"supported recomputed\"",
+   "pass": true,
+   "semanticFailures": [
+    "sequential D: supported recomputed (True) equals the sealed flag (False)"
+   ],
+   "failed": [
+    "frozen selection quotes research/msft-d1-growth/results/sequential.json sha256 a22242d63650479d\u2026",
+    "seal log entry of research/msft-d1-growth/results/sequential.json equals its sha256",
+    "sequential D: supported recomputed (True) equals the sealed flag (False)",
+    "sequential D: the verdict text agrees with the recomputed flag",
+    "(D, rc2-a30872b6f620c3d7): b recomputed (True) equals the frozen flag (False)"
+   ],
+   "hashFailures": [
+    "frozen selection quotes research/msft-d1-growth/results/sequential.json sha256 a22242d63650479d\u2026",
+    "seal log entry of research/msft-d1-growth/results/sequential.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "candidate list forged in the outcome",
+   "file": "results/outcome.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"outcome candidates equal\"",
+   "pass": true,
+   "semanticFailures": [
+    "the outcome candidates equal the recomputed set (0)"
+   ],
+   "failed": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256",
+    "the outcome candidates equal the recomputed set (0)"
+   ],
+   "hashFailures": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "development-only list forged in the outcome",
+   "file": "results/outcome.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"development-only set equals\"",
+   "pass": true,
+   "semanticFailures": [
+    "the outcome development-only set equals the recomputed set (2)"
+   ],
+   "failed": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256",
+    "the outcome development-only set equals the recomputed set (2)"
+   ],
+   "hashFailures": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "outcome c flag flipped",
+   "file": "results/outcome.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"the outcome V1\u2013V3, c and d equal\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): the outcome V1\u2013V3, c and d equal the recomputation"
+   ],
+   "failed": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): the outcome V1\u2013V3, c and d equal the recomputation"
+   ],
+   "hashFailures": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "outcome validation set to null (P6-TSLA defect)",
+   "file": "results/outcome.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"never validation null\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): never validation null (the P6-TSLA defect)"
+   ],
+   "failed": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): never validation null (the P6-TSLA defect)"
+   ],
+   "hashFailures": [
+    "seal log entry of research/msft-d1-growth/results/outcome.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "arm-selection lot count forged across ES1",
+   "file": "results/selection/C24-D.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"ES1\u2013ES3 recomputed\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): ES1\u2013ES3 recomputed equal the frozen ones"
+   ],
+   "failed": [
+    "(D, rc2-a30872b6f620c3d7): its 7 lot rows (embedded) agree with the sealed C24 evidence",
+    "(D, rc2-a30872b6f620c3d7): ES1\u2013ES3 recomputed equal the frozen ones"
+   ],
+   "hashFailures": [],
+   "stderr": ""
+  },
+  {
+   "case": "embedded lot rows forged (A1; a row removed)",
+   "file": "FROZEN_SELECTION.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"lot rows (embedded) agree with the sealed C24 evidence\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): its 6 lot rows (embedded) agree with the sealed C24 evidence"
+   ],
+   "failed": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256",
+    "(D, rc2-a30872b6f620c3d7): its 6 lot rows (embedded) agree with the sealed C24 evidence"
+   ],
+   "hashFailures": [
+    "outcome quotes research/msft-d1-growth/FROZEN_SELECTION.json sha256 190a8b62a4fe6d9b\u2026",
+    "seal log entry of research/msft-d1-growth/FROZEN_SELECTION.json equals its sha256"
+   ],
+   "stderr": ""
+  },
+  {
+   "case": "lot-rows cache forged (A1; an entry date moved)",
+   "file": "cache/lot-rows/C24-D-refine.json",
+   "exit": 1,
+   "expected": "exit 1 and a failure containing \"embeds equal the lot-rows file\"",
+   "pass": true,
+   "semanticFailures": [
+    "(D, rc2-a30872b6f620c3d7): the rows FROZEN_SELECTION.json embeds equal the lot-rows file"
+   ],
+   "failed": [
+    "(D, rc2-a30872b6f620c3d7): the rows FROZEN_SELECTION.json embeds equal the lot-rows file",
+    "(D, rc2-a30872b6f620c3d7): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc1-a1258464063e8bbf): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc1-5bb64a35c8b4fcf8): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc2-020e045cc5a36d0c): the embedded rows' source files hash to the quoted sha256"
+   ],
+   "hashFailures": [
+    "(D, rc2-a30872b6f620c3d7): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc1-a1258464063e8bbf): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc1-5bb64a35c8b4fcf8): the embedded rows' source files hash to the quoted sha256",
+    "(D, rc2-020e045cc5a36d0c): the embedded rows' source files hash to the quoted sha256"
+   ],
+   "stderr": ""
+  }
+ ]
+}

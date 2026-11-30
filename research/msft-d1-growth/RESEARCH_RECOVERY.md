@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-11-30T05:11Z (clock, UTC; the previous update 2026-11-29T22:27Z; revision `f79a8b83` said 22:24Z, an estimate written without reading the clock — it was committed at 22:20:49Z). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
+- **Updated:** 2026-11-30T05:25Z (clock, UTC; earlier updates 05:18Z, 05:11Z and 2026-11-29T22:27Z; revision `f79a8b83` said 22:24Z, an estimate written without reading the clock — it was committed at 22:20:49Z). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
   **C19 COMPLETE** (commits `e84cced1` → `4b99360f`), **C21 COMPLETE** (last chain commit `5b29318e`), **C23 COMPLETE**
   (2026-11-29T16:07:38Z → 22:19:28Z, last chain commit `7e5c2a2d`; the sealed sequential verdicts `results/sequential.json`
   `a22242d6…` were committed `d4117aed` before D24 training opens: **all five chronological procedures are unsupported**);
@@ -25,13 +25,39 @@
   frozen `e014f8db…`); `AMENDMENTS.md` A1; commit; relaunch the same C24 chain command (idempotent: it skips sealed stages and
   resumes at freeze-selection). The reconciler (`tools/`, non-official) reads the embedded rows.
   **Done 2026-11-30T05:14Z:** fix `483acb8d` (study tests 44/44, root tsc 0 errors, eslint 0 errors; a non-official dry run of
-  `finalistsOf('C24')` gave all 19 finalists with rows and sources), A1 sealed. Next: commit A1 + `AMENDMENTS.md`, relaunch C24.
+  `finalistsOf('C24')` gave all 19 finalists with rows and sources), A1 sealed and committed `3571e28a`; seals verified (141 ok).
+  **C24 chain relaunched** 2026-11-30T05:15:32Z as unit `msft9-chain-C24b` (harness task `bfccyo16h`, log
+  `cache/logs/chain-C24b.log`; the first log `chain-C24.log` is kept): freeze-selection 05:15:33Z → `2e983d14`
+  (`FROZEN_SELECTION.json` `190a8b62a4fe6d9b…`), authorize-full → `6755fefa` (`results/doors/FULL-authorization.json`
+  `dfcafda1093751fc…`), **validation on FULL once** (door opened 05:15:41Z) → `cd74600e` (`results/validation/validation.json`
+  `27bb2076bda14f77…`), outcome 05:16:13Z → `b7bbf3db` (`results/outcome.json` `ebc48c2ea97dde6f…`). C24 selection
+  `results/selection/C24.json` `173d9b5e116f32af…`. **OUTCOME: NO QUALIFYING MSFT CANDIDATE**; development-qualified without
+  chronological support (a ∧ ¬b ∧ c, ES met): J `C24/J/refine/J.D1.h0.s1/R104#1 profit` (`rc2-e3599483f1a18904`) and S
+  `C24/S/refine/S.C24F1.h2.s0/R105#1 profit` (`rc2-790d70a8d5a2cae1`). **C24 COMPLETE: `CHAIN COMPLETE` 2026-11-30T05:24:38Z**, unit
+  exit 0. The zstd commit `bf0caedd` also carries the door-log lines the diagnostics appended. Seals verified: 145 ok, 0 failed.
+  Storage: 73 archives, 447.04 GB → 29.18 GB, no original left. 310 GB free. `git diff main HEAD -- apps/` is empty.
+  **Post-outcome (report-only):** dividends fetched 2026-11-30T05:17:06Z →
+  `cache/independent/yahoo-MSFT-dividends-2016-2026.json` sha256 `546dd901ff6fdf91…` (17,396 bytes; 43 ex-dates 2016-02-16 →
+  2026-08-20, no split; $6.13/share in 2025-01-01 → 2026-10-30); **diagnostics running** since 2026-11-30T05:17:25Z (unit
+  `msft9-diag`, harness task `b1sqbyzsk`, log `cache/logs/diag.log`): **DIAG COMPLETE** 2026-11-30T05:18:43Z, exit 0
+  (`reports/diagnostics/`). **Reconciliation:** `tools/msft-d1-growth/reconcile.py` 473/473 checks. The 19 finalists' rows
+  were read from the cache and checked against the embedded copies and their source sha256. **Mutations:**
+  `reconcile-mutations.py` 20/20. Two report-only tool defects were fixed after the first run and before any report
+  relied on them (to disclose):
+  - the reconciler crashed instead of failing the named check on a null validation;
+  - the forged-lot-count case required the aggregate `d` flag to flip, but ES3 already failed for that primary. It now
+    requires the per-flag ES1–ES3 check.
+  Two A1 cases were added: forged embedded rows and a forged cache file.
+  **Generated:** `analyze.ts`, `tables-md.ts`, `arm-reports.ts` (narratives pending), `gpu-jobs.py` (73 jobs, 1,168/1,168
+  attestation checks, 1,314/1,314 parity, 111,547,331 GPU evaluations, CPU-scored 0) and `search-report.py`.
+  **Corrections to the drafts:** CHRONOLOGICAL_VALIDATION said 9 of 15 fold slices breach; the sealed slices show **8**.
+  Only 5 of 14 C24 role holders pass V1–V3. Both are fixed.
 - **Brief:** `brief/BRIEF.md` (256 lines, 28,460 bytes, sha256 `562e12eb3ab85ae1013bcda139cc7329e42ad80508bc9b1957f38ae116e6aad5`,
   read in full to its final line 2026-11-28T08:20Z). It authorizes implementation and the full optimization after the
   data, protocol-freeze and CPU/GPU gates; commit and push of the research branch; no trading, broker, deployment,
   adoption, merge into `main`, combination with any other security, or start of the additional-stocks study.
 - **Protocol:** `PROTOCOL.md` P9-MSFT 1.0.0 sha256 `a0ff207e246a263898804aa56861a03c0be637c11164840478ee1acdfcf184d4`; freeze record `results/protocol-freeze.json` `1c64559a4be976a9e0bffdb7f934d63ac1d8bca1c2a5029678e231b024d03aa7`; code digest `e014f8db…` frozen; **amendment A1** (code, 2026-11-30T05:14:42Z: digest → `e72340eacf1f1f9a…`, sealed `results/amendments/A1.json` `686ab9cd90f5d9e3…`, fix commit `483acb8d`; `AMENDMENTS.md` A1).
-- **Next step:** wait for C24 (do not relaunch while the unit is active; resume after an interruption with the same command from the repository root: `tools/msft-d1-growth/launch.sh msft9-chain-C24 $PWD/research/msft-d1-growth/cache/logs/chain-C24.log --wait -- /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C24`). After `CHAIN COMPLETE`: the post-outcome steps in "Phases 6–8 plan" below.
+- **Next step:** write the narratives (`reports/narrative/{D,G,C,J,S,SEARCH,FINAL,RECON}.md`) and the hand-written reports, regenerate (`arm-reports.ts`, `search-report.py`, `final-md.py`), then steps 7–8 of "Phases 6–8 plan" (verify, commit, push, bundle). No official stage remains; **never reopen FULL** (`results/validation/validation.json` exists). Steps 1–6's computations are done.
 
 ## Environment
 

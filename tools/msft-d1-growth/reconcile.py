@@ -8,7 +8,11 @@
 #   2. each finalist's development flag a (= Q1–Q6 at C24), chronological flag b (= the arm's primary AND the arm's
 #      sequential procedure supported, recomputed from the sequential record's own net, drawdown and fold labels) and
 #      sufficiency flag d (ES1–ES3 recomputed from the sealed C24 centre and lot rows: ≥ 10 lots, ≥ 3 per family for C/J/S;
-#      ≥ 5 episodes and ≥ 4 entry years; top winning episode share ≤ 0.5);
+#      ≥ 5 episodes and ≥ 4 entry years; top winning episode share ≤ 0.5). Amendment A1: the sealed evidence keeps only
+#      `rowsKept`; the per-lot rows are read from the qualification jobs' lot-rows files (cache/lot-rows/C24-<arm>-*.json)
+#      when present, otherwise from the rows FROZEN_SELECTION.json embeds — either way checked here against every exact
+#      field of the sealed selection evidence, and (when the cache is present) the embedded rows and their source hashes
+#      are checked against it;
 #   3. the join of every finalist to exactly one FULL validation row of kind 'selected' with the same (arm, id) (a missing,
 #      duplicate, cross-arm or label-conflicting row fails); V1–V3 recomputed from the row's raw validation P&L, reset
 #      validation DD and whole-run DD;
@@ -66,12 +70,71 @@ def repo_path(rel):
     return os.path.join(ROOT, rel[len(pre):]) if rel.startswith(pre) else os.path.join(REPO, rel)
 
 
-def sufficiency(arm, e):
+LOT_ROWS = os.path.join(ROOT, 'cache', 'lot-rows')
+
+
+def cache_rows(arm, label):
+    # the qualification jobs' lot-rows files of the arm at C24 (every stage file present), by label
+    if not os.path.isdir(LOT_ROWS):
+        return None
+    hits, files = [], {}
+    for fn in sorted(os.listdir(LOT_ROWS)):
+        if fn.startswith(f'C24-{arm}-') and fn.endswith('.json'):
+            p = os.path.join(LOT_ROWS, fn)
+            files[f'research/msft-d1-growth/cache/lot-rows/{fn}'] = sha(p)
+            hits += [y['rows'] for y in load(p) if y['label'] == label]
+    return {'hits': hits, 'files': files} if files else None  # no file of this arm here (a partial copy): use the embedded rows
+
+
+def rows_agree(e, rows):
+    # an independent re-implementation of outcome.ts lotRowsFor's checks against the sealed evidence
+    rk, c = e['risk'], e['centre']
+    closed = [r for r in rows if r['reason'] != 'open']
+    opened = [r for r in rows if r['reason'] == 'open']
+    by_book = {}
+    for r in rows:
+        by_book[r['book']] = min(by_book.get(r['book'], math.inf), r['mae'])
+    d1 = sum(1 for r in rows if r['book'].startswith('D1:'))
+    g = sum(1 for r in rows if r['book'].startswith('G:'))
+    ol = rk.get('openLot')
+    return (len(rows) == rk.get('rowsKept') == rk['lots'] == c['lots']
+            and d1 + g == len(rows) and d1 == c['fam']['D1']['lots'] and g == c['fam']['G']['lots']
+            and sum(1 for r in closed if r['net'] < 0) == rk['losing']
+            and (min(r['net'] for r in closed) if closed else None) == rk['worstRealized']
+            and (min(r['mae'] for r in rows) if rows else 0) == rk['mae']['worst']
+            and by_book == rk['maeByBook']
+            and len(opened) <= 1
+            and ((ol is not None and (ol['entry'], ol['book']) == (opened[0]['entry'], opened[0]['book'])) if opened else ol is None)
+            and abs(sum(r['net'] for r in rows) - rk['net']) <= 0.01)
+
+
+def finalist_rows(arm, e, embedded):
+    # rows for ES2: the cache (independent of the frozen record) when present, else the frozen record's embedded rows
+    cr = cache_rows(arm, e['label'])
+    if cr is not None:
+        check(len(cr['hits']) >= 1, f'({arm}, {e["id"]}): its lot rows are in the C24-{arm} lot-rows files')
+        check(all(h == cr['hits'][0] for h in cr['hits']), f'({arm}, {e["id"]}): every lot-rows occurrence is identical')
+        rows = cr['hits'][0] if cr['hits'] else []
+        if embedded is not None:
+            check(embedded.get('rows') == rows, f'({arm}, {e["id"]}): the rows FROZEN_SELECTION.json embeds equal the lot-rows file')
+            check(all(cr['files'].get(s['file']) == s['sha256'] for s in embedded.get('sources', [])) and len(embedded.get('sources', [])) >= 1,
+                  f'({arm}, {e["id"]}): the embedded rows\' source files hash to the quoted sha256')
+        source = 'cache'
+    else:
+        rows = (embedded or {}).get('rows')
+        check(rows is not None, f'({arm}, {e["id"]}): FROZEN_SELECTION.json embeds its lot rows (no cache in this copy)')
+        rows = rows or []
+        source = 'embedded'
+    check(rows_agree(e, rows), f'({arm}, {e["id"]}): its {len(rows)} lot rows ({source}) agree with the sealed C24 evidence')
+    return rows, source
+
+
+def sufficiency(arm, e, rows):
     c = e['centre']
     fam = c.get('fam') or {}
     d1 = (fam.get('D1') or {}).get('lots', 0)
     g = (fam.get('G') or {}).get('lots', 0)
-    years = sorted({r['entry'][:4] for r in (e.get('risk') or {}).get('rows', [])})
+    years = sorted({r['entry'][:4] for r in rows})
     share = c.get('topEpisodeShare')
     share = share if isinstance(share, (int, float)) and math.isfinite(share) else None
     es1 = c['lots'] >= ES['minLots'] and (arm not in COMBINED or (d1 >= ES['minFamilyLots'] and g >= ES['minFamilyLots']))
@@ -126,6 +189,7 @@ for p in seq['procedures']:
 check(sorted(supported) == sorted(ARMS), 'the sequential record has exactly the five arm procedures')
 
 # ----- 1. the finalist set, re-derived -----
+embedded_rows = {(f['arm'], f['id']): f.get('lotRows') for f in fz.get('finalists', [])}
 derived = {}
 for a in ARMS:
     s = arm_sel[a]
@@ -147,8 +211,10 @@ for a in ARMS:
             derived[k]['roles'].append(role)
             check(derived[k]['label'] == label, f'{a}: one id {e["id"]} carries one label')
         else:
+            rows, source = finalist_rows(a, e, embedded_rows.get((a, e['id'])))
             derived[k] = {'arm': a, 'id': e['id'], 'label': label, 'roles': [role], 'qualified': e['qualified'],
-                          'centreNet': e['centre']['net'], 'centreDd': e['centre']['dd'], 'sufficiency': sufficiency(a, e)}
+                          'centreNet': e['centre']['net'], 'centreDd': e['centre']['dd'], 'sufficiency': sufficiency(a, e, rows),
+                          'rowsSource': source}
 
 for (a, _), d in derived.items():
     # computed for every derived finalist, independently of the frozen list (a finalist missing there must still be scored)
@@ -214,9 +280,11 @@ for k, j in joined.items():
     f = of.get(k)
     if f is None:
         continue
-    check((f['validation']['V1'], f['validation']['V2'], f['validation']['V3'], f['c'], f['d']) == (j['V1'], j['V2'], j['V3'], j['c'], j['d']),
-          f'({k[0]}, {k[1]}): the outcome V1–V3, c and d equal the recomputation')
-    check(f.get('validation') is not None, f'({k[0]}, {k[1]}): never validation null (the P6-TSLA defect)')
+    fv = f.get('validation')
+    # a null or malformed validation is a named failure, never a crash (the P6-TSLA defect)
+    if check(isinstance(fv, dict), f'({k[0]}, {k[1]}): never validation null (the P6-TSLA defect)'):
+        check((fv.get('V1'), fv.get('V2'), fv.get('V3'), f['c'], f['d']) == (j['V1'], j['V2'], j['V3'], j['c'], j['d']),
+              f'({k[0]}, {k[1]}): the outcome V1–V3, c and d equal the recomputation')
 
 result = {
     'kind': 'P9-MSFT independent outcome reconciliation (report-only; tools/msft-d1-growth/reconcile.py; a separate implementation that never imports the study code)',
