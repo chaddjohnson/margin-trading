@@ -2,7 +2,7 @@
 # P9-MSFT portable handoff ZIP (brief Phase 8). Contents: the required documents at the top level (READ_FIRST.md first), every
 # committed file of research/msft-d1-growth/ under study/ except the bulky per-lane search and qualification records and
 # the bundle itself (committed at the commit named in IDENTITY.txt; listed with size and sha256 in OMITTED_ARTIFACTS.md;
-# their compact per-lane summary is study/reports/tables/lanes.csv), the four per-cutoff chain logs, the data-door log at
+# their compact per-lane summary is study/reports/tables/lanes.csv), the per-cutoff chain logs (C24's stop and its A1 relaunch C24b), the data-door log at
 # the top level (DATA_DOOR_LOG.jsonl), the study's code (source/: src/ and
 # tools/ of the study, package.json, and the branch's whole code patch against its base), the unchanged inputs it cites
 # (reference/), IDENTITY.txt and SHA256SUMS.txt over every file. Verified after building: zip -T, every checksum after
@@ -34,7 +34,7 @@ cp $P/results/doors.jsonl "$B/DATA_DOOR_LOG.jsonl"
 # 2. the study directory (committed files), minus the bulky lane records and the bundle itself
 git ls-files $P | grep -v "^$P/bundle/" | grep -vE "^$P/results/(search|qualification)/" | while read -r f; do
   mkdir -p "$B/study/$(dirname "${f#$P/}")"; cp "$f" "$B/study/${f#$P/}"; done
-mkdir -p "$B/study/results/logs"; for c in C19 C21 C23 C24; do cp $P/cache/logs/chain-$c.log "$B/study/results/logs/chain-$c.log"; done
+mkdir -p "$B/study/results/logs"; for c in C19 C21 C23 C24 C24b; do cp $P/cache/logs/chain-$c.log "$B/study/results/logs/chain-$c.log"; done   # C24b: the relaunch after amendment A1
 
 # 3. source: the study's code, the npm scripts, the whole code patch of the branch against its base
 git ls-files src/msft-d1-growth tools/msft-d1-growth package.json | while read -r f; do mkdir -p "$B/source/$(dirname "$f")"; cp "$f" "$B/source/$f"; done
@@ -92,7 +92,7 @@ for f in config/gpu-backend/acceptance.json docs/research/OPTIMIZATION_STANDARD.
   echo "\`data/MSFT/\` (Alpaca SIP minute bars; \`MSFT_DATA_AUDIT.json\` gives partition hashes, coverage and the download"
   echo "procedure). The door files each stage read are identified by bytes, rows, sha256 and last row in"
   echo "\`study/data/DOOR_PINS.json\` and \`PROTOCOL_FREEZE.json\`. The independent Yahoo daily series used for the split check"
-  echo "and the pre-2016 tail stress is in \`$P/cache/independent/\` (not redistributed)."
+  echo "and the pre-2016 tail stress, and the dividend series fetched after the sealed validation, are in \`$P/cache/independent/\` (not redistributed)."
   echo
   echo "## 6. GPU binary and toolchain"
   echo
@@ -101,8 +101,8 @@ for f in config/gpu-backend/acceptance.json docs/research/OPTIMIZATION_STANDARD.
   echo
   echo "## 7. Logs and dependencies"
   echo
-  echo "Per-stage logs \`$P/cache/logs/chain/*.log\` ($(ls $P/cache/logs/chain | wc -l) files, $(du -sb $P/cache/logs/chain | cut -f1) bytes; the four chain logs are included as"
-  echo "\`study/results/logs/chain-C19.log\` … \`chain-C24.log\`) and per-job logs stay on Apollo; \`node_modules\` is restored by \`npm ci\`."
+  echo "Per-stage logs \`$P/cache/logs/chain/*.log\` ($(ls $P/cache/logs/chain | wc -l) files, $(du -sb $P/cache/logs/chain | cut -f1) bytes; the chain logs are included as"
+  echo "\`study/results/logs/chain-C19.log\` … \`chain-C24.log\` and \`chain-C24b.log\`, the relaunch after amendment A1) and per-job logs stay on Apollo; \`node_modules\` is restored by \`npm ci\`."
 } > "$B/OMITTED_ARTIFACTS.md"
 
 # 6. identity

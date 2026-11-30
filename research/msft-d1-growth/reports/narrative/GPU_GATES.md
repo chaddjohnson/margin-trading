@@ -19,4 +19,46 @@
 | **E4** CPU/GPU parity on the MSFT domain | 576 configurations per door: arm D 98 (8 cells, coarse and fine), G 74 (6 cells incl. the unrestricted `G.h0.s0`), J 338 (48 cells), S 42 (a hash-selected frozen D1), C 24 pairs, the 6 external controls, and the **box-extreme genomes** (all-minimum, all-maximum, alternating) of every cell; 72 distinct cells. Per configuration: the detailed and compact records with the risk envelope, a stress (one of the 8, rotating), a causal removal (C, J, S), a cutoff boundary, and a 16-boundary session-close series for every fourth (144 per door). **0 of 2,852 record comparisons differ on each of D19, D21, D23 and D24** (every decision-relevant field: lots, fills, funding, interest, envelopes, marks) | `E4-parity.json`, `E4/*-receipts.jsonl` |
 | **E5** determinism and recoverability | A fixed-seed mini lane set of every arm on D19 with the frozen two-tier rule (a fixed-seed mini-optimization: candidate ordering, shortlists, thresholds). GPU run A; run B gracefully stopped after 300 fresh evaluations and resumed; run C whose process was SIGKILLed and resumed; run D whose GPU server was SIGKILLed (the job **failed closed**, exit 1) and resumed; the CPU reference. **All identical: 0 differences** | `E5-determinism.json` |
 | **E6** identities on the GPU | (a) single-family: 48 joint configurations with Growth·MSFT disabled equal their D1 book in arm D, and with D1·MSFT disabled their Growth book in arm G: 0 differ; (b) the disabled slot is inert (another vector in it changes nothing): 0 differ; (c) causal data access: 136 configurations across D19 → D21 → D23 → D24 have the same boundary equity and funded lots up to each cutoff: 0 differ; (d) accounting: Σ lot nets = net, net = realized + unrealized, peak principal ≤ $100,000: 0 violations | `E6-identities.json` |
+| **E7** the study's tests | `chains/tests.sh`: the study's unit tests (the identity join by (arm, id) and its fail-closed modes, the P6-TSLA `validation: null` regression, ES1–ES3, the genome, controls and identities) and the reused modules' suites (Priority 5 N-successor, Assignment 3 full-joint, the pilot's lane, Stage B, the GPU policy tests): **182 / 182 pass**, 0 fail, 0 skipped | `E7-tests.json`, `tests/e7-suites.txt` |
+| **E8** regression | the full `npm test` **1,974 tests: 1,970 pass, 0 fail, 4 skipped** (the data-pinned skips; 0 known pre-existing failures on `main`); root `tsc`; eslint of the study code (0 errors); the preflight of every study (PASS; frozen studies keep their pinned standards); Strategy Lab: portfolio parity ALL VERIFIED (N/original FULL $482,700.73 = target, 44 positions), typecheck, lint, Vitest, a scratch build (the live `dist` never replaced), Playwright e2e **83 passed** on the first attempt (exit 0; the record's disclosure text names the known timing races in case a rerun had been needed — none was); `state/strategy-lab` unchanged (before/after listings equal); `apps/` unchanged on the branch. The full `npm test` reads whole data files, as in every earlier study: it feeds no decision | `E8-regression.json`, `tests/*.txt` |
 | **E9** pilot | The study's schedules on D21 (68 broad lanes + 4 J refinement lanes, BENCH seeds never used by the study): 1,168,221 requested in 1,140 s (**1,025 requested/s**), 4,128 bytes per fresh evaluation, cgroup peak 9.5 GB; every lane stopped on *triggers not met*. Its planning summary (no evaluation) was re-run before the freeze after correcting arithmetic that used P6-TSLA's lane counts (disclosed) | `pilot.json`, `pilot/lanes.json` |
+
+## 3. Official runs (every evaluating stage)
+
+Each official job opens the gate itself (`openOfficialGpuSession`, `src/gpu-backend/official.ts`) and runs 16 checks
+before its first evaluation:
+
+- the purpose (`official-optimization`), the runtime (no Maglev), the acceptance record and its pinned files, and an
+  independent re-hash of the committed source;
+- the job (`openJob`: an isolated job directory), the binary, the compatibility digest, the device, the absence of test
+  hooks, and the accepted device;
+- capability coverage of the study's domain, a smoke kernel, free VRAM and the 8-worker parallel host path;
+- a **live parity mini-set of 18 configurations** (the 4 reference incumbents NL0, IJ1, C4, C4R and 14 seeded Assignment 3
+  genomes, fixed in advance and never chosen by outcome) on the job's own MSFT door:
+  GPU = CPU, record for record.
+
+It then writes an attestation to `results/gpu-attestations/`. The first official job, `C19-D-broad`
+(2026-11-28T09:32:24Z), passed **all 16 checks** with 18 of 18 identical parity configurations. Every batch carries a
+device receipt. The conservation invariant (CPU-scored = 0) is checked per batch and at the end of each job.
+
+## 5. Negative and tamper evidence (each must fail closed)
+
+| What is forged, missing or broken | Expected | Observed | Evidence |
+|---|---|---|---|
+| The acceptance record missing, forged, stale, with changed evidence, a wrong binary or a wrong device | the official gate refuses | refused, in every case | E7: `src/gpu-backend/tests/policy.test.ts` ("acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed") |
+| An official run without a purpose, with a non-official purpose, a non-optimization study, or a module without the gate; a CPU runner asked for official optimization | refused before the runner is imported | refused | E7: the policy tests (runner wrappers and the purpose gate) |
+| The GPU server SIGKILLed during a job | the job fails closed (no CPU fallback) and resumes identically | exit 1; the resumed run = the reference, 0 differences | E5 run D, `E5-determinism.json` |
+| A process SIGKILLed or gracefully stopped mid-job | resumes from its archive identically | 0 differences (runs B, C) | E5 |
+| A finalist with no validation row, a duplicate or cross-arm identity, a conflicting label, a row without `kind`, a control sharing a finalist's identity, malformed V1–V3, the P6-TSLA label-change path | the outcome join refuses (no `validation: null`) | all refused | E7: `src/msft-d1-growth/tests/` ("outcomeOf joins by (arm, id) and fails closed" and its failure-mode tests) |
+| A door opened out of order: a training door before the previous fold's slice, D24 before the sequential record, a slice door before the committed selection or twice, FULL before the frozen selection and its authorization, FULL twice, FULL for diagnostics before the sealed validation | the door guard refuses | all refused | E7: the door-guard tests (`doors.ts`) |
+| ES1–ES3 at their boundaries (9 lots, 4 episodes or 3 entry years, a top-episode share above 50 % or undefined) | the sufficiency label fails | fails | E7 |
+| Qualification limits one ulp above their value | fails (no rounding) | fails | E7 |
+| Forged copies of the sealed outcome, validation, selection and sequential records | the independent reconciler names the semantic check that fails | _(added after the outcome: `reconcile-mutations.py`)_ | `OUTCOME_IDENTITY_RECONCILIATION.md` §B |
+
+## 6. Strategy Lab nonregression (E8)
+
+Strategy Lab was checked on this branch, without touching its live state (`state/strategy-lab` listing equal before and
+after) or its live build (a scratch `dist`). Checks: portfolio parity ALL VERIFIED, with N/original FULL $482,700.73 equal
+to its target, 44 positions and 10 of 10 record checks; typecheck, lint and Vitest; a scratch build; Playwright e2e,
+83 passed on the first attempt. `apps/` is unchanged on the branch (`git diff main HEAD -- apps/` is empty, at E8 and again
+at the end of the study).

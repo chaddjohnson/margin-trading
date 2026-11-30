@@ -59,3 +59,41 @@ GPU_POLICY_PURPOSE=official-optimization npm run msft9 -- verify      # every se
 ## Phase 6–8 — report-only diagnostics, reports and the handoff (after the outcome)
 
 Recorded when executed (this file is extended, never rewritten for the earlier phases).
+
+Executed 2026-11-30 (UTC), from the repository root unless stated.
+
+```bash
+# C24 after the A1 stop (PROTOCOL.md §18 code amendment; AMENDMENTS.md A1)
+GPU_POLICY_PURPOSE=official-optimization npm run msft9 -- code-amendment --id A1 --why "<the defect and the fix>"   # seals results/amendments/A1.json
+tools/msft-d1-growth/launch.sh msft9-chain-C24b $PWD/research/msft-d1-growth/cache/logs/chain-C24b.log --wait -- \
+  /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C24          # skips sealed stages; freeze-selection → authorize-full → validate (FULL once) → outcome → zstd
+GPU_POLICY_PURPOSE=official-optimization npm run msft9 -- verify    # every seal re-hashed
+
+# report-only: dividends (after the sealed validation; generic client, no personal data)
+P1=$(date -u -d 2016-01-01 +%s); P2=$(date -u -d 2026-11-01 +%s)
+curl -sS -m 60 -A "Mozilla/5.0" -o research/msft-d1-growth/cache/independent/yahoo-MSFT-dividends-2016-2026.json \
+  "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=$P1&period2=$P2&interval=1mo&events=div%7Csplit"
+
+# report-only diagnostics (bh, tail, lots: CPU, purpose diagnostic; nbhd: non-official GPU), contained
+tools/msft-d1-growth/launch.sh msft9-diag $PWD/research/msft-d1-growth/cache/logs/diag.log --wait -- /bin/bash $PWD/tools/msft-d1-growth/diag.sh
+
+# independent reconciliation and its mutation tests
+python3 -I tools/msft-d1-growth/reconcile.py
+python3 -I tools/msft-d1-growth/reconcile-mutations.py <scratch dir>/recon-mut
+
+# tables and reports (no evaluation): each narrative is reports/narrative/<name>.md
+GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/msft-d1-growth/analyze.ts
+GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/msft-d1-growth/tables-md.ts
+GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/msft-d1-growth/arm-reports.ts
+python3 -I tools/msft-d1-growth/gpu-jobs.py
+python3 -I tools/msft-d1-growth/search-report.py
+python3 -I tools/msft-d1-growth/final-md.py
+python3 -I tools/msft-d1-growth/storage-report.py
+
+# Strategy Lab nonregression re-check, commit, push (unsandboxed, with retries), remote verification
+git diff main HEAD -- apps/            # must be empty
+git push origin research/msft-d1-growth && git ls-remote origin research/msft-d1-growth   # must equal git rev-parse HEAD
+
+# the portable handoff (after the remote-verified commit; then commit bundle/ and push again)
+tools/msft-d1-growth/bundle.sh <scratch dir>/bundle $(git rev-parse HEAD)
+```
