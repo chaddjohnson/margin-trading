@@ -276,6 +276,21 @@ describe('A1 decline exit', () => {
     assert.equal(exitOf(bu.b)!.reason, 'buffered intraday loss');
   });
 
+  it('an order carried overnight fills at the next opening trade and is protected (entry-day) from that minute’s close on', () => {
+    const d = weekdays(8);
+    const ss = [
+      sessionOf(d[0]!, flat(100)), sessionOf(d[1]!, flat(100)), sessionOf(d[2]!, flat(100)), sessionOf(d[3]!, flat(100)),
+      sessionOf(d[4]!, [{ o: 95, c: 89.5, slot: 0 }, { o: 89.5, c: 89, slot: 1 }, { o: 89, c: 90, slot: 389 }], { closingPrint: null }),
+      sessionOf(d[5]!, [{ o: 90, c: 88 }, { o: 88, c: 84 }, { o: 84, c: 84 }, { o: 84, c: 84 }]),
+      sessionOf(d[6]!, flat(84)), sessionOf(d[7]!, flat(84))
+    ];
+    const r = run(ss, A1(50, 50, 1, 'clamp', 'entry-day'));
+    const t = first(r.b);
+
+    assert.deepEqual([t.eS, t.eK, t.eRaw], [5, 0, 90]);
+    assert.deepEqual([exitOf(r.b)!.reason, exitOf(r.b)!.s, exitOf(r.b)!.k], ['decline exit', 5, 2]);
+  });
+
   it('a position above its entry never triggers, however fast the decline', () => {
     const r = run(dip([], [[{ o: 90, c: 100 }, { o: 100, c: 100 }], [{ o: 100, c: 92 }, { o: 92, c: 91 }], flat(91), flat(91)]), A1(1, 1, 1, 'market'), G({ trailingStopPercentage: 150 }));
 

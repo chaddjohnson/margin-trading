@@ -1,0 +1,485 @@
+{
+ "kind": "d1-downside-protection mechanism inventory and genome dimensions",
+ "candidates": {
+  "confirmed": [
+   "VG #2 Balanced (S8-VG-F24-3)",
+   "C4",
+   "C4-refined",
+   "A / B (Priority 3 four-component, user-directed consideration)",
+   "New L0",
+   "N/original"
+  ],
+  "probable": [
+   "VGT D1 primary d1-ebc9f639b3 (catalog pairs #4/#5)",
+   "I1 (New L0 + S1 staged stops; fixed external benchmark)"
+  ],
+  "uncertain": [
+   "IJ1",
+   "3B E / C85 / D controls",
+   "Assignment 3 / P5-NS finalists (N/RA1, L/RA1, F/RA1, F/original, U/original, …)"
+  ]
+ },
+ "d1Genes": [
+  {
+   "gene": "targetPercentChange",
+   "unit": "tenths of a percentage point",
+   "min": 80,
+   "max": 300,
+   "step": 1,
+   "levels": 221
+  },
+  {
+   "gene": "trailingBuyPercentage",
+   "unit": "tenths of a percentage point",
+   "min": 1,
+   "max": 50,
+   "step": 1,
+   "levels": 50
+  },
+  {
+   "gene": "trailingStopPercentage",
+   "unit": "tenths of a percentage point",
+   "min": 30,
+   "max": 150,
+   "step": 1,
+   "levels": 121
+  },
+  {
+   "gene": "maximumHoldDays",
+   "unit": "calendar days",
+   "min": 3,
+   "max": 30,
+   "step": 1,
+   "levels": 28
+  },
+  {
+   "gene": "tickWindowSize",
+   "unit": "sessions",
+   "min": 20,
+   "max": 250,
+   "step": 1,
+   "levels": 231
+  },
+  {
+   "gene": "intradayLossBuffer",
+   "unit": "tenths of a percentage point",
+   "min": 0,
+   "max": 60,
+   "step": 1,
+   "levels": 61
+  },
+  {
+   "gene": "pullback",
+   "unit": "tenths of a percentage point",
+   "min": 30,
+   "max": 200,
+   "step": 1,
+   "levels": 171
+  },
+  {
+   "gene": "continuationWindow",
+   "unit": "sessions",
+   "min": 10,
+   "max": 200,
+   "step": 1,
+   "levels": 191
+  }
+ ],
+ "controlBox": {
+  "d": {
+   "key": "d",
+   "min": 30,
+   "max": 250,
+   "step": 1,
+   "radius": 10
+  },
+  "hx": {
+   "key": "hx",
+   "min": 6,
+   "max": 60,
+   "step": 1,
+   "radius": 2
+  },
+  "g": {
+   "key": "g",
+   "min": 10,
+   "max": 150,
+   "step": 1,
+   "radius": 10
+  },
+  "k": {
+   "key": "k",
+   "min": 1,
+   "max": 4,
+   "step": 1,
+   "radius": 0
+  },
+  "r": {
+   "key": "r",
+   "min": 100,
+   "max": 1000,
+   "step": 10,
+   "radius": 5
+  },
+  "c": {
+   "key": "c",
+   "min": 5,
+   "max": 250,
+   "step": 1,
+   "radius": 10
+  }
+ },
+ "mechanisms": [
+  {
+   "mechanism": "Deep entry (X below the L-session high)",
+   "genes": [
+    "targetPercentChange",
+    "tickWindowSize"
+   ],
+   "source": "src/shared-margin-portfolio/strategy.ts EntryMachine",
+   "gpu": "GPU (D1_BOOK)",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "every D1 trade",
+   "decision": "retain (core)"
+  },
+  {
+   "mechanism": "Trailing-buy rebound",
+   "genes": [
+    "trailingBuyPercentage"
+   ],
+   "source": "EntryMachine.processBar",
+   "gpu": "GPU",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "every D1 entry",
+   "decision": "retain (core)"
+  },
+  {
+   "mechanism": "Post-exit continuation (window W, pullback P)",
+   "genes": [
+    "continuationWindow",
+    "pullback"
+   ],
+   "source": "EntryMachine (postExit true; W ≥ 10 in the box, no OFF state)",
+   "gpu": "GPU",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "continuation entries in both benchmarks",
+   "decision": "retain"
+  },
+  {
+   "mechanism": "Net-profit trailing stop (stopPolicy net)",
+   "genes": [
+    "trailingStopPercentage"
+   ],
+   "source": "ExitManager",
+   "gpu": "GPU",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "most winning exits",
+   "decision": "retain (core)"
+  },
+  {
+   "mechanism": "Calendar maximum hold, loss-only",
+   "genes": [
+    "maximumHoldDays"
+   ],
+   "source": "ExitManager.evaluate",
+   "gpu": "GPU",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "every funded D1 loss in development",
+   "decision": "retain (core; calendar semantics fixed)"
+  },
+  {
+   "mechanism": "Buffered intraday loss",
+   "genes": [
+    "intradayLossBuffer"
+   ],
+   "source": "ExitManager.evaluate",
+   "gpu": "GPU",
+   "usedBy": "all D1 candidates (VG #2, C4, C4-refined, A, B, New L0, N/original, VGT D1 primary, I1, IJ1)",
+   "triggers": "yes (book level)",
+   "decision": "retain"
+  },
+  {
+   "mechanism": "RC 1 protective stop (A2)",
+   "genes": [
+    "d (30–250 tenths)"
+   ],
+   "source": "src/d1-risk-controls/exit.ts",
+   "gpu": "GPU (RC_CONTROLS)",
+   "usedBy": "N/original (GDX 15.9%, VGT 12.0%)",
+   "triggers": "one D1·VGT virtual exit (2020-03-12, unfunded); inert on N/original funded lots",
+   "decision": "retain on both books (T2 consolidated with T0)"
+  },
+  {
+   "mechanism": "RC 2 activation (next-session / entry-day)",
+   "genes": [
+    "activation"
+   ],
+   "source": "src/d1-risk-controls-rc2/",
+   "gpu": "GPU",
+   "usedBy": "none of the endorsed candidates uses entry-day (N/original: next-session)",
+   "triggers": "n/a",
+   "decision": "retain (a categorical value of a used mechanism; the catalog is not provably complete; the same structural alternative is tested for every new mechanism) — user review requested"
+  },
+  {
+   "mechanism": "Hold policy: adaptive (progress-extended)",
+   "genes": [
+    "hx (6–60 d, ≥ hold + 3)",
+    "g (10–150 tenths)"
+   ],
+   "source": "RiskExitManager.holdAt",
+   "gpu": "GPU",
+   "usedBy": "N/original D1·GDX",
+   "triggers": "yes (extensions in development)",
+   "decision": "retain on both books"
+  },
+  {
+   "mechanism": "Hold policy: disabled (family C, requires the stop)",
+   "genes": [
+    "(categorical)"
+   ],
+   "source": "RiskExitManager.holdAt",
+   "gpu": "GPU",
+   "usedBy": "none of the endorsed candidates",
+   "triggers": "n/a",
+   "decision": "prune-eligible under the brief's rule but RECOMMENDED RETAIN (catalog completeness uncertain; mattered by $32.8k–$64.5k in Assignment 2 finalists; a natural structural partner of loss-protection exits) — user decision requested"
+  },
+  {
+   "mechanism": "Decline gate (B1)",
+   "genes": [
+    "K (1–4)",
+    "r (100–1000 step 10)",
+    "c (5–250 sessions)"
+   ],
+   "source": "src/d1-risk-controls/book.ts DeclineGate",
+   "gpu": "GPU",
+   "usedBy": "N/original D1·GDX (K 3, r 70%, c 60)",
+   "triggers": "yes (blocks in development)",
+   "decision": "retain on both books"
+  },
+  {
+   "mechanism": "Swing-low entry mode",
+   "genes": [
+    "swingLookback",
+    "swingProximity"
+   ],
+   "source": "strategy.ts entryMode swing",
+   "gpu": "refused (D1_SWING)",
+   "usedBy": "none",
+   "triggers": "n/a",
+   "decision": "remains excluded (already outside the existing genome; no change by this study)"
+  },
+  {
+   "mechanism": "Gross-breakeven stop policy",
+   "genes": [
+    "stopPolicy"
+   ],
+   "source": "strategy.ts breakeven",
+   "gpu": "refused (D1_BREAKEVEN)",
+   "usedBy": "none",
+   "triggers": "n/a",
+   "decision": "remains excluded (already outside the genome)"
+  },
+  {
+   "mechanism": "Trading-session hold unit",
+   "genes": [
+    "holdUnit"
+   ],
+   "source": "branch research/vg-l0-session-hold only",
+   "gpu": "refused (SESSION_HOLD_UNIT)",
+   "usedBy": "none",
+   "triggers": "n/a",
+   "decision": "remains excluded (not on this branch; calendar days are the brief's fixed semantics)"
+  },
+  {
+   "mechanism": "S1 staged trailing stop",
+   "genes": [
+    "A",
+    "τ₂"
+   ],
+   "source": "branch research/vg-l0-staged-trailing-stop only (EXCLUDED from the 2026-11-27 integration)",
+   "gpu": "Phase 8 record on that branch only",
+   "usedBy": "I1 (probable; the P5-NS brief: \"do not optimize around it\", \"Do not reopen S1 development\")",
+   "triggers": "n/a",
+   "decision": "freeze OFF (user instruction; not present on this branch) — confirmation requested"
+  },
+  {
+   "mechanism": "Shadow / delayed-entry eligibility, L1/L2 lifecycles, preemption, sizing",
+   "genes": [
+    "allocator options"
+   ],
+   "source": "experimental namespaces",
+   "gpu": "refused",
+   "usedBy": "none",
+   "triggers": "n/a",
+   "decision": "fixed OFF (allocator outside the study scope; not \"useless\")"
+  },
+  {
+   "mechanism": "NEW A1 rate-of-decline exit",
+   "genes": [
+    "on/off",
+    "L 20–100",
+    "Q 20–150",
+    "k 1–5",
+    "reference {clamp, full, market}",
+    "activation"
+   ],
+   "source": "src/d1-risk-controls-rc3/",
+   "gpu": "CPU reference; CUDA port pending (ENGINEERING_VERIFICATION.md)",
+   "usedBy": "new (exempt)",
+   "triggers": "see SCREENING_RESULTS.md",
+   "decision": "add (T1, T7)"
+  },
+  {
+   "mechanism": "NEW A3 early-deterioration stop",
+   "genes": [
+    "on/off",
+    "e 20–100",
+    "N 1–10",
+    "activation"
+   ],
+   "source": "src/d1-risk-controls-rc3/",
+   "gpu": "CPU reference; CUDA port pending",
+   "usedBy": "new (exempt)",
+   "triggers": "see SCREENING_RESULTS.md",
+   "decision": "add (T3, T7)"
+  },
+  {
+   "mechanism": "NEW post-loss restriction (B2 adaptive, B3 upCloses/sma/rebound, B4 cooldown)",
+   "genes": [
+    "on/off",
+    "method (5)",
+    "S 5–120",
+    "D 10–100",
+    "U 10–80",
+    "upCloses 1–5",
+    "sma 3–30",
+    "cooldown 1–15",
+    "expiry on/off",
+    "M 5–250"
+   ],
+   "source": "src/d1-risk-controls-rc3/",
+   "gpu": "CPU reference; CUDA port pending",
+   "usedBy": "new (exempt)",
+   "triggers": "see SCREENING_RESULTS.md",
+   "decision": "add (T4–T6 as method-pinned tracks, T7)"
+  }
+ ],
+ "prunedByThisStudy": [],
+ "perBookExisting": {
+  "genes": 17,
+  "categorical": {
+   "family": 4,
+   "gate": 2,
+   "activation": 2
+  },
+  "numericLevels": {
+   "d1": [
+    [
+     "targetPercentChange",
+     221
+    ],
+    [
+     "trailingBuyPercentage",
+     50
+    ],
+    [
+     "trailingStopPercentage",
+     121
+    ],
+    [
+     "maximumHoldDays",
+     28
+    ],
+    [
+     "tickWindowSize",
+     231
+    ],
+    [
+     "intradayLossBuffer",
+     61
+    ],
+    [
+     "pullback",
+     171
+    ],
+    [
+     "continuationWindow",
+     191
+    ]
+   ],
+   "controls": {
+    "d": 221,
+    "hx": 55,
+    "g": 141,
+    "k": 4,
+    "r": 91,
+    "c": 246
+   }
+  },
+  "log10Bound": 28.626407521465687,
+  "effectiveNumericDims": {
+   "A0": 8,
+   "A1": 11,
+   "B0": 9,
+   "B1": 12,
+   "C0": 7,
+   "C1": 10,
+   "D0": 11,
+   "D1": 14
+  }
+ },
+ "perBookNew": {
+  "genes": {
+   "A1": 6,
+   "A3": 4,
+   "B": 10
+  },
+  "configsPerBook": {
+   "A1": 265276,
+   "A3": 1621,
+   "B": 188102121
+  },
+  "log10": {
+   "A1": 5.42369796035154,
+   "A3": 3.209783014848515,
+   "B": 8.27439369259133
+  }
+ },
+ "tracks": {
+  "existing A3/P5-NS genome (both D1 books + Growth·VGT searched)": {
+   "genes": 92,
+   "note": "92 genes in src/vg-l0-full-joint/space.ts (14 categorical + 78 ordinal), Growth·VGT 58 of them"
+  },
+  "T0": {
+   "genes": 34,
+   "log10Bound": 57.252815042931374,
+   "note": "Growth·VGT frozen by the brief (a scope decision, not pruning): 92 → 34 genes"
+  },
+  "T1": {
+   "genes": 46,
+   "log10Bound": 68.10021096363445
+  },
+  "T2": {
+   "genes": "consolidated with T0 (the protective stop d 3–25% and its activation are T0 genes)"
+  },
+  "T3": {
+   "genes": 42,
+   "log10Bound": 63.672381072628404
+  },
+  "T4–T6": {
+   "genes": 54,
+   "log10Bound": 73.80160242811404,
+   "note": "the unified restriction with its method pinned per track (T4 adaptive; T5 upCloses / sma / rebound as protected method strata; T6 cooldown); inactive method parameters masked"
+  },
+  "T7": {
+   "genes": 74,
+   "log10Bound": 91.06856437851414
+  }
+ },
+ "canonicalization": [
+  "inactive genes are masked in the identity and never perturbed (existing rule): the D1 hold and buffer under family C; d on family A; hx, g except family D; K, r, c with the gate OFF; activation on family A",
+  "RC 3: A1 activation under reference full (inert); every A1/A3/B parameter when the switch is OFF; B parameters foreign to the method (D, U, upCloses, sma, cooldown); M when expiry is OFF or the method is cooldown",
+  "RC 3: an early stop with e ≥ an always-on protective d whose activation it does not extend is inert (dropped)",
+  "behavioural duplicates (identical funded-lot ledger signature) are grouped in the coverage reports (standard §4.3), never merged in identity"
+ ]
+}
