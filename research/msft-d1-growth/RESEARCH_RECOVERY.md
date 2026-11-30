@@ -2,19 +2,36 @@
 
 ## Top screen
 
-- **Updated:** 2026-11-29T22:24Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
+- **Updated:** 2026-11-30T05:11Z (clock, UTC; the previous update 2026-11-29T22:27Z; revision `f79a8b83` said 22:24Z, an estimate written without reading the clock — it was committed at 22:20:49Z). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
   **C19 COMPLETE** (commits `e84cced1` → `4b99360f`), **C21 COMPLETE** (last chain commit `5b29318e`), **C23 COMPLETE**
   (2026-11-29T16:07:38Z → 22:19:28Z, last chain commit `7e5c2a2d`; the sealed sequential verdicts `results/sequential.json`
   `a22242d6…` were committed `d4117aed` before D24 training opens: **all five chronological procedures are unsupported**);
   the diagnostics tool's D19 engineering test PASSED 2026-11-29T16:06:51Z (non-official; `ec543753`).
-  **C24 chain RUNNING** once launched (unit `msft9-chain-C24`, log `cache/logs/chain-C24.log`; finished cleanly iff the log
-  ends `CHAIN COMPLETE` and the unit exits 0).
+  **C24 chain STOPPED (fail-fast) at `freeze-selection`**, 2026-11-30T05:07:48Z (unit `msft9-chain-C24`, harness task
+  `bi64q88vn`, unit exit 1, log `cache/logs/chain-C24.log`). Every C24 search, qualification and selection stage completed and
+  is committed (last chain commit `b62322a3`, `results/selection/C24.json`). `freeze-selection` crashed before sealing anything:
+  `TypeError: Cannot read properties of undefined (reading 'map')` at `src/msft-d1-growth/outcome.ts:77` (`sufficiencyOf`).
+  `finalistsOf` passes the SEALED selection subjects, whose `risk.rows` are stripped by `sealedEvidence` (`qualify.ts:296`; only
+  `rowsKept` is kept); the per-lot rows that ES2's entry years need live in `cache/lot-rows/C24-<arm>-<stage>.json` (written by
+  the same official qualification jobs). The unit tests built evidence WITH rows, so E7 never exercised the sealed path.
+  **The FULL door was NOT opened** (no MSFT FULL entry in `results/doors.jsonl`; no `FROZEN_SELECTION.json`, FULL authorization
+  or validation exists). A report-only cross-check (2026-11-30T05:10Z) found every C24 finalist's cached rows equal to its sealed
+  evidence on every exact field (row count = rowsKept = lots, per-family lots, losing lots, worst realized, worst MAE, MAE by
+  book, the open lot; Σ net within $0.01).
+  **Plan (PROTOCOL.md §18 code amendment A1, a defect fix changing no rule):** `outcome.ts` joins each finalist's cached rows by
+  label in `qStagesOfArm` order, fails closed unless they equal the sealed evidence on those fields, embeds the rows and their
+  source file sha256 in the finalist (so FROZEN_SELECTION.json pins them), and `sufficiencyOf` refuses evidence without rows; new
+  tests; commit; `npm run msft9 -- code-amendment --id A1 --why …` seals `results/amendments/A1.json` (digest chained from the
+  frozen `e014f8db…`); `AMENDMENTS.md` A1; commit; relaunch the same C24 chain command (idempotent: it skips sealed stages and
+  resumes at freeze-selection). The reconciler (`tools/`, non-official) reads the embedded rows.
+  **Done 2026-11-30T05:14Z:** fix `483acb8d` (study tests 44/44, root tsc 0 errors, eslint 0 errors; a non-official dry run of
+  `finalistsOf('C24')` gave all 19 finalists with rows and sources), A1 sealed. Next: commit A1 + `AMENDMENTS.md`, relaunch C24.
 - **Brief:** `brief/BRIEF.md` (256 lines, 28,460 bytes, sha256 `562e12eb3ab85ae1013bcda139cc7329e42ad80508bc9b1957f38ae116e6aad5`,
   read in full to its final line 2026-11-28T08:20Z). It authorizes implementation and the full optimization after the
   data, protocol-freeze and CPU/GPU gates; commit and push of the research branch; no trading, broker, deployment,
   adoption, merge into `main`, combination with any other security, or start of the additional-stocks study.
-- **Protocol:** `PROTOCOL.md` P9-MSFT 1.0.0 sha256 `a0ff207e246a263898804aa56861a03c0be637c11164840478ee1acdfcf184d4`; freeze record `results/protocol-freeze.json` `1c64559a4be976a9e0bffdb7f934d63ac1d8bca1c2a5029678e231b024d03aa7`; code digest `e014f8db…`; amendments: none.
-- **Next step:** (after this checkpoint is committed) launch C24 in the background: `tools/msft-d1-growth/launch.sh msft9-chain-C24 $PWD/research/msft-d1-growth/cache/logs/chain-C24.log --wait -- /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C24` (run from the repository root).
+- **Protocol:** `PROTOCOL.md` P9-MSFT 1.0.0 sha256 `a0ff207e246a263898804aa56861a03c0be637c11164840478ee1acdfcf184d4`; freeze record `results/protocol-freeze.json` `1c64559a4be976a9e0bffdb7f934d63ac1d8bca1c2a5029678e231b024d03aa7`; code digest `e014f8db…` frozen; **amendment A1** (code, 2026-11-30T05:14:42Z: digest → `e72340eacf1f1f9a…`, sealed `results/amendments/A1.json` `686ab9cd90f5d9e3…`, fix commit `483acb8d`; `AMENDMENTS.md` A1).
+- **Next step:** wait for C24 (do not relaunch while the unit is active; resume after an interruption with the same command from the repository root: `tools/msft-d1-growth/launch.sh msft9-chain-C24 $PWD/research/msft-d1-growth/cache/logs/chain-C24.log --wait -- /bin/bash $PWD/research/msft-d1-growth/chains/chain.sh C24`). After `CHAIN COMPLETE`: the post-outcome steps in "Phases 6–8 plan" below.
 
 ## Environment
 
@@ -98,7 +115,30 @@ committed by the chain itself (results paths only). Never run git commands that 
 | C19 | **complete** 09:32:15Z → 13:18:25Z (unit runtime 3 h 46 min; cgroup memory peak 40.9 GB incl. page cache, swap 0) | `msft9-chain-C19`, `cache/logs/chain-C19.log`; harness task `b1hpnccna` (exit 0) | 24,490,478 requested in the eight search jobs (D 3.75 M, G 3.90 M, J 10.69 M, S 6.15 M); replicate round 1 did not fire in any arm (*triggers not met*); selection `results/selection/C19.json` `1e82edfea0d673cb3dc58e55dbc7130f2d54c05cea40841ab245c8a0fe0ab0a8` (C19-D `12bfffee…`, -G `f49fc962…`, -C `17726797…`, -J `6f8cceee…`, -S `e42d2e8a…`; frozen D1 `7abc2028…`); slice 2020–21 `results/slices/C19.json` `95a5e9f73c2bc6e8967b20bc15e1bd4c5d7c96c481908f987868e09c2e0e139a`; 18 job archives zstd-compressed and verified (`4b99360f`). Primaries: D `D.D1/R104#1` (dev net $134,721, 8 lots), G `G.h1.s1/R104#1` ($146,413, 4 lots), C `DF1×GF1` ($139,893), J `J.A0.h2.s0/R104#1` ($151,803, 3 lots), S `S.C19F1.h1.s0/R108#1` ($156,339, 12 lots); 2020–21 slice nets D +$19,779, G −$2,995, C +$3,955, J +$89,479, S +$39,674 (report-only fold evidence) |
 | C21 | **complete** 13:19:54Z → 18:16:25Z (unit runtime 4 h 56 min; cgroup memory peak 41.4 GB incl. page cache, swap 0; `msft9.slice` memory.events high 111, max 0, oom 0 — reclaim throttling at MemoryHigh, no kill) | `msft9-chain-C21`, `cache/logs/chain-C21.log`; harness task `bh5azlia1` (exit 0; its completion notice reached the session only at 2026-11-29T16:06Z, so the next step started then) | 25,226,991 requested in the eight search jobs (D 3.69 M, G 3.95 M, J 11.62 M, S 5.96 M); replicate round 1 did not fire in any arm; selection `results/selection/C21.json` `507a2415a61383fb9b8ce483dd11d9d559edfbfc2d4195f5c3448ca3cc0a573d` (C21-D `7ea4fa4a…`, -G `21df5c0f…`, -C `5bc29993…`, -J `04b26999…`, -S `01a7598f…`; frozen D1 `2aa9a997…`); slice 2022–23 `results/slices/C21.json` `5335ccf5df633933f0ec4766fa73a09abf96cc3897fd1f902248ade0b9adfcba`; archives zstd-compressed and verified (`5b29318e`). Primaries: D `D.C1/R108#1` (dev net $198,079, 38 lots), G `G.h0.s0/R105#1` ($231,083, 4 lots), C `DF3×GF1` ($187,654, 12 lots), J `J.C0.h0.s0/R104#1` ($241,123, 4 lots), S `S.C21F3.h2.s0/R104#1` ($233,066, 8 lots); 2022–23 slice nets D −$50,778, G −$1,688, C −$31,719, J +$1,690, S −$52,205 (report-only fold evidence) |
 | C23 | **complete** 16:07:38Z → 22:19:28Z (unit runtime 6 h 12 min; unit memory peak 43.5 GB incl. page cache, swap 0; `msft9.slice` memory.events high 374 cumulative (111 after C21), max 0, oom 0 — reclaim throttling at MemoryHigh, no kill; free disk 320 GB after) | `msft9-chain-C23`, `cache/logs/chain-C23.log`; harness task `bikneh3gy` (exit 0) | 27,860,549 requested in the eight search jobs (D 3.84 M, G 4.01 M, J 11.92 M, S 8.09 M; 77,578,018 over C19–C23); replicate round 1 did not fire in any arm; selection `results/selection/C23.json` `f642c88a0d14787274595d3896ae7617ac6cab0a6e4eff2075aca276694f78ad` (C23-D `79a986a2…`, -G `d36760a6…`, -C `2d2c94f5…`, -J `efbc805e…`, -S `d0a4c3b3…`; frozen D1 `bcc0379e…`); slice 2024 `results/slices/C23.json` `ee1ab107946b2413d0833e6c99804a830c79f7a16961e31e4489ed0462f2e11b` (`3e288886`); **sequential verdicts** `results/sequential.json` `a22242d63650479dbf65b9db3a41a51000f330471a349e1bb4c01e23cdfce809` (`d4117aed`); archives zstd-compressed and verified (`7e5c2a2d`). Primaries: D `D.B1/R102#1` (dev net $159,151, 7 lots), G `G.h2.s1/R103#1` ($216,083, 12 lots), C `DF1×GF3` ($242,384, 10 lots), J `J.D0.h1.s1/R102#1` ($249,789, 23 lots), S `S.C23F1.h2.s0/R101#1` ($271,256, 9 lots); 2024 slice nets D +$5,003, G +$7,374, C +$5,003, J −$1,221, S +$5,003. **Chained 2020–2024 (switch charges included): D −$26,145 / DD $76,766; G +$2,542 / $74,057; C −$22,911 / $84,784; J +$89,749 / $56,076; S −$7,727 / $85,176 — every procedure unsupported (DD > $35,000; D, C, S also net ≤ 0), so criterion (b) fails for every primary and no research candidate is possible; C24 still runs in full (selection, validation once, outcome) as frozen** |
-| C24 | **running** once launched (after the C23 checkpoint commit) | `msft9-chain-C24`, `cache/logs/chain-C24.log` | D24 searches, final selection, `FROZEN_SELECTION.json`, then the FULL door once (validation), then the outcome; resume: rerun the same launch command (idempotent) after checking the unit is inactive; never reopen FULL if `results/validation/validation.json` exists |
+| C24 | **running** since 2026-11-29T22:20:57Z (free disk 320 GB) | `msft9-chain-C24`, `cache/logs/chain-C24.log`; harness task `bi64q88vn` | D24 searches, final selection, `FROZEN_SELECTION.json`, then the FULL door once (validation), then the outcome; resume: rerun the same launch command (idempotent) after checking the unit is inactive; never reopen FULL if `results/validation/validation.json` exists |
+
+## Phases 6–8 plan (after C24's `CHAIN COMPLETE`; all from the repository root; report-only — never writes a sealed record)
+
+Scratch directory below = `/tmp/claude-1000/-home-chad-projects-margin-trading/13cad65d-4be1-4806-a8e3-f4da422252e0/scratchpad`
+(session-specific; any empty directory works). Each step is recorded in `RUN_COMMANDS.md` when executed.
+
+1. Verify the C24 records (selection C24, `FROZEN_SELECTION.json`, FULL authorization, `results/validation/validation.json`,
+   `results/outcome.json`), hash them, update this checkpoint, commit it (no chain running).
+2. Post-validation dividends (report-only, for the buy-and-hold/dividend view; generic client name):
+   `P1=$(date -u -d 2016-01-01 +%s); P2=$(date -u -d 2026-11-01 +%s); curl -sS -m 60 -A "Mozilla/5.0" -o research/msft-d1-growth/cache/independent/yahoo-MSFT-dividends-2016-2026.json "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=$P1&period2=$P2&interval=1mo&events=div%7Csplit"`
+3. Diagnostics, contained: `tools/msft-d1-growth/launch.sh msft9-diag $PWD/research/msft-d1-growth/cache/logs/diag.log --wait -- /bin/bash $PWD/tools/msft-d1-growth/diag.sh`
+4. `python3 -I tools/msft-d1-growth/reconcile.py` then `python3 -I tools/msft-d1-growth/reconcile-mutations.py <scratch dir>/recon-mut`
+5. `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/msft-d1-growth/analyze.ts`;
+   `node --no-maglev --experimental-transform-types tools/msft-d1-growth/tables-md.ts`; write `reports/narrative/{D,G,C,J,S}.md`,
+   then `node --no-maglev --experimental-transform-types tools/msft-d1-growth/arm-reports.ts`; `python3 -I tools/msft-d1-growth/gpu-jobs.py`;
+   `python3 -I tools/msft-d1-growth/search-report.py`; write `reports/narrative/FINAL.md`, `RECON.md`, then `python3 -I tools/msft-d1-growth/final-md.py`.
+6. Hand-written reports: READ_FIRST, REPORT, COMPARISON, DECISION_REGISTER (R and U), CHRONOLOGICAL_VALIDATION,
+   ROBUSTNESS_AND_RISK, GPU_PARITY_AND_ACCEPTANCE (from `reports/narrative/GPU_GATES.md` + totals + negative/tamper
+   evidence); `python3 -I tools/msft-d1-growth/storage-report.py` (STORAGE_PRESERVATION_REPORT.md); extend RUN_COMMANDS.md.
+7. `GPU_POLICY_PURPOSE=official-optimization npm run msft9 -- verify`; re-check `git diff main HEAD -- apps/` is empty (GPU report §6 says so); commit; push unsandboxed with retries
+   (`git push origin research/msft-d1-growth`); `git ls-remote origin research/msft-d1-growth` must equal HEAD.
+8. `tools/msft-d1-growth/bundle.sh <scratch dir>/bundle <verified HEAD>`; commit `bundle/` + verification note; push; verify;
+   final checkpoint COMPLETE.
 
 ## Prepared report tooling (during C21; committed 2026-11-29 before C23) and uncommitted drafts
 
@@ -107,7 +147,13 @@ committed by the chain itself (results paths only). Never run git commands that 
   `tools/msft-d1-growth/bundle.sh` (fixed TSLA leftovers: base `ef0014bc`, "Priority 9", the four per-cutoff chain logs,
   `DATA_DOOR_LOG.jsonl` and `OUTCOME_IDENTITY_RECONCILIATION.md` at the top level, the verified copies to `bundle/` and the
   host handoff directory).
-- Uncommitted drafts: `DECISION_REGISTER.md` (section A, pre-freeze decisions; R/U sections after the outcome).
+- Uncommitted drafts: `DECISION_REGISTER.md` (section A, pre-freeze decisions; R/U sections after the outcome);
+  `CHRONOLOGICAL_VALIDATION.md` (§1–§3 and §5 written during C24 from the sealed C19–C23 slices and `sequential.json`, claims
+  checked against the slice lot ledgers; §4 and the C24 timeline rows after the outcome); `reports/narrative/GPU_GATES.md`
+  (E7/E8 rows added); new tool `tools/msft-d1-growth/storage-report.py` (STORAGE_PRESERVATION_REPORT.md from
+  `storage/MSFT_JOB_ACTIONS.jsonl`; rerun after C24's zstd step). Disclosure found while drafting: gate E2's pre-freeze
+  reads of every MSFT door (FULL included; equality only) went through the door builder directly and are recorded in
+  `E2-data.json`, not in `results/doors.jsonl` (CHRONOLOGICAL_VALIDATION §5).
 - `reports/tables/*` (uncommitted) are DRY-RUN outputs of `gpu-jobs.py`, `analyze.ts` and `tables-md.ts` on the partial (C19) records
   (tool checks only; regenerated after the outcome; never cited).
 - Done between C21 and C23 (no chain running; PASSED 16:06:51Z): the diagnostics tool's engineering test
