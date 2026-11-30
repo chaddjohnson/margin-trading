@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection, Assignment 1 (handoff)
 
-**Updated:** __NOW__ (UTC, from `date -u`) · **Status: COMPLETE** — every Assignment 1 stage is done and committed; the
+**Updated:** 2026-11-30T22:45:25Z (UTC, from `date -u`) · **Status: COMPLETE** — every Assignment 1 stage is done and committed; the
 full optimization campaign is **not** launched and needs the user's review and authorization (decisions below).
 
 | Item | Value |
@@ -108,4 +108,11 @@ for authorization of the folds.
 
 ## 8. Git
 
-__GIT__
+- Commits on `research/d1-downside-protection` (from `main` `ef0014bc`): `27b4e1ac` S1 → `25fca11f` S2 → `1b4e1565` RC 3 + tests →
+  `63cd29cc` protocol freeze → `07a12f60` S6 results and reports → `cd13786c` suite before the port → `8bb1350f` S7 port and
+  parity → the final handoff commit (this file).
+- Push: `git push origin research/d1-downside-protection` (outside the sandbox); verification: `git ls-remote origin
+  research/d1-downside-protection` equals the local `HEAD` (recorded in the final report of the session).
+- Final verification commands: `sha256sum -c` is not used; seals: `node --no-maglev --experimental-transform-types -e
+  "import('./src/d1-downside-protection/records.ts').then(m=>console.log(m.verifySeals()))"` (every sealed record of this
+  study re-hashed against `results/seals.jsonl`).
