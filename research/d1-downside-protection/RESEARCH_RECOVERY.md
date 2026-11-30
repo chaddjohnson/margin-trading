@@ -38,3 +38,10 @@
 
 ## Disclosures
 - Prior exposure: the user inspected the November 2026 GDX loss (lot 45, D1:GDX 2026-11-12 → 2026-11-20, −$16,225.15, MAE −16.23%, reported), and 2025–2026 has been examined by many studies. Not used for any design choice here.
+- 2026-11-30T21:56:09Z: ENGINEERING SMOKE-TEST EXPOSURE (to disclose in SCREENING_RESULTS.md and the protocol): before the screening
+  protocol was frozen, an engineering smoke test of the RC 3 runner on D24 printed two variant outcomes — N/original with
+  D1·GDX decline exit L 5.0% / Q 5.0% / k 2 / clamp / next-session ($332,001.48, DD $25,392.28, 33 lots) and with D1·GDX
+  re-entry 'adaptive' S 2.0% / deeper 3.0% / rebound 3.0% + D1·VGT early stop 5.0% / 3 sessions / entry-day ($375,839.94,
+  DD $19,308.32, 32 lots). Both points were chosen before any result as mid-range engineering inputs; the screening grids
+  are derived from the S2 baseline path statistics (drafted before the smoke test) and include these points without
+  emphasis. All later engineering checks assert invariants only and do not print performance.
