@@ -48,8 +48,16 @@ is a price ratio on the engine's adjusted series (scale-invariant).
 
 ## 4. Full test suite and screening integrity
 
-(filled after the final runs: `npm test` counts against the known baseline — main at `ef0014bc`: 1,934 tests, 1,930 pass,
-0 fail, 4 skipped — and the S6 integrity checks)
+- **`npm test` before the GPU port** (branch at `07a12f60` + the RC 3 evaluate module; unit `d1dp-npm-test` in the study
+  slice, 2026-11-30T22:26Z): **1,970 tests, 1,966 pass, 0 fail, 4 skipped** = main's baseline (`ef0014bc`: 1,934 tests,
+  1,930 pass, 0 fail, 4 skipped) + the 36 RC 3 tests; the 4 skips are main's data-pinned legacy suites. The suite's inherited
+  regression tests reproduce other studies' sealed results on their own doors (including sealed validation windows); only
+  pass/fail counts were read, and nothing from them enters any choice of this study.
+- **S6 integrity:** 7,125 of 7,125 configurations ran, 0 failures; each one's identity recomputed and equal to the frozen
+  design's canonical id; each ledger rebuilt from raw bars and reconciled to the engine's minute marks; the outputs' hashes
+  match the completion record and the frozen design/code digests (`tools/d1-downside-protection/s6_finalize.ts`).
+- **Acceptance record on this branch before the port:** `tools/gpu-backend/verify-acceptance.sh` VERIFIED (no file of the
+  evaluation manifest or the enforcement group changed).
 
 ## 5. CPU/GPU parity and acceptance status for RC 3
 
