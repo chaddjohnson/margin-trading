@@ -213,6 +213,15 @@ Scratch directory below = `/tmp/claude-1000/-home-chad-projects-margin-trading/1
 
 ## Handoff record
 
-- The ZIP is built from the remote-verified commit carrying this COMPLETE checkpoint. The commit that adds `bundle/` follows
-  it, and its sha256 and size are appended here in that commit. A rebuild of the earlier pre-checkpoint ZIP (from
-  `03a4e1d8`, sha256 `046e4cc2…`) was superseded before it was committed.
+- **ZIP:** `research/msft-d1-growth/bundle/msft-d1-growth-handoff.zip`, sha256
+  **`888e12cc3df67043d09b3aa21d8d980eecf5cc5bef851fff968372285883717c`**, 5,033,408 bytes, 841 entries, 704 checksummed files.
+  - Built 2026-11-30T05:41Z by `tools/msft-d1-growth/bundle.sh` from the remote-verified commit `700ea266` (this COMPLETE
+    checkpoint; `IDENTITY.txt`).
+  - Verification: `zip -T` OK, every checksum OK after extraction, the secrets/personal-data scan clean, and no database,
+    archive, binary or market-data file.
+  - The reconciler run on the extracted `study/` alone passes 416/416. That run uses the rows embedded in the frozen
+    selection; the 57 cache-comparison checks need the Apollo cache.
+- **Host copy:** `~/.local/share/margin-trading-gpu/handoffs/msft-d1-growth-handoff.zip` (with `.sha256`), verified equal.
+- An earlier ZIP built from `03a4e1d8` (sha256 `046e4cc2…`) was superseded before being committed. It was overwritten in
+  both locations.
+- **The ZIP's copy of this file** ends at the commit `700ea266`. This record and the `bundle/` commit come after it.
