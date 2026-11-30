@@ -2,6 +2,32 @@
 
 ## Top screen
 
+- **Updated:** 2026-11-30T05:41Z (clock, UTC). **Status: COMPLETE.** Research only: **no trading strategy was automatically adopted or
+  deployed**; nothing was traded, merged into `main` (untouched at `ef0014bc`) or combined with another security.
+- **Outcome (sealed `results/outcome.json` `ebc48c2ea97dde6f4083a7cbb4fa0889228559176dda220e62ec10c8c3cefd83`, commit
+  `b7bbf3db`): NO QUALIFYING MSFT CANDIDATE.** All five sequential procedures are unsupported (`results/sequential.json`
+  `a22242d6…`). J `rc2-e3599483f1a18904` and S `rc2-790d70a8d5a2cae1` are development-qualified without chronological
+  support, and not recommended (REPORT.md §4).
+- **All stages complete:** C19, C21, C23, C24 (`CHAIN COMPLETE` 2026-11-30T05:24:38Z); diagnostics (`DIAG COMPLETE`
+  05:18:43Z); reconciliation 473/473 and mutations 20/20; reports; the handoff ZIP. Seals verified (145 ok); preflight
+  PASS; `git diff main HEAD -- apps/` empty.
+- **Running processes:** none (no `msft9*` unit active).
+- **Deliverables:** the top-level reports listed in `READ_FIRST.md` (reading order); `FROZEN_SELECTION.json`
+  `190a8b62a4fe6d9b14ab0d025338417cd4b8a36ee00285c4f84eca52d071bacb`; amendment A1 `results/amendments/A1.json`
+  `686ab9cd90f5d9e3da4b5803b842cc113fe3422830f332aee1c8a9b47234390a`.
+- **Handoff ZIP:** `research/msft-d1-growth/bundle/msft-d1-growth-handoff.zip` (with `bundle/SHA256.txt`) and the host
+  copy `~/.local/share/margin-trading-gpu/handoffs/msft-d1-growth-handoff.zip` (with `.sha256`). It is built by
+  `tools/msft-d1-growth/bundle.sh` from the remote-verified commit that carries this COMPLETE checkpoint (named in its
+  `IDENTITY.txt`). Its sha256 and the commit that adds `bundle/` are recorded in "Handoff record" below.
+- **Follow-up gate (the user's decisions, `DECISION_REGISTER.md` §U):** U1 accept the outcome (recommended); U2 no §1.8
+  override (recommended); U3 an optional separate study of fixed transfer phenotypes on MSFT; U4 sealed-form outcome tests
+  in templates; U5 the additional-stocks/ETFs study (not started); U6 archive retention (29.18 GB); U7 any docs-only status
+  note on `main`.
+- **Do not rerun anything:** every official stage is sealed, and **FULL must never be reopened**
+  (`results/validation/validation.json` exists).
+
+## Final-day log (2026-11-30; the top screen as it evolved during C24 and the post-outcome work)
+
 - **Updated:** 2026-11-30T05:39Z (clock, UTC; earlier updates 05:25Z, 05:18Z, 05:11Z and 2026-11-29T22:27Z; revision `f79a8b83` said 22:24Z, an estimate written without reading the clock — it was committed at 22:20:49Z). **Status: INCOMPLETE** — protocol FROZEN 2026-11-28T09:31:30Z (commit `2799dc78`);
   **C19 COMPLETE** (commits `e84cced1` → `4b99360f`), **C21 COMPLETE** (last chain commit `5b29318e`), **C23 COMPLETE**
   (2026-11-29T16:07:38Z → 22:19:28Z, last chain commit `7e5c2a2d`; the sealed sequential verdicts `results/sequential.json`
@@ -52,12 +78,13 @@
   attestation checks, 1,314/1,314 parity, 111,547,331 GPU evaluations, CPU-scored 0) and `search-report.py`.
   **Corrections to the drafts:** CHRONOLOGICAL_VALIDATION said 9 of 15 fold slices breach; the sealed slices show **8**.
   Only 5 of 14 C24 role holders pass V1–V3. Both are fixed.
+
 - **Brief:** `brief/BRIEF.md` (256 lines, 28,460 bytes, sha256 `562e12eb3ab85ae1013bcda139cc7329e42ad80508bc9b1957f38ae116e6aad5`,
   read in full to its final line 2026-11-28T08:20Z). It authorizes implementation and the full optimization after the
   data, protocol-freeze and CPU/GPU gates; commit and push of the research branch; no trading, broker, deployment,
   adoption, merge into `main`, combination with any other security, or start of the additional-stocks study.
 - **Protocol:** `PROTOCOL.md` P9-MSFT 1.0.0 sha256 `a0ff207e246a263898804aa56861a03c0be637c11164840478ee1acdfcf184d4`; freeze record `results/protocol-freeze.json` `1c64559a4be976a9e0bffdb7f934d63ac1d8bca1c2a5029678e231b024d03aa7`; code digest `e014f8db…` frozen; **amendment A1** (code, 2026-11-30T05:14:42Z: digest → `e72340eacf1f1f9a…`, sealed `results/amendments/A1.json` `686ab9cd90f5d9e3…`, fix commit `483acb8d`; `AMENDMENTS.md` A1).
-- **Next step:** steps 7–8 of "Phases 6–8 plan": verify the seals and the preflight, re-check that the apps/ diff is empty, commit the reports, push unsandboxed with retries, verify ls-remote, run `tools/msft-d1-growth/bundle.sh <scratch>/bundle <verified HEAD>`, commit `bundle/`, push, verify, then write the final checkpoint COMPLETE. The narratives and reports are written. No official stage remains; **never reopen FULL** (`results/validation/validation.json` exists).
+- **Next step:** none; the study is COMPLETE. Every further step is the user's decision (top screen, follow-up gate).
 
 ## Environment
 
@@ -183,3 +210,9 @@ Scratch directory below = `/tmp/claude-1000/-home-chad-projects-margin-trading/1
 - No official evaluation before the freeze. FULL is read before the freeze only for data-integrity counts (done: audit).
 - Never edit `src/tsla-d1-growth/`, `src/gdx-d1-growth/` or any other study's records.
 - `.env` credentials: read only by the download subshell; never print.
+
+## Handoff record
+
+- The ZIP is built from the remote-verified commit carrying this COMPLETE checkpoint. The commit that adds `bundle/` follows
+  it, and its sha256 and size are appended here in that commit. A rebuild of the earlier pre-checkpoint ZIP (from
+  `03a4e1d8`, sha256 `046e4cc2…`) was superseded before it was committed.
