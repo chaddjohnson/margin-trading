@@ -2,19 +2,18 @@
 
 ## Top screen
 
-- **Updated:** 2026-11-30T09:35Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN 2026-11-30T09:35:38Z
-  (`results/protocol-freeze.json` sha256 `74ab7acfb68f84fe9894ec83ad901150a363f7452d6df3a595f1dd1508ae81b4`, sealed; committed
-  in the freeze commit named in the stage table). Next: engineering gates E2–E4, then the liquidity and market stages.
-- **Authority:** `PROTOCOL.md` sha256 `7ee2df7798014eb3a9ee02f60bf533795b9724487d6e545b17e03e0e4224986f`;
-  `AMENDMENTS.md` head `8bd0f6619c1b…` (no amendments); `brief/BRIEF.md` `c213fb89…`; standard 5.0.0 `68487de7…`;
-  `STANDARD_ADOPTION.json` `8bab3ef3…` (preflight PASS, scope diagnostic); spec `d02453e4…`; engine digest
-  `b71cf9fa9aec9b316799f93f4b97b5719e2dba196e8ffc5d1de3447d24303918`; door pins `0fc970c4…`.
-- **Done:** data acquisition/import/audit, doors, corporate actions, quote-access probe, GPU acceptance re-verified,
-  synthetic pilot, E1 tests (18/18), freeze. Seals: `results/seals.jsonl` (11 records).
-- **Running:** nothing.
-- **Next command (repository root):** `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types
-  tools/qqq-multi-hour-feasibility/doors.ts --verify` (E2), then the engineering gate tool and the stage runner in the
-  `qqqmh.slice` (RUN_COMMANDS.md).
+- **Updated:** 2026-11-30T09:41Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN (commit `4f903add`, freeze record
+  `74ab7acf…`); engineering gates E1–E4 PASS; liquidity and market stages COMPLETE and sealed (one run, 2026-11-30
+  09:36:56Z → 09:37:41Z, unit `qqqmh-analysis`); amendments O1 (slice cap applied at runtime) and A1 (lossless CSV
+  re-encoding to `results/*/clean/`). Quote/trade sample fetch RUNNING (unit `qqqmh-quotes`, log
+  `cache/logs/quote-sample.log`, resumable per window). GPU readiness (FSW CPU/CUDA parity + throughput), quote analysis,
+  the interruption test and all reports remain.
+- **Authority:** `PROTOCOL.md` `7ee2df77…`; `AMENDMENTS.md` (O1, A1); standard 5.0.0 `68487de7…`; engine digest
+  `b71cf9fa…`; seals `results/seals.jsonl` (verify: `tools/qqq-multi-hour-feasibility/seal.ts --verify`).
+- **Do not rerun:** the market and liquidity stages (sealed; `run-analysis.ts` skips them while their stage records match).
+- **Running:** `qqqmh-quotes.service` (check `systemctl --user is-active qqqmh-quotes`; rerunning the same command
+  resumes: finished windows have `cache/quotes/<date>/<window>.done.json`).
+- **Next:** FSW benchmark (`src/qqq-multi-hour-feasibility/bench/`), quote analysis, interruption test, reports.
 - **Stop point:** end of Priority 2.
 
 ## Environment
