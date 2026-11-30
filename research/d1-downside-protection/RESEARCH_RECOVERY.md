@@ -1,0 +1,40 @@
+# RESEARCH_RECOVERY — D1 downside protection, Assignment 1
+
+**Updated:** 2026-11-30T21:47:34Z (UTC, from `date -u`) · **Status:** INCOMPLETE — S0, S1, S1b complete and sealed; S2 (MAE diagnostics) / S3 (catalog + pruning) next.
+
+| Item | Value |
+|---|---|
+| Brief | `research/d1-downside-protection/brief/BRIEF.md` sha256 `795302a59d201a2ca365501b96a6afe620f07ba5c774cab2581c359529766943` (verbatim copy of the user's assignment file, 183 lines, read in full) |
+| Branch | `research/d1-downside-protection` from `main` `ef0014bc` (main checkout, no extra worktree) |
+| Standard | 5.0.0, sha256 `68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf` (read in full 2026-11-30T21:41:03Z) |
+| Protocol | not yet written |
+| Running processes | none |
+| Next command | write and run the baseline reproduction tool (D24 replay of N/original and New L0) |
+
+## Environment
+- Working directory: repository root `/home/chad/projects/margin-trading`; Node 24.21.0 (`.node-version`); every evaluating process runs `node --no-maglev`.
+- Untracked, NOT this task's: `research/msft-d1-growth/` (another study's cache), `research/qqq-multi-hour-feasibility/` (ignored files of the completed QQQ branch). Never stage them.
+- GPU: RTX 5090 idle at start (1.2 GB used by the desktop). Strategy Lab service runs from its release checkout (untouched).
+- Acceptance record on `main`: Phase 9 `9ebb33ce…` ACCEPTED (binary gb9 `36dcc251…`).
+
+## Stage table
+| Stage | Status | Notes |
+|---|---|---|
+| S0 setup (branch, brief, checkpoint, .gitignore) | complete | 2026-11-30T21:41:03Z |
+| S1 baseline reproduction (D24) + data identities + sealed-artifact integrity | complete (2026-11-30T21:47:34Z) | `GPU_POLICY_PURPOSE=cpu-reference node --no-maglev --experimental-transform-types src/d1-downside-protection/baseline.ts` (≈6 s; refuses a rerun once sealed). N/original $388,031.02 / DD $19,459.83 / 32 lots; New L0 $382,721.46 / $19,459.83 / 34 lots = sealed D24 targets to the cent; reconcile 453,480 / 458,837 marks. S1b `src/d1-downside-protection/provenance.ts` (record hashes only, no door). Seals: results/seals.jsonl (baseline.json c99d319b…, lots-N-original.csv f42f0f5d…, lots-New-L0.csv 11cc8f96…, provenance.json). |
+| S2 MAE / risk diagnostics (development only) | not started | |
+| S3 endorsed-candidate catalog + pruning inventory | in progress | three surveys complete, persisted in reports/notes/survey-*.md (to be verified against configs) |
+| S4 mechanism spec + CPU implementation (RC 3) + tests | not started | |
+| S5 screening protocol freeze | not started | |
+| S6 development screening (CPU diagnostic) | not started | |
+| S7 CUDA port + parity (dev binary, parity-test) | not started | |
+| S8 throughput measurement | not started | |
+| S9 optimization protocol + execution plan | not started | |
+| S10 reports, final checkpoint, commit, push | not started | |
+
+## Guards
+- Do not open validation (2025-01-02 → 2026-10-30) or post-validation data for any new outcome. Development door = D24 only.
+- Do not modify main, sealed artifacts, production/endorsed phenotypes, Growth search spaces. Do not start any genetic search, official GPU optimization, acceptance campaign or risk-envelope pilot.
+
+## Disclosures
+- Prior exposure: the user inspected the November 2026 GDX loss (lot 45, D1:GDX 2026-11-12 → 2026-11-20, −$16,225.15, MAE −16.23%, reported), and 2025–2026 has been examined by many studies. Not used for any design choice here.
