@@ -1,6 +1,6 @@
 # Storage cleanup 2026-11-30 — recovery checkpoint
 
-**Status: COMPLETE.** Updated 2026-11-30T08:14:33Z (UTC, from `date -u`). All stages done. Category A removed and verified; every
+**Status: COMPLETE.** Updated 2026-11-30T08:15:03Z (UTC, from `date -u`). All stages done. Category A removed and verified; every
 other action is a proposal awaiting the user's approval (REPORT.md §6). Push: see "Delivery" below.
 
 - **Brief:** the user's "Claude Code task: audit and safely reclaim storage in Apollo's margin-trading project"
@@ -74,4 +74,8 @@ recorded above. Nothing needed for a decision lives only in the conversation.
   re-extracted from the saved log; nothing was rerun.
 
 ## Delivery
-(filled in after the push)
+- Commit `48b56d7af6ea844759196d4da9cae4167242040f` on `cleanup/storage-2026-11-30` (parent `0e5d943b`); pushed to
+  `origin`. Verified at 2026-11-30T08:15:03Z: `git ls-remote origin cleanup/storage-2026-11-30` = `48b56d7a…`, equal to the local
+  commit. This delivery record is the follow-up commit on the same branch.
+- Not done, as instructed: no merge into `main`, no force-push, nothing deployed. The checkout returns to
+  `research/msft-d1-growth` afterwards, as the 2026-11-21 cleanup did.
