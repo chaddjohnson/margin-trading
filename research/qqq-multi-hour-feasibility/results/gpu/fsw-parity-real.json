@@ -1,0 +1,72 @@
+{
+ "kind": "FSW CPU/GPU parity on the D24 development door (zero tolerance; no P&L published)",
+ "at": "2026-11-30T09:48:10.129Z",
+ "pass": true,
+ "env": {
+  "host": "apollo",
+  "cpus": 16,
+  "cpuModel": "AMD Ryzen 7 9800X3D 8-Core Processor",
+  "node": "v24.21.0",
+  "purpose": "parity-test",
+  "binary": {
+   "file": "research/qqq-multi-hour-feasibility/build/fsw",
+   "sha256": "901fa6327b6b685abcf0c9969eedce8df89442562c4cf3f3c651d261b2ce096f"
+  },
+  "freeze": "2026-11-30T09:35:38.052Z"
+ },
+ "dataset": {
+  "file": "research/qqq-multi-hour-feasibility/cache/bench/D24.qmhd",
+  "sha256": "81d8a6db56a0a2d2d790b4033d9e4292c4a7a8f4707788c1bddbb82446c0b2b9",
+  "bytes": 50189352,
+  "analysedMinutes": 871530,
+  "door": "D24"
+ },
+ "configs": {
+  "count": 4096,
+  "seedLabel": "qqq-multi-hour-feasibility|fsw|parity|v1",
+  "families": {
+   "dip": 2056,
+   "breakout": 2040
+  }
+ },
+ "records": {
+  "compared": 4096,
+  "equal": 4096,
+  "mismatches": []
+ },
+ "ledgers": {
+  "configs": 64,
+  "trades": 122881,
+  "equal": 122881,
+  "lengthsEqual": true,
+  "mismatches": []
+ },
+ "recordsDigestCpu": "984b2aa1135fa5f2061bb9301574eb2481511a8a9d5eaf4cb6cc4cc05208d91c",
+ "recordsDigestGpu": "984b2aa1135fa5f2061bb9301574eb2481511a8a9d5eaf4cb6cc4cc05208d91c",
+ "tradesPerConfig": {
+  "min": 54,
+  "median": 1756,
+  "max": 11647,
+  "total": 8163285
+ },
+ "cpuWallMs": 3194,
+ "gpuTiming": {
+  "configs": 4096,
+  "repeat": 1,
+  "block": 128,
+  "detail": 64,
+  "device": "NVIDIA GeForce RTX 5090",
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+  "initMs": 97.696,
+  "readMs": 7.444,
+  "h2dAllocMs": 2.177,
+  "kernelMsBest": 1638.199,
+  "kernelMsMean": 1638.199,
+  "d2hMs": 1.548,
+  "writeMs": 3.511,
+  "processMs": 1754.858,
+  "deviceBytesUsed": 94371840,
+  "deviceTotalBytes": 33667612672
+ },
+ "gpuSpawnMs": 1799.984753
+}
