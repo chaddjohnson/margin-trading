@@ -41,12 +41,14 @@
 // status text. outcomeOf joins the validation rows by (arm, id) through src/research-outcome/identityJoin.ts and FAILS
 // CLOSED on a missing, duplicate, cross-arm, malformed or conflicting record; there is no `validation: null` path.
 import fs from 'node:fs';
+import path from 'node:path';
 import { joinByIdentity } from '../research-outcome/identityJoin.ts';
+import type { LotRow } from '../vg-l0-risk-families/evaluate.ts';
 import { type ArmKey, type CutoffKey, armFamilies, armName, ceiling } from './context.ts';
 import type { Evidence } from './qualify.ts';
 import { originalOrder, rolesOf } from './select.ts';
-import { readSealed } from './records.ts';
-import { armSelectionFile, armEvidence } from './stages.ts';
+import { readSealed, rel, sha256File } from './records.ts';
+import { armSelectionFile, armEvidence, lotRowsDir, qStagesOfArm } from './stages.ts';
 
 export const nominatingArms: readonly ArmKey[] = ['D', 'G', 'C', 'J', 'S'];
 export const bands = { profitNet: 10_000, profitRobust: 5_000, risk: 2_500 };
@@ -71,6 +73,9 @@ export interface Sufficiency {
 type SuffInput = Pick<Evidence, 'arm' | 'centre' | 'risk'>;
 
 export const sufficiencyOf = (e: SuffInput): Sufficiency => {
+  // A1: the sealed evidence keeps only `rowsKept` (qualify.ts sealedEvidence); never read a missing row list as "no entries"
+  if (!Array.isArray(e.risk.rows)) throw new Error('sufficiencyOf: the evidence has no per-lot rows (sealed evidence keeps only rowsKept): join them with lotRowsFor');
+
   const c = e.centre;
   const familyLots = { D1: c.fam.D1.lots, G: c.fam.G.lots };
   const combined = armFamilies[e.arm].length === 2;
@@ -83,6 +88,73 @@ export const sufficiencyOf = (e: SuffInput): Sufficiency => {
 
   return { lots: c.lots, familyLots, episodes: c.episodes, entryYears, topEpisodeShare: share, ES1, ES2, ES3, pass: failed.length === 0, failed };
 };
+
+// ----- A1 (code amendment, PROTOCOL.md §18; AMENDMENTS.md A1): the per-lot rows of a sealed finalist -----
+// The sealed evidence keeps only `rowsKept` (qualify.ts sealedEvidence). The per-lot rows that ES2's entry years need were
+// written by the same official qualification job to cache/lot-rows/<cut>-<arm>-<stage>.json (stages.ts, qualify). They are
+// joined by label over the arm's qualification stages (qStagesOfArm order) and must equal the sealed evidence on every exact
+// field it keeps — the row count (rowsKept, the risk lots, the centre lots), the lots per family (every row a D1·MSFT or
+// Growth·MSFT book), the losing closed lots, the worst realized lot, the worst MAE, the worst MAE by book and the open lot —
+// and on the marked net within $0.01 (the sealed net is rounded to cents); every occurrence must be identical. Anything else
+// FAILS CLOSED. The rows and the sha256 of their source files go into the finalist record, so FROZEN_SELECTION.json pins
+// them before the FULL door opens. No rule, threshold or input of the determination changes.
+
+export interface LotRowsFile {
+  file: string;
+  sha256: string;
+  list: { label: string; rows: LotRow[] }[];
+}
+export interface FinalistLotRows {
+  sources: { file: string; sha256: string }[];
+  rows: LotRow[];
+}
+
+type RowsInput = Pick<Evidence, 'label' | 'arm' | 'centre' | 'risk'>;
+
+export const lotRowsFor = (e: RowsInput, files: readonly LotRowsFile[]): FinalistLotRows => {
+  const no = (what: string): never => {
+    throw new Error(`lot rows of ${e.label} (${e.arm}): ${what}`);
+  };
+  const hits = files.flatMap((f) => f.list.filter((x) => x.label === e.label).map((x) => ({ f, rows: x.rows })));
+
+  if (hits.length === 0) no('not found in the qualification lot-rows files');
+
+  const rows = hits[0]!.rows;
+  const s0 = JSON.stringify(rows);
+
+  if (!Array.isArray(rows)) no('not a row list');
+  if (hits.some((h) => JSON.stringify(h.rows) !== s0)) no('the occurrences differ');
+
+  const rk = e.risk as Evidence['risk'] & { rowsKept?: number };
+  const closed = rows.filter((r) => r.reason !== 'open');
+  const open = rows.filter((r) => r.reason === 'open');
+  const d1 = rows.filter((r) => r.book.startsWith('D1:')).length;
+  const g = rows.filter((r) => r.book.startsWith('G:')).length;
+  const byBook: Record<string, number> = {};
+
+  for (const r of rows) byBook[r.book] = Math.min(byBook[r.book] ?? Infinity, r.mae);
+  if (rows.length !== rk.rowsKept || rows.length !== rk.lots || rows.length !== e.centre.lots) no(`${rows.length} rows ≠ rowsKept ${rk.rowsKept} / lots ${rk.lots} / centre ${e.centre.lots}`);
+  if (d1 + g !== rows.length || d1 !== e.centre.fam.D1.lots || g !== e.centre.fam.G.lots) no(`the family counts ${d1}/${g} ≠ the centre's ${e.centre.fam.D1.lots}/${e.centre.fam.G.lots}`);
+  if (closed.filter((r) => r.net < 0).length !== rk.losing) no('the losing count differs');
+  if ((closed.length ? Math.min(...closed.map((r) => r.net)) : null) !== rk.worstRealized) no('the worst realized lot differs');
+  if ((rows.length ? Math.min(...rows.map((r) => r.mae)) : 0) !== rk.mae.worst) no('the worst MAE differs');
+  if (JSON.stringify(Object.entries(byBook).sort()) !== JSON.stringify(Object.entries(rk.maeByBook).sort())) no('the MAE by book differs');
+  if (open.length > 1) no('more than one open lot');
+  if (open.length ? rk.openLot?.entry !== open[0]!.entry || rk.openLot?.book !== open[0]!.book : rk.openLot !== null) no('the open lot differs');
+  if (!(Math.abs(rows.reduce((a, r) => a + r.net, 0) - rk.net) <= 0.01)) no('Σ lot nets differs from the marked net by more than $0.01');
+
+  const sources = [...new Map(hits.map((h) => [h.f.file, { file: h.f.file, sha256: h.f.sha256 }])).values()];
+
+  return { sources, rows };
+};
+
+export const lotRowsFilesOf = (cut: CutoffKey, arm: ArmKey): LotRowsFile[] =>
+  qStagesOfArm(arm, cut).map((st) => {
+    const file = path.join(lotRowsDir, `${cut}-${arm}-${st}.json`);
+
+    if (!fs.existsSync(file)) throw new Error(`lot rows: ${rel(file)} is missing`);
+    return { file: rel(file), sha256: sha256File(file), list: JSON.parse(fs.readFileSync(file, 'utf8')) as LotRowsFile['list'] };
+  });
 
 // ----- finalists -----
 
@@ -100,6 +172,7 @@ export interface Finalist {
   selectRobust: number;
   signature: string;
   sufficiency: Sufficiency;
+  lotRows: FinalistLotRows; // A1: the development per-lot rows behind (d), with their source files' sha256
 }
 
 type ArmSel = { primaries: Record<string, string | null>; roles: Record<string, { roles: Record<string, string | null> }>; subjects: Evidence[] };
@@ -109,6 +182,7 @@ export const finalistsOf = (cut: CutoffKey): Finalist[] => {
 
   for (const arm of nominatingArms) {
     const sel = readSealed<ArmSel>(armSelectionFile(cut, arm));
+    const lotFiles = lotRowsFilesOf(cut, arm);
     const add = (label: string | null, role: string) => {
       if (!label) return;
 
@@ -124,6 +198,9 @@ export const finalistsOf = (cut: CutoffKey): Finalist[] => {
 
       if (!e) throw new Error(`finalists ${cut}: ${label} (${arm}) is not a subject of the ${arm} selection`);
       if (e.arm !== arm) throw new Error(`finalists ${cut}: ${label} is an arm ${e.arm} subject in the ${arm} selection`);
+
+      const lotRows = lotRowsFor(e, lotFiles);
+
       out.set(key, {
         label,
         id: e.id,
@@ -137,7 +214,8 @@ export const finalistsOf = (cut: CutoffKey): Finalist[] => {
         confirmP90Dd: e.confirm.p90Dd,
         selectRobust: e.select.robust,
         signature: e.centre.signature,
-        sufficiency: sufficiencyOf(e)
+        sufficiency: sufficiencyOf({ ...e, risk: { ...e.risk, rows: lotRows.rows } }),
+        lotRows
       });
     };
 

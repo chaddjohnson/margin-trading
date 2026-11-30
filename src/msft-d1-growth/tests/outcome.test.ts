@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { IdentityJoinError } from '../../research-outcome/identityJoin.ts';
 import type { ArmKey } from '../context.ts';
-import { type Finalist, type Sufficiency, type ValidationRow, governedFinalists, outcomeOf, sufficiencyOf, sufficiencyRule } from '../outcome.ts';
+import { type Finalist, type LotRowsFile, type Sufficiency, type ValidationRow, governedFinalists, lotRowsFor, outcomeOf, sufficiencyOf, sufficiencyRule } from '../outcome.ts';
 
 // ----- fixtures -----
 
@@ -32,7 +32,8 @@ const fin = (arm: ArmKey, id: string, label: string, roles: string[], qualified 
   confirmP90Dd: 600,
   selectRobust: 700,
   signature: `sig-${id}`,
-  sufficiency
+  sufficiency,
+  lotRows: { sources: [], rows: [] }
 });
 const row = (arm: ArmKey, id: string, label: string, v: [boolean, boolean, boolean], kind = 'selected'): ValidationRow => ({ label, id, arm, kind, validation: { V1: v[0], V2: v[1], V3: v[2] } });
 const pre = (finalists: readonly Finalist[], procedures: Proc[] = procs()) => ({ finalists: governedFinalists(finalists, procedures), comparisons: { note: 'synthetic' } });
@@ -211,5 +212,58 @@ describe('sufficiencyOf (ES1–ES3)', () => {
   it('ES3: a top-episode share above 50 % or undefined fails', () => {
     assert.deepEqual(sufficiencyOf(ev('D', { lots: 10, episodes: 5, share: 0.5001, years: y4 })).failed, ['ES3']);
     assert.deepEqual(sufficiencyOf(ev('D', { lots: 10, episodes: 5, share: NaN, years: y4 })).failed, ['ES3']);
+  });
+});
+
+// ----- A1: the sealed evidence has no per-lot rows; they are joined from the qualification job's lot-rows file -----
+
+describe('lotRowsFor (A1: per-lot rows of a sealed finalist, fail closed)', () => {
+  const r = (book: string, entry: string, net: number, mae: number, open = false) => ({ book, entry, entryRaw: 1, exit: open ? null : `${entry.slice(0, 4)}-12-01`, reason: open ? 'open' : 'stop', net, mae, maeAt: null, days: 30 });
+  const rows = [r('D1:VGT', '2016-03-01', 500, -50), r('G:VGT', '2018-03-01', -200, -300), r('D1:VGT', '2020-03-01', 1000, -20), r('G:VGT', '2023-03-01', 250.004, -10, true)];
+  const sealed = (o: Record<string, unknown> = {}, c: Record<string, unknown> = {}) =>
+    ({
+      label: 'C24/J/refine/J.D1.h0.s1/R104#1 profit',
+      arm: 'J',
+      centre: { lots: 4, fam: { D1: { lots: 2 }, G: { lots: 2 } }, episodes: 4, topEpisodeShare: 0.5, ...c },
+      risk: {
+        net: 1550,
+        lots: 4,
+        rowsKept: 4,
+        losing: 1,
+        worstRealized: -200,
+        mae: { worst: -300 },
+        maeByBook: { 'D1:VGT': -50, 'G:VGT': -300 },
+        openLot: { book: 'G:VGT', entry: '2023-03-01' },
+        rows: undefined,
+        ...o
+      }
+    }) as unknown as Parameters<typeof lotRowsFor>[0];
+  const file = (list: LotRowsFile['list'], name = 'cache/lot-rows/C24-J-refine.json'): LotRowsFile => ({ file: name, sha256: 'ab'.repeat(32), list });
+  const one = [file([{ label: 'other', rows: [] }, { label: 'C24/J/refine/J.D1.h0.s1/R104#1 profit', rows }])];
+
+  it('the sealed form has no rows: sufficiencyOf refuses it instead of failing ES2 silently', () => assert.throws(() => sufficiencyOf(sealed()), /no per-lot rows/));
+  it('joins by label, verifies the sealed fields and records the source', () => {
+    const x = lotRowsFor(sealed(), one);
+
+    assert.equal(x.rows.length, 4);
+    assert.deepEqual(x.sources, [{ file: 'cache/lot-rows/C24-J-refine.json', sha256: 'ab'.repeat(32) }]);
+    assert.deepEqual(sufficiencyOf({ ...sealed(), risk: { ...sealed().risk, rows: x.rows } } as never).entryYears, ['2016', '2018', '2020', '2023']);
+  });
+  it('identical occurrences in two stages are accepted; differing ones fail', () => {
+    assert.equal(lotRowsFor(sealed(), [...one, file([{ label: 'C24/J/refine/J.D1.h0.s1/R104#1 profit', rows }], 'b.json')]).sources.length, 2);
+    assert.throws(() => lotRowsFor(sealed(), [...one, file([{ label: 'C24/J/refine/J.D1.h0.s1/R104#1 profit', rows: rows.slice(0, 3) }], 'b.json')]), /occurrences differ/);
+  });
+  it('fails closed on a missing label or any disagreement with the sealed evidence', () => {
+    assert.throws(() => lotRowsFor(sealed(), [file([{ label: 'other', rows }])]), /not found/);
+    assert.throws(() => lotRowsFor(sealed({ rowsKept: 5 }), one), /rows ≠/);
+    assert.throws(() => lotRowsFor(sealed({}, { lots: 3 }), one), /rows ≠/);
+    assert.throws(() => lotRowsFor(sealed({}, { fam: { D1: { lots: 3 }, G: { lots: 1 } } }), one), /family counts/);
+    assert.throws(() => lotRowsFor(sealed({ losing: 0 }), one), /losing/);
+    assert.throws(() => lotRowsFor(sealed({ worstRealized: -199 }), one), /worst realized/);
+    assert.throws(() => lotRowsFor(sealed({ mae: { worst: -299 } }), one), /worst MAE/);
+    assert.throws(() => lotRowsFor(sealed({ maeByBook: { 'D1:VGT': -50 } }), one), /MAE by book/);
+    assert.throws(() => lotRowsFor(sealed({ openLot: { book: 'G:VGT', entry: '2023-03-02' } }), one), /open lot/);
+    assert.throws(() => lotRowsFor(sealed({ openLot: null }), one), /open lot/);
+    assert.throws(() => lotRowsFor(sealed({ net: 1550.02 }), one), /marked net/);
   });
 });
