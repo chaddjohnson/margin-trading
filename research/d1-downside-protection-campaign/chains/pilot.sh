@@ -88,6 +88,13 @@ if S; then
 fi
 # lossless compression of one completed pilot archive with its restoration test (the D3 procedure)
 S && { python3 -I tools/d1dp-campaign/compress-archive.py pilot-P-D19-all > "$LOG/compress.txt" 2>&1 || fail compress; say "compress $(tail -1 "$LOG/compress.txt")"; }
+# a compact report bundle per completed pilot job (PROTOCOL.md §15; cache/bundles/<job>.zip, manifest results/bundles/BUNDLES.jsonl)
+if S; then
+  for j in $(ls "$R/jobs" | grep '^pilot-'); do
+    if [ -f "$R/jobs/$j/complete.json" ]; then python3 -I tools/d1dp-campaign/stage-bundle.py "$j" >> "$LOG/bundles.txt" 2>&1 || fail "bundle $j"; fi
+  done
+  say "bundles $(wc -l < "$LOG/bundles.txt")"
+fi
 # the pilot summary (resources, throughput, storage, recovery)
 S && { $NODE $TS tools/d1dp-campaign/pilot-summary.ts > "$LOG/summary.txt" 2>&1 || fail summary; say "summary $(tail -1 "$LOG/summary.txt" | cut -c1-300)"; }
 say "pilot chain complete"

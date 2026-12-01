@@ -238,7 +238,11 @@ Every assignment and every official job/stage produces a self-contained ZIP hand
 protocol/specifications, execution plan, recovery checkpoint, acceptance/parity/test/pilot summaries, tables,
 machine-readable summaries, file/hash manifests, verified commands; large artifacts by path, bytes, sha256 and retrieval
 commands; no raw price files, binaries, credentials or unapproved later-window outputs), verified with `unzip -t`, its path,
-size and sha256 printed in the report; never committed.
+size and sha256 printed in the report; never committed. Tools: per job `python3 -I tools/d1dp-campaign/stage-bundle.py <job>`
+(a compact run-specific bundle `cache/bundles/<job>.zip`, manifest `results/bundles/BUNDLES.jsonl`; run by every chain after
+each completed job or stage); per assignment `tools/d1-downside-protection/build-handoff.sh <NN> <remote-verified commit>`
+(into `~/Downloads`, the user's existing handoff location). Every later assignment brief or run template of this program
+carries both steps in its definition of done.
 
 ## 16. Departures from the proposal of record (explicit)
 

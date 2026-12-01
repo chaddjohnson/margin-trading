@@ -28,6 +28,12 @@ $OFF pilot --shape R-D19 --suffix stop --stop-after 3000          # exit 75 (gra
 #   --suffix srv:  launched as a unit, then `kill -9 <pid of research/gpu-phase10/build/gb10 under that unit>`
 $OFF pilot-qualify --source pilot-R-D19                           # the qualification instrument end to end
 $NODE --no-maglev --experimental-transform-types tools/d1dp-campaign/compare-pilot.ts pilot-R-D19 pilot-R-D19-stop
+python3 -I tools/d1dp-campaign/compress-archive.py pilot-P-D19-all        # D3: lossless zstd + restoration test (completed job only)
+$NODE --no-maglev --experimental-transform-types tools/d1dp-campaign/pilot-summary.ts
+
+# ---- recurring handoffs (PROTOCOL.md §15) ----
+python3 -I tools/d1dp-campaign/stage-bundle.py <completed job>    # per job/stage: cache/bundles/<job>.zip + results/bundles/BUNDLES.jsonl
+tools/d1-downside-protection/build-handoff.sh <NN> $(git rev-parse HEAD)   # per assignment, after the verified push; ZIP into ~/Downloads
 
 # ---- Assignment 3 (REFUSED until results/authorization/campaign-launch.json exists and is committed) ----
 $OFF search --cutoff C19 --track T1 --kind broad --part base --replicates 201,202

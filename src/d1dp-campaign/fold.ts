@@ -15,13 +15,22 @@ import path from 'node:path';
 import { type CutoffKey, resultsDir } from './context.ts';
 import { type Cfg, cfgId, decode, encode, genomeOfPhenotype, cfgDistance } from './space.ts';
 import { readJson, rel, seal } from './records.ts';
-import { assertCampaignAuthorized, definitionOf, laneSpecsOf, newL0, nOriginalCfg, searchJobName, withOfficialJob } from './stages.ts';
+import {
+  assertCampaignAuthorized,
+  definitionOf,
+  laneSpecsOf,
+  newL0,
+  nOriginalCfg,
+  searchJobName,
+  withOfficialJob
+} from './stages.ts';
 import { type QEvidence, type QMember, perMember, qualifyMembers } from './qualify.ts';
 import { type SEvidence, primaryOf, q7, selectTrack, t0Reference } from './select.ts';
 import { type TrackId, strataOfTrack, trackIds } from './tracks.ts';
 import type { LaneResult, Seed } from './search.ts';
 
-const doorOf = (c: CutoffKey) => ({ C19: 'D19', C21: 'D21', C23: 'D23', C24: 'D24' }) as const satisfies Record<CutoffKey, string>;
+const doorOf = (c: CutoffKey) =>
+  ({ C19: 'D19', C21: 'D21', C23: 'D23', C24: 'D24' }) as const satisfies Record<CutoffKey, string>;
 export const refinePlanFile = (c: CutoffKey, t: TrackId) => path.join(resultsDir, 'refine-plan', `${c}-${t}.json`);
 export const qualificationFile = (c: CutoffKey, t: TrackId) => path.join(resultsDir, 'qualification', `${c}-${t}.json`);
 export const selectionRecordFile = (c: CutoffKey) => path.join(resultsDir, 'selection', `${c}.json`);
@@ -76,7 +85,11 @@ export const refinePlan = (c: CutoffKey, t: TrackId) => {
     }
     strata[st.id] = [...seeds, ...focus];
   }
-  seal(refinePlanFile(c, t), { kind: 'd1dp-campaign refinement plan', cutoff: c, track: t, broadLanes: broad.length, strata }, `refine-plan ${c} ${t}`);
+  seal(
+    refinePlanFile(c, t),
+    { kind: 'd1dp-campaign refinement plan', cutoff: c, track: t, broadLanes: broad.length, strata },
+    `refine-plan ${c} ${t}`
+  );
   return strata;
 };
 
@@ -103,14 +116,34 @@ const membersOf = (c: CutoffKey, t: TrackId): QMember[] => {
         const id = cfgId(cfg);
 
         if (!out.has(id))
-          out.set(id, { label: `${l.key}#${p.pick}`, track: t, stratum: l.structure, stage: kind, lane: l.key, pick: p.pick, replicate: l.replicate, cfg });
+          out.set(id, {
+            label: `${l.key}#${p.pick}`,
+            track: t,
+            stratum: l.structure,
+            stage: kind,
+            lane: l.key,
+            pick: p.pick,
+            replicate: l.replicate,
+            cfg
+          });
       }
   return [...out.values()];
 };
 
 const controlsOf = (c: CutoffKey): QMember[] => {
   const n = nOriginalCfg();
-  const out: QMember[] = [{ label: 'control N/original', track: 'control', stratum: 'control', stage: 'control', lane: 'control', pick: 'N/original', replicate: 0, cfg: n }];
+  const out: QMember[] = [
+    {
+      label: 'control N/original',
+      track: 'control',
+      stratum: 'control',
+      stage: 'control',
+      lane: 'control',
+      pick: 'N/original',
+      replicate: 0,
+      cfg: n
+    }
+  ];
 
   if (c === 'C24')
     out.push({
@@ -126,7 +159,7 @@ const controlsOf = (c: CutoffKey): QMember[] => {
   return out;
 };
 
-const sealedForm = (e: QEvidence) => {
+export const sealedForm = (e: QEvidence) => {
   const risk = e.risk as QEvidence['risk'] & { rows?: unknown[]; rowsKept?: number };
 
   return { ...e, risk: { ...risk, rows: undefined, rowsKept: risk.rows ? risk.rows.length : risk.rowsKept } };
@@ -149,7 +182,17 @@ export const runQualify = async (c: CutoffKey, t: TrackId, resume: boolean) => {
     body: async (lab) => {
       const q = await qualifyMembers(lab, members, c);
 
-      seal(qualificationFile(c, t), { kind: 'd1dp-campaign qualification', cutoff: c, track: t, requested: q.requested, evidence: q.evidence.map(sealedForm) }, `qualify ${c} ${t}`);
+      seal(
+        qualificationFile(c, t),
+        {
+          kind: 'd1dp-campaign qualification',
+          cutoff: c,
+          track: t,
+          requested: q.requested,
+          evidence: q.evidence.map(sealedForm)
+        },
+        `qualify ${c} ${t}`
+      );
       return { members: members.length, requested: q.requested };
     }
   });
@@ -194,11 +237,18 @@ export const runSelect = (c: CutoffKey) => {
 
   const t0 = byTrack.get('T0')!;
   const ref = t0Reference(t0);
-  const tracks = Object.fromEntries([...byTrack.entries()].filter(([t]) => t !== 'T0').map(([t, ev]) => [t, selectTrack(ev, t0, nOrig!)]));
+  const tracks = Object.fromEntries(
+    [...byTrack.entries()].filter(([t]) => t !== 'T0').map(([t, ev]) => [t, selectTrack(ev, t0, nOrig!)])
+  );
   // T7V (PROTOCOL.md §5): a T1V member Q1–Q7-qualified, ≥ 95 % of the T0 reference's selection robust net, with a selection
   // p90 D1 loss below every Q1–Q7-qualified T1 member's
-  const t1v = (byTrack.get('T1V') ?? []).filter((e) => e.qualified16 && q7(e, ref) && ref && e.selectRobust >= 0.95 * ref.selectRobust);
-  const t1Best = Math.min(Infinity, ...(byTrack.get('T1') ?? []).filter((e) => e.qualified16 && q7(e, ref)).map((e) => e.selectP90D1));
+  const t1v = (byTrack.get('T1V') ?? []).filter(
+    (e) => e.qualified16 && q7(e, ref) && ref && e.selectRobust >= 0.95 * ref.selectRobust
+  );
+  const t1Best = Math.min(
+    Infinity,
+    ...(byTrack.get('T1') ?? []).filter((e) => e.qualified16 && q7(e, ref)).map((e) => e.selectP90D1)
+  );
   const t7v = t1v.some((e) => e.selectP90D1 < t1Best);
 
   seal(
@@ -207,10 +257,15 @@ export const runSelect = (c: CutoffKey) => {
       kind: 'd1dp-campaign selection',
       cutoff: c,
       t0Reference: ref,
-      t0Primary: ref ? primaryOf(t0, ref, nOrig, 0.95).primary?.id ?? null : null,
+      t0Primary: ref ? (primaryOf(t0, ref, nOrig, 0.95).primary?.id ?? null) : null,
       nOriginal: nOrig,
       tracks,
-      t7v: { run: t7v, rule: 'PROTOCOL.md §5', t1vCandidates: t1v.map((e) => e.id), t1BestSelectP90D1: Number.isFinite(t1Best) ? t1Best : null }
+      t7v: {
+        run: t7v,
+        rule: 'PROTOCOL.md §5',
+        t1vCandidates: t1v.map((e) => e.id),
+        t1BestSelectP90D1: Number.isFinite(t1Best) ? t1Best : null
+      }
     },
     `select ${c}`
   );
@@ -227,7 +282,16 @@ export const runPilotQualify = async (sourceJob: string, o: { resume: boolean })
   const lanes = readJson<LaneResult[]>(f);
   const picks = lanes.flatMap((l) => l.shortlist.slice(0, 1).map((p) => ({ l, p }))).slice(0, 3);
   const members: QMember[] = [
-    ...picks.map(({ l, p }) => ({ label: `${l.key}#${p.pick}`, track: l.structure.split('/')[0]!, stratum: l.structure, stage: 'broad' as const, lane: l.key, pick: p.pick, replicate: l.replicate, cfg: p.cfg as unknown as Cfg })),
+    ...picks.map(({ l, p }) => ({
+      label: `${l.key}#${p.pick}`,
+      track: l.structure.split('/')[0]!,
+      stratum: l.structure,
+      stage: 'broad' as const,
+      lane: l.key,
+      pick: p.pick,
+      replicate: l.replicate,
+      cfg: p.cfg as unknown as Cfg
+    })),
     ...controlsOf('C19')
   ];
   const maxFresh = members.length * perMember();
@@ -235,7 +299,12 @@ export const runPilotQualify = async (sourceJob: string, o: { resume: boolean })
   return withOfficialJob({
     job: 'pilot-Q-D19',
     resume: o.resume,
-    identity: definitionOf('pilot', { shape: 'Q-D19', source: sourceJob, members: members.map((m) => cfgId(m.cfg)), maxFresh }),
+    identity: definitionOf('pilot', {
+      shape: 'Q-D19',
+      source: sourceJob,
+      members: members.map((m) => cfgId(m.cfg)),
+      maxFresh
+    }),
     door: 'D19',
     use: 'pilot',
     doorPurpose: 'engineering pilot Q-D19 (the qualification instrument end to end; never selection evidence)',

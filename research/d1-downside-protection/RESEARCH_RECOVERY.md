@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
-**Updated:** 2026-12-01T06:35:24Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
+**Updated:** 2026-12-01T07:05:37Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
 bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (preserved verbatim in §A1 below).
 
 | Item | Value |
@@ -11,22 +11,22 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 | A1 seals | 9/9 re-verified (`verifySeals`), modes 0444 |
 | Acceptance | `config/gpu-backend/acceptance.json` `9ebb33ce…` (Phase 9) — STALE on this branch by design (RC 3 port) until the A2 acceptance |
 | Running processes | **`p10chain-final.service`** (systemd --user, slice gpup10) started 2026-12-01T06:34:06Z: `tools/gpu-phase10/launch-slice.sh p10chain-final $PWD/research/gpu-phase10/results/logs/final-chain.txt -- /usr/bin/env START=1 /bin/bash research/gpu-phase10/chains/final.sh`; log `research/gpu-phase10/results/logs/final-chain.txt`; finished = last line `chain final complete` (then run `tools/gpu-phase10/accept.ts`) |
-| Current stage | A2-S9 preparation (Phase 10 acceptance tooling); A2-S1 docs pending |
-| Next step | see the A2 stage table |
+| Current stage | A2-S9 running (Phase 10 parity, then the remaining gates); campaign docs/tools committed `7102e741`; working tree: pilot tools, outcome/doors tests, ENGINEERING/EXECUTION_PLAN/READINESS drafts, ASSIGNMENT_02_REPORT draft (uncommitted, program dirs only + `tools/d1dp-campaign`, `tools/d1-downside-protection/build-handoff.sh`, `src/d1dp-campaign/{outcome.ts,fold.ts,tests/}`) |
+| Next step | when `final-chain.txt` ends `chain final complete`: `node --no-maglev --experimental-transform-types tools/gpu-phase10/accept.ts`; if ACCEPTED: commit record + evidence, post-record checks, pin; then A2-S10 replay, campaign freeze, A2-S11 pilot (`research/d1-downside-protection-campaign/RUN_COMMANDS.md`). A failure: diagnose, resume the chain with `START=<step>` |
 
 ## A2. Assignment 2 stage table
 
 | Stage | Status | What / records |
 |---|---|---|
 | A2-S0 setup and verification | complete | brief copy; seals 9/9; baseline figures re-read from `results/baseline/baseline.json` (sealed) |
-| A2-S1 decision register, inventory | not started | `DECISION_REGISTER.md`, `AMENDMENTS.md` |
+| A2-S1 decision register, inventory | complete (commit `7102e741`) | `DECISION_REGISTER.md`, `AMENDMENTS.md` AM1, `FINAL_EVALUATION_PLAN.md`, `schemas/lot45-episode.schema.json` |
 | A2-S2 T1V specification + development vol evidence | complete | `results/diagnostics/t1v-volatility.json` sealed `623526d8…` (05:33Z, before any T1V variant); `MECHANISM_SPEC_T1V.md` |
 | A2-S3 T1V CPU + tests | complete | `src/d1-risk-controls-rc3/{config,book}.ts` (`scale`, `volEstimate`, `volThreshold`); `tests/t1v.test.ts`; RC 3 suite 48/48 pass |
 | A2-S4 D1-only risk objective | code complete | CPU `src/d1-risk-controls-rc3/risk.ts` (`riskOf3`, `d1RiskOf`); device per-book `plBook*`/`lotsBook` (GbCandOut 768 B); `batch.ts` `TaskResult.d1Risk`; `pool.ts` delivery + mismatch check; `lab.ts` `checkD1Risk`, key `…|risk|d1risk`, `labKeyOf` (RC 3 keys); official gate `paritySubjects` |
 | A2-S5 CUDA port (T1V, per-book risk), layout, encoder, domain, manifest | code complete | protocol v4; `F_D1_DECLINE_VOL` bit 39; status 48; `domain.ts d1dpCampaignDomain`; `compat.ts` cpuEntries += rc3 evaluate/risk; toolchain → gb10; dev binary `research/d1-downside-protection/build/gb-a2dev` `1dbbce28…` (git-ignored) |
-| A2-S6 campaign runner | in progress | `src/d1dp-campaign/` context, space (80 genes; N/original id reproduced), tracks (45 strata), search (derived lane), fitness, budget, lanes, records, doors, stages; TODO main.ts, informed seeds, qualification/selection |
-| A2-S7 campaign protocol, adoption, preflight | not started | `research/d1-downside-protection-campaign/` |
-| A2-S8 development parity (non-official) | complete | chain `cache/parity-a2/chain-dev.sh` (unit d1dp-a2-devparity, 05:45–06:06Z): 21,225 tasks, 0 mismatches (records, envelopes, d1Risk); campaign mini dev: GPU = CPU (14,049 evaluations identical; jobs `dev-cmini-gpu`, `dev-cmini-cpu` under research/gpu-phase10 — DELETE before the Phase 10 freeze) |
+| A2-S6 campaign runner | code complete (commit `7102e741` + uncommitted outcome.ts / tests) | `src/d1dp-campaign/` (+ main.ts CLI, informed, qualify, select, fold, outcome); tests space/select/outcome(8)/doors(5) pass; tools `compare-pilot.ts`, `compress-archive.py`, `pilot-summary.ts` |
+| A2-S7 campaign protocol, adoption, preflight | drafted (commit `7102e741`); freeze after the Phase 10 record | `research/d1-downside-protection-campaign/{PROTOCOL,STANDARD_ADOPTION,RUN_COMMANDS,AMENDMENTS}`; preflight blocked only by the stale record |
+| A2-S8 development parity (non-official) | complete | chain `cache/parity-a2/chain-dev.sh` (unit d1dp-a2-devparity, 05:45–06:06Z): 21,225 tasks, 0 mismatches (records, envelopes, d1Risk); campaign mini dev: GPU = CPU (14,049 evaluations identical; jobs `dev-cmini-*` moved to `cache/parity-a2/` before the Phase 10 baseline) |
 | A2-S9 official acceptance (Phase 10) | **running** (chain launched 06:34:06Z; commits 594fdb77 impl, 85ae2a14 baseline, a099659e freeze `f99a2774…`; gb10 `95dc8c7c…` reproducible) | `src/gpu-phase10/`, `tools/gpu-phase10/`, `research/gpu-phase10/chains/` copied from Phase 9 + RC 3/T1V/d1Risk subjects, campaign mini `--job cmini`; no FULL / no 2025 data (door opener refuses) |
 | A2-S10 accepted-GPU screening replay (7,125) | not started | |
 | A2-S11 bounded engineering pilot + fault/resume tests | not started | |
