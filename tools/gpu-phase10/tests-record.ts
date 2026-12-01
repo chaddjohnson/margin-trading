@@ -92,7 +92,9 @@ const slPass =
   ok('strategy-lab-vitest.txt') &&
   ok('strategy-lab-build.txt') &&
   e2eOk &&
-  /^imports-only:[0-9a-f]{64}$/.test(stateBefore) &&
+  // amendment AM3: this campaign runs in the MAIN checkout (PROTOCOL.md AD10), whose state/strategy-lab is the live
+  // service's state (not Phase 9's worktree imports copy): any content, byte-identical before and after
+  /^(imports-only|other):[0-9a-f]{64}$/.test(stateBefore) &&
   stateAfter === stateBefore &&
   liveDistOk;
 
@@ -118,10 +120,10 @@ writeJson(path.join(D, 'strategy-lab.json'), {
   stateStrategyLab: {
     before: stateBefore,
     after: stateAfter,
-    unchanged: /^imports-only:[0-9a-f]{64}$/.test(stateBefore) && stateAfter === stateBefore,
-    method: "amendment A2: the campaign checkout (the integration worktree) holds in state/strategy-lab/ only a read-only copy of the live state's imports/study8 (the e2e server imports it into its own temporary state); sha256 of the sorted (path, sha256) of every file there, before and after; nothing else may exist. The user's live state is in the main checkout, which no suite reads or writes"
+    unchanged: /^(imports-only|other):[0-9a-f]{64}$/.test(stateBefore) && stateAfter === stateBefore,
+    method: "amendment AM3: the campaign runs in the main checkout, whose state/strategy-lab/ is the live Strategy Lab service's state (STRATEGY_LAB_STATE_DIR); the e2e server imports imports/study8 into its own temporary state; sha256 of the sorted (path, sha256) of every file there, before and after the suites: byte-identical (no suite writes it)"
   },
-  summary: `typecheck ${ok('strategy-lab-typecheck.txt') ? 'ok' : 'FAIL'}, lint ${ok('strategy-lab-lint.txt') ? 'ok' : 'FAIL'}, vitest ${(vitest.match(/Tests\s+.*$/m) ?? ['?'])[0].trim()}, e2e ${passedOf(e2e)} passed / ${failedOf(e2e)} failed${e2eRerun ? ` (rerun ${passedOf(e2eRerun)} / ${failedOf(e2eRerun)})` : ''}, state ${/^imports-only:/.test(stateBefore) && stateAfter === stateBefore ? 'imports copy only, unchanged' : 'CHANGED'}, live dist ${liveDistOk ? 'untouched' : 'CHANGED'}`,
+  summary: `typecheck ${ok('strategy-lab-typecheck.txt') ? 'ok' : 'FAIL'}, lint ${ok('strategy-lab-lint.txt') ? 'ok' : 'FAIL'}, vitest ${(vitest.match(/Tests\s+.*$/m) ?? ['?'])[0].trim()}, e2e ${passedOf(e2e)} passed / ${failedOf(e2e)} failed${e2eRerun ? ` (rerun ${passedOf(e2eRerun)} / ${failedOf(e2eRerun)})` : ''}, state ${/^(imports-only|other):/.test(stateBefore) && stateAfter === stateBefore ? `${stateBefore.split(':')[0]}, unchanged` : 'CHANGED'}, live dist ${liveDistOk ? 'untouched' : 'CHANGED'}`,
   pass: slPass
 });
 // E7: Strategy Lab's portfolio parity (the five frozen pooled candidates against their archived records)

@@ -112,7 +112,9 @@ const check = (name: string, pass: boolean, detail: unknown) => {
 
   check(
     `study preflights of the base commit (${base.length}): PASS, or (before the new record) only the §9.9 stale-acceptance block on pinned files — ${rows.filter((x) => x.pass).length} PASS, ${rows.filter((x) => x.stale).length} stale-blocked`,
-    base.length === 31 && rows.every((x) => x.pass || x.stale),
+    // Phase 10's frozen baseline (results/baseline/preflights.txt, main ef0014bc) lists 32 studies (amendment AM3: the
+    // copied Phase 9 constant was 31)
+    base.length === 32 && rows.every((x) => x.pass || x.stale),
     { rows: rows.filter((x) => !x.pass) }
   );
 }
@@ -197,12 +199,13 @@ const check = (name: string, pass: boolean, detail: unknown) => {
   const want = {
     cpu: ['src/d1-risk-controls-rc3/book.ts', 'src/d1-risk-controls-rc3/config.ts', 'src/d1-risk-controls-rc3/evaluate.ts', 'src/d1-risk-controls-rc3/risk.ts', 'src/d1-risk-controls-rc3/run.ts'],
     cuda: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh', 'src/gpu-backend/cuda/gb_pool.cuh'],
-    host: ['src/gpu-backend/batch.ts', 'src/gpu-backend/compat.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/pool.ts', 'src/gpu-backend/toolchain.ts']
+    // client.ts: amendment AM2 (no QUIT to a killed server; an input-pipe error marks it dead)
+    host: ['src/gpu-backend/batch.ts', 'src/gpu-backend/client.ts', 'src/gpu-backend/compat.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/pool.ts', 'src/gpu-backend/toolchain.ts']
   };
   const got = { cpu: changed('cpu'), cuda: changed('cuda'), host: changed('host') };
 
   check(
-    'GPU evaluation: against the base commit, exactly the declared RC 3 / T1V / per-book risk change (CPU closure: RC 3 added; CUDA: gb.h, gb_d1.cuh, gb_pool.cuh; host: batch, compat, encode, layout, pool, toolchain)',
+    'GPU evaluation: against the base commit, exactly the declared RC 3 / T1V / per-book risk change (CPU closure: RC 3 added; CUDA: gb.h, gb_d1.cuh, gb_pool.cuh; host: batch, client (AM2), compat, encode, layout, pool, toolchain)',
     (['cpu', 'cuda', 'host'] as const).every((g) => JSON.stringify(got[g]) === JSON.stringify(want[g])),
     { digest: m.digest, changed: got, declared: want }
   );

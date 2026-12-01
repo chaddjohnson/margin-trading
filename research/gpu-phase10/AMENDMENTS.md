@@ -67,3 +67,30 @@ within scope and the applicable procedure rerun."
 - **Procedure:** commit; pre-check the negative suite on a scratch build of the committed tree (`GPU_PHASE9_BUILD`,
   `GPU_BACKEND_BINARY`; output under the scratch directory, never `results/`); then
   `tools/gpu-phase10/launch-slice.sh p10chain-final <abs log> -- /usr/bin/env START=1 /bin/bash research/gpu-phase10/chains/final.sh`.
+
+## AM3 — pre-check of the gates attempt 1 never reached: two more copied assumptions (2026-12-01T10:24:47Z)
+
+- **Found:** attempt 1 never reached the tamper suite, the reliability run, the repository and Strategy Lab suites or the
+  integrity check. Before the rerun they were pre-checked on the AM2 tree, outside the chain (output in the session
+  scratch directory, never `results/`). Pre-checks: negative suite 82/82 (`results/am2-precheck/`); root tsc 0
+  errors; ESLint (GPU set) 0 errors; integrity. The integrity pre-check found two copied Phase 9 assumptions, and reading
+  `tests-record.ts` found a third:
+  1. `tools/gpu-phase10/integrity.ts` required exactly **31** base-commit studies (Phase 9's base). Phase 10's frozen
+     baseline (`results/baseline/preflights.txt`, main `ef0014bc`) lists **32**. Its 27 PASS + 5 stale-blocked rows
+     already met the rule; only the count failed.
+  2. The same tool's declared host change list did not include `client.ts`, which AM2 changed.
+  3. `tools/gpu-phase10/tests-record.ts` (gate E9) required the checkout's `state/strategy-lab/` to hold only an
+     imports copy, true of Phase 9's integration worktree. This campaign runs in the main checkout (PROTOCOL.md AD10),
+     whose `state/strategy-lab/` is the live service's state (`STRATEGY_LAB_STATE_DIR`). E9 would have failed whatever
+     the suites did.
+- **Change:** (1) count 32, with its source named; (2) `client.ts` added to the declared host list and to the check's
+  name; (3) any state content, which must still be **byte-identical before and after** the suites, and the method text
+  says so. `integrity.ts` sha256 `25813a5b7e3c2f5a…` (freeze) → `09bccd96b552b0a2283b1159f28c68df6045b5608d639b214f7324eef855b3aa`. `tests-record.ts` sha256 `6a9893da0c9957a0…`
+  (freeze) → `8672a96ed1dfefec62b005592f55fc437c7bd2a2c9573d83962bc53c13049ebf`.
+- **Not changed:** every other condition. The integrity pre-check after the change passes 4/5. The remaining failure
+  is this study's own seals `final-binary.json` and `dataset-identity.json`, absent because AM2 moved them to
+  `results/attempt-1/`; the rerun's steps 1 and 4 recreate and re-seal them. Seal checks take a file's latest seal
+  line, so attempt 1's lines remain as earlier seals.
+- **Caveat recorded in advance:** the live Strategy Lab service shares that state directory. If the user works in
+  Strategy Lab while the suites run, E9's before/after fingerprint can differ for a reason other than the suites. That
+  would be reported, and the tests step (`chains/tests.sh`) rerun, never waved through.
