@@ -75,4 +75,81 @@ the identity, not mutated).
 
 ## 4. Pilot measurements
 
-To be filled from `results/pilot/summary.json` after the pilot chain (`chains/pilot.sh`).
+The pilot chain is `chains/pilot.sh`, unit `d1dpc-pilot-chain`, 2026-12-01 16:38:32Z → 17:09:09Z (31 min).
+- **Scope:** 14 OFFICIAL jobs (plus the storage-guard arm, 15), each opened through `officialRunner.ts` → `openOfficialGpuSession` → `GpuPool` → `EvalLab`, on
+  record `9dbf0962…` and binary `1d517e6e…`. Doors D19 and D24 only (door log `results/doors.jsonl`).
+- **Engineering only:** no outcome is reported or used.
+- **Integrity:** every job has CPU-scored = 0. At every session start the live gate checked 29 parity subjects identical,
+  including the 11 campaign subjects with d1Risk. Records: `results/pilot/summary.json` and `summary.md`, the job
+  directories `results/jobs/pilot-*`, and the attestations.
+
+**Coverage.**
+- **Strata:** P-D19-all ran all 45 strata, one lane each, on the pilot schedule. Every lane ran its whole lane: 48
+  screened, 8 promoted, 3 islands, 86–229 refinement moves, 32 R1 centres and a non-empty frontier. None was empty or
+  refused.
+- **Lane kinds:** P-D24-mix ran 23 lanes; P-D24-informed exercised the informed path with seeds; P-D24-refine the
+  refinement path.
+- **Qualification:** Q-D19 ran the qualification instrument end to end on 3 shortlisted R-D19 members plus N/original: 2,620
+  evaluations, with gates and D1 statistics computed. No outcome is reported.
+
+**Throughput** (requested = cache hits + device evaluations; fresh = unique device evaluations).
+
+| Job | Door | Schedule | Lanes | Requested | Fresh (device) | Cache hits | Wall s | Requested/s | GPU util % | VRAM MiB | RSS GiB | Archive bytes/fresh |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| TP-D19 | D19 | study broad | 8 | 239,296 | 238,334 | 919 | 257 | 932 | 95 | 6,377 | 3.72 | 4,996 |
+| TP-D24 | D24 | study broad | 8 | 203,615 | 202,550 | 1,013 | 416 | 489 | 94 | 6,671 | 4.14 | 5,035 |
+| TP-D19 ×2 at once (Mode A) | D19 | study broad | 8 + 8 | 2 × 239,296 | 2 × 238,334 | 2 × 919 | 446 | 537 + 536 = 1,073 | 85 | 11,532 (both) | 3.86 / 3.70 | 4,996 |
+| P-D19-all | D19 | pilot | 45 | 38,384 | 37,336 | 977 | 66 | 578 | 69 | 6,363 | 2.64 | 5,352 |
+| P-D24-mix | D24 | pilot | 23 | 22,873 | 22,282 | 555 | 107 | 214 | 100 | 6,649 | 3.87 | 5,347 |
+| P-D24-informed | D24 | pilot | 4 | 11,441 | 9,398 | 2,005 | 107 | 107 | 78 | 2,981 | 3.14 | 5,505 |
+| P-D24-refine | D24 | pilot | 4 | 3,231 | 3,175 | 54 | 85 | 38 | 100 | 2,877 | 2.98 | 5,104 |
+| R-D19 (reference) | D19 | pilot | 8 | 7,231 | 7,044 | 173 | 51 | 142 | 100 | 3,717 | 1.65 | 5,431 |
+| Q-D19 | D19 | qualification | 4 members | 2,620 | 2,620 | 0 | 2 | 1,089 | 56 | 3,717 | — | 4,800 |
+
+- **Representative rates:** the throughput shapes (study broad schedule, 8 lanes) are the campaign's rates, 932 requested/s
+  on D19 and 489/s on D24.
+- **Few-lane jobs are latency-bound.** Pilot jobs with 4 lanes (informed, refine) are bound by lane latency, not by the
+  GPU, at 38–107/s. Campaign refinement and informed jobs should run with ≥ 8 lanes per job or beside another job.
+- **Mode A (two jobs at once):** combined throughput is 1.15 × one job. Each job was identical to its isolated reference
+  (238,334 rows).
+- **Memory:** unit memory peaks were 5.0–5.7 GiB per TP job, including the GPU server, and ≤ 4.2 GiB for the pilot shapes.
+  No swap was used, far below the 44 G / 48 G slice limits.
+
+**Recovery.** Four interrupted arms of R-D19 (8 lanes, 7,231 requested) were each resumed with the same command plus
+`--resume` and compared with the uninterrupted reference by `tools/d1dp-campaign/compare-pilot.ts`
+(`results/pilot/compare-*.json`).
+
+| Arm | Fault | Exit | Resumed = reference |
+|---|---|---|---|
+| stop | the Lab's graceful stop after 3,000 fresh evaluations | 75 | identical: 7,044 rows, 0 differing, lanes identical |
+| term | `systemctl --user stop` (SIGTERM → graceful stop) after 3 batches | stopped | identical: 7,044 / 0 |
+| kill | `systemctl --user kill --signal=SIGKILL` of the unit after 3 batches | killed | identical: 7,044 / 0 |
+| srv | SIGKILL of the job's own GPU server process (pid found in its unit's cgroup) after 3 batches | failed closed ("GPU evaluator exited (SIGKILL)") | identical: 7,044 / 0 |
+| guard | the storage watchdog (`tools/d1dp-campaign/storage-guard.ts watch`, test threshold above the free space) after 3 batches, through the guarded launcher (`chains/guard-test.sh`, job pilot-R-D19-guard) | stopped (graceful, SIGTERM) | identical: 7,044 / 0 (`compare-pilot-R-D19-guard.json`) |
+| worker | host-worker exit | — | an official session refuses fault injection by design, and host workers are threads of the job process, so an OS kill of one is the `kill` arm. The worker-exit fault ran in GPU Phase 10 on the same campaign lane code (`cmini-wkexit`: resumed = uninterrupted, 14,049 rows) |
+
+**Storage and compression (D3).**
+- **Archive size:** 4,996–5,505 bytes per fresh evaluation in the job archive (SQLite).
+- **Compression procedure:** `tools/d1dp-campaign/compress-archive.py` on the completed pilot-P-D19-all:
+  - checks the archive first: complete, WAL empty, not open, `quick_check` ok;
+  - zstd ratio 0.0436 (199,831,552 → 8,710,155 bytes);
+  - streamed decompression equal;
+  - a restoration test (sha256 equal, `integrity_check` ok, rows equal);
+  - only then removes the uncompressed copy.
+- **Recovery command and hashes:** recorded in `results/storage/ARCHIVE_MANIFEST.jsonl` (original sha256
+  `228fc38e…`, zst `6cef26df…`).
+- **Never compressed:** live DBs and incomplete jobs.
+
+**Storage guard** (PROTOCOL.md §13; `tools/d1dp-campaign/storage-guard.ts`, `guarded-launch.sh`; operational, outside the
+frozen code closure, so the code digest `f00f66d7…` is unchanged):
+- **Admission:** free ≥ 40 GiB + the expected archive × 1.5 + the running jobs' remaining growth + the compression working
+  space, else exit 3.
+- **Watchdog:** below 40 GiB free, a graceful stop of every campaign job unit.
+- **Tests:** admit (44.4 GB needed of 260.8 GB free), refuse (a test override to 1,000 GiB, exit 3), and the live
+  stop/resume arm above.
+- **Records:** `results/storage/admissions.jsonl`, `guard.jsonl`.
+
+**Handoffs.** Each of the 15 completed pilot jobs has its compact report bundle: `cache/bundles/<job>.zip`, 4–16 KB, with
+the manifest in `results/bundles/BUNDLES.jsonl`.
+
+**Disk** at the end of the pilot: 260.8 GB free of 1,081 GB. The campaign cache is 5.6 GB after compression.

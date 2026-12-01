@@ -34,11 +34,65 @@ Expected ≈ 40–55 % of the caps (P5-NS executed ≈ 45 % of its caps); escala
 
 ## 3. Time and storage projections (from the pilot's measured rates)
 
-{{PROJECTIONS}}
+Rule (PROTOCOL.md §12): time = requested evaluations ÷ measured requested/s for the door and schedule; storage = fresh
+evaluations × measured archive bytes per fresh evaluation.
+- **Measured** (study broad schedule, 8 lanes, one job; `ENGINEERING.md` §4): D19 (1,006 sessions) 932/s, D24 (2,264
+  sessions) 489/s.
+- **Interpolated:** D21 (1,511 sessions) 674/s and D23 (2,012) 537/s, from the power law through the two measurements:
+  rate ∝ sessions^−0.795.
+- **Cache hits:** 0.4 % of requested on the study schedule, so fresh ≈ requested.
+- **Not a guaranteed finish time:** these are single-job wall-clock figures with no idle time. Mode A (two jobs at once) is
+  1.15 × faster in aggregate.
+
+| Cutoff | Door | Requested/s | Caps (M) | Time at caps | Expected 40–55 % of caps | Archive at caps (uncompressed) | Compressed (zstd 0.044) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| C19 | D19 | 932 | 18.72 | 5.6 h | 2.2–3.1 h | 93.5 GB | 4.1 GB |
+| C21 | D21 | 674 | 18.72 | 7.7 h | 3.1–4.2 h | 93.8 GB | 4.1 GB |
+| C23 | D23 | 537 | 18.72 | 9.7 h | 3.9–5.3 h | 94.1 GB | 4.1 GB |
+| C24 | D24 | 489 | 54.88 | 31.2 h | 12.5–17.1 h | 276.3 GB | 12.0 GB |
+| **Base plan** | | ≈ 570 (mean) | 111.03 | **54.1 h** (Mode A ≈ 47 h) | **21.7–29.8 h** | 557.7 GB | 24.3 GB |
+| Escalation ceiling | mixed | ≈ 570 | +54.2 | +26.4 h | (only if triggered) | +272.9 GB | +11.9 GB |
+
+- **Qualification** (Q-D19: 2,620 evaluations in 2.4 s), **selection and slices** are seconds to minutes per cutoff. Slices
+  are R11 runners, so their time is not yet measured.
+- **Wall-clock budget:** with the runs' own overheads (job start, the gate's parity subjects ~10 s, sealing, compression)
+  and the user's review between cutoffs, plan ~1.5–2 days of GPU time for the expected base. The caps take up to ~2.5
+  days, and the escalation ceiling up to ~3.5 days.
+- **Uncertainty:**
+  - Escalation rounds and refinement change the mix of lanes.
+  - Few-lane refinement or informed jobs are latency-bound (§4).
+  - The compression ratio was measured on one pilot archive; the study archives may compress differently.
+  - Each cutoff's measured rate replaces these figures as soon as its first job completes.
 
 ## 4. Concurrency, memory, storage guard
 
-{{RESOURCES}}
+- **Concurrency (Mode A):** at most two jobs at once, each a contained transient unit in `d1dp.slice` (MemoryHigh 44 G,
+  MemoryMax 48 G, swap 0, re-applied at each launch). Measured on two TP-D19 jobs:
+  - 1.15 × the throughput of one job;
+  - 85 % GPU utilization each;
+  - 11.5 GiB VRAM in total, of 32 GiB;
+  - 3.7–3.9 GiB RSS per job;
+  - results identical to the isolated job.
+- **Memory:** ≤ 4.2 GiB RSS and ≤ 5.7 GiB unit peak per job (`--max-old-space-size=14000` is headroom, not need).
+- **The storage guard (PROTOCOL.md §13; ≥ the protocol's 40 GB).** Every Assignment 3 job launches through
+  `tools/d1dp-campaign/guarded-launch.sh`.
+  - **Admission:** free disk must be ≥ 40 GiB + the job's expected archive (its deterministic requested cap × the largest
+    measured bytes per fresh evaluation, 5,505) × 1.5 + the running jobs' remaining growth + the compression working space
+    of the largest uncompressed completed archive. Otherwise the launch is refused (exit 3).
+  - **Watchdog:** the unit `d1dpc-storage-watch` polls every 30 s. Below 40 GiB free it stops every campaign job unit
+    gracefully: SIGTERM → checkpoint → exit 75 → `--resume`.
+  - **Tested live** (`chains/guard-test.sh`): admission admitted at 44.4 GB needed vs 260.8 GB free, and refused under a
+    test override; a watchdog stop after 3 batches resumed = the uninterrupted reference (7,044 rows).
+- **Compression (D3):** every completed job's sealed archive is compressed losslessly, with its restoration test,
+  before the next stage's jobs start. Never a live DB or an incomplete checkpoint. Peak live footprint is two running
+  jobs uncompressed plus every completed archive compressed:
+  - the largest single job at caps is one C24 track at 9.68 M ≈ 48.7 GB uncompressed;
+  - two at once ≈ 97 GB, plus ≤ 36 GB compressed (base + escalation), plus the 40 GiB guard (≈ 43 GB) ≈ **176 GB**;
+  - free now: 260.8 GB.
+- **R9 (first fold):** C19's projected archive at caps is 93.5 GB. × 1.5 = 140.3 GB, + 40 GiB guard (42.9 GB), +
+  compression headroom (one zst of the largest C19 job ≈ 2.1 GB) = **185.3 GB ≤ 260.8 GB free**, so it passes.
+- **No dependence on cleanup:** neither the base plan nor the escalation depends on the pending
+  `cleanup/storage-2026-11-30` package, which is not assumed approved.
 
 ## 5. Handoffs
 
