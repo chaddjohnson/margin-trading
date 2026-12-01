@@ -37,6 +37,11 @@ import { execFileSync } from 'node:child_process';
 import type { Door } from '../vg-d1-growth-joint/data.ts';
 import { runWithControls2 } from '../d1-risk-controls-rc2/run.ts';
 import { evaluate } from '../vg-l0-risk-families/evaluate.ts';
+import { runWithControls3 } from '../d1-risk-controls-rc3/run.ts';
+import { evaluate3 } from '../d1-risk-controls-rc3/evaluate.ts';
+import { usesRc3 } from '../d1-risk-controls-rc3/config.ts';
+import { riskOf3 } from '../d1-risk-controls-rc3/risk.ts';
+import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { incumbents } from '../vg-l0-full-joint/nl0.ts';
 import { decode, levelsOf } from '../vg-l0-full-joint/space.ts';
@@ -67,6 +72,11 @@ export interface OfficialRunSpec {
   acceptanceFile?: string;
   cacheDir?: string; // where the GB2 dataset of the door is exported (default and required value with a job: its own)
   parityMiniSet?: number; // seeded genomes beside the reference identities (default 14)
+  // a study's own PRECOMMITTED parity subjects (e.g. the D1 downside-protection campaign's RC 3 / T1V genomes, with the
+  // risk envelope and the per-book risk outputs requested), checked beside the mini-set against RC 3's canonical CPU
+  // engine (src/d1-risk-controls-rc3: books, pool, record, and the envelope / d1Risk when requested); never chosen by
+  // outcome
+  paritySubjects?: Task[];
   hostWorkers?: number; // host-path worker threads for the run's pool (default DEFAULT_HOST_WORKERS; 0 = the serial path)
   allowUnaccepted?: boolean; // TESTS ONLY (negative tests and Phase 2's own engineering runs): skip step 2 and record it
   serverEnv?: NodeJS.ProcessEnv; // TESTS ONLY: e.g. CUDA_VISIBLE_DEVICES='' (no GPU)
@@ -369,7 +379,7 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
     );
 
     // 8. parity mini-set against the canonical CPU engine, through the run's host path
-    const tasks = parityMiniSet(spec.parityMiniSet ?? 14);
+    const tasks = [...parityMiniSet(spec.parityMiniSet ?? 14), ...(spec.paritySubjects ?? [])];
     const gpu = pipeline
       ? await (async () => {
           const p = await pipeline!.prepare(spec.door, tasks, { returnTrades: true });
@@ -381,15 +391,26 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
 
     for (const [i, t] of tasks.entries()) {
       const g = gpu.results[i]!;
-      const x = runWithControls2(spec.door, t.quad, t.controls, t.options, false, false, { cache: false });
-      const rec = evaluate(spec.door, t.quad, t.controls, t.options);
+      // RC 3 subjects (or a risk request) take RC 3's canonical engine; every other subject RC 2's, as before
+      const rc3 = usesRc3(t.controls) || Boolean(t.risk);
+      const x = rc3
+        ? runWithControls3(spec.door, t.quad, t.controls, t.options, false, false, { cache: false })
+        : runWithControls2(spec.door, t.quad, t.controls as RiskConfig2 | null, t.options, false, false, {
+            cache: false
+          });
+      const rec = rc3
+        ? evaluate3(spec.door, t.quad, t.controls, t.options)
+        : evaluate(spec.door, t.quad, t.controls as RiskConfig2 | null, t.options);
+      const risk = t.risk ? riskOf3(spec.door, x as ReturnType<typeof runWithControls3>, t.options) : null;
 
       if (
         g.status === 0 &&
         canonHash(x.books.map(bookView)) === canonHash(g.books.map(bookView)) &&
         canonHash({ ...poolView(x.result), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) ===
           canonHash({ ...poolView(g.pool!), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) &&
-        canonHash(rec) === canonHash(g.record)
+        canonHash(rec) === canonHash(g.record) &&
+        (!t.risk || JSON.stringify(g.envelope) === JSON.stringify(risk!.envelope)) &&
+        (!t.d1Risk || JSON.stringify(g.d1Risk) === JSON.stringify(risk!.d1Risk))
       )
         identical++;
     }

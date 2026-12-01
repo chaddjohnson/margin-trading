@@ -20,6 +20,8 @@ import { StopRequested } from '../growth140-vgt-s8m/pool.ts';
 import type { EvalOptions } from '../vg-d1-growth-joint/evaluate.ts';
 import type { DRec, SRec } from '../vg-l0-risk-families/evaluate.ts';
 import { type Cfg, evalKeyOf, quadOf } from '../vg-l0-full-joint/space.ts';
+import { type RiskConfig3, riskEvalKey3, usesRc3 } from '../d1-risk-controls-rc3/config.ts';
+import { type D1Risk, D1_RISK_BOOKS, RISK_BOOKS } from '../d1-risk-controls-rc3/risk.ts';
 import type { Task } from './client.ts';
 import type { Envelope } from './batch.ts';
 import { type JobContext, claimJobDirectory } from '../gpu-jobs/jobs.ts';
@@ -40,6 +42,83 @@ export const ENVELOPE_FIELDS = [
   'principalLossLiquidation'
 ] as const;
 export type RiskRec<R extends SRec = SRec> = R & { envelope: Envelope };
+
+// ----- the optional D1-only risk delivery (D1 downside protection, research/d1-downside-protection/OBJECTIVE_SPEC.md) --
+// An item with `risk: true, d1Risk: true` additionally carries `d1Risk` (src/d1-risk-controls-rc3/risk.ts: the per-book
+// maximum trade principal loss and funded-lot counts; the maximum over funded D1 lots, null when none) under its own key
+// (`…|risk|d1risk`). Items without it keep their keys, tasks and archived records byte for byte.
+export const D1RISK_KEY_SUFFIX = '|d1risk';
+export type D1RiskRec<R extends SRec = SRec> = RiskRec<R> & { d1Risk: D1Risk };
+
+// The one validity check of a delivered d1Risk (every write and read): exactly its fields and four books; lots whole and
+// ≥ 0; losses finite ≥ 0 with liquidation ≥ marked; a book without lots has no loss; fundedLots = the D1 books' lots; the
+// D1 maxima null iff no D1 lot, otherwise the maxima of the two D1 books; and the all-lot envelope's principal loss equal
+// to the maximum over the four books on both bases (the device and the CPU compute both from the same lot marks).
+export const checkD1Risk = (x: unknown, env: Envelope, where: string): D1Risk => {
+  const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+  const fail = (m: string) => {
+    throw new Error(`d1Risk: ${m} (${where})`);
+  };
+
+  if (!isObj(x)) fail('missing or not an object');
+
+  const d = x as Record<string, unknown>;
+
+  if (Object.keys(d).sort().join(',') !== 'byBook,fundedLots,principalLossLiquidation,principalLossMarked')
+    fail(`fields [${Object.keys(d).join(', ')}]`);
+  if (!isObj(d.byBook) || Object.keys(d.byBook).sort().join(',') !== [...RISK_BOOKS].sort().join(','))
+    fail('byBook must name exactly the four books');
+
+  const byBook = d.byBook as Record<string, unknown>;
+  const finite0 = (v: unknown, w: string) => {
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0) fail(`${w} = ${String(v)} is not a finite number ≥ 0`);
+    return v as number;
+  };
+
+  for (const b of RISK_BOOKS) {
+    const r = byBook[b];
+
+    if (!isObj(r) || Object.keys(r).sort().join(',') !== 'lots,principalLossLiquidation,principalLossMarked')
+      fail(`${b}: fields`);
+
+    const lots = (r as Record<string, unknown>).lots;
+    const m = finite0((r as Record<string, unknown>).principalLossMarked, `${b} marked`);
+    const l = finite0((r as Record<string, unknown>).principalLossLiquidation, `${b} liquidation`);
+
+    if (typeof lots !== 'number' || !Number.isInteger(lots) || lots < 0) fail(`${b} lots = ${String(lots)}`);
+    if (l < m) fail(`${b}: liquidation ${l} < marked ${m}`);
+    if (lots === 0 && (m !== 0 || l !== 0)) fail(`${b}: a loss without a funded lot`);
+  }
+
+  const bk = byBook as D1Risk['byBook'];
+  const lots = bk['D1:GDX'].lots + bk['D1:VGT'].lots;
+
+  if (d.fundedLots !== lots) fail(`fundedLots ${String(d.fundedLots)} ≠ ${lots}`);
+  for (const [f, g] of [
+    ['principalLossMarked', 'principalLossMarked'],
+    ['principalLossLiquidation', 'principalLossLiquidation']
+  ] as const) {
+    const want = lots === 0 ? null : Math.max(...D1_RISK_BOOKS.map((b) => bk[b][g]));
+
+    if (d[f] !== want) fail(`${f} ${String(d[f])} ≠ the D1 books' maximum ${String(want)}`);
+
+    const all = Math.max(...RISK_BOOKS.map((b) => bk[b][g]));
+
+    if (all !== env[f]) fail(`the four books' maximum ${all} ≠ the envelope's ${f} ${env[f]}`);
+  }
+  return x as D1Risk;
+};
+
+// the archive key of a configuration: Assignment 3's key for every configuration without an RC 3 control (unchanged byte
+// for byte), RC 3's key (src/d1-risk-controls-rc3/config.ts riskEvalKey3, "…|rc3:<canonical>") otherwise
+export const labKeyOf = (door: string, cfg: Cfg | LabCfg, o: EvalOptions) =>
+  usesRc3(cfg.controls as RiskConfig3)
+    ? riskEvalKey3(door, quadOf(cfg as Cfg), o, cfg.controls as RiskConfig3)
+    : evalKeyOf(door as never, cfg as Cfg, o);
+
+// a configuration the Lab evaluates: Assignment 3's Cfg, or one whose controls carry RC 3 (the D1 downside-protection
+// campaign's src/d1dp-campaign/space.ts) — the same quad (D1 pair, Growth·VGT, Growth·GDX placeholder)
+export type LabCfg = Omit<Cfg, 'controls'> & { controls: RiskConfig3 | Cfg['controls'] };
 
 // The one validity check of a delivered envelope, used by the Lab on every write and every read and by the
 // qualification code (src/risk-envelope/qualify.ts): exactly the four fields, each a finite number ≥ 0, and the
@@ -208,12 +287,14 @@ export class EvalLab {
   // Assignment 3's evalMany, unchanged in its semantics (keys, dedupe, archive reads, input order, the fresh cap). An
   // item may add `risk: true` (GPU Phase 7): its record carries the risk envelope (RiskRec) under the `|risk` key.
   async evalMany<R extends SRec = SRec>(
-    items: readonly { cfg: Cfg; options: EvalOptions; detail?: boolean; risk?: boolean }[],
+    items: readonly { cfg: Cfg | LabCfg; options: EvalOptions; detail?: boolean; risk?: boolean; d1Risk?: boolean }[],
     tag = 'other'
   ): Promise<R[]> {
+    for (const x of items) if (x.d1Risk && !x.risk) throw new Error('evalMany: d1Risk requires risk: true');
+
     const keys = items.map(
       (x) =>
-        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
+        `${labKeyOf(this.o.door, x.cfg, x.options)}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}${x.d1Risk ? D1RISK_KEY_SUFFIX : ''}`
     );
     const missing = new Map<string, Task>();
     const waits: Promise<void>[] = [];
@@ -240,11 +321,12 @@ export class EvalLab {
 
       missing.set(k, {
         k,
-        quad: quadOf(x.cfg),
+        quad: quadOf(x.cfg as Cfg),
         controls: x.cfg.controls,
         options: x.options,
         detail: Boolean(x.detail),
-        ...(x.risk ? { risk: true } : {}) // a plain item's task is exactly the earlier task object
+        ...(x.risk ? { risk: true } : {}), // a plain item's task is exactly the earlier task object
+        ...(x.d1Risk ? { d1Risk: true } : {})
       });
     });
 
@@ -306,12 +388,19 @@ export class EvalLab {
     });
   }
 
-  // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed)
+  // a `|risk` key's record must carry a valid envelope, a `|risk|d1risk` key's also a valid d1Risk; any other key's
+  // record must carry neither (fail closed)
   private checkDelivered(k: string, r: unknown, where: string) {
     const env = (r as { envelope?: unknown } | null)?.envelope;
+    const d1 = (r as { d1Risk?: unknown } | null)?.d1Risk;
 
-    if (k.endsWith(RISK_KEY_SUFFIX)) checkEnvelope(env, `${where} ${k}`);
-    else if (env !== undefined) throw new Error(`${where} ${k}: a record without a risk request carries an envelope`);
+    if (k.endsWith(RISK_KEY_SUFFIX + D1RISK_KEY_SUFFIX))
+      checkD1Risk(d1, checkEnvelope(env, `${where} ${k}`), `${where} ${k}`);
+    else if (k.endsWith(RISK_KEY_SUFFIX)) {
+      checkEnvelope(env, `${where} ${k}`);
+      if (d1 !== undefined) throw new Error(`${where} ${k}: a record without a d1Risk request carries d1Risk`);
+    } else if (env !== undefined || d1 !== undefined)
+      throw new Error(`${where} ${k}: a record without a risk request carries risk outputs`);
   }
 
   async close(event = 'job-end') {

@@ -20,7 +20,12 @@ import { tieOrderOf } from '../vg-d1-growth-joint/pool.ts';
 import type { Quad } from '../vg-d1-growth-joint/space.ts';
 import { economics, resolution } from '../vg-d1-growth-joint/context.ts';
 import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
-import { type RiskConfig3, canonicalConfig3, reentryMethods, validateAgainstGrids3 } from '../d1-risk-controls-rc3/config.ts';
+import {
+  type RiskConfig3,
+  canonicalConfig3,
+  reentryMethods,
+  validateAgainstGrids3
+} from '../d1-risk-controls-rc3/config.ts';
 import type { D1RiskControls3 } from '../d1-risk-controls-rc3/config.ts';
 import {
   assertTradingParams,
@@ -46,6 +51,7 @@ export interface Task {
   options: EvalOptions;
   detail: boolean;
   risk?: boolean; // the risk-envelope inputs (trade principal loss, banked-capital drawdown)
+  d1Risk?: boolean; // with `risk`: the per-book principal loss and funded lots (the D1-only objective, GbCandOut plBook*)
 }
 
 const frictionOf = (o: EvalOptions): Friction => ({ ...baseFriction, ...(o.friction ?? {}) });
@@ -253,6 +259,7 @@ export const encodeD1 = (
   if (fr.stopSlippageBps !== 0) features |= FEATURE.SLIPPAGE;
   if (o.d1Arm === 'native') features |= FEATURE.ARM_START;
   if (de?.mode === 'on') features |= FEATURE.D1_DECLINE_EXIT;
+  if (de?.mode === 'on' && de.scale) features |= FEATURE.D1_DECLINE_VOL;
   if (es?.mode === 'on') features |= FEATURE.D1_EARLY_STOP;
   if (re?.mode === 'on') features |= FEATURE.D1_REENTRY;
 
@@ -284,7 +291,7 @@ export const encodeD1 = (
       // RC 3 (canonical: a 'full' reference never carries entry-day; cooldown has no expiry)
       declOn: de?.mode === 'on' ? 1 : 0,
       declL: de?.mode === 'on' ? de.lossTenths : 0,
-      declQ: de?.mode === 'on' ? de.declineTenths : 0,
+      declQ: de?.mode === 'on' && !de.scale ? de.declineTenths! : 0,
       declK: de?.mode === 'on' ? de.lookbackSessions : 0,
       declRef: de?.mode === 'on' ? ['clamp', 'full', 'market'].indexOf(de.reference) : 0,
       declEntryDay: de?.mode === 'on' && de.activation === 'entry-day' ? 1 : 0,
@@ -300,7 +307,11 @@ export const encodeD1 = (
       reUp: re?.mode === 'on' ? (re.upCloses ?? 0) : 0,
       reSma: re?.mode === 'on' ? (re.smaSessions ?? 0) : 0,
       reCool: re?.mode === 'on' ? (re.cooldownSessions ?? 0) : 0,
-      reMax: re?.mode === 'on' && re.method !== 'cooldown' && re.maxSessions !== undefined ? re.maxSessions : -1
+      reMax: re?.mode === 'on' && re.method !== 'cooldown' && re.maxSessions !== undefined ? re.maxSessions : -1,
+      // T1V (0 = raw A1): 1 ret / 2 atr, n sessions, z tenths of σ
+      declVolMethod: de?.mode === 'on' && de.scale ? (de.scale.method === 'ret' ? 1 : 2) : 0,
+      declVolN: de?.mode === 'on' && de.scale ? de.scale.sessions : 0,
+      declVolZ: de?.mode === 'on' && de.scale ? de.scale.zTenths : 0
     },
     features
   };
@@ -373,6 +384,7 @@ export const encodeTask = (door: Door, t: Task, id: number, rangeBase: number, e
   if ((po.periods ?? []).length) features |= FEATURE.POOL_PERIODS;
   if (t.detail) features |= FEATURE.POOL_DETAIL;
   if (t.risk) features |= FEATURE.RISK_METRICS;
+  if (t.d1Risk && !t.risk) throw new Error('a d1Risk task must request the risk envelope (risk: true)');
 
   const blackouts = (po.blackouts ?? []).map((x) => ({ first: x.first, last: x.last }));
   const periods = (po.periods ?? []).map((p) => ({ first: p, last: p }));

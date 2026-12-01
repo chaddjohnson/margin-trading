@@ -43,7 +43,16 @@ import { type RcLog, type RcTrade, RiskShadowBook } from '../d1-risk-controls/bo
 import { type ExitPolicy, RiskExitManager, isProtective, protectiveTrigger } from '../d1-risk-controls/exit.ts';
 import { entryDayTrigger } from '../d1-risk-controls-rc2/exit.ts';
 import { isEntryDay, toRc1Controls } from '../d1-risk-controls-rc2/config.ts';
-import { type D1RiskControls3, type Resolved3, canonicalRc3Part, controlErrors3, rc2ControlsOf, resolve3 } from './config.ts';
+import {
+  type D1RiskControls3,
+  type Resolved3,
+  VOL_FLOOR,
+  type VolMethod,
+  canonicalRc3Part,
+  controlErrors3,
+  rc2ControlsOf,
+  resolve3
+} from './config.ts';
 import { canonicalControls2 } from '../d1-risk-controls-rc2/config.ts';
 
 export type Sym = 'GDX' | 'VGT';
@@ -70,7 +79,41 @@ export interface DeclineTrigger {
   reference: number; // R
   entryLoss: number;
   windowDecline: number;
+  threshold?: number; // T1V only: the volatility-normalized threshold of the session
 }
+
+// T1V (MECHANISM_SPEC_T1V.md §4): the one-session volatility estimate known before session s opens — sessions s − n …
+// s − 1 and the close of s − n − 1 (completed only), ascending, one accumulator; NaN while s − n − 1 < 0 (warm-up).
+//   ret  sqrt(Σ (C_j / C_{j−1} − 1)² / n)
+//   atr  Σ (max(H_j, C_{j−1}) − min(L_j, C_{j−1})) / C_{j−1} / n
+export const volEstimate = (ds: Dataset, s: number, n: number, method: VolMethod): number => {
+  if (s - n - 1 < 0) return NaN;
+
+  let acc = 0;
+
+  for (let j = s - n; j <= s - 1; j++) {
+    const c0 = ds.sClose[j - 1]!;
+
+    if (method === 'ret') {
+      const r = ds.sClose[j]! / c0 - 1;
+
+      acc = acc + r * r;
+    } else acc = acc + (Math.max(ds.sHigh[j]!, c0) - Math.min(ds.sLow[j]!, c0)) / c0;
+  }
+  return method === 'ret' ? Math.sqrt(acc / n) : acc / n;
+};
+
+// T1V: max((z × σ_d × √k) / 10, VOL_FLOOR); undefined during the warm-up (no trigger); a non-finite estimate after the
+// warm-up is a defect (fail closed)
+export const volThreshold = (ds: Dataset, s: number, d: NonNullable<Resolved3['decline']>): number | undefined => {
+  const v = d.vol!;
+  const sd = volEstimate(ds, s, v.n, v.method);
+
+  if (s - v.n - 1 < 0) return undefined;
+  if (!Number.isFinite(sd) || sd < 0)
+    throw new Error(`T1V: volatility estimate ${sd} at session ${s} (n ${v.n}, ${v.method})`);
+  return Math.max((v.z * sd * Math.sqrt(d.k)) / 10, VOL_FLOOR);
+};
 
 export const declineTrigger = (
   ds: Dataset,
@@ -90,6 +133,10 @@ export const declineTrigger = (
   else if (d.reference === 'clamp') R = E;
   else return undefined; // 'full': the window is not yet complete
 
+  const thr = d.vol ? volThreshold(ds, s, d) : d.Q / 1000;
+
+  if (thr === undefined) return undefined; // T1V warm-up: no estimate, no trigger
+
   const start = ds.sBarStart[s]!;
   const count = ds.sBarCount[s]!;
 
@@ -98,10 +145,19 @@ export const declineTrigger = (
     const entryLoss = 1 - P / E;
     const windowDecline = 1 - P / R;
 
-    if (entryLoss >= d.L / 1000 && windowDecline >= d.Q / 1000) {
+    if (entryLoss >= d.L / 1000 && windowDecline >= thr) {
       const decisionTime = ds.bTime[start + k]! + secondsPerMinute;
 
-      return { kA: k, decisionTime, kF: firstTradeAfterDecision(ds, s, decisionTime), price: P, reference: R, entryLoss, windowDecline };
+      return {
+        kA: k,
+        decisionTime,
+        kF: firstTradeAfterDecision(ds, s, decisionTime),
+        price: P,
+        reference: R,
+        entryLoss,
+        windowDecline,
+        ...(d.vol ? { threshold: thr } : {})
+      };
     }
   }
   return undefined;
@@ -132,6 +188,7 @@ export interface DeclineLog {
   entryLoss: number;
   windowDecline: number;
   carried: boolean;
+  threshold?: number; // T1V only
 }
 
 export interface Rc3Runtime {
@@ -182,7 +239,9 @@ export class RiskExitManager3 extends RiskExitManager {
       barIndex: k,
       price: priceAt(ds, s, k),
       time: timeAt(ds, s, k),
-      execution: (k === 0 && signalTime < ds.bTime[ds.sBarStart[s]!]! ? 'opening trade' : tradeExecution(ds, s, k)) as ExecutionPrice,
+      execution: (k === 0 && signalTime < ds.bTime[ds.sBarStart[s]!]!
+        ? 'opening trade'
+        : tradeExecution(ds, s, k)) as ExecutionPrice,
       isMaximumHoldDue: daysHeld >= this.effectiveHold && lot.shares * ds.sOpen[s]! - lot.investment - interest < 0,
       signalTime,
       signalPrice: NaN,
@@ -206,14 +265,16 @@ export class RiskExitManager3 extends RiskExitManager {
 
     let d = super.evaluate(lot, s);
 
-    if (d && lv.early && isProtective(d.reason)) d = { ...d, reason: (d.reason === 'protective stop gap' ? 'early stop gap' : 'early stop') as ExitReason };
+    if (d && lv.early && isProtective(d.reason))
+      d = { ...d, reason: (d.reason === 'protective stop gap' ? 'early stop gap' : 'early stop') as ExitReason };
 
     const start = ds.sBarStart[s]!;
 
     // 1. a decline exit carried from an earlier session: the opening trade, after a gapped stop and an earlier carried sale
     if (!Number.isNaN(carried)) {
       if (d && isGap(d.reason)) return d;
-      if (d && d.reason === 'buffered intraday loss' && d.signalTime < ds.bTime[start]! && d.signalTime <= carried) return d;
+      if (d && d.reason === 'buffered intraday loss' && d.signalTime < ds.bTime[start]! && d.signalTime <= carried)
+        return d;
 
       const k = firstTradeAfterDecision(ds, s, carried);
 
@@ -226,7 +287,9 @@ export class RiskExitManager3 extends RiskExitManager {
       return this.declineDecision(s, k, carried, lot);
     }
 
-    const a = this.rc3.decline ? declineTrigger(ds, s, this.rc3.entryS, this.rc3.entryRaw, this.rc3.decline) : undefined;
+    const a = this.rc3.decline
+      ? declineTrigger(ds, s, this.rc3.entryS, this.rc3.entryRaw, this.rc3.decline)
+      : undefined;
 
     if (!a) return d;
 
@@ -237,7 +300,8 @@ export class RiskExitManager3 extends RiskExitManager {
       reference: a.reference,
       entryLoss: a.entryLoss,
       windowDecline: a.windowDecline,
-      carried: a.kF < 0
+      carried: a.kF < 0,
+      ...(a.threshold !== undefined ? { threshold: a.threshold } : {})
     };
     const take = (): ExitDecision | undefined => {
       if (a.kF < 0) {
@@ -352,7 +416,14 @@ export class RiskShadowBook3 extends RiskShadowBook {
   private refusalS = -1;
   private entrySessionDecision: ExitDecision | null = null;
 
-  constructor(symbol: Sym, ds: Dataset, params: StrategyParams, settings: BookSettings, armStart: number, controls: D1RiskControls3 | null) {
+  constructor(
+    symbol: Sym,
+    ds: Dataset,
+    params: StrategyParams,
+    settings: BookSettings,
+    armStart: number,
+    controls: D1RiskControls3 | null
+  ) {
     super(symbol, ds, params, settings, armStart, controls ? (toRc1Controls(rc2ControlsOf(controls)) ?? null) : null);
     this.controls3 = controls;
     this.r3 = resolve3(controls ?? undefined);
@@ -404,8 +475,10 @@ export class RiskShadowBook3 extends RiskShadowBook {
       }
 
       if (this.plr && !this.positionAtStart && !this.exitedThisSession && !this.order && !this.position) {
-        if (this.machine.setup) throw new Error(`${this.symbol}: a setup is armed while the re-entry restriction blocks`);
-        if (this.machine.continuationActive) throw new Error(`${this.symbol}: a continuation window is open while the re-entry restriction blocks`);
+        if (this.machine.setup)
+          throw new Error(`${this.symbol}: a setup is armed while the re-entry restriction blocks`);
+        if (this.machine.continuationActive)
+          throw new Error(`${this.symbol}: a continuation window is open while the re-entry restriction blocks`);
 
         const kind = this.machine.armingKind(s, ds.bClose[b]!);
 
@@ -473,7 +546,10 @@ export class RiskShadowBook3 extends RiskShadowBook {
     const earlyBinding = eLevel !== null && (pLevel === null || eLevel > pLevel);
     const p = level === null ? undefined : entryDayTrigger(this.ds, s, k, level, this.settings.stopFill);
     const de = this.r3.decline;
-    const a = de?.entryDay && de.reference !== 'full' ? declineTrigger(this.ds, s, s, raw, de, Math.min(k, this.ds.sBarCount[s]!)) : undefined;
+    const a =
+      de?.entryDay && de.reference !== 'full'
+        ? declineTrigger(this.ds, s, s, raw, de, Math.min(k, this.ds.sBarCount[s]!))
+        : undefined;
 
     if (!p && !a) return trade;
     if (interestOn(position.lot, this.settings.rate, this.ds.sTime[s]!) !== 0) throw new Error('entry-day interest');
@@ -501,7 +577,8 @@ export class RiskShadowBook3 extends RiskShadowBook {
         reference: a.reference,
         entryLoss: a.entryLoss,
         windowDecline: a.windowDecline,
-        carried: a.kF < 0
+        carried: a.kF < 0,
+        ...(a.threshold !== undefined ? { threshold: a.threshold } : {})
       };
 
       if (a.kF < 0) {
@@ -550,7 +627,7 @@ export class RiskShadowBook3 extends RiskShadowBook {
     }
     if (early) {
       this.earlyExits++;
-      if (decision.reason === 'early stop gap') this.earlyGapExits++;
+      if ((decision.reason as string) === 'early stop gap') this.earlyGapExits++;
       rc.exitControl = 'early stop';
     }
     if ((decision.reason as string) === declineReason) {
@@ -570,8 +647,22 @@ export class RiskShadowBook3 extends RiskShadowBook {
 
     if (rr && trade.net <= -(rr.severity / 1000) * this.settings.notional) {
       this.reentryArms++;
-      this.plr = { exitS: s, exitT: decision.time, exitRaw: decision.price, low: decision.price, up: 0, trade: trade.id, net: trade.net };
-      this.event('reentry armed', s, decision.time, { trade: trade.id, net: trade.net, exitRaw: decision.price, reason: decision.reason, method: rr.method });
+      this.plr = {
+        exitS: s,
+        exitT: decision.time,
+        exitRaw: decision.price,
+        low: decision.price,
+        up: 0,
+        trade: trade.id,
+        net: trade.net
+      };
+      this.event('reentry armed', s, decision.time, {
+        trade: trade.id,
+        net: trade.net,
+        exitRaw: decision.price,
+        reason: decision.reason,
+        method: rr.method
+      });
     }
     return trade;
   }
@@ -621,7 +712,10 @@ export class RiskShadowBook3 extends RiskShadowBook {
   override finish(endIndex: number) {
     super.finish(endIndex);
     this.flushRefusal();
-    if (this.plr) this.event('reentry open at end', endIndex, this.ds.sCloseTime[endIndex]!, { exitDate: this.ds.dates[this.plr.exitS] });
+    if (this.plr)
+      this.event('reentry open at end', endIndex, this.ds.sCloseTime[endIndex]!, {
+        exitDate: this.ds.dates[this.plr.exitS]
+      });
   }
 
   override log(): RcLog3 {
@@ -639,7 +733,10 @@ export class RiskShadowBook3 extends RiskShadowBook {
       summary.reentryReleases = { ...this.reentryReleases };
     }
     const controls = this.hasRc3
-      ? ({ ...(canonicalControls2(this.controls3 ?? undefined) ?? {}), ...(canonicalRc3Part(this.controls3 ?? undefined) ?? {}) } as RcLog['controls'])
+      ? ({
+          ...(canonicalControls2(this.controls3 ?? undefined) ?? {}),
+          ...(canonicalRc3Part(this.controls3 ?? undefined) ?? {})
+        } as RcLog['controls'])
       : this.entryDayStop
         ? (canonicalControls2(this.controls3 ?? undefined) as RcLog['controls'])
         : l.controls;
@@ -667,7 +764,9 @@ export const runD1BookRc3 = (
   const h = controls?.hold;
 
   if (h?.mode === 'adaptive' && !(h.extendedHoldDays > grid.maximumHoldDays))
-    throw new Error(`${id}: extendedHoldDays ${h.extendedHoldDays} must exceed maximumHoldDays ${grid.maximumHoldDays}`);
+    throw new Error(
+      `${id}: extendedHoldDays ${h.extendedHoldDays} must exceed maximumHoldDays ${grid.maximumHoldDays}`
+    );
 
   const k2 = canonicalControls2(controls ?? undefined);
   const k3 = canonicalRc3Part(controls ?? undefined);
@@ -696,7 +795,16 @@ export const runD1BookRc3 = (
     const trade = book.close(s, decision);
     const v = byTrade.get(trade)!;
 
-    v.fills.push({ s, k: decision.barIndex, t: decision.time, raw: decision.price, price: trade.exitPrice, partial: false, f: 1, reason: decision.reason });
+    v.fills.push({
+      s,
+      k: decision.barIndex,
+      t: decision.time,
+      raw: decision.price,
+      price: trade.exitPrice,
+      partial: false,
+      f: 1,
+      reason: decision.reason
+    });
     v.vNet = trade.net;
     v.vInterest = trade.interest;
     realized += trade.net;
@@ -714,7 +822,8 @@ export const runD1BookRc3 = (
     v.ePrice = trade.entryPrice;
     return true;
   };
-  const mark = (price: number, s: number, t: number) => minute.updateStrict(realized + book.markAt(price, ds.sTime[s]!), t);
+  const mark = (price: number, s: number, t: number) =>
+    minute.updateStrict(realized + book.markAt(price, ds.sTime[s]!), t);
 
   for (let s = opts.accountingStart + 1; s <= opts.endIndex; s++) {
     const start = ds.sBarStart[s]!;
@@ -775,7 +884,8 @@ export const runD1BookRc3 = (
     }
   }
 
-  for (let i = 1; i < out.length; i++) if (out[i]!.dT <= out[i - 1]!.dT) throw new Error(`${id}: decisions are not strictly ordered`);
+  for (let i = 1; i < out.length; i++)
+    if (out[i]!.dT <= out[i - 1]!.dT) throw new Error(`${id}: decisions are not strictly ordered`);
 
   const tag = k3 ? 'rc3' : canonical && isEntryDay(canonical) ? 'rc2' : 'rc1';
 

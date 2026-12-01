@@ -360,13 +360,16 @@ export class GpuPool {
       // task that did not must come back without one — anything else is a decoder/request mismatch; the batch's results
       // are withheld and the job fails (never a silent record without the requested risk data)
       const mismatch = r.results.find(
-        (res, i) => res.status === 0 && Boolean(batch[i]!.task.risk) !== (res.envelope !== null)
+        (res, i) =>
+          res.status === 0 &&
+          (Boolean(batch[i]!.task.risk) !== (res.envelope !== null) ||
+            Boolean(batch[i]!.task.d1Risk) !== (res.d1Risk !== null))
       );
 
       if (mismatch)
         throw new PolicyError(
           'risk-envelope-mismatch',
-          `task ${mismatch.key} ${mismatch.envelope === null ? 'requested the risk envelope but none was returned' : 'returned a risk envelope it did not request'}; the batch's results are withheld`
+          `task ${mismatch.key}: the returned risk outputs (envelope ${mismatch.envelope !== null}, d1Risk ${mismatch.d1Risk !== null}) differ from the request; the batch's results are withheld`
         );
 
       r.results.forEach((res, i) => {
@@ -465,6 +468,7 @@ export class GpuPool {
       options: Task['options'];
       detail: boolean;
       risk?: boolean;
+      d1Risk?: boolean;
     }[],
     onResult: (task: (typeof tasks)[number], value: T, ms: number) => void
   ): Promise<void> {
@@ -485,7 +489,14 @@ export class GpuPool {
         orig: task,
         caps: 0,
         resolve: (r, ms) => {
-          onResult(task, (task.risk ? { ...r.record, envelope: r.envelope } : r.record) as T, ms);
+          // a `d1Risk` task (always with `risk`) adds `d1Risk` after the envelope; nothing else changes
+          onResult(
+            task,
+            (task.risk
+              ? { ...r.record, envelope: r.envelope, ...(task.d1Risk ? { d1Risk: r.d1Risk } : {}) }
+              : r.record) as T,
+            ms
+          );
           left--;
           this.wake();
         }

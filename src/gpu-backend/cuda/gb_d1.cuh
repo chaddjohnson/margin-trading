@@ -11,6 +11,7 @@ struct D1Params {  // the CPU's StrategyParams doubles + the book settings + res
   // RC 3 (src/d1-risk-controls-rc3): rc3 = the book carries an RC 3 control (else every RC 2 path is taken unchanged)
   int rc3, declOn, declL, declQ, declK, declRef, declEntryDay, earlyOn, earlyE, earlyN, earlyEntryDay;
   int reOn, reSev, reMethod, reD, reU, reUp, reSma, reCool, reMax;
+  int declVolMethod, declVolN, declVolZ;  // T1V: 0 none / 1 ret / 2 atr; n sessions; z tenths of σ
 };
 
 struct D1State {
@@ -274,14 +275,14 @@ __device__ __forceinline__ double refHighAt(const DevSym& d, int L, int s) { ret
 __device__ __forceinline__ bool isGapReason(int r) { return r == RS_TSTOP_GAP || r == RS_PROT_GAP || r == RS_EARLY_GAP; }
 
 struct DTrig {
-  bool valid;
+  bool valid, volError;  // volError: T1V's estimate is non-finite after the warm-up (fail closed: C_VOL_ESTIMATE)
   int kA, kF;
   double decisionTime;
 };
 
 // declineTrigger: the first completed minute k ≥ fromK of session s with 1 − P/E ≥ L/1000 and 1 − P/R ≥ Q/1000
 __device__ DTrig declineTrigger(const DevSym& d, int s, int eS, double E, const D1Params& p, int fromK) {
-  DTrig t; t.valid = false; t.kA = -1; t.kF = -1; t.decisionTime = NAN;
+  DTrig t; t.valid = false; t.volError = false; t.kA = -1; t.kF = -1; t.decisionTime = NAN;
   const int r = s - p.declK;
   double R;
   if (p.declRef == 2) {
@@ -290,12 +291,29 @@ __device__ DTrig declineTrigger(const DevSym& d, int s, int eS, double E, const 
   } else if (r >= eS) R = LD(d.sClose + r);
   else if (p.declRef == 0) R = E;
   else return t;
+  // the window threshold: raw A1's Q/1000, or T1V's max((z × σ_d × √k) / 10, 0.01) (book.ts volEstimate/volThreshold:
+  // sessions s − n … s − 1 and the close of s − n − 1, ascending, one accumulator; no trigger during the warm-up)
+  double thr;
+  if (p.declVolMethod != 0) {
+    if (s - p.declVolN - 1 < 0) return t;
+    double acc = 0;
+    for (int j = s - p.declVolN; j <= s - 1; j++) {
+      const double c0 = LD(d.sClose + j - 1);
+      if (p.declVolMethod == 1) {
+        const double r = LD(d.sClose + j) / c0 - 1;
+        acc = acc + r * r;
+      } else acc = acc + (jsmax(LD(d.sHigh + j), c0) - jsmin(LD(d.sLow + j), c0)) / c0;
+    }
+    const double sd = p.declVolMethod == 1 ? sqrt(acc / p.declVolN) : acc / p.declVolN;
+    if (!isfinite(sd) || sd < 0) { t.volError = true; return t; }
+    thr = jsmax(((double)p.declVolZ * sd * sqrt((double)p.declK)) / 10, 0.01);
+  } else thr = (double)p.declQ / 1000;
   const int start = LD(d.sBarStart + s), count = LD(d.sBarCount + s);
   for (int k = fromK; k < count; k++) {
     const double P = LD(d.bClose + start + k);
     const double entryLoss = 1 - P / E;
     const double windowDecline = 1 - P / R;
-    if (entryLoss >= (double)p.declL / 1000 && windowDecline >= (double)p.declQ / 1000) {
+    if (entryLoss >= (double)p.declL / 1000 && windowDecline >= thr) {
       t.valid = true; t.kA = k; t.decisionTime = LD(d.bTime + start + k) + SPM;
       t.kF = firstTradeAfterDecision(d, s, t.decisionTime);
       return t;
@@ -355,6 +373,7 @@ __device__ Decision riskEvaluate3(const DevSym& d, D1State& st, const D1Params& 
   if (!p.declOn) return dd;
 
   const DTrig a = declineTrigger(d, s, st.posEntryS, st.lotEntryRaw, p, 0);
+  if (a.volError) { fail(st, C_VOL_ESTIMATE, s); return noDecision(); }
   if (!a.valid) return dd;
 
   // take(): the decline exit (or its carry)
@@ -423,8 +442,9 @@ __device__ void rc3EntrySession(const DevSym& d, D1State& st, const D1Params& p,
     if (st.status != C_OK) return;
   }
   const int count = LD(d.sBarCount + s);
-  DTrig a; a.valid = false;
+  DTrig a; a.valid = false; a.volError = false;
   if (p.declOn && p.declEntryDay && p.declRef != 1) a = declineTrigger(d, s, s, st.lotEntryRaw, p, k < count ? k : count);
+  if (a.volError) { fail(st, C_VOL_ESTIMATE, s); return; }
 
   if (!tr.valid && !a.valid) return;
   if (interestOn(st, p.rate, sTimeS) != 0) fail(st, C_ENTRY_DAY_INTEREST, s);
@@ -722,6 +742,7 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   p.earlyOn = in.earlyOn; p.earlyE = in.earlyE; p.earlyN = in.earlyN; p.earlyEntryDay = in.earlyEntryDay;
   p.reOn = in.reOn; p.reSev = in.reSev; p.reMethod = in.reMethod; p.reD = in.reD; p.reU = in.reU; p.reUp = in.reUp; p.reSma = in.reSma;
   p.reCool = in.reCool; p.reMax = in.reMax;
+  p.declVolMethod = in.declVolMethod; p.declVolN = in.declVolN; p.declVolZ = in.declVolZ;
   p.rc3 = p.declOn || p.earlyOn || p.reOn;
 
   D1State st;
@@ -733,7 +754,9 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   st.status = C_OK;
 
   if (p.L < 1 || p.L > d.maxL || p.W < 0 || endIndex >= d.S || endIndex < 1) fail(st, C_INVALID, p.L);
-  if (p.rc3 && ((p.declOn && (p.declL < 1 || p.declQ < 1 || p.declK < 1 || p.declK > 20 || p.declRef < 0 || p.declRef > 2)) ||
+  if (p.rc3 && ((p.declOn && (p.declL < 1 || p.declK < 1 || p.declK > 20 || p.declRef < 0 || p.declRef > 2 ||
+                                (p.declVolMethod == 0 ? p.declQ < 1
+                                                      : (p.declVolMethod > 2 || p.declVolN < 2 || p.declVolZ < 1 || p.declRef != 0)))) ||
                 (p.earlyOn && (p.earlyE < 1 || p.earlyN < 1)) ||
                 (p.reOn && (p.reSev < 1 || p.reMethod < 0 || p.reMethod > 4 || (p.reMethod == 2 && p.reSma < 2)))))
     fail(st, C_INVALID, 3);

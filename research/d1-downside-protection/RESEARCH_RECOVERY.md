@@ -1,3 +1,47 @@
+# RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
+
+**Updated:** 2026-12-01T06:16:54Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
+bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (preserved verbatim in §A1 below).
+
+| Item | Value |
+|---|---|
+| Brief (A2) | `brief/ASSIGNMENT_02.md` sha256 `96b84de075cabff4bfd6a156c4ac3c737fb522f535df218b8f77b1226cf1668b` (170 lines, read in full) |
+| Branch | `research/d1-downside-protection`, start HEAD `28a0a25a` (= origin), base `main` `ef0014bc` (= origin/main); main checkout, no extra worktree |
+| Standard | 5.0.0 sha256 `68487de7…` (verified 2026-12-01); A1 screening protocol `PROTOCOL.md` `08297987…` FROZEN (unchanged) |
+| A1 seals | 9/9 re-verified (`verifySeals`), modes 0444 |
+| Acceptance | `config/gpu-backend/acceptance.json` `9ebb33ce…` (Phase 9) — STALE on this branch by design (RC 3 port) until the A2 acceptance |
+| Running processes | none |
+| Current stage | A2-S9 preparation (Phase 10 acceptance tooling); A2-S1 docs pending |
+| Next step | see the A2 stage table |
+
+## A2. Assignment 2 stage table
+
+| Stage | Status | What / records |
+|---|---|---|
+| A2-S0 setup and verification | complete | brief copy; seals 9/9; baseline figures re-read from `results/baseline/baseline.json` (sealed) |
+| A2-S1 decision register, inventory | not started | `DECISION_REGISTER.md`, `AMENDMENTS.md` |
+| A2-S2 T1V specification + development vol evidence | complete | `results/diagnostics/t1v-volatility.json` sealed `623526d8…` (05:33Z, before any T1V variant); `MECHANISM_SPEC_T1V.md` |
+| A2-S3 T1V CPU + tests | complete | `src/d1-risk-controls-rc3/{config,book}.ts` (`scale`, `volEstimate`, `volThreshold`); `tests/t1v.test.ts`; RC 3 suite 48/48 pass |
+| A2-S4 D1-only risk objective | code complete | CPU `src/d1-risk-controls-rc3/risk.ts` (`riskOf3`, `d1RiskOf`); device per-book `plBook*`/`lotsBook` (GbCandOut 768 B); `batch.ts` `TaskResult.d1Risk`; `pool.ts` delivery + mismatch check; `lab.ts` `checkD1Risk`, key `…|risk|d1risk`, `labKeyOf` (RC 3 keys); official gate `paritySubjects` |
+| A2-S5 CUDA port (T1V, per-book risk), layout, encoder, domain, manifest | code complete | protocol v4; `F_D1_DECLINE_VOL` bit 39; status 48; `domain.ts d1dpCampaignDomain`; `compat.ts` cpuEntries += rc3 evaluate/risk; toolchain → gb10; dev binary `research/d1-downside-protection/build/gb-a2dev` `1dbbce28…` (git-ignored) |
+| A2-S6 campaign runner | in progress | `src/d1dp-campaign/` context, space (80 genes; N/original id reproduced), tracks (45 strata), search (derived lane), fitness, budget, lanes, records, doors, stages; TODO main.ts, informed seeds, qualification/selection |
+| A2-S7 campaign protocol, adoption, preflight | not started | `research/d1-downside-protection-campaign/` |
+| A2-S8 development parity (non-official) | complete | chain `cache/parity-a2/chain-dev.sh` (unit d1dp-a2-devparity, 05:45–06:06Z): 21,225 tasks, 0 mismatches (records, envelopes, d1Risk); campaign mini dev: GPU = CPU (14,049 evaluations identical; jobs `dev-cmini-gpu`, `dev-cmini-cpu` under research/gpu-phase10 — DELETE before the Phase 10 freeze) |
+| A2-S9 official acceptance (Phase 10) | in preparation | `src/gpu-phase10/`, `tools/gpu-phase10/`, `research/gpu-phase10/chains/` copied from Phase 9 + RC 3/T1V/d1Risk subjects, campaign mini `--job cmini`; no FULL / no 2025 data (door opener refuses) |
+| A2-S10 accepted-GPU screening replay (7,125) | not started | |
+| A2-S11 bounded engineering pilot + fault/resume tests | not started | |
+| A2-S12 reports, ZIP, commit, push | not started | |
+
+## A2 guards
+
+- Do not rerun A1 stages S1, S1b, S2, S5, S6; never write A1 sealed files.
+- No validation (2025-01-02 → 2026-10-30) or post-validation data for any new outcome; no fold search, no full campaign,
+  no risk-envelope pilot, no merge into `main`, no deployment.
+
+---
+
+# §A1 — Assignment 1 checkpoint (preserved verbatim)
+
 # RESEARCH_RECOVERY — D1 downside protection, Assignment 1 (handoff)
 
 **Updated:** 2026-11-30T22:45:25Z (UTC, from `date -u`) · **Status: COMPLETE** — every Assignment 1 stage is done and committed; the

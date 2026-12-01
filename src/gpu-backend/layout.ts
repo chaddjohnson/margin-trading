@@ -113,7 +113,12 @@ export const D1In = layout('GbD1In', [
   i('reSma'),
   i('reCool'),
   i('reMax'),
-  i('pad3')
+  i('declVolMethod'),
+  // T1V (gb.h)
+  i('declVolN'),
+  i('declVolZ'),
+  i('pad3'),
+  i('pad4')
 ]);
 export const GrowthIn = layout('GbGrowthIn', [
   f('riseFactor'),
@@ -260,7 +265,10 @@ export const CandOut = layout('GbCandOut', [
   f('bdMarked'),
   f('bdLiq'),
   f('plMarked'),
-  f('plLiq')
+  f('plLiq'),
+  f('plBookMarked', 4),
+  f('plBookLiq', 4),
+  i('lotsBook', 4)
 ]);
 export const LotFill = layout('GbLotFill', [
   f('t'),
@@ -371,7 +379,7 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 3;
+export const PROTOCOL_VERSION = 4;
 export const DATASET_VERSION = 2;
 export const REQ_MAGIC = 0x51324247;
 export const RES_MAGIC = 0x52324247;
@@ -420,6 +428,7 @@ export const FEATURE = {
   D1_DECLINE_EXIT: bit(36),
   D1_EARLY_STOP: bit(37),
   D1_REENTRY: bit(38),
+  D1_DECLINE_VOL: bit(39),
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -429,7 +438,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = (1n << 39n) - 1n; // GB_SUPPORTED
+export const SUPPORTED = (1n << 40n) - 1n; // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -482,7 +491,8 @@ export const CAND_STATUS: Record<number, string> = {
   44: 'no completed bar',
   45: 'a device loop exceeded its bound',
   46: 'a profitable early-stop exit',
-  47: 'setup or continuation while the re-entry restriction blocks'
+  47: 'setup or continuation while the re-entry restriction blocks',
+  48: 'T1V volatility estimate not finite'
 };
 // capacity statuses: re-evaluated on the GPU with larger capacities (never on the CPU)
 export const CAPACITY_STATUSES = new Set([1, 2, 3, 5]);

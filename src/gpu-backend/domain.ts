@@ -10,6 +10,7 @@ import { type Family, families } from '../vg-l0-full-joint/space.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { stresses } from '../vg-l0-full-joint/qualify.ts';
 import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
+import type { D1RiskControls3, RiskConfig3 } from '../d1-risk-controls-rc3/config.ts';
 import { encodeD1, encodeGrowth } from './encode.ts';
 import { FEATURE, featureNames } from './layout.ts';
 import type { Quad } from '../vg-d1-growth-joint/space.ts';
@@ -147,3 +148,98 @@ export const riskEnvelopePilotDomain = (grid: Quad['d1']['VGT']): DomainFeatures
 
 export const describeFeatures = (f: bigint) => featureNames(f);
 export type { EvalOptions };
+
+// ----- the D1 downside-protection campaign (research/d1-downside-protection-campaign/, src/d1dp-campaign/) -----
+// Assignment 3's D1 structures (families A–D × gate × activation) × every RC 3 mechanism variant a campaign genome can
+// reach on a book — the raw decline exit (A1) with each reference and activation, the volatility-normalized decline exit
+// (T1V) with each method and activation, the early stop (A3) with each activation, the re-entry restriction with each
+// method and expiry — each variant alone and every combination (A1|T1V × A3 × restriction), on both books, under the
+// campaign's option sets; Growth·VGT's structures (a superset: the campaign fixes Growth·VGT at N/original's phenotype);
+// the pool options; the risk envelope and the per-book (D1-only) risk outputs (RISK_METRICS).
+const rc3Variants = (): Pick<D1RiskControls3, 'declineExit' | 'earlyStop' | 'reentry'>[] => {
+  const a1: D1RiskControls3['declineExit'][] = [undefined as never];
+
+  for (const reference of ['clamp', 'full', 'market'] as const)
+    for (const entryDay of [false, true])
+      a1.push({
+        mode: 'on',
+        lossTenths: 50,
+        declineTenths: 50,
+        lookbackSessions: 2,
+        reference,
+        ...(entryDay ? { activation: 'entry-day' as const } : {})
+      });
+  for (const method of ['ret', 'atr'] as const)
+    for (const entryDay of [false, true])
+      a1.push({
+        mode: 'on',
+        lossTenths: 50,
+        lookbackSessions: 2,
+        reference: 'clamp',
+        scale: { method, sessions: 20, zTenths: 20 },
+        ...(entryDay ? { activation: 'entry-day' as const } : {})
+      });
+
+  const a3: D1RiskControls3['earlyStop'][] = [
+    undefined as never,
+    { mode: 'on', stopTenths: 50, sessions: 3 },
+    { mode: 'on', stopTenths: 50, sessions: 3, activation: 'entry-day' }
+  ];
+  const re: D1RiskControls3['reentry'][] = [undefined as never];
+
+  for (const method of ['adaptive', 'upCloses', 'sma', 'rebound', 'cooldown'] as const)
+    for (const expiry of method === 'cooldown' ? [false] : [false, true])
+      re.push({
+        mode: 'on',
+        severityTenths: 20,
+        method,
+        ...(method === 'adaptive' ? { deeperTenths: 30, reboundTenths: 30 } : {}),
+        ...(method === 'rebound' ? { reboundTenths: 30 } : {}),
+        ...(method === 'upCloses' ? { upCloses: 2 } : {}),
+        ...(method === 'sma' ? { smaSessions: 10 } : {}),
+        ...(method === 'cooldown' ? { cooldownSessions: 5 } : {}),
+        ...(expiry ? { maxSessions: 60 } : {})
+      } as D1RiskControls3['reentry']);
+
+  const out: Pick<D1RiskControls3, 'declineExit' | 'earlyStop' | 'reentry'>[] = [];
+
+  for (const d of a1)
+    for (const e of a3)
+      for (const r of re)
+        out.push({ ...(d ? { declineExit: d } : {}), ...(e ? { earlyStop: e } : {}), ...(r ? { reentry: r } : {}) });
+  return out;
+};
+
+export const d1dpCampaignDomain = (grid: Quad['d1']['VGT']): DomainFeatures => {
+  const g = growthStructureFeatures();
+  const a3 = d1StructureFeatures(grid);
+  const variants = rc3Variants();
+  let f = 0n;
+  let n = 0;
+
+  for (const fam of families)
+    for (const gate of [false, true])
+      for (const entryDay of fam === 'A' ? [false] : [false, true])
+        for (const v of variants) {
+          const book = { ...(controlsOf(fam, gate, entryDay) as object), ...v } as D1RiskControls3;
+          const controls = { version: 3, books: { 'D1:GDX': book, 'D1:VGT': book } } as RiskConfig3;
+          const quad = { d1: { GDX: grid, VGT: grid } } as unknown as Quad;
+
+          for (const o of [
+            vOptions,
+            { ...vOptions, d1Arm: 'native' as const },
+            { ...vOptions, friction: { stopFill: 'next-open' as const, stopSlippageBps: 25 } }
+          ])
+            for (const b of ['D1:GDX', 'D1:VGT'] as const)
+              f |= encodeD1({ ...window, dates: [] } as unknown as Door, quad, controls as never, b, o).features;
+          n++;
+        }
+
+  return {
+    name: 'D1 downside-protection campaign (src/d1dp-campaign): D1·GDX + D1·VGT with RC 2 families A–D × gate × activation and every RC 3 variant (A1 raw × reference × activation, T1V × method × activation, A3 × activation, re-entry restriction × method × expiry, all combinations), Growth·VGT 1.4.0 (fixed at N/original; every structure covered), L0 pool, risk envelope and per-book risk outputs',
+    features: g.features | a3.features | f | POOL_OPTIONS | FEATURE.RISK_METRICS,
+    growthStructures: g.structures,
+    d1Structures: a3.structures + n,
+    optionSets: [...assignment3Domain(grid).optionSets, 'risk-envelope inputs', 'per-book (D1-only) risk outputs']
+  };
+};

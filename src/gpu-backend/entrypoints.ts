@@ -32,7 +32,9 @@ export const nonOfficial: Record<string, string> = {
   'gpu-phase7':
     'GPU Phase 7 acceptance study (the risk-envelope delivery of GpuPool/EvalLab): CPU parity references of records and envelopes and the non-official CPU arm of the parity-only mini-optimization',
   'gpu-phase9':
-    'GPU Phase 9 acceptance study (the research-date-boundaries integration: the FULL door as a verified byte prefix, the loader bounds): CPU parity references of records and envelopes and the non-official CPU arm of the parity-only mini-optimization'
+    'GPU Phase 9 acceptance study (the research-date-boundaries integration: the FULL door as a verified byte prefix, the loader bounds): CPU parity references of records and envelopes and the non-official CPU arm of the parity-only mini-optimization',
+  'gpu-phase10':
+    'GPU Phase 10 acceptance study (the D1 downside-protection campaign: RC 3 with T1V and the per-book D1-only risk outputs): CPU parity references of records, envelopes and d1Risk, and the non-official CPU arm of the parity-only mini-optimizations (Assignment 3 genome and campaign genome)'
 };
 
 const tsFiles = (dir: string) =>

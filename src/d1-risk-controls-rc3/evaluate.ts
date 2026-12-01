@@ -58,19 +58,31 @@ export const lite3 = (l: RcLog3, rc3: boolean): RcLiteAny => {
 export const hasRc3Book = (controls: RiskConfig3 | RiskConfig2 | null, b: D1BookId) =>
   canonicalRc3Part(canonicalConfig3(controls)?.books[b] as never) !== null;
 
-export const evaluate3 = (door: Door, quad: Quad, controls: RiskConfig3 | RiskConfig2 | null, o: EvalOptions): SRec3 => {
+export const evaluate3 = (
+  door: Door,
+  quad: Quad,
+  controls: RiskConfig3 | RiskConfig2 | null,
+  o: EvalOptions
+): SRec3 => {
   const { rec, risk } = evaluateWithControls3(door, quad, controls, o);
   const rc: SRec3['rc'] = {};
 
-  for (const [b, l] of Object.entries(risk.books)) rc[b as D1BookId] = lite3(l as RcLog3, hasRc3Book(controls, b as D1BookId));
+  for (const [b, l] of Object.entries(risk.books))
+    rc[b as D1BookId] = lite3(l as RcLog3, hasRc3Book(controls, b as D1BookId));
   return { ...rec, rc };
 };
 
-export const evaluateDetail3 = (door: Door, quad: Quad, controls: RiskConfig3 | RiskConfig2 | null, o: EvalOptions): DRec3 => {
+export const evaluateDetail3 = (
+  door: Door,
+  quad: Quad,
+  controls: RiskConfig3 | RiskConfig2 | null,
+  o: EvalOptions
+): DRec3 => {
   const x = runWithControls3(door, quad, controls, o, true, false);
   const rec = recordOf(door, quad, x, o);
   const base = evaluate3(door, quad, controls, o);
 
-  if (base.net !== rec.net || base.dd !== rec.dd || base.signature !== rec.signature) throw new Error('the detailed replay differs from the search record');
+  if (base.net !== rec.net || base.dd !== rec.dd || base.signature !== rec.signature)
+    throw new Error('the detailed replay differs from the search record');
   return { ...base, risk: riskInputsOf(door, x, rec) };
 };

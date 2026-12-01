@@ -77,6 +77,9 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   // risk-envelope inputs (metrics.ts on engine.ts's re-marks): the portfolio path's realized-before, the banked
   // high-water mark, and the worst lot P&L of the open lot on both bases
   double rkBefore = 0, rkH = 0, bdM = 0, bdL = 0, plM = 0, plL = 0, lotWorstM = 0, lotWorstL = 0;
+  // per-book principal loss and funded lots (risk mode): the D1-only objective's inputs (src/d1-risk-controls-rc3/risk.ts)
+  double plBM[4] = {0, 0, 0, 0}, plBL[4] = {0, 0, 0, 0};
+  int lotsB[4] = {0, 0, 0, 0};
   const double costBps = cin.d1[1].costBps;  // the run's friction cost (every book of a candidate shares it)
 
   if (writeDaily) for (int s = 0; s < S; s++) daily[s] = NAN;
@@ -148,6 +151,7 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
     L.costs = shares * (tr.ePrice - tr.eRaw);
     L.worst = INFINITY; L.worstT = NAN; L.best = -INFINITY; L.bestT = NAN;
     openLot = nLots++;
+    if (risk) lotsB[b]++;
     nextExit = 0;
     lotWorstM = 0; lotWorstL = 0;
   };
@@ -181,6 +185,8 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
         const double pm = lotWorstM < 0 ? -lotWorstM : 0, pl = lotWorstL < 0 ? -lotWorstL : 0;
         if (pm > plM) plM = pm;
         if (pl > plL) plL = pl;
+        if (pm > plBM[L.book]) plBM[L.book] = pm;
+        if (pl > plBL[L.book]) plBL[L.book] = pl;
         rkBefore += L.net;
         riskPoint(rkBefore, rkBefore, rkBefore);
       }
@@ -366,6 +372,8 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
       const double pm = lotWorstM < 0 ? -lotWorstM : 0, pl = lotWorstL < 0 ? -lotWorstL : 0;
       if (pm > plM) plM = pm;
       if (pl > plL) plL = pl;
+      if (pm > plBM[L.book]) plBM[L.book] = pm;
+      if (pl > plBL[L.book]) plBL[L.book] = pl;
     }
   }
 
@@ -385,6 +393,7 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   out.nLots = nLots;
   out.nFunding = nFunding;
   out.bdMarked = bdM; out.bdLiq = bdL; out.plMarked = plM; out.plLiq = plL;
+  for (int i = 0; i < 4; i++) { out.plBookMarked[i] = plBM[i]; out.plBookLiq[i] = plBL[i]; out.lotsBook[i] = lotsB[i]; }
   if (status != C_OK) { out.status = status; out.errInfo = errInfo; }
   out.executed = 1;
   atomicAdd(executed, 1u);

@@ -41,6 +41,8 @@ export const NVCC_VERSION = '13.2.86';
 // the canonical evaluation entry points whose import closure the CUDA port mirrors
 export const cpuEntries = [
   'src/vg-l0-risk-families/evaluate.ts', // evaluate / evaluateDetail (RC 2 books, Priority 3's Growth books, pool, records)
+  'src/d1-risk-controls-rc3/evaluate.ts', // RC 3 (A1, T1V, A3, the re-entry restriction): evaluate3 / evaluateDetail3
+  'src/d1-risk-controls-rc3/risk.ts', // the all-lot envelope and the per-book (D1-only) principal loss of an RC 3 replay
   'src/vg-l0-risk-metrics/engine.ts', // the risk-envelope reference (toLedger)
   'src/vg-l0-risk-metrics/metrics.ts', // banked-capital drawdown, trade principal loss
   'src/vg-d1-growth-joint/data.ts', // the door loader (the exact arrays the GPU reads)

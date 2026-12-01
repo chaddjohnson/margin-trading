@@ -47,12 +47,31 @@ export const RC3_VERSION = 3 as const;
 
 export const declineReferences = ['clamp', 'full', 'market'] as const;
 export type DeclineReference = (typeof declineReferences)[number];
+// T1V (research/d1-downside-protection/MECHANISM_SPEC_T1V.md): the volatility-normalized decline exit replaces the raw
+// window threshold Q by max(z × σ_d × √k / 10, VOL_FLOOR), σ_d a causal one-session volatility estimate over n completed
+// sessions ('ret' close-return RMS | 'atr' average true range ÷ prior close); reference 'clamp' only.
+export const volMethods = ['ret', 'atr'] as const;
+export type VolMethod = (typeof volMethods)[number];
+export const VOL_FLOOR = 0.01;
+export interface DeclineScale {
+  method: VolMethod;
+  sessions: number; // n completed sessions
+  zTenths: number; // z in tenths of σ units (20 = 2.0σ)
+}
 export const reentryMethods = ['adaptive', 'upCloses', 'sma', 'rebound', 'cooldown'] as const;
 export type ReentryMethod = (typeof reentryMethods)[number];
 
 export type DeclineExit =
   | { mode: 'off' }
-  | { mode: 'on'; lossTenths: number; declineTenths: number; lookbackSessions: number; reference: DeclineReference; activation?: Activation };
+  | {
+      mode: 'on';
+      lossTenths: number;
+      declineTenths?: number; // raw A1 (required unless `scale` is present; absent with `scale`)
+      lookbackSessions: number;
+      reference: DeclineReference;
+      scale?: DeclineScale; // T1V: the volatility-normalized threshold (reference 'clamp' only)
+      activation?: Activation;
+    };
 export type EarlyStop = { mode: 'off' } | { mode: 'on'; stopTenths: number; sessions: number; activation?: Activation };
 export type Reentry =
   | { mode: 'off' }
@@ -84,6 +103,8 @@ export const limits3 = {
   lossTenths: { min: 1, max: 999 },
   declineTenths: { min: 1, max: 999 },
   lookbackSessions: { min: 1, max: 20 },
+  scaleSessions: { min: 2, max: 250 },
+  zTenths: { min: 1, max: 999 },
   stopTenths: { min: 1, max: 999 },
   sessions: { min: 1, max: 60 },
   severityTenths: { min: 1, max: 999 },
@@ -133,13 +154,39 @@ export const controlErrors3 = (book: string, c: unknown): string[] => {
     if (!isObject(de)) errors.push(`${at}.declineExit must be an object`);
     else if (de.mode === 'off') keysOnly(`${at}.declineExit`, de, ['mode'], errors);
     else if (de.mode === 'on') {
-      keysOnly(`${at}.declineExit`, de, ['mode', 'lossTenths', 'declineTenths', 'lookbackSessions', 'reference', 'activation'], errors);
+      keysOnly(
+        `${at}.declineExit`,
+        de,
+        ['mode', 'lossTenths', 'declineTenths', 'lookbackSessions', 'reference', 'scale', 'activation'],
+        errors
+      );
       integerIn(`${at}.declineExit`, de.lossTenths, 'lossTenths', errors);
-      integerIn(`${at}.declineExit`, de.declineTenths, 'declineTenths', errors);
       integerIn(`${at}.declineExit`, de.lookbackSessions, 'lookbackSessions', errors);
       if (!(declineReferences as readonly unknown[]).includes(de.reference))
-        errors.push(`${at}.declineExit.reference must be one of ${declineReferences.join(', ')} (got ${JSON.stringify(de.reference)})`);
+        errors.push(
+          `${at}.declineExit.reference must be one of ${declineReferences.join(', ')} (got ${JSON.stringify(de.reference)})`
+        );
       activationOk(`${at}.declineExit`, de.activation, errors);
+      if (de.scale === undefined) integerIn(`${at}.declineExit`, de.declineTenths, 'declineTenths', errors);
+      else {
+        // T1V: the volatility multiple replaces Q (never combined); the position-local 'clamp' reference only
+        if (de.declineTenths !== undefined)
+          errors.push(`${at}.declineExit.declineTenths must be absent with a volatility scale (T1V)`);
+        if (de.reference !== 'clamp')
+          errors.push(`${at}.declineExit.reference must be "clamp" with a volatility scale (T1V)`);
+        if (!isObject(de.scale)) errors.push(`${at}.declineExit.scale must be an object`);
+        else {
+          const sc = de.scale;
+
+          keysOnly(`${at}.declineExit.scale`, sc, ['method', 'sessions', 'zTenths'], errors);
+          if (!(volMethods as readonly unknown[]).includes(sc.method))
+            errors.push(
+              `${at}.declineExit.scale.method must be one of ${volMethods.join(', ')} (got ${JSON.stringify(sc.method)})`
+            );
+          integerIn(`${at}.declineExit.scale`, sc.sessions, 'scaleSessions', errors);
+          integerIn(`${at}.declineExit.scale`, sc.zTenths, 'zTenths', errors);
+        }
+      }
     } else errors.push(`${at}.declineExit.mode must be "off" or "on"`);
   }
 
@@ -161,9 +208,17 @@ export const controlErrors3 = (book: string, c: unknown): string[] => {
       const m = re.method as ReentryMethod;
 
       if (!(reentryMethods as readonly unknown[]).includes(m))
-        errors.push(`${at}.reentry.method must be one of ${reentryMethods.join(', ')} (got ${JSON.stringify(re.method)})`);
+        errors.push(
+          `${at}.reentry.method must be one of ${reentryMethods.join(', ')} (got ${JSON.stringify(re.method)})`
+        );
       else {
-        const allowed = ['mode', 'severityTenths', 'method', ...methodParams[m], ...(hasExpiry(m) ? ['maxSessions'] : [])];
+        const allowed = [
+          'mode',
+          'severityTenths',
+          'method',
+          ...methodParams[m],
+          ...(hasExpiry(m) ? ['maxSessions'] : [])
+        ];
 
         keysOnly(`${at}.reentry`, re, allowed, errors);
         integerIn(`${at}.reentry`, re.severityTenths, 'severityTenths', errors);
@@ -190,7 +245,9 @@ export const configErrors3 = (cfg: unknown): string[] => {
       if (!(d1Books as readonly string[]).includes(book))
         errors.push(`books["${book}"]: only D1:GDX and D1:VGT carry controls (Growth books are unchanged)`);
       else if (cfg.version !== RC3_VERSION && isObject(c) && ('declineExit' in c || 'earlyStop' in c || 'reentry' in c))
-        errors.push(`books["${book}"]: declineExit / earlyStop / reentry are RC 3 controls (the configuration is version ${String(cfg.version)})`);
+        errors.push(
+          `books["${book}"]: declineExit / earlyStop / reentry are RC 3 controls (the configuration is version ${String(cfg.version)})`
+        );
       else errors.push(...controlErrors3(book, c));
     }
 
@@ -215,7 +272,9 @@ const rc2Part = (c: D1RiskControls3 | undefined): D1RiskControls2 | undefined =>
 };
 
 // The book's RC 3 controls in canonical form (fixed key order; defaults and inert settings dropped), or null.
-export const canonicalRc3Part = (c: D1RiskControls3 | undefined): Pick<D1RiskControls3, 'declineExit' | 'earlyStop' | 'reentry'> | null => {
+export const canonicalRc3Part = (
+  c: D1RiskControls3 | undefined
+): Pick<D1RiskControls3, 'declineExit' | 'earlyStop' | 'reentry'> | null => {
   if (!c) return null;
 
   const out: Pick<D1RiskControls3, 'declineExit' | 'earlyStop' | 'reentry'> = {};
@@ -227,14 +286,24 @@ export const canonicalRc3Part = (c: D1RiskControls3 | undefined): Pick<D1RiskCon
     // a 'full'-window reference never acts on the entry session: its activation is inert
     const entryDay = de.reference !== 'full' && de.activation === 'entry-day';
 
-    out.declineExit = {
-      mode: 'on',
-      lossTenths: de.lossTenths,
-      declineTenths: de.declineTenths,
-      lookbackSessions: de.lookbackSessions,
-      reference: de.reference,
-      ...(entryDay ? { activation: 'entry-day' as const } : {})
-    };
+    out.declineExit = de.scale
+      ? {
+          // T1V: Q is replaced by the volatility multiple (canonical key order; a raw A1 has no `scale` key)
+          mode: 'on',
+          lossTenths: de.lossTenths,
+          lookbackSessions: de.lookbackSessions,
+          reference: de.reference,
+          scale: { method: de.scale.method, sessions: de.scale.sessions, zTenths: de.scale.zTenths },
+          ...(entryDay ? { activation: 'entry-day' as const } : {})
+        }
+      : {
+          mode: 'on',
+          lossTenths: de.lossTenths,
+          declineTenths: de.declineTenths,
+          lookbackSessions: de.lookbackSessions,
+          reference: de.reference,
+          ...(entryDay ? { activation: 'entry-day' as const } : {})
+        };
   }
 
   if (es?.mode === 'on') {
@@ -246,13 +315,18 @@ export const canonicalRc3Part = (c: D1RiskControls3 | undefined): Pick<D1RiskCon
     const inert = protectiveOn && ps.stopDistanceTenths <= es.stopTenths && (!earlyEntryDay || protectiveEntryDay);
 
     if (!inert)
-      out.earlyStop = { mode: 'on', stopTenths: es.stopTenths, sessions: es.sessions, ...(earlyEntryDay ? { activation: 'entry-day' as const } : {}) };
+      out.earlyStop = {
+        mode: 'on',
+        stopTenths: es.stopTenths,
+        sessions: es.sessions,
+        ...(earlyEntryDay ? { activation: 'entry-day' as const } : {})
+      };
   }
 
   if (re?.mode === 'on') {
     const r: Record<string, unknown> = { mode: 'on', severityTenths: re.severityTenths, method: re.method };
 
-    for (const p of methodParams[re.method]) r[p] = re[p];
+    for (const p of methodParams[re.method]) r[p] = (re as Record<string, unknown>)[p];
     if (hasExpiry(re.method) && re.maxSessions !== undefined) r.maxSessions = re.maxSessions;
     out.reentry = r as Reentry;
   }
@@ -297,7 +371,8 @@ export const canonicalConfig3 = (cfg: RiskConfig3 | RiskConfig2 | null | undefin
 };
 
 export const isLegacy3 = (cfg: RiskConfig3 | RiskConfig2 | null | undefined) => canonicalConfig3(cfg) === null;
-export const canonicalJson3 = (cfg: RiskConfig3 | RiskConfig2 | null | undefined) => JSON.stringify(canonicalConfig3(cfg));
+export const canonicalJson3 = (cfg: RiskConfig3 | RiskConfig2 | null | undefined) =>
+  JSON.stringify(canonicalConfig3(cfg));
 
 // Identity: RC 2's unless RC 3 is used; then "rc3-" + 16 hex of sha256("rc3#" + canonical JSON + "#" + the canonical quad
 // with RC 1's inactive genes masked).
@@ -309,7 +384,12 @@ export const riskId3 = (q: Quad, cfg: RiskConfig3 | RiskConfig2 | null | undefin
         .digest('hex')
         .slice(0, 16)}`;
 
-export const riskEvalKey3 = (door: string, q: Quad, o: EvalOptions, cfg: RiskConfig3 | RiskConfig2 | null | undefined) =>
+export const riskEvalKey3 = (
+  door: string,
+  q: Quad,
+  o: EvalOptions,
+  cfg: RiskConfig3 | RiskConfig2 | null | undefined
+) =>
   !usesRc3(cfg)
     ? riskEvalKey2(door, q, o, toRc2(cfg))
     : `${evalKey(door, maskInactive(q, toRc1(toRc2(cfg))), o)}|rc${RC3_VERSION}:${canonicalJson3(cfg)}`;
@@ -321,7 +401,10 @@ export const parseRiskConfig3 = (input: string | unknown): RiskConfig3 | null =>
   return canonicalConfig3(validateRiskConfig3(value));
 };
 
-export const validateAgainstGrids3 = (cfg: RiskConfig3 | RiskConfig2 | null | undefined, d1: Record<'GDX' | 'VGT', D1Grid>) => {
+export const validateAgainstGrids3 = (
+  cfg: RiskConfig3 | RiskConfig2 | null | undefined,
+  d1: Record<'GDX' | 'VGT', D1Grid>
+) => {
   if (!cfg) return;
 
   const errors = configErrors3(cfg);
@@ -333,7 +416,15 @@ export const validateAgainstGrids3 = (cfg: RiskConfig3 | RiskConfig2 | null | un
 // ----- the resolved form the engine reads -----
 
 export interface Resolved3 {
-  decline: { L: number; Q: number; k: number; reference: DeclineReference; entryDay: boolean } | null; // L, Q in tenths
+  // L, Q in tenths; vol (T1V) replaces Q (then NaN): method, n sessions, z in tenths of σ
+  decline: {
+    L: number;
+    Q: number;
+    k: number;
+    reference: DeclineReference;
+    entryDay: boolean;
+    vol?: { method: VolMethod; n: number; z: number };
+  } | null;
   early: { e: number; n: number; entryDay: boolean } | null;
   reentry: {
     severity: number;
@@ -356,7 +447,14 @@ export const resolve3 = (c: D1RiskControls3 | undefined): Resolved3 => {
   return {
     decline:
       de?.mode === 'on'
-        ? { L: de.lossTenths, Q: de.declineTenths, k: de.lookbackSessions, reference: de.reference, entryDay: de.activation === 'entry-day' }
+        ? {
+            L: de.lossTenths,
+            Q: de.scale ? NaN : de.declineTenths!,
+            k: de.lookbackSessions,
+            reference: de.reference,
+            entryDay: de.activation === 'entry-day',
+            ...(de.scale ? { vol: { method: de.scale.method, n: de.scale.sessions, z: de.scale.zTenths } } : {})
+          }
         : null,
     early: es?.mode === 'on' ? { e: es.stopTenths, n: es.sessions, entryDay: es.activation === 'entry-day' } : null,
     reentry:

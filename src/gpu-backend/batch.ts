@@ -26,6 +26,7 @@ import {
   d1KeyOf
 } from '../vg-d1-growth-joint/books.ts';
 import type { Door } from '../vg-d1-growth-joint/data.ts';
+import { type BookRisk, type D1Risk, RISK_BOOKS, type RiskBook, d1RiskOf } from '../d1-risk-controls-rc3/risk.ts';
 import { type Rec, recordOf } from '../vg-d1-growth-joint/evaluate.ts';
 import type { FundingRecord, Lot, LotFill, PoolResult } from '../vg-d1-growth-joint/pool.ts';
 import { economics } from '../vg-d1-growth-joint/context.ts';
@@ -99,6 +100,7 @@ export interface TaskResult {
   pool: PoolResult | null;
   record: SRec | DRec | null;
   envelope: Envelope | null;
+  d1Risk: D1Risk | null; // a `d1Risk` task only: the per-book principal loss and funded lots (src/d1-risk-controls-rc3/risk.ts)
 }
 
 export interface BatchReceipt {
@@ -553,7 +555,8 @@ export const decodeRange = (
       rc: {},
       pool: null,
       record: null,
-      envelope: null
+      envelope: null,
+      d1Risk: null
     };
 
     results.push(res);
@@ -795,6 +798,19 @@ export const decodeRange = (
         principalLossMarked: f64(a + CO.plMarked!),
         principalLossLiquidation: f64(a + CO.plLiq!)
       };
+    if (t.d1Risk)
+      res.d1Risk = d1RiskOf(
+        Object.fromEntries(
+          RISK_BOOKS.map((b, j) => [
+            b,
+            {
+              lots: i32(a + CO.lotsBook! + j * 4),
+              principalLossMarked: f64(a + CO.plBookMarked! + j * 8),
+              principalLossLiquidation: f64(a + CO.plBookLiq! + j * 8)
+            } satisfies BookRisk
+          ])
+        ) as Record<RiskBook, BookRisk>
+      );
 
     if (o.record ?? true) {
       const rec: Rec = recordOf(door, t.quad, { books: res.books, result: pool }, t.options);
