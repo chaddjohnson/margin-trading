@@ -94,3 +94,17 @@ within scope and the applicable procedure rerun."
 - **Caveat recorded in advance:** the live Strategy Lab service shares that state directory. If the user works in
   Strategy Lab while the suites run, E9's before/after fingerprint can differ for a reason other than the suites. That
   would be reported, and the tests step (`chains/tests.sh`) rerun, never waved through.
+
+## AM4 — tamper case T22 aimed at a line protocol v4 rewrote (2026-12-01T10:31:59Z)
+
+- **Found:** the tamper suite's pre-check (a sandbox clone of `2b02d89e`, the AM2 scratch binary, output in the session
+  scratch directory) passed 22/23 with the baseline OK. T22, "the Lab's envelope validation removed", failed because its
+  patch never applied. Its `find` text was Phase 9's one-line risk branch of `EvalLab.checkDelivered`
+  (`src/gpu-backend/lab.ts`), which commit `594fdb77` rewrote for d1Risk. The unpatched sandbox therefore behaved
+  correctly, and the case recorded that no tamper took place.
+- **Change:** T22 now removes the same validation in its protocol v4 form. The risk-only branch's
+  `checkEnvelope(env, …);` becomes `void env;`, and this text occurs exactly once in `lab.ts`. Every other case
+  already applied (22 PASS). `tools/gpu-phase10/tamper-sandbox.ts` sha256 `e1a5d7830253f17c…` (freeze) → `618058c94376573c9dd221d8c69f1053d0001c2b3d89b647c70f4024c64a9b55`.
+- **Other pre-checks of steps attempt 1 never reached:** the reliability tool's 2-minute `--smoke` mode (scratch only,
+  never A6 evidence) passed: 7 rounds, 229,376 evaluations, 336 CPU parity samples, 0 mismatches, 0 failures. Its
+  repeatability check needs a door's second visit, which a 32-minute run provides.

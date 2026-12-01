@@ -319,8 +319,9 @@ const cases: Case[] = [
     id: 'T22',
     name: "the Lab's envelope validation removed (an invalid or missing envelope could be archived)",
     file: 'src/gpu-backend/lab.ts',
-    find: '    if (k.endsWith(RISK_KEY_SUFFIX)) checkEnvelope(env, `${where} ${k}`);',
-    replace: '    if (k.endsWith(RISK_KEY_SUFFIX)) void env;',
+    // amendment AM4: the risk-only branch of checkDelivered as protocol v4 wrote it (the copied Phase 9 line no longer exists)
+    find: '      checkEnvelope(env, `${where} ${k}`);',
+    replace: '      void env;',
     expect: R
   },
   {
