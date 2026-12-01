@@ -50,20 +50,10 @@ const binaries = [...new Set(runs.map((x) => x.r.build.binarySha256))];
 const compat = [...new Set(runs.map((x) => x.r.build.compatDigest))];
 const doors = [...new Set(runs.map((x) => x.r.door))].sort();
 const detRuns = runs.flatMap((x) => x.r.determinism.runs.map((d) => d.run));
-const requiredDoors = [
-  'D19',
-  'D21',
-  'D23',
-  'D24',
-  'FULL',
-  'W-QUIET',
-  'W-CRASH',
-  'W-BEAR',
-  'W-TREND',
-  'E-2020',
-  'E-2022',
-  'E-2025'
-];
+// PROTOCOL.md §4 (development doors only; amendment AM1: the list copied from Phase 5 still required FULL and E-2025,
+// which this study must never read)
+const requiredDoors = ['D19', 'D21', 'D23', 'D24', 'W-QUIET', 'W-CRASH', 'W-BEAR', 'W-TREND', 'E-2020', 'E-2022'];
+const forbiddenDoors = ['FULL', 'E-2025'];
 const requiredDet = [
   'batch 1',
   'batch 7',
@@ -95,6 +85,7 @@ const checks = {
   oneBinary: binaries.length === 1,
   randomGenomesAtLeast100k: random >= 100_000,
   everyDoorAndWindow: requiredDoors.every((d) => doors.includes(d)),
+  noDoorAfter2024: !doors.some((d) => forbiddenDoors.includes(d)),
   fixtures: doors.filter((d) => /^S\d$/.test(d)).length >= 8,
   determinismBatchSizes: requiredDet.every((d) => detRuns.includes(d)),
   determinismZero: runs.every((x) => x.r.determinism.runs.every((d) => d.mismatches === 0)),
