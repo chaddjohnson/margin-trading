@@ -1,0 +1,84 @@
+PASS [gate] no execution purpose declared: GPU policy (standard 3.0.0 §9): preflight-purpose: no execution purpose declared (official optimization must declare it explicitly)
+PASS [gate] a non-official purpose opening the official gate: GPU policy (standard 3.0.0 §9): preflight-purpose: purpose cpu-reference is not official optimization; a non-official run must not open the official gate
+PASS [gate] no GPU acceptance record (the activation gate): GPU policy (standard 3.0.0 §9): preflight-acceptance: no GPU acceptance record (research/gpu-phase10/cache/negative-UOUI2R/none.json): official GPU optimization
+PASS [gate] a forged acceptance with a stale CPU source digest (source-hash mismatch): GPU policy (standard 3.0.0 §9): preflight-acceptance: the GPU evaluator was verified against other sources; changed since acceptance: apps/strategy-lab/shared/s
+PASS [gate] an acceptance for another binary (resume with the wrong binary): GPU policy (standard 3.0.0 §9): preflight-acceptance: GPU binary sha256 95dc8c7c92159f7b ≠ accepted 1111111111111111 (a stale or different build)
+PASS [gate] an acceptance for another GPU (wrong GPU): GPU policy (standard 3.0.0 §9): preflight-accepted-device: device GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 ≠ the accepted GPU-00000000-0000-0000-0000-0000000000
+PASS [gate] CUDA disabled (no GPU visible): GPU policy (standard 3.0.0 §9): preflight-server: the GPU evaluator did not start or answer: GPU evaluator exited (4): gb2: no CUDA device
+PASS [gate] a stale build (compiled from other sources): GPU policy (standard 3.0.0 §9): preflight-compat: server built from compatibility digest stale-digest-for, working tree 3c64b6e4a173b971 (stale build or changed
+PASS [gate] a server with test hooks / fault injection: GPU policy (standard 3.0.0 §9): preflight-no-test-hooks: the server runs with fault injection / test hooks enabled: never an official evaluator
+PASS [gate] a reachable feature the GPU does not implement (unsupported Growth structure in the domain): GPU policy (standard 3.0.0 §9): preflight-capability: the search domain reaches features the GPU does not implement: LIFECYCLE_L1_L2
+PASS [gate] insufficient VRAM for the planned batch: GPU policy (standard 3.0.0 §9): preflight-memory: free VRAM 31859802112 < planned batch 32950800000000 + 1 GiB headroom
+PASS [gate] a wrong kernel (deliberately perturbed build): the parity mini-set refuses: GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine
+PASS [gate] a wrong kernel through the serial host path (host workers 0): the parity mini-set refuses: GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine
+PASS [gate] a host path that cannot start (an invalid worker count): GPU policy (standard 3.0.0 §9): preflight-host-path: host path: 0 of -1 workers ready
+PASS [gate] a schema-1 acceptance record (it pins no enforcement code): GPU policy (standard 3.0.0 §9): preflight-acceptance: acceptance schema 1 does not pin the enforcement code and the source revision (schema 2 required): regener
+PASS [gate] a forged acceptance whose enforcement pin differs (the CPU-official refusal changed): GPU policy (standard 3.0.0 §9): preflight-acceptance: the enforcement code changed since acceptance: src/gpu-backend/purpose.ts. Re-verify the enforcement (docs
+PASS [gate] a forged acceptance from another history (its source revision is not an ancestor of HEAD): GPU policy (standard 3.0.0 §9): preflight-acceptance: the accepted source revision ffffffffffff is not an ancestor of HEAD (fatal: Not a valid commit name fffff
+PASS [gate] a failed smoke kernel (wrong live result): smoke ok=false (sum 1636.3944173366574 vs 1635.3944173366574)
+PASS [gate] resume/restart repeats the preflight and records a new attestation: two attestations, each before any evaluation
+PASS [job] an official run (accepted record) without a job: GPU policy (standard 3.0.0 §9): preflight-job: an official run owns an isolated job: open it with openJob (src/gpu-jobs/jobs.ts) and pass it as spec.job
+PASS [job] an official run with a job of another study: GPU policy (standard 3.0.0 §9): preflight-job: job research/zz-elsewhere/neg-1 belongs to research/zz-elsewhere, not research/gpu-phase10
+PASS [job] an official run with a job this process released: GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase10/neg-2 is not held by this process (released, or never opened here)
+PASS [job] an official run whose run id is not its job: GPU policy (standard 3.0.0 §9): preflight-job: run id other is not the job's name neg-3
+PASS [job] an official run with another dataset cache than its job: GPU policy (standard 3.0.0 §9): preflight-job: dataset cache /home/chad/projects/margin-trading/research/gpu-phase10/cache is not the job's (/home/chad/projects
+PASS [job] an official run with a job opened for a non-official purpose: GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase10/neg-5 was opened for purpose parity-test
+PASS [job] an official run with its held job opens the gate and records the job: OPENED job research/gpu-phase10/neg-6 (attestation neg-6-2026-12-01T10-13-08-093Z.json)
+PASS [job] the attestation names the job and the job logs the attestation; the dataset was exported into the job's own cache: job recorded
+PASS [job] a second writer of a held job's archive (an EvalLab without the job): JOB_ACTIVE: the job directory /home/chad/projects/margin-trading/research/gpu-phase10/cache/negative-UOUI2R/jobs/cache/jobs/neg-6 is already open in this proces
+PASS [job] the held job opened by another process (resume): {"ok":false,"code":"JOB_ACTIVE","message":"JOB_ACTIVE: job research/gpu-phase10/neg-6 is running in another process (owner: pid 472617 on apollo, instance d1e9c
+PASS [job] an existing job reopened as a new job (no resume): JOB_EXISTS: job research/gpu-phase10/neg-7 already exists (created 2026-12-01T10:13:08.548Z, not complete): resume it with its own definition, or choose a new j
+PASS [runtime] GPU out of memory (VRAM budget exceeded): GPU evaluator: GPU memory: batch needs 33 MiB > VRAM budget 1 MiB
+PASS [runtime] the GPU server killed during a search: GPU evaluator exited (SIGKILL): [gb2 0.257 s] eval n=64 flags=22 launching
+[gb2 0.366 s] D1 done
+[gb2 0.569 s] Growth done
+[gb2 0.681 s] pool + hash done
+[gb2 0
+PASS [runtime] a corrupted batch response (a bit flipped after the device checksum): GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)
+PASS [runtime] device execution counters that disagree (untrustworthy receipt): GPU evaluator: receipt mismatch: device counters {"nonce":"92be19776e9e1cde","uuid":"GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4","nCand":64,"d1Executed":128,"gExe
+PASS [runtime] a receipt from another GPU: GPU evaluator: receipt mismatch: receipt from GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4, expected GPU-00000000-0000-0000-0000-000000000000
+PASS [runtime] a stalled server (heartbeat lost): GPU policy (standard 3.0.0 §9): gpu-hang: a batch of 64 did not return within 3000 ms
+PASS [runtime] a device fault (trap) during the run: fault: GPU evaluator: CUDA error: CUDA error cudaErrorLaunchFailure: unspecified launch failure at cudaDeviceSynchronize() | GPU evaluator exited (3): gb2: stic
+PASS [runtime] a task outside the attested domain (mid-run capability re-check): GPU policy (standard 3.0.0 §9): capability-outside-domain: task NEG-RET:retain=on:0 needs G_RETENTION outside the attested domain; the batch's results are withh
+PASS [runtime] a CPU-scored evaluation in the official counters (mid-run routing to the CPU): GPU policy (standard 3.0.0 §9): cpu-scored: 1 evaluation(s) scored on the CPU; the batch's results are withheld
+PASS [runtime] a host worker that throws while decoding a batch (mid-job): host worker: injected decode failure (test)
+PASS [runtime] a host worker that exits while decoding a batch (mid-job): host worker 1 exited (7)
+PASS [runtime] a host worker that stops answering (mid-job): host worker 1 did not answer decode 2:1 within 5000 ms
+PASS [runtime] a host pipeline holding another door: host pipeline: a batch for another door
+PASS [runtime] the serial host path still fails closed on a corrupted response (host workers 0): GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)
+PASS [runtime] a capacity overflow re-evaluated on the GPU (positive control): completed 57/57; capacity retries 4; CPU-scored 0
+PASS [runtime] the same tasks at normal capacities (reference for the retry): completed 57/57; capacity retries 0; CPU-scored 0
+PASS [runtime] records after the GPU capacity retry equal the normal run: identical
+PASS [runtime] a corrupted dataset file: GPU evaluator: dataset check failed: dataset checksum mismatch
+PASS [runtime] invalid (non-integer) timestamps in a door: VGT 2017-01-02: minute times not strictly increasing integers
+PASS [runtime] a resume under another GPU binary/backend: /home/chad/projects/margin-trading/research/gpu-phase10/cache/negative-UOUI2R/jobs/negative-binding/archive.sqlite: bound to backend = gpu:A, refused for gpu:B
+PASS [runtime] a resume under changed evaluation code: /home/chad/projects/margin-trading/research/gpu-phase10/cache/negative-UOUI2R/jobs/negative-binding/archive.sqlite: bound to codeDigest = code-1, refused for co
+PASS [risk] risk and plain tasks in one batch: envelope delivered only where requested, records unchanged (positive control): completed 82/82
+FAIL [risk] a risk task whose decoded result lost its envelope: GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk: the returned r
+FAIL [risk] a plain task whose decoded result carries an envelope: GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012: the returned risk o
+PASS [risk] the Lab refuses a delivered envelope with a non-finite principal loss (nothing archived): risk envelope principalLossLiquidation = NaN is not a finite number ≥ 0 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca6101
+node:events:505
+    throw er; // Unhandled 'error' event
+    ^
+
+Error: write EPIPE
+    at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+    at writeGeneric (node:internal/stream_base_commons:150:3)
+    at Socket._writeGeneric (node:net:1262:11)
+    at Socket._write (node:net:1274:8)
+    at writeOrBuffer (node:internal/streams/writable:574:12)
+    at _write (node:internal/streams/writable:503:10)
+    at Writable.write (node:internal/streams/writable:512:10)
+    at GpuServer.request (/home/chad/projects/margin-trading/src/gpu-backend/client.ts:210:23)
+    at GpuServer.close (/home/chad/projects/margin-trading/src/gpu-backend/client.ts:271:18)
+    at GpuPool.close (/home/chad/projects/margin-trading/src/gpu-backend/pool.ts:538:23)
+Emitted 'error' event on Socket instance at:
+    at emitErrorNT (node:internal/streams/destroy:170:8)
+    at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+  errno: -32,
+  code: 'EPIPE',
+  syscall: 'write'
+}
+
+Node.js v24.21.0

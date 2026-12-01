@@ -24,3 +24,46 @@ within scope and the applicable procedure rerun."
 - **Procedure:** commit the tool and this entry, then resume the frozen chain at the failed step:
   `tools/gpu-phase10/launch-slice.sh p10chain-final2 <abs log> -- /usr/bin/env START=3 /bin/bash research/gpu-phase10/chains/final.sh`.
   Steps 1 (build) and 2 (parity campaign) are complete and are not rerun.
+
+## AM2 — the GPU client's EPIPE race and the negative suite's stale wording (2026-12-01T10:19:57Z)
+
+- **Found:** the resumed chain passed steps 3–34. That covers parity summary and dataset identity, the finalists, risk
+  parity, the sealed replays, every mini-optimization and campaign-mini comparison (GPU = CPU, worker counts, stopped,
+  killed, server-killed and worker-killed resumes: all identical), Q1/Q2 qualification parity and the sanitizer. Step 35,
+  the negative suite, failed at 2026-12-01T10:13:31Z:
+  1. Two risk-delivery cases recorded FAIL. The pool refused correctly (`risk-envelope-mismatch`, results withheld,
+     nothing returned), but the expected text was the pre-Phase-10 message. Commit `594fdb77` reworded it to cover d1Risk
+     ("the returned risk outputs (envelope …, d1Risk …) differ from the request").
+  2. The process then **crashed with an unhandled `EPIPE`**, in the Lab case "a liquidation banked DD below the marked
+     one" (its pool ledger shows the batch returned and the refusal recorded, then `close`).
+- **Cause of 2 (a real defect in the host path; it predates this branch):** when a batch fails, `GpuPool` SIGKILLs its
+  server (`src/gpu-backend/pool.ts`, unchanged since `ef0014bc`). If `close()` follows before Node has delivered the
+  child's `exit` event, `GpuServer.close()` (`src/gpu-backend/client.ts`, unchanged since `ef0014bc`, identical in the
+  accepted Phase 9 record) writes QUIT to the dead child's stdin. That stdin had no `error` listener, so the asynchronous
+  EPIPE ended the process. The outcome was fail-closed (nothing archived, the batch withheld) but not a clean, recorded
+  failure. Phase 9's negative run passed the same case by timing.
+- **Change:**
+  - `src/gpu-backend/client.ts`: `close()` sends no QUIT to a server that is dead, killed or exited. An input-pipe
+    error marks the server dead with its stderr, failing any pending request, instead of an unhandled error. sha256
+    `d2acb772…` (base) → `f3159f3f4f3993f560453f4ed7b44bd3766fd35b94bb9c414291ab4d63618aef`.
+  - `tools/gpu-phase10/negative.ts`: the two expected messages are now the exact new wording, including the
+    envelope/d1Risk flags. sha256 `8f9e59aa…` (freeze) → `8e51ff2d72fb648232247d52ad4bfedee08b8f4eaf2c819ded78723a66b76ebc`.
+  - No other test, gate, threshold, subject, seed, door or protocol text changed.
+- **Classification:** `client.ts` belongs to the host path (`hostFiles`), whose digest is built into the binary.
+  `docs/gpu/PARITY_CHECKLIST.md` §2a(4): a host-path change is never enforcement-only and follows §2. So attempt 1's
+  evidence (binary gb10 `95dc8c7c…`) cannot support a record for the new tree. **The frozen chain reruns in full from
+  step 1** on a new final binary built from the AM2 tree.
+- **Attempt 1 preserved, nothing deleted:** 752 files (26.8 GB) were moved to `results/attempt-1/` (committed: parity
+  SUMMARY, compare, qualify, dataset identity, final binary record, sanitizer, chain log, negative log) and to the
+  git-ignored `results/raw-large/attempt-1/` (per-run parity and risk-parity records, job records, attestations, logs)
+  and `cache/attempt-1/` (job archives, the negative suite's scratch). `results/attempt-1/MANIFEST.json` (sha256
+  `363d1f2769c9e21caffeecb19487c6cf5e21601a3286d2da02a1d9cb81453b34`) lists every moved file with its old path, new
+  path, bytes and sha256. The attempt-1 binary is kept as `build/attempt-1/gb10` (`95dc8c7c…`). The chain log is
+  `results/logs/final-chain-attempt-1.txt` (a copy is in `results/attempt-1/`). `results/seals.jsonl` keeps its
+  attempt-1 lines (final-binary `5c39635b…`, dataset identity `28c4853a…`); those files now live in
+  `results/attempt-1/` with the same bytes.
+- **Attempt 1's results (superseded, informative):** parity 57 runs, 217,021 subjects, 0 mismatches. Dataset identity
+  41/41. Every comparison identical. Q1/Q2 pass. Sanitizer clean.
+- **Procedure:** commit; pre-check the negative suite on a scratch build of the committed tree (`GPU_PHASE9_BUILD`,
+  `GPU_BACKEND_BINARY`; output under the scratch directory, never `results/`); then
+  `tools/gpu-phase10/launch-slice.sh p10chain-final <abs log> -- /usr/bin/env START=1 /bin/bash research/gpu-phase10/chains/final.sh`.

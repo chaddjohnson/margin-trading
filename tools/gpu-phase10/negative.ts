@@ -687,10 +687,10 @@ await runPool(
         return !('envelope' in plain) && canonHash(rest) === canonHash(plain);
       })
   });
-  await riskPool('a risk task whose decoded result lost its envelope', /risk-envelope-mismatch.*requested the risk envelope but none was returned/, asTasks(true), {
+  await riskPool('a risk task whose decoded result lost its envelope', /risk-envelope-mismatch.*\|risk: the returned risk outputs \(envelope false, d1Risk false\) differ from the request/, asTasks(true), {
     mut: (rs) => rs.forEach((r) => (r.envelope = null))
   });
-  await riskPool('a plain task whose decoded result carries an envelope', /risk-envelope-mismatch.*returned a risk envelope it did not request/, asTasks(false), {
+  await riskPool('a plain task whose decoded result carries an envelope', /risk-envelope-mismatch.*: the returned risk outputs \(envelope true, d1Risk false\) differ from the request/, asTasks(false), {
     mut: (rs) => rs.forEach((r) => (r.envelope = { bankedDdMarked: 0, bankedDdLiquidation: 0, principalLossMarked: 0, principalLossLiquidation: 0 }))
   });
   // the Lab validates the delivered value: an envelope with a non-finite or inconsistent field is never archived
