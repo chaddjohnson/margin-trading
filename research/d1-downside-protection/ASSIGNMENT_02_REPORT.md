@@ -277,6 +277,11 @@ attribution classes; consequences elsewhere; differences vs N/original and match
 - **The screening replay is a non-official verification.** It ran with purpose `parity-test` on the accepted binary
   through its server directly, not through an official job. That path is correct for verifying already-sealed CPU
   evidence, and the replay is not search evidence.
+- **The handoff builder embedded part of the committer's address.** As committed in `54c58746`, its personal-data
+  scan held a pattern containing the local part of the committer's e-mail address, and its secret patterns matched the
+  builder's own copy inside the ZIP. This made the first build fail closed. Commit `b4de94c7` assembles the patterns from
+  parts and reads the address from `git config` at run time, so the current tree contains neither. The earlier commit
+  remains in the pushed history; removing it would need a force-push, which is not authorized.
 - **`CLAUDE.md` still names the Phase 9 record.** It belongs to the record's pinned policy text and describes `main`'s
   state. The Phase 10 record is valid on this branch only. `CLAUDE.md` is updated only at an authorized integration into
   `main`, as a §2a pass.
@@ -300,14 +305,16 @@ attribution classes; consequences elsewhere; differences vs N/original and match
 | `eb66e70f`, `6eb6aff4` | accepted-GPU screening replay (7,125 identical); door log |
 | `960eb6d2` | campaign protocol **frozen** |
 | `f29df096` | the storage guard (admission + watchdog), its live test chain, guarded launch commands |
-| (this commit) | pilot results, engineering / execution plan / readiness, reports, checkpoints |
+| `02b54cd3` | pilot results, engineering / execution plan / readiness, reports, checkpoints (pushed; remote = local) |
+| `b4de94c7` | handoff builder: secret patterns assembled from parts, email read from git at run time (pushed; remote = local; the ZIP's commit) |
+| (follow-up) | this ZIP line and the final checkpoints |
 
 - **Push:** verified with `git ls-remote origin research/d1-downside-protection` equal to the local HEAD. The
   verification is recorded in the program checkpoint.
 - **Handoff ZIP:** built after the verified push by `tools/d1-downside-protection/build-handoff.sh 02 <pushed HEAD>` into
   `~/Downloads/` (never committed). Its path, size and sha256 are in the line below, which a follow-up commit adds.
 
-ZIP: (added by the follow-up commit after the ZIP is built from the pushed HEAD)
+ZIP: `/home/chad/Downloads/d1-downside-protection-assignment-02-handoff-2026-12-01.zip`, 6,633,970 bytes, sha256 `f95e41170d791c1e9cad212033211cc8a939d8eb5e6fcb993f8af2ba3a358ead`. It was built from the pushed commit `b4de94c7` (remote = local, verified). It holds 777 files, and `unzip -t`, `zip -T` and every sha256 passed after extraction. It contains no database, market data, binary, credential or personal address. Not committed.
 
 **The next decision (the user's).**
 - **Assignment 3:** authorize it, meaning the C19 → C21 → C23 → C24 campaign under the frozen protocol, with its compute
