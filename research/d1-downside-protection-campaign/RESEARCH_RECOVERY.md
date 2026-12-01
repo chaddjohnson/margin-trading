@@ -1,25 +1,32 @@
 # RESEARCH_RECOVERY — D1 downside-protection campaign (D1DP-C)
 
-**Updated:** 2026-12-01T17:58:06Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S1 (pre-launch engineering: corrections A/B, R11 runners). No campaign search job has started. No job is running.**
+**Updated:** 2026-12-01T18:46:43Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S5 (the campaign) starting: the orchestrator is being launched at C19.** Pre-launch stages A3-S0…S4 complete and pushed (`fb2cdbd5` = origin).
 
-- **Brief:** `research/d1-downside-protection/brief/ASSIGNMENT_03.md` sha256 `8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436` (234 lines, read in full; the user's file, copied unchanged).
-- **Authority now:** PROTOCOL.md rev 1 `68ac8b33…` FROZEN by `results/protocol-freeze.json` `0992427c…` (code digest `f00f66d7…`); AMENDMENTS.md: none yet. Rev 2 (corrections A/B + R11) is being prepared as an append-only amendment + superseding freeze (rev-1 records are never edited).
-- **Verified at start (17:52–17:57Z):** HEAD `54e2bf2e` = origin (ls-remote); worktrees: main checkout + the Strategy Lab release worktree (locked, not ours); no research job/unit running (only strategy-lab.service); GPU RTX 5090 `GPU-ae5f222c…` idle; 243 GB free; acceptance `9dbf0962…` ACCEPTED, `verify-acceptance.sh` VERIFIED, binary gb10 `1d517e6e…` present, out-of-band pin `acceptance-gpu-phase10-9dbf0962.json` sha256 = record; campaign preflight PASS; campaign seals 5/5; program seals 11 verified; plan (rev 1) 867 lanes / 111,027,000 cap, escalation 510 lanes / 54,162,000.
-- **Acceptance scope finding:** `src/d1dp-campaign/**` is in no acceptance pin (cpu 101 / cuda 7 / host 12 / policy 29 files); `domain.ts d1dpCampaignDomain` (pinned) already enumerates every RC 2 family × gate × activation × every RC 3 variant combination (incl. T1V × A3 × restriction), so T0 rev 2 and T7V are inside the accepted device domain. To be re-verified after the code is final.
-- **Do not:** rerun the rev-1 freeze, the pilot, the guard test; edit any rev-1 sealed record; open FULL/post-2024 data; start any search before the rev-2 freeze + committed authorization.
-- **Next:** implement A3-S1 (see plan below), then the rev-2 freeze, preflight report, authorization, C19.
+- **Brief:** `research/d1-downside-protection/brief/ASSIGNMENT_03.md` sha256 `8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436`.
+- **Authority (active):** `PROTOCOL_R2.md` sha256 `fe1824931f4959104254067c09b0361ac1c15860e6b37bd9b967a6a40cd3246c`, frozen by `results/protocol-freeze-r2.json` sha256 `c7ae5054500cce9047bb5082b94fd9a28097d75eda80a28157eb7c928db9dacd` (supersedes revision 1 `0992427c…`; code digest `9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb`); AMENDMENTS.md head **AM1**; launch authorization `results/authorization/campaign-launch.json` (schema 1, ceiling 200,000,000 requested) sealed + committed (`fb2cdbd5`).
+- **GPU:** acceptance `9dbf0962…` ACCEPTED, VERIFIED after revision 2 (no pinned file changed); targeted parity D19 384/384, D24 768/768.
+- **Running:** the orchestrator unit `d1dp-a3-orch` (log `results/logs/orchestrator.txt`; status `results/logs/orchestrator-status.json`; events `results/orchestrator/events.jsonl`) and the campaign job units `d1dpc-<job>` it launches through `guarded-launch.sh` (watchdog `d1dpc-storage-watch`).
+- **How to check:** `systemctl --user list-units 'd1dp*' --plain`; `cat results/logs/orchestrator-status.json`; `tail results/orchestrator/events.jsonl`; `node --no-maglev --experimental-transform-types src/d1dp-campaign/main.ts next --all`.
+- **If interrupted:** never start a second orchestrator while job units are active (it waits for orphans anyway). Relaunch: `tools/d1-downside-protection/launch.sh d1dp-a3-orch $PWD/research/d1-downside-protection-campaign/results/logs/orchestrator.txt -- /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/d1dp-campaign/orchestrate.ts` (it resumes incomplete jobs with --resume from their archives). Stop gracefully: `touch results/logs/orchestrator.stop` (remove it before a relaunch).
+- **Do not:** rerun or edit any sealed record (both freezes, design, design-r2, pilot, authorization, every search / round / qualification / trigger / selection / slice record); open FULL or post-2024 data; edit the code closure or PROTOCOL_R2 / adoption / AMENDMENTS without a recorded amendment (every stage refuses dirty code); merge into main.
 
-## Assignment 3 plan (A3)
+## Assignment 3 stage table
 
-| Stage | Status | What |
+| Stage | Status | What / records |
 |---|---|---|
-| A3-S0 setup/verification | complete | brief copied; state verified (above) |
-| A3-S1 engineering: T0 4 strata (rev 2), T7V track, rounds/mirroring, trigger stage, final T0 reference, slice, sequential, catalog, validation interface, authorization schema, superseding freeze; tests | in progress | src/d1dp-campaign/** |
-| A3-S2 amendment AM1, PROTOCOL_R2.md, adoption, design records, rev-2 freeze | not started | |
-| A3-S3 acceptance-impact verification, targeted GPU parity for T0 r2 / T7V, tests, preflights | not started | |
-| A3-S4 preflight report, authorization committed, push | not started | |
-| A3-S5 C19 → slice → C21 → slice → C23 → slice → sequential → C24 → catalog | not started | |
+| A3-S0 setup/verification | complete | brief copied; state verified (17:52–17:57Z) |
+| A3-S1 engineering (corrections A/B, R11, freeze chain, orchestrator) | complete (`cf89a70f`) | 204/204 campaign + RC 3 tests; tsc 0; ESLint 0 errors |
+| A3-S2 revision-2 freeze + targeted parity | complete (`0a1c37af`) | freeze-r2 `c7ae5054…`; parity-r2 D19 384/384, D24 768/768 |
+| A3-S3 engineering pilot (official path), npm test, preflights | complete (`a7ca7719`) | P2-D19-new, P2-D24-new, P2-D24-informed, SL-D24 all pass; npm test 2,138/2,134/0 fail/4 skip; 35/35 preflights |
+| A3-S4 authorization, push | complete (`fb2cdbd5`, remote = local) | `results/authorization/campaign-launch.json` |
+| A3-S5 campaign C19 → slice → C21 → slice → C23 → slice → sequential → C24 → catalog | **running (orchestrator)** | per-cutoff records under `results/` |
 | A3-S6 reports, ZIP, push | not started | |
+
+## Constants
+
+- Seeds: lane keys `<cutoff>/<kind>/<stratum>/R<n>` in the campaign namespace; replicates from R201 (`budget.ts roundReplicates`).
+- Budgets: base 117,558,000; T7V 8,708,000; escalation 61,596,000; ledger ceiling 200,000,000 requested.
+- Data: training C19 D19 (≤ 2019-12-31), C21 D21, C23 D23, C24 D24 (≤ 2024-12-31); slices D21, D23, D24; never FULL.
 
 ---
 
