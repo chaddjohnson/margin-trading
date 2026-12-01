@@ -1,0 +1,160 @@
+{
+ "kind": "gpu-phase10 risk-delivery parity (R1–R3)",
+ "t": "2026-12-01T13:02:04.210Z",
+ "label": "edge-D21",
+ "door": "D21",
+ "doorPin": "GDX:3f98c79b4f8d20b50a15e7d6951936b47cb00872dd27484f6dff9299a5402e84,VGT:681742034cde1b9d52580b50b8f0c7f02d3c6bc54b9428f3f427a788f9a2a60e",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "build": {
+  "binary": "research/gpu-phase10/build/gb10",
+  "binarySha256": "1d517e6e89f79a86ee7bfe9a133dd1fe146adb380bce55dcf3ae938a4e874c26",
+  "compatDigest": "441fa398ec8f7e9239f54c759144710d1f8ea3c2d91c0e11282e6605f761a415",
+  "serverDigest": "441fa398ec8f7e9239f54c759144710d1f8ea3c2d91c0e11282e6605f761a415",
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4"
+ },
+ "datasetSha256": "49fa4d68066f849c82da395c698954dccaa891ef7f191c71ba1ebf09b46a7ca9",
+ "options": [
+  "base",
+  "cost10"
+ ],
+ "hostWorkers": 8,
+ "cpuWorkers": 12,
+ "jobs": {
+  "gpu": "research/gpu-phase10/riskpar-edge-D21-gpu",
+  "cpu": "research/gpu-phase10/riskpar-edge-D21-cpu"
+ },
+ "subjects": {
+  "total": 1000,
+  "bySet": {
+   "E-near35": 300,
+   "E-near40": 300,
+   "E-band": 400
+  }
+ },
+ "items": 4000,
+ "r1": {
+  "compared": 4000,
+  "differing": 0,
+  "examples": []
+ },
+ "r2": {
+  "compared": 4000,
+  "differing": 0,
+  "examples": [],
+  "archive": {
+   "compared": 1000,
+   "differing": 0,
+   "examples": []
+  }
+ },
+ "r3": {
+  "compared": 4000,
+  "differing": 0,
+  "examples": [],
+  "rankings": {
+   "base/nl0-control": {
+    "qualified": 500,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "E:band:rc2-1de93637c90715ad|base",
+     "E:band:rc2-d195ef2b8738dfbe|base",
+     "E:band:rc1-4988019dd479b2a2|base",
+     "E:band:rc2-61fd2396deaae885|base",
+     "E:band:rc1-72ac63bafec78662|base"
+    ]
+   },
+   "base/re-40-25-25": {
+    "qualified": 524,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "E:band:rc2-1de93637c90715ad|base",
+     "E:band:rc2-d195ef2b8738dfbe|base",
+     "E:band:rc1-4988019dd479b2a2|base",
+     "E:band:rc2-61fd2396deaae885|base",
+     "E:band:rc1-72ac63bafec78662|base"
+    ]
+   },
+   "cost10/nl0-control": {
+    "qualified": 339,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "E:band:rc2-1de93637c90715ad|cost10",
+     "E:band:rc2-d195ef2b8738dfbe|cost10",
+     "E:band:rc1-4988019dd479b2a2|cost10",
+     "E:band:rc2-61fd2396deaae885|cost10",
+     "E:band:rc1-72ac63bafec78662|cost10"
+    ]
+   },
+   "cost10/re-40-25-25": {
+    "qualified": 471,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "E:band:rc2-1de93637c90715ad|cost10",
+     "E:band:rc2-d195ef2b8738dfbe|cost10",
+     "E:band:rc1-4988019dd479b2a2|cost10",
+     "E:band:rc2-61fd2396deaae885|cost10",
+     "E:band:rc1-72ac63bafec78662|cost10"
+    ]
+   }
+  }
+ },
+ "census": {
+  "subjects": 1000,
+  "within1pct": {
+   "dd35": 304,
+   "dd40": 303,
+   "principalLossLiq25": 15,
+   "bankedDdLiq25": 29
+  },
+  "within5pct": {
+   "dd35": 335,
+   "dd40": 326,
+   "principalLossLiq25": 41,
+   "bankedDdLiq25": 118
+  },
+  "closest": {
+   "dd35": 0.19999999999708962,
+   "dd40": 0.6699999999982538,
+   "principalLossLiq25": 44.481465824501356,
+   "bankedDdLiq25": 20.724398795126035
+  },
+  "decisions": {
+   "controlPass": 500,
+   "experimentalPass": 524,
+   "controlOnly": 86,
+   "experimentalOnly": 110,
+   "experimentalFailBy": {
+    "markedDd": 175,
+    "principalLoss": 112,
+    "bankedDd": 429
+   }
+  },
+  "structural": {
+   "principalLossMarkedAboveDd": 0,
+   "bankedDdMarkedAboveDd": 0,
+   "liquidationEqualsMarkedAtCost0": null
+  }
+ },
+ "selected": [],
+ "timing": {
+  "gpuSeconds": 4.7,
+  "cpuSeconds": 71.9,
+  "wallSeconds": 80.5
+ },
+ "pass": true
+}

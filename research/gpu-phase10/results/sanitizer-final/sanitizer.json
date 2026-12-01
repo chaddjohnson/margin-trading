@@ -1,0 +1,74 @@
+{
+ "kind": "gpu-phase10 compute-sanitizer (requests from the host pipeline)",
+ "t": "2026-12-01T14:20:22.460Z",
+ "door": "W-CRASH",
+ "version": "NVIDIA (R) Compute Sanitizer\nCopyright (c) 2020-2026 NVIDIA Corporation\nVersion 2026.1.1.0 (build 38000597) (public-release)",
+ "binary": "/home/chad/projects/margin-trading/research/gpu-phase10/build/gb10",
+ "binarySha256": "1d517e6e89f79a86ee7bfe9a133dd1fe146adb380bce55dcf3ae938a4e874c26",
+ "rows": [
+  {
+   "tool": "memcheck",
+   "extra": [
+    "--leak-check",
+    "full"
+   ],
+   "subjects": 158,
+   "smoke": true,
+   "identical": 158,
+   "errors": 0,
+   "warnings": null,
+   "seconds": 30,
+   "log": "research/gpu-phase10/results/sanitizer-final/memcheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+    "========= ERROR SUMMARY: 0 errors"
+   ]
+  },
+  {
+   "tool": "racecheck",
+   "extra": [],
+   "subjects": 158,
+   "smoke": true,
+   "identical": 158,
+   "errors": 0,
+   "warnings": 0,
+   "seconds": 7,
+   "log": "research/gpu-phase10/results/sanitizer-final/racecheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+   ]
+  },
+  {
+   "tool": "initcheck",
+   "extra": [],
+   "subjects": 158,
+   "smoke": true,
+   "identical": 158,
+   "errors": 0,
+   "warnings": null,
+   "seconds": 16,
+   "log": "research/gpu-phase10/results/sanitizer-final/initcheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= ERROR SUMMARY: 0 errors"
+   ]
+  },
+  {
+   "tool": "synccheck",
+   "extra": [],
+   "subjects": 158,
+   "smoke": true,
+   "identical": 158,
+   "errors": 0,
+   "warnings": null,
+   "seconds": 6,
+   "log": "research/gpu-phase10/results/sanitizer-final/synccheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= ERROR SUMMARY: 0 errors"
+   ]
+  }
+ ]
+}
