@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside-protection campaign (D1DP-C)
 
-**Updated:** 2026-12-01T18:46:43Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S5 (the campaign) starting: the orchestrator is being launched at C19.** Pre-launch stages A3-S0…S4 complete and pushed (`fb2cdbd5` = origin).
+**Updated:** 2026-12-01T21:19:39Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S5 (the campaign) running: C19 complete (selection + D21 slice sealed, committed, pushed `dfee3474` = origin); C21 training running.** Pre-launch stages A3-S0…S4 complete (`fb2cdbd5`).
 
 - **Brief:** `research/d1-downside-protection/brief/ASSIGNMENT_03.md` sha256 `8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436`.
 - **Authority (active):** `PROTOCOL_R2.md` sha256 `fe1824931f4959104254067c09b0361ac1c15860e6b37bd9b967a6a40cd3246c`, frozen by `results/protocol-freeze-r2.json` sha256 `c7ae5054500cce9047bb5082b94fd9a28097d75eda80a28157eb7c928db9dacd` (supersedes revision 1 `0992427c…`; code digest `9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb`); AMENDMENTS.md head **AM1**; launch authorization `results/authorization/campaign-launch.json` (schema 1, ceiling 200,000,000 requested) sealed + committed (`fb2cdbd5`).
@@ -9,6 +9,16 @@
 - **How to check:** `systemctl --user list-units 'd1dp*' --plain`; `cat results/logs/orchestrator-status.json`; `tail results/orchestrator/events.jsonl`; `node --no-maglev --experimental-transform-types src/d1dp-campaign/main.ts next --all`.
 - **If interrupted:** never start a second orchestrator while job units are active (it waits for orphans anyway). Relaunch: `tools/d1-downside-protection/launch.sh d1dp-a3-orch $PWD/research/d1-downside-protection-campaign/results/logs/orchestrator.txt -- /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/d1dp-campaign/orchestrate.ts` (it resumes incomplete jobs with --resume from their archives). Stop gracefully: `touch results/logs/orchestrator.stop` (remove it before a relaunch).
 - **Do not:** rerun or edit any sealed record (both freezes, design, design-r2, pilot, authorization, every search / round / qualification / trigger / selection / slice record); open FULL or post-2024 data; edit the code closure or PROTOCOL_R2 / adoption / AMENDMENTS without a recorded amendment (every stage refuses dirty code); merge into main.
+
+## Campaign progress (append at each cutoff milestone)
+
+| Cutoff | Status | Records (sha256 prefix) | Notes |
+|---|---|---|---|
+| C19 (D19 training → D21 slice) | **complete** 18:46:49Z → 21:18:42Z | rounds main-1 `6f151f95`, main-2 `e11d85b4`; qualification T0 `6f64b455`, T1 `fde7a6fe`, T1V `ce509699`, T3 `517dfbd6`, T4 `f1c9f974`, T5 `26e4b95b`, T6 `11b42bf4`, T7 `e32d57bb`; trigger `t7v/C19.json` `4060133b`; selection `c9189efa`; slice `slices/C19.json` (24 rows) | 32 search jobs / 252 lanes; both replicate rounds fired (the maximum, 2: on 41 and 30 of the strata; T0 mirrored on all 4 strata each time); **T7V not triggered**: 2 eligible T1V members (95 % / Q7) but the best Q1–Q7-qualified T1 member (`rc3-17839b15…`, a low-net balanced nominee with 1 funded D1 lot; 38/256 selection draws without D1) has selection p90 D1 loss exactly 0, which nothing can be strictly below (frozen rule; checked, not a defect); T0 reference `rc2-65abcada…` (r2-GDX-stop) pre-trigger = final; primaries T1V `rc3-b07d8d2f…`, T5 `rc3-00e3fc24…`, T7 `rc3-325a380f…`, none for T1/T3/T4/T6; New L0 control row only at C24 (by design) |
+| C21 (D21 → D23 slice) | running (bases launched 21:19Z) | | |
+| C23 (D23 → D24 slice) | not started | | |
+| sequential verdict | not started | | |
+| C24 + catalog | not started | | |
 
 ## Assignment 3 stage table
 
