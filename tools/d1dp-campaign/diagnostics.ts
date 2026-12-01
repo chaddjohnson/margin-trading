@@ -45,7 +45,6 @@ import { structureOf } from '../../src/d1dp-campaign/tracks.ts';
 import { Rng } from '../../src/optimizer/rng.ts';
 
 const r2 = (x: number) => Math.round(x * 100) / 100;
-const D1 = ['D1:GDX', 'D1:VGT'] as const;
 const BOOKS = ['D1:GDX', 'D1:VGT', 'G:VGT'] as const;
 const STUDY = path.join(repoRoot, 'research/d1-downside-protection-campaign');
 const OUT = path.join(resultsDir, 'diagnostics');
@@ -107,7 +106,7 @@ export const replayOne = (door: Door, it: Item) => {
                 armingTrades: (log.events3 ?? [])
                   .filter((e) => e.type === 'reentry armed')
                   .map((e) => {
-                    const { type: _t, t: _tt, ...detail } = e;
+                    const detail: Record<string, unknown> = Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'type' && k !== 't'));
                     // the arming trade exits on the arming date; it was the book's FUNDED lot iff a funded lot of the book
                     // exited that day with the trade's net (otherwise a virtual, unfunded trade armed the restriction)
                     const funded = mine.some((l) => l.exitDate === e.date && Math.abs(l.net - Number(detail.net)) < 0.01);
