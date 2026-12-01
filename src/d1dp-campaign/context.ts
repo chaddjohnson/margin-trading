@@ -41,5 +41,51 @@ export const doorOfCutoff: Record<CutoffKey, 'D19' | 'D21' | 'D23' | 'D24'> = {
 };
 export const developmentDoors = ['D19', 'D21', 'D23', 'D24'] as const;
 
+// the folds' boundaries and next slices (revision 2, PROTOCOL_R2.md §11; P5-NS's calendar): the cutoff close is the
+// boundary of one continuous run on the slice door; the C24 'slice' is the formal validation (Assignment 4 only)
+export interface CutoffSpec {
+  key: CutoffKey;
+  door: 'D19' | 'D21' | 'D23' | 'D24';
+  end: string;
+  sliceDoor: 'D21' | 'D23' | 'D24' | 'FULL';
+  slice: [string, string];
+  previous: CutoffKey | null;
+}
+export const cutoffSpecs: Record<CutoffKey, CutoffSpec> = {
+  C19: {
+    key: 'C19',
+    door: 'D19',
+    end: '2019-12-31',
+    sliceDoor: 'D21',
+    slice: ['2020-01-02', '2021-12-31'],
+    previous: null
+  },
+  C21: {
+    key: 'C21',
+    door: 'D21',
+    end: '2021-12-31',
+    sliceDoor: 'D23',
+    slice: ['2022-01-03', '2023-12-29'],
+    previous: 'C19'
+  },
+  C23: {
+    key: 'C23',
+    door: 'D23',
+    end: '2023-12-29',
+    sliceDoor: 'D24',
+    slice: ['2024-01-02', '2024-12-31'],
+    previous: 'C21'
+  },
+  C24: {
+    key: 'C24',
+    door: 'D24',
+    end: '2024-12-31',
+    sliceDoor: 'FULL',
+    slice: ['2025-01-02', '2026-10-30'],
+    previous: 'C23'
+  }
+};
+export const foldKeys = ['C19', 'C21', 'C23'] as const;
+
 export const log = (message: string) =>
   console.error(`[${PROTOCOL_ID} ${new Date().toISOString().slice(11, 19)}Z] ${message}`);

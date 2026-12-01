@@ -4,10 +4,10 @@
 // `main.ts design` prints them (read-only). No data is read.
 import { d1Box } from '../vg-d1-growth-joint/space.ts';
 import { controlBox, controlKeys } from '../vg-l0-full-joint/space.ts';
-import { basePlan, escalationPlan, laneCaps, pilotLaneCaps, replicatesBase, t0Multiplier } from './budget.ts';
+import { planSummary, roundReplicates } from './budget.ts';
 import { informedSeeds, seedLibrary } from './informed.ts';
 import { geneKeys, levelsOf, nCat, rcBox, rcKeys, setFixedGrowth } from './space.ts';
-import { structures, trackIds } from './tracks.ts';
+import { type TrackId, campaignStructures, isConditional, trackIds } from './tracks.ts';
 import { benchmarks } from '../d1-downside-protection/subjects.ts';
 
 const growth = () => benchmarks()['N/original'].subject.quad.g.VGT;
@@ -60,55 +60,36 @@ export const geneInventory = () => {
   });
 };
 
-// every protected stratum: its pins, allowed sets, at-least-one repairs, protected factors (gene keys, not indexes)
+// every protected stratum of revision 2: its pins, allowed sets, at-least-one repairs, protected factors (gene keys)
 export const strataMap = () =>
-  structures().map((st) => ({
+  campaignStructures().map((st) => ({
     id: st.id,
     track: st.track,
+    conditional: isConditional(st.track as TrackId),
     description: st.description,
     fixed: Object.fromEntries([...st.fixed].map(([g, v]) => [geneKeys[g]!, v])),
     allowed: Object.fromEntries([...st.allowed].map(([g, v]) => [geneKeys[g]!, [...v]])),
     atLeastOne: st.atLeastOne.map((a) => ({ name: a.name, genes: a.genes.map((g) => geneKeys[g]!), on: [...a.on] })),
     factors: st.factors.map((f) => ({ name: f.name, gene: geneKeys[f.gene]!, values: [...f.values] })),
-    ...(st.asymmetric ? { asymmetric: st.asymmetric.map((g) => geneKeys[g]!) } : {})
+    ...(st.asymmetric ? { asymmetric: st.asymmetric.map((g) => geneKeys[g]!) } : {}),
+    ...(st.asymmetric2 ? { asymmetric2: st.asymmetric2.map((g) => geneKeys[g]!) } : {})
   }));
 
-// the lane plan (base and escalation ceiling) with the matching rule's constants
-export const lanePlan = () => {
-  const base = basePlan();
-  const esc = escalationPlan();
+// the lane plan of revision 2 (exact integers: base, conditional T7V, escalation ceilings)
+export const lanePlan = () => ({ tracks: trackIds, ...planSummary() });
 
-  return {
-    tracks: trackIds,
-    laneCaps,
-    pilotLaneCaps,
-    replicatesBase,
-    t0Multiplier,
-    base: {
-      lanes: base.reduce((a, r) => a + r.lanes, 0),
-      capRequested: base.reduce((a, r) => a + r.capRequested, 0),
-      rows: base
-    },
-    escalation: {
-      lanes: esc.reduce((a, r) => a + r.lanes, 0),
-      capRequested: esc.reduce((a, r) => a + r.capRequested, 0),
-      rows: esc
-    }
-  };
-};
-
-// the deduplicated informed library (provenance labels) and the seeds each stratum's informed replicates receive
+// the deduplicated informed library (provenance labels) and the seeds each stratum's informed base replicates receive
+// (the actual C24 replicate numbers, budget.ts roundReplicates)
 export const seedProvenance = () => {
   setFixedGrowth(growth());
   const lib = seedLibrary();
-  const reps = Array.from({ length: replicatesBase.C24.informed }, (_v, i) => i + 1);
 
   return {
     pairs: lib.pairs.map((p) => ({ label: p.label, provenance: p.provenance, source: p.source })),
     dropped: lib.dropped,
-    perStratum: structures().map((st) => ({
+    perStratum: campaignStructures().map((st) => ({
       stratum: st.id,
-      replicates: reps.map((r) => {
+      replicates: roundReplicates(st.track as TrackId, 'C24', 'informed', 0).map((r) => {
         const s = informedSeeds(st.id, r, growth());
 
         return { replicate: r, seeds: s.length, labels: s.map((x) => x.label) };
@@ -120,11 +101,11 @@ export const seedProvenance = () => {
 export const designRecords = () => ({
   inventory: { kind: 'd1dp-campaign gene inventory', genes: geneInventory() },
   strata: {
-    kind: 'd1dp-campaign protected strata',
+    kind: 'd1dp-campaign protected strata (revision 2)',
     valuesAre:
       'genome level indexes (decoded value = min + index × step, gene inventory); pins of inactive genes are dormant values masked from identity',
     strata: strataMap()
   },
-  plan: { kind: 'd1dp-campaign lane plan (deterministic caps)', ...lanePlan() },
-  seeds: { kind: 'd1dp-campaign informed seed provenance', ...seedProvenance() }
+  plan: { kind: 'd1dp-campaign lane plan (revision 2; deterministic caps)', ...lanePlan() },
+  seeds: { kind: 'd1dp-campaign informed seed provenance (revision 2)', ...seedProvenance() }
 });

@@ -19,7 +19,14 @@
 // D1 lot counts 0 and is counted; a failed neighbour +∞).
 import type { EvalOptions, Rec } from '../vg-d1-growth-joint/evaluate.ts';
 import { quantile } from '../vg-d1-growth-joint/fitness.ts';
-import { compact, enabledOf, fidelity, participationOf, pooledStats, removalsOf } from '../vg-l0-risk-families/qualify.ts';
+import {
+  compact,
+  enabledOf,
+  fidelity,
+  participationOf,
+  pooledStats,
+  removalsOf
+} from '../vg-l0-risk-families/qualify.ts';
 import type { CompactRec } from '../vg-l0-risk-families/qualify.ts';
 import type { DRec, SRec } from '../vg-l0-full-joint/evaluate.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
@@ -73,25 +80,45 @@ export interface QEvidence {
   draws: { select: { drawn: number; unique: number }; confirm: { drawn: number; unique: number } };
 }
 
-const famOf = (name: string, labels: (string | number)[]) => ({ name, n: fidelity.n, labels, scope: 'joint' as const, scale: 1 });
-const drawsOf = (cfg: Cfg, f: ReturnType<typeof famOf>) => neighbourhood(cfg, f).map((p) => ({ cfg: p.cfg, clipped: p.clipped, id: p.id }));
+export const famOf = (name: string, labels: (string | number)[]) => ({
+  name,
+  n: fidelity.n,
+  labels,
+  scope: 'joint' as const,
+  scale: 1
+});
+export const drawsOf = (cfg: Cfg, f: ReturnType<typeof famOf>) =>
+  neighbourhood(cfg, f).map((p) => ({ cfg: p.cfg, clipped: p.clipped, id: p.id }));
+export { fidelity };
 
 export const perMember = () =>
-  2 + Object.keys(stresses).length + Object.keys(removalsOf(enabledOf(vOptions))).length + (fidelity.selectReps + fidelity.confirmReps) * fidelity.n;
+  2 +
+  Object.keys(stresses).length +
+  Object.keys(removalsOf(enabledOf(vOptions))).length +
+  (fidelity.selectReps + fidelity.confirmReps) * fidelity.n;
 
-export const qualifyMembers = async (lab: EvalLab, members: readonly QMember[], cutoff: string): Promise<{ evidence: QEvidence[]; requested: number }> => {
+export const qualifyMembers = async (
+  lab: EvalLab,
+  members: readonly QMember[],
+  cutoff: string
+): Promise<{ evidence: QEvidence[]; requested: number }> => {
   type Draw = { cfg: Cfg; clipped: number; id: string };
   const plans = members.map((m) => {
     const fams: Record<string, Draw[]> = {};
 
-    for (let rep = 1; rep <= fidelity.selectReps; rep++) fams[`select${rep}`] = drawsOf(m.cfg, famOf('select', ['select', rep, cutoff]));
-    for (let rep = 1; rep <= fidelity.confirmReps; rep++) fams[`confirm${rep}`] = drawsOf(m.cfg, famOf('confirm', ['confirm', rep, cutoff]));
+    for (let rep = 1; rep <= fidelity.selectReps; rep++)
+      fams[`select${rep}`] = drawsOf(m.cfg, famOf('select', ['select', rep, cutoff]));
+    for (let rep = 1; rep <= fidelity.confirmReps; rep++)
+      fams[`confirm${rep}`] = drawsOf(m.cfg, famOf('confirm', ['confirm', rep, cutoff]));
 
     const singles: Record<string, EvalOptions> = { centre: vOptions };
 
     for (const [name, f] of Object.entries(stresses)) singles[`stress:${name}`] = { ...vOptions, friction: { ...f } };
     for (const [name, drop] of Object.entries(removalsOf(enabledOf(vOptions))))
-      singles[`removal:${name}`] = { ...vOptions, enabled: { ...vOptions.enabled, ...Object.fromEntries(drop.map((b) => [b, false])) } };
+      singles[`removal:${name}`] = {
+        ...vOptions,
+        enabled: { ...vOptions.enabled, ...Object.fromEntries(drop.map((b) => [b, false])) }
+      };
     return { m, fams, singles };
   });
   const items: { cfg: Cfg; options: EvalOptions; detail?: boolean; risk: true; d1Risk: true }[] = [];
@@ -99,7 +126,8 @@ export const qualifyMembers = async (lab: EvalLab, members: readonly QMember[], 
   for (const p of plans) {
     items.push({ cfg: p.m.cfg, options: vOptions, detail: true, risk: true, d1Risk: true });
     for (const o of Object.values(p.singles)) items.push({ cfg: p.m.cfg, options: o, risk: true, d1Risk: true });
-    for (const f of Object.values(p.fams)) for (const x of f) items.push({ cfg: x.cfg, options: vOptions, risk: true, d1Risk: true });
+    for (const f of Object.values(p.fams))
+      for (const x of f) items.push({ cfg: x.cfg, options: vOptions, risk: true, d1Risk: true });
   }
 
   lab.stage = `qualify ${cutoff}: ${members.length} members, ${items.length} evaluations`;
@@ -120,7 +148,8 @@ export const qualifyMembers = async (lab: EvalLab, members: readonly QMember[], 
 
     const centre = singles.centre!;
 
-    if (centre.net !== detail.net || centre.signature !== detail.signature) throw new Error(`${p.m.label}: detailed centre differs`);
+    if (centre.net !== detail.net || centre.signature !== detail.signature)
+      throw new Error(`${p.m.label}: detailed centre differs`);
 
     const pooled = (prefix: string) =>
       pooledStats(
@@ -135,7 +164,8 @@ export const qualifyMembers = async (lab: EvalLab, members: readonly QMember[], 
     const removal: QEvidence['removal'] = {};
 
     for (const [k, r] of Object.entries(singles)) {
-      if (k.startsWith('stress:')) stress[k.slice(7)] = { ...compact(r), d1Loss: d1RiskOf(r, `${p.m.label} ${k}`).principalLossLiquidation };
+      if (k.startsWith('stress:'))
+        stress[k.slice(7)] = { ...compact(r), d1Loss: d1RiskOf(r, `${p.m.label} ${k}`).principalLossLiquidation };
       if (k.startsWith('removal:')) removal[k.slice(8)] = compact(r);
     }
 
@@ -164,14 +194,21 @@ export const qualifyMembers = async (lab: EvalLab, members: readonly QMember[], 
       confirm: confirm.nb,
       selectRobust: select.nb.robust,
       confirmRobust: confirm.nb.robust,
-      d1: { centre: d1RiskOf(centre, `${p.m.label} centre`), select: d1NbStats(select.recs), confirm: d1NbStats(confirm.recs) },
+      d1: {
+        centre: d1RiskOf(centre, `${p.m.label} centre`),
+        select: d1NbStats(select.recs),
+        confirm: d1NbStats(confirm.recs)
+      },
       stress,
       removal,
       p0: v,
       qualified16: v.qualified,
       participation: participationOf(centre, enabledOf(vOptions)),
       confirmP10Unrounded: p10,
-      draws: { select: { drawn: select.drawn, unique: select.unique }, confirm: { drawn: confirm.drawn, unique: confirm.unique } }
+      draws: {
+        select: { drawn: select.drawn, unique: select.unique },
+        confirm: { drawn: confirm.drawn, unique: confirm.unique }
+      }
     });
   }
 

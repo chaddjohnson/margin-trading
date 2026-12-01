@@ -8,11 +8,11 @@
   "version": "5.0.0",
   "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
  },
- "readAt": "2026-12-01T05:35:00Z",
- "adoptedAt": "2026-12-01T10:42:25Z",
+ "readAt": "2026-12-01T17:58:06Z",
+ "adoptedAt": "2026-12-01T18:30:15Z",
  "protocol": {
-  "path": "research/d1-downside-protection-campaign/PROTOCOL.md",
-  "sha256": "68ac8b336ec9d68ac731c08d5dd89fbc68d6e6700102b17a903744c5e68d8278"
+  "path": "research/d1-downside-protection-campaign/PROTOCOL_R2.md",
+  "sha256": "fe1824931f4959104254067c09b0361ac1c15860e6b37bd9b967a6a40cd3246c"
  },
  "dateSplit": {
   "development": {
@@ -45,7 +45,7 @@
  },
  "objective": {
   "prioritizes": "compromise",
-  "primaryRule": "Per track (T1, T1V, T3-T7) and cutoff: among Q1-Q7-qualified members whose selection robust net (Priority 3: half median + half p10 of the 2 x 128 selection neighbours' net) is at least 95% of BOTH the matched T0 reference's (the Q1-Q6-qualified T0 member with the highest selection robust net) and N/original's, the lowest selection p90 of the worst funded-D1 liquidation principal loss; ties higher selection robust net, higher centre net, id. None -> 'no qualifying improvement' (valid; N/original remains the fallback). 90% and 100% retention are sensitivity bands. Material D1-risk improvement label: confirmation p90 D1 loss >= $2,500 or >= 20% below N/original's AND confirmation robust net >= 95% of N/original's (PROTOCOL.md sections 9-10).",
+  "primaryRule": "Per track (T1, T1V, T3-T7) and cutoff: among Q1-Q7-qualified members whose selection robust net (Priority 3: half median + half p10 of the 2 x 128 selection neighbours' net) is at least 95% of BOTH the matched FINAL T0 reference's (the Q1-Q6-qualified T0 member with the highest selection robust net over T0's main and matching members; the pre-trigger reference is sealed in the T7V trigger record) and N/original's, the lowest selection p90 of the worst funded-D1 liquidation principal loss; ties higher selection robust net, higher centre net, id. None -> 'no qualifying improvement' (valid; N/original remains the fallback). 90% and 100% retention are sensitivity bands. Material D1-risk improvement label: confirmation p90 D1 loss >= $2,500 or >= 20% below N/original's AND confirmation robust net >= 95% of N/original's (PROTOCOL.md sections 9-10).",
   "roles": [
    "actual-profit",
    "robust-profit",
@@ -59,9 +59,9 @@
   "denominator": "one fixed $100,000 initial trading allocation (not peak account equity); P0 = 35% of it (centre and rung neighbourhood p90 DD); the D1-only objective and gate Q7 use the worst funded-D1 lot's liquidation principal loss, per lot of the fixed $100,000 funded principal; banked-capital DD and giveback are report-only"
  },
  "budget": {
-  "distinctProposals": 3000000,
-  "backendEvaluations": 170000000,
-  "notes": "Base plan 867 lanes (45 protected strata; T0 x3 matched to the largest track): <= 111.0 M requested official evaluations at the deterministic lane caps (broad 90,000, refinement 187,000, informed 171,000); escalation ceiling (<= 2 extra replicate rounds per stratum and stage, mirrored in T0) <= +54.2 M; qualification ~655 per member; the hard ceiling 170 M requested (archive hits included; fresh and hits reported separately). Distinct proposals are a planning order. The engineering pilot (Assignment 2) is bounded by its shapes' lane caps and is engineering-only."
+  "distinctProposals": 3500000,
+  "backendEvaluations": 200000000,
+  "notes": "Revision 2 (PROTOCOL_R2.md section 8; AMENDMENTS.md AM1): unconditional base 918 lanes (46 strata; T0 four stop-presence strata x3) <= 117,558,000 requested at the deterministic lane caps (broad 90,000, refinement 187,000, informed 171,000); conditional T7V base (4 strata, triggered at every cutoff) <= 8,708,000; escalation ceiling (<= 2 extra replicate rounds per stratum and stage, T0 mirrored/matching on four strata x3) <= 57,348,000 + T7V 4,248,000; worst-case search ceiling 187,862,000; qualification ~655 per member and slices separately; the hard ceiling 200,000,000 requested (archive hits included; fresh and hits reported separately), enforced by the runner ledger before every job. Distinct proposals are a planning order. Revision 1 (867 lanes, <= 111.0 M, ceiling 170 M) is superseded; its manifest is kept verbatim as history/STANDARD_ADOPTION.r1.json."
  },
  "referenceMethod": {
   "id": "NL0",
@@ -73,7 +73,7 @@
   "policy": "gpu-required",
   "purpose": "official-optimization",
   "acceptance": "config/gpu-backend/acceptance.json",
-  "notes": "Every official evaluation (the engineering pilot, search, replicate rounds, qualification, fold slices, validation) runs only through openOfficialGpuSession -> GpuPool -> EvalLab on the accepted GPU Phase 10 evaluator (protocol v4: RC 3 with T1V, the per-book D1-only risk outputs), node --no-maglev, one held job per stage (openJob); no CPU fallback. Non-official CPU work (parity references, unit tests) uses parity-test / diagnostic purposes."
+  "notes": "Every official evaluation (the engineering pilot, search, replicate rounds, qualification, fold slices, validation) runs only through openOfficialGpuSession -> GpuPool -> EvalLab on the accepted GPU Phase 10 evaluator (protocol v4: RC 3 with T1V, the per-book D1-only risk outputs), node --no-maglev, one held job per stage (openJob); no CPU fallback. Non-official CPU work (parity references, unit tests) uses parity-test / diagnostic purposes. Revision 2 changes no pinned file of the accepted record (9dbf0962); the official gate adds one parity subject of each new T0 / T7V stratum."
  },
  "chronologicalConsequence": "Standard 5.0.0 section 1.8 default, adopted: a track whose independent chronological verdict is not 'supported' has 'no chronological support: the final selection is not a deployment-qualified candidate without an explicit user decision'; informed-lane selections are 'incumbent-informed; no independent chronological test'. Because Growth-VGT is fixed at N/original (selected with 2016-2024 in view) the verdict tests the D1 procedure conditional on that Growth, not an independent full-portfolio discovery. 'No qualifying improvement' and 'no material improvement' are valid outcomes.",
  "deviations": [
@@ -116,6 +116,14 @@
    "description": "The bounded engineering pilot runs officially (through the official gate) on D19 and D24 only, engineering-only (never selection evidence, never read by a fold, reported without nets or risk values).",
    "justification": "Brief section 8 (official pilot after acceptance, adoption and preflight).",
    "userAgreement": "Assignment 2 brief section 8"
+  },
+  {
+   "id": "AD6",
+   "section": "§4.2-4.5, §4.8, §1.8",
+   "kind": "adaptation",
+   "description": "Protocol revision 2 before any campaign search: T0 re-stratified into four disjoint stop-presence strata (neither / VGT-only / GDX-only / both stops; both decline gates free and protected) with the frozen multiplier 3 on every count; the precommitted conditional T7V track made executable (four strata, T7 budgets, escalation, informed lanes at C24) with its fold-local trigger sealed before T7V work and the selection, T0 matching rounds and a final T0 reference over main and matching members; the slice, sequential, catalog and validation runners; the explicit superseding freeze (results/protocol-freeze-r2.json) and the launch authorization schema; the hard ceiling raised to 200 M requested.",
+   "justification": "Mandatory pre-launch corrections A and B and R11 of the user's Assignment 3 brief (complete and matched control; executable T7V; stage order); no campaign result existed.",
+   "userAgreement": "Assignment 3 brief section 0, sections 3-6 (research/d1-downside-protection/brief/ASSIGNMENT_03.md, sha256 8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436)"
   }
  ]
 }

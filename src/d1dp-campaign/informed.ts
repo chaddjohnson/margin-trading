@@ -20,6 +20,7 @@
 //   B         S {10, 20, 50}; the method's middle values (D 30, U 30, upCloses 2, sma 10, cooldown 5); expiry OFF
 //   T0        the pair itself (no mechanism)
 //   T7        the product of its present mechanisms' points
+//   T7V       (revision 2, conditional) the product of its present mechanisms' points, V taking T1V's points
 // Lane seeds: replicate r (1-based) takes 16 seeds j = 0 … 15: pair pairs[(16 (r − 1) + j) mod P] at projection point
 // points[(j + r − 1) mod |points|]; two FOCUS seeds: N/original at points[(r − 1) mod |points|] and points[r mod |points|].
 import fs from 'node:fs';
@@ -30,7 +31,18 @@ import { decode as storeDecode } from '../growth140-vgt-s8m/store.ts';
 import { incumbents } from '../vg-l0-full-joint/nl0.ts';
 import { benchmarks } from '../d1-downside-protection/subjects.ts';
 import type { Seed } from './search.ts';
-import { type Cfg, type Quad, type RcKey, catGene, decode, genomeOfPhenotype, pinStructure, rcBox, rcGene, rcKeys } from './space.ts';
+import {
+  type Cfg,
+  type Quad,
+  type RcKey,
+  catGene,
+  decode,
+  genomeOfPhenotype,
+  pinStructure,
+  rcBox,
+  rcGene,
+  rcKeys
+} from './space.ts';
 import { structureOf } from './tracks.ts';
 import { type Sym, repoRoot, symbols } from './context.ts';
 
@@ -53,24 +65,63 @@ export const seedLibrary = (): { pairs: SeedPair[]; dropped: { label: string; du
   const bm = benchmarks();
   const inc = incumbents();
   const raw: SeedPair[] = [
-    { label: 'N/original', provenance: 'endorsed', source: 'rc1-f1a8b57cb02455c3 (pinned Assignment 3 frozen selection)', d1: bm['N/original'].subject.quad.d1, controls: bm['N/original'].subject.controls as RiskConfig2 | null },
-    { label: 'New L0', provenance: 'endorsed, mapped (New L0 Growth replaced by N/original’s)', source: 'a2e385640ca61012', d1: bm['New L0'].subject.quad.d1, controls: (bm['New L0'].subject.controls ?? null) as RiskConfig2 | null },
-    { label: 'VG #2 Balanced (= C4 = C4-refined)', provenance: 'endorsed', source: 'S8-VG-F24-3 / quad f324035d15f69610 (Assignment 3 incumbents C4)', d1: inc.C4.quad.d1, controls: null },
-    { label: 'C4-refined (VG #2 pair)', provenance: 'endorsed', source: 'quad 07443ffaeef41e85 (Assignment 3 incumbents C4R)', d1: inc.C4R.quad.d1, controls: null },
-    { label: 'IJ1', provenance: 'informed, not user-endorsed', source: '940fdaf770eedc9d (Assignment 3 incumbents IJ1)', d1: inc.IJ1.quad.d1, controls: null }
+    {
+      label: 'N/original',
+      provenance: 'endorsed',
+      source: 'rc1-f1a8b57cb02455c3 (pinned Assignment 3 frozen selection)',
+      d1: bm['N/original'].subject.quad.d1,
+      controls: bm['N/original'].subject.controls as RiskConfig2 | null
+    },
+    {
+      label: 'New L0',
+      provenance: 'endorsed, mapped (New L0 Growth replaced by N/original’s)',
+      source: 'a2e385640ca61012',
+      d1: bm['New L0'].subject.quad.d1,
+      controls: (bm['New L0'].subject.controls ?? null) as RiskConfig2 | null
+    },
+    {
+      label: 'VG #2 Balanced (= C4 = C4-refined)',
+      provenance: 'endorsed',
+      source: 'S8-VG-F24-3 / quad f324035d15f69610 (Assignment 3 incumbents C4)',
+      d1: inc.C4.quad.d1,
+      controls: null
+    },
+    {
+      label: 'C4-refined (VG #2 pair)',
+      provenance: 'endorsed',
+      source: 'quad 07443ffaeef41e85 (Assignment 3 incumbents C4R)',
+      d1: inc.C4R.quad.d1,
+      controls: null
+    },
+    {
+      label: 'IJ1',
+      provenance: 'informed, not user-endorsed',
+      source: '940fdaf770eedc9d (Assignment 3 incumbents IJ1)',
+      d1: inc.IJ1.quad.d1,
+      controls: null
+    }
   ];
   const text = fs.readFileSync(P5NS_SELECTION.file, 'utf8');
   const got = createHash('sha256').update(text).digest('hex');
 
   if (got !== P5NS_SELECTION.sha256) throw new Error(`P5-NS C24 selection: sha256 ${got} ≠ ${P5NS_SELECTION.sha256}`);
 
-  const sel = storeDecode<{ finalists: { label: string; track: string }[]; subjects: { label: string; cfg: { d1: Quad['d1']; controls: RiskConfig2 | null } }[] }>(text);
+  const sel = storeDecode<{
+    finalists: { label: string; track: string }[];
+    subjects: { label: string; cfg: { d1: Quad['d1']; controls: RiskConfig2 | null } }[];
+  }>(text);
 
   for (const f of sel.finalists.filter((x) => x.track === 'N').sort((a, b) => (a.label < b.label ? -1 : 1))) {
     const s = sel.subjects.find((x) => x.label === f.label);
 
     if (!s) throw new Error(`P5-NS finalist ${f.label}: no subject row`);
-    raw.push({ label: `P5-NS ${f.label}`, provenance: 'informed, not user-endorsed', source: `P5-NS results/selection/C24.json (${P5NS_SELECTION.sha256.slice(0, 8)}…)`, d1: s.cfg.d1, controls: s.cfg.controls });
+    raw.push({
+      label: `P5-NS ${f.label}`,
+      provenance: 'informed, not user-endorsed',
+      source: `P5-NS results/selection/C24.json (${P5NS_SELECTION.sha256.slice(0, 8)}…)`,
+      d1: s.cfg.d1,
+      controls: s.cfg.controls
+    });
   }
 
   const pairs: SeedPair[] = [];
@@ -93,7 +144,8 @@ export const seedLibrary = (): { pairs: SeedPair[]; dropped: { label: string; du
 // ----- projection points -----
 
 type Point = Partial<Record<RcKey, number>>;
-const grid = <T>(...axes: T[][]): T[][] => axes.reduce<T[][]>((acc, xs) => acc.flatMap((a) => xs.map((x) => [...a, x])), [[]]);
+const grid = <T>(...axes: T[][]): T[][] =>
+  axes.reduce<T[][]>((acc, xs) => acc.flatMap((a) => xs.map((x) => [...a, x])), [[]]);
 const A1_POINTS: Point[] = grid([30, 50, 80], [40, 50, 80], [1, 2, 3]).map(([L, Q, k]) => ({ L, Q, k }));
 const V_POINTS: Point[] = grid([30, 50, 80], [10, 20, 30], [1, 2, 3]).map(([L, z, k]) => ({ L, z, k, n: 20 }));
 const A3_POINTS: Point[] = grid([30, 50], [2, 3]).map(([e, N]) => ({ e, N }));
@@ -106,7 +158,7 @@ const pointsOf = (track: string, present: string[]): Point[] => {
   if (track === 'T3') return A3_POINTS;
   if (track === 'T4' || track === 'T5' || track === 'T6') return B_POINTS;
 
-  const lists = present.map((m) => (m === 'A1' ? A1_POINTS : m === 'A3' ? A3_POINTS : B_POINTS));
+  const lists = present.map((m) => (m === 'A1' ? A1_POINTS : m === 'V' ? V_POINTS : m === 'A3' ? A3_POINTS : B_POINTS));
 
   return grid(...lists).map((xs) => Object.assign({}, ...xs) as Point);
 };
@@ -114,14 +166,20 @@ const pointsOf = (track: string, present: string[]): Point[] => {
 const idx = (k: RcKey, v: number) => v - rcBox[k].min;
 
 // one pair mapped into a stratum at a projection point (the genome, with its dormant values)
-export const mapSeed = (pair: SeedPair, stratum: string, point: Point, growth: Cfg['g']): { cfg: Cfg; genome: number[] } => {
+export const mapSeed = (
+  pair: SeedPair,
+  stratum: string,
+  point: Point,
+  growth: Cfg['g']
+): { cfg: Cfg; genome: number[] } => {
   const st = structureOf(stratum);
   const g = genomeOfPhenotype({ d1: pair.d1, g: { GDX: growth, VGT: growth }, first: 'D1' } as Quad, pair.controls);
 
   pinStructure(g, st);
-  if (st.track === 'T7')
+  if (st.track === 'T7' || st.track === 'T7V')
     for (const m of st.id.split('/')[1]!.split('+'))
-      for (const s of symbols) g[catGene(s, m === 'A1' ? 'a1' : m === 'A3' ? 'a3' : 'b')] = 1;
+      for (const s of symbols)
+        g[catGene(s, m === 'A1' || m === 'V' ? 'a1' : m === 'A3' ? 'a3' : 'b')] = m === 'V' ? 2 : 1;
 
   for (const s of symbols as readonly Sym[]) {
     const on = { a1: g[catGene(s, 'a1')]! !== 0, a3: g[catGene(s, 'a3')] === 1, b: g[catGene(s, 'b')] === 1 };
@@ -144,7 +202,7 @@ export const mapSeed = (pair: SeedPair, stratum: string, point: Point, growth: C
 
 export const informedSeeds = (stratum: string, replicate: number, growth: Cfg['g']): Seed[] => {
   const st = structureOf(stratum);
-  const present = st.track === 'T7' ? st.id.split('/')[1]!.split('+') : [];
+  const present = st.track === 'T7' || st.track === 'T7V' ? st.id.split('/')[1]!.split('+') : [];
   const points = pointsOf(st.track, present);
   const { pairs } = seedLibrary();
   const out: Seed[] = [];
@@ -155,7 +213,11 @@ export const informedSeeds = (stratum: string, replicate: number, growth: Cfg['g
     const point = points[(j + replicate - 1) % points.length]!;
     const m = mapSeed(pair, stratum, point, growth);
 
-    out.push({ label: `informed ${pair.label} @ ${JSON.stringify(point)} (${pair.provenance})`, cfg: m.cfg, genome: m.genome });
+    out.push({
+      label: `informed ${pair.label} @ ${JSON.stringify(point)} (${pair.provenance})`,
+      cfg: m.cfg,
+      genome: m.genome
+    });
   }
   for (const k of [replicate - 1, replicate]) {
     const point = points[k % points.length]!;

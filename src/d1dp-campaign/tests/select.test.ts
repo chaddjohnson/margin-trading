@@ -4,7 +4,16 @@
 // material label on the confirmation family; both Pareto sets; a member without a funded D1 lot never wins the risk front.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { type SEvidence, materialImprovement, paretoSets, primaryOf, q7, rolesOf, selectTrack, t0Reference } from '../select.ts';
+import {
+  type SEvidence,
+  materialImprovement,
+  paretoSets,
+  primaryOf,
+  q7,
+  rolesOf,
+  selectTrack,
+  t0Reference
+} from '../select.ts';
 
 const ev = (id: string, o: Partial<SEvidence> = {}): SEvidence => ({
   id,
@@ -25,7 +34,11 @@ const ev = (id: string, o: Partial<SEvidence> = {}): SEvidence => ({
 
 describe('the T0 reference and Q7', () => {
   it('the highest selection robust qualified T0 member; ties by lower selection p90 D1 loss', () => {
-    const t0 = [ev('a', { selectRobust: 210_000 }), ev('b', { selectRobust: 220_000, qualified16: false }), ev('c', { selectRobust: 210_000, selectP90D1: 7_000 })];
+    const t0 = [
+      ev('a', { selectRobust: 210_000 }),
+      ev('b', { selectRobust: 220_000, qualified16: false }),
+      ev('c', { selectRobust: 210_000, selectP90D1: 7_000 })
+    ];
 
     assert.equal(t0Reference(t0)!.id, 'c');
     assert.equal(t0Reference([ev('x', { qualified16: false })]), null);
@@ -59,7 +72,10 @@ describe('the primary rule', () => {
   });
 
   it('ties by higher selection robust net; nothing eligible → no qualifying improvement; no reference → refused', () => {
-    const ms = [ev('a', { selectRobust: 205_000, selectP90D1: 5_000, confirmP90D1: 5_000 }), ev('b', { selectRobust: 206_000, selectP90D1: 5_000, confirmP90D1: 5_000 })];
+    const ms = [
+      ev('a', { selectRobust: 205_000, selectP90D1: 5_000, confirmP90D1: 5_000 }),
+      ev('b', { selectRobust: 206_000, selectP90D1: 5_000, confirmP90D1: 5_000 })
+    ];
 
     assert.equal(primaryOf(ms, ref, nOrig).primary!.id, 'b');
     assert.equal(primaryOf([ev('z', { qualified16: false })], ref, nOrig).reason, 'no qualifying improvement');
@@ -67,7 +83,10 @@ describe('the primary rule', () => {
   });
 
   it('roles and the whole track record', () => {
-    const ms = [ev('profit', { centreNet: 400_000, selectRobust: 201_000, confirmP90D1: 7_000 }), ev('safe', { selectRobust: 200_000, selectP90D1: 4_000, confirmP90D1: 5_000 })];
+    const ms = [
+      ev('profit', { centreNet: 400_000, selectRobust: 201_000, confirmP90D1: 7_000 }),
+      ev('safe', { selectRobust: 200_000, selectP90D1: 4_000, confirmP90D1: 5_000 })
+    ];
     const r = rolesOf(ms, ref);
 
     assert.equal(r['actual-profit']!.id, 'profit');
@@ -93,7 +112,11 @@ describe('the material label and the Pareto sets', () => {
   });
 
   it('the risk front never admits a member without a funded D1 lot; the conventional front is non-dominated', () => {
-    const ms = [ev('noD1', { centreD1: null, centreNet: 500_000 }), ev('a', { centreNet: 300_000, centreD1: 5_000 }), ev('b', { centreNet: 280_000, centreD1: 6_000 })];
+    const ms = [
+      ev('noD1', { centreD1: null, centreNet: 500_000 }),
+      ev('a', { centreNet: 300_000, centreD1: 5_000 }),
+      ev('b', { centreNet: 280_000, centreD1: 6_000 })
+    ];
     const p = paretoSets(ms);
 
     assert.deepEqual(p.risk, ['a']);

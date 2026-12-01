@@ -12,10 +12,18 @@
 // track's strata count (9: T1, T5) divided over its three strata — ×3 every count above — so T0's aggregate independent and
 // informed effort equals the largest competing track's; every replicate round any track runs at a cutoff is mirrored
 // in T0 (one extra T0 round per extra track round, ×3). Requested ≠ fresh: archive hits are counted apart.
+//
+// REVISION 2 (AMENDMENTS.md AM1; the user's Assignment 3 brief §3.3, §4.3): T0 has FOUR strata and KEEPS the frozen
+// multiplier 3 on every count (12 stratum-equivalents against T1's / T5's 9 — at least as well funded as the largest
+// challenger; the extra control compute is the user's approval, challenger budgets unchanged). The multiplier is now a
+// constant (3), no longer derived from a strata ratio. T7V (conditional) receives T7's ordinary per-stratum counts at a
+// cutoff whose trigger fired. Replicate rounds (rounds.ts): round k of a stratum adds one replicate (T0: 3 per stratum),
+// numbered after the stage's base replicates; T0 runs round k on all four strata iff any stratum of any track runs round k
+// at that cutoff and stage (at most 2 rounds; a T7V round that T0 has not yet run is mirrored by a T0 matching round).
 import { budgets, laneWorstCase } from '../vg-l0-full-joint/budgets.ts';
 import type { Budget } from './search.ts';
 import type { CutoffKey } from './context.ts';
-import { type TrackId, structures, trackIds } from './tracks.ts';
+import { type TrackId, campaignStructures, conditionalTracks, trackIds, unconditionalTracks } from './tracks.ts';
 
 export type Kind = 'broad' | 'refine' | 'informed';
 
@@ -42,18 +50,36 @@ export const replicatesBase: Record<CutoffKey, { broad: number; refine: number; 
 export const maxRounds = 2; // extra replicate rounds per stratum, cutoff and stage (broad; informed at C24)
 export const roundThreshold = 0.02;
 
-// T0's matching multiplier: the largest track's strata ÷ T0's strata (9 / 3)
+// strata per track (revision 2: T0 4, T1 9, T1V 8, T3 3, T4 3, T5 9, T6 3, T7 7, T7V 4)
 export const strataPerTrack = Object.fromEntries(
-  trackIds.map((t) => [t, structures().filter((s) => s.track === t).length])
+  trackIds.map((t) => [t, campaignStructures().filter((s) => s.track === t).length])
 ) as Record<TrackId, number>;
-export const t0Multiplier =
-  Math.max(...trackIds.filter((t) => t !== 'T0').map((t) => strataPerTrack[t])) / strataPerTrack.T0;
+// T0's matching multiplier: FROZEN at 3 (revision 1 derived it as 9 / 3; revision 2 keeps the value over four strata)
+export const t0Multiplier = 3;
 
-if (!Number.isInteger(t0Multiplier) || t0Multiplier !== 3)
-  throw new Error(`T0's matching multiplier ${t0Multiplier} is not the frozen 3`);
+if (strataPerTrack.T0 !== 4 || strataPerTrack.T7V !== 4)
+  throw new Error(`revision 2 has 4 T0 and 4 T7V strata (found ${strataPerTrack.T0}, ${strataPerTrack.T7V})`);
+if (strataPerTrack.T0 * t0Multiplier < Math.max(...trackIds.filter((t) => t !== 'T0').map((t) => strataPerTrack[t])))
+  throw new Error("T0's stratum-equivalents fall below the largest challenger track's strata");
 
 export const replicatesOf = (track: TrackId, cutoff: CutoffKey, kind: Kind) =>
   replicatesBase[cutoff][kind] * (track === 'T0' ? t0Multiplier : 1);
+
+// one replicate round adds this many replicates per stratum (T0 ×3)
+export const replicatesPerRound = (track: TrackId) => (track === 'T0' ? t0Multiplier : 1);
+
+// the replicate seed numbers of a stage's base (round 0) and of its round k (1 … maxRounds), per stratum
+export const roundReplicates = (track: TrackId, cutoff: CutoffKey, kind: Kind, k: number): number[] => {
+  if (k === 0) return Array.from({ length: replicatesOf(track, cutoff, kind) }, (_v, i) => firstReplicate + i);
+  if (!(k >= 1 && k <= maxRounds)) throw new Error(`replicate round ${k} outside 1…${maxRounds}`);
+  if (kind === 'refine') throw new Error('refinement lanes have no replicate rounds');
+  if (kind === 'informed' && cutoff !== 'C24') throw new Error('informed lanes run at C24 only');
+
+  const n = replicatesPerRound(track);
+  const from = firstReplicate + replicatesOf(track, cutoff, kind) + (k - 1) * n;
+
+  return Array.from({ length: n }, (_v, i) => from + i);
+};
 
 // per-lane deterministic bounds (requested evaluations, rounded up to 1,000): broad no designs; refine ≤ 3 shortlisted
 // members of every broad replicate of the stratum (with rounds) + 2 focus seeds; informed ≤ 16 projected seeds + 2 focus
@@ -66,12 +92,14 @@ export const laneCaps: Record<Kind, number> = {
   informed: up(laneWorstCase(schedules.informed, 16 * 25 + 2 * 128, 2))
 };
 
-// The base plan's lane counts and requested-evaluation caps (planning; the measured pilot rates convert them to time)
-export const basePlan = () => {
-  const rows: { track: TrackId; strata: number; cutoff: CutoffKey; kind: Kind; lanes: number; capRequested: number }[] =
-    [];
+// The base plan's lane counts and requested-evaluation caps (planning; the measured pilot rates convert them to time).
+// `tracks`: the unconditional tracks (the base plan) or the conditional T7V (its plan if it is triggered at every cutoff).
+type PlanRow = { track: TrackId; strata: number; cutoff: CutoffKey; kind: Kind; lanes: number; capRequested: number };
 
-  for (const t of trackIds)
+export const basePlan = (tracks: readonly TrackId[] = unconditionalTracks) => {
+  const rows: PlanRow[] = [];
+
+  for (const t of tracks)
     for (const c of ['C19', 'C21', 'C23', 'C24'] as CutoffKey[])
       for (const k of ['broad', 'refine', 'informed'] as Kind[]) {
         const lanes = strataPerTrack[t] * replicatesOf(t, c, k);
@@ -88,21 +116,83 @@ export const basePlan = () => {
       }
   return rows;
 };
+export const conditionalPlan = () => basePlan(conditionalTracks);
 
-// the escalation ceiling: every stratum's two extra broad rounds (and two informed at C24), mirrored in T0
-export const escalationPlan = () => {
+// the escalation ceiling: every stratum's two extra broad rounds (and two informed at C24); T0 ×3 per stratum (its
+// mirrored rounds, including a T7V-matching round, are bounded by the same two rounds per cutoff and stage)
+export const escalationPlan = (tracks: readonly TrackId[] = unconditionalTracks) => {
   const rows: { track: TrackId; cutoff: CutoffKey; kind: Kind; lanes: number; capRequested: number }[] = [];
 
-  for (const t of trackIds)
+  for (const t of tracks)
     for (const c of ['C19', 'C21', 'C23', 'C24'] as CutoffKey[])
       for (const k of ['broad', 'informed'] as Kind[]) {
         if (k === 'informed' && c !== 'C24') continue;
 
-        const lanes = strataPerTrack[t] * maxRounds * (t === 'T0' ? t0Multiplier : 1);
+        const lanes = strataPerTrack[t] * maxRounds * replicatesPerRound(t);
 
         rows.push({ track: t, cutoff: c, kind: k, lanes, capRequested: lanes * laneCaps[k] });
       }
   return rows;
+};
+export const conditionalEscalationPlan = () => escalationPlan(conditionalTracks);
+
+const sum = <R extends { lanes: number; capRequested: number }>(rows: readonly R[]) => ({
+  lanes: rows.reduce((a, r) => a + r.lanes, 0),
+  capRequested: rows.reduce((a, r) => a + r.capRequested, 0)
+});
+
+// the exact accounting (integers) of revision 2: unconditional base, conditional T7V base (triggered at every cutoff),
+// the escalation ceilings, by track and cutoff
+export const planSummary = () => {
+  const base = basePlan();
+  const t7v = conditionalPlan();
+  const esc = escalationPlan();
+  const t7vEsc = conditionalEscalationPlan();
+  const by = <R extends { track: TrackId; lanes: number; capRequested: number }>(
+    rows: readonly R[],
+    key: (r: R) => string
+  ) => {
+    const out: Record<string, { lanes: number; capRequested: number }> = {};
+
+    for (const r of rows) {
+      const o = (out[key(r)] ??= { lanes: 0, capRequested: 0 });
+
+      o.lanes += r.lanes;
+      o.capRequested += r.capRequested;
+    }
+    return out;
+  };
+  const totals = {
+    base: sum(base),
+    conditionalBase: sum(t7v),
+    escalation: sum(esc),
+    conditionalEscalation: sum(t7vEsc)
+  };
+
+  return {
+    laneCaps,
+    replicatesBase,
+    t0Multiplier,
+    maxRounds,
+    roundThreshold,
+    strataPerTrack,
+    totals: {
+      ...totals,
+      unconditionalCeiling: totals.base.capRequested + totals.escalation.capRequested,
+      worstCaseCeiling:
+        totals.base.capRequested +
+        totals.conditionalBase.capRequested +
+        totals.escalation.capRequested +
+        totals.conditionalEscalation.capRequested
+    },
+    baseByTrack: by(base, (r) => r.track),
+    baseByCutoff: by(base, (r) => r.cutoff),
+    conditionalByCutoff: by(t7v, (r) => r.cutoff),
+    escalationByTrack: by(esc, (r) => r.track),
+    escalationByCutoff: by(esc, (r) => `${r.cutoff} ${r.kind}`),
+    conditionalEscalationByCutoff: by(t7vEsc, (r) => `${r.cutoff} ${r.kind}`),
+    rows: { base, conditionalBase: t7v, escalation: esc, conditionalEscalation: t7vEsc }
+  };
 };
 
 // pilot schedules: ENGINEERING ONLY (tiny neighbourhoods; every stage path once), never selection evidence

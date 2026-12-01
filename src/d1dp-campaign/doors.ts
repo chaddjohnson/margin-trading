@@ -19,6 +19,11 @@ import { type StudyDoor, openStudyDoor } from '../gpu-backend/doors.ts';
 import { type CutoffKey, STUDY, researchDir, resultsDir } from './context.ts';
 import { isCommitted, isSealed, rel } from './records.ts';
 
+// revision 2 (AMENDMENTS.md AM1): training and slice doors also require the sealed, committed revision-2 freeze and the
+// sealed, committed launch authorization (the stages verify both in full; the door checks their presence again)
+export const freezeFileR2 = path.join(resultsDir, 'protocol-freeze-r2.json');
+export const launchAuthorizationFile = path.join(resultsDir, 'authorization', 'campaign-launch.json');
+
 export const freezeFile = path.join(resultsDir, 'protocol-freeze.json');
 export const doorLog = path.join(resultsDir, 'doors.jsonl');
 export const selectionFile = (cut: CutoffKey) => path.join(resultsDir, 'selection', `${cut}.json`);
@@ -75,6 +80,8 @@ export const doorGuard = (name: StudyDoor, use: DoorUse, purpose: string, st: Do
   if (use === 'training') {
     if (name === 'FULL') throw new Error('FULL is never a training door');
     require_(freezeFile, `${name} (training)`);
+    require_(freezeFileR2, `${name} (training)`);
+    require_(launchAuthorizationFile, `${name} (training)`);
 
     const prev = trainingPrereq[name];
 
@@ -86,6 +93,8 @@ export const doorGuard = (name: StudyDoor, use: DoorUse, purpose: string, st: Do
     const cut = sliceOf[name];
 
     if (!cut) throw new Error(`${name} is not a slice door`);
+    require_(freezeFileR2, `${name} (${cut} next slice)`);
+    require_(launchAuthorizationFile, `${name} (${cut} next slice)`);
     require_(selectionFile(cut), `${name} (${cut} next slice)`);
     if (st.exists(sliceFile(cut)))
       throw new Error(`${name}: the ${cut} slice record is sealed; the official slice evaluation is not repeated`);

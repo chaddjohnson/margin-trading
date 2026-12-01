@@ -20,7 +20,16 @@ import type { Kind } from './budget.ts';
 import { structures } from './tracks.ts';
 import type { PilotShape } from './stages.ts';
 
-const one = ['T0/c-gated', 'T1/both/clamp', 'T1V/both/GDXret-VGTatr', 'T3/both', 'T4/adaptive/both', 'T5/sma/both', 'T6/cooldown/both', 'T7/A1+A3+B'];
+const one = [
+  'T0/c-gated',
+  'T1/both/clamp',
+  'T1V/both/GDXret-VGTatr',
+  'T3/both',
+  'T4/adaptive/both',
+  'T5/sma/both',
+  'T6/cooldown/both',
+  'T7/A1+A3+B'
+];
 const mix = [
   'T0/a-legacy',
   'T0/b-stops',
@@ -41,7 +50,13 @@ const mix = [
   'T7/A1+A3',
   'T7/A1+A3+B'
 ];
-const shape = (id: string, door: 'D19' | 'D24', kind: Kind, strata: string[], schedule: 'pilot' | 'study' = 'pilot'): PilotShape & { schedule: 'pilot' | 'study' } => ({
+const shape = (
+  id: string,
+  door: 'D19' | 'D24',
+  kind: Kind,
+  strata: string[],
+  schedule: 'pilot' | 'study' = 'pilot'
+): PilotShape & { schedule: 'pilot' | 'study' } => ({
   id,
   door,
   kind,
@@ -50,7 +65,26 @@ const shape = (id: string, door: 'D19' | 'D24', kind: Kind, strata: string[], sc
   schedule
 });
 
+// REVISION 2 (AMENDMENTS.md AM1): the new strata's ENGINEERING shapes on the official path (D19 / D24, pilot schedule):
+//   P2-D19-new / P2-D24-new  T0's four stop-presence strata and T7V's four strata, one lane each (reachability, the
+//                            official gate's revision-2 parity subjects, canonicalization, asymmetric quarters)
+//   P2-D24-informed          the informed path of T0/r2-both-stops and T7V/V+A3+B (the T7V projection)
+// The revision-1 shapes above keep their revision-1 strata (their sealed pilot records are unchanged).
+const newStrata = [
+  'T0/r2-neither',
+  'T0/r2-VGT-stop',
+  'T0/r2-GDX-stop',
+  'T0/r2-both-stops',
+  'T7V/V',
+  'T7V/V+B',
+  'T7V/V+A3',
+  'T7V/V+A3+B'
+];
+
 export const pilotShapes = (): Record<string, PilotShape & { schedule: 'pilot' | 'study' }> => ({
+  'P2-D19-new': shape('P2-D19-new', 'D19', 'broad', newStrata),
+  'P2-D24-new': shape('P2-D24-new', 'D24', 'broad', newStrata),
+  'P2-D24-informed': shape('P2-D24-informed', 'D24', 'informed', ['T0/r2-both-stops', 'T7V/V+A3+B']),
   'P-D19-all': shape(
     'P-D19-all',
     'D19',
@@ -58,8 +92,18 @@ export const pilotShapes = (): Record<string, PilotShape & { schedule: 'pilot' |
     structures().map((s) => s.id)
   ),
   'P-D24-mix': shape('P-D24-mix', 'D24', 'broad', mix),
-  'P-D24-informed': shape('P-D24-informed', 'D24', 'informed', ['T0/b-stops', 'T1/both/clamp', 'T1V/both/atr', 'T7/A1+A3+B']),
-  'P-D24-refine': shape('P-D24-refine', 'D24', 'refine', ['T0/c-gated', 'T3/both', 'T5/rebound/both', 'T6/cooldown/GDX']),
+  'P-D24-informed': shape('P-D24-informed', 'D24', 'informed', [
+    'T0/b-stops',
+    'T1/both/clamp',
+    'T1V/both/atr',
+    'T7/A1+A3+B'
+  ]),
+  'P-D24-refine': shape('P-D24-refine', 'D24', 'refine', [
+    'T0/c-gated',
+    'T3/both',
+    'T5/rebound/both',
+    'T6/cooldown/GDX'
+  ]),
   'TP-D19': shape('TP-D19', 'D19', 'broad', one, 'study'),
   'TP-D24': shape('TP-D24', 'D24', 'broad', one, 'study'),
   'R-D19': shape('R-D19', 'D19', 'broad', one)

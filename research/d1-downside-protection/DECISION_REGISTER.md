@@ -53,3 +53,14 @@ S1 staged stops, shadow eligibility, L1/L2, preemption, sizing changes, Growth g
   stratum's pins and allowed sets applied; mechanisms switched ON at the precommitted projection points); a pair appears
   once per stratum list (no duplicate weighting). Never used by an earlier fold or as chronological evidence.
 - Earlier folds never see a later-selected vector, the endorsement list's later-period choices or any validation outcome.
+
+## §A3. Assignment 3 decisions (the user's brief `brief/ASSIGNMENT_03.md`, sha256 `8d59ba3f…`, 2026-12-01)
+
+| ID | Decision (user) | Implementation |
+|---|---|---|
+| A3-1 | Proceed with the full D1 campaign (C19 → C24, slices, sequential verdict, C24, catalog freeze) after the mandatory corrections and gates; approve the base budget, escalation, the extra T0 and conditional T7V compute and per-job lossless compression; no new numerical participation gate, no Growth optimization, no deployment, no merge into `main` | campaign `PROTOCOL_R2.md`; the launch authorization `results/authorization/campaign-launch.json` (schema 1, bound to revision 2, ceiling 200 M requested; never FULL / post-validation / Assignment 4) |
+| A3-2 | Correction A: T0 = four disjoint stop-presence strata, gates free, multiplier 3 on every count; coverage proved at the effective-genome level | `tracks.ts` T0/r2-*; `tests/t0coverage.test.ts`; budget T0 26,124,000 base |
+| A3-3 | Correction B: T7V executable (V, V+B, V+A3, V+A3+B), trigger sealed before T7V work and the selection, pre-trigger and final T0 references, matching control rounds, no retroactive cancellation | `tracks.ts` T7V/*; `t7v.ts`; `rounds.ts`; `fold.ts` runTrigger / selectionOf |
+| A3-4 | R11 before launch: slice, sequential, catalog, validation interface, orchestration with sealed stage records | `slice.ts`, `sequential.ts`, `catalog.ts`, `validation.ts`, `plan.ts`, `tools/d1dp-campaign/orchestrate.ts`; `tests/orchestration.test.ts` |
+| A3-5 | Informed nominees (undefined in revision 1) = per track the primary and role holders by the same rules over its C24 informed-lane members only | `catalog.ts` (precommitted in revision 2 §11, before any result) |
+| A3-6 | The repository is private; the earlier email fragment in history is not a concern; no history rewrite | nothing changed |

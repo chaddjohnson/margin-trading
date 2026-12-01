@@ -34,7 +34,7 @@ import {
   screenGenomes,
   setFixedGrowth
 } from '../space.ts';
-import { checkStructures, structures } from '../tracks.ts';
+import { campaignStructures, checkStructures, structures } from '../tracks.ts';
 import type { D1RiskControls3 } from '../../d1-risk-controls-rc3/config.ts';
 import { strataPerTrack, t0Multiplier } from '../budget.ts';
 
@@ -69,13 +69,25 @@ describe('identity', () => {
 });
 
 describe('strata', () => {
-  it('45 strata in the protocol counts, each self-consistent', () => {
-    assert.equal(checkStructures(), 45);
-    assert.deepEqual(strataPerTrack, { T0: 3, T1: 9, T1V: 8, T3: 3, T4: 3, T5: 9, T6: 3, T7: 7 });
+  it('revision 1 keeps its 45 strata; revision 2 has 50 (46 unconditional + 4 conditional T7V), each self-consistent', () => {
+    assert.equal(structures().length, 45);
+    assert.deepEqual(
+      structures()
+        .map((s) => s.id)
+        .filter((id) => id.startsWith('T0/')),
+      ['T0/a-legacy', 'T0/b-stops', 'T0/c-gated']
+    );
+    assert.equal(checkStructures(), 50);
+    assert.deepEqual(strataPerTrack, { T0: 4, T1: 9, T1V: 8, T3: 3, T4: 3, T5: 9, T6: 3, T7: 7, T7V: 4 });
     assert.equal(t0Multiplier, 3);
+    // the unchanged tracks have identical structures in both revisions
+    const r1 = new Map(structures().map((s) => [s.id, s]));
+
+    for (const s of campaignStructures())
+      if (s.track !== 'T0' && s.track !== 'T7V') assert.deepStrictEqual(s, r1.get(s.id));
   });
 
-  for (const st of structures())
+  for (const st of [...structures(), ...campaignStructures().filter((s) => s.track === 'T0' || s.track === 'T7V')])
     it(`${st.id}: screens stay in the stratum, decode, round-trip and obey its mechanism pattern`, () => {
       const N = 48;
       const gs = screenGenomes(N, 'fine', 'test', st.id).map((x, i) => pinStratum(x, st, i, N));
@@ -119,6 +131,17 @@ describe('strata', () => {
           if (present.includes('B')) assert.ok(on('b').length >= 1);
           else assert.equal(on('b').length, 0);
           assert.equal(on('vol').length, 0);
+        }
+        if (st.track === 'T7V') {
+          const present = st.id.split('/')[1]!.split('+');
+
+          assert.equal(on('a1raw').length, 0, 'raw A1 never in T7V');
+          assert.ok(on('vol').length >= 1);
+          for (const s of on('vol')) assert.equal(r[s].ref, 'clamp');
+          if (present.includes('A3')) assert.ok(on('a3').length >= 1);
+          else assert.equal(on('a3').length, 0);
+          if (present.includes('B')) assert.ok(on('b').length >= 1);
+          else assert.equal(on('b').length, 0);
         }
       }
       assert.ok(ids.size >= N - 2, `${ids.size} distinct identities of ${N}`);

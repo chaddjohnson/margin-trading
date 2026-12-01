@@ -44,22 +44,42 @@ const byTie = (a: SEvidence, b: SEvidence) =>
 
 export const t0Reference = (t0: readonly SEvidence[]): SEvidence | null =>
   [...t0.filter((e) => e.qualified16)].sort(
-    (a, b) => b.selectRobust - a.selectRobust || a.selectP90D1 - b.selectP90D1 || b.centreNet - a.centreNet || (a.id < b.id ? -1 : 1)
+    (a, b) =>
+      b.selectRobust - a.selectRobust ||
+      a.selectP90D1 - b.selectP90D1 ||
+      b.centreNet - a.centreNet ||
+      (a.id < b.id ? -1 : 1)
   )[0] ?? null;
 
 export const q7 = (e: SEvidence, ref: SEvidence | null) => ref !== null && e.confirmP90D1 <= ref.confirmP90D1;
 
 export const qualified17 = (e: SEvidence, ref: SEvidence | null) => e.qualified16 && q7(e, ref);
 
-export const primaryOf = (members: readonly SEvidence[], ref: SEvidence | null, nOriginal: SEvidence, retention = 0.95) => {
-  if (!ref) return { primary: null, reason: 'no qualified T0 reference at this cutoff: Q7 and the matched rule cannot be applied' };
+export const primaryOf = (
+  members: readonly SEvidence[],
+  ref: SEvidence | null,
+  nOriginal: SEvidence,
+  retention = 0.95
+) => {
+  if (!ref)
+    return {
+      primary: null,
+      reason: 'no qualified T0 reference at this cutoff: Q7 and the matched rule cannot be applied'
+    };
 
   const eligible = members.filter(
-    (e) => qualified17(e, ref) && e.selectRobust >= retention * ref.selectRobust && e.selectRobust >= retention * nOriginal.selectRobust
+    (e) =>
+      qualified17(e, ref) &&
+      e.selectRobust >= retention * ref.selectRobust &&
+      e.selectRobust >= retention * nOriginal.selectRobust
   );
   const primary = [...eligible].sort((a, b) => a.selectP90D1 - b.selectP90D1 || byTie(a, b))[0] ?? null;
 
-  return { primary, reason: primary ? 'lowest selection p90 D1 loss among the retained' : 'no qualifying improvement', eligible: eligible.length };
+  return {
+    primary,
+    reason: primary ? 'lowest selection p90 D1 loss among the retained' : 'no qualifying improvement',
+    eligible: eligible.length
+  };
 };
 
 export const rolesOf = (members: readonly SEvidence[], ref: SEvidence | null) => {
@@ -69,8 +89,19 @@ export const rolesOf = (members: readonly SEvidence[], ref: SEvidence | null) =>
   return {
     'actual-profit': first([...q].sort((a, b) => b.centreNet - a.centreNet || byTie(a, b))),
     'robust-profit': first([...q].sort(byTie)),
-    balanced: first([...q].sort((a, b) => b.selectRobust / Math.max(1, b.selectP90D1) - a.selectRobust / Math.max(1, a.selectP90D1) || byTie(a, b))),
-    'lower-D1-loss': ref ? first([...q.filter((e) => e.selectRobust >= 0.95 * ref.selectRobust)].sort((a, b) => a.selectP90D1 - b.selectP90D1 || byTie(a, b))) : null
+    balanced: first(
+      [...q].sort(
+        (a, b) =>
+          b.selectRobust / Math.max(1, b.selectP90D1) - a.selectRobust / Math.max(1, a.selectP90D1) || byTie(a, b)
+      )
+    ),
+    'lower-D1-loss': ref
+      ? first(
+          [...q.filter((e) => e.selectRobust >= 0.95 * ref.selectRobust)].sort(
+            (a, b) => a.selectP90D1 - b.selectP90D1 || byTie(a, b)
+          )
+        )
+      : null
   };
 };
 
@@ -80,11 +111,19 @@ export const materialImprovement = (e: SEvidence, nOriginal: SEvidence) => {
   const lossOk = reduction >= 2_500 || pct >= 0.2;
   const profitOk = e.confirmRobust >= 0.95 * nOriginal.confirmRobust;
 
-  return { material: lossOk && profitOk, reduction, reductionPct: pct, robustRetention: e.confirmRobust / nOriginal.confirmRobust, lossOk, profitOk };
+  return {
+    material: lossOk && profitOk,
+    reduction,
+    reductionPct: pct,
+    robustRetention: e.confirmRobust / nOriginal.confirmRobust,
+    lossOk,
+    profitOk
+  };
 };
 
 const dominates = (a: number[], b: number[]) => a.every((x, i) => x <= b[i]!) && a.some((x, i) => x < b[i]!);
-const front = (xs: readonly SEvidence[], obj: (e: SEvidence) => number[]) => xs.filter((a) => !xs.some((b) => b !== a && dominates(obj(b), obj(a))));
+const front = (xs: readonly SEvidence[], obj: (e: SEvidence) => number[]) =>
+  xs.filter((a) => !xs.some((b) => b !== a && dominates(obj(b), obj(a))));
 
 export const paretoSets = (members: readonly SEvidence[]) => {
   const q = members.filter((e) => e.qualified16);
@@ -107,6 +146,8 @@ export const selectTrack = (members: readonly SEvidence[], t0: readonly SEvidenc
     sensitivity: { '90%': primaryOf(members, ref, nOriginal, 0.9), '100%': primaryOf(members, ref, nOriginal, 1) },
     roles: rolesOf(members, ref),
     pareto: paretoSets(members),
-    material: Object.fromEntries(members.filter((e) => qualified17(e, ref)).map((e) => [e.id, materialImprovement(e, nOriginal)]))
+    material: Object.fromEntries(
+      members.filter((e) => qualified17(e, ref)).map((e) => [e.id, materialImprovement(e, nOriginal)])
+    )
   };
 };

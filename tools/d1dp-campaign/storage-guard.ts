@@ -26,7 +26,8 @@ import path from 'node:path';
 import { laneCaps, pilotLaneCaps, type Kind } from '../../src/d1dp-campaign/budget.ts';
 import { pilotShapes } from '../../src/d1dp-campaign/pilot.ts';
 import { pilotJobName, searchJobName } from '../../src/d1dp-campaign/stages.ts';
-import { strataOfTrack, type TrackId } from '../../src/d1dp-campaign/tracks.ts';
+import { type TrackId } from '../../src/d1dp-campaign/tracks.ts';
+import { partOf } from '../../src/d1dp-campaign/fold.ts';
 import type { CutoffKey } from '../../src/d1dp-campaign/context.ts';
 import { repoRoot } from '../../src/gpu-backend/toolchain.ts';
 
@@ -100,17 +101,24 @@ const jobOf = (command: string[]) => {
     return { job: `${pilotJobName(id)}${suffix ? `-${suffix}` : ''}`, requestedCap: lanes * cap, fixedBytes: 0, resume };
   }
   if (sub === 'search') {
+    // revision 2: the part's strata and replicates come from the sealed records (fold.ts partOf), never the command line
     const cutoff = opt('cutoff', a) as CutoffKey;
     const track = opt('track', a) as TrackId;
     const kind = opt('kind', a) as Kind;
     const part = opt('part', a) ?? 'base';
-    const reps = (opt('replicates', a) ?? '1').split(',').length;
-    const lanes = strataOfTrack(track).length * reps;
+    const p = partOf(cutoff, track, kind, part);
+    const lanes = p.strata.length * p.replicates.length;
 
     return { job: searchJobName(cutoff, track, kind, part), requestedCap: lanes * laneCaps[kind], fixedBytes: 0, resume };
   }
-  if (sub === 'qualify' || sub === 'pilot-qualify')
-    return { job: `${sub}:${a.slice(1).join(' ')}`, requestedCap: 0, fixedBytes: 2 * GiB, resume };
+  if (sub === 'qualify') {
+    const part = opt('part', a) ?? 'main';
+
+    return { job: `qualify-${opt('cutoff', a)}-${opt('track', a)}${part === 'main' ? '' : `-${part}`}`, requestedCap: 0, fixedBytes: 4 * GiB, resume };
+  }
+  if (sub === 'slice') return { job: `${opt('cutoff', a)}-slice`, requestedCap: 0, fixedBytes: 1 * GiB, resume };
+  if (sub === 'pilot-qualify' || sub === 'pilot-slice') return { job: `${sub}:${a.slice(1).join(' ')}`, requestedCap: 0, fixedBytes: 2 * GiB, resume };
+  if (sub === 'validate') throw new Error('admit: the validation is Assignment 4 only');
   // no evaluation (plan, seeds, design, verify, refine-plan, select, freeze): nothing to reserve
   return { job: `${sub}`, requestedCap: 0, fixedBytes: 0, resume };
 };

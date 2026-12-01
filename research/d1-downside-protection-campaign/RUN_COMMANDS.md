@@ -50,3 +50,53 @@ $OFF qualify --cutoff C19 --track T1
 $OFF select --cutoff C19
 #   T0: --replicates ×3 (e.g. 201,202,203,204,205,206 at C19); informed: --cutoff C24 --kind informed only
 ```
+
+## Revision 2 (Assignment 3; PROTOCOL_R2.md, AMENDMENTS.md AM1) — supersedes the Assignment 3 block above
+
+The search parts' strata and replicates are read from sealed records (no `--replicates`); every campaign stage needs the
+sealed, committed revision-2 freeze and launch authorization, and the code closure committed. The ORCHESTRATOR runs the
+whole chain from the stage planner (it is the normal way to run Assignment 3):
+
+```bash
+NODE=/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+TS="--no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning"
+OFF="/usr/bin/env GPU_POLICY_PURPOSE=official-optimization $NODE --no-maglev --expose-gc --max-old-space-size=14000 --experimental-transform-types --disable-warning=ExperimentalWarning src/gpu-backend/officialRunner.ts research/d1-downside-protection-campaign src/d1dp-campaign/main.ts"
+
+# no evaluation
+$NODE $TS src/d1dp-campaign/main.ts plan                 # revision-2 plan (exact integers)
+$NODE $TS src/d1dp-campaign/main.ts next --all           # the stage planner's runnable steps, commit gates, blockers
+
+# governance (once each; refuse otherwise)
+$OFF freeze-revision --supersedes 0992427cd03984f67c116ccdec858b97f6aaa1089d42a636142720dff5dc7996 \
+  --old-protocol 68ac8b336ec9d68ac731c08d5dd89fbc68d6e6700102b17a903744c5e68d8278 \
+  --old-code f00f66d7198476c18ed722cd2668aadd0eea2676fd20670f70e4ee136b837fa3 \
+  --authority research/d1-downside-protection/brief/ASSIGNMENT_03.md \
+  --authority-sha 8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436 --entry AM1
+$OFF authorize-campaign --authority research/d1-downside-protection/brief/ASSIGNMENT_03.md \
+  --authority-sha 8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436 --ceiling 200000000
+
+# revision-2 engineering pilot (D19 / D24 pilot door; engineering only)
+tools/d1dp-campaign/guarded-launch.sh d1dpc-pilot-P2-D19-new $PWD/research/d1-downside-protection-campaign/results/logs/pilot-P2-D19-new.txt --wait -- $OFF pilot --shape P2-D19-new
+#   likewise --shape P2-D24-new | P2-D24-informed;  pilot-slice (job pilot-SL-D24)
+
+# the campaign: the orchestrator (one unit; it launches every evaluating stage through guarded-launch.sh)
+tools/d1-downside-protection/launch.sh d1dp-a3-orch $PWD/research/d1-downside-protection-campaign/results/logs/orchestrator.txt -- \
+  $NODE $TS tools/d1dp-campaign/orchestrate.ts
+#   stop gracefully: touch research/d1-downside-protection-campaign/results/logs/orchestrator.stop (running units finish)
+#   status: research/d1-downside-protection-campaign/results/logs/orchestrator-status.json; events: results/orchestrator/events.jsonl
+
+# the individual stages (what the orchestrator runs; each refuses out of order)
+$OFF search --cutoff C19 --track T1 --kind broad --part base         # parts: base | r1 | r2 (rounds) | m1 | m2 (T0 matching)
+$OFF round --cutoff C19 --stage broad --phase main --k 1             # phase t7v after a fired trigger; --stage informed at C24
+$OFF refine-plan --cutoff C19 --track T1
+$OFF search --cutoff C19 --track T1 --kind refine --part base
+$OFF qualify --cutoff C19 --track T1                                 # T0 matching: --track T0 --part match
+$OFF t7v-trigger --cutoff C19
+$OFF select --cutoff C19
+$OFF slice --cutoff C19                                              # C19 → D21, C21 → D23, C23 → D24
+$OFF sequential                                                      # after C23's slice; before C24 training
+$OFF catalog                                                         # after the C24 selection: the END of Assignment 3
+python3 -I tools/d1dp-campaign/compress-archive.py <job>; python3 -I tools/d1dp-campaign/stage-bundle.py <job>
+python3 -I tools/d1dp-campaign/stage-bundle.py --record <record path> <name>   # record-only stages
+# validate: Assignment 4 only (refuses without results/doors/FULL-authorization.json)
+```

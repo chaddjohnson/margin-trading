@@ -1,13 +1,16 @@
 // The campaign's door guard (src/d1dp-campaign/doors.ts) with an injected record state (no data is read): the official
 // runner refuses validation / FULL, an out-of-order cutoff, a slice before its selection and the pilot outside D19 / D24
 // or before the protocol freeze; and the fold order opens each door only after the sealed, committed record before it.
+// Revision 2: training and slice doors also need the sealed, committed revision-2 freeze and launch authorization.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   type DoorState,
   doorGuard,
   freezeFile,
+  freezeFileR2,
   frozenCatalogFile,
+  launchAuthorizationFile,
   fullAuthorizationFile,
   selectionFile,
   sequentialFile,
@@ -32,7 +35,7 @@ describe('the campaign door guard', () => {
   });
 
   it('training doors open in fold order only', () => {
-    const f = [freezeFile];
+    const f = [freezeFile, freezeFileR2, launchAuthorizationFile];
 
     doorGuard('D19', 'training', 'C19', state(f));
     refuses(() => doorGuard('D21', 'training', 'C21', state(f)), /slices\/C19\.json is not sealed/);
@@ -44,13 +47,29 @@ describe('the campaign door guard', () => {
     doorGuard('D24', 'training', 'C24', state([...f, sliceFile('C23'), sequentialFile]));
     refuses(() => doorGuard('FULL', 'training', 'x', state(f)), /never a training door/);
     refuses(() => doorGuard('D19', 'training', 'C19', state([])), /protocol-freeze\.json is not sealed/);
+    refuses(() => doorGuard('D19', 'training', 'C19', state([freezeFile])), /protocol-freeze-r2\.json is not sealed/);
+    refuses(
+      () => doorGuard('D19', 'training', 'C19', state([freezeFile, freezeFileR2])),
+      /campaign-launch\.json is not sealed/
+    );
+    refuses(
+      () => doorGuard('D19', 'training', 'C19', state(f, [freezeFile, freezeFileR2])),
+      /campaign-launch\.json is not committed/
+    );
   });
 
   it('a slice opens only after its selection and only once', () => {
-    refuses(() => doorGuard('D21', 'slice', 'C19 slice', state([])), /selection\/C19\.json is not sealed/);
-    doorGuard('D21', 'slice', 'C19 slice', state([selectionFile('C19')]));
+    const g = [freezeFileR2, launchAuthorizationFile];
+
+    refuses(() => doorGuard('D21', 'slice', 'C19 slice', state([])), /protocol-freeze-r2\.json is not sealed/);
+    refuses(() => doorGuard('D21', 'slice', 'C19 slice', state(g)), /selection\/C19\.json is not sealed/);
     refuses(
-      () => doorGuard('D21', 'slice', 'C19 slice', state([selectionFile('C19'), sliceFile('C19')])),
+      () => doorGuard('D21', 'slice', 'C19 slice', state([...g, selectionFile('C19')], g)),
+      /selection\/C19\.json is not committed/
+    );
+    doorGuard('D21', 'slice', 'C19 slice', state([...g, selectionFile('C19')]));
+    refuses(
+      () => doorGuard('D21', 'slice', 'C19 slice', state([...g, selectionFile('C19'), sliceFile('C19')])),
       /not repeated/
     );
     refuses(() => doorGuard('D19', 'slice', 'x', state([])), /not a slice door/);

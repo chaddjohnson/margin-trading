@@ -673,6 +673,9 @@ export const cfgDistance = (a: Cfg, b: Cfg) => {
 // factors     the protected screen factors: each screen position takes one combination of their values, balanced
 //             (Assignment 3's strata sequence: full cycles, then a greedy marginal/pairwise-balanced remainder)
 // asymmetric  (T7) two genes that must DIFFER on every 4th screen position (protected asymmetric exploration)
+// asymmetric2 (T7V, revision 2) a second such pair, applied on the positions i ≡ 2 (mod 4) (the first pair keeps i ≡ 0),
+//             so the T1V method pair and the restriction-method pair each receive their own protected quarter; a
+//             structure without it screens exactly as before
 
 export interface Factor {
   name: string;
@@ -689,6 +692,7 @@ export interface Structure {
   atLeastOne: readonly { name: string; genes: readonly number[]; on: readonly number[] }[];
   factors: readonly Factor[];
   asymmetric?: readonly [number, number];
+  asymmetric2?: readonly [number, number];
 }
 
 export const pinnedOfStructure = (st: Structure): Set<number> => new Set(st.fixed.keys());
@@ -792,15 +796,17 @@ export const pinStratum = (g: number[], st: Structure, i: number, n: number): nu
   const l = seq[i % seq.length]!;
 
   st.factors.forEach((f, j) => (g[f.gene] = f.values[l[j]!]!));
-  if (st.asymmetric && i % 4 === 0) {
-    const [a, b] = st.asymmetric;
 
+  const differ = ([a, b]: readonly [number, number]) => {
     if (g[a] === g[b]) {
       const xs = st.allowed.get(b) ?? Array.from({ length: levelsOf()[b]! }, (_v, x) => x);
 
       g[b] = xs[(xs.indexOf(g[b]!) + 1) % xs.length]!;
     }
-  }
+  };
+
+  if (st.asymmetric && i % 4 === 0) differ(st.asymmetric);
+  if (st.asymmetric2 && i % 4 === 2) differ(st.asymmetric2);
   return pinStructure(g, st);
 };
 
