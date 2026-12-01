@@ -1,0 +1,3794 @@
+{
+ "kind": "d1dp-campaign refinement plan",
+ "cutoff": "C19",
+ "track": "T4",
+ "broadLanes": 12,
+ "strata": {
+  "T4/adaptive/GDX": [
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R201#profit",
+    "cfg": {
+     "cell": "GB1.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 110,
+       "trailingBuyPercentage": 4,
+       "trailingStopPercentage": 72,
+       "maximumHoldDays": 19,
+       "tickWindowSize": 99,
+       "intradayLossBuffer": 22,
+       "pullback": 156,
+       "continuationWindow": 98
+      },
+      "VGT": {
+       "targetPercentChange": 85,
+       "trailingBuyPercentage": 1,
+       "trailingStopPercentage": 63,
+       "maximumHoldDays": 29,
+       "tickWindowSize": 116,
+       "intradayLossBuffer": 7,
+       "pullback": 187,
+       "continuationWindow": 111
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 34,
+         "activation": "entry-day"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 930,
+         "maxBlockSessions": 120
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 30,
+         "method": "adaptive",
+         "deeperTenths": 78,
+         "reboundTenths": 66,
+         "maxSessions": 236
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 155
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 32,
+         "progressTenths": 123
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 510,
+         "maxBlockSessions": 8
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R201#robust",
+    "cfg": {
+     "cell": "GC0.VB1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 144,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 88,
+       "intradayLossBuffer": 0,
+       "pullback": 199,
+       "continuationWindow": 99
+      },
+      "VGT": {
+       "targetPercentChange": 211,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 149,
+       "maximumHoldDays": 6,
+       "tickWindowSize": 165,
+       "intradayLossBuffer": 43,
+       "pullback": 192,
+       "continuationWindow": 89
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 247,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 84,
+         "method": "adaptive",
+         "deeperTenths": 78,
+         "reboundTenths": 60
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 136,
+         "activation": "entry-day"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 1,
+         "recoveryTenths": 520,
+         "maxBlockSessions": 250
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R201#balanced",
+    "cfg": {
+     "cell": "GB0.VD0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 140,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 8,
+       "tickWindowSize": 67,
+       "intradayLossBuffer": 55,
+       "pullback": 198,
+       "continuationWindow": 99
+      },
+      "VGT": {
+       "targetPercentChange": 221,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 149,
+       "maximumHoldDays": 17,
+       "tickWindowSize": 85,
+       "intradayLossBuffer": 44,
+       "pullback": 192,
+       "continuationWindow": 54
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 247,
+         "activation": "entry-day"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 85,
+         "method": "adaptive",
+         "deeperTenths": 78,
+         "reboundTenths": 47,
+         "maxSessions": 234
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 43,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 40,
+         "progressTenths": 147
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R202#profit",
+    "cfg": {
+     "cell": "GD1.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 108,
+       "trailingBuyPercentage": 26,
+       "trailingStopPercentage": 32,
+       "maximumHoldDays": 22,
+       "tickWindowSize": 48,
+       "intradayLossBuffer": 49,
+       "pullback": 56,
+       "continuationWindow": 90
+      },
+      "VGT": {
+       "targetPercentChange": 227,
+       "trailingBuyPercentage": 10,
+       "trailingStopPercentage": 61,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 242,
+       "intradayLossBuffer": 33,
+       "pullback": 124,
+       "continuationWindow": 185
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 247
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 45,
+         "progressTenths": 122
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 920,
+         "maxBlockSessions": 21
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 47,
+         "method": "adaptive",
+         "deeperTenths": 26,
+         "reboundTenths": 78,
+         "maxSessions": 44
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R202#robust",
+    "cfg": {
+     "cell": "GA0.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 97,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 25,
+       "tickWindowSize": 41,
+       "intradayLossBuffer": 49,
+       "pullback": 47,
+       "continuationWindow": 13
+      },
+      "VGT": {
+       "targetPercentChange": 222,
+       "trailingBuyPercentage": 34,
+       "trailingStopPercentage": 150,
+       "maximumHoldDays": 26,
+       "tickWindowSize": 233,
+       "intradayLossBuffer": 49,
+       "pullback": 156,
+       "continuationWindow": 182
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 19,
+         "method": "adaptive",
+         "deeperTenths": 99,
+         "reboundTenths": 27
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 195
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R202#profit order",
+    "cfg": {
+     "cell": "GD1.VA1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 108,
+       "trailingBuyPercentage": 26,
+       "trailingStopPercentage": 33,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 35,
+       "intradayLossBuffer": 49,
+       "pullback": 56,
+       "continuationWindow": 90
+      },
+      "VGT": {
+       "targetPercentChange": 227,
+       "trailingBuyPercentage": 10,
+       "trailingStopPercentage": 61,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 242,
+       "intradayLossBuffer": 33,
+       "pullback": 124,
+       "continuationWindow": 185
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 247
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 48,
+         "progressTenths": 134
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 920,
+         "maxBlockSessions": 21
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 47,
+         "method": "adaptive",
+         "deeperTenths": 26,
+         "reboundTenths": 78,
+         "maxSessions": 44
+        }
+       },
+       "D1:VGT": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 910,
+         "maxBlockSessions": 95
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R203#profit",
+    "cfg": {
+     "cell": "GC0.VA1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 80,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 31,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 44,
+       "intradayLossBuffer": 0,
+       "pullback": 85,
+       "continuationWindow": 123
+      },
+      "VGT": {
+       "targetPercentChange": 206,
+       "trailingBuyPercentage": 32,
+       "trailingStopPercentage": 138,
+       "maximumHoldDays": 12,
+       "tickWindowSize": 156,
+       "intradayLossBuffer": 29,
+       "pullback": 138,
+       "continuationWindow": 167
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 62,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 117,
+         "method": "adaptive",
+         "deeperTenths": 34,
+         "reboundTenths": 68,
+         "maxSessions": 55
+        }
+       },
+       "D1:VGT": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 960,
+         "maxBlockSessions": 193
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R203#balanced",
+    "cfg": {
+     "cell": "GC0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 85,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 31,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 43,
+       "intradayLossBuffer": 0,
+       "pullback": 85,
+       "continuationWindow": 123
+      },
+      "VGT": {
+       "targetPercentChange": 206,
+       "trailingBuyPercentage": 32,
+       "trailingStopPercentage": 139,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 156,
+       "intradayLossBuffer": 29,
+       "pullback": 138,
+       "continuationWindow": 167
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 42,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 119,
+         "method": "adaptive",
+         "deeperTenths": 51,
+         "reboundTenths": 68,
+         "maxSessions": 55
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R203#mechanism pattern alternative",
+    "cfg": {
+     "cell": "GA1.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 94,
+       "trailingBuyPercentage": 16,
+       "trailingStopPercentage": 31,
+       "maximumHoldDays": 21,
+       "tickWindowSize": 50,
+       "intradayLossBuffer": 37,
+       "pullback": 190,
+       "continuationWindow": 170
+      },
+      "VGT": {
+       "targetPercentChange": 221,
+       "trailingBuyPercentage": 34,
+       "trailingStopPercentage": 143,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 168,
+       "intradayLossBuffer": 10,
+       "pullback": 53,
+       "continuationWindow": 75
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 850,
+         "maxBlockSessions": 240
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 99,
+         "method": "adaptive",
+         "deeperTenths": 67,
+         "reboundTenths": 65
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 166
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 54,
+         "progressTenths": 10
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 600,
+         "maxBlockSessions": 66
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R204#profit",
+    "cfg": {
+     "cell": "GD1.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 103,
+       "trailingBuyPercentage": 5,
+       "trailingStopPercentage": 41,
+       "maximumHoldDays": 6,
+       "tickWindowSize": 83,
+       "intradayLossBuffer": 12,
+       "pullback": 107,
+       "continuationWindow": 180
+      },
+      "VGT": {
+       "targetPercentChange": 241,
+       "trailingBuyPercentage": 3,
+       "trailingStopPercentage": 130,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 216,
+       "intradayLossBuffer": 27,
+       "pullback": 55,
+       "continuationWindow": 183
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 124
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 19,
+         "progressTenths": 135
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 820,
+         "maxBlockSessions": 226
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 105,
+         "method": "adaptive",
+         "deeperTenths": 66,
+         "reboundTenths": 27,
+         "maxSessions": 92
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 108,
+         "activation": "entry-day"
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R204#robust",
+    "cfg": {
+     "cell": "GC0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 101,
+       "trailingBuyPercentage": 21,
+       "trailingStopPercentage": 33,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 60,
+       "intradayLossBuffer": 0,
+       "pullback": 63,
+       "continuationWindow": 68
+      },
+      "VGT": {
+       "targetPercentChange": 178,
+       "trailingBuyPercentage": 40,
+       "trailingStopPercentage": 138,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 38,
+       "intradayLossBuffer": 35,
+       "pullback": 150,
+       "continuationWindow": 10
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 187
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 32,
+         "method": "adaptive",
+         "deeperTenths": 99,
+         "reboundTenths": 64
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/GDX/R204#mechanism pattern alternative",
+    "cfg": {
+     "cell": "GC1.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 101,
+       "trailingBuyPercentage": 21,
+       "trailingStopPercentage": 38,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 58,
+       "intradayLossBuffer": 0,
+       "pullback": 46,
+       "continuationWindow": 97
+      },
+      "VGT": {
+       "targetPercentChange": 183,
+       "trailingBuyPercentage": 40,
+       "trailingStopPercentage": 136,
+       "maximumHoldDays": 4,
+       "tickWindowSize": 40,
+       "intradayLossBuffer": 45,
+       "pullback": 148,
+       "continuationWindow": 10
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 187
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 950,
+         "maxBlockSessions": 150
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 32,
+         "method": "adaptive",
+         "deeperTenths": 68,
+         "reboundTenths": 64
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 99
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/GDX/R202 rc3-363dd7d6b22af396",
+    "cfg": {
+     "cell": "GD1.VA1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 108,
+       "trailingBuyPercentage": 26,
+       "trailingStopPercentage": 33,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 35,
+       "intradayLossBuffer": 49,
+       "pullback": 56,
+       "continuationWindow": 90
+      },
+      "VGT": {
+       "targetPercentChange": 227,
+       "trailingBuyPercentage": 10,
+       "trailingStopPercentage": 61,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 242,
+       "intradayLossBuffer": 33,
+       "pullback": 124,
+       "continuationWindow": 185
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 247
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 48,
+         "progressTenths": 134
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 920,
+         "maxBlockSessions": 21
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 47,
+         "method": "adaptive",
+         "deeperTenths": 26,
+         "reboundTenths": 78,
+         "maxSessions": 44
+        }
+       },
+       "D1:VGT": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 910,
+         "maxBlockSessions": 95
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/GDX/R203 rc3-4bc63e2f7538330f",
+    "cfg": {
+     "cell": "GA1.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 94,
+       "trailingBuyPercentage": 16,
+       "trailingStopPercentage": 31,
+       "maximumHoldDays": 21,
+       "tickWindowSize": 50,
+       "intradayLossBuffer": 37,
+       "pullback": 190,
+       "continuationWindow": 170
+      },
+      "VGT": {
+       "targetPercentChange": 221,
+       "trailingBuyPercentage": 34,
+       "trailingStopPercentage": 143,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 168,
+       "intradayLossBuffer": 10,
+       "pullback": 53,
+       "continuationWindow": 75
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 850,
+         "maxBlockSessions": 240
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 99,
+         "method": "adaptive",
+         "deeperTenths": 67,
+         "reboundTenths": 65
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 166
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 54,
+         "progressTenths": 10
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 600,
+         "maxBlockSessions": 66
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   }
+  ],
+  "T4/adaptive/VGT": [
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R201#profit",
+    "cfg": {
+     "cell": "GC0.VA1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 150,
+       "trailingBuyPercentage": 12,
+       "trailingStopPercentage": 34,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 97,
+       "intradayLossBuffer": 0,
+       "pullback": 116,
+       "continuationWindow": 20
+      },
+      "VGT": {
+       "targetPercentChange": 140,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 128,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 25,
+       "intradayLossBuffer": 36,
+       "pullback": 168,
+       "continuationWindow": 149
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 234
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 690,
+         "maxBlockSessions": 197
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 58,
+         "method": "adaptive",
+         "deeperTenths": 61,
+         "reboundTenths": 27,
+         "maxSessions": 59
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R201#robust",
+    "cfg": {
+     "cell": "GC0.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 129,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 34,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 76,
+       "intradayLossBuffer": 0,
+       "pullback": 140,
+       "continuationWindow": 183
+      },
+      "VGT": {
+       "targetPercentChange": 226,
+       "trailingBuyPercentage": 11,
+       "trailingStopPercentage": 132,
+       "maximumHoldDays": 28,
+       "tickWindowSize": 202,
+       "intradayLossBuffer": 30,
+       "pullback": 186,
+       "continuationWindow": 169
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 99,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 83,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 49,
+         "progressTenths": 53
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 840,
+         "maxBlockSessions": 183
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 115,
+         "method": "adaptive",
+         "deeperTenths": 99,
+         "reboundTenths": 21,
+         "maxSessions": 216
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R201#balanced",
+    "cfg": {
+     "cell": "GD1.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 141,
+       "trailingBuyPercentage": 12,
+       "trailingStopPercentage": 47,
+       "maximumHoldDays": 29,
+       "tickWindowSize": 78,
+       "intradayLossBuffer": 21,
+       "pullback": 130,
+       "continuationWindow": 11
+      },
+      "VGT": {
+       "targetPercentChange": 193,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 133,
+       "maximumHoldDays": 15,
+       "tickWindowSize": 128,
+       "intradayLossBuffer": 20,
+       "pullback": 172,
+       "continuationWindow": 78
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 94,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 32,
+         "progressTenths": 89
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 220,
+         "maxBlockSessions": 97
+        }
+       },
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 102,
+         "method": "adaptive",
+         "deeperTenths": 36,
+         "reboundTenths": 26
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R202#profit",
+    "cfg": {
+     "cell": "GC1.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 144,
+       "trailingBuyPercentage": 1,
+       "trailingStopPercentage": 95,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 195,
+       "intradayLossBuffer": 0,
+       "pullback": 165,
+       "continuationWindow": 45
+      },
+      "VGT": {
+       "targetPercentChange": 179,
+       "trailingBuyPercentage": 46,
+       "trailingStopPercentage": 140,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 185,
+       "intradayLossBuffer": 0,
+       "pullback": 145,
+       "continuationWindow": 36
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 227
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 910,
+         "maxBlockSessions": 152
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 51,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 42,
+         "method": "adaptive",
+         "deeperTenths": 52,
+         "reboundTenths": 64
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R202#robust",
+    "cfg": {
+     "cell": "GB0.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 296,
+       "trailingBuyPercentage": 5,
+       "trailingStopPercentage": 67,
+       "maximumHoldDays": 19,
+       "tickWindowSize": 196,
+       "intradayLossBuffer": 10,
+       "pullback": 113,
+       "continuationWindow": 89
+      },
+      "VGT": {
+       "targetPercentChange": 230,
+       "trailingBuyPercentage": 13,
+       "trailingStopPercentage": 131,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 165,
+       "intradayLossBuffer": 0,
+       "pullback": 106,
+       "continuationWindow": 199
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 235,
+         "activation": "entry-day"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 125,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 41,
+         "method": "adaptive",
+         "deeperTenths": 22,
+         "reboundTenths": 25,
+         "maxSessions": 225
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R202#mechanism pattern alternative",
+    "cfg": {
+     "cell": "GB0.VC1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 295,
+       "trailingBuyPercentage": 4,
+       "trailingStopPercentage": 67,
+       "maximumHoldDays": 19,
+       "tickWindowSize": 199,
+       "intradayLossBuffer": 9,
+       "pullback": 104,
+       "continuationWindow": 89
+      },
+      "VGT": {
+       "targetPercentChange": 232,
+       "trailingBuyPercentage": 13,
+       "trailingStopPercentage": 137,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 169,
+       "intradayLossBuffer": 0,
+       "pullback": 105,
+       "continuationWindow": 189
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 235,
+         "activation": "entry-day"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 125,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 990,
+         "maxBlockSessions": 176
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 42,
+         "method": "adaptive",
+         "deeperTenths": 22,
+         "reboundTenths": 65,
+         "maxSessions": 223
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R203#profit",
+    "cfg": {
+     "cell": "GC1.VB1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 95,
+       "trailingBuyPercentage": 12,
+       "trailingStopPercentage": 34,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 43,
+       "intradayLossBuffer": 0,
+       "pullback": 58,
+       "continuationWindow": 77
+      },
+      "VGT": {
+       "targetPercentChange": 240,
+       "trailingBuyPercentage": 37,
+       "trailingStopPercentage": 48,
+       "maximumHoldDays": 4,
+       "tickWindowSize": 229,
+       "intradayLossBuffer": 23,
+       "pullback": 155,
+       "continuationWindow": 164
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 143
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 780,
+         "maxBlockSessions": 124
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 36,
+         "activation": "entry-day"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 660,
+         "maxBlockSessions": 125
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 36,
+         "method": "adaptive",
+         "deeperTenths": 74,
+         "reboundTenths": 66
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R203#robust",
+    "cfg": {
+     "cell": "GC0.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 86,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 34,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 41,
+       "intradayLossBuffer": 0,
+       "pullback": 48,
+       "continuationWindow": 45
+      },
+      "VGT": {
+       "targetPercentChange": 170,
+       "trailingBuyPercentage": 37,
+       "trailingStopPercentage": 48,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 78,
+       "intradayLossBuffer": 0,
+       "pullback": 49,
+       "continuationWindow": 167
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 155
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 30
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 35,
+         "method": "adaptive",
+         "deeperTenths": 74,
+         "reboundTenths": 40
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R203#balanced",
+    "cfg": {
+     "cell": "GA0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 290,
+       "trailingBuyPercentage": 19,
+       "trailingStopPercentage": 76,
+       "maximumHoldDays": 20,
+       "tickWindowSize": 215,
+       "intradayLossBuffer": 5,
+       "pullback": 104,
+       "continuationWindow": 93
+      },
+      "VGT": {
+       "targetPercentChange": 219,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 150,
+       "maximumHoldDays": 11,
+       "tickWindowSize": 109,
+       "intradayLossBuffer": 24,
+       "pullback": 117,
+       "continuationWindow": 97
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 68,
+         "method": "adaptive",
+         "deeperTenths": 41,
+         "reboundTenths": 68,
+         "maxSessions": 180
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R204#profit",
+    "cfg": {
+     "cell": "GC0.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 147,
+       "trailingBuyPercentage": 42,
+       "trailingStopPercentage": 45,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 62,
+       "intradayLossBuffer": 0,
+       "pullback": 131,
+       "continuationWindow": 153
+      },
+      "VGT": {
+       "targetPercentChange": 228,
+       "trailingBuyPercentage": 9,
+       "trailingStopPercentage": 77,
+       "maximumHoldDays": 14,
+       "tickWindowSize": 183,
+       "intradayLossBuffer": 33,
+       "pullback": 94,
+       "continuationWindow": 183
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 102,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 42,
+         "progressTenths": 98
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 550,
+         "maxBlockSessions": 62
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 107,
+         "method": "adaptive",
+         "deeperTenths": 25,
+         "reboundTenths": 16
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R204#robust",
+    "cfg": {
+     "cell": "GD1.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 142,
+       "trailingBuyPercentage": 29,
+       "trailingStopPercentage": 33,
+       "maximumHoldDays": 13,
+       "tickWindowSize": 69,
+       "intradayLossBuffer": 40,
+       "pullback": 146,
+       "continuationWindow": 191
+      },
+      "VGT": {
+       "targetPercentChange": 231,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 133,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 96,
+       "intradayLossBuffer": 0,
+       "pullback": 151,
+       "continuationWindow": 76
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 135
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 25,
+         "progressTenths": 124
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 160,
+         "maxBlockSessions": 41
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 169,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 48,
+         "method": "adaptive",
+         "deeperTenths": 23,
+         "reboundTenths": 66
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/VGT/R204#mechanism pattern alternative",
+    "cfg": {
+     "cell": "GC1.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 147,
+       "trailingBuyPercentage": 43,
+       "trailingStopPercentage": 45,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 62,
+       "intradayLossBuffer": 0,
+       "pullback": 131,
+       "continuationWindow": 153
+      },
+      "VGT": {
+       "targetPercentChange": 234,
+       "trailingBuyPercentage": 9,
+       "trailingStopPercentage": 77,
+       "maximumHoldDays": 14,
+       "tickWindowSize": 183,
+       "intradayLossBuffer": 33,
+       "pullback": 94,
+       "continuationWindow": 183
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 450,
+         "maxBlockSessions": 202
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 104,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 42,
+         "progressTenths": 98
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 550,
+         "maxBlockSessions": 62
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 107,
+         "method": "adaptive",
+         "deeperTenths": 25,
+         "reboundTenths": 16,
+         "maxSessions": 67
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/VGT/R203 rc3-4be142384114455b",
+    "cfg": {
+     "cell": "GC0.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 86,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 34,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 41,
+       "intradayLossBuffer": 0,
+       "pullback": 48,
+       "continuationWindow": 45
+      },
+      "VGT": {
+       "targetPercentChange": 170,
+       "trailingBuyPercentage": 37,
+       "trailingStopPercentage": 48,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 78,
+       "intradayLossBuffer": 0,
+       "pullback": 49,
+       "continuationWindow": 167
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 155
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 30
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 35,
+         "method": "adaptive",
+         "deeperTenths": 74,
+         "reboundTenths": 40
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/VGT/R204 rc3-00349b90af268592",
+    "cfg": {
+     "cell": "GC0.VD1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 147,
+       "trailingBuyPercentage": 42,
+       "trailingStopPercentage": 45,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 62,
+       "intradayLossBuffer": 0,
+       "pullback": 131,
+       "continuationWindow": 153
+      },
+      "VGT": {
+       "targetPercentChange": 228,
+       "trailingBuyPercentage": 9,
+       "trailingStopPercentage": 77,
+       "maximumHoldDays": 14,
+       "tickWindowSize": 183,
+       "intradayLossBuffer": 33,
+       "pullback": 94,
+       "continuationWindow": 183
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213
+        },
+        "hold": {
+         "mode": "disabled"
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 102,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 42,
+         "progressTenths": 98
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 4,
+         "recoveryTenths": 550,
+         "maxBlockSessions": 62
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 107,
+         "method": "adaptive",
+         "deeperTenths": 25,
+         "reboundTenths": 16
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   }
+  ],
+  "T4/adaptive/both": [
+   {
+    "label": "C19/broad/T4/adaptive/both/R201#profit",
+    "cfg": {
+     "cell": "GC0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 132,
+       "trailingBuyPercentage": 13,
+       "trailingStopPercentage": 33,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 87,
+       "intradayLossBuffer": 0,
+       "pullback": 134,
+       "continuationWindow": 42
+      },
+      "VGT": {
+       "targetPercentChange": 227,
+       "trailingBuyPercentage": 11,
+       "trailingStopPercentage": 129,
+       "maximumHoldDays": 24,
+       "tickWindowSize": 213,
+       "intradayLossBuffer": 5,
+       "pullback": 105,
+       "continuationWindow": 32
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 59
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 33,
+         "method": "adaptive",
+         "deeperTenths": 63,
+         "reboundTenths": 15
+        }
+       },
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 14,
+         "method": "adaptive",
+         "deeperTenths": 60,
+         "reboundTenths": 39
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R201#robust",
+    "cfg": {
+     "cell": "GC0.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 136,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 60,
+       "intradayLossBuffer": 0,
+       "pullback": 82,
+       "continuationWindow": 91
+      },
+      "VGT": {
+       "targetPercentChange": 229,
+       "trailingBuyPercentage": 5,
+       "trailingStopPercentage": 146,
+       "maximumHoldDays": 16,
+       "tickWindowSize": 160,
+       "intradayLossBuffer": 56,
+       "pullback": 137,
+       "continuationWindow": 134
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 82,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 78,
+         "method": "adaptive",
+         "deeperTenths": 96,
+         "reboundTenths": 78
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 75,
+         "activation": "entry-day"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 22,
+         "method": "adaptive",
+         "deeperTenths": 16,
+         "reboundTenths": 31,
+         "maxSessions": 109
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R201#balanced",
+    "cfg": {
+     "cell": "GA0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 254,
+       "trailingBuyPercentage": 23,
+       "trailingStopPercentage": 58,
+       "maximumHoldDays": 6,
+       "tickWindowSize": 125,
+       "intradayLossBuffer": 24,
+       "pullback": 80,
+       "continuationWindow": 27
+      },
+      "VGT": {
+       "targetPercentChange": 235,
+       "trailingBuyPercentage": 17,
+       "trailingStopPercentage": 133,
+       "maximumHoldDays": 7,
+       "tickWindowSize": 150,
+       "intradayLossBuffer": 41,
+       "pullback": 70,
+       "continuationWindow": 149
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 84,
+         "method": "adaptive",
+         "deeperTenths": 28,
+         "reboundTenths": 62
+        }
+       },
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 89,
+         "method": "adaptive",
+         "deeperTenths": 28,
+         "reboundTenths": 28
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R202#profit",
+    "cfg": {
+     "cell": "GC0.VB1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 84,
+       "trailingBuyPercentage": 15,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 23,
+       "intradayLossBuffer": 0,
+       "pullback": 55,
+       "continuationWindow": 113
+      },
+      "VGT": {
+       "targetPercentChange": 236,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 123,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 241,
+       "intradayLossBuffer": 60,
+       "pullback": 127,
+       "continuationWindow": 182
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 120,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 28,
+         "method": "adaptive",
+         "deeperTenths": 13,
+         "reboundTenths": 72
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 780,
+         "maxBlockSessions": 182
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 37,
+         "method": "adaptive",
+         "deeperTenths": 53,
+         "reboundTenths": 46,
+         "maxSessions": 228
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R202#balanced",
+    "cfg": {
+     "cell": "GA0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 243,
+       "trailingBuyPercentage": 23,
+       "trailingStopPercentage": 66,
+       "maximumHoldDays": 21,
+       "tickWindowSize": 61,
+       "intradayLossBuffer": 17,
+       "pullback": 103,
+       "continuationWindow": 41
+      },
+      "VGT": {
+       "targetPercentChange": 166,
+       "trailingBuyPercentage": 24,
+       "trailingStopPercentage": 146,
+       "maximumHoldDays": 18,
+       "tickWindowSize": 31,
+       "intradayLossBuffer": 2,
+       "pullback": 59,
+       "continuationWindow": 98
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 65,
+         "method": "adaptive",
+         "deeperTenths": 70,
+         "reboundTenths": 63,
+         "maxSessions": 70
+        }
+       },
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 12,
+         "method": "adaptive",
+         "deeperTenths": 96,
+         "reboundTenths": 75,
+         "maxSessions": 210
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R202#mechanism pattern alternative",
+    "cfg": {
+     "cell": "GC0.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 84,
+       "trailingBuyPercentage": 15,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 23,
+       "intradayLossBuffer": 0,
+       "pullback": 55,
+       "continuationWindow": 90
+      },
+      "VGT": {
+       "targetPercentChange": 236,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 115,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 241,
+       "intradayLossBuffer": 36,
+       "pullback": 127,
+       "continuationWindow": 182
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 103
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 28,
+         "method": "adaptive",
+         "deeperTenths": 58,
+         "reboundTenths": 72,
+         "maxSessions": 173
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213,
+         "activation": "entry-day"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 37,
+         "method": "adaptive",
+         "deeperTenths": 47,
+         "reboundTenths": 46
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R203#profit",
+    "cfg": {
+     "cell": "GD0.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 144,
+       "trailingBuyPercentage": 29,
+       "trailingStopPercentage": 35,
+       "maximumHoldDays": 12,
+       "tickWindowSize": 66,
+       "intradayLossBuffer": 25,
+       "pullback": 59,
+       "continuationWindow": 25
+      },
+      "VGT": {
+       "targetPercentChange": 208,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 124,
+       "maximumHoldDays": 20,
+       "tickWindowSize": 247,
+       "intradayLossBuffer": 11,
+       "pullback": 183,
+       "continuationWindow": 28
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 52
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 54,
+         "progressTenths": 121
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 99,
+         "method": "adaptive",
+         "deeperTenths": 54,
+         "reboundTenths": 43
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 128
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 25,
+         "method": "adaptive",
+         "deeperTenths": 79,
+         "reboundTenths": 52
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R203#robust",
+    "cfg": {
+     "cell": "GB0.VA1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 147,
+       "trailingBuyPercentage": 29,
+       "trailingStopPercentage": 37,
+       "maximumHoldDays": 12,
+       "tickWindowSize": 63,
+       "intradayLossBuffer": 21,
+       "pullback": 105,
+       "continuationWindow": 106
+      },
+      "VGT": {
+       "targetPercentChange": 226,
+       "trailingBuyPercentage": 16,
+       "trailingStopPercentage": 145,
+       "maximumHoldDays": 17,
+       "tickWindowSize": 72,
+       "intradayLossBuffer": 46,
+       "pullback": 36,
+       "continuationWindow": 199
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 149,
+         "activation": "entry-day"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 120,
+         "method": "adaptive",
+         "deeperTenths": 13,
+         "reboundTenths": 37,
+         "maxSessions": 140
+        }
+       },
+       "D1:VGT": {
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 470,
+         "maxBlockSessions": 134
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 57,
+         "method": "adaptive",
+         "deeperTenths": 14,
+         "reboundTenths": 21,
+         "maxSessions": 109
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R203#balanced",
+    "cfg": {
+     "cell": "GA0.VA0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 240,
+       "trailingBuyPercentage": 43,
+       "trailingStopPercentage": 81,
+       "maximumHoldDays": 25,
+       "tickWindowSize": 126,
+       "intradayLossBuffer": 49,
+       "pullback": 197,
+       "continuationWindow": 48
+      },
+      "VGT": {
+       "targetPercentChange": 202,
+       "trailingBuyPercentage": 29,
+       "trailingStopPercentage": 125,
+       "maximumHoldDays": 25,
+       "tickWindowSize": 226,
+       "intradayLossBuffer": 6,
+       "pullback": 158,
+       "continuationWindow": 68
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 76,
+         "method": "adaptive",
+         "deeperTenths": 34,
+         "reboundTenths": 47
+        }
+       },
+       "D1:VGT": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 54,
+         "method": "adaptive",
+         "deeperTenths": 65,
+         "reboundTenths": 37,
+         "maxSessions": 51
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R204#profit",
+    "cfg": {
+     "cell": "GC0.VC1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 149,
+       "trailingBuyPercentage": 26,
+       "trailingStopPercentage": 37,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 82,
+       "intradayLossBuffer": 0,
+       "pullback": 195,
+       "continuationWindow": 75
+      },
+      "VGT": {
+       "targetPercentChange": 197,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 122,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 158,
+       "intradayLossBuffer": 0,
+       "pullback": 182,
+       "continuationWindow": 158
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 137,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 116,
+         "method": "adaptive",
+         "deeperTenths": 74,
+         "reboundTenths": 50,
+         "maxSessions": 201
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 59
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 2,
+         "recoveryTenths": 400,
+         "maxBlockSessions": 216
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 20,
+         "method": "adaptive",
+         "deeperTenths": 35,
+         "reboundTenths": 52
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R204#robust",
+    "cfg": {
+     "cell": "GA0.VD0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 142,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 35,
+       "maximumHoldDays": 22,
+       "tickWindowSize": 54,
+       "intradayLossBuffer": 26,
+       "pullback": 44,
+       "continuationWindow": 173
+      },
+      "VGT": {
+       "targetPercentChange": 193,
+       "trailingBuyPercentage": 27,
+       "trailingStopPercentage": 148,
+       "maximumHoldDays": 11,
+       "tickWindowSize": 201,
+       "intradayLossBuffer": 0,
+       "pullback": 103,
+       "continuationWindow": 78
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 85,
+         "method": "adaptive",
+         "deeperTenths": 16,
+         "reboundTenths": 68
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 96
+        },
+        "hold": {
+         "mode": "adaptive",
+         "extendedHoldDays": 54,
+         "progressTenths": 31
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 42,
+         "method": "adaptive",
+         "deeperTenths": 53,
+         "reboundTenths": 24
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "C19/broad/T4/adaptive/both/R204#D1 gate alternative",
+    "cfg": {
+     "cell": "GC0.VC0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 149,
+       "trailingBuyPercentage": 26,
+       "trailingStopPercentage": 37,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 100,
+       "intradayLossBuffer": 0,
+       "pullback": 195,
+       "continuationWindow": 75
+      },
+      "VGT": {
+       "targetPercentChange": 197,
+       "trailingBuyPercentage": 28,
+       "trailingStopPercentage": 122,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 158,
+       "intradayLossBuffer": 0,
+       "pullback": 182,
+       "continuationWindow": 106
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 137,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 116,
+         "method": "adaptive",
+         "deeperTenths": 76,
+         "reboundTenths": 50,
+         "maxSessions": 201
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 55
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 55,
+         "method": "adaptive",
+         "deeperTenths": 35,
+         "reboundTenths": 52
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    }
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/both/R202 rc3-b16b25fed87f144d",
+    "cfg": {
+     "cell": "GC0.VB1",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 84,
+       "trailingBuyPercentage": 15,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 23,
+       "intradayLossBuffer": 0,
+       "pullback": 55,
+       "continuationWindow": 113
+      },
+      "VGT": {
+       "targetPercentChange": 236,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 123,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 241,
+       "intradayLossBuffer": 60,
+       "pullback": 127,
+       "continuationWindow": 182
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 120,
+         "activation": "entry-day"
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 28,
+         "method": "adaptive",
+         "deeperTenths": 13,
+         "reboundTenths": 72
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213
+        },
+        "declineGate": {
+         "mode": "on",
+         "losses": 3,
+         "recoveryTenths": 780,
+         "maxBlockSessions": 182
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 37,
+         "method": "adaptive",
+         "deeperTenths": 53,
+         "reboundTenths": 46,
+         "maxSessions": 228
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   },
+   {
+    "label": "focus C19/broad/T4/adaptive/both/R202 rc3-f187bdfbbc41e23a",
+    "cfg": {
+     "cell": "GC0.VB0",
+     "d1": {
+      "GDX": {
+       "targetPercentChange": 84,
+       "trailingBuyPercentage": 15,
+       "trailingStopPercentage": 30,
+       "maximumHoldDays": 3,
+       "tickWindowSize": 23,
+       "intradayLossBuffer": 0,
+       "pullback": 55,
+       "continuationWindow": 90
+      },
+      "VGT": {
+       "targetPercentChange": 236,
+       "trailingBuyPercentage": 30,
+       "trailingStopPercentage": 115,
+       "maximumHoldDays": 9,
+       "tickWindowSize": 241,
+       "intradayLossBuffer": 36,
+       "pullback": 127,
+       "continuationWindow": 182
+      }
+     },
+     "controls": {
+      "version": 3,
+      "books": {
+       "D1:GDX": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 103
+        },
+        "hold": {
+         "mode": "disabled"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 28,
+         "method": "adaptive",
+         "deeperTenths": 58,
+         "reboundTenths": 72,
+         "maxSessions": 173
+        }
+       },
+       "D1:VGT": {
+        "protectiveStop": {
+         "mode": "on",
+         "stopDistanceTenths": 213,
+         "activation": "entry-day"
+        },
+        "reentry": {
+         "mode": "on",
+         "severityTenths": 37,
+         "method": "adaptive",
+         "deeperTenths": 47,
+         "reboundTenths": 46
+        }
+       }
+      }
+     },
+     "g": {
+      "entryMethod": "rise_from_recent_low",
+      "advanceFromRecentLowPercent": 5.6,
+      "recentLowLookbackBars": 84,
+      "trendFilterEnabled": false,
+      "eligibilityEnabled": true,
+      "eligibilityPolicy": "time_limited",
+      "eligibilityMaxAgeSessions": 20,
+      "drawdownRecoveryGateEnabled": true,
+      "dipLookbackSessions": 64,
+      "dipThresholdPercent": 11.9,
+      "recoveryRetracementPercent": 44.9,
+      "recoveryConfirmationSessions": 5,
+      "trailingStopPercent": 5.7,
+      "maximumHoldEnabled": true,
+      "maximumHoldDays": 22,
+      "intradayLossBufferEnabled": false,
+      "initialStopEnabled": true,
+      "initialStopAtrSessions": 16,
+      "initialStopAtrMultiple": 1.2,
+      "retentionEnabled": false,
+      "continuationEnabled": true,
+      "continuationMethod": "classic_d1",
+      "continuationWindowSessions": 67,
+      "classicPullbackPercent": 11.2,
+      "classicReboundPercent": 2.96,
+      "costBpsPerSide": 5
+     }
+    },
+    "focus": true
+   }
+  ]
+ }
+}
