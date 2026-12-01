@@ -1,5 +1,13 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
+**Updated:** 2026-12-01T18:53:46Z (UTC, `date -u`) · **Assignment 3: INCOMPLETE — the campaign is RUNNING** (orchestrator unit
+`d1dp-a3-orch`). The authoritative Assignment 3 checkpoint is the campaign's
+`research/d1-downside-protection-campaign/RESEARCH_RECOVERY.md` (read it first). Assignments 1 and 2: COMPLETE (preserved
+below). Brief: `brief/ASSIGNMENT_03.md` sha256 `8d59ba3f…`; decisions `DECISION_REGISTER.md` §A3; program amendment AM2.
+
+---
+
+# (Assignment 2 checkpoint, preserved)
 **Updated:** 2026-12-01T17:20:38Z (UTC, `date -u`) · **Assignment 2: COMPLETE** (engineering acceptance, campaign protocol,
 bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (preserved verbatim in §A1 below).
 
