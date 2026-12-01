@@ -126,3 +126,28 @@ within scope and the applicable procedure rerun."
   repository preflight test also reported that the D1 downside-protection campaign's draft adoption recorded an outdated
   `PROTOCOL.md` hash (`530dd89e…`; the protocol is not frozen). It was re-adopted (`68ac8b33…`) in its own
   directory. Otherwise that test would fail after the new record.
+
+## AM6 — the generator's S1 declaration names client.ts; steps 35–38 rerun (2026-12-01T15:13:17Z)
+
+- **Found:** attempt 2 of the chain completed at 2026-12-01T15:10:06Z with every step passing (log
+  `results/logs/final-chain.txt`). The generator (`tools/gpu-phase10/accept.ts`, 15:10:20Z) then reported every gate
+  PASS except S1 ("the evaluation change is exactly the declared one"). Its declared host-group change list predates
+  AM2: it lists batch, compat, encode, layout, pool and toolchain, but not `src/gpu-backend/client.ts`, the host-path
+  fix of AM2. This is the same copied-list defect that AM3 fixed in `integrity.ts`. The measured change set equals
+  the declared CUDA and CPU changes plus exactly `client.ts` in the host group, nothing else. The generator wrote the
+  failed draft `results/acceptance-not-accepted.json` (the record in force was not touched).
+- **Change:** `DECLARED.hostChanged` adds `src/gpu-backend/client.ts`, and the gate's name says "client (AM2)".
+  `accept.ts` sha256 `0a40d4d917b19e44b6da12037cc860e6bb745bba28fd7b90ef0bdef11b16c194` →
+  `493877cc2990dab904f19fdfb47274b5b382848cfac940611a8fd50bd3579d36`. A `--dry-run` on the edited tree: S1 PASS.
+  The only blocker is that the generator itself is not yet committed.
+- **Procedure:** the generator belongs to the record's pinned policy group, not to the binary's digest. The binary
+  `1d517e6e…` and every evaluation result stay valid. This is an enforcement-only change (PARITY_CHECKLIST §2a). The
+  negative and tamper suites (E3 and E4) must run on the final pinned files: their gates compare every pinned path
+  between the suite's HEAD and the record's HEAD. So the chain resumes with `START=35`, which reruns the negative
+  suite, the tamper suite, the reliability run and the tests step. It was not stopped by a failure, so this is a resume
+  after a generator fix.
+- **Preserved:** the outputs of attempt 2's steps 35–38 and the failed draft are under `results/attempt-2-pre-am6/`
+  (MANIFEST.json `d9462f27bdfe297f4c65e951460d65f4adcec4a0101025940f79e55b98a7f313`: 49 files, 644,092 bytes, each with its sha256). They are superseded only because of the generator's pin. Their verdicts were:
+  negative 82/82, tamper 23/23, reliability ok, tests complete.
+- **Pre-check lesson:** S1 depends only on the tree, so `accept.ts --dry-run` would have shown this before the chain
+  started. Future acceptances add the generator's dry-run to the pre-checks.

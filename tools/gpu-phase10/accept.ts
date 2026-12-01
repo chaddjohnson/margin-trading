@@ -78,11 +78,12 @@ const PREV_SHA = '9ebb33ce8620dead93ebab349a8263ad3ca8bbc676861771724a745ef2361b
 gate('S0 the superseded record is the accepted Phase 9 record (out-of-repository sha256)', null, sha(supersededFile) === PREV_SHA && prev.status === 'ACCEPTED', sha(supersededFile).slice(0, 16));
 
 // ----- S1 the change is exactly the declared one: CUDA gb.h, gb_d1.cuh, gb_pool.cuh; CPU closure: RC 3's five files added
-// (no other closure file changed); host group: batch, compat, encode, layout, pool, toolchain -----
+// (no other closure file changed); host group: batch, client (amendment AM6: client.ts is AM2's host-path fix), compat,
+// encode, layout, pool, toolchain -----
 const DECLARED = {
   cudaChanged: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh', 'src/gpu-backend/cuda/gb_pool.cuh'],
   cpuAdded: ['src/d1-risk-controls-rc3/book.ts', 'src/d1-risk-controls-rc3/config.ts', 'src/d1-risk-controls-rc3/evaluate.ts', 'src/d1-risk-controls-rc3/risk.ts', 'src/d1-risk-controls-rc3/run.ts'],
-  hostChanged: ['src/gpu-backend/batch.ts', 'src/gpu-backend/compat.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/pool.ts', 'src/gpu-backend/toolchain.ts']
+  hostChanged: ['src/gpu-backend/batch.ts', 'src/gpu-backend/client.ts', 'src/gpu-backend/compat.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/pool.ts', 'src/gpu-backend/toolchain.ts']
 };
 {
   const pinOf = (g: { files: { path: string; sha256: string }[] }) => new Map(g.files.map((f) => [f.path, f.sha256]));
@@ -97,7 +98,7 @@ const DECLARED = {
   const same = (a: string[], b: string[]) => JSON.stringify(a) === JSON.stringify([...b].sort());
 
   gate(
-    'S1 the evaluation change is exactly the declared one (CUDA: gb.h, gb_d1.cuh, gb_pool.cuh; CPU closure: RC 3 book, config, evaluate, risk, run added, nothing else changed; host group: batch, compat, encode, layout, pool, toolchain)',
+    'S1 the evaluation change is exactly the declared one (CUDA: gb.h, gb_d1.cuh, gb_pool.cuh; CPU closure: RC 3 book, config, evaluate, risk, run added, nothing else changed; host group: batch, client (AM2), compat, encode, layout, pool, toolchain)',
     null,
     same(cuda.changed, DECLARED.cudaChanged) && cuda.added.length === 0 && cuda.removed.length === 0 &&
       cpu.changed.length === 0 && same(cpu.added, DECLARED.cpuAdded) && cpu.removed.length === 0 &&

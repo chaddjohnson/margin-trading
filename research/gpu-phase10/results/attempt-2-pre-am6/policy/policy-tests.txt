@@ -1,0 +1,960 @@
+TAP version 13
+# Subtest: d1RiskOf
+    # Subtest: no funded D1 lot gives null (never zero), whatever Growth lost
+    ok 1 - no funded D1 lot gives null (never zero), whatever Growth lost
+      ---
+      duration_ms: 0.380612
+      type: 'test'
+      ...
+    # Subtest: the maximum over the two D1 books only; Growth excluded even when it is the worst
+    ok 2 - the maximum over the two D1 books only; Growth excluded even when it is the worst
+      ---
+      duration_ms: 0.235571
+      type: 'test'
+      ...
+    1..2
+ok 1 - d1RiskOf
+  ---
+  duration_ms: 1.210168
+  type: 'suite'
+  ...
+# Subtest: checkD1Risk refuses every inconsistency
+    # Subtest: the valid value passes
+    ok 1 - the valid value passes
+      ---
+      duration_ms: 0.222832
+      type: 'test'
+      ...
+    # Subtest: a missing field
+    ok 2 - a missing field
+      ---
+      duration_ms: 0.356102
+      type: 'test'
+      ...
+    # Subtest: an extra field
+    ok 3 - an extra field
+      ---
+      duration_ms: 0.10734
+      type: 'test'
+      ...
+    # Subtest: a missing book
+    ok 4 - a missing book
+      ---
+      duration_ms: 0.06984
+      type: 'test'
+      ...
+    # Subtest: a negative loss
+    ok 5 - a negative loss
+      ---
+      duration_ms: 0.099891
+      type: 'test'
+      ...
+    # Subtest: a non-finite loss
+    ok 6 - a non-finite loss
+      ---
+      duration_ms: 0.086581
+      type: 'test'
+      ...
+    # Subtest: liquidation below marked
+    ok 7 - liquidation below marked
+      ---
+      duration_ms: 0.0781
+      type: 'test'
+      ...
+    # Subtest: a loss without a lot
+    ok 8 - a loss without a lot
+      ---
+      duration_ms: 0.104471
+      type: 'test'
+      ...
+    # Subtest: a fractional lot count
+    ok 9 - a fractional lot count
+      ---
+      duration_ms: 0.078121
+      type: 'test'
+      ...
+    # Subtest: a wrong funded count
+    ok 10 - a wrong funded count
+      ---
+      duration_ms: 0.06892
+      type: 'test'
+      ...
+    # Subtest: a wrong D1 maximum
+    ok 11 - a wrong D1 maximum
+      ---
+      duration_ms: 0.097111
+      type: 'test'
+      ...
+    # Subtest: a null D1 maximum with D1 lots
+    ok 12 - a null D1 maximum with D1 lots
+      ---
+      duration_ms: 0.068721
+      type: 'test'
+      ...
+    # Subtest: a four-book maximum other than the envelope
+    ok 13 - a four-book maximum other than the envelope
+      ---
+      duration_ms: 0.04839
+      type: 'test'
+      ...
+    1..13
+ok 2 - checkD1Risk refuses every inconsistency
+  ---
+  duration_ms: 1.837022
+  type: 'suite'
+  ...
+# Subtest: riskOf3 on random RC 3 / T1V portfolios of synthetic doors
+    # Subtest: envelope = the established reference; per-book counts = funded lots; four-book max = envelope; valid; the record unchanged
+    ok 1 - envelope = the established reference; per-book counts = funded lots; four-book max = envelope; valid; the record unchanged
+      ---
+      duration_ms: 533.569816
+      type: 'test'
+      ...
+    1..1
+ok 3 - riskOf3 on random RC 3 / T1V portfolios of synthetic doors
+  ---
+  duration_ms: 533.669967
+  type: 'suite'
+  ...
+# Subtest: the encoder
+    # Subtest: refuses a d1Risk request without the risk envelope
+    ok 1 - refuses a d1Risk request without the risk envelope
+      ---
+      duration_ms: 8.808077
+      type: 'test'
+      ...
+    1..1
+ok 4 - the encoder
+  ---
+  duration_ms: 8.910878
+  type: 'suite'
+  ...
+# Subtest: T1V volatility estimate
+    # Subtest: ret and atr equal a hand computation (ascending sessions, completed only); warm-up is NaN
+    ok 1 - ret and atr equal a hand computation (ascending sessions, completed only); warm-up is NaN
+      ---
+      duration_ms: 0.576594
+      type: 'test'
+      ...
+    # Subtest: causal: changing session s or any later session never changes the estimate for s
+    ok 2 - causal: changing session s or any later session never changes the estimate for s
+      ---
+      duration_ms: 0.247422
+      type: 'test'
+      ...
+    # Subtest: the threshold is max(z σ √k / 10, 1%); a flat history uses the floor; warm-up gives no threshold
+    ok 3 - the threshold is max(z σ √k / 10, 1%); a flat history uses the floor; warm-up gives no threshold
+      ---
+      duration_ms: 0.397752
+      type: 'test'
+      ...
+    1..3
+ok 5 - T1V volatility estimate
+  ---
+  duration_ms: 1.917193
+  type: 'suite'
+  ...
+# Subtest: T1V decline exit
+    # Subtest: an equal decline exits in a calm regime and not in a volatile one
+    ok 1 - an equal decline exits in a calm regime and not in a volatile one
+      ---
+      duration_ms: 4.745291
+      type: 'test'
+      ...
+    # Subtest: no trigger during the warm-up (n + 1 completed sessions needed); the raw A1 does trigger
+    ok 2 - no trigger during the warm-up (n + 1 completed sessions needed); the raw A1 does trigger
+      ---
+      duration_ms: 0.835756
+      type: 'test'
+      ...
+    # Subtest: a gap-down: the signal is the first minute’s close and the fill is the next trade (not a loss cap)
+    ok 3 - a gap-down: the signal is the first minute’s close and the fill is the next trade (not a loss cap)
+      ---
+      duration_ms: 0.357792
+      type: 'test'
+      ...
+    # Subtest: entry-day activation exits a same-session collapse after the fill; next-session waits for the next session
+    ok 4 - entry-day activation exits a same-session collapse after the fill; next-session waits for the next session
+      ---
+      duration_ms: 0.759245
+      type: 'test'
+      ...
+    # Subtest: a signal in the last minute carries to the next opening trade
+    ok 5 - a signal in the last minute carries to the next opening trade
+      ---
+      duration_ms: 0.445763
+      type: 'test'
+      ...
+    # Subtest: A1 precedence: a protective stop reached in the signal minute wins
+    ok 6 - A1 precedence: a protective stop reached in the signal minute wins
+      ---
+      duration_ms: 0.569444
+      type: 'test'
+      ...
+    1..6
+ok 6 - T1V decline exit
+  ---
+  duration_ms: 8.074402
+  type: 'suite'
+  ...
+# Subtest: T1V configuration
+    # Subtest: validation: declineTenths absent, reference clamp, method and limits
+    ok 1 - validation: declineTenths absent, reference clamp, method and limits
+      ---
+      duration_ms: 1.239668
+      type: 'test'
+      ...
+    # Subtest: canonical form keeps the scale; raw A1 has none; distinct behaviour ⇒ distinct identity and key
+    ok 2 - canonical form keeps the scale; raw A1 has none; distinct behaviour ⇒ distinct identity and key
+      ---
+      duration_ms: 3.710414
+      type: 'test'
+      ...
+    1..2
+ok 7 - T1V configuration
+  ---
+  duration_ms: 5.081892
+  type: 'suite'
+  ...
+# Subtest: T1V causality and determinism
+    # Subtest: 60 random paths × random T1V controls: a truncated history reproduces the full run’s decisions; reruns identical
+    ok 1 - 60 random paths × random T1V controls: a truncated history reproduces the full run’s decisions; reruns identical
+      ---
+      duration_ms: 47.323006
+      type: 'test'
+      ...
+    1..1
+ok 8 - T1V causality and determinism
+  ---
+  duration_ms: 47.430726
+  type: 'suite'
+  ...
+# Subtest: identity
+    # Subtest: N/original through the campaign genome: its registered identity and Assignment 3 archive key
+    ok 1 - N/original through the campaign genome: its registered identity and Assignment 3 archive key
+      ---
+      duration_ms: 2.047213
+      type: 'test'
+      ...
+    # Subtest: inactive conditional genes never create a second identity
+    ok 2 - inactive conditional genes never create a second identity
+      ---
+      duration_ms: 0.787005
+      type: 'test'
+      ...
+    1..2
+ok 9 - identity
+  ---
+  duration_ms: 3.473583
+  type: 'suite'
+  ...
+# Subtest: strata
+    # Subtest: 45 strata in the protocol counts, each self-consistent
+    ok 1 - 45 strata in the protocol counts, each self-consistent
+      ---
+      duration_ms: 2.297875
+      type: 'test'
+      ...
+    # Subtest: T0/a-legacy: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 2 - T0/a-legacy: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 30.380316
+      type: 'test'
+      ...
+    # Subtest: T0/b-stops: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 3 - T0/b-stops: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 31.652845
+      type: 'test'
+      ...
+    # Subtest: T0/c-gated: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 4 - T0/c-gated: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 29.639891
+      type: 'test'
+      ...
+    # Subtest: T1/GDX/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 5 - T1/GDX/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 33.372455
+      type: 'test'
+      ...
+    # Subtest: T1/VGT/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 6 - T1/VGT/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 27.430557
+      type: 'test'
+      ...
+    # Subtest: T1/both/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 7 - T1/both/clamp: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 30.660628
+      type: 'test'
+      ...
+    # Subtest: T1/GDX/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 8 - T1/GDX/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 26.743453
+      type: 'test'
+      ...
+    # Subtest: T1/VGT/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 9 - T1/VGT/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 28.602285
+      type: 'test'
+      ...
+    # Subtest: T1/both/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 10 - T1/both/full: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 28.740226
+      type: 'test'
+      ...
+    # Subtest: T1/GDX/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 11 - T1/GDX/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 21.054016
+      type: 'test'
+      ...
+    # Subtest: T1/VGT/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 12 - T1/VGT/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 27.369257
+      type: 'test'
+      ...
+    # Subtest: T1/both/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 13 - T1/both/market: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 29.510711
+      type: 'test'
+      ...
+    # Subtest: T1V/GDX/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 14 - T1V/GDX/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 27.562398
+      type: 'test'
+      ...
+    # Subtest: T1V/GDX/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 15 - T1V/GDX/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 31.454883
+      type: 'test'
+      ...
+    # Subtest: T1V/VGT/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 16 - T1V/VGT/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 44.193476
+      type: 'test'
+      ...
+    # Subtest: T1V/VGT/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 17 - T1V/VGT/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 41.948591
+      type: 'test'
+      ...
+    # Subtest: T1V/both/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 18 - T1V/both/ret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 22.452125
+      type: 'test'
+      ...
+    # Subtest: T1V/both/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 19 - T1V/both/atr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 22.224844
+      type: 'test'
+      ...
+    # Subtest: T1V/both/GDXret-VGTatr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 20 - T1V/both/GDXret-VGTatr: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 29.47747
+      type: 'test'
+      ...
+    # Subtest: T1V/both/GDXatr-VGTret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 21 - T1V/both/GDXatr-VGTret: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 40.18846
+      type: 'test'
+      ...
+    # Subtest: T3/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 22 - T3/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 28.075221
+      type: 'test'
+      ...
+    # Subtest: T3/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 23 - T3/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 29.759922
+      type: 'test'
+      ...
+    # Subtest: T3/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 24 - T3/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 28.184352
+      type: 'test'
+      ...
+    # Subtest: T4/adaptive/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 25 - T4/adaptive/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 21.361378
+      type: 'test'
+      ...
+    # Subtest: T4/adaptive/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 26 - T4/adaptive/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 17.321301
+      type: 'test'
+      ...
+    # Subtest: T4/adaptive/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 27 - T4/adaptive/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 20.830705
+      type: 'test'
+      ...
+    # Subtest: T5/upCloses/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 28 - T5/upCloses/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 16.864579
+      type: 'test'
+      ...
+    # Subtest: T5/upCloses/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 29 - T5/upCloses/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 19.635687
+      type: 'test'
+      ...
+    # Subtest: T5/upCloses/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 30 - T5/upCloses/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 24.705329
+      type: 'test'
+      ...
+    # Subtest: T5/sma/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 31 - T5/sma/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 17.16098
+      type: 'test'
+      ...
+    # Subtest: T5/sma/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 32 - T5/sma/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 16.488426
+      type: 'test'
+      ...
+    # Subtest: T5/sma/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 33 - T5/sma/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 17.195341
+      type: 'test'
+      ...
+    # Subtest: T5/rebound/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 34 - T5/rebound/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 23.930394
+      type: 'test'
+      ...
+    # Subtest: T5/rebound/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 35 - T5/rebound/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 18.363788
+      type: 'test'
+      ...
+    # Subtest: T5/rebound/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 36 - T5/rebound/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 16.99869
+      type: 'test'
+      ...
+    # Subtest: T6/cooldown/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 37 - T6/cooldown/GDX: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 22.709297
+      type: 'test'
+      ...
+    # Subtest: T6/cooldown/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 38 - T6/cooldown/VGT: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 25.466015
+      type: 'test'
+      ...
+    # Subtest: T6/cooldown/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 39 - T6/cooldown/both: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 29.703062
+      type: 'test'
+      ...
+    # Subtest: T7/A1: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 40 - T7/A1: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 31.269782
+      type: 'test'
+      ...
+    # Subtest: T7/A3: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 41 - T7/A3: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 27.414868
+      type: 'test'
+      ...
+    # Subtest: T7/B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 42 - T7/B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 28.818096
+      type: 'test'
+      ...
+    # Subtest: T7/A1+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 43 - T7/A1+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 43.643842
+      type: 'test'
+      ...
+    # Subtest: T7/A3+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 44 - T7/A3+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 39.681996
+      type: 'test'
+      ...
+    # Subtest: T7/A1+A3+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 45 - T7/A1+A3+B: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 112.513027
+      type: 'test'
+      ...
+    # Subtest: T7/A1+A3: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+    ok 46 - T7/A1+A3: screens stay in the stratum, decode, round-trip and obey its mechanism pattern
+      ---
+      duration_ms: 37.435362
+      type: 'test'
+      ...
+    # Subtest: the precommitted gate parity subjects are reachable for every track
+    ok 47 - the precommitted gate parity subjects are reachable for every track
+      ---
+      duration_ms: 0.655594
+      type: 'test'
+      ...
+    1..47
+ok 10 - strata
+  ---
+  duration_ms: 1328.566751
+  type: 'suite'
+  ...
+# Subtest: the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+ok 11 - the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+  ---
+  duration_ms: 13.494517
+  type: 'test'
+  ...
+# Subtest: an identical published dataset is reused untouched (the same inode, times and sidecar)
+ok 12 - an identical published dataset is reused untouched (the same inode, times and sidecar)
+  ---
+  duration_ms: 1.151927
+  type: 'test'
+  ...
+# Subtest: another dataset under the same name is an explicit conflict; the published file is never overwritten
+ok 13 - another dataset under the same name is an explicit conflict; the published file is never overwritten
+  ---
+  duration_ms: 9.962054
+  type: 'test'
+  ...
+# Subtest: a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+ok 14 - a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+  ---
+  duration_ms: 8.283264
+  type: 'test'
+  ...
+# Subtest: a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+ok 15 - a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+  ---
+  duration_ms: 1.142467
+  type: 'test'
+  ...
+# Subtest: a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+ok 16 - a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+  ---
+  duration_ms: 26.37107
+  type: 'test'
+  ...
+# Subtest: writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+ok 17 - writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+  ---
+  duration_ms: 1090.893465
+  type: 'test'
+  ...
+# Subtest: concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+ok 18 - concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+  ---
+  duration_ms: 3112.580592
+  type: 'test'
+  ...
+# Subtest: concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+ok 19 - concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+  ---
+  duration_ms: 2629.905435
+  type: 'test'
+  ...
+# Subtest: every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+ok 20 - every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+  ---
+  duration_ms: 5.349214
+  type: 'test'
+  ...
+# Subtest: the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+not ok 21 - the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+  ---
+  duration_ms: 162.44874
+  type: 'test'
+  location: '/home/chad/projects/margin-trading/src/gpu-backend/tests/enforcement.test.ts:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    PASS kind and schema 2
+    PASS status ACCEPTED
+    PASS cpu files (96) hash to their pins
+    PASS cpu group digest
+    FAIL cuda files (7) hash to their pins — src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_d1.cuh, src/gpu-backend/cuda/gb_pool.cuh
+    PASS cuda group digest
+    FAIL host files (12) hash to their pins — src/gpu-backend/batch.ts, src/gpu-backend/client.ts, src/gpu-backend/compat.ts, src/gpu-backend/encode.ts, src/gpu-backend/layout.ts, src/gpu-backend/pool.ts, src/gpu-backend/toolchain.ts
+    PASS host group digest
+    FAIL policy files (29) hash to their pins — config/gpu-backend/entrypoints.json, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/lab.ts, src/gpu-backend/official.ts
+    PASS policy group digest
+    PASS evaluation digest recomputed from the pins
+    PASS evidence files (43) intact and passed
+    PASS source revision a63baf40268e is an ancestor of HEAD
+    PASS pinned files committed and unmodified
+    FAIL pinned files unchanged since the source revision — config/gpu-backend/entrypoints.json
+    src/gpu-backend/batch.ts
+    src/gpu-backend/client.ts
+    src/gpu-backend/compat.ts
+    src/gpu-backend/cuda/gb.h
+    src/gpu-backend/cuda/gb_d1.cuh
+    src/gpu-backend/cuda/gb_pool.cuh
+    src/gpu-backend/domain.ts
+    src/gpu-backend/encode.ts
+    src/gpu-backend/entrypoints.ts
+    src/gpu-backen
+    PASS binary research/gpu-phase9/build/gb9 sha256
+    NOT VERIFIED (4 failure(s))
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/projects/margin-trading/src/gpu-backend/tests/enforcement.test.ts:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+ok 22 - engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+  ---
+  duration_ms: 0.564924
+  type: 'test'
+  ...
+# Subtest: engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+ok 23 - engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+  ---
+  duration_ms: 488.526125
+  type: 'test'
+  ...
+# Subtest: engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+ok 24 - engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+  ---
+  duration_ms: 4300.220242
+  type: 'test'
+  ...
+# Subtest: host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+ok 25 - host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+  ---
+  duration_ms: 2266.055325
+  type: 'test'
+  ...
+# Subtest: host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+ok 26 - host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+  ---
+  duration_ms: 547.084414
+  type: 'test'
+  ...
+# Subtest: host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+ok 27 - host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+  ---
+  duration_ms: 4981.822105
+  type: 'test'
+  ...
+# Subtest: host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+ok 28 - host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+  ---
+  duration_ms: 194.162354
+  type: 'test'
+  ...
+# Subtest: host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+ok 29 - host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+  ---
+  duration_ms: 161.376853
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+ok 30 - GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+  ---
+  duration_ms: 716.251516
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+ok 31 - GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+  ---
+  duration_ms: 210.67314
+  type: 'test'
+  ...
+# Subtest: protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+ok 32 - protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+  ---
+  duration_ms: 97.971013
+  type: 'test'
+  ...
+# Subtest: purpose: explicit, never defaulted; unknown refused
+ok 33 - purpose: explicit, never defaulted; unknown refused
+  ---
+  duration_ms: 0.933216
+  type: 'test'
+  ...
+# Subtest: a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+ok 34 - a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+  ---
+  duration_ms: 0.173011
+  type: 'test'
+  ...
+# Subtest: the legacy runner wrapper refuses before importing the runner
+ok 35 - the legacy runner wrapper refuses before importing the runner
+  ---
+  duration_ms: 732.906343
+  type: 'test'
+  ...
+# Subtest: every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+ok 36 - every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+  ---
+  duration_ms: 1.355819
+  type: 'test'
+  ...
+# Subtest: the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+ok 37 - the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+  ---
+  duration_ms: 1032.565959
+  type: 'test'
+  ...
+# Subtest: engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+ok 38 - engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+  ---
+  duration_ms: 1.361989
+  type: 'test'
+  ...
+# Subtest: entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+ok 39 - entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+  ---
+  duration_ms: 189.776136
+  type: 'test'
+  ...
+# Subtest: acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+ok 40 - acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+  ---
+  duration_ms: 146.947149
+  type: 'test'
+  ...
+# Subtest: preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+ok 41 - preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+  ---
+  duration_ms: 0.464283
+  type: 'test'
+  ...
+# Subtest: the deferred pilot domain reaches only capabilities the evaluator implements
+ok 42 - the deferred pilot domain reaches only capabilities the evaluator implements
+  ---
+  duration_ms: 3976.090969
+  type: 'test'
+  ...
+# Subtest: MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+not ok 43 - MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+  ---
+  duration_ms: 9.926174
+  type: 'test'
+  location: '/home/chad/projects/margin-trading/src/gpu-backend/tests/policy.test.ts:443:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the GPU acceptance no longer matches this tree — the GPU evaluator was verified against other sources; changed since acceptance: src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_d1.cuh, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/batch.ts, src/gpu-backend/client.ts, src/gpu-backend/compat.ts, src/gpu-backend/encode.ts, src/gpu-backend/layout.ts, src/gpu-backend/pool.ts, src/gpu-backend/toolchain.ts. Port the change to CUDA, rerun the parity suite on Apollo and regenerate the acceptance record; the enforcement code changed since acceptance: config/gpu-backend/entrypoints.json, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/lab.ts, src/gpu-backend/official.ts. Re-verify the enforcement (docs/gpu/PARITY_CHECKLIST.md §2a) and regenerate the acceptance record. Every change to D1, Growth, the allocator, exits/entries/risk controls or any evaluation dependency needs its CUDA counterpart and fresh Apollo parity evidence (docs/gpu/PARITY_CHECKLIST.md) before it is merged or used for official research.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/projects/margin-trading/src/gpu-backend/tests/policy.test.ts:451:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a new job: its own records, state and dataset directories, identity written once; names validated
+ok 44 - a new job: its own records, state and dataset directories, identity written once; names validated
+  ---
+  duration_ms: 3.290201
+  type: 'test'
+  ...
+# Subtest: allocation: a job without a name gets a fresh unique one
+ok 45 - allocation: a job without a name gets a fresh unique one
+  ---
+  duration_ms: 1.467449
+  type: 'test'
+  ...
+# Subtest: refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+ok 46 - refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+  ---
+  duration_ms: 3.596464
+  type: 'test'
+  ...
+# Subtest: a declared shared dataset cache: recorded in the identity, the same on resume
+ok 47 - a declared shared dataset cache: recorded in the identity, the same on resume
+  ---
+  duration_ms: 1.130977
+  type: 'test'
+  ...
+# Subtest: across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+ok 48 - across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+  ---
+  duration_ms: 373.406652
+  type: 'test'
+  ...
+# Subtest: across processes: six processes creating one new job at once — exactly one owns it
+ok 49 - across processes: six processes creating one new job at once — exactly one owns it
+  ---
+  duration_ms: 3364.56257
+  type: 'test'
+  ...
+# Subtest: across processes: two different jobs at once own disjoint directories
+ok 50 - across processes: two different jobs at once own disjoint directories
+  ---
+  duration_ms: 262.972738
+  type: 'test'
+  ...
+# Subtest: the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+ok 51 - the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+  ---
+  duration_ms: 1757.141258
+  type: 'test'
+  ...
+# Subtest: the official gate refuses an official run without a held job of its study (before any server starts)
+ok 52 - the official gate refuses an official run without a held job of its study (before any server starts)
+  ---
+  duration_ms: 118.151302
+  type: 'test'
+  ...
+# Subtest: the status command lists jobs and their states
+ok 53 - the status command lists jobs and their states
+  ---
+  duration_ms: 64.942119
+  type: 'test'
+  ...
+# Subtest: D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+ok 54 - D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+  ---
+  duration_ms: 1.165087
+  type: 'test'
+  ...
+# Subtest: D2: the capped hybrid allowance and its three regimes
+ok 55 - D2: the capped hybrid allowance and its three regimes
+  ---
+  duration_ms: 0.317502
+  type: 'test'
+  ...
+# Subtest: D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+ok 56 - D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+  ---
+  duration_ms: 1.46324
+  type: 'test'
+  ...
+# Subtest: a plain item: the earlier key, task object and archived record, unchanged
+ok 57 - a plain item: the earlier key, task object and archived record, unchanged
+  ---
+  duration_ms: 4.083946
+  type: 'test'
+  ...
+# Subtest: a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+ok 58 - a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+  ---
+  duration_ms: 2.445666
+  type: 'test'
+  ...
+# Subtest: fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+ok 59 - fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+  ---
+  duration_ms: 6.698263
+  type: 'test'
+  ...
+# Subtest: checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+ok 60 - checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+  ---
+  duration_ms: 0.295212
+  type: 'test'
+  ...
+# Subtest: limits are exact whole-dollar amounts of the named denominator
+ok 61 - limits are exact whole-dollar amounts of the named denominator
+  ---
+  duration_ms: 0.931826
+  type: 'test'
+  ...
+# Subtest: the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+ok 62 - the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+  ---
+  duration_ms: 1.46204
+  type: 'test'
+  ...
+# Subtest: the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+ok 63 - the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+  ---
+  duration_ms: 22.663377
+  type: 'test'
+  ...
+# Subtest: the experimental envelope: three gates, the right denominators, the violation
+ok 64 - the experimental envelope: three gates, the right denominators, the violation
+  ---
+  duration_ms: 0.257932
+  type: 'test'
+  ...
+# Subtest: fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+ok 65 - fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+  ---
+  duration_ms: 0.517233
+  type: 'test'
+  ...
+# Subtest: scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+ok 66 - scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+  ---
+  duration_ms: 38.351997
+  type: 'test'
+  ...
+# Subtest: neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+ok 67 - neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+  ---
+  duration_ms: 0.487904
+  type: 'test'
+  ...
+1..67
+# tests 135
+# suites 10
+# pass 133
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9795.350853
+
