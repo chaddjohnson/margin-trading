@@ -400,7 +400,10 @@ export class EvalLab {
       checkEnvelope(env, `${where} ${k}`);
       if (d1 !== undefined) throw new Error(`${where} ${k}: a record without a d1Risk request carries d1Risk`);
     } else if (env !== undefined || d1 !== undefined)
-      throw new Error(`${where} ${k}: a record without a risk request carries risk outputs`);
+      // (AM5: Phase 7's exact wording for the envelope case, which its tests and the negative suites name)
+      throw new Error(
+        `${where} ${k}: a record without a risk request carries ${env !== undefined ? 'an envelope' : 'd1Risk'}`
+      );
   }
 
   async close(event = 'job-end') {

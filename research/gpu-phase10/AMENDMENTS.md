@@ -108,3 +108,21 @@ within scope and the applicable procedure rerun."
 - **Other pre-checks of steps attempt 1 never reached:** the reliability tool's 2-minute `--smoke` mode (scratch only,
   never A6 evidence) passed: 7 rounds, 229,376 evaluations, 336 CPU parity samples, 0 mismatches, 0 failures. Its
   repeatability check needs a door's second visit, which a 32-minute run provides.
+
+## AM5 — the Lab's plain-record refusal keeps Phase 7's wording (2026-12-01T10:42:39Z)
+
+- **Found:** the P5 test set pre-check (accept.ts's own list, run on the AM4 tree) had 3 failures. Two are the
+  record-in-force tests, failing by design before the new record. The third, `src/risk-envelope/tests/labRisk.test.ts`
+  "fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive",
+  expected Phase 7's message "a record without a risk request carries an envelope". Commit `594fdb77` had merged it
+  into "… carries risk outputs" when d1Risk was added. The refusal itself was correct; only the wording changed. It would
+  have failed gate P5 and npm test (E8).
+- **Change:** `EvalLab.checkDelivered` (`src/gpu-backend/lab.ts`, enforcement group) names what the plain record
+  carries: "an envelope" (Phase 7's exact text) or "d1Risk". The conditions are unchanged. sha256 `8ec09bb95253cdffc477450348b73bc34fed985aa8acccac1c663e46652dbe37` →
+  `866cbce7e165b4d145eb4be62d4cbbb8121c82a695e11d7a70281ca85655f192`. `lab.ts` is not in the binary's digest (enforcement group, not CPU/CUDA/host). The scratch binary's digest
+  `441fa398…` is unchanged, and attempt 2 rebuilds from the final tree anyway.
+- **Pre-checks on the AM5 tree:** `npm test` (unit `p10-npmtest-precheck`, log in the session scratch directory): 2,068
+  tests, 2,061 pass, 3 fail, 0 cancelled, 4 skipped. The 3 failures are exactly the three record-in-force tests. The
+  repository preflight test also reported that the D1 downside-protection campaign's draft adoption recorded an outdated
+  `PROTOCOL.md` hash (`530dd89e…`; the protocol is not frozen). It was re-adopted (`68ac8b33…`) in its own
+  directory. Otherwise that test would fail after the new record.
