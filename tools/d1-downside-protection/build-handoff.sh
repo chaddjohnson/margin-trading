@@ -87,7 +87,12 @@ done
 
 # 6. checks: no database, market data, binary or secret
 if find "$B" -type f \( -name '*.sqlite' -o -name '*.sqlite.zst' -o -name 'data.csv' -o -name '*.gb2ds' -o -name 'gb10*' -o -name '.env' \) | grep -q .; then echo "forbidden file in the bundle"; exit 1; fi
-if grep -rIlE '(ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|APCA-API-SECRET|chad\.d\.johnson@)' "$B" | grep -q .; then echo "secret or personal data found"; exit 1; fi
+# secret patterns are assembled from parts so that this script's own copy (source/, the patch) never matches them; the
+# personal-data check reads the committer address from git at run time (never written into the repository)
+SECRETS="(gh""p_[A-Za-z0-9]{20,}|AK""IA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIV""ATE KEY|APCA-API-SEC""RET)"
+EMAIL=$(git config user.email || true)
+if grep -rIlE "$SECRETS" "$B" | grep -q .; then echo "secret found: $(grep -rIlE "$SECRETS" "$B" | head -3)"; exit 1; fi
+if [ -n "$EMAIL" ] && grep -rIlF "$EMAIL" "$B" | grep -q .; then echo "personal data found: $(grep -rIlF "$EMAIL" "$B" | head -3)"; exit 1; fi
 
 # 7. checksums, zip, verification
 ( cd "$B" && find . -type f ! -name SHA256SUMS.txt | sort | xargs sha256sum > SHA256SUMS.txt )
