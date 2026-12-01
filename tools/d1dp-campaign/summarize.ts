@@ -145,6 +145,42 @@ write('searches', { compute, strata: stratumRows, lanes }, [
   )
 ]);
 
+// ----- matched control effort (T0 vs each challenger, per stratum and aggregate; brief §3.3) -----
+
+const effort = new Map<string, { cutoff: string; kind: string; track: string; strata: Set<string>; lanes: number; requested: number }>();
+
+for (const s of searches)
+  for (const l of s.lanes) {
+    const k = `${s.cutoff}|${s.searchKind}|${s.track}`;
+    const e = effort.get(k) ?? { cutoff: s.cutoff, kind: s.searchKind, track: s.track, strata: new Set<string>(), lanes: 0, requested: 0 };
+
+    e.strata.add(l.structure);
+    e.lanes++;
+    e.requested += l.requested;
+    effort.set(k, e);
+  }
+
+const matching = [...effort.values()].map((e) => ({
+  cutoff: e.cutoff,
+  kind: e.kind,
+  track: e.track,
+  strata: e.strata.size,
+  lanes: e.lanes,
+  requested: e.requested,
+  lanesPerStratum: e.lanes / Math.max(1, e.strata.size),
+  requestedPerStratum: Math.round(e.requested / Math.max(1, e.strata.size))
+}));
+
+write('matching', matching, [
+  '# Assignment 3 — matched control effort (T0 four strata ×3 vs each challenger track; actual requested, not caps)',
+  '',
+  '| Cutoff | Kind | Track | Strata | Lanes | Lanes / stratum | Requested | Requested / stratum |',
+  '|---|---|---|---:|---:|---:|---:|---:|',
+  ...matching
+    .sort((a, b) => (a.cutoff + a.kind + a.track < b.cutoff + b.kind + b.track ? -1 : 1))
+    .map((m) => `| ${m.cutoff} | ${m.kind} | ${m.track} | ${m.strata} | ${m.lanes} | ${m.lanesPerStratum.toFixed(1)} | ${n0(m.requested)} | ${n0(m.requestedPerStratum)} |`)
+]);
+
 // ----- round decisions -----
 
 const rounds = ls(path.join(R, 'rounds')).map((f) => ({ file: f, ...readJson<{ cutoff: string; stage: string; phase: string; k: number; strata: { stratum: string; fired: boolean; ranPrevious: boolean; trigger: { hypervolume: number; robust: number; net: number; newStructures: string[] } | null }[]; t0: { runs: boolean; part: string | null; reason: string }; jobs: { track: string; part: string; strata: string[]; replicates: number[] }[] }>(path.join(R, 'rounds', f)) }));
@@ -219,6 +255,42 @@ write(
     ...quals.map((q) => `| ${q.file} | ${q.evidence.length} | ${q.evidence.filter((e) => e.qualified16).length} | ${n0(q.requested)} |`)
   ]
 );
+
+// the T2 (conventional protective stop) view inside T0, and informed vs independent members, from the qualification
+const byGroup = (rows: QE[], key: (e: QE) => string) => {
+  const out: Record<string, { members: number; q16: number; bestSelectRobust: number | null; lowestSelectP90D1AmongQ16: number | null }> = {};
+
+  for (const e of rows) {
+    const o = (out[key(e)] ??= { members: 0, q16: 0, bestSelectRobust: null, lowestSelectP90D1AmongQ16: null });
+
+    o.members++;
+    if (e.qualified16) {
+      o.q16++;
+      o.bestSelectRobust = o.bestSelectRobust === null ? e.selectRobust : Math.max(o.bestSelectRobust, e.selectRobust);
+      o.lowestSelectP90D1AmongQ16 = o.lowestSelectP90D1AmongQ16 === null ? e.d1.select.p90 : Math.min(o.lowestSelectP90D1AmongQ16, e.d1.select.p90);
+    }
+  }
+  return out;
+};
+const views = quals.map((q) => ({
+  file: q.file,
+  cutoff: q.cutoff,
+  track: q.track,
+  part: q.part,
+  byStratum: byGroup(q.evidence.filter((e) => e.track !== 'control'), (e) => e.stratum),
+  byStage: byGroup(q.evidence.filter((e) => e.track !== 'control'), (e) => e.stage)
+}));
+
+write('views', views, [
+  '# Assignment 3 — qualification views: by stratum (T0: the T2 conventional-stop view = the three stop-bearing strata) and by stage (independent broad / refine vs informed)',
+  '',
+  '| Record | Group | Members | Q1–Q6 | Best selection robust (Q1–Q6) | Lowest selection p90 D1 (Q1–Q6) |',
+  '|---|---|---:|---:|---:|---:|',
+  ...views.flatMap((v) => [
+    ...Object.entries(v.byStratum).map(([g, x]) => `| ${v.file} | stratum ${g}${v.track === 'T0' && g !== 'T0/r2-neither' ? ' (T2 view)' : ''} | ${x.members} | ${x.q16} | ${n0(x.bestSelectRobust)} | ${n0(x.lowestSelectP90D1AmongQ16)} |`),
+    ...Object.entries(v.byStage).map(([g, x]) => `| ${v.file} | stage ${g} | ${x.members} | ${x.q16} | ${n0(x.bestSelectRobust)} | ${n0(x.lowestSelectP90D1AmongQ16)} |`)
+  ])
+]);
 
 write('triggers', triggers, [
   '# Assignment 3 — T7V triggers (sealed, fold-local)',
