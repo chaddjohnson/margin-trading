@@ -25,6 +25,7 @@ import { codeDigest, readJson, rel } from './records.ts';
 import { type Kind, laneCaps, pilotLaneCaps, pilotSchedules } from './budget.ts';
 import { type LaneOverride, runLanes } from './lanes.ts';
 import type { LaneResult, LaneSpec, Seed } from './search.ts';
+import { informedSeeds } from './informed.ts';
 
 export const STUDY_ID = `research/${STUDY}`;
 export const execution = { batchSize: 8192, lingerMs: 30, hostWorkers: 8 } as const;
@@ -91,7 +92,7 @@ export const frozen = (): Freeze => {
   return readJson<Freeze>(freezeFile);
 };
 
-const definitionOf = (stage: string, extra: Record<string, unknown>) => {
+export const definitionOf = (stage: string, extra: Record<string, unknown>) => {
   const f = frozen();
 
   return {
@@ -251,30 +252,34 @@ export interface PilotShape {
 
 export const pilotJobName = (shape: string) => `pilot-${shape}`;
 
+// a pilot shape's schedule: 'pilot' (engineering, tiny neighbourhoods) or 'study' (the campaign's real lane schedule, for
+// throughput); refine and informed shapes are seeded with the informed library's projections (engineering subjects)
 export const runPilot = async (
-  shape: PilotShape,
+  shape: PilotShape & { schedule?: 'pilot' | 'study' },
   o: { resume: boolean; stopAfterFresh?: number; jobSuffix?: string }
 ) => {
+  const study = shape.schedule === 'study';
+  const growth = nOriginal.quad.g.VGT;
   const specs = laneSpecsOf({
     cutoff: shape.door === 'D19' ? 'C19' : 'C24',
     kind: shape.kind,
     strata: shape.strata,
     replicates: shape.replicates,
-    prefix: `pilot/${shape.id}/`
+    prefix: `pilot/${shape.id}/`,
+    ...(shape.kind !== 'broad' ? { seedsOf: (st: string, r: number) => informedSeeds(st, r, growth).slice(0, shape.kind === 'refine' ? 6 : 18) } : {})
   });
-  const override: LaneOverride = {
-    schedule: pilotSchedules[shape.kind],
-    laneCap: pilotLaneCaps[shape.kind],
-    nl0Cap: pilotSchedules[shape.kind].islandsMax
-  };
-  const maxFresh = specs.length * pilotLaneCaps[shape.kind];
+  const cap = study ? laneCaps[shape.kind] : pilotLaneCaps[shape.kind];
+  const override: LaneOverride | undefined = study
+    ? undefined
+    : { schedule: pilotSchedules[shape.kind], laneCap: pilotLaneCaps[shape.kind], nl0Cap: pilotSchedules[shape.kind].islandsMax };
+  const maxFresh = specs.length * cap;
   const job = `${pilotJobName(shape.id)}${o.jobSuffix ?? ''}`;
   const t0 = Date.now();
 
   return withOfficialJob({
     job,
     resume: o.resume,
-    identity: definitionOf('pilot', { shape, schedule: 'pilot', laneCap: pilotLaneCaps[shape.kind], maxFresh }),
+    identity: definitionOf('pilot', { shape, schedule: study ? 'study' : 'pilot', laneCap: cap, maxFresh }),
     door: shape.door,
     use: 'pilot',
     doorPurpose: `engineering pilot ${shape.id} (throughput, resources, recovery; never selection evidence)`,
@@ -282,6 +287,9 @@ export const runPilot = async (
     ...(o.stopAfterFresh !== undefined ? { stopAfterFresh: o.stopAfterFresh } : {}),
     body: async (lab, ctx) => {
       const r = await runLanes(lab, specs, shape.kind, `pilot ${shape.id}`, override);
+
+      // the full lane results (engineering identity checks of the recovery arms; never reported as findings)
+      fs.writeFileSync(path.join(ctx.job.dirs.results, 'lanes-full.json'), `${JSON.stringify(r.results)}\n`);
       const out = {
         kind: 'd1dp-campaign engineering pilot job (engineering only; never selection evidence)',
         shape,

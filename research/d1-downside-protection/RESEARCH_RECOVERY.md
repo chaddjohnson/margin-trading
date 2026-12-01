@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
-**Updated:** 2026-12-01T06:16:54Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
+**Updated:** 2026-12-01T06:35:24Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
 bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (preserved verbatim in §A1 below).
 
 | Item | Value |
@@ -10,7 +10,7 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 | Standard | 5.0.0 sha256 `68487de7…` (verified 2026-12-01); A1 screening protocol `PROTOCOL.md` `08297987…` FROZEN (unchanged) |
 | A1 seals | 9/9 re-verified (`verifySeals`), modes 0444 |
 | Acceptance | `config/gpu-backend/acceptance.json` `9ebb33ce…` (Phase 9) — STALE on this branch by design (RC 3 port) until the A2 acceptance |
-| Running processes | none |
+| Running processes | **`p10chain-final.service`** (systemd --user, slice gpup10) started 2026-12-01T06:34:06Z: `tools/gpu-phase10/launch-slice.sh p10chain-final $PWD/research/gpu-phase10/results/logs/final-chain.txt -- /usr/bin/env START=1 /bin/bash research/gpu-phase10/chains/final.sh`; log `research/gpu-phase10/results/logs/final-chain.txt`; finished = last line `chain final complete` (then run `tools/gpu-phase10/accept.ts`) |
 | Current stage | A2-S9 preparation (Phase 10 acceptance tooling); A2-S1 docs pending |
 | Next step | see the A2 stage table |
 
@@ -27,7 +27,7 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 | A2-S6 campaign runner | in progress | `src/d1dp-campaign/` context, space (80 genes; N/original id reproduced), tracks (45 strata), search (derived lane), fitness, budget, lanes, records, doors, stages; TODO main.ts, informed seeds, qualification/selection |
 | A2-S7 campaign protocol, adoption, preflight | not started | `research/d1-downside-protection-campaign/` |
 | A2-S8 development parity (non-official) | complete | chain `cache/parity-a2/chain-dev.sh` (unit d1dp-a2-devparity, 05:45–06:06Z): 21,225 tasks, 0 mismatches (records, envelopes, d1Risk); campaign mini dev: GPU = CPU (14,049 evaluations identical; jobs `dev-cmini-gpu`, `dev-cmini-cpu` under research/gpu-phase10 — DELETE before the Phase 10 freeze) |
-| A2-S9 official acceptance (Phase 10) | in preparation | `src/gpu-phase10/`, `tools/gpu-phase10/`, `research/gpu-phase10/chains/` copied from Phase 9 + RC 3/T1V/d1Risk subjects, campaign mini `--job cmini`; no FULL / no 2025 data (door opener refuses) |
+| A2-S9 official acceptance (Phase 10) | **running** (chain launched 06:34:06Z; commits 594fdb77 impl, 85ae2a14 baseline, a099659e freeze `f99a2774…`; gb10 `95dc8c7c…` reproducible) | `src/gpu-phase10/`, `tools/gpu-phase10/`, `research/gpu-phase10/chains/` copied from Phase 9 + RC 3/T1V/d1Risk subjects, campaign mini `--job cmini`; no FULL / no 2025 data (door opener refuses) |
 | A2-S10 accepted-GPU screening replay (7,125) | not started | |
 | A2-S11 bounded engineering pilot + fault/resume tests | not started | |
 | A2-S12 reports, ZIP, commit, push | not started | |

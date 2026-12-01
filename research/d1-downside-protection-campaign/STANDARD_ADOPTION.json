@@ -1,0 +1,121 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/d1-downside-protection-campaign",
+ "scope": "optimization",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-01T05:35:00Z",
+ "adoptedAt": "2026-12-01T06:43:41Z",
+ "protocol": {
+  "path": "research/d1-downside-protection-campaign/PROTOCOL.md",
+  "sha256": "530dd89e8d23a2ed0d4e65d6bcd40d8aa8a3ce6252af5a2efad056d8105203c6"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-30"
+  },
+  "commonCompleteEndpoint": "2026-10-30"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53395054,
+   "sha256": "2ee06310f2fa8926220fd9629c093ba77fe5d35fd2515da7f7c54caa50b5412e",
+   "through": "2026-10-30"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 80036100,
+   "sha256": "77dba9b21c4b684996283e7b8f17917696139f890441b1ca900d664b59ea5049",
+   "through": "2026-10-30"
+  }
+ },
+ "objective": {
+  "prioritizes": "compromise",
+  "primaryRule": "Per track (T1, T1V, T3-T7) and cutoff: among Q1-Q7-qualified members whose selection robust net (Priority 3: half median + half p10 of the 2 x 128 selection neighbours' net) is at least 95% of BOTH the matched T0 reference's (the Q1-Q6-qualified T0 member with the highest selection robust net) and N/original's, the lowest selection p90 of the worst funded-D1 liquidation principal loss; ties higher selection robust net, higher centre net, id. None -> 'no qualifying improvement' (valid; N/original remains the fallback). 90% and 100% retention are sensitivity bands. Material D1-risk improvement label: confirmation p90 D1 loss >= $2,500 or >= 20% below N/original's AND confirmation robust net >= 95% of N/original's (PROTOCOL.md sections 9-10).",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-D1-loss"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 35000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 initial trading allocation (not peak account equity); P0 = 35% of it (centre and rung neighbourhood p90 DD); the D1-only objective and gate Q7 use the worst funded-D1 lot's liquidation principal loss, per lot of the fixed $100,000 funded principal; banked-capital DD and giveback are report-only"
+ },
+ "budget": {
+  "distinctProposals": 3000000,
+  "backendEvaluations": 170000000,
+  "notes": "Base plan 867 lanes (45 protected strata; T0 x3 matched to the largest track): <= 111.0 M requested official evaluations at the deterministic lane caps (broad 90,000, refinement 187,000, informed 171,000); escalation ceiling (<= 2 extra replicate rounds per stratum and stage, mirrored in T0) <= +54.2 M; qualification ~655 per member; the hard ceiling 170 M requested (archive hits included; fresh and hits reported separately). Distinct proposals are a planning order. The engineering pilot (Assignment 2) is bounded by its shapes' lane caps and is engineering-only."
+ },
+ "referenceMethod": {
+  "id": "NL0",
+  "path": "docs/research/methods/NEW_L0_METHOD.md",
+  "version": "1.0.0",
+  "sha256": "9b387bb47ce02178ee27bb8379a11e4940c9c6c5a44c3e7ab5fcc3c2cc0411e4"
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "Every official evaluation (the engineering pilot, search, replicate rounds, qualification, fold slices, validation) runs only through openOfficialGpuSession -> GpuPool -> EvalLab on the accepted GPU Phase 10 evaluator (protocol v4: RC 3 with T1V, the per-book D1-only risk outputs), node --no-maglev, one held job per stage (openJob); no CPU fallback. Non-official CPU work (parity references, unit tests) uses parity-test / diagnostic purposes."
+ },
+ "chronologicalConsequence": "Standard 5.0.0 section 1.8 default, adopted: a track whose independent chronological verdict is not 'supported' has 'no chronological support: the final selection is not a deployment-qualified candidate without an explicit user decision'; informed-lane selections are 'incumbent-informed; no independent chronological test'. Because Growth-VGT is fixed at N/original (selected with 2016-2024 in view) the verdict tests the D1 procedure conditional on that Growth, not an independent full-portfolio discovery. 'No qualifying improvement' and 'no material improvement' are valid outcomes.",
+ "deviations": [
+  {
+   "id": "AD1",
+   "section": "§4.1, §4.3",
+   "kind": "adaptation",
+   "description": "Growth-VGT fixed at N/original's 134e40dc8739b464 (no Growth gene); Growth-GDX OFF; S1 staged stops OFF; the L0 pool unchanged; the search space = both D1 books with their existing genes and RC 1/RC 2 controls plus the track's RC 3 / T1V mechanisms.",
+   "justification": "User decisions D5, U4 (DECISION_REGISTER.md).",
+   "userAgreement": "Assignment 2 brief section 2 (2026-12-01)"
+  },
+  {
+   "id": "AD2",
+   "section": "§2.3-2.5",
+   "kind": "adaptation",
+   "description": "A D1-only risk objective (rung-neighbourhood p90 of the worst funded-D1 liquidation principal loss) replaces P5-NS's p90 DD objective; the DD stays a constraint (P0); gate Q7 added; the 95% dual-retention primary rule.",
+   "justification": "The study question; the approved proposal (D3).",
+   "userAgreement": "Assignment 2 brief D3"
+  },
+  {
+   "id": "AD3",
+   "section": "§4.2, §4.8",
+   "kind": "adaptation",
+   "description": "Effort by replicates of NL0's unchanged per-lane schedules per protected stratum; T0 x3 aggregate matching with mirrored escalation; P5-NS's two-tier island rule.",
+   "justification": "Brief section 5.2 (matched controls, generous compute).",
+   "userAgreement": "Assignment 2 brief D3"
+  },
+  {
+   "id": "AD4",
+   "section": "§1.2-1.7",
+   "kind": "adaptation",
+   "description": "Formal validation and the reserved post-validation evaluation are later, separately authorized assignments; the post-validation window is labelled previously examined manual post-validation evaluation (not pristine or prospective).",
+   "justification": "Brief section 3; standard sections 1.13-1.16.",
+   "userAgreement": "Assignment 2 brief section 3"
+  },
+  {
+   "id": "AD5",
+   "section": "§9",
+   "kind": "adaptation",
+   "description": "The bounded engineering pilot runs officially (through the official gate) on D19 and D24 only, engineering-only (never selection evidence, never read by a fold, reported without nets or risk values).",
+   "justification": "Brief section 8 (official pilot after acceptance, adoption and preflight).",
+   "userAgreement": "Assignment 2 brief section 8"
+  }
+ ]
+}

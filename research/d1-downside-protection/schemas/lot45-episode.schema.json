@@ -1,0 +1,79 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "research/d1-downside-protection/schemas/lot45-episode.schema.json",
+ "title": "D1 downside protection — November 2026 lot-45 episode diagnostic (report-only; FINAL_EVALUATION_PLAN.md §3)",
+ "type": "object",
+ "required": ["kind", "frozenCatalog", "vintage", "reference", "windows", "rows"],
+ "properties": {
+  "kind": { "const": "d1-downside-protection lot-45 episode diagnostic (report-only, manual post-validation evaluation)" },
+  "frozenCatalog": { "type": "object", "required": ["path", "sha256"], "properties": { "path": { "type": "string" }, "sha256": { "type": "string" } } },
+  "validationRecord": { "type": "object", "required": ["path", "sha256"] },
+  "vintage": { "type": "object", "required": ["end", "pins"], "properties": { "end": { "type": "string", "format": "date" }, "pins": { "type": "object" } } },
+  "reference": {
+   "type": "object",
+   "required": ["subject", "book", "lot", "entry", "exit", "reportedNet", "reportedMaePct"],
+   "properties": {
+    "subject": { "const": "N/original rc1-f1a8b57cb02455c3" },
+    "book": { "const": "D1:GDX" },
+    "lot": { "const": 45 },
+    "entry": { "const": { "t": "2026-11-12T09:33 ET", "price": 82.94 } },
+    "exit": { "const": { "t": "2026-11-20T11:01 ET", "price": 69.75254, "reason": "protective stop" } },
+    "reportedNet": { "const": -16225.15 },
+    "reportedMaePct": { "const": -16.23 },
+    "verified": { "type": "object", "description": "recomputed in the final assignment from the frozen run: marked and liquidation principal loss, MAE ($, %, timestamp)" }
+   }
+  },
+  "windows": {
+   "type": "object",
+   "required": ["episode", "cumulative"],
+   "properties": {
+    "episode": { "const": { "from": "2026-11-12", "to": "2026-11-20" } },
+    "cumulative": { "const": { "fromClose": "2026-10-30", "to": "vintage.end" } }
+   }
+  },
+  "rows": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["subject", "id", "kind", "opportunity", "money", "difference", "attribution"],
+    "properties": {
+     "subject": { "type": "string" },
+     "id": { "type": "string" },
+     "kind": { "enum": ["candidate", "ablation", "control"] },
+     "ablationOf": { "type": ["string", "null"] },
+     "opportunity": {
+      "type": "object",
+      "required": ["state", "matchedBy", "ambiguous"],
+      "properties": {
+       "state": { "enum": ["entered", "armed-not-entered", "rejected", "restriction-blocked", "displaced", "not-identified", "no-corresponding-trade"] },
+       "virtualState": { "type": "string" },
+       "reason": { "type": "string" },
+       "matchedBy": { "enum": ["decision-provenance-and-time", "none"] },
+       "ambiguous": { "type": "boolean" },
+       "decisions": { "type": "array" }
+      }
+     },
+     "entry": { "type": ["object", "null"] },
+     "exit": {
+      "type": ["object", "null"],
+      "properties": {
+       "earliestActionableTrigger": { "type": ["object", "null"] },
+       "mechanism": { "type": "string" },
+       "coincidentTriggers": { "type": "array" },
+       "reason": { "type": "string" },
+       "fill": { "type": "object" }
+      }
+     },
+     "money": {
+      "type": "object",
+      "required": ["principal", "net", "maeUsd", "maePct", "maeTime", "principalLossMarked", "principalLossLiquidation", "interest", "friction"]
+     },
+     "restriction": { "type": "object", "properties": { "events": { "type": "array" }, "refusedArmings": { "type": "array" }, "nextFundedEntries": { "type": "array" } } },
+     "consequences": { "type": "object", "properties": { "reentries": { "type": "array" }, "otherBooks": { "type": "object" }, "episodeNet": { "type": "number" }, "episodeDd": { "type": "number" }, "postValidationNet": { "type": "number" }, "fullRunNet": { "type": "number" } } },
+     "difference": { "type": "object", "required": ["vsNOriginal", "vsAblations"], "properties": { "vsNOriginal": { "type": "object" }, "vsAblations": { "type": "object" } } },
+     "attribution": { "type": "object", "required": ["outcome", "cause"], "properties": { "outcome": { "enum": ["avoided", "reduced", "unchanged", "worsened", "not-applicable"] }, "cause": { "enum": ["exit", "altered-entry", "restricted-entry", "portfolio-path", "not-attributable"] } } }
+    }
+   }
+  }
+ }
+}
