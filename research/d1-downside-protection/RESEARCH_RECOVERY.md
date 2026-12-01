@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
-**Updated:** 2026-12-01T07:05:37Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
+**Updated:** 2026-12-01T16:37:55Z (UTC, `date -u`) · **Assignment 2: INCOMPLETE — in progress** (engineering acceptance, campaign protocol,
 bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (preserved verbatim in §A1 below).
 
 | Item | Value |
@@ -9,10 +9,10 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 | Branch | `research/d1-downside-protection`, start HEAD `28a0a25a` (= origin), base `main` `ef0014bc` (= origin/main); main checkout, no extra worktree |
 | Standard | 5.0.0 sha256 `68487de7…` (verified 2026-12-01); A1 screening protocol `PROTOCOL.md` `08297987…` FROZEN (unchanged) |
 | A1 seals | 9/9 re-verified (`verifySeals`), modes 0444 |
-| Acceptance | `config/gpu-backend/acceptance.json` `9ebb33ce…` (Phase 9) — STALE on this branch by design (RC 3 port) until the A2 acceptance |
-| Running processes | **`p10chain-final.service`** (systemd --user, slice gpup10) started 2026-12-01T06:34:06Z: `tools/gpu-phase10/launch-slice.sh p10chain-final $PWD/research/gpu-phase10/results/logs/final-chain.txt -- /usr/bin/env START=1 /bin/bash research/gpu-phase10/chains/final.sh`; log `research/gpu-phase10/results/logs/final-chain.txt`; finished = last line `chain final complete` (then run `tools/gpu-phase10/accept.ts`) |
-| Current stage | A2-S9 running (Phase 10 parity, then the remaining gates); campaign docs/tools committed `7102e741`; working tree: pilot tools, outcome/doors tests, ENGINEERING/EXECUTION_PLAN/READINESS drafts, ASSIGNMENT_02_REPORT draft (uncommitted, program dirs only + `tools/d1dp-campaign`, `tools/d1-downside-protection/build-handoff.sh`, `src/d1dp-campaign/{outcome.ts,fold.ts,tests/}`) |
-| Next step | when `final-chain.txt` ends `chain final complete`: `node --no-maglev --experimental-transform-types tools/gpu-phase10/accept.ts`; if ACCEPTED: commit record + evidence, post-record checks, pin; then A2-S10 replay, campaign freeze, A2-S11 pilot (`research/d1-downside-protection-campaign/RUN_COMMANDS.md`). A failure: diagnose, resume the chain with `START=<step>` |
+| Acceptance | **`config/gpu-backend/acceptance.json` `9dbf0962b6219368888a63bced6f6d8676c1c1ab77731fd5788787f61915c86f` ACCEPTED 2026-12-01T16:09:36Z** (GPU Phase 10, commit 8bb674a0; binary `research/gpu-phase10/build/gb10` `1d517e6e…`; out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase10-9dbf0962.json`); post-record PASS (9b440579); valid on this branch only, `main` keeps Phase 9 `9ebb33ce…` |
+| Running processes | none (d1dp-a2-replay finished 16:37:31Z) |
+| Current stage | A2-S10 complete (replay 7,125/7,125 identical); next the campaign protocol freeze (A2-S7), then the A2-S11 pilot; uncommitted: this checkpoint + replay results until the next commit, the ASSIGNMENT_02_REPORT draft |
+| Next step | commit the replay; `$OFF freeze` (RUN_COMMANDS.md, committed tree); commit the freeze; launch the pilot chain `tools/d1-downside-protection/launch.sh d1dpc-pilot-chain $PWD/research/d1-downside-protection-campaign/results/logs/pilot-chain.txt -- /usr/bin/env START=1 /bin/bash research/d1-downside-protection-campaign/chains/pilot.sh` |
 
 ## A2. Assignment 2 stage table
 
@@ -27,8 +27,8 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 | A2-S6 campaign runner | code complete (commit `7102e741` + uncommitted outcome.ts / tests) | `src/d1dp-campaign/` (+ main.ts CLI, informed, qualify, select, fold, outcome); tests space/select/outcome(8)/doors(5) pass; tools `compare-pilot.ts`, `compress-archive.py`, `pilot-summary.ts` |
 | A2-S7 campaign protocol, adoption, preflight | drafted (commit `7102e741`); freeze after the Phase 10 record | `research/d1-downside-protection-campaign/{PROTOCOL,STANDARD_ADOPTION,RUN_COMMANDS,AMENDMENTS}`; preflight blocked only by the stale record |
 | A2-S8 development parity (non-official) | complete | chain `cache/parity-a2/chain-dev.sh` (unit d1dp-a2-devparity, 05:45–06:06Z): 21,225 tasks, 0 mismatches (records, envelopes, d1Risk); campaign mini dev: GPU = CPU (14,049 evaluations identical; jobs `dev-cmini-*` moved to `cache/parity-a2/` before the Phase 10 baseline) |
-| A2-S9 official acceptance (Phase 10) | **running** (chain launched 06:34:06Z; commits 594fdb77 impl, 85ae2a14 baseline, a099659e freeze `f99a2774…`; gb10 `95dc8c7c…` reproducible) | `src/gpu-phase10/`, `tools/gpu-phase10/`, `research/gpu-phase10/chains/` copied from Phase 9 + RC 3/T1V/d1Risk subjects, campaign mini `--job cmini`; no FULL / no 2025 data (door opener refuses) |
-| A2-S10 accepted-GPU screening replay (7,125) | not started | |
+| A2-S9 official acceptance (Phase 10) | **complete — ACCEPTED** (record `9dbf0962…`, 16:09:36Z; commits 8bb674a0, 9b440579) | attempt 2 (10:43–15:10Z, gb10 `1d517e6e…`): 38/38 steps PASS (parity 57 runs / 217,021 subjects / 0 mismatches; every recovery comparison identical incl. stop/kill/server-kill/worker-exit; Q1 30,749 and Q2 14,049 evaluations 0 differing; sanitizer 0 errors; negative 82/82; tamper 23/23); AM6 generator S1 list → steps 35–38 rerun 15:13–16:09Z (PASS); generator 44/44 gates; post-record: verifier rebuild+device VERIFIED, gate D24 open, refusals, 35 preflights, npm test 2,068/2,064/0 fail/4 skip. Attempt 1 superseded by AM2; AM1–AM6 in `research/gpu-phase10/AMENDMENTS.md` |
+| A2-S10 accepted-GPU screening replay (7,125) | **complete** (unit d1dp-a2-replay 16:16:20Z → 16:37:31Z) | `GPU_POLICY_PURPOSE=parity-test node --no-maglev … tools/d1-downside-protection/screening-replay.ts`; `results/screening-replay/replay.json` sha256 `ada7b3ca8ad546b1107a044b413e9d23fb8d7b4697ee02f368c1ad680736affc` (0444, sealed in results/seals.jsonl), rows `5374077a…`: **7,125 identical, 0 differing**; ledgers 1,179; RC 3 books 9,135; decline exits 21,760; early exits 2,020; GPU 6.3 s, comparison 1,248 s; capacity retries 0. Verification only; the CPU screening and its classification unchanged. Guard: refuses if replay.json exists |
 | A2-S11 bounded engineering pilot + fault/resume tests | not started | |
 | A2-S12 reports, ZIP, commit, push | not started | |
 
