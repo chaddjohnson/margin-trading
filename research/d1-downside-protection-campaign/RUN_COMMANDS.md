@@ -3,7 +3,12 @@
 Every Node process: `/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node --no-maglev …`. Official
 commands start through the official runner (purpose `official-optimization`, the study preflight); each job is a contained
 transient unit (`tools/d1-downside-protection/launch.sh <unit> <abs log> -- …`, slice limits MemoryHigh 44G / MemoryMax 48G /
-swap 0). Resume any interrupted job with the SAME command plus `--resume` (it passes the official gate again and replays
+swap 0). **From Assignment 3 every evaluating job launches through the storage guard**, which wraps the same launcher:
+`tools/d1dp-campaign/guarded-launch.sh <unit> <abs log> [--wait] -- …`. It first runs the admission check (`tools/d1dp-campaign/storage-guard.ts admit`):
+free disk must be ≥ 40 GiB + the job's expected archive × 1.5 + the running jobs' remaining growth + the compression working space;
+otherwise it refuses with exit 3 and launches nothing. It then makes sure the watchdog unit `d1dpc-storage-watch` is running: below
+40 GiB free, it stops every campaign job unit gracefully (exit 75; resume with `--resume`). Records:
+`results/storage/admissions.jsonl` and `guard.jsonl`. The live test is `chains/guard-test.sh`. Resume any interrupted job with the SAME command plus `--resume` (it passes the official gate again and replays
 its archive). At most two jobs at once.
 
 ```bash
@@ -36,6 +41,8 @@ python3 -I tools/d1dp-campaign/stage-bundle.py <completed job>    # per job/stag
 tools/d1-downside-protection/build-handoff.sh <NN> $(git rev-parse HEAD)   # per assignment, after the verified push; ZIP into ~/Downloads
 
 # ---- Assignment 3 (REFUSED until results/authorization/campaign-launch.json exists and is committed) ----
+tools/d1dp-campaign/guarded-launch.sh d1dpc-C19-T1-broad-base $PWD/research/d1-downside-protection-campaign/results/logs/C19-T1-broad-base.txt -- $OFF search --cutoff C19 --track T1 --kind broad --part base --replicates 201,202
+#   (every search / qualify job below likewise through guarded-launch.sh; shown bare for brevity)
 $OFF search --cutoff C19 --track T1 --kind broad --part base --replicates 201,202
 $OFF refine-plan --cutoff C19 --track T1
 $OFF search --cutoff C19 --track T1 --kind refine --part base --replicates 201
