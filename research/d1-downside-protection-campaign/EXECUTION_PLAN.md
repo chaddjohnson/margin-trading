@@ -98,3 +98,33 @@ evaluations × measured archive bytes per fresh evaluation.
 
 Each completed job/stage: a compact report bundle (job summary, receipts summary, seals); each assignment: the consolidated
 ZIP (`tools/d1-downside-protection/build-handoff.sh <NN> <remote-verified commit>`), verified with `unzip -t`, never committed.
+
+## Revision 2 (Assignment 3; PROTOCOL_R2.md §8, §13) — order, budget, time and storage
+
+**Order per cutoff** (the stage planner, `plan.ts`; the orchestrator runs it): unconditional broad bases (C24: and
+informed bases) → main-phase round decisions and their jobs (T0 mirrored) → refine-plan and refinement per track →
+qualification per track → the T7V trigger (sealed, committed) → [fired] T7V base, T7V-phase rounds with T0 matching rounds,
+T7V refinement, [C24] T7V informed; T7V qualification; T0 matching qualification → selection (sealed, committed, pushed)
+→ the next slice (sealed, committed, pushed). After C23's slice: the sequential verdict (committed) before C24 training.
+After C24's selection: the frozen catalog — the end of Assignment 3.
+
+**Budget at the deterministic caps (requested; exact):**
+
+| Cutoff | Unconditional base | T7V base (if triggered) | Escalation ceiling (unconditional + T7V) | Base time at caps (measured rate) | Base expected (40–55 % of caps) | Base archive at caps (5,505 B/fresh) | T7V + escalation archive at caps |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C19 (D19, 932/s) | 19,818,000 | 1,468,000 | 10,440,000 | 5.9 h | 2.4–3.2 h | 109.1 GB | 65.6 GB |
+| C21 (D21, 674/s) | 19,818,000 | 1,468,000 | 10,440,000 | 8.2 h | 3.3–4.5 h | 109.1 GB | 65.6 GB |
+| C23 (D23, 537/s) | 19,818,000 | 1,468,000 | 10,440,000 | 10.3 h | 4.1–5.6 h | 109.1 GB | 65.6 GB |
+| C24 (D24, 489/s) | 58,104,000 | 4,304,000 | 30,276,000 | 33.0 h | 13.2–18.2 h | 319.9 GB | 190.4 GB |
+| **Total** | **117,558,000** | **8,708,000** | **61,596,000** | **57.3 h** (Mode A ≈ 50 h) | **22.9–31.5 h** | 647.2 GB | 387.0 GB |
+
+- The T7V and escalation work adds up to 34.3 h at the caps only if every trigger fires; qualification (≈ 655 per member,
+  ≈ 1–2 min per track at measured rates) and slices (≈ 10–20 thousand evaluations per fold) are separate and small.
+- Rates are Assignment 2's measured single-job requested/s (D21, D23 interpolated); each cutoff's first jobs replace them.
+  Few-lane jobs are latency-bound. These are not guaranteed finish times.
+- **Storage:** archives are compressed per completed job (zstd ≈ 0.044, restoration test first), so the peak is two
+  running jobs plus compressed archives: the largest job at caps is T0's C24 refinement (24 lanes, 4,488,000 requested ≈
+  24.7 GB); two at once ≈ 50 GB + the 40 GiB guard (≈ 43 GB) + compressed archives (≤ 46 GB for everything at caps) +
+  one compression workspace (≤ 26 GB) ≈ **165 GB worst case ≤ 260.2 GB free** (2026-12-01 18:43Z). Per-job admission:
+  40 GiB + expected × 1.5 + running jobs' remaining growth + workspace (guard, `storage-guard.ts`).
+- **Ledger:** every job checks used + its deterministic bound ≤ the authorized 200,000,000 requested.

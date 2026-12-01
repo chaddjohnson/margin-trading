@@ -153,3 +153,28 @@ frozen code closure, so the code digest `f00f66d7…` is unchanged):
 the manifest in `results/bundles/BUNDLES.jsonl`.
 
 **Disk** at the end of the pilot: 260.8 GB free of 1,081 GB. The campaign cache is 5.6 GB after compression.
+
+## 5. Revision 2 (Assignment 3; PROTOCOL_R2.md, AMENDMENTS.md AM1) — engineering verification before the launch
+
+**New and changed modules** (`src/d1dp-campaign/`): `tracks.ts` (T0's four stop-presence strata `T0/r2-*`; the conditional
+T7V strata; `campaignStructures()` = 46 unconditional + 4 conditional; `structures()` unchanged, 45), `space.ts`
+(`asymmetric2`), `budget.ts` (multiplier 3 constant; `roundReplicates`; `planSummary`), `rounds.ts` (round decisions, T0
+mirroring and matching), `t7v.ts` (the trigger), `fold.ts` (sealed search records, parts from sealed records, refine plan,
+qualification parts, the trigger stage, `selectionOf`), `plan.ts` (the stage planner), `slice.ts`, `sequential.ts` (P5-NS's
+chain imported unchanged), `catalog.ts`, `validation.ts` (Assignment 4 interface), `freeze.ts` (the freeze chain and the
+authorization), `pilotSlice.ts`; `stages.ts` (active freeze, authorization, ledger, sealed search records, revision-2 parity
+subjects, FULL refused before the door opens), `doors.ts` (revision-2 requirements), `design.ts`, `informed.ts` (T7V
+projection), `main.ts` (CLI). Tools: `orchestrate.ts` (new), `rev2-parity.ts` (new), `storage-guard.ts`, `stage-bundle.py`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Campaign + RC 3 unit tests | **204 / 204 pass** (t0coverage 11, t7v 18, rounds 10, orchestration 16, freeze 7, space/strata, select, outcome, doors, RC 3) | `npm test` subset; `src/d1dp-campaign/tests/` |
+| T0 coverage proof | 196 legal architectures × 5 ordinal settings: each in exactly one revision-2 stratum (counts 20 / 120 / 120 / 720); the 12 asymmetric no-gate architectures in no revision-1 stratum and in exactly one revision-2 stratum; revision 1's overlap shown; screens legal, RC 3-free, round-tripping, all protected combinations covered; inactive invariance; projections legal; device-domain membership | `tests/t0coverage.test.ts` |
+| Root type check; ESLint (campaign) | 0 errors; 0 errors (formatting warnings only) | `npx tsc --noEmit`; `npx eslint src/d1dp-campaign tools/d1dp-campaign/*.ts` |
+| Acceptance impact | record `9dbf0962…` **VERIFIED**; no file of its cpu / cuda / host / policy pins changed since Assignment 2 (`git diff 54e2bf2e..HEAD` over the pinned paths: empty) → no renewal | `tools/gpu-backend/verify-acceptance.sh` |
+| Targeted CPU/GPU parity of the new strata (non-official, parity-test, accepted gb10) | **D19 384 / 384, D24 768 / 768 identical** (8 strata × 4 option sets; books trade by trade, pooled replay, record, envelope, per-book d1Risk) | `results/parity-r2/D19.json`, `D24.json` |
+| Revision-2 freeze | sealed 18:35:27Z: `results/protocol-freeze-r2.json` `c7ae5054…` supersedes `0992427c…`; PROTOCOL_R2.md `fe182493…`; code digest `9fbde500…`; design `results/design-r2/` | commit `0a1c37af` |
+| Engineering pilot on the official path (D19 / D24 pilot use) | P2-D19-new 8 lanes 6,562 fresh 53 s; P2-D24-new 8 lanes 6,952 fresh 95 s; P2-D24-informed 2 lanes 4,826 fresh 105 s — all new strata reached, CPU-scored 0; the live gate's 37 precommitted parity subjects (incl. the 8 revision-2 subjects) identical at every session start | `results/jobs/pilot-P2-*`, attestations |
+| Slice / sequential / validation machinery on real GPU rows (SL-D24, D24 pilot use, C23 boundary, 4 subjects, 168 requested) | every check true: closes = 252 sessions, boundary + slice net = whole-run net, last close = net, Σ lot nets = net, slice DD ≥ 0; D1 slice statistics, exposure, stresses, neighbourhood present; the sequential chain over the rows (one and two folds, absent primaries flat); the validation interface's catalog subjects reproduce their identities | `results/pilot/slice-engineering.json` (booleans and counts only) |
+| Study preflights | 35 / 35 PASS (`--all`) | `npm run research-preflight -- --all` |
+| Full `npm test` (contained unit `d1dp-a3-npm-test`, PATH set; pass/fail counts only — other studies' sealed regression tests read their own doors, as disclosed in Assignment 2) | **2,138 tests: 2,134 pass, 0 fail, 0 cancelled, 4 skipped** (the known data-pinned skips; Assignment 2: 2,068 / 0 fail / 4 skipped; +70 = the new campaign tests) | `results/logs/npm-test-a3.txt` (git-ignored) |

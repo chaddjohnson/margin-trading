@@ -1,3 +1,29 @@
+# READINESS — D1 downside-protection campaign, Assignment 3 (revision 2)
+
+Every item must be ✅ before `results/authorization/campaign-launch.json` (the user's Assignment 3 authorization, schema 1,
+bound to the revision-2 freeze, sealed and committed) lets any campaign stage run. Status (2026-12-01, after the
+revision-2 freeze): **READY — every mandatory pre-launch gate passed** (full `npm test`: 2,138 tests, 2,134 pass, 0 fail, 4 skipped). R11 is now satisfied BEFORE any campaign job (the revision-1 record allowed C19 training without it).
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| R1 | GPU acceptance ACCEPTED and matching the tree | ✅ record `9dbf0962…` VERIFIED; no pinned file changed by revision 2 (no renewal needed); out-of-band pin = record; binary gb10 `1d517e6e…` | `verify-acceptance.sh`; ENGINEERING.md §5 |
+| R2 | Revision-2 protocol frozen; adoption re-pinned; preflight PASS | ✅ `results/protocol-freeze-r2.json` `c7ae5054…` supersedes `0992427c…` (revision 1 unchanged); PROTOCOL_R2.md `fe182493…`; adoption (rev 1 kept in `history/`); 35/35 study preflights PASS | AMENDMENTS.md AM1 |
+| R3 | Refusals: no acceptance / stale / purpose / Maglev / unauthorized / out-of-order door / FULL / pilot outside D19, D24; revision-1-only freeze; authorization not bound to revision 2 or covering FULL | ✅ | `tests/doors.test.ts`, `tests/freeze.test.ts`, the official gate |
+| R4 | Reachable domain covered; precommitted parity subjects | ✅ every T0 r2 / T7V configuration's feature bits ⊆ the accepted domain (tests); the gate's 37 subjects incl. one of each new stratum identical at every session start | `tests/t0coverage.test.ts`, `tests/t7v.test.ts`; pilot attestations |
+| R5 | Targeted CPU/GPU parity of the new strata | ✅ D19 384/384, D24 768/768 identical (trades, pool, record, envelope, d1Risk) | `results/parity-r2/` |
+| R6 | Correction A (T0) complete and matched | ✅ four disjoint stop-presence strata; exact partition proved; ×3 every count (26,124,000 base) | `tests/t0coverage.test.ts` |
+| R7 | Correction B (T7V) executable, budgeted, ordered | ✅ strata, trigger, rounds, matching, selection order; mock end to end | `tests/t7v.test.ts`, `rounds.test.ts`, `orchestration.test.ts` |
+| R8 | Budgets, time, storage | ✅ base 117,558,000; T7V 8,708,000; escalation 61,596,000; ceiling 200 M; ≈ 23–32 h expected base; worst-case storage ≈ 165 GB ≤ 260 GB free | EXECUTION_PLAN.md (revision 2) |
+| R9 | Storage guard and compression for every revision-2 job kind | ✅ admission sizes search parts from sealed records, qualification 4 GiB, slices 1 GiB; watchdog; compression with restoration test | `tools/d1dp-campaign/storage-guard.ts`, `compress-archive.py` |
+| R10 | Stage commands, sealed write-once records, deterministic job ids | ✅ search / round / refine-plan / qualify / t7v-trigger / select / slice / sequential / catalog; parts read from sealed records | `main.ts`, `plan.ts` |
+| R11 | Slice, sequential, catalog runners; validation interface; orchestration | ✅ implemented and tested (synthetic end to end; SL-D24 on real GPU rows); validation refuses without an Assignment 4 FULL authorization | `slice.ts`, `sequential.ts`, `catalog.ts`, `validation.ts`, `orchestrate.ts`; `results/pilot/slice-engineering.json` |
+| R12 | The lot-45 report schema frozen | ✅ unchanged | `FINAL_EVALUATION_PLAN.md`, `schemas/lot45-episode.schema.json` |
+| R13 | The user's authorization | ✅ Assignment 3 brief §0, §6 ("explicitly authorizes Assignment 3 under these conditions") → `results/authorization/campaign-launch.json` after these checks | the brief |
+
+---
+
+# Assignment 2 readiness (preserved)
+
 # READINESS — D1 downside-protection campaign, for Assignment 3 (the folds)
 
 Every item must be ✅ before `results/authorization/campaign-launch.json` (the user's launch authorization, committed) lets
