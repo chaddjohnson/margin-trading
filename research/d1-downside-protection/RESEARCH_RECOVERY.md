@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
-**Updated:** 2026-12-02T16:19:30Z (UTC, `date -u`) · **Assignment 4: COMPLETE — the research initiative is CLOSED.** The single formal validation of the frozen catalog is sealed (`research/d1-downside-protection-campaign/results/validation/validation.json` `d37f7594…`; 418 members; V1–V3 descriptive), every member and ablation ran continuously on the pinned vintage 2016-01-04 → 2026-12-01 (report-only), and the lot-45 episode diagnostic is reported. Negative chronological result unchanged; no candidate deployment-qualified; N/original remains the reference. Report: `ASSIGNMENT_04_REPORT.md`. Authoritative checkpoint: the campaign's `RESEARCH_RECOVERY.md`. Brief `brief/ASSIGNMENT_04.md` sha256 `8479e9da…`. Amendments (campaign): AM2–AM5. Follow-up gate: none (closed).
+**Updated:** 2026-12-02T16:26:05Z (UTC, `date -u`) · **Assignment 4: COMPLETE — the research initiative is CLOSED.** The single formal validation of the frozen catalog is sealed (`research/d1-downside-protection-campaign/results/validation/validation.json` `d37f7594…`; 418 members; V1–V3 descriptive), every member and ablation ran continuously on the pinned vintage 2016-01-04 → 2026-12-01 (report-only), and the lot-45 episode diagnostic is reported. Negative chronological result unchanged; no candidate deployment-qualified; N/original remains the reference. Report: `ASSIGNMENT_04_REPORT.md`. Authoritative checkpoint: the campaign's `RESEARCH_RECOVERY.md`. Brief `brief/ASSIGNMENT_04.md` sha256 `8479e9da…`. Amendments (campaign): AM2–AM5. Follow-up gate: none (closed).
 
 ---
 
@@ -45,6 +45,7 @@ bounded pilot; the full campaign is NOT authorized). Assignment 1: COMPLETE (pre
 
 ## A2 guards
 
+- **Final ZIP:** `~/Downloads/d1-downside-protection-assignment-04-handoff-2026-12-02.zip` (87,321,946 bytes, sha256 `536231507a8088a8e80a842dcd421b46feeb76ee93d3400d204c05cd3f04497d`, 1,887 files, built from `c9484c11` = the remote-verified HEAD; `zip -T` / `unzip -t` clean; checksums OK after extraction, re-verified independently in a fresh directory; REPORT.md = this report; no database, market data, binary or secret). Stage ZIP: `~/Downloads/d1-downside-protection-assignment-04-validation-2026-12-02.zip` (1,767,231 bytes, sha256 `db0ca9ec…`).
 - Do not rerun A1 stages S1, S1b, S2, S5, S6; never write A1 sealed files.
 - No validation (2025-01-02 → 2026-10-30) or post-validation data for any new outcome; no fold search, no full campaign,
   no risk-envelope pilot, no merge into `main`, no deployment.

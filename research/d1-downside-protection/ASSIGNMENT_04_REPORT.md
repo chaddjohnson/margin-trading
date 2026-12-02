@@ -345,4 +345,4 @@ against the ledger).
 
 - Validation stage: `~/Downloads/d1-downside-protection-assignment-04-validation-2026-12-02.zip` (1,767,231 bytes, sha256
   `db0ca9ec6396f9210fc5a66aff0f6ceac7554cd8cfda9642f05e0fa18a133e8c`, 24 files, built from `4d5e9bc4`).
-- Final consolidated ZIP: see §8.
+- Final consolidated ZIP: `~/Downloads/d1-downside-protection-assignment-04-handoff-2026-12-02.zip` (87,321,946 bytes, sha256 `536231507a8088a8e80a842dcd421b46feeb76ee93d3400d204c05cd3f04497d`, 1,887 files, built from `c9484c11` = the remote-verified HEAD; `zip -T` / `unzip -t` clean; checksums OK after extraction, re-verified independently in a fresh directory; REPORT.md = this report; no database, market data, binary or secret). Recorded by the follow-up commit, which changes nothing else.
