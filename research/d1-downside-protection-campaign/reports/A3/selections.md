@@ -28,3 +28,17 @@ T0 reference (final): `rc2-49b2204d4e132fda` — selection robust 233,140, selec
 | T6 | 41 | 41 | none — no qualifying improvement | — | — | — | rc3-f79cc6a8a3bcda2d | — | 6 | 16 / 1 |
 | T7 | 108 | 105 | `rc3-1e9f6830fa59cb0d` | 227,283 | 4,943 | 4,943 | rc3-1e9f6830fa59cb0d | — | 6 | 13 / 3 |
 
+## C23
+
+T0 reference (final): `rc2-6251919d3967e29d` — selection robust 246,486, selection p90 D1 13,298, confirmation p90 D1 13,298; pre-trigger rc2-6251919d3967e29d. N/original: selection robust 214,943, selection p90 D1 12,619, confirmation p90 D1 12,587. T7V triggered: no.
+
+| Track | Members | Q1–Q6 | Primary (95 %) | Sel. robust | Sel. p90 D1 | Conf. p90 D1 | 90 % band | 100 % band | Material | Pareto conv. / risk |
+|---|---:|---:|---|---:|---:|---:|---|---|---:|---|
+| T1 | 141 | 139 | `rc3-4a8a8275d05e6578` | 263,279 | 5,638 | 5,638 | rc3-4a8a8275d05e6578 | rc3-4a8a8275d05e6578 | 29 | 20 / 6 |
+| T1V | 129 | 126 | `rc3-834a89813474eed6` | 235,143 | 5,806 | 5,806 | rc3-834a89813474eed6 | rc3-348303f8d8376297 | 12 | 15 / 8 |
+| T3 | 45 | 43 | `rc3-17d8aa5609943d31` | 258,604 | 9,540 | 9,540 | rc3-271919afbb82c30b | rc3-17d8aa5609943d31 | 8 | 18 / 6 |
+| T4 | 39 | 39 | none — no qualifying improvement | — | — | — | rc3-189fe1e8fbefaa2f | — | 1 | 11 / 2 |
+| T5 | 138 | 137 | `rc3-66591395cba83396` | 248,397 | 5,969 | 5,776 | rc3-66591395cba83396 | rc3-66591395cba83396 | 11 | 29 / 5 |
+| T6 | 48 | 47 | `rc3-a6b36ba8089edc66` | 234,458 | 12,817 | 12,817 | rc3-adb16e25f1b88509 | — | 4 | 19 / 4 |
+| T7 | 117 | 113 | `rc3-d10bdd76b9234304` | 249,481 | 7,993 | 7,993 | rc3-7a89aa7e096a51cd | rc3-d10bdd76b9234304 | 16 | 27 / 6 |
+

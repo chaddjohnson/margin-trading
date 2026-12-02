@@ -67,8 +67,39 @@ Requested = archive hits + device evaluations; cap = the jobs’ deterministic l
 | C21-T7-broad-r1 | 5 | 148,158 | 450,000 | 32.9 % | 147,612 | 512 | 392 | 378 |
 | C21-T7-broad-r2 | 3 | 92,042 | 270,000 | 34.1 % | 91,666 | 333 | 316 | 291 |
 | C21-T7-refine-base | 7 | 503,495 | 1,309,000 | 38.5 % | 499,202 | 4,111 | 1,015 | 496 |
+| C23-T0-broad-base | 24 | 602,308 | 2,160,000 | 27.9 % | 599,279 | 2,867 | 925 | 651 |
+| C23-T0-broad-r1 | 12 | 297,939 | 1,080,000 | 27.6 % | 296,516 | 1,366 | 767 | 389 |
+| C23-T0-broad-r2 | 12 | 307,672 | 1,080,000 | 28.5 % | 306,221 | 1,395 | 749 | 411 |
+| C23-T0-refine-base | 12 | 866,702 | 2,244,000 | 38.6 % | 805,799 | 60,669 | 1,504 | 576 |
+| C23-T1-broad-base | 18 | 459,674 | 1,620,000 | 28.4 % | 457,625 | 1,939 | 845 | 544 |
+| C23-T1-broad-r1 | 7 | 184,207 | 630,000 | 29.2 % | 183,368 | 810 | 710 | 259 |
+| C23-T1-broad-r2 | 4 | 101,042 | 360,000 | 28.1 % | 100,572 | 452 | 598 | 169 |
+| C23-T1-refine-base | 9 | 607,525 | 1,683,000 | 36.1 % | 599,537 | 7,769 | 1,356 | 448 |
+| C23-T1V-broad-base | 16 | 408,549 | 1,440,000 | 28.4 % | 406,654 | 1,810 | 741 | 551 |
+| C23-T1V-broad-r1 | 7 | 179,217 | 630,000 | 28.4 % | 178,408 | 751 | 640 | 280 |
+| C23-T1V-broad-r2 | 4 | 105,541 | 360,000 | 29.3 % | 105,080 | 442 | 691 | 153 |
+| C23-T1V-refine-base | 8 | 565,702 | 1,496,000 | 37.8 % | 560,163 | 5,329 | 1,448 | 391 |
+| C23-T3-broad-base | 6 | 155,239 | 540,000 | 28.7 % | 154,408 | 802 | 599 | 259 |
+| C23-T3-broad-r1 | 2 | 50,064 | 180,000 | 27.8 % | 49,848 | 205 | 581 | 86 |
+| C23-T3-broad-r2 | 1 | 26,814 | 90,000 | 29.8 % | 26,622 | 182 | 560 | 48 |
+| C23-T3-refine-base | 3 | 199,835 | 561,000 | 35.6 % | 195,209 | 4,569 | 1,162 | 172 |
+| C23-T4-broad-base | 6 | 152,071 | 540,000 | 28.2 % | 151,339 | 674 | 577 | 264 |
+| C23-T4-broad-r1 | 1 | 25,616 | 90,000 | 28.5 % | 25,515 | 96 | 532 | 48 |
+| C23-T4-refine-base | 3 | 203,864 | 561,000 | 36.3 % | 201,265 | 2,490 | 1,133 | 180 |
+| C23-T5-broad-base | 18 | 465,574 | 1,620,000 | 28.7 % | 463,366 | 2,081 | 859 | 542 |
+| C23-T5-broad-r1 | 6 | 157,169 | 540,000 | 29.1 % | 156,464 | 674 | 724 | 217 |
+| C23-T5-broad-r2 | 4 | 104,600 | 360,000 | 29.1 % | 104,082 | 487 | 679 | 154 |
+| C23-T5-refine-base | 9 | 606,977 | 1,683,000 | 36.1 % | 599,197 | 7,511 | 1,421 | 427 |
+| C23-T6-broad-base | 6 | 152,144 | 540,000 | 28.2 % | 151,387 | 729 | 572 | 266 |
+| C23-T6-broad-r1 | 3 | 73,544 | 270,000 | 27.2 % | 73,158 | 377 | 569 | 129 |
+| C23-T6-broad-r2 | 1 | 27,355 | 90,000 | 30.4 % | 27,204 | 144 | 585 | 47 |
+| C23-T6-refine-base | 3 | 204,864 | 561,000 | 36.5 % | 201,090 | 3,692 | 1,193 | 172 |
+| C23-T7-broad-base | 14 | 372,315 | 1,260,000 | 29.5 % | 370,520 | 1,692 | 576 | 646 |
+| C23-T7-broad-r1 | 7 | 188,002 | 630,000 | 29.8 % | 187,193 | 774 | 574 | 327 |
+| C23-T7-broad-r2 | 4 | 115,033 | 360,000 | 32.0 % | 114,499 | 507 | 408 | 282 |
+| C23-T7-refine-base | 7 | 500,562 | 1,309,000 | 38.2 % | 491,843 | 8,569 | 1,407 | 356 |
 
-Total requested: 18,915,354 over 487 lanes.
+Total requested: 27,383,074 over 724 lanes.
 
 ## Strata (union of every lane of the stratum at the cutoff and kind)
 
@@ -258,3 +289,95 @@ Total requested: 18,915,354 over 487 lanes.
 | C21 | refine | T7/A3+B | 1 | 11 | 4,835,931,429 | 228,207 | 258,055 | — | 1× class trigger only beyond NL0's cap |
 | C21 | refine | T7/A1+A3+B | 1 | 8 | 4,641,911,200 | 227,034 | 254,523 | — | 1× class trigger only beyond NL0's cap |
 | C21 | refine | T7/A1+A3 | 1 | 8 | 4,211,049,388 | 217,532 | 259,883 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T0/r2-neither | 12 | 89 | 4,192,958,675 | 212,993 | 254,961 | 15.6 % (> 10 %) | 5× triggers not met; 7× class trigger only beyond NL0's cap |
+| C23 | broad | T0/r2-VGT-stop | 12 | 93 | 4,014,717,502 | 205,056 | 258,709 | 7.8 % | 11× class trigger only beyond NL0's cap; 1× triggers not met |
+| C23 | broad | T0/r2-GDX-stop | 12 | 88 | 4,272,638,508 | 223,424 | 294,172 | 19.4 % (> 10 %) | 12× class trigger only beyond NL0's cap |
+| C23 | broad | T0/r2-both-stops | 12 | 88 | 4,032,177,824 | 200,450 | 282,242 | 10.5 % (> 10 %) | 12× class trigger only beyond NL0's cap |
+| C23 | refine | T0/r2-neither | 3 | 30 | 4,764,995,024 | 225,573 | 295,528 | 3.7 % | 3× triggers not met |
+| C23 | refine | T0/r2-VGT-stop | 3 | 33 | 4,580,759,603 | 247,274 | 313,080 | 6.5 % | 3× class trigger only beyond NL0's cap |
+| C23 | refine | T0/r2-GDX-stop | 3 | 27 | 4,321,426,928 | 230,379 | 299,725 | 2.7 % | 3× class trigger only beyond NL0's cap |
+| C23 | refine | T0/r2-both-stops | 3 | 34 | 4,610,367,427 | 244,713 | 312,544 | 7.9 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1/GDX/clamp | 2 | 14 | 3,291,262,583 | 186,964 | 220,875 | 3.5 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T1/VGT/clamp | 4 | 29 | 3,839,209,861 | 198,312 | 253,164 | 4.8 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1/both/clamp | 4 | 32 | 3,712,676,196 | 215,638 | 281,535 | 10.9 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1/GDX/full | 4 | 31 | 3,949,221,663 | 200,753 | 247,538 | 10.4 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1/VGT/full | 3 | 20 | 4,015,945,681 | 221,529 | 259,871 | 14.5 % (> 10 %) | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1/both/full | 4 | 29 | 3,931,303,475 | 194,668 | 240,930 | 7.0 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1/GDX/market | 2 | 14 | 3,521,595,918 | 185,374 | 240,958 | 2.4 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T1/VGT/market | 3 | 20 | 3,694,350,105 | 188,466 | 271,338 | 3.1 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1/both/market | 3 | 24 | 3,341,964,912 | 211,492 | 263,946 | 4.5 % | 3× class trigger only beyond NL0's cap |
+| C23 | refine | T1/GDX/clamp | 1 | 10 | 4,161,038,781 | 224,599 | 291,553 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/VGT/clamp | 1 | 11 | 4,377,138,798 | 228,288 | 294,822 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/both/clamp | 1 | 12 | 4,688,445,712 | 251,058 | 316,812 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/GDX/full | 1 | 9 | 4,721,294,904 | 244,032 | 299,267 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/VGT/full | 1 | 12 | 5,334,937,784 | 262,259 | 334,467 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/both/full | 1 | 11 | 4,546,209,598 | 238,635 | 293,056 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/GDX/market | 1 | 9 | 4,225,395,526 | 210,850 | 274,346 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/VGT/market | 1 | 10 | 4,437,642,457 | 234,083 | 320,228 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1/both/market | 1 | 8 | 4,458,210,750 | 236,074 | 317,012 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/GDX/ret | 4 | 29 | 3,672,457,611 | 207,573 | 255,767 | 16.1 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/GDX/atr | 4 | 30 | 3,545,042,505 | 195,733 | 270,748 | 5.8 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/VGT/ret | 3 | 23 | 3,205,935,244 | 207,014 | 261,475 | 9.0 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/VGT/atr | 4 | 27 | 3,723,104,970 | 214,759 | 265,540 | 16.1 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/both/ret | 2 | 15 | 3,449,346,600 | 190,629 | 255,626 | 0.3 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/both/atr | 3 | 20 | 3,617,815,677 | 197,901 | 246,072 | 7.0 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/both/GDXret-VGTatr | 3 | 23 | 3,547,210,492 | 208,862 | 251,199 | 6.7 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T1V/both/GDXatr-VGTret | 4 | 27 | 3,323,535,534 | 196,140 | 254,487 | 7.6 % | 4× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/GDX/ret | 1 | 10 | 4,643,292,783 | 246,904 | 296,493 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/GDX/atr | 1 | 11 | 4,236,713,443 | 235,858 | 295,365 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/VGT/ret | 1 | 10 | 4,209,878,696 | 226,933 | 299,866 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/VGT/atr | 1 | 12 | 4,582,156,355 | 246,414 | 323,837 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/both/ret | 1 | 11 | 4,714,088,700 | 237,083 | 292,780 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/both/atr | 1 | 12 | 4,148,232,600 | 208,281 | 284,675 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/both/GDXret-VGTatr | 1 | 10 | 4,723,553,968 | 247,803 | 295,066 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T1V/both/GDXatr-VGTret | 1 | 9 | 4,442,885,308 | 242,833 | 315,728 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T3/GDX | 2 | 16 | 3,706,748,635 | 196,209 | 243,703 | 3.8 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T3/VGT | 3 | 22 | 4,376,590,778 | 230,466 | 270,563 | 11.5 % (> 10 %) | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T3/both | 4 | 29 | 3,887,916,683 | 211,664 | 258,253 | 14.3 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | refine | T3/GDX | 1 | 11 | 4,042,621,521 | 207,557 | 273,093 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T3/VGT | 1 | 9 | 4,884,654,599 | 256,833 | 307,084 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T3/both | 1 | 8 | 4,720,574,418 | 251,582 | 296,583 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T4/adaptive/GDX | 2 | 16 | 3,335,284,907 | 191,287 | 257,943 | 0.4 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T4/adaptive/VGT | 3 | 23 | 3,638,309,632 | 192,530 | 266,619 | 3.1 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T4/adaptive/both | 2 | 15 | 2,881,029,212 | 190,509 | 225,333 | 1.2 % | 2× class trigger only beyond NL0's cap |
+| C23 | refine | T4/adaptive/GDX | 1 | 10 | 4,223,300,858 | 222,139 | 294,300 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T4/adaptive/VGT | 1 | 10 | 4,325,986,105 | 230,174 | 289,217 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T4/adaptive/both | 1 | 10 | 3,809,741,429 | 218,199 | 289,242 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T5/upCloses/GDX | 4 | 30 | 3,788,472,969 | 199,250 | 262,986 | 7.6 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T5/upCloses/VGT | 2 | 14 | 3,508,946,266 | 197,887 | 257,437 | 3.2 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T5/upCloses/both | 4 | 32 | 3,537,229,788 | 202,936 | 262,918 | 10.2 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T5/sma/GDX | 4 | 30 | 3,803,536,416 | 198,217 | 259,662 | 11.3 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T5/sma/VGT | 2 | 13 | 3,682,406,786 | 196,616 | 248,003 | 1.0 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T5/sma/both | 4 | 29 | 3,979,923,934 | 227,315 | 279,015 | 15.8 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T5/rebound/GDX | 2 | 15 | 3,638,011,535 | 192,547 | 258,354 | 0.9 % | 2× class trigger only beyond NL0's cap |
+| C23 | broad | T5/rebound/VGT | 3 | 21 | 3,279,418,377 | 195,594 | 246,355 | 9.9 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T5/rebound/both | 3 | 24 | 3,497,881,557 | 196,826 | 238,400 | 4.2 % | 3× class trigger only beyond NL0's cap |
+| C23 | refine | T5/upCloses/GDX | 1 | 10 | 3,913,717,390 | 203,872 | 280,813 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/upCloses/VGT | 1 | 10 | 4,378,888,039 | 236,967 | 308,091 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/upCloses/both | 1 | 10 | 4,085,781,972 | 233,280 | 308,968 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/sma/GDX | 1 | 10 | 4,129,221,863 | 220,325 | 289,991 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/sma/VGT | 1 | 11 | 4,373,927,754 | 236,884 | 272,508 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/sma/both | 1 | 12 | 4,431,233,479 | 255,977 | 316,138 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/rebound/GDX | 1 | 12 | 4,868,192,943 | 244,561 | 288,487 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/rebound/VGT | 1 | 10 | 4,167,661,244 | 221,235 | 286,691 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T5/rebound/both | 1 | 11 | 4,511,418,890 | 228,037 | 282,349 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T6/cooldown/GDX | 3 | 22 | 3,840,601,504 | 206,620 | 246,309 | 9.9 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T6/cooldown/VGT | 3 | 23 | 4,103,014,724 | 210,130 | 253,724 | 12.1 % (> 10 %) | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T6/cooldown/both | 4 | 27 | 4,150,370,473 | 212,008 | 248,792 | 14.9 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | refine | T6/cooldown/GDX | 1 | 11 | 4,065,248,325 | 235,552 | 300,076 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T6/cooldown/VGT | 1 | 11 | 4,375,815,255 | 226,038 | 276,705 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T6/cooldown/both | 1 | 12 | 3,924,442,433 | 237,503 | 285,329 | — | 1× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A1 | 4 | 27 | 3,637,724,366 | 207,193 | 266,979 | 14.9 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A3 | 3 | 22 | 3,366,405,380 | 189,727 | 256,373 | 4.5 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T7/B | 4 | 29 | 3,598,301,661 | 194,114 | 243,410 | 7.2 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A1+B | 4 | 29 | 4,009,157,098 | 204,020 | 255,814 | 10.0 % (> 10 %) | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A3+B | 3 | 21 | 3,713,791,808 | 186,618 | 223,650 | 5.2 % | 3× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A1+A3+B | 4 | 32 | 3,898,768,191 | 201,395 | 276,239 | 8.5 % | 4× class trigger only beyond NL0's cap |
+| C23 | broad | T7/A1+A3 | 3 | 21 | 3,646,751,381 | 207,899 | 259,799 | 13.9 % (> 10 %) | 3× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A1 | 1 | 10 | 4,721,441,684 | 245,642 | 315,256 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A3 | 1 | 10 | 4,729,454,556 | 232,358 | 296,072 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/B | 1 | 11 | 4,265,383,470 | 229,588 | 281,079 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A1+B | 1 | 10 | 4,436,909,815 | 224,747 | 293,424 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A3+B | 1 | 12 | 4,335,257,138 | 221,031 | 297,322 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A1+A3+B | 1 | 11 | 4,226,607,720 | 212,832 | 284,624 | — | 1× class trigger only beyond NL0's cap |
+| C23 | refine | T7/A1+A3 | 1 | 11 | 4,836,346,168 | 249,402 | 291,229 | — | 1× class trigger only beyond NL0's cap |

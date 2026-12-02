@@ -55,3 +55,35 @@
 | control N/original | control N/original | 92,082 | 19,460 | 8,047 | -6,455 | 13 | 61,606 | 1.2 % |
 | control New L0 (literal, its own Growth; descriptive) | control New L0 | 87,238 | 19,460 | 8,047 | -6,455 | 15 | 72,809 | 3.9 % |
 
+## C23 → 2024-01-02 … 2024-12-31
+
+| Subject | Roles | Slice net | Slice DD | Worst D1 loss in slice (marked) | Worst realized D1 | D1 lots | Nbhd median slice net | Nbhd breach share |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| C23/refine/T1/VGT/full/R201#robust | primary T1; role T1/robust-profit; role T1/balanced; role T1/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T1/VGT/full/R201#profit | role T1/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T1V/both/ret/R201#robust | primary T1V; role T1V/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T1V/both/GDXatr-VGTret/R201#profit | role T1V/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T1V/GDX/ret/R201#robust | role T1V/robust-profit | 18,561 | 7,939 | 529 | 3,100 | 1 | 18,119 | 0.0 % |
+| C23/refine/T1V/GDX/ret/R201#balanced | role T1V/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T3/VGT/R201#robust | primary T3; role T3/robust-profit; role T3/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 10,419 | 0.0 % |
+| C23/refine/T3/VGT/R201#control alternative | role T3/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T3/VGT/R201#balanced | role T3/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T4/adaptive/GDX/R201#profit | role T4/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T4/adaptive/GDX/R201#robust | role T4/robust-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T4/adaptive/VGT/R201#balanced | role T4/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T5/rebound/GDX/R201#robust | primary T5; role T5/balanced; role T5/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T5/sma/both/R201#control alternative | role T5/actual-profit | 6,133 | 14,994 | 7,742 | -7,742 | 2 | 15,461 | 0.0 % |
+| C23/refine/T5/sma/both/R201#robust | role T5/robust-profit | 5,993 | 16,719 | 9,467 | -9,467 | 1 | 13,069 | 0.0 % |
+| C23/refine/T6/cooldown/GDX/R201#robust | primary T6; role T6/robust-profit; role T6/lower-D1-loss | 18,561 | 7,939 | 529 | 3,100 | 1 | 17,899 | 0.0 % |
+| C23/refine/T6/cooldown/GDX/R201#control alternative | role T6/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/broad/T6/cooldown/both/R201#robust | role T6/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 32.4 % |
+| C23/refine/T7/A1+A3/R201#robust | primary T7; role T7/robust-profit; role T7/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T7/A1/R201#profit | role T7/actual-profit | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T7/A3/R201#balanced | role T7/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T0/r2-both-stops/R201#robust | primary T0; role T0/lower-D1-loss | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T0/r2-VGT-stop/R203#profit | role T0/actual-profit | 8,136 | 12,153 | 5,036 | -5,036 | 3 | 15,461 | 0.0 % |
+| C23/refine/T0/r2-VGT-stop/R201#robust | role T0/robust-profit; T0 reference (final); T0 reference (pre-trigger) | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| C23/refine/T0/r2-neither/R201#balanced | role T0/balanced | 15,461 | 7,939 | — | — | 0 | 15,461 | 0.0 % |
+| control N/original | control N/original | 44,110 | 9,106 | 438 | 28,650 | 1 | 40,286 | 0.0 % |
+| control New L0 (literal, its own Growth; descriptive) | control New L0 | 44,110 | 9,106 | 438 | 28,650 | 1 | 40,392 | 0.0 % |
+
