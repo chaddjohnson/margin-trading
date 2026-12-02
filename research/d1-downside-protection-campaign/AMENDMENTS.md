@@ -150,3 +150,5 @@ recorded here with its reason, the evidence that existed and the user's agreemen
   ("no repository file is read"). `tools/d1dp-campaign/final/tests/final.test.ts` adds the real-chain check (the active
   freeze verifies with A1: 9fbde500 → 2486829a).
 - **Result:** campaign + RC 3 204/204; Assignment 4 23/23; the full suite is rerun on the committed tree (checkpoint).
+
+- **AM4 addendum (2026-12-02T16:25:22Z):** `tools/d1-downside-protection/build-handoff.sh` → `451012ce767710e85abe4cd1a5ebfb3c13e2dbec0af472bbebbcf57b44e71247` (also packs the passing full-suite log `results/logs/a4-npm-test-2.txt`).

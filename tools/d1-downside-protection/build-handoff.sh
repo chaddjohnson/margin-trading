@@ -47,7 +47,7 @@ for d in $STUDIES; do
   done
 done
 # small logs of the Phase 10 chain and the pilot chain (git-ignored originals)
-for l in $G/results/logs/final-chain.txt $G/results/logs/final/parity-chain.txt $C/results/logs/pilot-chain.txt $C/results/logs/orchestrator.txt $C/results/logs/npm-test-a3.txt $C/results/logs/C24-validation.txt $C/results/logs/C24-validation-2.txt $C/results/logs/a4-final-runs.txt $C/results/logs/a4-npm-test.txt; do
+for l in $G/results/logs/final-chain.txt $G/results/logs/final/parity-chain.txt $C/results/logs/pilot-chain.txt $C/results/logs/orchestrator.txt $C/results/logs/npm-test-a3.txt $C/results/logs/C24-validation.txt $C/results/logs/C24-validation-2.txt $C/results/logs/a4-final-runs.txt $C/results/logs/a4-npm-test.txt $C/results/logs/a4-npm-test-2.txt; do
   [ -f "$l" ] && { mkdir -p "$B/logs/$(dirname "$l")"; tail -c 400000 "$l" > "$B/logs/$l"; }
 done
 
