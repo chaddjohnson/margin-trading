@@ -1,5 +1,11 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
+**Updated:** 2026-12-02T16:19:30Z (UTC, `date -u`) · **Assignment 4: COMPLETE — the research initiative is CLOSED.** The single formal validation of the frozen catalog is sealed (`research/d1-downside-protection-campaign/results/validation/validation.json` `d37f7594…`; 418 members; V1–V3 descriptive), every member and ablation ran continuously on the pinned vintage 2016-01-04 → 2026-12-01 (report-only), and the lot-45 episode diagnostic is reported. Negative chronological result unchanged; no candidate deployment-qualified; N/original remains the reference. Report: `ASSIGNMENT_04_REPORT.md`. Authoritative checkpoint: the campaign's `RESEARCH_RECOVERY.md`. Brief `brief/ASSIGNMENT_04.md` sha256 `8479e9da…`. Amendments (campaign): AM2–AM5. Follow-up gate: none (closed).
+
+---
+
+# (Assignment 3 program checkpoint, preserved)
+
 **Updated:** 2026-12-02T13:30:22Z (UTC, `date -u`) · **Assignment 3: COMPLETE** — the corrected campaign ran C19 → C24 (2026-12-01T18:46:49Z → 2026-12-02T13:17:14Z) and the catalog is frozen (`research/d1-downside-protection-campaign/FROZEN_CATALOG.json` `a0f39c76…`). Result: **no D1-protection track has chronological support** (sequential verdict `sequential.json` `9a4509e2…`); T7V never triggered. Report: `ASSIGNMENT_03_REPORT.md`. STOPPED at the catalog freeze: Assignment 4 not started, FULL never opened. The authoritative Assignment 3 checkpoint is the campaign's `research/d1-downside-protection-campaign/RESEARCH_RECOVERY.md`. Assignments 1 and 2: COMPLETE (preserved below). Brief: `brief/ASSIGNMENT_03.md` sha256 `8d59ba3f…`; decisions `DECISION_REGISTER.md` §A3; program amendment AM2. ZIP: `~/Downloads/d1-downside-protection-assignment-03-handoff-2026-12-02.zip` (52,020,073 bytes, sha256 `5843a743d58f48c839895cd03312a54147c38a0fed79aae34eeb8733dafd7ac5`, source commit `7667cddf`). Follow-up gate: the user's review of the Assignment 3 ZIP and a separate Assignment 4 authorization.
 
 ---

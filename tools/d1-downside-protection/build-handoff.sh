@@ -26,7 +26,7 @@ B="$S/$NAME"; mkdir -p "$B"
 [ -f $P/ASSIGNMENT_${A}_REPORT.md ] || { echo "$P/ASSIGNMENT_${A}_REPORT.md missing"; exit 1; }
 cp $P/ASSIGNMENT_${A}_REPORT.md "$B/REPORT.md"
 for f in DECISION_REGISTER.md AMENDMENTS.md MECHANISM_SPEC_T1V.md FINAL_EVALUATION_PLAN.md RESEARCH_RECOVERY.md; do cp "$P/$f" "$B/$f"; done
-for f in PROTOCOL.md PROTOCOL_R2.md AMENDMENTS.md PREFLIGHT_A3.md STANDARD_ADOPTION.json ENGINEERING.md EXECUTION_PLAN.md READINESS.md RUN_COMMANDS.md RESEARCH_RECOVERY.md FROZEN_CATALOG.json; do [ -f "$C/$f" ] && cp "$C/$f" "$B/CAMPAIGN_$f"; done
+for f in PROTOCOL.md PROTOCOL_R2.md AMENDMENTS.md FINAL_EVALUATION_EXECUTION.md PREFLIGHT_A3.md STANDARD_ADOPTION.json ENGINEERING.md EXECUTION_PLAN.md READINESS.md RUN_COMMANDS.md RESEARCH_RECOVERY.md FROZEN_CATALOG.json; do [ -f "$C/$f" ] && cp "$C/$f" "$B/CAMPAIGN_$f"; done
 cp $G/PROTOCOL.md "$B/GPU_PHASE10_PROTOCOL.md"
 [ -f $G/ACCEPTANCE_REPORT.md ] && cp $G/ACCEPTANCE_REPORT.md "$B/GPU_PHASE10_ACCEPTANCE_REPORT.md"
 cp config/gpu-backend/acceptance.json "$B/acceptance.json"
@@ -40,14 +40,14 @@ for d in $STUDIES; do
     lim=2000000
     case "$f" in
       $C/results/search/*) echo "$f" >> "$S/big.txt"; continue ;;
-      $C/results/summary/*|$C/reports/*|$C/results/qualification/*|$C/results/selection/*|$C/results/slices/*|$C/results/t7v/*|$C/results/rounds/*|$C/results/refine-plan/*|$C/results/sequential.json|$C/FROZEN_CATALOG.json|$C/results/diagnostics/*) lim=40000000 ;;
+      $C/results/summary/*|$C/reports/*|$C/results/qualification/*|$C/results/selection/*|$C/results/slices/*|$C/results/t7v/*|$C/results/rounds/*|$C/results/refine-plan/*|$C/results/sequential.json|$C/FROZEN_CATALOG.json|$C/results/diagnostics/*|$C/results/validation/*|$C/results/final/*) lim=40000000 ;;  # Assignment 4: the validation record and the final tables / runs
     esac
     if [ "$(stat -c %s "$f")" -ge $lim ]; then echo "$f" >> "$S/big.txt"; continue; fi
     mkdir -p "$B/studies/$(dirname "$f")"; cp "$f" "$B/studies/$f"
   done
 done
 # small logs of the Phase 10 chain and the pilot chain (git-ignored originals)
-for l in $G/results/logs/final-chain.txt $G/results/logs/final/parity-chain.txt $C/results/logs/pilot-chain.txt $C/results/logs/orchestrator.txt $C/results/logs/npm-test-a3.txt; do
+for l in $G/results/logs/final-chain.txt $G/results/logs/final/parity-chain.txt $C/results/logs/pilot-chain.txt $C/results/logs/orchestrator.txt $C/results/logs/npm-test-a3.txt $C/results/logs/C24-validation.txt $C/results/logs/C24-validation-2.txt $C/results/logs/a4-final-runs.txt $C/results/logs/a4-npm-test.txt; do
   [ -f "$l" ] && { mkdir -p "$B/logs/$(dirname "$l")"; tail -c 400000 "$l" > "$B/logs/$l"; }
 done
 
@@ -104,6 +104,8 @@ done
   echo "campaign protocol: $C/PROTOCOL.md sha256 $(sha256sum $C/PROTOCOL.md | cut -d' ' -f1) (revision 1, superseded)"
   [ -f $C/PROTOCOL_R2.md ] && echo "campaign protocol revision 2: $C/PROTOCOL_R2.md sha256 $(sha256sum $C/PROTOCOL_R2.md | cut -d' ' -f1); freeze $C/results/protocol-freeze-r2.json sha256 $(sha256sum $C/results/protocol-freeze-r2.json | cut -d' ' -f1)"
   [ -f $C/FROZEN_CATALOG.json ] && echo "frozen catalog: $C/FROZEN_CATALOG.json sha256 $(sha256sum $C/FROZEN_CATALOG.json | cut -d' ' -f1)"
+  [ -f $C/results/validation/validation.json ] && echo "formal validation (Assignment 4, once): $C/results/validation/validation.json sha256 $(sha256sum $C/results/validation/validation.json | cut -d' ' -f1)"
+  [ -f $C/results/final/vintage.json ] && echo "evaluation vintage (Assignment 4): $C/results/final/vintage.json sha256 $(sha256sum $C/results/final/vintage.json | cut -d' ' -f1); final tables studies/$C/results/final/, reports studies/$C/reports/A4/ (README.md)"
   echo "built: $(date -u +%FT%TZ)"
   echo
   echo "Reading order: REPORT.md → DECISION_REGISTER.md → CAMPAIGN_PROTOCOL_R2.md (if present; else CAMPAIGN_PROTOCOL.md) → CAMPAIGN_AMENDMENTS.md → CAMPAIGN_READINESS.md → CAMPAIGN_EXECUTION_PLAN.md →"

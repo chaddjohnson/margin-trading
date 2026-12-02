@@ -119,3 +119,34 @@ recorded here with its reason, the evidence that existed and the user's agreemen
 - **Authority.** The user's Assignment 4 brief §2.5 ("If the code closure requires a sanctioned amendment, use the
   repository's existing mechanism and retain original pins") and §3 ("an interruption may resume the same authorized job
   under existing guards, not start a new outcome-bearing evaluation": attempt 1 produced no evaluation; this is the one).
+
+## AM4 (2026-12-02T16:16:35Z) — Assignment 4 reporting tools after the sealed validation (operational / reporting only)
+
+- **Context.** After `results/validation/validation.json` (`d37f7594…`) and `results/final/vintage.json` (`9ff74a2a…`) were
+  sealed and committed. Nothing here touches the code closure (digest `2486829a…` = AM3's), a sealed record, a rule or a
+  classification; no GPU acceptance pin.
+- `tools/d1dp-campaign/stage-bundle.py` `c8cb32c6…` → `0c75c16d…`: maps the job `C24-validation-2` to its sealed record.
+- `tools/d1dp-campaign/final/assemble.ts` `905e2269…` → `6750c6c9…`: the episode table gains DESCRIPTIVE context beside the
+  predeclared classification (which is unchanged — identical counts before and after): every funded D1·GDX lot whose holding
+  intersects the window, the same-provenance funded lots before it, the window's marked D1·GDX contribution and which
+  restriction refused armings (existing decline gate vs RC 3). Reason: the first matched lot alone understates a subject that
+  re-entered the same decline inside the window.
+- `tools/d1dp-campaign/final/report.py` `d4ecee6c…` → `5e515208…` (those columns; a validation-only mode for the stage
+  handoff); new `tools/d1dp-campaign/final/stage-handoff.sh` (`a5d4c725…`).
+- `tools/d1-downside-protection/build-handoff.sh` `d7c71c02…` → `852795aa…`: the validation record and the final tables /
+  runs (`results/validation/`, `results/final/`) in the 40 MB class (otherwise the ZIP would omit them), the Assignment 4
+  logs, FINAL_EVALUATION_EXECUTION.md and the validation / vintage identity lines.
+
+## AM5 (2026-12-02T16:18:57Z) — test isolation of `src/d1dp-campaign/tests/freeze.test.ts` (tests only)
+
+- **Found by** the full `npm test` after AM3 (2,138 tests: 2,129 pass, **5 fail**, 4 skipped; log
+  `results/logs/a4-npm-test.txt`): the five freeze-chain / launch-authorization tests run on a virtual file state, but
+  `freeze.ts allowedCodeDigests` lists the REAL `results/amendments/` directory with the real `fs`; once the sealed
+  code amendment `A1.json` existed there, the virtual state could not find it and the chain failed closed. Not a code
+  regression: the same tests passed (204/204) at `a7c92660`, before A1 was sealed, and the real chain verifies.
+- **Change (tests only; not in the code closure, digest unchanged `2486829a…`):** `freeze.test.ts`
+  `4f8287df…` → `f44ce8bf9903c912282285fe4f1e176a16ad09cd43c30ca1c9654dd61669781f`: a `node:test` mock hides the real
+  amendments directory from this file's virtual world (`fs.existsSync(amendmentsDir)` → false), as its header intends
+  ("no repository file is read"). `tools/d1dp-campaign/final/tests/final.test.ts` adds the real-chain check (the active
+  freeze verifies with A1: 9fbde500 → 2486829a).
+- **Result:** campaign + RC 3 204/204; Assignment 4 23/23; the full suite is rerun on the committed tree (checkpoint).

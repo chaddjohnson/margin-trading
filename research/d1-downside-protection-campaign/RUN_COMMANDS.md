@@ -100,3 +100,46 @@ python3 -I tools/d1dp-campaign/compress-archive.py <job>; python3 -I tools/d1dp-
 python3 -I tools/d1dp-campaign/stage-bundle.py --record <record path> <name>   # record-only stages
 # validate: Assignment 4 only (refuses without results/doors/FULL-authorization.json)
 ```
+
+## Assignment 4 (2026-12-02; FINAL_EVALUATION_EXECUTION.md; AMENDMENTS.md AM2, AM3) — verified commands, in order
+
+```bash
+NODE=/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+TS="--no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning"
+OFF="/usr/bin/env GPU_POLICY_PURPOSE=official-optimization $NODE --no-maglev --expose-gc --max-old-space-size=14000 --experimental-transform-types --disable-warning=ExperimentalWarning src/gpu-backend/officialRunner.ts research/d1-downside-protection-campaign src/d1dp-campaign/main.ts"
+C=research/d1-downside-protection-campaign; F=$C/results/final
+
+# engineering tests (synthetic + D24 only)
+GPU_POLICY_PURPOSE=diagnostic $NODE $TS --test tools/d1dp-campaign/final/tests/final.test.ts            # 22/22
+GPU_POLICY_PURPOSE=diagnostic $NODE $TS --test src/d1dp-campaign/tests/*.test.ts src/d1-risk-controls-rc3/tests/*.test.ts   # 204/204
+
+# S3 the user's FULL authorization (once; done: 28caf795…)
+$NODE $TS tools/d1dp-campaign/authorize-full.ts --authority research/d1-downside-protection/brief/ASSIGNMENT_04.md \
+  --authority-sha 8479e9da625ff626cdb034ed2e9d29d595cb784a7527986b1bc37470d098f03d
+# AM3: the code amendment record (done: results/amendments/A1.json 35dbfa85…)
+$NODE $TS tools/d1dp-campaign/code-amendment.ts --id A1 --why "<text>"
+
+# S4 THE formal validation (ONCE; done: job C24-validation-2 → results/validation/validation.json d37f7594…; refuses now)
+tools/d1dp-campaign/guarded-launch.sh d1dpc-C24-validation-2 $PWD/$C/results/logs/C24-validation-2.txt -- $OFF validate
+python3 -I tools/d1dp-campaign/stage-bundle.py C24-validation-2
+
+# S5 the vintage (done: 2026-12-01, vintage.json 9ff74a2a…; refuses a second pin)
+set -a; . ./.env; set +a; D=<empty scratch dir>
+OUTPUT_DIR="$D" scripts/download.sh VGT 2026-11-25 2026-12-01; OUTPUT_DIR="$D" scripts/download.sh GDX 2026-11-25 2026-12-01
+cp "$D/VGT.csv" data/VGT.csv && cp "$D/GDX.csv" data/GDX.csv
+npm run datasets -- append VGT GDX --dry-run --keep-source && npm run datasets -- append VGT GDX
+npm run datasets -- verify VGT GDX && npm run datasets -- vintages VGT GDX && npm run market-events -- verify
+$NODE $TS tools/d1dp-campaign/final/pin.ts
+
+# S6 continuous runs (report-only CPU; deterministic: rerun reproduces the same bytes)
+tools/d1-downside-protection/launch.sh d1dp-a4-final-runs $PWD/$C/results/logs/a4-final-runs.txt -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic \
+  $NODE $TS tools/d1dp-campaign/final/replay.ts --door vintage --out $PWD/$F/runs-vintage-2026-12-01.jsonl.gz --workers 10
+# S7 tables + reconciliation; S8 the lot-45 episode; reports
+$NODE $TS --max-old-space-size=12000 tools/d1dp-campaign/final/assemble.ts tables --runs $F/runs-vintage-2026-12-01.jsonl.gz --out $F --gpu $C/results/validation/validation.json
+GPU_POLICY_PURPOSE=diagnostic $NODE $TS --max-old-space-size=12000 tools/d1dp-campaign/final/assemble.ts episode --runs $F/runs-vintage-2026-12-01.jsonl.gz --out $F --door vintage
+python3 -I tools/d1dp-campaign/final/report.py --final $F --validation $C/results/validation/validation.json --out $C/reports/A4 --label "<label>"
+python3 -I tools/d1dp-campaign/final/report.py --validation-only --validation $C/results/validation/validation.json --out $C/reports/A4 --label "<label>"
+# handoffs
+tools/d1dp-campaign/final/stage-handoff.sh <stage> $(git rev-parse HEAD) "<summary>" <paths…>
+tools/d1-downside-protection/build-handoff.sh 04 $(git rev-parse HEAD)
+```

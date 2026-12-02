@@ -365,6 +365,14 @@ describe('guards (fail closed)', () => {
     assert.ok(validationReadiness(st({ files: { [sel]: good, [frozenCatalogFile]: good, [fullAuthorizationFile]: good, [validationFile]: good } })).blockers.some((b) => /runs once/.test(b)));
   });
 
+  it('AM3: the real freeze chain verifies with the sealed code amendment A1 (9fbde500 → 2486829a)', async () => {
+    const { activeFreeze, allowedCodeDigests } = await import('../../../../src/d1dp-campaign/freeze.ts');
+    const f = activeFreeze({ requireRevision2: true });
+
+    assert.equal(f.codeDigest, '9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb');
+    assert.deepEqual(allowedCodeDigests(f.codeDigest), ['9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb', '2486829abdcc6ef1eb38fe15cb03acaf6076c813793e08e90514f89b16bf165d']);
+  });
+
   it('the storage guard admits validate only with the FULL authorization', () => {
     if (fs.existsSync(fullAuthorizationFile)) return;
 

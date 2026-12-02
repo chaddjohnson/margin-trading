@@ -335,7 +335,22 @@ export const episodeTable = (runs: Run[], spec: ReferenceSpec, win: { startT: nu
           vsNOriginal: { episode: diffW('episode'), postValidation: diffW('postValidation'), full: diffW('full'), lot: lot ? { net: r2(lot.net - ref.lot.net), principalLossLiquidation: r2(lot.principalLossLiquidation - ref.lot.principalLossLiquidation) } : null },
           vsAblations: d.kind === 'ablation' ? { parent: d.of, parentFacts: parent ? factsOf(parent) : null, thisFacts: factsOf(m), differsFromParent: parent ? JSON.stringify(factsOf(parent)) !== JSON.stringify(factsOf(m)) : null } : Object.fromEntries(ablOf(d.id).map((x) => [x.which, factsOf(x.m)]))
         },
-        attribution: { outcome: cls.outcome, cause: cls.cause, comparableFundedTrade: cls.comparableFundedTrade, mechanism: attribution }
+        attribution: { outcome: cls.outcome, cause: cls.cause, comparableFundedTrade: cls.comparableFundedTrade, mechanism: attribution },
+        // descriptive context beside the predeclared classification (never changes it): every funded D1·GDX lot whose holding
+        // intersects the episode window, the same-decline funded lots before it, the window's marked D1·GDX contribution and
+        // which restriction refused armings (the existing RC 1/2 decline gate vs the new RC 3 restriction)
+        context: (() => {
+          const inWin = r.lots.filter((l) => l.book === 'D1:GDX' && l.entryT <= win.endT && (l.exitT === null || l.exitT > win.startT));
+          const before = m.earlierSameDecline.filter((v) => v.lot !== null).map((v) => r.lots.find((l) => l.book === 'D1:GDX' && l.lot === v.lot)!).filter(Boolean);
+          const kinds = [...new Set(m.refusals.map((e) => (String(e.type) === 'arming refused (reentry)' ? 'RC 3 restriction (new mechanism)' : 'decline gate (existing RC 1/2 control)')))];
+
+          return {
+            fundedGdxLotsInWindow: { n: inWin.length, lifetimeNet: r2(inWin.reduce((a, l) => a + l.net, 0)), windowContribution: r2(inWin.reduce((a, l) => a + ((l.markAt.episodeTo ?? l.net) - (l.markAt.episodeBefore ?? 0)), 0)), lots: inWin.map((l) => ({ lot: l.lot, entry: l.entryEt, exit: l.exitEt, reason: l.reason, net: l.net })) },
+            sameDeclineFundedBeforeWindow: { n: before.length, net: r2(before.reduce((a, l) => a + l.net, 0)) },
+            episodeGdxContribution: W(r, 'episode')?.byBook['D1:GDX']?.contribution ?? null,
+            restrictionKinds: m.restrictionActiveAtStart && !kinds.length ? ['active at the window start'] : kinds
+          };
+        })()
       };
     })
   );
@@ -432,7 +447,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const ep = episodeTable(runs, spec, win);
 
     write('episode-lot45.json', { kind: 'd1-downside-protection lot-45 episode diagnostic (report-only, manual post-validation evaluation)', runs: rel(runsFile), runsSha256: sha256File(runsFile), windows: { episode: { from: cal.episodeBefore, to: cal.episodeTo }, cumulative: { fromClose: cal.valEnd, to: cal.end } }, ...ep });
-    write('episode-lot45.csv', toCsv(ep.rows.map((x) => ({ order: x.order, kind: x.kind, id: x.id, executedAs: x.executedAs, subject: x.subject, ablationOf: x.ablationOf, ablationWhich: x.ablationWhich, state: x.opportunity.state, matchedBy: x.opportunity.matchedBy, ambiguous: x.opportunity.ambiguous, timeOnly: x.opportunity.timeOnly, reason: x.opportunity.reason, entryEt: x.entry?.t ?? null, entryRaw: x.entry?.raw ?? null, exitEt: x.exit?.fill?.t ?? null, exitRaw: x.exit?.fill?.raw ?? null, exitReason: x.exit?.reason ?? null, exitControl: x.exit?.mechanism ?? null, net: x.money.net, maeUsd: x.money.maeUsd, maePct: x.money.maePct, maeTime: x.money.maeTime, principalLossMarked: x.money.principalLossMarked, principalLossLiq: x.money.principalLossLiquidation, outcome: x.attribution.outcome, cause: x.attribution.cause, mechanism: x.attribution.mechanism?.label ?? null, episodeNet: x.consequences.episodeNet, episodeDd: x.consequences.episodeDd, episodeNetVsN: x.difference.vsNOriginal.episode?.difference ?? null, postValidationNet: x.consequences.postValidationNet, postValidationDd: x.consequences.postValidationDd, postVsN: x.difference.vsNOriginal.postValidation?.difference ?? null, fullNet: x.consequences.fullRunNet, fullDd: x.consequences.fullRunDd, fullVsN: x.difference.vsNOriginal.full?.difference ?? null, restrictionRefusals: x.restriction.refusedArmings, restrictionActiveAtStart: x.restriction.activeAtEpisodeStart }))));
+    write('episode-lot45.csv', toCsv(ep.rows.map((x) => ({ order: x.order, kind: x.kind, id: x.id, executedAs: x.executedAs, subject: x.subject, ablationOf: x.ablationOf, ablationWhich: x.ablationWhich, state: x.opportunity.state, matchedBy: x.opportunity.matchedBy, ambiguous: x.opportunity.ambiguous, timeOnly: x.opportunity.timeOnly, reason: x.opportunity.reason, entryEt: x.entry?.t ?? null, entryRaw: x.entry?.raw ?? null, exitEt: x.exit?.fill?.t ?? null, exitRaw: x.exit?.fill?.raw ?? null, exitReason: x.exit?.reason ?? null, exitControl: x.exit?.mechanism ?? null, net: x.money.net, maeUsd: x.money.maeUsd, maePct: x.money.maePct, maeTime: x.money.maeTime, principalLossMarked: x.money.principalLossMarked, principalLossLiq: x.money.principalLossLiquidation, outcome: x.attribution.outcome, cause: x.attribution.cause, mechanism: x.attribution.mechanism?.label ?? null, episodeNet: x.consequences.episodeNet, episodeDd: x.consequences.episodeDd, episodeNetVsN: x.difference.vsNOriginal.episode?.difference ?? null, postValidationNet: x.consequences.postValidationNet, postValidationDd: x.consequences.postValidationDd, postVsN: x.difference.vsNOriginal.postValidation?.difference ?? null, fullNet: x.consequences.fullRunNet, fullDd: x.consequences.fullRunDd, fullVsN: x.difference.vsNOriginal.full?.difference ?? null, restrictionRefusals: x.restriction.refusedArmings, restrictionActiveAtStart: x.restriction.activeAtEpisodeStart, restrictionKinds: x.context.restrictionKinds.join("; "), fundedGdxLotsInWindow: x.context.fundedGdxLotsInWindow.n, fundedGdxLotsInWindowLifetimeNet: x.context.fundedGdxLotsInWindow.lifetimeNet, episodeGdxContribution: x.context.episodeGdxContribution, sameDeclineFundedBeforeWindowN: x.context.sameDeclineFundedBeforeWindow.n, sameDeclineFundedBeforeWindowNet: x.context.sameDeclineFundedBeforeWindow.net }))));
     console.error(`[episode] reference ${ep.reference ? 'identified' : 'NOT identified'}; ${ep.rows.length} rows; ${JSON.stringify(ep.counts?.members.outcome)}`);
   } else throw new Error('tables | episode');
 }

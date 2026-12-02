@@ -4,8 +4,9 @@
 // AMENDMENTS.md may only grow, the code digest must match; the authorization (schema 1) must be sealed, committed, bound
 // to the active revision-2 freeze, never cover FULL / post-validation / Assignment 4, and covers only its stages and doors.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
-import { describe, it } from 'node:test';
+import { after, before, describe, it, mock } from 'node:test';
 import { repoRoot } from '../context.ts';
 import { sha256Text } from '../records.ts';
 import {
@@ -14,6 +15,7 @@ import {
   AUTH_STAGES,
   activeFreeze,
   adoptionFile,
+  amendmentsDir,
   amendmentsFile,
   assertCampaignAuthorized,
   authorizationErrors,
@@ -26,6 +28,16 @@ import {
 } from '../freeze.ts';
 
 const rel = (f: string) => path.relative(repoRoot, f);
+
+// test isolation (AMENDMENTS.md AM5): the virtual file state has no code amendment, but allowedCodeDigests lists the
+// REAL results/amendments/ directory with the real fs — once a sealed code amendment exists there (Assignment 4's A1),
+// it must not leak into the virtual world of these tests
+const realExistsSync = fs.existsSync;
+
+before(() => {
+  mock.method(fs, 'existsSync', (p: fs.PathLike) => (String(p) === amendmentsDir ? false : realExistsSync(p)));
+});
+after(() => mock.restoreAll());
 const brief = path.join(repoRoot, 'research/d1-downside-protection/brief/ASSIGNMENT_03.md');
 
 class V implements FreezeState {

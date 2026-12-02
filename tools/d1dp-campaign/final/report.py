@@ -140,9 +140,14 @@ if ep:
               f"Setup: {v['setup']['kind']} #{v['setup']['setup']}, reference high ${v['setup']['referenceHigh']} (instant {v.get('referenceHighT')}), armed {v['setup']['armedEt']} at ${v['setup']['armedPrice']}; decision {v['virtualTrade']['decisionEt']}.", '']
         rows = ep['rows']
         def row(x):
-            mm = x['money']; a = x['attribution']
-            return [x['order'], f"`{sh(x['id'])}`", x['opportunity']['state'] + (' (ambiguous)' if x['opportunity']['ambiguous'] else ''), (x['entry'] or {}).get('t') or '—', ((x['exit'] or {}).get('fill') or {}).get('t') or '—', (x['exit'] or {}).get('mechanism') or '—', m(mm['net'], 2), m(mm['maePct'], 2), m(mm['principalLossLiquidation'], 2), a['outcome'], a['cause'], (a['mechanism'] or {}).get('label', '—') if a['mechanism'] else '(ablation)', m(x['consequences']['episodeNet']), m(x['difference']['vsNOriginal']['postValidation']['difference'] if x['difference']['vsNOriginal']['postValidation'] else None), m(x['difference']['vsNOriginal']['full']['difference'] if x['difference']['vsNOriginal']['full'] else None)]
-        head = ['order', 'identity', 'opportunity', 'entry', 'exit', 'exit control', 'lot net', 'MAE %', 'liq. principal loss', 'outcome', 'cause', 'mechanism attribution', 'episode-window net', 'post-val Δ vs N', 'full Δ vs N']
+            mm = x['money']; a = x['attribution']; cx = x.get('context') or {}
+            fw = cx.get('fundedGdxLotsInWindow') or {}
+            sd = cx.get('sameDeclineFundedBeforeWindow') or {}
+            st = x['opportunity']['state'] + (' (ambiguous)' if x['opportunity']['ambiguous'] else '')
+            if x['opportunity']['state'] == 'restriction-blocked': st += f" [{'; '.join(cx.get('restrictionKinds') or [])}]"
+            return [x['order'], f"`{sh(x['id'])}`", st, (x['entry'] or {}).get('t') or '—', ((x['exit'] or {}).get('fill') or {}).get('t') or '—', (x['exit'] or {}).get('mechanism') or '—', m(mm['net'], 2), m(mm['maePct'], 2), m(mm['principalLossLiquidation'], 2), a['outcome'], a['cause'], (a['mechanism'] or {}).get('label', '—') if a['mechanism'] else '(ablation)',
+                    f"{fw.get('n', '—')} / {m(fw.get('lifetimeNet'))}", m(cx.get('episodeGdxContribution')), f"{sd.get('n', '—')} / {m(sd.get('net'))}", m(x['consequences']['episodeNet']), m(x['difference']['vsNOriginal']['postValidation']['difference'] if x['difference']['vsNOriginal']['postValidation'] else None), m(x['difference']['vsNOriginal']['full']['difference'] if x['difference']['vsNOriginal']['full'] else None)]
+        head = ['order', 'identity', 'opportunity', 'entry', 'exit', 'exit control', 'matched lot net', 'MAE %', 'liq. principal loss', 'outcome', 'cause', 'mechanism attribution', 'all funded GDX lots in window (n / Σ lifetime net)', 'window D1·GDX marked contribution', 'same-decline funded GDX lots before window (n / Σ net)', 'episode-window portfolio net', 'post-val Δ vs N', 'full Δ vs N']
         ids = {s['id'] for s in named}
         L += ['## Named subjects', '', table(head, [row(x) for x in rows if x['kind'] != 'ablation' and x['id'] in ids]), '']
         for k in ('members', 'ablations'):
