@@ -1,9 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside protection (program checkpoint)
 
-**Updated:** 2026-12-01T18:53:46Z (UTC, `date -u`) · **Assignment 3: INCOMPLETE — the campaign is RUNNING** (orchestrator unit
-`d1dp-a3-orch`). The authoritative Assignment 3 checkpoint is the campaign's
-`research/d1-downside-protection-campaign/RESEARCH_RECOVERY.md` (read it first). Assignments 1 and 2: COMPLETE (preserved
-below). Brief: `brief/ASSIGNMENT_03.md` sha256 `8d59ba3f…`; decisions `DECISION_REGISTER.md` §A3; program amendment AM2.
+**Updated:** 2026-12-02T13:29:11Z (UTC, `date -u`) · **Assignment 3: COMPLETE** — the corrected campaign ran C19 → C24 (2026-12-01T18:46:49Z → 2026-12-02T13:17:14Z) and the catalog is frozen (`research/d1-downside-protection-campaign/FROZEN_CATALOG.json` `a0f39c76…`). Result: **no D1-protection track has chronological support** (sequential verdict `sequential.json` `9a4509e2…`); T7V never triggered. Report: `ASSIGNMENT_03_REPORT.md`. STOPPED at the catalog freeze: Assignment 4 not started, FULL never opened. The authoritative Assignment 3 checkpoint is the campaign's `research/d1-downside-protection-campaign/RESEARCH_RECOVERY.md`. Assignments 1 and 2: COMPLETE (preserved below). Brief: `brief/ASSIGNMENT_03.md` sha256 `8d59ba3f…`; decisions `DECISION_REGISTER.md` §A3; program amendment AM2. Follow-up gate: the user's review of the Assignment 3 ZIP and a separate Assignment 4 authorization.
 
 ---
 
