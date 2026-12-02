@@ -1,0 +1,1465 @@
+{
+ "kind": "MSD1-A01 data audit",
+ "generatedAt": "2026-12-02T17:40:02.870Z",
+ "developmentWindow": "2016-01-04 → 2024-12-31",
+ "validationWindow": "2025-01-02 → 2026-10-23 (timestamps only; sealed)",
+ "commonEffectiveInterval": {
+  "start": "2016-01-04",
+  "end": "2024-12-31",
+  "warmup": "none before 2016-01-04 for any symbol (every canonical file starts on 2016-01-04): the same cold start for all seven (D1 arming harmonized from 2016-01-04; the L-session reference high fills from the first session); no symbol-specific extra history"
+ },
+ "splitsLedger": {
+  "file": "config/market-events/splits.json",
+  "sha256": "e5bde427182fea627e38aba69c14ae16cf8b7e428e75bf4153e55db1d1cb5ba2"
+ },
+ "doorPins": {
+  "file": "research/multi-security-d1-pool/data/DOOR_PINS.json",
+  "sha256": "8ef0ccdbeb03922f85035fccdfc12d1b1e81fda2b78350d648ce1f0c7e4c52b8"
+ },
+ "symbols": [
+  {
+   "symbol": "COPX",
+   "exposure": "Copper miners (ETF)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/COPX/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/COPX/data.csv",
+    "bytes": 30155014,
+    "rows": 572425,
+    "sha256": "2ed2187f3daeeaa5a04e87680ff3cfbb9aaaa29ee7f56c1fa6fe1318e75999a3",
+    "firstRowUtc": "2016-01-04T14:30:00Z",
+    "lastRowUtc": "2026-10-30T20:38:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T14:30:00Z",
+   "lastTimestampUtc": "2026-10-30T20:38:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 289127,
+     "holdout": 160478,
+     "final": 122820
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 19852335,
+     "rows": 376421,
+     "sha256": "46e85aa29294e3364168408e84ccd1ee7d8bd15db1f27d3ba9cf09977e9f0800",
+     "lastRowUtc": "2024-12-31T21:34:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 8965,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2023-07-03",
+       "bars": 2
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 2
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 0.3,
+      "sessionsBelow50pct": 1294,
+      "sessionsBelow90pct": 2053
+     },
+     "largestGaps": [
+      {
+       "date": "2018-04-23",
+       "from": "11:27",
+       "to": "15:59",
+       "minutes": 272
+      },
+      {
+       "date": "2016-10-14",
+       "from": "09:56",
+       "to": "14:16",
+       "minutes": 260
+      },
+      {
+       "date": "2016-10-07",
+       "from": "11:17",
+       "to": "15:32",
+       "minutes": 255
+      },
+      {
+       "date": "2018-12-07",
+       "from": "11:56",
+       "to": "15:59",
+       "minutes": 243
+      },
+      {
+       "date": "2016-10-12",
+       "from": "10:31",
+       "to": "14:02",
+       "minutes": 211
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 116.5,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 435,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 5,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 118913,
+     "medianDailyDollarVolume": 2651910,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-COPX-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0002,
+     "max": 0.0054,
+     "maxAt": "2018-12-20"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 15,
+     "sumPerShareSplitAdjusted": 4.937,
+     "first": "2016-12-28",
+     "last": "2024-12-30"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-10-30T20:38:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "ITB",
+   "exposure": "US home construction (ETF)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/ITB/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/ITB/data.csv",
+    "bytes": 55981245,
+    "rows": 1056672,
+    "sha256": "79f3d1efcdcd5b9c15f23c07bc726cc46d6a099fa1b512c713bd608854cf2354",
+    "firstRowUtc": "2016-01-04T09:00:00Z",
+    "lastRowUtc": "2026-10-30T20:46:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T09:00:00Z",
+   "lastTimestampUtc": "2026-10-30T20:46:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 779378,
+     "holdout": 175495,
+     "final": 101799
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 46279252,
+     "rows": 876652,
+     "sha256": "28aca30e58767785788bf95d14c18aa4efc0897e890418b9de9967adc2fc432e",
+     "lastRowUtc": "2024-12-31T21:00:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 11867,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2016-11-25",
+       "bars": 1
+      },
+      {
+       "date": "2018-11-23",
+       "bars": 1
+      },
+      {
+       "date": "2018-12-24",
+       "bars": 1
+      },
+      {
+       "date": "2019-12-24",
+       "bars": 2
+      },
+      {
+       "date": "2021-11-26",
+       "bars": 1
+      },
+      {
+       "date": "2023-07-03",
+       "bars": 1
+      },
+      {
+       "date": "2024-11-29",
+       "bars": 3
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 4
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 0.9949,
+      "sessionsBelow50pct": 0,
+      "sessionsBelow90pct": 43
+     },
+     "largestGaps": [
+      {
+       "date": "2020-03-18",
+       "from": "12:55",
+       "to": "13:11",
+       "minutes": 16
+      },
+      {
+       "date": "2020-03-09",
+       "from": "09:34",
+       "to": "09:49",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-12",
+       "from": "09:35",
+       "to": "09:50",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-16",
+       "from": "09:30",
+       "to": "09:45",
+       "minutes": 15
+      },
+      {
+       "date": "2016-02-02",
+       "from": "11:18",
+       "to": "11:29",
+       "minutes": 11
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 388,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 2,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 0,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 2444685,
+     "medianDailyDollarVolume": 129520314,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-ITB-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0005,
+     "max": 0.0023,
+     "maxAt": "2024-08-28"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 36,
+     "sumPerShareSplitAdjusted": 2.706,
+     "first": "2016-03-23",
+     "last": "2024-12-17"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-10-30T20:46:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "DE",
+   "exposure": "Deere & Company (single stock)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/DE/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/DE/data.csv",
+    "bytes": 59231359,
+    "rows": 1056071,
+    "sha256": "2bb5c10ee6467d07f1e9f626975392bd3b506247b55a03c4d7749ef63341afd8",
+    "firstRowUtc": "2016-01-04T10:59:00Z",
+    "lastRowUtc": "2026-10-30T20:00:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T10:59:00Z",
+   "lastTimestampUtc": "2026-10-30T20:00:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 790058,
+     "holdout": 163730,
+     "final": 102283
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 49472387,
+     "rows": 883316,
+     "sha256": "989b370f966c8bfd5ef1150d3194b6141fd3301553fc4e7e69ff8f0f08f657ba",
+     "lastRowUtc": "2024-12-31T23:05:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 23387,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2016-11-25",
+       "bars": 8
+      },
+      {
+       "date": "2017-07-03",
+       "bars": 1
+      },
+      {
+       "date": "2017-11-24",
+       "bars": 10
+      },
+      {
+       "date": "2018-07-03",
+       "bars": 3
+      },
+      {
+       "date": "2018-11-23",
+       "bars": 4
+      },
+      {
+       "date": "2018-12-24",
+       "bars": 3
+      },
+      {
+       "date": "2019-07-03",
+       "bars": 3
+      },
+      {
+       "date": "2019-11-29",
+       "bars": 6
+      },
+      {
+       "date": "2019-12-24",
+       "bars": 1
+      },
+      {
+       "date": "2020-11-27",
+       "bars": 6
+      },
+      {
+       "date": "2020-12-24",
+       "bars": 3
+      },
+      {
+       "date": "2021-11-26",
+       "bars": 12
+      },
+      {
+       "date": "2022-11-25",
+       "bars": 11
+      },
+      {
+       "date": "2023-07-03",
+       "bars": 1
+      },
+      {
+       "date": "2023-11-24",
+       "bars": 6
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 2
+      },
+      {
+       "date": "2024-11-29",
+       "bars": 1
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 1
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 0.9897,
+      "sessionsBelow50pct": 2,
+      "sessionsBelow90pct": 70
+     },
+     "largestGaps": [
+      {
+       "date": "2020-03-16",
+       "from": "09:30",
+       "to": "09:49",
+       "minutes": 19
+      },
+      {
+       "date": "2020-03-12",
+       "from": "09:35",
+       "to": "09:50",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-18",
+       "from": "12:56",
+       "to": "13:11",
+       "minutes": 15
+      },
+      {
+       "date": "2016-02-02",
+       "from": "11:17",
+       "to": "11:27",
+       "minutes": 10
+      },
+      {
+       "date": "2024-10-11",
+       "from": "12:49",
+       "to": "12:58",
+       "minutes": 9
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 386,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 476,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 0,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 1487985,
+     "medianDailyDollarVolume": 329174487,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-DE-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0015,
+     "max": 0.0075,
+     "maxAt": "2017-12-14"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 36,
+     "sumPerShareSplitAdjusted": 33.38,
+     "first": "2016-03-29",
+     "last": "2024-12-31"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-10-30T20:00:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "DIS",
+   "exposure": "The Walt Disney Company (single stock)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/DIS/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/DIS/data.csv",
+    "bytes": 71998250,
+    "rows": 1283882,
+    "sha256": "26c1490790e72df6ab08738f6b40f0f5f470a65f0b607f4c2e959c8bd232b01e",
+    "firstRowUtc": "2016-01-04T09:00:00Z",
+    "lastRowUtc": "2026-10-30T23:53:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T09:00:00Z",
+   "lastTimestampUtc": "2026-10-30T23:53:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 953459,
+     "holdout": 213727,
+     "final": 116696
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 60265766,
+     "rows": 1076409,
+     "sha256": "aed2ec86424edd1c2329a9a7ea95a7cdb1c9a08c267dbf5e29b313aab5ac622d",
+     "lastRowUtc": "2025-01-01T00:55:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 197587,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2016-11-25",
+       "bars": 9
+      },
+      {
+       "date": "2017-07-03",
+       "bars": 9
+      },
+      {
+       "date": "2017-11-24",
+       "bars": 3
+      },
+      {
+       "date": "2018-07-03",
+       "bars": 11
+      },
+      {
+       "date": "2018-11-23",
+       "bars": 10
+      },
+      {
+       "date": "2018-12-24",
+       "bars": 21
+      },
+      {
+       "date": "2019-07-03",
+       "bars": 35
+      },
+      {
+       "date": "2019-11-29",
+       "bars": 33
+      },
+      {
+       "date": "2019-12-24",
+       "bars": 14
+      },
+      {
+       "date": "2020-11-27",
+       "bars": 26
+      },
+      {
+       "date": "2020-12-24",
+       "bars": 36
+      },
+      {
+       "date": "2021-11-26",
+       "bars": 76
+      },
+      {
+       "date": "2022-11-25",
+       "bars": 37
+      },
+      {
+       "date": "2023-07-03",
+       "bars": 44
+      },
+      {
+       "date": "2023-11-24",
+       "bars": 34
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 42
+      },
+      {
+       "date": "2024-11-29",
+       "bars": 18
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 9
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 1,
+      "sessionsBelow50pct": 2,
+      "sessionsBelow90pct": 2
+     },
+     "largestGaps": [
+      {
+       "date": "2020-03-09",
+       "from": "09:34",
+       "to": "09:52",
+       "minutes": 18
+      },
+      {
+       "date": "2020-03-12",
+       "from": "09:35",
+       "to": "09:51",
+       "minutes": 16
+      },
+      {
+       "date": "2020-03-16",
+       "from": "09:30",
+       "to": "09:46",
+       "minutes": 16
+      },
+      {
+       "date": "2020-03-18",
+       "from": "12:56",
+       "to": "13:11",
+       "minutes": 15
+      },
+      {
+       "date": "2016-02-02",
+       "from": "11:17",
+       "to": "11:27",
+       "minutes": 10
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 390,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 1056,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 0,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 7329267,
+     "medianDailyDollarVolume": 846671418,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-DIS-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0.0002,
+     "p99": 0.0046,
+     "max": 0.0123,
+     "maxAt": "2021-10-25"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 11,
+     "sumPerShareSplitAdjusted": 7.84,
+     "first": "2016-07-07",
+     "last": "2024-12-16"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-10-30T23:53:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "IYT",
+   "exposure": "US transportation (ETF)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/IYT/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/IYT/data.csv",
+    "bytes": 35626751,
+    "rows": 656666,
+    "sha256": "17615fd210ebd6aa94195020a351d3687fdc3caedb0baf9b222c7b9a260f760b",
+    "firstRowUtc": "2016-01-04T14:25:00Z",
+    "lastRowUtc": "2026-10-30T20:00:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T14:25:00Z",
+   "lastTimestampUtc": "2026-10-30T20:00:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 445965,
+     "holdout": 127080,
+     "final": 83621
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 28244026,
+     "rows": 513866,
+     "sha256": "8ed6f12dc5600fbc2c2a34079ad5a416e218434620691b66049d6810c968afaf",
+     "lastRowUtc": "2024-12-31T21:00:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 3437,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2016-11-25",
+       "bars": 1
+      },
+      {
+       "date": "2021-11-26",
+       "bars": 1
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 1
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 2
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 0.5718,
+      "sessionsBelow50pct": 801,
+      "sessionsBelow90pct": 2198
+     },
+     "largestGaps": [
+      {
+       "date": "2019-09-04",
+       "from": "12:45",
+       "to": "13:56",
+       "minutes": 71
+      },
+      {
+       "date": "2021-10-08",
+       "from": "10:47",
+       "to": "11:45",
+       "minutes": 58
+      },
+      {
+       "date": "2019-08-21",
+       "from": "13:07",
+       "to": "13:55",
+       "minutes": 48
+      },
+      {
+       "date": "2024-03-01",
+       "from": "13:03",
+       "to": "13:48",
+       "minutes": 45
+      },
+      {
+       "date": "2023-12-08",
+       "from": "13:17",
+       "to": "14:00",
+       "minutes": 43
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 222,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 155,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 0,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 171739,
+     "medianDailyDollarVolume": 35924726,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [
+     {
+      "effectiveDate": "2024-03-07",
+      "ratio": 4,
+      "inDevelopment": true
+     }
+    ],
+    "expectedInDevelopment": [
+     {
+      "effectiveDate": "2024-03-07",
+      "ratio": 4
+     }
+    ],
+    "rawOvernightMovesAtLeast15pct": [
+     {
+      "date": "2024-03-07",
+      "from": "2024-03-06",
+      "move": -0.7481
+     }
+    ],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-IYT-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-03-06",
+      "level": 4,
+      "n": 2057
+     },
+     {
+      "from": "2024-03-07",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 207
+     }
+    ],
+    "levelChanges": [
+     {
+      "at": "2024-03-07",
+      "from": 4,
+      "to": 1
+     }
+    ],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0001,
+     "max": 0.0017,
+     "maxAt": "2019-08-12"
+    },
+    "splits": [
+     {
+      "date": "2024-03-07",
+      "ratio": 4
+     }
+    ],
+    "dividendsDevelopment": {
+     "count": 36,
+     "sumPerShareSplitAdjusted": 5.3733,
+     "first": "2016-03-23",
+     "last": "2024-12-17"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-10-30T20:00:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "VGT",
+   "exposure": "Information technology (ETF)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/VGT/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/VGT/data.csv",
+    "bytes": 54059045,
+    "rows": 947261,
+    "sha256": "7a65befcf6f063c4d314a4f8e31ff3d4b8129f2596abd3a61557e07c7573b139",
+    "firstRowUtc": "2016-01-04T13:00:00Z",
+    "lastRowUtc": "2026-12-02T00:58:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T13:00:00Z",
+   "lastTimestampUtc": "2026-12-02T00:58:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 663135,
+     "holdout": 147391,
+     "final": 136735
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 42469694,
+     "rows": 743918,
+     "sha256": "c144619f0104403710098911b31cb1e84982ca6b724e29003a4ab40770bf9ecb",
+     "lastRowUtc": "2024-12-31T21:11:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 9806,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2017-11-24",
+       "bars": 1
+      },
+      {
+       "date": "2018-12-24",
+       "bars": 5
+      },
+      {
+       "date": "2019-11-29",
+       "bars": 2
+      },
+      {
+       "date": "2019-12-24",
+       "bars": 1
+      },
+      {
+       "date": "2020-11-27",
+       "bars": 1
+      },
+      {
+       "date": "2022-11-25",
+       "bars": 2
+      },
+      {
+       "date": "2023-07-03",
+       "bars": 3
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 1
+      },
+      {
+       "date": "2024-11-29",
+       "bars": 2
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 1
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 0.8359,
+      "sessionsBelow50pct": 0,
+      "sessionsBelow90pct": 1620
+     },
+     "largestGaps": [
+      {
+       "date": "2016-06-07",
+       "from": "12:36",
+       "to": "12:55",
+       "minutes": 19
+      },
+      {
+       "date": "2020-03-09",
+       "from": "09:34",
+       "to": "09:49",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-12",
+       "from": "09:35",
+       "to": "09:50",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-16",
+       "from": "09:30",
+       "to": "09:45",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-18",
+       "from": "12:56",
+       "to": "13:11",
+       "minutes": 15
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 326,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 3,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 0,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 441233,
+     "medianDailyDollarVolume": 139499743,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [
+     {
+      "effectiveDate": "2026-04-21",
+      "ratio": 8,
+      "inDevelopment": false
+     }
+    ],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-VGT-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 8,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0002,
+     "max": 0.0014,
+     "maxAt": "2018-12-19"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 36,
+     "sumPerShareSplitAdjusted": 2.9598,
+     "first": "2016-03-21",
+     "last": "2024-12-18"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-12-02T00:58:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  },
+  {
+   "symbol": "GDX",
+   "exposure": "Gold miners (ETF)",
+   "source": "Alpaca Markets Data API v2 /v2/stocks/<SYM>/bars, feed SIP, timeframe 1Min, adjustment raw (scripts/download.sh; the user’s existing entitlement)",
+   "granularity": "1-minute OHLCV bars (UTC bar-start times), extended hours included in the file; the engine keeps regular-session minutes 09:30–15:59 New York (to 12:59 on early-close days) and the closing-print proxy (src/lib/session.ts)",
+   "file": "data/GDX/data.csv",
+   "format": "headerless CSV: \"ISO-UTC\",open,high,low,close,volume (src/lib/csv.ts)",
+   "canonical": {
+    "file": "data/GDX/data.csv",
+    "bytes": 80853143,
+    "rows": 1505942,
+    "sha256": "f51150892f8688770fbed4373b846ee2a577528f5d68b4de715287edf44aa74c",
+    "firstRowUtc": "2016-01-04T11:15:00Z",
+    "lastRowUtc": "2026-12-02T00:59:00Z"
+   },
+   "firstTimestampUtc": "2016-01-04T11:15:00Z",
+   "lastTimestampUtc": "2026-12-02T00:59:00Z",
+   "timezone": "UTC in the file; sessions are New York dates (America/New_York, daylight saving by the tz database)",
+   "datasetVerify": {
+    "status": "verified",
+    "duplicates": 0,
+    "outOfOrder": 0,
+    "malformed": 0,
+    "outOfRange": 0,
+    "inconsistentPrices": 0,
+    "partitionsRows": {
+     "training": 1047761,
+     "holdout": 264574,
+     "final": 193607
+    }
+   },
+   "development": {
+    "window": "2016-01-04 → 2024-12-31",
+    "door": "D24",
+    "doorPin": {
+     "bytes": 63940594,
+     "rows": 1189831,
+     "sha256": "f78dbe2a1f88666b0095bde886903af4453df79147bc96da7dc916011ff5094c",
+     "lastRowUtc": "2025-01-01T00:56:00Z",
+     "sessions": 2264
+    },
+    "nyseSessions": 2264,
+    "sessionsPresent": 2264,
+    "missingSessions": [],
+    "firstSession": "2016-01-04",
+    "lastSession": "2024-12-31",
+    "earlyClosesInCalendar": 18,
+    "earlyCloseSessionsPresent": 18,
+    "scan": {
+     "duplicates": 0,
+     "outOfOrder": 0,
+     "malformed": 0,
+     "inconsistentPrices": 0,
+     "extendedHoursBars": 310310,
+     "sessionsOnClosedDays": 0,
+     "earlyCloseLateBars": [
+      {
+       "date": "2016-11-25",
+       "bars": 54
+      },
+      {
+       "date": "2017-07-03",
+       "bars": 56
+      },
+      {
+       "date": "2017-11-24",
+       "bars": 22
+      },
+      {
+       "date": "2018-07-03",
+       "bars": 17
+      },
+      {
+       "date": "2018-11-23",
+       "bars": 26
+      },
+      {
+       "date": "2018-12-24",
+       "bars": 44
+      },
+      {
+       "date": "2019-07-03",
+       "bars": 39
+      },
+      {
+       "date": "2019-11-29",
+       "bars": 50
+      },
+      {
+       "date": "2019-12-24",
+       "bars": 40
+      },
+      {
+       "date": "2020-11-27",
+       "bars": 57
+      },
+      {
+       "date": "2020-12-24",
+       "bars": 28
+      },
+      {
+       "date": "2021-11-26",
+       "bars": 41
+      },
+      {
+       "date": "2022-11-25",
+       "bars": 30
+      },
+      {
+       "date": "2023-07-03",
+       "bars": 35
+      },
+      {
+       "date": "2023-11-24",
+       "bars": 57
+      },
+      {
+       "date": "2024-07-03",
+       "bars": 63
+      },
+      {
+       "date": "2024-11-29",
+       "bars": 30
+      },
+      {
+       "date": "2024-12-24",
+       "bars": 15
+      }
+     ],
+     "regularMinuteCoverage": {
+      "median": 1,
+      "sessionsBelow50pct": 0,
+      "sessionsBelow90pct": 0
+     },
+     "largestGaps": [
+      {
+       "date": "2020-03-09",
+       "from": "09:34",
+       "to": "09:49",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-12",
+       "from": "09:35",
+       "to": "09:50",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-16",
+       "from": "09:30",
+       "to": "09:45",
+       "minutes": 15
+      },
+      {
+       "date": "2020-03-18",
+       "from": "12:56",
+       "to": "13:11",
+       "minutes": 15
+      },
+      {
+       "date": "2016-02-02",
+       "from": "11:18",
+       "to": "11:28",
+       "minutes": 10
+      }
+     ]
+    },
+    "regularBarsPerSessionMedian": 390,
+    "sessionsWithoutClosingPrintBar": {
+     "count": 1,
+     "note": "no trade in the 16:00 minute: the session closes at its last regular trade (the canonical MarketSession rule, src/types/session.ts)"
+    },
+    "minuteCloseMovesAbove5pct": 2,
+    "liquidity": {
+     "medianDailyRegularVolumeShares": 24924786,
+     "medianDailyDollarVolume": 685881644,
+     "note": "dollar volume = regular-session volume × closing print (split-adjusted units); report-only"
+    }
+   },
+   "corporateActions": {
+    "ledger": [],
+    "expectedInDevelopment": [],
+    "rawOvernightMovesAtLeast15pct": [],
+    "adjustedOvernightMovesAtLeast15pct": [],
+    "dividends": "price-only convention of every strategy of the program: no dividend credited to a trading lot; the raw ex-date drop is part of the lot P&L (independent dividend counts below, report-only)",
+    "executionPrices": "the engine executes on the RAW minute prices of the door, forward split-adjusted at a recorded split (prices from the effective date × ratio, volumes ÷ ratio, fractional shares): a split moves nothing and makes no signal; reported prices after a split are in first-session units"
+   },
+   "independent": {
+    "available": true,
+    "source": "Yahoo Finance chart API v8 daily (cache/independent/yahoo-GDX-daily-2015-12-2024.json; requested 2015-12-01 → 2024-12-31; split-adjusted closes)",
+    "sessionsCompared": 2264,
+    "ratioLevels": [
+     {
+      "from": "2016-01-04",
+      "to": "2024-12-31",
+      "level": 1,
+      "n": 2264
+     }
+    ],
+    "levelChanges": [],
+    "closeDeviation": {
+     "median": 0,
+     "p99": 0.0019,
+     "max": 0.0523,
+     "maxAt": "2020-03-18"
+    },
+    "splits": [],
+    "dividendsDevelopment": {
+     "count": 9,
+     "sumPerShareSplitAdjusted": 2.631,
+     "first": "2016-12-19",
+     "last": "2024-12-23"
+    }
+   },
+   "validationReadiness": {
+    "window": "2025-01-02 → 2026-10-23",
+    "basis": "row timestamps only (no price parsed)",
+    "expectedSessions": 454,
+    "sessionsWithRegularBars": 454,
+    "missingSessions": [],
+    "endpointSession": "2026-10-23",
+    "endpointComplete": true,
+    "endpointLastRegularMinute": "15:59",
+    "fileLastRowUtc": "2026-12-02T00:59:00Z"
+   },
+   "commonWindowEligible": true,
+   "blockers": []
+  }
+ ]
+}

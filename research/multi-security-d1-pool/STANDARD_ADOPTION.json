@@ -1,0 +1,203 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool",
+ "scope": "optimization",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-02T17:14:47Z",
+ "adoptedAt": "2026-12-02T18:10:42Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/PROTOCOL.md",
+  "sha256": "a2554e6db230ea860280d64ea988f209114322615f0ab04f7ea618e063d652e4"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "COPX": {
+   "file": "data/COPX/data.csv",
+   "bytes": 30040014,
+   "sha256": "f67db6ab0f5f96e701c5dd5503be6a0066e18a8d0be3db9f642f1e89b11583b0",
+   "through": "2026-10-23"
+  },
+  "ITB": {
+   "file": "data/ITB/data.csv",
+   "bytes": 55879069,
+   "sha256": "bebe1c8af91c3e93b39f8bedbfab9e34abd5b50d64e031b814601d4fbe005384",
+   "through": "2026-10-23"
+  },
+  "DE": {
+   "file": "data/DE/data.csv",
+   "bytes": 59122069,
+   "sha256": "220311f2dd759b2c8b98a8b316e06beb1e5647e2f437bce08545d3aac293d771",
+   "through": "2026-10-23"
+  },
+  "DIS": {
+   "file": "data/DIS/data.csv",
+   "bytes": 71877212,
+   "sha256": "f042c103d302104bf902850760e5c6a868adc886acbc21a091dcfee3c231e3f2",
+   "through": "2026-10-23"
+  },
+  "IYT": {
+   "file": "data/IYT/data.csv",
+   "bytes": 35542706,
+   "sha256": "35e03cd0bcd9004bd56178df5db58e9ec99ce43811b3e654b6022f2de0011704",
+   "through": "2026-10-23"
+  },
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53231972,
+   "sha256": "1ac6ec6097bbbe2362b09bb0244bd7a2c1802d46ea71b9c73336fa07f3699b23",
+   "through": "2026-10-23"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 79860180,
+   "sha256": "5b1a6298d2ebc65e2c6ca4473f281e3618de46e6ffdd7956f02019942ae86866",
+   "through": "2026-10-23"
+  }
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "brief §6.1 robust-profit rule (PROTOCOL.md §10, AD3): per symbol and cutoff, among the Q1-Q6 qualified members, the highest selection robust net (½ median + ½ p10 of the 2 × 128 selection draws); ties: lower centre banked-capital DD (liquidation), lower centre marked DD, lower centre principal loss (liquidation), canonical id, label. No qualified member: no primary; a labelled diagnostic candidate (fewest failed gates first, then the same ordering). Up to two alternates with distinct funded-lot ledgers (actual-profit, balanced, lower-drawdown, then the robust ordering).",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD ≤ 40 % of it; every funded trade's principal loss ≤ 25 % of its funded entry principal ($25,000); banked-capital DD ≤ 25 % of it ($25,000); both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": 1835008,
+  "backendEvaluations": 250000000,
+  "notes": "Distinct candidate proposals: the configured base broad lanes x (512 screen + 2 x 256 island) = 7 symbols x 64 lanes x 1,024 per cutoff over 4 cutoffs, before refinement designs, extension islands and replicate rounds (PROTOCOL.md §7). Backend evaluations: the hard ceiling of 250,000,000 requested official evaluations (archive hits included; fresh and hits reported separately; ledger over the sealed stage records); deterministic per-lane bounds (budget.ts laneCaps), 650 per qualified member, ≤ 306 per slice subject. Expected ≈ 106 M requested before qualification (P9-MSFT's measured arm D × 7 symbols x 4 cutoffs); the pilot's measurement is frozen in results/protocol-freeze.json (expected)."
+ },
+ "referenceMethod": {
+  "id": "NL0",
+  "path": "docs/research/methods/NEW_L0_METHOD.md",
+  "version": "1.0.0",
+  "sha256": "9b387bb47ce02178ee27bb8379a11e4940c9c6c5a44c3e7ab5fcc3c2cc0411e4"
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "Every official evaluation (searches, replicate rounds, qualification, fold slices) runs only through openOfficialGpuSession -> GpuPool -> EvalLab on the accepted GPU Phase 9 evaluator (record sha256 9ebb33ce8620dead..., binary gb9 36dcc251..., RTX 5090 GPU-ae5f222c...), node --no-maglev, one held job per symbol and stage; no CPU fallback. Engineering gates, data tools, the pilot, exports and report-only diagnostics are non-official (parity-test / benchmark / diagnostic)."
+ },
+ "chronologicalConsequence": "Standard §1.8 default, adopted (AD6): a failed or uncomputable independent verdict of a symbol's procedure means 'no chronological support: the symbol's frozen candidate is not a deployment-qualified candidate without an explicit user decision'. Governance only (never a fitness term, rank or gate). In assignment 01 every frozen candidate is a training-only research baseline in any case; no validation is run. 'No qualified candidate' for a symbol is a valid outcome. There is no informed lane.",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "§2.1",
+   "kind": "departure",
+   "description": "The risk budget is the brief's three pilot caps (marked DD ≤ $40,000; trade principal loss ≤ $25,000; banked-capital DD ≤ $25,000; liquidation basis for the two new metrics; policy re-40-25-25@1.0.0) in search feasibility, plausibility, qualification (Q2, Q3, Q5), the hypervolume reference and the chronological verdict, instead of the single $35,000 marked-DD ceiling, which is reported as a secondary diagnostic only.",
+   "justification": "The brief's pilot risk thresholds are the primary research screen of this study; the existing, tested policy object implements them exactly.",
+   "userAgreement": "brief/BRIEF.md §5 (\"Pilot risk thresholds … use $40k/$25k/$25k as the primary research screen, and report pass/fail at $35k marked DD as a secondary diagnostic\")"
+  },
+  {
+   "id": "AD1",
+   "section": "§4.1",
+   "kind": "adaptation",
+   "description": "P9-MSFT's space, arm D only (8 D1 cells), the symbol in the engine's VGT-named slot of its own door; seven symbols",
+   "justification": "the latest executed standalone-D1 domain of the program; existing canonical D1 options only",
+   "userAgreement": null
+  },
+  {
+   "id": "AD2",
+   "section": "§4.2",
+   "kind": "adaptation",
+   "description": "P9-MSFT's arm D budget per symbol (8 x 8 base, rounds ≤ 4 at 2 %, refinement ≤ 8 x 8, two-tier islands)",
+   "justification": "equal, comparable search effort per symbol (brief §6.1)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§2.5",
+   "kind": "adaptation",
+   "description": "robust-profit primary with the brief's tie-breaks; ≤ 2 alternates; diagnostic fallback",
+   "justification": "brief §6.1, §6.2",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§5.3",
+   "kind": "adaptation",
+   "description": "Assignment 3's instrument in this study's seed namespace, common random numbers across symbols; the pilot EXP unrounded gated statistics",
+   "justification": "comparability across symbols",
+   "userAgreement": null
+  },
+  {
+   "id": "AD5",
+   "section": "§5.1",
+   "kind": "adaptation",
+   "description": "Priority 5's eight stresses; Q5 at 10 bps",
+   "justification": "program convention",
+   "userAgreement": null
+  },
+  {
+   "id": "AD6",
+   "section": "§1.8",
+   "kind": "adaptation",
+   "description": "per-symbol chronological verdict at the $40,000 ceiling; default consequence",
+   "justification": "DP1's ceiling applied consistently",
+   "userAgreement": null
+  },
+  {
+   "id": "AD7",
+   "section": "§1.3",
+   "kind": "adaptation",
+   "description": "validation end 2026-10-23 (the brief's), earlier than R1's 2026-10-30; the validation window is not opened in assignment 01 (no door after 2024-12-31)",
+   "justification": "brief §4.1; standard §0.3 permits an earlier protocol date",
+   "userAgreement": null
+  },
+  {
+   "id": "AD8",
+   "section": "§3.1",
+   "kind": "adaptation",
+   "description": "no incumbent-informed lane; N/original's two D1 books evaluated standalone on D24 after the candidate freeze as labelled report-only historical references",
+   "justification": "brief §1, §6.1 (equal opportunity; no warm starts)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD9",
+   "section": "§5.9",
+   "kind": "adaptation",
+   "description": "tail-stress reference history = pre-2016 daily closes (Yahoo), report-only",
+   "justification": "disjoint from every door",
+   "userAgreement": null
+  },
+  {
+   "id": "AD10",
+   "section": "§6.5",
+   "kind": "adaptation",
+   "description": "msd1.slice 44G/48G; ≤ 2 concurrent symbol jobs if the pilot justifies; zstd archive preservation",
+   "justification": "throughput within the aggregate cap",
+   "userAgreement": null
+  }
+ ]
+}
