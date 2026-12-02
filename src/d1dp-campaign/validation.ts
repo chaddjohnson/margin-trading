@@ -136,7 +136,9 @@ export const runValidation = async (resume = false) => {
   const spec = cutoffSpecs.C24;
 
   return withOfficialJob({
-    job: 'C24-validation',
+    // AMENDMENTS.md AM3: the first job of this name, C24-validation, failed before any evaluation (the FULL door pin);
+    // its records are kept unchanged and results are never overwritten, so the single validation runs as a new job
+    job: 'C24-validation-2',
     resume,
     identity: definitionOf('validation', {
       door: 'FULL',

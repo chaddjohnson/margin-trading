@@ -173,6 +173,18 @@ interface JobRun<T> {
   body: (lab: EvalLab, ctx: { job: JobContext; door: Door; attestation: string; backend: string }) => Promise<T>;
 }
 
+// the Lab's door pin: a prefix door's registered pins; FULL (no prefix-door spec: Priority 3's verified byte prefix of the
+// canonical files through 2026-10-30) the opened door's own verified data sha256 — P5-NS's expression
+// (src/vg-l0-n-successor/stages.ts withOfficialJob), restored by AMENDMENTS.md AM3 (the revision-2 copy lacked the FULL
+// branch, so the validation job failed at this line before any evaluation)
+export const doorPinOf = (name: StudyDoor, door: Pick<Door, 'sym'>) => {
+  const pins = (doorSpecs as Record<string, { pins: Record<string, { sha256: string }> }>)[name];
+
+  return name === 'FULL'
+    ? `GDX:${door.sym.GDX.dataSha256},VGT:${door.sym.VGT.dataSha256}`
+    : `GDX:${pins!.pins.GDX!.sha256},VGT:${pins!.pins.VGT!.sha256}`;
+};
+
 export const withOfficialJob = async <T>(o: JobRun<T>): Promise<T> => {
   let job: JobContext;
 
@@ -225,9 +237,7 @@ export const withOfficialJob = async <T>(o: JobRun<T>): Promise<T> => {
       log: (s) => job.log(s)
     });
     const backend = `gpu:${session.info.uuid}:${session.attestation.binary.sha256.slice(0, 16)}:${compatManifest().digest.slice(0, 16)}`;
-    const pins = (doorSpecs as Record<string, { pins: Record<string, { sha256: string }> }>)[o.door];
-
-    const doorPin = `GDX:${pins!.pins.GDX!.sha256},VGT:${pins!.pins.VGT!.sha256}`;
+    const doorPin = doorPinOf(o.door, door);
 
     lab = new EvalLab({
       ...labOptionsOf(job),

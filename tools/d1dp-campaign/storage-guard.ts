@@ -123,7 +123,7 @@ const jobOf = (command: string[]) => {
   if (sub === 'validate') {
     if (!fs.existsSync(path.join(study, 'results/doors/FULL-authorization.json')))
       throw new Error('admit: the validation needs results/doors/FULL-authorization.json (Assignment 4)');
-    return { job: 'C24-validation', requestedCap: 0, fixedBytes: 3 * GiB, resume };
+    return { job: 'C24-validation-2', requestedCap: 0, fixedBytes: 3 * GiB, resume };
   }
   // no evaluation (plan, seeds, design, verify, refine-plan, select, freeze): nothing to reserve
   return { job: `${sub}`, requestedCap: 0, fixedBytes: 0, resume };

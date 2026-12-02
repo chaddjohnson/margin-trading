@@ -28,6 +28,8 @@ import { type Reference, type ReferenceSpec, classify, findReference, matchSubje
 import { reconcile, type Run } from '../assemble.ts';
 import { itemsOf } from '../replay.ts';
 import { openVintageDoor, pinVintage } from '../door.ts';
+import { doorPinOf } from '../../../../src/d1dp-campaign/stages.ts';
+import { doorSpecs } from '../../../../src/vg-d1-growth-joint/context.ts';
 import { buildFullAuthorization, preconditionErrors } from '../../authorize-full.ts';
 
 const NODE = process.execPath;
@@ -284,6 +286,13 @@ describe('development door (D24) analogues', () => {
     const bad = reconcile(runs, { rows: rows.map((r) => ({ ...r, sliceNet: r.sliceNet + 0.05 })) }, { boundary: 'devEnd', end: 'valEnd' });
 
     assert.ok(bad.every((x) => !(x as { equal: boolean }).equal));
+  });
+
+  it('AM3: the Lab door pin — a prefix door keeps its registered pins; FULL uses the opened door\'s verified data sha256 (P5-NS)', () => {
+    const spec = (doorSpecs as unknown as Record<string, { pins: Record<string, { sha256: string }> }>).D24!;
+
+    assert.equal(doorPinOf('D24', door), `GDX:${spec.pins.GDX!.sha256},VGT:${spec.pins.VGT!.sha256}`);
+    assert.equal(doorPinOf('FULL', { sym: { GDX: { dataSha256: 'g' }, VGT: { dataSha256: 'v' } } } as never), 'GDX:g,VGT:v');
   });
 
   it('the subject set: 418 members + 840 ablation rows → 1,075 executions (1,073 identities + 2 inert-setting variants)', () => {
