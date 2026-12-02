@@ -311,3 +311,16 @@ validation run of every catalog member (2025-01-02 → 2026-10-30), its sealing,
 and continuous full runs with per-period attribution, the standalone per-book runs and ablations, and the lot-45
 episode strictly report-only per `FINAL_EVALUATION_PLAN.md` and `schemas/lot45-episode.schema.json`. Nothing of
 Assignment 4 was started.
+
+## 12. Consolidated handoff ZIP
+
+| Item | Value |
+|---|---|
+| Command | `tools/d1-downside-protection/build-handoff.sh 03 7667cddf91998315fa3d552b5efd62977cd3aae1` (HEAD = `git ls-remote` verified before packaging) |
+| File | `~/Downloads/d1-downside-protection-assignment-03-handoff-2026-12-02.zip` |
+| Bytes | 52,020,073 |
+| sha256 | `5843a743d58f48c839895cd03312a54147c38a0fed79aae34eeb8733dafd7ac5` |
+| Source commit | `7667cddf` — contains the final campaign state, every sealed record, the diagnostics, this report (byte-identical to `REPORT.md` in the ZIP; sections 0–11) and the COMPLETE checkpoints. This section and the checkpoints' ZIP line are added by the next commit, which records the ZIP and changes nothing else. |
+| Verification | `zip -T` and `unzip -t`: no errors; after extraction 1,830 / 1,830 files match `SHA256SUMS.txt` (re-verified independently in a fresh directory); no database, archive, market-data or binary file; secret-pattern and personal-data scans clean |
+| Included | the report, decision register, program and campaign amendments, both protocols (revision 1 superseded, revision 2), freeze / adoption records, readiness / execution plan / engineering / run commands / preflight, GPU Phase 10 acceptance record and report, `FROZEN_CATALOG.json`, the program and campaign study directories (every committed file under 2 MB, or under 40 MB for decision records, summaries, reports and diagnostics), all 251 per-job / per-stage bundles (each ≤ 3 MB), the orchestrator and test logs (tails), the branch's code patch against `main` and the new modules' source, `OMITTED_ARTIFACTS.md`, `IDENTITY.txt`, `SHA256SUMS.txt` |
+| Excluded (listed in `OMITTED_ARTIFACTS.md` with bytes, sha256 and retrieval) | the 145 sealed search records (per-lane summaries are in `results/summary/searches.json`), larger committed files, the compressed job archives (`campaign/cache`, 37 GiB on Apollo; manifest `results/storage/ARCHIVE_MANIFEST.jsonl` with original / compressed hashes and restore commands), the GPU binary, market data; no later-window output exists to include |
