@@ -81,3 +81,41 @@ recorded here with its reason, the evidence that existed and the user's agreemen
   development door only: instrumentation neutrality, money identities, independent minute-bar MAE recomputation, the
   C23-slice reconciliation analogue, determinism, every guard); tsc 0 errors over `src/` and the new tools; study
   preflight PASS.
+
+## AM3 (2026-12-02T15:48:51Z) — code amendment A1: the FULL door pin of the official job wrapper (engineering only)
+
+- **What happened.** The first launch of the single formal validation (unit `d1dpc-C24-validation`, job
+  `C24-validation`, 2026-12-02T15:43:11Z, command `guarded-launch.sh … -- $OFF validate`, authorized by
+  `results/doors/FULL-authorization.json` `28caf795…`) opened the FULL door (15:43:18Z, `doors.jsonl`), passed the official
+  gate (attestation `results/gpu-attestations/C24-validation-2026-12-02T15-43-40-020Z.json`: the precommitted gate parity
+  subjects on FULL — engineering booleans, never read for outcomes), then failed at `src/d1dp-campaign/stages.ts:230`
+  (`TypeError: Cannot read properties of undefined (reading 'pins')`) and was released `failed` at 15:43:40Z. The
+  process stayed alive on its open GPU session and was stopped (`systemctl --user stop`, 15:45Z).
+- **What did NOT happen.** No EvalLab was opened, no validation evaluation was requested, no archive or result exists, no
+  validation record was sealed; no validation outcome exists or was read. The single outcome-bearing validation pass is
+  therefore still the next run.
+- **Cause.** The revision-2 campaign copy of P5-NS's `withOfficialJob` dropped the FULL branch of the Lab door pin:
+  it looked FULL up in Priority 3's prefix-door table `doorSpecs` (D19–D24 only). P5-NS's reference
+  (`src/vg-l0-n-successor/stages.ts:311`) uses the opened door's own verified data sha256 for FULL. Assignment 3 tested
+  the validation machinery on D24 (`pilot-SL-D24`) and its pure functions; the FULL pin line was never exercised.
+- **Change (code closure).** `src/d1dp-campaign/stages.ts` `ce8aa4ae…` → `7fefa51b66a7a06a284aaacf5d3ad0b1c9c4a1727c9cba4030b92b9de725bea2`:
+  exported `doorPinOf(name, door)` = P5-NS's expression (prefix doors: unchanged string; FULL: the door's data sha256);
+  `src/d1dp-campaign/validation.ts` `9438764f…` → `7e51397e59974f8e37fea118a4fdff62beba3ab7ac512239f6c8a3c6f15a69d4`: the job
+  name `C24-validation` → `C24-validation-2` (the failed job's records are kept unchanged; `openJob` refuses a reused
+  name, `JOB_EXISTS`, and a resume across a code change, `JOB_IDENTITY_CONFLICT` — results are never overwritten). Code
+  digest `9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb` → `2486829abdcc6ef1eb38fe15cb03acaf6076c813793e08e90514f89b16bf165d`,
+  sealed as the chained code amendment `results/amendments/A1.json` (sha256
+  `35dbfa857defc26998764c1d088a78e276202ac36b3f26c3791fc7089fe3d430`; `from` = the revision-2 freeze's digest; `head`
+  `a7c92660`), by `tools/d1dp-campaign/code-amendment.ts` (P5-NS's record schema). Operational:
+  `tools/d1dp-campaign/storage-guard.ts` admits `validate` as job `C24-validation-2`.
+- **Unchanged.** Every trading, fill, cost, interest, allocator, identity, gate, threshold, ranking, selection and
+  catalog rule; `slicePlan` / `sliceRowOf`, the subjects (the catalog's 418 members in catalog order), the stresses, the
+  selection families, V1–V3; the frozen catalog, the C24 selection, the FULL authorization, every sealed record; the
+  FULL window (Priority 3's verified byte prefix 2016-01-04 → 2026-10-30).
+- **Acceptance impact.** None: neither file is in the GPU acceptance record's pins (cpu / cuda / host / policy) or
+  `config/gpu-backend/entrypoints.json`; `tools/gpu-backend/verify-acceptance.sh`: VERIFIED after the change.
+- **Non-regression.** Campaign + RC 3 tests 204/204; Assignment 4 tests 22/22 (new: `doorPinOf` keeps D24's registered pin
+  string and takes FULL's from the door); tsc 0 errors.
+- **Authority.** The user's Assignment 4 brief §2.5 ("If the code closure requires a sanctioned amendment, use the
+  repository's existing mechanism and retain original pins") and §3 ("an interruption may resume the same authorized job
+  under existing guards, not start a new outcome-bearing evaluation": attempt 1 produced no evaluation; this is the one).
