@@ -29,3 +29,29 @@
 | control N/original | control N/original | 171,402 | 17,281 | 5,591 | 1,749 | 10 | 113,667 | 0.0 % |
 | control New L0 (literal, its own Growth; descriptive) | control New L0 | 171,403 | 17,281 | 5,591 | 1,749 | 10 | 121,239 | 0.0 % |
 
+## C21 → 2022-01-03 … 2023-12-29
+
+| Subject | Roles | Slice net | Slice DD | Worst D1 loss in slice (marked) | Worst realized D1 | D1 lots | Nbhd median slice net | Nbhd breach share |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| C21/refine/T1/GDX/full/R201#robust | primary T1; role T1/robust-profit; role T1/lower-D1-loss | -18,807 | 73,672 | 11,715 | -10,044 | 12 | -2,200 | 95.7 % |
+| C21/refine/T1/GDX/full/R201#profit order | role T1/actual-profit | -11,681 | 62,659 | 11,715 | -8,371 | 7 | -11,706 | 78.5 % |
+| C21/refine/T1/GDX/market/R201#balanced | role T1/balanced | -11,993 | 31,942 | 11,448 | -8,349 | 7 | -7,187 | 17.2 % |
+| C21/refine/T1V/VGT/atr/R201#robust | primary T1V; role T1V/actual-profit; role T1V/robust-profit; role T1V/lower-D1-loss | -38,756 | 67,680 | 10,922 | -8,553 | 9 | -34,645 | 93.8 % |
+| C21/refine/T1V/VGT/atr/R201#balanced | role T1V/balanced | 1,157 | 64,952 | 13,974 | -10,963 | 13 | 4,766 | 88.3 % |
+| C21/refine/T3/GDX/R201#profit | role T3/actual-profit; role T3/robust-profit; role T3/balanced | 5,290 | 46,200 | 7,553 | -7,553 | 5 | 5,128 | 74.6 % |
+| C21/refine/T4/adaptive/both/R201#balanced | role T4/actual-profit; role T4/robust-profit; role T4/balanced | -7,757 | 43,181 | 11,715 | -8,258 | 14 | -521 | 71.9 % |
+| C21/refine/T5/rebound/VGT/R201#balanced | primary T5; role T5/lower-D1-loss | -35,042 | 84,801 | 11,448 | -9,388 | 11 | -24,163 | 98.4 % |
+| C21/refine/T5/rebound/VGT/R201#profit | role T5/actual-profit | -43,542 | 78,858 | 14,811 | -11,717 | 10 | -20,649 | 85.9 % |
+| C21/refine/T5/rebound/VGT/R201#robust | role T5/robust-profit | -39,818 | 66,691 | 11,764 | -7,536 | 9 | -15,448 | 91.0 % |
+| C21/refine/T5/sma/GDX/R201#balanced | role T5/balanced | -1,680 | 44,406 | 8,619 | -5,967 | 6 | 3,112 | 88.3 % |
+| C21/refine/T6/cooldown/both/R201#profit order | role T6/actual-profit; role T6/robust-profit | -33,225 | 81,323 | 9,612 | -9,612 | 10 | -14,780 | 96.5 % |
+| C21/refine/T6/cooldown/VGT/R201#balanced | role T6/balanced | -37,019 | 62,979 | 7,367 | -5,802 | 15 | -32,542 | 94.1 % |
+| C21/refine/T7/A1+A3+B/R201#robust | primary T7; role T7/robust-profit; role T7/lower-D1-loss | -25,580 | 84,672 | 16,349 | -11,300 | 7 | -18,618 | 93.4 % |
+| C21/refine/T7/A1+A3+B/R201#mechanism pattern alternative | role T7/actual-profit | -20,932 | 73,619 | 14,698 | -11,589 | 10 | -7,272 | 91.0 % |
+| C21/refine/T7/A3+B/R201#balanced | role T7/balanced | 3,490 | 39,268 | 8,103 | -8,103 | 21 | 839 | 54.7 % |
+| C21/refine/T0/r2-neither/R202#balanced | primary T0; role T0/balanced; role T0/lower-D1-loss | -36,979 | 82,223 | 13,429 | -13,429 | 11 | -25,945 | 99.2 % |
+| C21/refine/T0/r2-neither/R201#robust | role T0/actual-profit | -11,456 | 64,239 | 11,191 | -8,083 | 10 | -8,517 | 81.6 % |
+| C21/refine/T0/r2-GDX-stop/R201#robust | role T0/robust-profit; T0 reference (final); T0 reference (pre-trigger) | -21,769 | 52,953 | 10,266 | -9,169 | 12 | 5,919 | 90.2 % |
+| control N/original | control N/original | 92,082 | 19,460 | 8,047 | -6,455 | 13 | 61,606 | 1.2 % |
+| control New L0 (literal, its own Growth; descriptive) | control New L0 | 87,238 | 19,460 | 8,047 | -6,455 | 15 | 72,809 | 3.9 % |
+

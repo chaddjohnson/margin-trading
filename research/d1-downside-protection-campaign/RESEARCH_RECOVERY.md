@@ -1,6 +1,6 @@
 # RESEARCH_RECOVERY — D1 downside-protection campaign (D1DP-C)
 
-**Updated:** 2026-12-01T21:19:39Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S5 (the campaign) running: C19 complete (selection + D21 slice sealed, committed, pushed `dfee3474` = origin); C21 training running.** Pre-launch stages A3-S0…S4 complete (`fb2cdbd5`).
+**Updated:** 2026-12-02T00:29:44Z (UTC, `date -u`). **Assignment 3: INCOMPLETE — stage A3-S5 (the campaign) running: C19 and C21 complete (selections + slices sealed, committed, pushed `ce0d296c` = origin); C23 training running.** Pre-launch stages A3-S0…S4 complete (`fb2cdbd5`).
 
 - **Brief:** `research/d1-downside-protection/brief/ASSIGNMENT_03.md` sha256 `8d59ba3f8f5a461472f59c7b340c54ff3533050fef507808804b5f05dd3b8436`.
 - **Authority (active):** `PROTOCOL_R2.md` sha256 `fe1824931f4959104254067c09b0361ac1c15860e6b37bd9b967a6a40cd3246c`, frozen by `results/protocol-freeze-r2.json` sha256 `c7ae5054500cce9047bb5082b94fd9a28097d75eda80a28157eb7c928db9dacd` (supersedes revision 1 `0992427c…`; code digest `9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb`); AMENDMENTS.md head **AM1**; launch authorization `results/authorization/campaign-launch.json` (schema 1, ceiling 200,000,000 requested) sealed + committed (`fb2cdbd5`).
@@ -15,8 +15,8 @@
 | Cutoff | Status | Records (sha256 prefix) | Notes |
 |---|---|---|---|
 | C19 (D19 training → D21 slice) | **complete** 18:46:49Z → 21:18:42Z | rounds main-1 `6f151f95`, main-2 `e11d85b4`; qualification T0 `6f64b455`, T1 `fde7a6fe`, T1V `ce509699`, T3 `517dfbd6`, T4 `f1c9f974`, T5 `26e4b95b`, T6 `11b42bf4`, T7 `e32d57bb`; trigger `t7v/C19.json` `4060133b`; selection `c9189efa`; slice `slices/C19.json` (24 rows) | 32 search jobs / 252 lanes; both replicate rounds fired (the maximum, 2: on 41 and 30 of the strata; T0 mirrored on all 4 strata each time); **T7V not triggered**: 2 eligible T1V members (95 % / Q7) but the best Q1–Q7-qualified T1 member (`rc3-17839b15…`, a low-net balanced nominee with 1 funded D1 lot; 38/256 selection draws without D1) has selection p90 D1 loss exactly 0, which nothing can be strictly below (frozen rule; checked, not a defect); T0 reference `rc2-65abcada…` (r2-GDX-stop) pre-trigger = final; primaries T1V `rc3-b07d8d2f…`, T5 `rc3-00e3fc24…`, T7 `rc3-325a380f…`, none for T1/T3/T4/T6; New L0 control row only at C24 (by design) |
-| C21 (D21 → D23 slice) | running (bases launched 21:19Z) | | |
-| C23 (D23 → D24 slice) | not started | | |
+| C21 (D21 training → D23 slice) | **complete** 21:19:01Z → 00:29:05Z (12-02) | rounds main-1 `cf0c6384`, main-2 `eeb84936`; qualification T0 `17da68e3`, T1 `145ebf4e`, T1V `deb50323`, T3 `42852bc7`, T4 `80ffc5ab`, T5 `f9df7aca`, T6 `0fc1f03d`, T7 `480d2235`; trigger `t7v/C21.json` `0585ad1c`; selection `8daa9dc0`; slice `slices/C21.json` `0e14be5f` (21 rows) | both replicate rounds fired (35 and 18 of 46 strata; T0 mirrored); **T7V not triggered**: 2 eligible T1V members (retention 0.978 / 0.972, Q7) with selection p90 D1 4,943, not below the best qualified T1 member's 3,582; T0 reference `rc2-49b2204d…` (r2-GDX-stop) pre-trigger = final; primaries T1 `rc3-1009112e…`, T1V `rc3-4c578941…`, T5 `rc3-dcad58d4…`, T7 `rc3-1e9f6830…`, none for T3/T4/T6 |
+| C23 (D23 → D24 slice) | running (bases launched 00:29Z 12-02) | | |
 | sequential verdict | not started | | |
 | C24 + catalog | not started | | |
 
