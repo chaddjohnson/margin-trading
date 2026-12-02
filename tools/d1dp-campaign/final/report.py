@@ -12,11 +12,16 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 FINAL = opt('final'); VAL = opt('validation'); OUT = opt('out'); LABEL = opt('label', '')
 os.makedirs(OUT, exist_ok=True)
 cat = json.load(open(os.path.join(REPO, 'research/d1-downside-protection-campaign/FROZEN_CATALOG.json')))
-subjects = json.load(open(os.path.join(FINAL, 'subjects.json')))
-joins = json.load(open(os.path.join(FINAL, 'ablation-joins.json')))
-acc = json.load(open(os.path.join(FINAL, 'accounting.json')))
-rec = json.load(open(os.path.join(FINAL, 'reconciliation.json'))) if os.path.exists(os.path.join(FINAL, 'reconciliation.json')) else None
-ep = json.load(open(os.path.join(FINAL, 'episode-lot45.json'))) if os.path.exists(os.path.join(FINAL, 'episode-lot45.json')) else None
+VONLY = '--validation-only' in args  # the validation-stage handoff: before any post-validation output exists
+if VONLY:
+    subjects = [{'order': f'M{i:03d}', 'kind': 'candidate', 'id': mm['id'], 'roles': '; '.join(mm['roles']), 'track': mm['origins'][0]['track'] if mm['origins'] else 'control'} for i, mm in enumerate(cat['members'])]
+    joins, acc, rec, ep = [], None, None, None
+else:
+    subjects = json.load(open(os.path.join(FINAL, 'subjects.json')))
+    joins = json.load(open(os.path.join(FINAL, 'ablation-joins.json')))
+    acc = json.load(open(os.path.join(FINAL, 'accounting.json')))
+    rec = json.load(open(os.path.join(FINAL, 'reconciliation.json'))) if os.path.exists(os.path.join(FINAL, 'reconciliation.json')) else None
+    ep = json.load(open(os.path.join(FINAL, 'episode-lot45.json'))) if os.path.exists(os.path.join(FINAL, 'episode-lot45.json')) else None
 val = json.load(open(VAL)) if VAL else None
 
 def m(x, nd=0):
@@ -72,6 +77,10 @@ if val:
                 [[s['order'], f"`{s['id']}`", s['track'], m(v['sliceNet']), m(v['sliceDd']), m(v['wholeNet']), m(v['wholeDd']), m(v['validation']['V1']), m(v['validation']['V2']), m(v['validation']['V3'])]
                  for s in members for v in [vrows.get(s['id'])] if v]), '']
     open(os.path.join(OUT, 'validation.md'), 'w').write('\n'.join(L) + '\n')
+
+if VONLY:
+    print(f'report (validation only): {OUT}')
+    sys.exit(0)
 
 # ---------------- final evaluation ----------------
 W = [('dev', 'development'), ('val', 'validation'), ('post', 'post-validation'), ('full', 'all history')]

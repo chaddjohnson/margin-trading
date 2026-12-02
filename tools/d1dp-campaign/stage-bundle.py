@@ -45,6 +45,7 @@ def record_of(job):
     m = re.match(r'^(C\d\d)-slice$', job)
     if m: return os.path.join(STUDY, 'results', 'slices', f'{m.group(1)}.json')
     if job == 'pilot-SL-D24': return os.path.join(STUDY, 'results', 'pilot', 'slice-engineering.json')
+    if job == 'C24-validation-2': return os.path.join(STUDY, 'results', 'validation', 'validation.json')  # Assignment 4 (AM3)
     return None
 
 
