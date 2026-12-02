@@ -1,0 +1,230 @@
+{
+ "kind": "gpu-backend official attestation",
+ "study": "research/multi-security-d1-pool",
+ "runId": "C21-ITB-broad",
+ "purpose": "official-optimization",
+ "t": "2026-12-02T19:50:56.416Z",
+ "host": "apollo",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=12288"
+  ]
+ },
+ "device": {
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+  "name": "NVIDIA GeForce RTX 5090",
+  "driver": 13020,
+  "runtime": 13020,
+  "cc": "12.0",
+  "smiUuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4"
+ },
+ "binary": {
+  "path": "research/gpu-phase9/build/gb9",
+  "sha256": "36dcc25109a9ffada8951ba02d7745fe242e8bf781d268b68f4b57ddf7ab36aa"
+ },
+ "compat": {
+  "digest": "b51f6189d82fbd8b597a77e6044a46807099296e2fbc34faa69cdccb1fb22db8",
+  "serverDigest": "b51f6189d82fbd8b597a77e6044a46807099296e2fbc34faa69cdccb1fb22db8"
+ },
+ "source": {
+  "head": "1f5a309758254b5f18187d79d43a731ca1bf3531",
+  "acceptedRevision": "a63baf40268eeaf989debfa66ecadbc1f69ecd64",
+  "pinnedFiles": 144,
+  "clean": true
+ },
+ "acceptance": {
+  "status": "ACCEPTED",
+  "file": "config/gpu-backend/acceptance.json",
+  "sha256": "9ebb33ce8620dead93ebab349a8263ad3ca8bbc676861771724a745ef2361bf4",
+  "skippedForTest": false
+ },
+ "domain": {
+  "name": "risk-envelope pilot (NL0-R 0.1.0): assignment-3 (src/vg-l0-full-joint): D1·GDX + D1·VGT with RC 2 families A–D × gate × activation, Growth·VGT 1.4.0 (8 + 50 genes), L0 pool + risk-envelope inputs",
+  "features": [
+   "D1_BOOK",
+   "RC_CONTROLS",
+   "NEXT_OPEN",
+   "SLIPPAGE",
+   "ARM_START",
+   "G_RISE",
+   "G_BREAKOUT",
+   "G_TREND_PRICE_CHANGE",
+   "G_TREND_REGRESSION",
+   "G_TREND_RISING_SMA",
+   "G_TREND_HHL",
+   "G_TREND_MOMENTUM",
+   "G_ELIG_TIME_LIMITED",
+   "G_ELIG_MIN_STRENGTH",
+   "G_ELIG_MAX_EXTENSION",
+   "G_ELIG_DETERIORATION",
+   "G_ELIG_RESET_RENEW",
+   "G_DRAWDOWN_GATE",
+   "G_MAX_HOLD",
+   "G_BUFFER",
+   "G_INITIAL_STOP",
+   "G_RETENTION",
+   "G_CONT_CLASSIC",
+   "G_CONT_BREAKOUT",
+   "G_CONT_SHALLOW",
+   "G_CONT_MA_CROSS",
+   "POOL",
+   "POOL_FUND_FROM",
+   "POOL_ENABLED",
+   "POOL_WHOLE_SHARES",
+   "POOL_BLACKOUTS",
+   "POOL_PERIODS",
+   "POOL_TIE_ORDER",
+   "POOL_DETAIL",
+   "RISK_METRICS"
+  ],
+  "growthStructures": 8640,
+  "d1Structures": 14
+ },
+ "supported": "fffffffff",
+ "smoke": {
+  "ok": true,
+  "sum": 1635.3944173366574,
+  "mix": "4842b073ba50f7fd"
+ },
+ "memory": {
+  "freeBytes": 31690850304,
+  "plannedBytes": 5481234432
+ },
+ "dataset": {
+  "door": "D21",
+  "sessions": 1511,
+  "sha256": "c037ff3ce0e72abcaef915692400499494facd324eed87da3e953d8ada47538c",
+  "dataSha256": {
+   "GDX": "1b15a2b79b3d05db6ec6193781da8b2cb2a050c3e0dc73e82596163d338f58da",
+   "VGT": "1b15a2b79b3d05db6ec6193781da8b2cb2a050c3e0dc73e82596163d338f58da"
+  }
+ },
+ "hostPath": {
+  "mode": "parallel",
+  "workers": 8,
+  "doorDigest": "124d0bba696dea521103077cc769010543152238afe9069c788ca9a529f0266c"
+ },
+ "parity": {
+  "subjects": 18,
+  "identical": 18,
+  "keys": [
+   "R:NL0",
+   "R:IJ1",
+   "R:C4",
+   "R:C4R",
+   "P:0",
+   "P:1",
+   "P:2",
+   "P:3",
+   "P:4",
+   "P:5",
+   "P:6",
+   "P:7",
+   "P:8",
+   "P:9",
+   "P:10",
+   "P:11",
+   "P:12",
+   "P:13"
+  ],
+  "hostPath": "parallel"
+ },
+ "job": {
+  "id": "research/multi-security-d1-pool/C21-ITB-broad",
+  "name": "C21-ITB-broad",
+  "instance": "e69519e896aaf76b",
+  "resumed": false,
+  "definitionSha256": "bfc9c4ee28a0add3b722a4ee764e00909e83ad1e4beba14c70a7d60e6adf96d7",
+  "datasetCache": "job",
+  "cacheDir": "research/multi-security-d1-pool/cache/jobs/C21-ITB-broad/dataset"
+ },
+ "checks": [
+  {
+   "name": "purpose",
+   "ok": true,
+   "detail": "official-optimization"
+  },
+  {
+   "name": "runtime",
+   "ok": true,
+   "detail": "Node v24.21.0, V8 13.6.233.17-node.53, Maglev disabled (--no-maglev)"
+  },
+  {
+   "name": "acceptance",
+   "ok": true,
+   "detail": "ACCEPTED (research/gpu-phase9, 2026-11-28T03:19:01.615Z)"
+  },
+  {
+   "name": "pins",
+   "ok": true,
+   "detail": "144 pinned files re-hashed independently"
+  },
+  {
+   "name": "source",
+   "ok": true,
+   "detail": "HEAD 1f5a30975825, accepted revision a63baf40268e"
+  },
+  {
+   "name": "job",
+   "ok": true,
+   "detail": "research/multi-security-d1-pool/C21-ITB-broad (new, instance e69519e896aaf76b, dataset cache its own)"
+  },
+  {
+   "name": "binary",
+   "ok": true,
+   "detail": "/home/chad/projects/margin-trading/research/gpu-phase9/build/gb9"
+  },
+  {
+   "name": "compat",
+   "ok": true,
+   "detail": "server and working tree b51f6189d82fbd8b"
+  },
+  {
+   "name": "device",
+   "ok": true,
+   "detail": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 (= nvidia-smi)"
+  },
+  {
+   "name": "no-test-hooks",
+   "ok": true,
+   "detail": "none enabled"
+  },
+  {
+   "name": "accepted-device",
+   "ok": true,
+   "detail": "the accepted device"
+  },
+  {
+   "name": "capability",
+   "ok": true,
+   "detail": "35 reachable features, all implemented"
+  },
+  {
+   "name": "smoke",
+   "ok": true,
+   "detail": "1635.3944173366574/4842b073ba50f7fd = the CPU's expectation"
+  },
+  {
+   "name": "memory",
+   "ok": true,
+   "detail": "free VRAM 31690850304 ≥ planned batch 5481234432 + 1 GiB headroom"
+  },
+  {
+   "name": "host-path",
+   "ok": true,
+   "detail": "8 worker threads, door digest 124d0bba696dea52"
+  },
+  {
+   "name": "parity",
+   "ok": true,
+   "detail": "18 of 18 precommitted parity subjects identical to the canonical CPU engine"
+  }
+ ]
+}
