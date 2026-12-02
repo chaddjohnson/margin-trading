@@ -118,7 +118,13 @@ const jobOf = (command: string[]) => {
   }
   if (sub === 'slice') return { job: `${opt('cutoff', a)}-slice`, requestedCap: 0, fixedBytes: 1 * GiB, resume };
   if (sub === 'pilot-qualify' || sub === 'pilot-slice') return { job: `${sub}:${a.slice(1).join(' ')}`, requestedCap: 0, fixedBytes: 2 * GiB, resume };
-  if (sub === 'validate') throw new Error('admit: the validation is Assignment 4 only');
+  // Assignment 4 (FINAL_EVALUATION_EXECUTION.md §7): the ONE formal validation is admitted only when the user's sealed FULL
+  // authorization exists (validation.ts and the door guard check it again, sealed and committed, before FULL is read)
+  if (sub === 'validate') {
+    if (!fs.existsSync(path.join(study, 'results/doors/FULL-authorization.json')))
+      throw new Error('admit: the validation needs results/doors/FULL-authorization.json (Assignment 4)');
+    return { job: 'C24-validation', requestedCap: 0, fixedBytes: 3 * GiB, resume };
+  }
   // no evaluation (plan, seeds, design, verify, refine-plan, select, freeze): nothing to reserve
   return { job: `${sub}`, requestedCap: 0, fixedBytes: 0, resume };
 };

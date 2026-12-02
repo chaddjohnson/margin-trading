@@ -52,3 +52,32 @@ recorded here with its reason, the evidence that existed and the user's agreemen
   sizing), stage-bundle.py (records), orchestrate.ts (new). No file of the GPU acceptance record's pins changed.
 - **Effect.** The campaign runs under PROTOCOL_R2.md only. Revision 1's T0 strata stay in `structures()` for the
   reproducibility of Assignment 2's pilot and GPU Phase 10's sealed subject sets and are never run by the campaign.
+
+## AM2 (2026-12-02T15:42:17Z) — Assignment 4 engineering and reporting only (no decision-bearing change)
+
+- **Authority.** The user's Assignment 4 brief `research/d1-downside-protection/brief/ASSIGNMENT_04.md` (sha256
+  `8479e9da625ff626cdb034ed2e9d29d595cb784a7527986b1bc37470d098f03d`) §2.3–§2.5: the bounded reporting and execution
+  machinery of the frozen final evaluation, strictly engineering / reporting only.
+- **Which results existed.** All of Assignment 3 (sealed, unchanged). No FULL, validation-window or post-validation data
+  had been read for this assignment; no FULL authorization existed.
+- **Changed (operational, outside the code closure):** `tools/d1dp-campaign/storage-guard.ts` sha256
+  `95ec6c01a621b41834f57bb43dfb940d93548de3d69c1ddb7d302ed11a96549c` → `4ae5c5802e1d2c760536a82679dc02f12d778ff91434a06267bcd93d3c79b0a4`:
+  the `validate` command, refused before ("Assignment 4 only"), is admitted ONLY when
+  `results/doors/FULL-authorization.json` exists (job `C24-validation`, fixed 3 GiB reserve); every other branch unchanged.
+- **Added (operational / reporting, outside the code closure):** `tools/d1dp-campaign/authorize-full.ts` (`be0e5322…`: seals
+  the exact `validation.ts` `FullAuthorization` schema with the campaign's `seal()`; validated by the frozen
+  `fullAuthorizationErrors`), `tools/d1dp-campaign/final/{lib,door,replay,episode,assemble}.ts` (`15b84ab0…`, `551573c0…`,
+  `8a61b611…`, `4401f612…`, `905e2269…`: the report-only continuous-run analysis, the guarded pinned-vintage door, the
+  runner, the lot-45 matcher, the tables / reconciliation), `tools/d1dp-campaign/final/tests/final.test.ts` (`eb7a0bb6…`),
+  and the execution / reporting design `FINAL_EVALUATION_EXECUTION.md` (conventions the frozen plan leaves open, fixed
+  before any later-window read).
+- **Unchanged:** every file of the code closure (code digest `9fbde500d6cb75791be687e780e29bbcbc0090aaf12860826d8d1a0ab50849fb`
+  over 213 files = the revision-2 freeze's), `validation.ts`, `doors.ts`, `slice.ts`, `main.ts`, PROTOCOL_R2.md,
+  STANDARD_ADOPTION.json, FROZEN_CATALOG.json, FINAL_EVALUATION_PLAN.md, the lot-45 schema, every sealed record, the T7V
+  trigger and every gate, rule, ranking and selection.
+- **Acceptance impact:** none — no file of the GPU acceptance record's cpu / cuda / host / policy pins changed
+  (`tools/gpu-backend/verify-acceptance.sh`: VERIFIED; record `9dbf0962…`, gb10 `1d517e6e…`).
+- **Non-regression:** campaign + RC 3 tests 204/204; Assignment 4 tests 21/21 (synthetic chronologies and the D24
+  development door only: instrumentation neutrality, money identities, independent minute-bar MAE recomputation, the
+  C23-slice reconciliation analogue, determinism, every guard); tsc 0 errors over `src/` and the new tools; study
+  preflight PASS.
