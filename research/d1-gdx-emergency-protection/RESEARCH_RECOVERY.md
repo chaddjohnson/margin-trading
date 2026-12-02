@@ -2,8 +2,11 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-02T23:27Z (clock, UTC). **Status: INCOMPLETE** — Stage 1 (isolation, source audit, protocol,
-  engineering) in progress. No price data read yet by this study.
+- **Updated:** 2026-12-02T23:55:46Z (clock, UTC). **Status: INCOMPLETE** — Stage 1 COMPLETE (engineering gates sealed); next S2.
+  PROTOCOL.md frozen (`97ce2fdf`, sha256 `0e92c95c7e07ab45…`); preflight PASS. Engineering gates
+  `results/engineering/gates.json` sha256 `d288ebe523083f135566450d54797b5de407fedfc7a14f3db2ab06ac6f824b67`
+  (code digest `f84d59f78046d91f…`): OFF = RC 2 path and the development anchors to the cent; neutrality; determinism;
+  causal prefix (2023-12-29); independent mark reconstruction. Only DEV data read so far.
 - **Brief:** `brief/BRIEF.md` sha256 `e24dfec5d537bb0a2ef6629a6c7d1cbbe6df7183718af58563d996994559a91d` (237 lines, read
   in full; ends with §12 "Definition of done").
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` (linked worktree of
@@ -14,7 +17,7 @@
 - **Live study (must not be touched):** `/home/chad/projects/margin-trading` on `research/multi-security-d1-pool`,
   units `msd1-chain`, `msd1-C23-*` (official GPU, gb9). Read-only inspection only.
 - **Running (this study):** nothing.
-- **Next:** finish the source audit, write PROTOCOL.md and the adoption manifest, implement the extension.
+- **Next:** S2: `tools/d1-gdx-emergency-protection/launch.sh` × 4 shards on DEV (4,239 rows) + the §9 stresses.
 
 ## Environment
 
