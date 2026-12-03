@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T21:05Z (clock, UTC). **Status: INCOMPLETE** — stages 2–3 implemented (commit 5f6c6a83), vintage repaired (683aa38d); unit tests and the Phase 11 campaign tooling next.
+- **Updated:** 2026-12-03T21:42Z (clock, UTC). **Status: INCOMPLETE** — Phase 11 tooling complete; pre-checks running (scratch builds, outputs in `/home/chad/.local/share/margin-trading-worktrees/scratch-d1em/`); then the protocol freeze and the campaign.
 - **Brief:** `BRIEF.md` in this directory (verbatim copy of the user's upload; sha256
   `0ad048a6bc5b9685f70cdac568b80a5af8b339da1e3a758ad08ef12ae8d21504`, 147 newline-terminated lines, read in full
   through §10).
@@ -10,9 +10,9 @@
   branch `feature/d1-emergency-gpu` from `main` `9a73a4ec75891d73dcc61b55647b76cfc1f34d5d` (= `origin/main`, verified
   2026-12-03T20:38Z). The main checkout `/home/chad/projects/margin-trading` stays on
   `research/multi-security-d1-pool` (`e96ec5ca`, complete; its sealed files are 0444) and is never written.
-- **Running:** nothing.
-- **Next step:** unit tests (src/d1-emergency/tests, gpu-backend policy tests), then `tools/gpu-phase11/` campaign tooling
-  (copies of Phase 9's with emergency subjects), pre-checks, protocol freeze, the campaign chain.
+- **Running:** pre-check units `d1em-pre-npmtest`, `d1em-pre-more` (non-official; scratch outputs).
+- **Next step:** check the pre-checks (negative suite rerun after its fixes), commit, `tools/gpu-phase11/protocol-freeze.py`,
+  then the campaign (`research/gpu-phase11/RUN_COMMANDS.md`); study checkpoint `research/gpu-phase11/RESEARCH_RECOVERY.md`.
 
 ## Environment
 
@@ -59,7 +59,7 @@
 | 3 CUDA port + encoder/layout/decoder + plumbing | complete (5f6c6a83) | gb.h v5, gb_d1.cuh, layout/encode/batch/pool/lab/official/domain/compat; scratch binary `scratch-d1em/gb11-wip` 46d963ce… |
 | 4 Engineering parity (synthetic, real anchors) | WIP evidence | em-smoke: 640/640 synthetic (5 fixtures × mixed/both × base/slip25/nextopen/all, detail+risk) + 45/45 D24; `tools/gpu-phase11/anchors.ts` ALL ANCHORS VERIFIED on gb11-wip (DEV/VAL/FINAL figures = the brief's; sealed details 6/6; GPU = generic = production; 46 lots, 44 unchanged, lots 40/45; three events; open restriction at 2026-11-20) — rerun on the final binary in the campaign |
 | 5 Vintage repair | complete (683aa38d) | 2 entries verbatim from 68bf1273; datasets.test.ts 17/17; prefix evidence 10/10 |
-| 6 Acceptance campaign Phase 11 | not started | |
+| 6 Acceptance campaign Phase 11 | tooling complete; pre-checks: negative 92/95 (3 tool defects fixed), tamper 27/27, sample parity 8 runs identical, generator dry-run S0/S1/S2/P1/P5 PASS, msd1 merge dry-run 0 conflicts / tsc 0 | `research/gpu-phase11/` |
 | 7 Docs, merge, push, ZIP, cleanup | not started | |
 
 ## Guards
