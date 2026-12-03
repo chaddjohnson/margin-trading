@@ -1,0 +1,31 @@
+# baseline: main-identical tree (scratch worktree of d6d4a7cc = main ef0014bc + the study's new files; config/, src/lib, src/data-partition identical to main), 2026-12-03T14:40:14Z
+d6d4a7cc d1gep: closing note (worktree removed after push and ZIP verification; how to recreate)
+▶ the recorded vintages of the local canonical files
+  ✖ every recorded vintage of a present canonical file is a verified byte prefix of it (the latest is the whole file) (239.436652ms)
+✖ the recorded vintages of the local canonical files (240.443539ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.497377
+
+✖ failing tests:
+
+test at src/data-partition/tests/datasets.test.ts:501:3
+✖ every recorded vintage of a present canonical file is a verified byte prefix of it (the latest is the whole file) (239.436652ms)
+  AssertionError [ERR_ASSERTION]: VGT: the file grew after its last recorded vintage (append through npm run datasets -- append)
+  + actual - expected
+  
+  + 54059045
+  - 53976698
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 54059045,
+    expected: 53976698,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
