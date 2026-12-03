@@ -2,8 +2,8 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T02:26:28Z (clock, UTC). **Status: COMPLETE** (assignment 01 only) once the delivery below is recorded. Every
-  research stage is complete and sealed; deliverables are written and verified.
+- **Updated:** 2026-12-03T02:28:09Z (clock, UTC). **Status: COMPLETE** (assignment 01 only). Every research stage is complete and sealed;
+  deliverables are written, verified, committed and pushed, and the handoff ZIP is built and verified (Delivery).
 - **Protocol FROZEN** 2026-12-02T18:11:06Z:
   - `results/protocol-freeze.json` sha256 `57e134d6a2154ea8830aa64ba0040998659924582016a2f9b4eaef9a91d3dbb4` (commit
     `068b7d10`).
@@ -37,7 +37,18 @@
 
 ## Delivery
 
-DELIVERY_PENDING
+- **Deliverables commit:** `bcea8e5a876ff522c3c4b2106f1f41d2b48435bb`, pushed to `origin research/multi-security-d1-pool` (a new
+  branch). Verified: `git ls-remote origin research/multi-security-d1-pool` = `bcea8e5a…` = local HEAD.
+- **Handoff ZIP:** built from `bcea8e5a` with `tools/multi-security-d1-pool/bundle.sh`. `unzip -t` is clean, and a full
+  extract passes `sha256sum -c` on the ZIP's own top-level `CHECKSUMS.sha256`.
+  - Path: `/home/chad/projects/margin-trading/research/multi-security-d1-pool/bundle/multi-security-d1-pool-assignment01-handoff.zip`
+  - Size: 5,264,928 bytes; 1,356 files (28.6 MB unpacked).
+  - sha256: `eaf8acc57fafed359be879a6411cb7eb3937a585a5adc1b8e54ece0199658e46`
+  - Contents: `IDENTITY.txt` (commit, remote), `EXCLUSIONS.txt` (data files, doors and archives with sizes and sha256;
+    the sealed search and qualification JSON, ~440 MB, are listed per file and stay in Git), and `CHECKSUMS.sha256`.
+  - The study's inner `CHECKSUMS.sha256` also lists those excluded files: verify them in the repository, not in the ZIP.
+- **Bundle commit:** the ZIP plus this checkpoint, committed and pushed after the deliverables commit (see `git log`).
+  Recorded at 2026-12-03T02:28:09Z.
 
 ## Progress log
 
