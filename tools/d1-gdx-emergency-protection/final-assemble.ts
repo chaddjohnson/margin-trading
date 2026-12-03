@@ -301,7 +301,9 @@ ep.clear();
 
 const outputsDetails = await writer.close();
 
-if (flat.size !== EXPECTED_ROWS) throw new Error(`${flat.size} rows`);
+const dry = process.env.D1GEP_DRY === '1'; // scratch tests only: assemble the rows present
+
+if (flat.size !== EXPECTED_ROWS && !dry) throw new Error(`${flat.size} rows`);
 
 // ----- the complete table -----
 
@@ -343,13 +345,13 @@ const dev = readCsv(path.join(repoRoot, freeze.outputs.catalog.file));
 const val = readCsv(path.join(repoRoot, validation.outputs.catalog.file));
 const num = (x: unknown) => (x === null || x === undefined ? null : Number(x));
 const B = { dev: dev.get('BASE')!, val: val.get('BASE')!, fin: flat.get('BASE')!, ep: epRows.get('BASE')! };
-const all = grid().map((r) => {
+const all = grid().filter((r) => !dry || flat.has(r.id)).map((r) => {
   const d = dev.get(r.id)!;
   const v = val.get(r.id)!;
   const f = flat.get(r.id)!;
   const e = epRows.get(r.id)!;
   const noneId = r.tBps === null ? null : `E-T${String(r.tBps).padStart(4, '0')}-NONE`;
-  const none = noneId ? epRows.get(noneId)! : null;
+  const none = noneId ? (epRows.get(noneId) ?? null) : null;
   const devRet = num(d.dev_net)! / num(B.dev.dev_net)!;
   const fullRet = f.full_net / B.fin.full_net;
   const a = e.outcome === 'reduced' || e.outcome === 'avoided (entered, net ≥ 0)';
@@ -436,4 +438,5 @@ const record = {
 };
 
 console.log(JSON.stringify({ ...record, reconciliation: { ...record.reconciliation, issues: Object.keys(recon).length } }, null, 1));
-if (process.argv.includes('--seal')) console.log('sealed', seal(path.join(outDir, 'MANIFEST.json'), record));
+if (dry) fs.writeFileSync(path.join(outDir, 'MANIFEST.json'), `${JSON.stringify(record, null, 1)}\n`); // scratch tests only, never sealed
+else if (process.argv.includes('--seal')) console.log('sealed', seal(path.join(outDir, 'MANIFEST.json'), record));
