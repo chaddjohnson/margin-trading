@@ -67,7 +67,9 @@ package.json` lists only new files under `src/d1-gdx-emergency-protection/`.
   $482,700.73 / $20,385.99 / 44 lots, equal to the committed reference (erratum E1 explains the record's false anchor
   flags).
 - **S5:** each row's FINAL run reproduces its frozen development prefix and its sealed validation prefix (through
-  2026-10-30). The counts are in `results/final/MANIFEST.json` and FINAL_REPORT.md.
+  2026-10-30) for **4,239 / 4,239** rows (`results/final/MANIFEST.json` `b348bd15…`). N/original through 2026-12-01:
+  $477,002.83 / $25,794.56 / 46 lots, equal to the committed reference; lot 45 identified by instant and book and equal
+  to the committed figures (entry $82.94, exit $69.75254, −$16,225.15).
 
 ## 5. Data access
 

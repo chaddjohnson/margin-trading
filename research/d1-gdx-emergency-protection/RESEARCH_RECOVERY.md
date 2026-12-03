@@ -2,26 +2,23 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T00:17:10Z (clock, UTC). **Status: INCOMPLETE** — S1–S3 COMPLETE; **S4 validation RUNNING**.
-  PROTOCOL.md `0e92c95c…` (`97ce2fdf`); gates `d288ebe5…` (code `f84d59f7…`); freeze `8b78ca57…` (`26ddd37f`, pushed);
-  development report committed `7cf15909`; validation authorization `results/validation/authorization.json`
-  sha256 `76964b2f95deab4e325fc61a4eaf8d7319e4e59f5c8c95276a987ff77c988709` (commit `71ffd47a`, pushed before VAL opened
-  at 00:13:45Z). Stage ZIPs S1 / S3 in ~/Downloads. Amendment O1 (slice memory 13G/14G, operational).
-- **Brief:** `brief/BRIEF.md` sha256 `e24dfec5d537bb0a2ef6629a6c7d1cbbe6df7183718af58563d996994559a91d` (237 lines, read
-  in full; ends with §12 "Definition of done").
-- **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` (linked worktree of
-  `/home/chad/projects/margin-trading`), branch `research/d1-gdx-emergency-protection`, base `main` `ef0014bc`.
-  **Sparse checkout without touching shared config**: patterns in the worktree's own
-  `.git/worktrees/d1-gdx-emergency-protection/info/sparse-checkout`; apply with
-  `git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true read-tree -mu HEAD`. Commit with `git -c gc.auto=0`.
-- **Live study (must not be touched):** `/home/chad/projects/margin-trading` on `research/multi-security-d1-pool`,
-  units `msd1-chain`, `msd1-C23-*` (official GPU, gb9). Read-only inspection only.
-- **Running (this study):** units `d1gep-S4-val-0..3` (slice d1gep.slice; logs `.cache/d1-gdx-emergency-protection/logs/S4-val-<i>.log`;
-  output `.cache/d1-gdx-emergency-protection/S4/grid/shard-<i>-of-4.jsonl`, `.done` when finished). Resume: rerun the same
-  `tools/d1-gdx-emergency-protection/launch.sh d1gep-S4-val-<i> <log> tools/d1-gdx-emergency-protection/grid.ts --door VAL
-  --out <abs>/.cache/d1-gdx-emergency-protection/S4/grid --shard <i> --shards 4` (skips rows already written; same stage key).
-- **Next:** when 4 `.done` exist: `node … tools/d1-gdx-emergency-protection/seal-validation.ts --in .cache/d1-gdx-emergency-protection/S4/grid --seal`
-  (outside the sandbox is fine: no market data), commit + push; then `pin-final.ts --seal` (in the sandbox), commit + push; then S5 grid on FINAL.
+- **Updated:** 2026-12-03T01:08:36Z (clock, UTC). **Status: COMPLETE** — S1–S6 complete; the study is closed. N/original remains the
+  reference; nothing adopted, merged or deployed. Follow-up gate: any further research or adoption needs the user's new
+  authorization.
+- **Authority:** brief `brief/BRIEF.md` `e24dfec5…`; PROTOCOL.md `0e92c95c7e07ab4590a5fbc1aabba9c0372ecbf39079589ca459cbc9d631ec87`;
+  amendments head: O1 (operational), E1 (erratum).
+- **Sealed records** (`results/seals.jsonl`): gates `d288ebe5…`; development freeze `8b78ca57…`; validation authorization
+  `76964b2f…`; validation record `2f04c697…`; final vintage `5ea7c6d6…`; final manifest `b348bd15…`.
+- **Reconciliation:** development prefixes 4,239 / 4,239 (S4 and S5); validation prefixes 4,239 / 4,239 (S5).
+- **Deliverables:** README.md, LIMITATIONS_AND_CONCLUSION.md, reports/*, results/final/all-configurations.csv/.jsonl,
+  detail bundles (not in git; in the ZIPs), stage ZIPs S1 / S3 / S4 and the final consolidated ZIP in ~/Downloads
+  (paths and sha256 recorded below by the follow-up commit).
+- **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` (sparse; apply patterns with
+  `git -c core.sparseCheckout=true -c core.sparseCheckoutCone=true read-tree -mu HEAD`; commit with `git -c gc.auto=0`).
+- **Live study (never touched):** `/home/chad/projects/margin-trading` on `research/multi-security-d1-pool`, chain still
+  running at the end (C24 stages).
+- **Running (this study):** nothing.
+- **Next:** none (closed). Do not rerun any stage: sealed records are never rewritten (`seal()` refuses an existing file) and `authorize-validation.ts` refuses a second authorization.
 
 ## Environment
 
@@ -39,9 +36,9 @@
 | 1 Isolation, audit, protocol, engineering, D24 baseline | complete | gates sealed d288ebe5…, commit 27ece4a4 |
 | 2 Development grid (4,239 rows, D24) | complete | 4 shards, launch.sh; outputs .cache/…/S2 |
 | 3 Development freeze (catalog, rankings) | complete | freeze-dev.ts --seal; 8b78ca57… |
-| 4 Formal validation (through 2026-10-30) | not started | |
-| 5 Final pinned endpoint, continuous runs, lot 45 | not started | |
-| 6 Reports, ZIP, commit, push | not started | |
+| 4 Formal validation (through 2026-10-30) | complete | authorize-validation.ts; 4 shards; seal-validation.ts; 2f04c697… |
+| 5 Final pinned endpoint, continuous runs, lot 45 | complete | pin-final.ts (5ea7c6d6…); 4 shards; final-assemble.ts (b348bd15…) |
+| 6 Reports, ZIP, commit, push | complete | reports/*, ZIPs in ~/Downloads, pushed |
 
 ## Guards
 
@@ -50,4 +47,11 @@
 
 ## Disclosures
 
-- (none yet)
+- O1: the study slice's memory cap raised to 13G / 14G during S4 and S5 (throughput only; launch.sh re-applies 10G / 12G
+  at each launch, re-raised after each).
+- E1: the sealed validation record's `anchorChecks.net/.dd` read false through a unit bug in the seal tool; the values
+  equal the anchors to the cent.
+- The development dry run of the freeze tool wrote to a scratch directory only; the dry-run switch of final-assemble.ts
+  (`D1GEP_DRY=1`) was used only on partial copies in the scratchpad, never for a sealed record.
+- Report-only tools (report_*.py, per_trade.py, expand.py, final-assemble.ts, seal-validation.ts, freeze-dev.ts) were
+  written during the study, outside the frozen evaluation-code digest; the row runner and engine never changed.

@@ -28,11 +28,11 @@
 |---|---|
 | Worktree | `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` (sparse checkout ≈ 0.72 GB of the 4.3 GB tracked tree; `node_modules` real copy 102 MB) |
 | Data | none copied: the canonical files are read in place (bounded prefixes) through read-only bind mounts at `data/GDX`, `data/VGT` (empty directories outside the sandbox) |
-| Caches / outputs | `.cache/d1-gdx-emergency-protection/` (row records of S2, S4, S5, logs; ≈ 1.9 GB at the end, uncompressed) and `research/d1-gdx-emergency-protection/results/` (catalogs, sealed records, detail bundles ≈ 43 + 63 + ≈ 70 MB gzip) |
-| Disk free | 163 GiB at the start; 147–156 GiB during S4–S5 (the running study grows too); never near the 60 GiB guard (40 GiB floor) |
+| Caches / outputs | `.cache/d1-gdx-emergency-protection/` (row records of S2, S4, S5 and logs: 2.0 GB uncompressed JSONL, regenerable; the compressed detail bundles hold the same records) and `research/d1-gdx-emergency-protection/results/` (catalogs, sealed records, detail bundles 43 + 63 + 76 MB gzip) |
+| Disk free | 163 GiB at the start; 144 GiB at the end of S5 (the running study grows too); never near the 60 GiB guard (40 GiB floor) |
 | Slice | `d1gep.slice`: CPUWeight 20, IOWeight 20, nice 19, ≤ 4 units, per-unit MemoryHigh 3G / MemoryMax 4G, slice 10G / 12G (13G / 14G from S4, amendment O1) |
 | Memory | per unit ≤ 2.7 GB RSS (logged); slice peak 12.4 GB incl. page cache; host "available" never below ≈ 25 GB |
-| CPU | ≈ 2.9 CPU-hours for S1–S4 (cgroup `CPUUsageNSec`); the running study's GPU jobs kept their throughput (CPU pressure of this slice ≤ 2 %) |
+| CPU | ≈ 5.4 CPU-hours in total (slice `CPUUsageNSec` 19,462 s at the end of S5); CPU pressure of this slice ≤ 2 %; no GPU process |
 
 ## 3. Stage durations (measured, wall clock)
 
@@ -43,7 +43,7 @@
 | S2 stresses (5 × 327 rows) | ≤ 4 | 97–175 s each |
 | S3 freeze | 1 | ≈ 8 s |
 | S4 validation (4,239 rows) | 4 | 1,001–1,019 s per shard (slowed for ≈ 3 min by the slice's own memory limit until O1) |
-| S5 final (4,239 rows) | 4 | see FINAL_REPORT.md §1 |
+| S5 final (4,239 rows) | 4 | 1,766–1,948 s per shard; assembly 14 s |
 
 ## 4. Storage guard and integrity
 
