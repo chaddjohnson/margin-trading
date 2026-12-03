@@ -21,7 +21,12 @@ import { fixedDomain, fullSearchDomain } from '../domain.ts';
 
 const door = fixtureDoor(2, 420);
 const rng = Rng.from('d1-emergency', 'gpu-interface');
-const cfgs = Array.from({ length: 6 }, () => decode(levelsOf('coarse').map((l) => rng.int(l)), 'coarse'));
+const cfgs = Array.from({ length: 6 }, () =>
+  decode(
+    levelsOf('coarse').map((l) => rng.int(l)),
+    'coarse'
+  )
+);
 const AND = { family: 'AND', tBps: 975, n: 1, rBps: 100 } as const;
 const taskOf = (i: number, extra: Partial<Task> = {}): Task => ({
   k: `t${i}`,
@@ -62,7 +67,9 @@ test('OFF encodes the legacy bytes: no emergency field set, no capability bit', 
 test('ON encodes each book’s policy as exact integers and raises the capability bit', () => {
   const e = encodeTask(
     door,
-    taskOf(0, { emergency: { version: 1, books: { 'D1:GDX': AND, 'D1:VGT': { family: 'REC', tBps: 700, rBps: 800 } } } }),
+    taskOf(0, {
+      emergency: { version: 1, books: { 'D1:GDX': AND, 'D1:VGT': { family: 'REC', tBps: 700, rBps: 800 } } }
+    }),
     0,
     0
   );
@@ -73,7 +80,12 @@ test('ON encodes each book’s policy as exact integers and raises the capabilit
   assert.deepEqual([at(1, 'emOn'), at(1, 'emT'), at(1, 'emFamily'), at(1, 'emN'), at(1, 'emR')], [1, 700, 2, 0, 800]);
 
   // only the VGT book: the GDX book's fields stay 0
-  const v = encodeTask(door, taskOf(0, { emergency: { version: 1, books: { 'D1:VGT': { family: 'NONE', tBps: 1000 } } } }), 0, 0);
+  const v = encodeTask(
+    door,
+    taskOf(0, { emergency: { version: 1, books: { 'D1:VGT': { family: 'NONE', tBps: 1000 } } } }),
+    0,
+    0
+  );
 
   assert.equal(v.bytes.readInt32LE(d1At(0) + D1In.offsets.emOn!), 0);
   assert.deepEqual(
@@ -83,14 +95,32 @@ test('ON encodes each book’s policy as exact integers and raises the capabilit
 });
 
 test('malformed or unsupported emergency tasks are refused by the encoder (before any batch)', () => {
-  assert.throws(() => encodeTask(door, taskOf(0, { emergency: { version: 1, books: { 'D1:GDX': { ...AND, tBps: 990 } } } }), 0, 0), EmergencyConfigError);
-  assert.throws(() => encodeTask(door, taskOf(0, { emergency: { version: 2, books: {} } as never }), 0, 0), EmergencyConfigError);
   assert.throws(
-    () => encodeTask(door, taskOf(0, { options: { ...vOptions, wholeShares: true }, emergency: { version: 1, books: { 'D1:GDX': AND } } }), 0, 0),
+    () => encodeTask(door, taskOf(0, { emergency: { version: 1, books: { 'D1:GDX': { ...AND, tBps: 990 } } } }), 0, 0),
     EmergencyConfigError
   );
   assert.throws(
-    () => encodeTask(door, taskOf(0, { options: { enabled: { 'D1:VGT': false } }, emergency: { version: 1, books: { 'D1:VGT': AND } } }), 0, 0),
+    () => encodeTask(door, taskOf(0, { emergency: { version: 2, books: {} } as never }), 0, 0),
+    EmergencyConfigError
+  );
+  assert.throws(
+    () =>
+      encodeTask(
+        door,
+        taskOf(0, { options: { ...vOptions, wholeShares: true }, emergency: { version: 1, books: { 'D1:GDX': AND } } }),
+        0,
+        0
+      ),
+    EmergencyConfigError
+  );
+  assert.throws(
+    () =>
+      encodeTask(
+        door,
+        taskOf(0, { options: { enabled: { 'D1:VGT': false } }, emergency: { version: 1, books: { 'D1:VGT': AND } } }),
+        0,
+        0
+      ),
     EmergencyConfigError
   );
 });
@@ -115,13 +145,21 @@ test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its 
   let corrupt: 'none' | 'drop-em' | 'add-em' = 'none';
   const pool: PoolLike = {
     start: async () => undefined,
-    run: async <T,>(tasks: Task[], onResult: (t: Task, v: T, ms: number) => void) => {
+    run: async <T>(tasks: Task[], onResult: (t: Task, v: T, ms: number) => void) => {
       for (const t of tasks) {
         seen.push(t);
 
         const em = t.emergency ? { em: Object.fromEntries(Object.keys(t.emergency.books).map((b) => [b, {}])) } : {};
 
-        onResult(t, { id: t.k, net: 0, ...(corrupt === 'drop-em' ? {} : corrupt === 'add-em' ? { em: { 'D1:GDX': {} } } : em) } as T, 1);
+        onResult(
+          t,
+          {
+            id: t.k,
+            net: 0,
+            ...(corrupt === 'drop-em' ? {} : corrupt === 'add-em' ? { em: { 'D1:GDX': {} } } : em)
+          } as T,
+          1
+        );
       }
     },
     requestStop: () => undefined,
@@ -149,7 +187,11 @@ test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its 
       { cfg, options: vOptions },
       { cfg, options: vOptions, emergency: null },
       { cfg, options: vOptions, emergency: em },
-      { cfg, options: vOptions, emergency: { books: { 'D1:GDX': { rBps: 100, n: 1, tBps: 975, family: 'AND' } }, version: 1 } }
+      {
+        cfg,
+        options: vOptions,
+        emergency: { books: { 'D1:GDX': { rBps: 100, n: 1, tBps: 975, family: 'AND' } }, version: 1 }
+      }
     ]);
 
     // two evaluations: the legacy key (twice: OFF = legacy) and the ON key (twice: the same canonical policies)
@@ -162,7 +204,8 @@ test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its 
     assert.equal(r[2]!.id, r[3]!.id);
     assert.notEqual(r[0]!.id, r[2]!.id);
     await assert.rejects(
-      () => lab.evalMany([{ cfg, options: vOptions, emergency: { version: 1, books: { 'D1:GDX': { ...AND, n: 11 } } } }]),
+      () =>
+        lab.evalMany([{ cfg, options: vOptions, emergency: { version: 1, books: { 'D1:GDX': { ...AND, n: 11 } } } }]),
       EmergencyConfigError
     );
     await assert.rejects(
@@ -172,7 +215,10 @@ test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its 
     assert.equal(seen.length, 2, 'nothing reached the pool');
     // missing or extra emergency outputs are refused on write (fail closed)
     corrupt = 'drop-em';
-    await assert.rejects(() => lab.evalMany([{ cfg: cfgs[2]!, options: vOptions, emergency: em }]), /emergency counters/);
+    await assert.rejects(
+      () => lab.evalMany([{ cfg: cfgs[2]!, options: vOptions, emergency: em }]),
+      /emergency counters/
+    );
     corrupt = 'add-em';
     await assert.rejects(() => lab.evalMany([{ cfg: cfgs[3]!, options: vOptions }]), /carries emergency counters/);
   } finally {

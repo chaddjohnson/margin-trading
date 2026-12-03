@@ -216,7 +216,8 @@ export const withEmergencyDomain = (
 
   const e = emergencyStructureFeatures(grid, em);
 
-  if ((e.features & FEATURE.D1_EMERGENCY) === 0n) throw new Error('an emergency domain that reaches no emergency feature');
+  if ((e.features & FEATURE.D1_EMERGENCY) === 0n)
+    throw new Error('an emergency domain that reaches no emergency feature');
   return {
     ...base,
     name: `${base.name} + D1 emergency protection (domain ${emergencyDomainHash(em).slice(0, 16)})`,

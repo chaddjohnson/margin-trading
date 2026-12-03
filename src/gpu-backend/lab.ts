@@ -217,7 +217,13 @@ export class EvalLab {
   // without (or with others); an item without one (or OFF) keeps the key, the task and the record of every earlier
   // version, byte for byte.
   async evalMany<R extends SRec = SRec>(
-    items: readonly { cfg: Cfg; options: EvalOptions; detail?: boolean; risk?: boolean; emergency?: EmergencyConfig | null }[],
+    items: readonly {
+      cfg: Cfg;
+      options: EvalOptions;
+      detail?: boolean;
+      risk?: boolean;
+      emergency?: EmergencyConfig | null;
+    }[],
     tag = 'other'
   ): Promise<R[]> {
     const ems = items.map((x) => {
@@ -334,15 +340,20 @@ export class EvalLab {
     const at = k.indexOf(EMERGENCY_KEY_MARK);
 
     if (at < 0) {
-      if (em !== undefined) throw new Error(`${where} ${k}: a record without emergency policies carries emergency counters`);
+      if (em !== undefined)
+        throw new Error(`${where} ${k}: a record without emergency policies carries emergency counters`);
       return;
     }
 
     const json = k.slice(at + EMERGENCY_KEY_MARK.length).replace(/\|detail$|\|detail\|risk$|\|risk$/, '');
-    const want = Object.keys((JSON.parse(json) as { books: object }).books).sort().join(',');
+    const want = Object.keys((JSON.parse(json) as { books: object }).books)
+      .sort()
+      .join(',');
 
     if (typeof em !== 'object' || em === null || Object.keys(em).sort().join(',') !== want)
-      throw new Error(`${where} ${k}: emergency counters [${Object.keys(em ?? {}).join(', ')}] ≠ the key's books [${want}]`);
+      throw new Error(
+        `${where} ${k}: emergency counters [${Object.keys(em ?? {}).join(', ')}] ≠ the key's books [${want}]`
+      );
   }
 
   async close(event = 'job-end') {

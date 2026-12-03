@@ -3,6 +3,7 @@
 // requests; official / GPU refusals; the overlay outside the GPU compatibility manifest and enforcement group.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { canonicalCfg, cfgId } from '../../vg-l0-full-joint/space.ts';
 import { validateRiskConfig2 } from '../../d1-risk-controls-rc2/config.ts';
 import { compatManifest, policySources } from '../../gpu-backend/compat.ts';
@@ -234,17 +235,34 @@ test('the overlay cannot be smuggled into the official configuration forms: RC 2
   assert.equal(cfgId(c), 'rc1-f1a8b57cb02455c3');
 });
 
-test('the overlay and the study engine are outside the GPU compatibility manifest and the enforcement group', () => {
+// GPU Phase 11 (2026-12-03, docs/integrations/2026-12-03-d1-emergency-gpu/): the policy became an official GPU capability
+// through the generic per-D1-book configuration (src/d1-emergency/), whose CPU reference reuses the sealed study engine.
+// The invariant is now: the overlay module, the manual-eval path and Strategy Lab stay outside the GPU manifest and the
+// enforcement group (the overlay object is never an official task); the sealed study's engine files are in the CPU
+// closure exactly as sealed (byte-identical to the study commit d6d4a7cc), its analysis, runner and doors outside it.
+test('the overlay stays outside the GPU manifest and the enforcement group; the sealed study engine is in the CPU closure unchanged', () => {
   const m = compatManifest();
   const pinned = [...m.cpu.files, ...m.cuda.files, ...m.host.files, ...policySources(ENFORCEMENT_EXTRAS).files].map(
     (f) => f.path
   );
+  const studyEngine = ['book.ts', 'level.ts', 'policy.ts'].map((f) => `src/d1-gdx-emergency-protection/${f}`);
 
   for (const f of pinned) {
     assert.ok(!f.startsWith('src/gdx-emergency-overlay/'), f);
-    assert.ok(!f.startsWith('src/d1-gdx-emergency-protection/'), f);
+    assert.ok(!f.startsWith('src/d1-gdx-emergency-protection/') || studyEngine.includes(f), f);
     assert.ok(!f.startsWith('src/manual-eval/'), f);
     assert.ok(!f.startsWith('apps/strategy-lab/server/'), f);
+  }
+  for (const f of studyEngine) {
+    assert.ok(
+      m.cpu.files.some((x) => x.path === f),
+      `${f} is in the CPU closure`
+    );
+    assert.equal(
+      spawnSync('git', ['diff', '--quiet', 'd6d4a7cc157fa620191b82fc241619a22021c29f', '--', f]).status,
+      0,
+      `${f} differs from the sealed study commit`
+    );
   }
   assert.ok(!pinned.includes('apps/strategy-lab/runner/portfolio-bridge.ts'));
   assert.ok(!pinned.includes('apps/strategy-lab/runner/portfolio-catalog.ts'));

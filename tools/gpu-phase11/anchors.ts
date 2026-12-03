@@ -29,7 +29,7 @@ import { repoRoot } from '../../src/vg-d1-growth-joint/context.ts';
 import { recordOf } from '../../src/vg-d1-growth-joint/evaluate.ts';
 import { toLedger } from '../../src/vg-l0-risk-metrics/engine.ts';
 import { emergencyOfOverlay } from '../../src/d1-emergency/overlay.ts';
-import { evaluateDetailEm, evaluateEm, emLite, runWithEmergency } from '../../src/d1-emergency/evaluate.ts';
+import { evaluateDetailEm, emLite, runWithEmergency } from '../../src/d1-emergency/evaluate.ts';
 import { emergencyId } from '../../src/d1-emergency/config.ts';
 import { bookView, canonHash, poolView } from '../../src/gpu-backend/canon.ts';
 import { exportDataset } from '../../src/gpu-backend/dataset.ts';

@@ -8,7 +8,13 @@
 //   overlay {kind, version 1, book D1:GDX, policy P}  ⇄  {version 1, books: {D1:GDX: P}}
 //
 // Both directions validate (fail closed) and the round trip is the identity (tests: every one of the 4,238 policies).
-import { type EmergencyOverlay, OVERLAY_BOOK, OVERLAY_KIND, OVERLAY_VERSION, canonicalOverlay } from '../gdx-emergency-overlay/overlay.ts';
+import {
+  type EmergencyOverlay,
+  OVERLAY_BOOK,
+  OVERLAY_KIND,
+  OVERLAY_VERSION,
+  canonicalOverlay
+} from '../gdx-emergency-overlay/overlay.ts';
 import { type EmergencyConfig, EmergencyConfigError, canonicalEmergency } from './config.ts';
 
 export const emergencyOfOverlay = (o: EmergencyOverlay | null): EmergencyConfig | null => {
@@ -28,5 +34,10 @@ export const overlayOfEmergency = (x: unknown): EmergencyOverlay | null => {
     throw new EmergencyConfigError([
       'only a configuration with D1:GDX alone has the N/emergency overlay form (the overlay applies to D1:GDX only)'
     ]);
-  return canonicalOverlay({ kind: OVERLAY_KIND, version: OVERLAY_VERSION, book: OVERLAY_BOOK, policy: c.books['D1:GDX'] });
+  return canonicalOverlay({
+    kind: OVERLAY_KIND,
+    version: OVERLAY_VERSION,
+    book: OVERLAY_BOOK,
+    policy: c.books['D1:GDX']
+  });
 };

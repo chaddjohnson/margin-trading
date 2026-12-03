@@ -87,7 +87,21 @@ export const boundaryPlan = (seed: number, sessions = 420) => {
 
           session.bars[k]!.low = low;
           session.low = Math.min(...session.bars.map((b) => b.low));
-          targets.push({ subject: s.key, book, trade: t.id, eS: t.eS, eRaw: t.eRaw, session: s1, date: session.date, bar: k, entrySession, tBps: p.tBps, level, variant, low });
+          targets.push({
+            subject: s.key,
+            book,
+            trade: t.id,
+            eS: t.eS,
+            eRaw: t.eRaw,
+            session: s1,
+            date: session.date,
+            bar: k,
+            entrySession,
+            tBps: p.tBps,
+            level,
+            variant,
+            low
+          });
         }
       }
     }

@@ -11,6 +11,11 @@ export type DoorSpec =
   | { kind: 'fixture'; seed: number; sessions: number }
   | { kind: 'boundary'; seed: number; sessions: number };
 
-export const doorLabel = (d: DoorSpec) => (d.kind === 'market' ? d.name : d.kind === 'fixture' ? `S${d.seed}` : `B${d.seed}`);
+export const doorLabel = (d: DoorSpec) =>
+  d.kind === 'market' ? d.name : d.kind === 'fixture' ? `S${d.seed}` : `B${d.seed}`;
 export const resolveDoor = async (d: DoorSpec, purpose: string): Promise<Door> =>
-  d.kind === 'market' ? openDoor(d.name, purpose) : d.kind === 'fixture' ? fixtureDoor(d.seed, d.sessions) : boundaryDoor(d.seed, d.sessions);
+  d.kind === 'market'
+    ? openDoor(d.name, purpose)
+    : d.kind === 'fixture'
+      ? fixtureDoor(d.seed, d.sessions)
+      : boundaryDoor(d.seed, d.sessions);

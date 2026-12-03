@@ -45,10 +45,23 @@ test('OFF: the existing functions are called — identical books, pooled replay,
 
   for (const s of subjects.slice(0, 4)) {
     for (const off of [null, undefined, { version: 1, books: {} }]) {
-      assert.ok(isDeepStrictEqual(booksWithEmergency(d, s.quad, s.controls, off, vOptions, ro), booksWithControls2(d, s.quad, s.controls, vOptions, ro)));
-      assert.ok(isDeepStrictEqual(runWithEmergency(d, s.quad, s.controls, off, vOptions, true, false, ro), runWithControls2(d, s.quad, s.controls, vOptions, true, false, ro)));
+      assert.ok(
+        isDeepStrictEqual(
+          booksWithEmergency(d, s.quad, s.controls, off, vOptions, ro),
+          booksWithControls2(d, s.quad, s.controls, vOptions, ro)
+        )
+      );
+      assert.ok(
+        isDeepStrictEqual(
+          runWithEmergency(d, s.quad, s.controls, off, vOptions, true, false, ro),
+          runWithControls2(d, s.quad, s.controls, vOptions, true, false, ro)
+        )
+      );
       assert.deepEqual(evaluateEm(d, s.quad, s.controls, off, vOptions), evaluate(d, s.quad, s.controls, vOptions));
-      assert.deepEqual(evaluateDetailEm(d, s.quad, s.controls, off, vOptions), evaluateDetail(d, s.quad, s.controls, vOptions));
+      assert.deepEqual(
+        evaluateDetailEm(d, s.quad, s.controls, off, vOptions),
+        evaluateDetail(d, s.quad, s.controls, vOptions)
+      );
     }
   }
 });
@@ -79,10 +92,41 @@ test('each ON book is the sealed runD1BookEmergency; the other books are exactly
       }
 
       // both books with different policies = each book's single-policy run
-      const both = runWithEmergency(d, s.quad, s.controls, { version: 1, books: { 'D1:GDX': p, 'D1:VGT': policies[(i + 2) % 5]! } }, vOptions, false, false, ro);
+      const both = runWithEmergency(
+        d,
+        s.quad,
+        s.controls,
+        { version: 1, books: { 'D1:GDX': p, 'D1:VGT': policies[(i + 2) % 5]! } },
+        vOptions,
+        false,
+        false,
+        ro
+      );
 
-      assert.ok(isDeepStrictEqual(bookOf(both, 'D1:GDX'), bookOf(runWithEmergency(d, s.quad, s.controls, cfgOf('D1:GDX', p), vOptions, false, false, ro), 'D1:GDX')));
-      assert.ok(isDeepStrictEqual(bookOf(both, 'D1:VGT'), bookOf(runWithEmergency(d, s.quad, s.controls, cfgOf('D1:VGT', policies[(i + 2) % 5]!), vOptions, false, false, ro), 'D1:VGT')));
+      assert.ok(
+        isDeepStrictEqual(
+          bookOf(both, 'D1:GDX'),
+          bookOf(runWithEmergency(d, s.quad, s.controls, cfgOf('D1:GDX', p), vOptions, false, false, ro), 'D1:GDX')
+        )
+      );
+      assert.ok(
+        isDeepStrictEqual(
+          bookOf(both, 'D1:VGT'),
+          bookOf(
+            runWithEmergency(
+              d,
+              s.quad,
+              s.controls,
+              cfgOf('D1:VGT', policies[(i + 2) % 5]!),
+              vOptions,
+              false,
+              false,
+              ro
+            ),
+            'D1:VGT'
+          )
+        )
+      );
     }
   assert.ok(exits > 50 && activations > 20, `the policies acted (${exits} exits, ${activations} restrictions)`);
 });
@@ -152,14 +196,29 @@ test('unsupported combinations are refused before evaluation; malformed configur
   assert.deepEqual(emergencySupportErrors(null, { wholeShares: true }), []);
   assert.match(emergencySupportErrors(cfg as never, { wholeShares: true }).join(), /whole shares/);
   assert.match(emergencySupportErrors(cfg as never, { enabled: { 'D1:GDX': false } }).join(), /disabled/);
-  assert.throws(() => runWithEmergency(d, s.quad, s.controls, cfg, { ...vOptions, wholeShares: true }), EmergencyConfigError);
+  assert.throws(
+    () => runWithEmergency(d, s.quad, s.controls, cfg, { ...vOptions, wholeShares: true }),
+    EmergencyConfigError
+  );
   assert.throws(() => evaluateEm(d, s.quad, s.controls, cfg, { enabled: { 'D1:GDX': false } }), EmergencyConfigError);
-  assert.throws(() => evaluateEm(d, s.quad, s.controls, { version: 1, books: { 'D1:GDX': { ...AND, tBps: 990 } } }, vOptions), EmergencyConfigError);
+  assert.throws(
+    () => evaluateEm(d, s.quad, s.controls, { version: 1, books: { 'D1:GDX': { ...AND, tBps: 990 } } }, vOptions),
+    EmergencyConfigError
+  );
   // every accepted option set of the domain is supported (frictions, native arming, funding start, blackouts, periods,
   // tie order, Growth first, enabled books)
   for (const o of [
-    { ...vOptions, friction: { costBps: 20, rate: 0.14, stopSlippageBps: 25, stopFill: 'next-open' as const }, d1Arm: 'native' as const },
-    { ...vOptions, fundFrom: d.dates[120]!, blackouts: [{ first: d.dates[200]!, last: d.dates[230]! }], boundaries: [d.dates[300]!] },
+    {
+      ...vOptions,
+      friction: { costBps: 20, rate: 0.14, stopSlippageBps: 25, stopFill: 'next-open' as const },
+      d1Arm: 'native' as const
+    },
+    {
+      ...vOptions,
+      fundFrom: d.dates[120]!,
+      blackouts: [{ first: d.dates[200]!, last: d.dates[230]! }],
+      boundaries: [d.dates[300]!]
+    },
     { ...vOptions, tieOrder: ['G:VGT', 'D1:VGT', 'G:GDX', 'D1:GDX'] as never }
   ])
     assert.deepEqual(emergencySupportErrors(cfg as never, o), []);

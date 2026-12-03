@@ -104,7 +104,10 @@ test('sampling, mutation and crossover stay canonical and inside the domain (det
 });
 
 test('fixed policies never mutate and are never disabled; off books carry nothing', () => {
-  const d: EmergencyDomain = { version: 1, books: { 'D1:GDX': { mode: 'fixed', policy: AND }, 'D1:VGT': { mode: 'off' } } };
+  const d: EmergencyDomain = {
+    version: 1,
+    books: { 'D1:GDX': { mode: 'fixed', policy: AND }, 'D1:VGT': { mode: 'off' } }
+  };
   const rng = Rng.from('fixed');
 
   assert.deepEqual(emergencyGenes(d), []);
@@ -112,8 +115,14 @@ test('fixed policies never mutate and are never disabled; off books carry nothin
   assert.deepEqual(mutateEmergencyGenes(d, [], rng, 1), []);
   assert.deepEqual(encodeEmergencyGenes(d, { version: 1, books: { 'D1:GDX': AND } }), []);
   assert.throws(() => encodeEmergencyGenes(d, null), EmergencyConfigError);
-  assert.throws(() => encodeEmergencyGenes(d, { version: 1, books: { 'D1:GDX': { ...AND, tBps: 1000 } } }), EmergencyConfigError);
-  assert.throws(() => encodeEmergencyGenes(d, { version: 1, books: { 'D1:GDX': AND, 'D1:VGT': AND } }), EmergencyConfigError);
+  assert.throws(
+    () => encodeEmergencyGenes(d, { version: 1, books: { 'D1:GDX': { ...AND, tBps: 1000 } } }),
+    EmergencyConfigError
+  );
+  assert.throws(
+    () => encodeEmergencyGenes(d, { version: 1, books: { 'D1:GDX': AND, 'D1:VGT': AND } }),
+    EmergencyConfigError
+  );
   assert.equal(emergencyDomainCount(d), 1);
   assert.ok(canReachEmergency(d));
   assert.ok(!canReachEmergency({ version: 1, books: { 'D1:GDX': { mode: 'off' } } }));
@@ -122,7 +131,15 @@ test('fixed policies never mutate and are never disabled; off books carry nothin
 test('a narrowed domain (only the approved AND policy, optionally OFF) has exactly its configurations', () => {
   const only: EmergencyDomain = {
     version: 1,
-    books: { 'D1:GDX': { mode: 'search', families: ['AND'], tBps: { min: 975, max: 975, step: 25 }, n: { min: 1, max: 1, step: 1 }, rBps: { min: 100, max: 100, step: 50 } } }
+    books: {
+      'D1:GDX': {
+        mode: 'search',
+        families: ['AND'],
+        tBps: { min: 975, max: 975, step: 25 },
+        n: { min: 1, max: 1, step: 1 },
+        rBps: { min: 100, max: 100, step: 50 }
+      }
+    }
   };
 
   assert.equal(emergencyDomainCount(only), 1);
@@ -136,7 +153,19 @@ test('a narrowed domain (only the approved AND policy, optionally OFF) has exact
 });
 
 test('domain validation: ranges inside the supported domain and on its grid, used parameters only', () => {
-  const s = (m: Record<string, unknown>) => ({ version: 1, books: { 'D1:GDX': { mode: 'search', families: ['AND'], tBps: { min: 700, max: 1000, step: 25 }, n: { min: 1, max: 10, step: 1 }, rBps: { min: 100, max: 800, step: 50 }, ...m } } });
+  const s = (m: Record<string, unknown>) => ({
+    version: 1,
+    books: {
+      'D1:GDX': {
+        mode: 'search',
+        families: ['AND'],
+        tBps: { min: 700, max: 1000, step: 25 },
+        n: { min: 1, max: 10, step: 1 },
+        rBps: { min: 100, max: 800, step: 50 },
+        ...m
+      }
+    }
+  });
   const cases: [unknown, string][] = [
     [s({ tBps: { min: 675, max: 1000, step: 25 } }), 'must lie inside'],
     [s({ tBps: { min: 700, max: 1050, step: 25 } }), 'must lie inside'],
@@ -146,9 +175,18 @@ test('domain validation: ranges inside the supported domain and on its grid, use
     [s({ families: ['AND', 'XOR'] }), 'unknown family'],
     [s({ families: [] }), 'non-empty'],
     [s({ families: ['NONE'] }), 'n is given but no family'],
-    [{ version: 1, books: { 'D1:GDX': { mode: 'search', families: ['REC'], tBps: { min: 700, max: 1000, step: 25 } } } }, 'rBps must be'],
+    [
+      {
+        version: 1,
+        books: { 'D1:GDX': { mode: 'search', families: ['REC'], tBps: { min: 700, max: 1000, step: 25 } } }
+      },
+      'rBps must be'
+    ],
     [{ version: 1, books: { 'D1:GDX': { mode: 'sometimes' } } }, 'unknown mode'],
-    [{ version: 1, books: { 'D1:GDX': { mode: 'fixed', policy: { ...AND, tBps: 990 } } } }, 'outside the supported domain'],
+    [
+      { version: 1, books: { 'D1:GDX': { mode: 'fixed', policy: { ...AND, tBps: 990 } } } },
+      'outside the supported domain'
+    ],
     [{ version: 1, books: { 'G:GDX': { mode: 'off' } } }, 'is not a D1 book'],
     [{ version: 3, books: {} }, 'version 3'],
     [{ version: 1, books: {}, x: 1 }, 'unknown key']
@@ -157,7 +195,10 @@ test('domain validation: ranges inside the supported domain and on its grid, use
   for (const [d, want] of cases) {
     const e = emergencyDomainErrors(d);
 
-    assert.ok(e.some((m) => m.includes(want)), `${JSON.stringify(d)}: ${JSON.stringify(e)} lacks "${want}"`);
+    assert.ok(
+      e.some((m) => m.includes(want)),
+      `${JSON.stringify(d)}: ${JSON.stringify(e)} lacks "${want}"`
+    );
   }
   assert.deepEqual(emergencyDomainErrors(both), []);
 });
@@ -173,23 +214,49 @@ test('neighbours: ±1 step of the active ordinal parameters, alone and jointly, 
     assert.equal(c.books['D1:GDX']!.family, 'AND');
   }
 
-  const rec = emergencyNeighbours(gdxFull, { version: 1, books: { 'D1:GDX': { family: 'REC', tBps: 700, rBps: 800 } } });
+  const rec = emergencyNeighbours(gdxFull, {
+    version: 1,
+    books: { 'D1:GDX': { family: 'REC', tBps: 700, rBps: 800 } }
+  });
 
-  assert.deepEqual(
-    rec.single.map((c) => [c.books['D1:GDX']!.tBps, c.books['D1:GDX']!.rBps]).sort(),
-    [
-      [700, 750],
-      [725, 800]
-    ]
-  );
+  assert.deepEqual(rec.single.map((c) => [c.books['D1:GDX']!.tBps, c.books['D1:GDX']!.rBps]).sort(), [
+    [700, 750],
+    [725, 800]
+  ]);
   assert.deepEqual(emergencyNeighbours(gdxFull, null), { single: [], joint: [] });
 });
 
 test('the domain hash is canonical (family order, off books) and distinguishes different domains', () => {
-  const a: EmergencyDomain = { version: 1, books: { 'D1:GDX': { mode: 'search', families: ['OR', 'AND'], tBps: { min: 700, max: 800, step: 25 }, n: { min: 1, max: 3, step: 1 }, rBps: { min: 100, max: 200, step: 50 } }, 'D1:VGT': { mode: 'off' } } };
-  const b: EmergencyDomain = { version: 1, books: { 'D1:GDX': { mode: 'search', families: ['AND', 'OR'], tBps: { min: 700, max: 800, step: 25 }, n: { min: 1, max: 3, step: 1 }, rBps: { min: 100, max: 200, step: 50 } } } };
+  const a: EmergencyDomain = {
+    version: 1,
+    books: {
+      'D1:GDX': {
+        mode: 'search',
+        families: ['OR', 'AND'],
+        tBps: { min: 700, max: 800, step: 25 },
+        n: { min: 1, max: 3, step: 1 },
+        rBps: { min: 100, max: 200, step: 50 }
+      },
+      'D1:VGT': { mode: 'off' }
+    }
+  };
+  const b: EmergencyDomain = {
+    version: 1,
+    books: {
+      'D1:GDX': {
+        mode: 'search',
+        families: ['AND', 'OR'],
+        tBps: { min: 700, max: 800, step: 25 },
+        n: { min: 1, max: 3, step: 1 },
+        rBps: { min: 100, max: 200, step: 50 }
+      }
+    }
+  };
 
   assert.equal(emergencyDomainHash(a), emergencyDomainHash(b));
   assert.notEqual(emergencyDomainHash(a), emergencyDomainHash(both));
-  assert.notEqual(emergencyDomainHash(fullSearchDomain(['D1:GDX'], true)), emergencyDomainHash(fullSearchDomain(['D1:GDX'], false)));
+  assert.notEqual(
+    emergencyDomainHash(fullSearchDomain(['D1:GDX'], true)),
+    emergencyDomainHash(fullSearchDomain(['D1:GDX'], false))
+  );
 });

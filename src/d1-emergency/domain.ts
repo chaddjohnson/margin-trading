@@ -56,7 +56,11 @@ export interface RngLike {
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
-const GRID = { tBps: { lo: 700, hi: 1000, unit: 25 }, n: { lo: 1, hi: 10, unit: 1 }, rBps: { lo: 100, hi: 800, unit: 50 } };
+const GRID = {
+  tBps: { lo: 700, hi: 1000, unit: 25 },
+  n: { lo: 1, hi: 10, unit: 1 },
+  rBps: { lo: 100, hi: 800, unit: 50 }
+};
 
 const rangeErrors = (name: 'tBps' | 'n' | 'rBps', r: unknown): string[] => {
   const g = GRID[name];
@@ -104,9 +108,14 @@ export const emergencyDomainErrors = (d: unknown): string[] => {
     }
 
     const allowed =
-      m.mode === 'off' ? ['mode'] : m.mode === 'fixed' ? ['mode', 'policy'] : ['mode', 'allowOff', 'families', 'tBps', 'n', 'rBps'];
+      m.mode === 'off'
+        ? ['mode']
+        : m.mode === 'fixed'
+          ? ['mode', 'policy']
+          : ['mode', 'allowOff', 'families', 'tBps', 'n', 'rBps'];
 
-    for (const k of Object.keys(m)) if (!allowed.includes(k)) e.push(`${b}: unknown key "${k}" for mode ${String(m.mode)}`);
+    for (const k of Object.keys(m))
+      if (!allowed.includes(k)) e.push(`${b}: unknown key "${k}" for mode ${String(m.mode)}`);
     if (m.mode === 'off') continue;
     if (m.mode === 'fixed') {
       e.push(...policyDomainErrors(m.policy).map((x) => `${b}: fixed policy: ${x}`));
@@ -125,7 +134,8 @@ export const emergencyDomainErrors = (d: unknown): string[] => {
       continue;
     }
     if (new Set(fams).size !== fams.length) e.push(`${b}: families are not unique`);
-    for (const f of fams) if (!(families as readonly string[]).includes(f as string)) e.push(`${b}: unknown family ${String(f)}`);
+    for (const f of fams)
+      if (!(families as readonly string[]).includes(f as string)) e.push(`${b}: unknown family ${String(f)}`);
 
     const needN = fams.some((f) => usesN(f as Family));
     const needR = fams.some((f) => usesR(f as Family));
@@ -156,7 +166,8 @@ export const canonicalDomain = (d: EmergencyDomain): EmergencyDomain => {
     const m = d.books[b];
 
     if (!m || m.mode === 'off') continue;
-    if (m.mode === 'fixed') books[b] = { mode: 'fixed', policy: canonicalEmergency({ version: 1, books: { [b]: m.policy } })!.books[b]! };
+    if (m.mode === 'fixed')
+      books[b] = { mode: 'fixed', policy: canonicalEmergency({ version: 1, books: { [b]: m.policy } })!.books[b]! };
     else {
       const fams = families.filter((f) => m.families.includes(f));
 
@@ -175,7 +186,9 @@ export const canonicalDomain = (d: EmergencyDomain): EmergencyDomain => {
 
 export const emergencyDomainJson = (d: EmergencyDomain) => JSON.stringify(canonicalDomain(d));
 export const emergencyDomainHash = (d: EmergencyDomain) =>
-  createHash('sha256').update(`emd1#${emergencyDomainJson(d)}`).digest('hex');
+  createHash('sha256')
+    .update(`emd1#${emergencyDomainJson(d)}`)
+    .digest('hex');
 
 // Whether a policy can be ON in some evaluation of the domain (the GPU preflight's reachable capability).
 export const canReachEmergency = (d: EmergencyDomain) =>
@@ -205,7 +218,9 @@ export const fixedDomain = (c: EmergencyConfig | null): EmergencyDomain => {
 
   return {
     version: EMERGENCY_VERSION,
-    books: Object.fromEntries(D1_BOOKS.filter((b) => x?.books[b]).map((b) => [b, { mode: 'fixed', policy: x!.books[b]! }])) as EmergencyDomain['books']
+    books: Object.fromEntries(
+      D1_BOOKS.filter((b) => x?.books[b]).map((b) => [b, { mode: 'fixed', policy: x!.books[b]! }])
+    ) as EmergencyDomain['books']
   };
 };
 
@@ -373,7 +388,8 @@ export const encodeEmergencyGenes = (d: EmergencyDomain, x: unknown): number[] =
 
   const out = canonicalEmergencyGenes(d, g);
 
-  if (JSON.stringify(decodeEmergencyGenes(d, out)) !== JSON.stringify(cfg)) fail('the genome does not reproduce the configuration');
+  if (JSON.stringify(decodeEmergencyGenes(d, out)) !== JSON.stringify(cfg))
+    fail('the genome does not reproduce the configuration');
   return out;
 };
 
@@ -394,7 +410,12 @@ export const sampleEmergencyGenes = (d: EmergencyDomain, rng: RngLike): number[]
 
 // Each gene mutates with probability `rate`: a categorical gene to another level, an ordinal gene one step (reflected
 // at the ends). The result is canonical (a mutation of an inactive gene vanishes).
-export const mutateEmergencyGenes = (d: EmergencyDomain, g: readonly number[], rng: RngLike, rate: number): number[] => {
+export const mutateEmergencyGenes = (
+  d: EmergencyDomain,
+  g: readonly number[],
+  rng: RngLike,
+  rate: number
+): number[] => {
   const genes = emergencyGenes(d);
 
   checkGenome(genes, g);
@@ -416,7 +437,12 @@ export const mutateEmergencyGenes = (d: EmergencyDomain, g: readonly number[], r
 
 // Uniform crossover by BOOK: each book's whole gene block comes from one parent (its conditional structure stays
 // coherent); the result is canonical.
-export const crossoverEmergencyGenes = (d: EmergencyDomain, a: readonly number[], b: readonly number[], rng: RngLike): number[] => {
+export const crossoverEmergencyGenes = (
+  d: EmergencyDomain,
+  a: readonly number[],
+  b: readonly number[],
+  rng: RngLike
+): number[] => {
   const genes = emergencyGenes(d);
 
   checkGenome(genes, a);
@@ -432,7 +458,10 @@ export const crossoverEmergencyGenes = (d: EmergencyDomain, a: readonly number[]
 
 // The neighbourhood of a configuration in the domain: ±1 step of each active ordinal parameter (t; n and r when the
 // family uses them) of each searchable ON book, alone (single) and jointly (joint); family and on/off stay fixed.
-export const emergencyNeighbours = (d: EmergencyDomain, x: unknown): { single: EmergencyConfig[]; joint: EmergencyConfig[] } => {
+export const emergencyNeighbours = (
+  d: EmergencyDomain,
+  x: unknown
+): { single: EmergencyConfig[]; joint: EmergencyConfig[] } => {
   const { genes, plans } = plansOf(d);
   const g = encodeEmergencyGenes(d, x);
   const dims: number[] = [];

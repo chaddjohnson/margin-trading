@@ -47,13 +47,28 @@ process.on(
 
     try {
       // the CPU reference: evaluate / evaluateDetail unchanged without policies, the emergency reference with them
-      const record = (m.detail ? evaluateDetailEm : evaluateEm)(door!, m.quad!, m.controls ?? null, m.emergency ?? null, m.options ?? {});
+      const record = (m.detail ? evaluateDetailEm : evaluateEm)(
+        door!,
+        m.quad!,
+        m.controls ?? null,
+        m.emergency ?? null,
+        m.options ?? {}
+      );
       let value: unknown = record;
 
       if (m.risk) {
-        const x = runWithEmergency(door!, m.quad!, m.controls ?? null, m.emergency ?? null, m.options ?? {}, Boolean(m.detail), false, {
-          cache: false
-        });
+        const x = runWithEmergency(
+          door!,
+          m.quad!,
+          m.controls ?? null,
+          m.emergency ?? null,
+          m.options ?? {},
+          Boolean(m.detail),
+          false,
+          {
+            cache: false
+          }
+        );
         const [bankedDdMarked, bankedDdLiquidation, principalLossMarked, principalLossLiquidation] = envelopeOf(
           door!,
           x,

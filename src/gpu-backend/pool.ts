@@ -367,9 +367,13 @@ export class GpuPool {
       const emMismatch = r.results.find((res, i) => {
         if (res.status !== 0) return false;
 
-        const want = Object.keys(canonicalEmergency(batch[i]!.task.emergency)?.books ?? {}).sort().join(',');
+        const want = Object.keys(canonicalEmergency(batch[i]!.task.emergency)?.books ?? {})
+          .sort()
+          .join(',');
         const got = Object.keys(res.em).sort().join(',');
-        const inRecord = Object.keys((res.record as { em?: object } | null)?.em ?? {}).sort().join(',');
+        const inRecord = Object.keys((res.record as { em?: object } | null)?.em ?? {})
+          .sort()
+          .join(',');
 
         return want !== got || (res.record !== null && want !== inRecord);
       });
