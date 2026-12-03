@@ -334,7 +334,7 @@ await gate(
   });
   {
     const j = heldJob();
-    const s = await jobGate('an official run with its held job opens the gate and records the job', /^OPENED job research\/gpu-phase9\/neg-/, {
+    const s = await jobGate('an official run with its held job opens the gate and records the job', /^OPENED job research\/gpu-phase11\/neg-/, {
       job: j
     });
     const ev = fs.readFileSync(j.files.events, 'utf8');
@@ -967,7 +967,7 @@ await runPool(
     const name = 'the official gate with an emergency domain opens on the final binary; its parity includes the emergency subjects (positive control)';
 
     try {
-      const s = await openOfficialGpuSession(spec({ domain: emDomain, job: heldJob() }));
+      const s = await openOfficialGpuSession(spec({ domain: emDomain, job: heldJob(), runId: undefined, cacheDir: undefined }));
 
       await s.pipeline?.close();
       await s.server.close();
@@ -980,7 +980,7 @@ await runPool(
     const name = 'the official gate with an emergency domain refuses a wrong kernel (perturbed build): the parity subjects differ';
 
     try {
-      const s = await openOfficialGpuSession(spec({ domain: emDomain, binary: perturbed, job: heldJob() }));
+      const s = await openOfficialGpuSession(spec({ domain: emDomain, binary: perturbed, job: heldJob(), runId: undefined, cacheDir: undefined }));
 
       await s.pipeline?.close();
       await s.server.close();
@@ -1154,7 +1154,7 @@ fs.rmSync(tmp, { recursive: true, force: true });
 const pass = rows.every((r) => r.pass);
 
 writeJson(out, {
-  kind: 'gpu-phase9 negative tests (Phase 2 cases + host path + engine runtime + jobs + runtime beyond the official path)',
+  kind: 'gpu-phase11 negative tests (Phase 2 cases + host path + engine runtime + jobs + runtime beyond the official path)',
   runtime: engineRuntime(),
   t: new Date().toISOString(),
   head: headCommit(),

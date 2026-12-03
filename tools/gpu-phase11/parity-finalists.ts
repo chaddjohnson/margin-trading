@@ -145,7 +145,7 @@ for (const doorName of opt('doors', 'D24').split(',') as DoorKey[]) {
 }
 
 writeJson(out, {
-  kind: 'gpu-phase9 Assignment 3 finalists parity (host pipeline)',
+  kind: 'gpu-phase11 Assignment 3 finalists parity (host pipeline)',
   runtime: engineRuntime(),
   t: new Date().toISOString(),
   finalists: finalists.length,

@@ -5,7 +5,7 @@
 # never a candidate. Deterministic, without random state: among the archived base-option records with net > 0,
 #   near35  the 300 records nearest a marked DD of $35,000 (|dd − 35,000|, ties by id),
 #   near40  the next 300 nearest $40,000,
-#   band    400 more from 20,000 ≤ dd ≤ 60,000 in the order of sha256("gpu-phase9/edge/" + id).
+#   band    400 more from 20,000 ≤ dd ≤ 60,000 in the order of sha256("gpu-phase11/edge/" + id).
 # Each subject's configuration is the archive's own (configs table, keyed by the record's id), and its archived record
 # (the store's JSON text, kept verbatim: the sealed-archive reproduction check of tools/gpu-phase11/risk-parity.ts). Writes
 # research/gpu-phase11/results/risk-parity/edge-subjects-<door>.json (ids, archived dd/net, cfg) with its sha256 printed.
@@ -40,9 +40,9 @@ def take(cands, n, sel):
 
 take(sorted(rows, key=lambda x: (abs(x[1] - 35000), x[0])), 300, 'near35')
 take(sorted(rows, key=lambda x: (abs(x[1] - 40000), x[0])), 300, 'near40')
-take(sorted([x for x in rows if 20000 <= x[1] <= 60000], key=lambda x: hashlib.sha256(f'gpu-phase9/edge/{x[0]}'.encode()).hexdigest()), 400, 'band')
+take(sorted([x for x in rows if 20000 <= x[1] <= 60000], key=lambda x: hashlib.sha256(f'gpu-phase11/edge/{x[0]}'.encode()).hexdigest()), 400, 'band')
 rec = {
-    'kind': 'gpu-phase9 threshold-edge parity subjects (engineering only)',
+    'kind': 'gpu-phase11 threshold-edge parity subjects (engineering only)',
     'archive': os.path.relpath(archive, REPO),
     'archiveSha256': None,
     'door': door,

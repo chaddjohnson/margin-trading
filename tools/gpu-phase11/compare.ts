@@ -65,7 +65,7 @@ if (mode === 'sealed') {
     sealed.compute.unique === replay.compute.unique &&
     sealed.compute.archiveHits === replay.compute.archiveHits;
   const rec = {
-    kind: 'gpu-phase9 job against a sealed optimizer job',
+    kind: 'gpu-phase11 job against a sealed optimizer job',
     t: new Date().toISOString(),
     envelopesStripped: strip ? stripped : null,
     sealed: {
@@ -164,7 +164,7 @@ if (mode === 'sealed') {
     shortlist: l.shortlist.map((p) => `${p.pick}:${canonHash(p.cfg)}`)
   }));
   const rec = {
-    kind: 'gpu-phase9 optimizer-job comparison',
+    kind: 'gpu-phase11 optimizer-job comparison',
     t: new Date().toISOString(),
     envelopesStripped: strip ? stripped : null,
     rowsCompared: strip ? 'keys only (|risk suffix removed)' : 'key → record hash',

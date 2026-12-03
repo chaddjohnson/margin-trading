@@ -473,7 +473,7 @@ for (const c of cases) {
 
 console.log(
   JSON.stringify({
-    kind: 'gpu-phase9 tamper suite (sandbox)',
+    kind: 'gpu-phase11 tamper suite (sandbox)',
     t: new Date().toISOString(),
     head,
     baseline,
