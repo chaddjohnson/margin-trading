@@ -16,7 +16,8 @@ const TARGETS: Record<string, { name: string; net: number; dd: number; val: numb
   c4: { name: 'Original C4', net: 401867.24, dd: 21536.85, val: 99081.34, symbols: ['VGT', 'GDX'] },
   'vgt-d1-g4': { name: 'VGT-only: D1 primary + Growth #4', net: 271525.33, dd: 19534.41, val: 66585.12, symbols: ['VGT'] },
   'vgt-d1-g085': { name: 'VGT-only: D1 primary + Growth 08500a60', net: 252359.65, dd: 19556.63, val: 60551.2, symbols: ['VGT'] },
-  'n-original': { name: 'N/original', net: 482700.73, dd: 20385.99, val: 94669.7, symbols: ['VGT', 'GDX'] }
+  'n-original': { name: 'N/original', net: 482700.73, dd: 20385.99, val: 94669.7, symbols: ['VGT', 'GDX'] },
+  'n-emergency': { name: 'N/emergency', net: 481378.6, dd: 21550.66, val: 93347.58, symbols: ['VGT', 'GDX'] }
 };
 
 const markers = (page: Page) => page.locator('[data-testid=price-chart] .marker');
@@ -47,7 +48,7 @@ test('every candidate loads from the selector as ONE pooled replay with the arch
   await page.getByTestId('view-portfolios').click();
   await expect(page.getByTestId('candidate-selector')).toBeVisible();
   const order = await page.locator('[data-testid=candidate-selector] [role=radio]').evaluateAll((els) => els.map((e) => e.getAttribute('data-candidate')));
-  expect(order).toEqual(['l0-primary', 'c4-refined', 'c4', 'vgt-d1-g4', 'vgt-d1-g085', 'n-original']);
+  expect(order).toEqual(['l0-primary', 'c4-refined', 'c4', 'vgt-d1-g4', 'vgt-d1-g085', 'n-original', 'n-emergency']);
   for (const [id, t] of Object.entries(TARGETS)) {
     await page.getByTestId(`candidate-${id}`).click();
     await expect(page.getByTestId(`candidate-${id}`)).toHaveAttribute('aria-checked', 'true');
@@ -70,6 +71,41 @@ test('every candidate loads from the selector as ONE pooled replay with the arch
   }
   // browsing created no saved run
   expect(((await (await page.request.get('/api/runs?limit=500')).json()) as unknown[]).length).toBe(runsBefore);
+});
+
+test('N/emergency: its capital-protection status and the emergency ledger, every exit FUNDED or VIRTUAL ONLY; N/original has neither', async ({ page }) => {
+  await open(page, 'n-emergency', 'GDX');
+  await expect(page.getByTestId('candidate-status')).toContainText('USER-SELECTED CAPITAL PROTECTION');
+  await expect(page.getByTestId('candidate-status-note')).toContainText('not prospectively proven');
+  const panel = page.getByTestId('emergency-panel');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByTestId('emergency-status')).toContainText('not statistically qualified');
+  const counts = panel.getByTestId('emergency-counts');
+  await expect(counts).toHaveAttribute('data-exits', '2');
+  await expect(counts).toHaveAttribute('data-funded', '1');
+  await expect(counts).toHaveAttribute('data-virtual', '1');
+  await expect(counts).toHaveAttribute('data-activations', '2');
+  await expect(counts).toHaveAttribute('data-releases', '2');
+  const exits = panel.getByTestId('emergency-exits').locator('tbody tr');
+  await expect(exits).toHaveCount(2);
+  expect(await exits.evaluateAll((rows) => rows.map((r) => `${r.getAttribute('data-trade')}:${r.getAttribute('data-scope')}`))).toEqual(['27:virtual', '43:funded']);
+  await expect(exits.nth(0)).toContainText('VIRTUAL ONLY');
+  await expect(exits.nth(0)).toContainText('not funded');
+  await expect(exits.nth(1)).toContainText('FUNDED · P-40');
+  await expect(exits.nth(1)).toContainText('gap');
+  const episodes = panel.getByTestId('emergency-episodes').locator('tbody tr');
+  expect(await episodes.evaluateAll((rows) => rows.map((r) => [r.getAttribute('data-armed'), r.getAttribute('data-scope'), r.getAttribute('data-released')]))).toEqual([
+    ['2022-07-05', 'virtual', '2022-07-07'],
+    ['2026-07-17', 'funded', '2026-07-20']
+  ]);
+  // the funded emergency exit is a chart fill with its reason; the virtual-only one never is
+  await expect(page.locator('[data-testid=price-chart] .marker[data-event-id="GDX:P-40:exit"]')).toBeAttached();
+  await page.getByTestId('candidate-details').locator('summary').first().click();
+  await expect(page.getByTestId('overlay-D1:GDX')).toContainText('975');
+  // N/original: unchanged, no status, no emergency panel
+  await open(page, 'n-original');
+  await expect(page.getByTestId('candidate-status')).toHaveCount(0);
+  await expect(page.getByTestId('emergency-panel')).toHaveCount(0);
 });
 
 test('VGT tab of a VG candidate holds D1 and Growth trades, distinguished by their frames and the legend', async ({ page }) => {
