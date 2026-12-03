@@ -25,6 +25,7 @@ import {
   evaluateEm,
   runWithEmergency
 } from '../evaluate.ts';
+import { emergencyDiagnostics } from '../diagnostics.ts';
 
 const doors = [1, 4, 6].map((d) => fixtureDoor(d, 420));
 const subjects = randomSubjects(10, 'D1EM-UNIT');
@@ -234,4 +235,84 @@ test('deterministic: repeated and cached evaluations are identical', () => {
 
   assert.deepEqual(a, b);
   assert.deepEqual(a, c);
+});
+
+test('a restricted book is never funded through any entry path: no decision, fill or funded lot inside a restriction', () => {
+  let windows = 0;
+
+  for (const d of doors)
+    for (const s of subjects) {
+      const cfg = {
+        version: 1 as const,
+        books: { 'D1:GDX': AND, 'D1:VGT': { family: 'OR' as const, tBps: 700, n: 3, rBps: 300 } }
+      };
+      const x = runWithEmergency(d, s.quad, s.controls, cfg, vOptions, true, false, ro);
+
+      for (const b of ['D1:GDX', 'D1:VGT'] as const) {
+        const vb = bookOf(x, b) as unknown as EmergencyVBook;
+        const ds = d.sym[b === 'D1:GDX' ? 'GDX' : 'VGT'].ds;
+        // [armed instant, eligibility instant): eligible from the session after the release (open at the end: ∞)
+        const spans: [number, number][] = [];
+        let armed: number | null = null;
+
+        for (const e of vb.em.restriction) {
+          if (e.type === 'restriction armed') armed = e.t;
+          if (e.type === 'restriction released' && armed !== null) {
+            const i = d.dates.indexOf(e.date);
+
+            spans.push([armed, i + 1 < d.dates.length ? ds.sTime[i + 1]! : Infinity]);
+            armed = null;
+          }
+        }
+        if (armed !== null) spans.push([armed, Infinity]);
+        windows += spans.length;
+
+        const inside = (t: number) => spans.some(([a, z]) => t > a && t < z);
+
+        for (const t of vb.trades) assert.ok(!inside(t.dT), `${b} decision inside a restriction`);
+        for (const l of x.result.lots.filter((y) => y.book === b))
+          assert.ok(!inside(l.entryT), `${b} funded entry inside a restriction`);
+        for (const f of x.result.funding.filter((y) => y.book === b))
+          assert.ok(!inside(f.t), `${b} funding decision inside a restriction`);
+      }
+    }
+  assert.ok(windows > 20, `restrictions occurred (${windows})`);
+});
+
+test('the diagnostics reconcile with the record counters (funded / virtual exits, episodes, releases, open at end)', () => {
+  let exits = 0;
+  let virtual = 0;
+
+  for (const d of doors)
+    for (const [i, s] of subjects.entries()) {
+      const cfg = { version: 1 as const, books: { 'D1:GDX': policies[i % 5]!, 'D1:VGT': policies[(i + 3) % 5]! } };
+      const x = runWithEmergency(d, s.quad, s.controls, cfg, vOptions, true, false, ro);
+      const rec = evaluateEm(d, s.quad, s.controls, cfg, vOptions, ro) as EmSRec;
+
+      for (const g of emergencyDiagnostics(d, x)) {
+        assert.deepEqual(g.counts, rec.em[g.book]);
+        assert.equal(g.exits.length, g.counts.exits);
+        assert.equal(g.exits.filter((e) => e.reason === 'emergency stop gap').length, g.counts.gapExits);
+        assert.equal(g.exits.filter((e) => e.entrySession).length, g.counts.entrySession);
+        assert.equal(g.episodes.length, g.counts.activations);
+        assert.equal(g.episodes.filter((e) => e.released).length, g.counts.releases);
+        assert.equal(
+          g.episodes.some((e) => e.openAtEnd),
+          g.counts.openAtEnd
+        );
+        assert.equal(
+          g.episodes.reduce((a, e) => a + e.refusals.length, 0),
+          g.counts.refusedSessions
+        );
+        assert.equal(
+          g.episodes.reduce((a, e) => a + e.refusals.reduce((m, r) => m + r.minutes, 0), 0),
+          g.counts.refusedMinutes
+        );
+        for (const e of g.exits)
+          assert.ok(e.fillRaw <= e.level || e.kind === 'low', 'a gap or open fill is at or below the level');
+        exits += g.exits.length;
+        virtual += g.exits.filter((e) => e.scope === 'virtual').length;
+      }
+    }
+  assert.ok(exits > 50 && virtual > 0, `${exits} exits, ${virtual} virtual-only`);
 });
