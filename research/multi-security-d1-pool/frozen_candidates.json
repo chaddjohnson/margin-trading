@@ -1,0 +1,4139 @@
+{
+ "kind": "MSD1-A01 frozen candidates",
+ "protocol": "MSD1-A01 1.0.0",
+ "frozenAt": "2026-12-03T02:12:46.775Z",
+ "head": "9e04b1afae97c8d1b383567d5a2649492a2d1d9a",
+ "codeDigest": "6a72f7ac9de766d701d8687c258daa229f94aa3fc9fde7da68c7e21fbbcf89b9",
+ "rule": "per symbol: the C24 robust-profit primary (select.ts) and up to two alternates with distinct funded-lot ledgers (actual-profit, balanced, lower-drawdown roles, then the robust ordering); without a qualified member the diagnostic candidate",
+ "selections": [
+  {
+   "cutoff": "C19",
+   "file": "research/multi-security-d1-pool/results/selection/C19.json",
+   "sha256": "53be01b69b2b7b6e27689d4ce167320abdfce16cc63599c6598d59d9f427d61d"
+  },
+  {
+   "cutoff": "C21",
+   "file": "research/multi-security-d1-pool/results/selection/C21.json",
+   "sha256": "417f1b5d18c1769d0adb1647a871a90d4f6b162e506ee1bab3c28c8d6405f98e"
+  },
+  {
+   "cutoff": "C23",
+   "file": "research/multi-security-d1-pool/results/selection/C23.json",
+   "sha256": "aa8047053ae379f9cfbb19a489b91ef5dbf46e62b7e1a299d4ef5c606533ff83"
+  },
+  {
+   "cutoff": "C24",
+   "file": "research/multi-security-d1-pool/results/selection/C24.json",
+   "sha256": "0807cd3c602c1bfbc89b752b6125786b54712522c16f6fcfd695904602dd7944"
+  }
+ ],
+ "sequential": {
+  "file": "research/multi-security-d1-pool/results/sequential.json",
+  "sha256": "f84b2651d49e0996c0f6ed39c291245cf224379d06fc44a052445a76c87d46d5"
+ },
+ "validation": "NOT OPENED: the common validation window 2025-01-01 → 2026-10-23 stays sealed for a later, separately authorized assignment",
+ "symbols": [
+  {
+   "symbol": "COPX",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 496,
+     "qualified": 487,
+     "secondary35Qualified": 496
+    },
+    "D-A": {
+     "members": 55,
+     "qualified": 54,
+     "secondary35Qualified": 55
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": 85506.12,
+    "sequentialDrawdown": 43506.58
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "COPX",
+     "role": "P",
+     "status": "primary",
+     "label": "COPX:C24/D/refine/D.D0/R103#2 robust",
+     "id": "rc1-8edb911cee427540",
+     "rankInRobustOrdering": 1,
+     "cell": "D.D0",
+     "d1Structure": "D0",
+     "activation": "n",
+     "controlPattern": "n",
+     "cfg": {
+      "cell": "D.D0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 247,
+        "trailingBuyPercentage": 27,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 21,
+        "tickWindowSize": 212,
+        "intradayLossBuffer": 34,
+        "pullback": 116,
+        "continuationWindow": 199
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 56
+         },
+         "hold": {
+          "mode": "adaptive",
+          "extendedHoldDays": 24,
+          "progressTenths": 49
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "3b5c1b67d799cb9e1391ca2e17b2f2120ff775f2b311bb5ad2d634c661a6d929",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 261232.98,
+      "centreDd": 18970.35,
+      "centreEnvelope": {
+       "bankedDdMarked": 15611.777204512524,
+       "bankedDdLiquidation": 15659.057485940437,
+       "principalLossMarked": 6513.578804708413,
+       "principalLossLiquidation": 6513.578804708413
+      },
+      "lots": 86,
+      "selection": {
+       "robust": 234376.2,
+       "median": 243394.6,
+       "p10": 225357.8,
+       "p90Dd": 28837.53
+      },
+      "confirmation": {
+       "robust": 233438.07,
+       "median": 242819.98,
+       "p10": 224056.17,
+       "p90Dd": 29042.02,
+       "p10Unrounded": 224056.16700000002
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 12669.2129962416,
+       "bankedDdLiq": 24824.92480898923,
+       "markedDd": 29042.024
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 18970.35,
+       "centreNet": 261232.98,
+       "medianDd": 24496.76,
+       "p90Dd": 28837.53,
+       "p90Interval": [
+        28371.49,
+        29413.8
+       ],
+       "p95Dd": 29647.93,
+       "worst10Mean": 32397.62,
+       "worst10K": 26,
+       "worstDd": 41026.63,
+       "breaches": 10,
+       "breachShare": 0.0391,
+       "breachInterval": [
+        0.0214,
+        0.0704
+       ],
+       "meanExcess": 2298.49,
+       "breachLedgers": 10,
+       "sameAsCentre": 0,
+       "clipped": 186,
+       "medianNet": 243394.6,
+       "p10Net": 225357.8,
+       "p90Net": 259547.49,
+       "meanNet": 242663.61,
+       "worstNet": 179568.91,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 18970.35,
+       "centreNet": 261232.98,
+       "medianDd": 24581.92,
+       "p90Dd": 29042.02,
+       "p90Interval": [
+        28773.08,
+        29473.8
+       ],
+       "p95Dd": 29795.76,
+       "worst10Mean": 32609.95,
+       "worst10K": 39,
+       "worstDd": 40486.47,
+       "breaches": 14,
+       "breachShare": 0.0365,
+       "breachInterval": [
+        0.0218,
+        0.0603
+       ],
+       "meanExcess": 2428.4,
+       "breachLedgers": 14,
+       "sameAsCentre": 0,
+       "clipped": 277,
+       "medianNet": 242819.98,
+       "p10Net": 224056.17,
+       "p90Net": 260046.33,
+       "meanNet": 242156.77,
+       "worstNet": 177029.86,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "COPX",
+     "role": "A1",
+     "status": "alternate",
+     "label": "COPX:C24/D/refine/D.C1/R103#1 profit",
+     "id": "rc1-966c9c8ae7cd902d",
+     "rankInRobustOrdering": 75,
+     "cell": "D.C1",
+     "d1Structure": "C1",
+     "activation": "n",
+     "controlPattern": "K3|n",
+     "cfg": {
+      "cell": "D.C1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 248,
+        "trailingBuyPercentage": 8,
+        "trailingStopPercentage": 38,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 208,
+        "intradayLossBuffer": 0,
+        "pullback": 115,
+        "continuationWindow": 151
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 31
+         },
+         "hold": {
+          "mode": "disabled"
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 3,
+          "recoveryTenths": 640,
+          "maxBlockSessions": 48
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "48935fa23d89e1663840335faf354e88e602044376729da56a99a4d519e7aaba",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 304008.24,
+      "centreDd": 18012.33,
+      "centreEnvelope": {
+       "bankedDdMarked": 13280.342561901896,
+       "bankedDdLiquidation": 13329.452763796551,
+       "principalLossMarked": 5439.437144172989,
+       "principalLossLiquidation": 5486.717425600903
+      },
+      "lots": 97,
+      "selection": {
+       "robust": 198079.66,
+       "median": 223309.94,
+       "p10": 172849.39,
+       "p90Dd": 28419.68
+      },
+      "confirmation": {
+       "robust": 202255.72,
+       "median": 227100.97,
+       "p10": 177410.47,
+       "p90Dd": 28882.71,
+       "p10Unrounded": 177410.47400000002
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 9871.490482610367,
+       "bankedDdLiq": 23825.046262390064,
+       "markedDd": 28882.714
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 18012.33,
+       "centreNet": 304008.24,
+       "medianDd": 23424.08,
+       "p90Dd": 28419.68,
+       "p90Interval": [
+        27371.07,
+        31038.45
+       ],
+       "p95Dd": 31459.86,
+       "worst10Mean": 32170.06,
+       "worst10K": 26,
+       "worstDd": 39640.47,
+       "breaches": 2,
+       "breachShare": 0.0078,
+       "breachInterval": [
+        0.0021,
+        0.028
+       ],
+       "meanExcess": 4110.07,
+       "breachLedgers": 2,
+       "sameAsCentre": 0,
+       "clipped": 117,
+       "medianNet": 223309.94,
+       "p10Net": 172849.39,
+       "p90Net": 269363.22,
+       "meanNet": 223684.23,
+       "worstNet": 131964.48,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 18012.33,
+       "centreNet": 304008.24,
+       "medianDd": 23371.75,
+       "p90Dd": 28882.71,
+       "p90Interval": [
+        27910.21,
+        29666.77
+       ],
+       "p95Dd": 30852.13,
+       "worst10Mean": 31148,
+       "worst10K": 39,
+       "worstDd": 35024.04,
+       "breaches": 1,
+       "breachShare": 0.0026,
+       "breachInterval": [
+        0.0005,
+        0.0146
+       ],
+       "meanExcess": 24.04,
+       "breachLedgers": 1,
+       "sameAsCentre": 0,
+       "clipped": 181,
+       "medianNet": 227100.97,
+       "p10Net": 177410.47,
+       "p90Net": 264078.11,
+       "meanNet": 224419.63,
+       "worstNet": 114086.2,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "COPX",
+     "role": "A2",
+     "status": "alternate",
+     "label": "COPX:C24/D/refine/D.D0/R107#3 balanced",
+     "id": "rc1-9b8d81869509b27c",
+     "rankInRobustOrdering": 5,
+     "cell": "D.D0",
+     "d1Structure": "D0",
+     "activation": "n",
+     "controlPattern": "n",
+     "cfg": {
+      "cell": "D.D0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 247,
+        "trailingBuyPercentage": 26,
+        "trailingStopPercentage": 31,
+        "maximumHoldDays": 10,
+        "tickWindowSize": 209,
+        "intradayLossBuffer": 26,
+        "pullback": 116,
+        "continuationWindow": 196
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 48
+         },
+         "hold": {
+          "mode": "adaptive",
+          "extendedHoldDays": 22,
+          "progressTenths": 59
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "e678a84c8b39c32c53c8746dbb2053a3670f3f7bb44a1dc4f1e47e04fe665d93",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 215361.91,
+      "centreDd": 21647.03,
+      "centreEnvelope": {
+       "bankedDdMarked": 18056.690821705037,
+       "bankedDdLiquidation": 18056.690821705037,
+       "principalLossMarked": 5516.966108247995,
+       "principalLossLiquidation": 5516.966108247995
+      },
+      "lots": 85,
+      "selection": {
+       "robust": 231447.27,
+       "median": 242110.56,
+       "p10": 220783.98,
+       "p90Dd": 23440.6
+      },
+      "confirmation": {
+       "robust": 230701.56,
+       "median": 241219.99,
+       "p10": 220183.14,
+       "p90Dd": 24193.99,
+       "p10Unrounded": 220183.136
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 6513.578804708413,
+       "bankedDdLiq": 20470.26354228851,
+       "markedDd": 24193.985
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 21647.03,
+       "centreNet": 215361.91,
+       "medianDd": 20903.83,
+       "p90Dd": 23440.6,
+       "p90Interval": [
+        22965.55,
+        24501.09
+       ],
+       "p95Dd": 24639.45,
+       "worst10Mean": 24880.16,
+       "worst10K": 26,
+       "worstDd": 33994.01,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 170,
+       "medianNet": 242110.56,
+       "p10Net": 220783.98,
+       "p90Net": 258935.13,
+       "meanNet": 240685.91,
+       "worstNet": 189902.85,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 21647.03,
+       "centreNet": 215361.91,
+       "medianDd": 21264.61,
+       "p90Dd": 24193.99,
+       "p90Interval": [
+        23812.86,
+        25097.48
+       ],
+       "p95Dd": 25295.53,
+       "worst10Mean": 25337.29,
+       "worst10K": 39,
+       "worstDd": 26760.94,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 249,
+       "medianNet": 241219.99,
+       "p10Net": 220183.14,
+       "p90Net": 260199.64,
+       "meanNet": 240208.5,
+       "worstNet": 179700.83,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/COPX.json",
+    "sha256": "e66736962dd83bcd13de5b8808aa9fd9db21ce13a7aa6ff98f75e0c261380577"
+   }
+  },
+  {
+   "symbol": "ITB",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 536,
+     "qualified": 515,
+     "secondary35Qualified": 441
+    },
+    "D-A": {
+     "members": 65,
+     "qualified": 65,
+     "secondary35Qualified": 65
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": -40970.29,
+    "sequentialDrawdown": 85419.61227815827
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "ITB",
+     "role": "P",
+     "status": "primary",
+     "label": "ITB:C24/D/refine/D.B1/R107#2 robust",
+     "id": "rc2-33ee42500f44d770",
+     "rankInRobustOrdering": 1,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "e",
+     "controlPattern": "K2|e",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 144,
+        "trailingBuyPercentage": 35,
+        "trailingStopPercentage": 77,
+        "maximumHoldDays": 10,
+        "tickWindowSize": 203,
+        "intradayLossBuffer": 1,
+        "pullback": 105,
+        "continuationWindow": 117
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 45,
+          "activation": "entry-day"
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 2,
+          "recoveryTenths": 530,
+          "maxBlockSessions": 192
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "cb4e9132c99acd99249993c71e47cc7ca24a9adc1da560e2df1598f3a95b87c7",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 192049.15,
+      "centreDd": 22805.38,
+      "centreEnvelope": {
+       "bankedDdMarked": 12134.262395753496,
+       "bankedDdLiquidation": 12182.956470254168,
+       "principalLossMarked": 5955.7511240852755,
+       "principalLossLiquidation": 5955.7511240852755
+      },
+      "lots": 23,
+      "selection": {
+       "robust": 138567.05,
+       "median": 156197.71,
+       "p10": 120936.38,
+       "p90Dd": 31701.82
+      },
+      "confirmation": {
+       "robust": 134039.69,
+       "median": 154548.42,
+       "p10": 113530.95,
+       "p90Dd": 32395.38,
+       "p10Unrounded": 113530.951
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 5955.7511240852755,
+       "bankedDdLiq": 20166.185564163632,
+       "markedDd": 32395.384
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 22805.38,
+       "centreNet": 192049.15,
+       "medianDd": 26859.8,
+       "p90Dd": 31701.82,
+       "p90Interval": [
+        31096.26,
+        33183.82
+       ],
+       "p95Dd": 33489.47,
+       "worst10Mean": 34456.63,
+       "worst10K": 26,
+       "worstDd": 47549.1,
+       "breaches": 7,
+       "breachShare": 0.0273,
+       "breachInterval": [
+        0.0133,
+        0.0554
+       ],
+       "meanExcess": 3502.17,
+       "breachLedgers": 7,
+       "sameAsCentre": 0,
+       "clipped": 108,
+       "medianNet": 156197.71,
+       "p10Net": 120936.38,
+       "p90Net": 176224.41,
+       "meanNet": 152091.58,
+       "worstNet": 90654.7,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 22805.38,
+       "centreNet": 192049.15,
+       "medianDd": 26896.85,
+       "p90Dd": 32395.38,
+       "p90Interval": [
+        31622.9,
+        34287.49
+       ],
+       "p95Dd": 35245.92,
+       "worst10Mean": 36199.14,
+       "worst10K": 39,
+       "worstDd": 49806.75,
+       "breaches": 22,
+       "breachShare": 0.0573,
+       "breachInterval": [
+        0.0381,
+        0.0852
+       ],
+       "meanExcess": 3150.83,
+       "breachLedgers": 22,
+       "sameAsCentre": 0,
+       "clipped": 164,
+       "medianNet": 154548.42,
+       "p10Net": 113530.95,
+       "p90Net": 178005.25,
+       "meanNet": 150078.44,
+       "worstNet": 79673.28,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "ITB",
+     "role": "A1",
+     "status": "alternate",
+     "label": "ITB:C24/D/refine/D.B1/R108#1 profit",
+     "id": "rc1-ade3d34f0181cec3",
+     "rankInRobustOrdering": 36,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "n",
+     "controlPattern": "K2|n",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 146,
+        "trailingBuyPercentage": 35,
+        "trailingStopPercentage": 80,
+        "maximumHoldDays": 7,
+        "tickWindowSize": 192,
+        "intradayLossBuffer": 0,
+        "pullback": 121,
+        "continuationWindow": 108
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 38
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 2,
+          "recoveryTenths": 540,
+          "maxBlockSessions": 166
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "34f0c24fbe1adedf44e9ae12416d1472462320f700310c8f84764b62af8ffe22",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": false,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": false,
+      "failed": [
+       "Q3"
+      ]
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 207920.15,
+      "centreDd": 24851.5,
+      "centreEnvelope": {
+       "bankedDdMarked": 10849.777112800773,
+       "bankedDdLiquidation": 10899.293244261586,
+       "principalLossMarked": 5955.7511240852755,
+       "principalLossLiquidation": 5955.7511240852755
+      },
+      "lots": 25,
+      "selection": {
+       "robust": 106320.96,
+       "median": 123360.32,
+       "p10": 89281.61,
+       "p90Dd": 37327.63
+      },
+      "confirmation": {
+       "robust": 105292.75,
+       "median": 124844.41,
+       "p10": 85741.1,
+       "p90Dd": 37583.92,
+       "p10Unrounded": 85741.102
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 5955.7511240852755,
+       "bankedDdLiq": 24087.087150822932,
+       "markedDd": 37583.917
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 24851.5,
+       "centreNet": 207920.15,
+       "medianDd": 30379.47,
+       "p90Dd": 37327.63,
+       "p90Interval": [
+        36573.71,
+        38667.62
+       ],
+       "p95Dd": 38882.97,
+       "worst10Mean": 39517.46,
+       "worst10K": 26,
+       "worstDd": 45519.27,
+       "breaches": 55,
+       "breachShare": 0.2148,
+       "breachInterval": [
+        0.1689,
+        0.2692
+       ],
+       "meanExcess": 2763.11,
+       "breachLedgers": 55,
+       "sameAsCentre": 0,
+       "clipped": 132,
+       "medianNet": 123360.32,
+       "p10Net": 89281.61,
+       "p90Net": 157630.05,
+       "meanNet": 122431.4,
+       "worstNet": 32952.12,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 24851.5,
+       "centreNet": 207920.15,
+       "medianDd": 30159.57,
+       "p90Dd": 37583.92,
+       "p90Interval": [
+        36662.3,
+        38675.38
+       ],
+       "p95Dd": 39469.29,
+       "worst10Mean": 40291.23,
+       "worst10K": 39,
+       "worstDd": 45641.92,
+       "breaches": 89,
+       "breachShare": 0.2318,
+       "breachInterval": [
+        0.1923,
+        0.2765
+       ],
+       "meanExcess": 2965.6,
+       "breachLedgers": 89,
+       "sameAsCentre": 0,
+       "clipped": 198,
+       "medianNet": 124844.41,
+       "p10Net": 85741.1,
+       "p90Net": 160089.61,
+       "meanNet": 123333.68,
+       "worstNet": 19411.64,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "ITB",
+     "role": "A2",
+     "status": "alternate",
+     "label": "ITB:C24/D/refine/D.B1/R106#3 balanced",
+     "id": "rc1-b8bfa44af31cb31d",
+     "rankInRobustOrdering": 153,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "n",
+     "controlPattern": "K4|n",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 266,
+        "trailingBuyPercentage": 42,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 25,
+        "tickWindowSize": 128,
+        "intradayLossBuffer": 37,
+        "pullback": 185,
+        "continuationWindow": 139
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 39
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 4,
+          "recoveryTenths": 390,
+          "maxBlockSessions": 49
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "34a1e62776a88b211d7c2b62b233db00f129964c89e486278710f6d29bf7ace9",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 88511.49,
+      "centreDd": 16270.33,
+      "centreEnvelope": {
+       "bankedDdMarked": 10112.115918117797,
+       "bankedDdLiquidation": 10161.176460077957,
+       "principalLossMarked": 6406.796601699141,
+       "principalLossLiquidation": 6453.593203398292
+      },
+      "lots": 26,
+      "selection": {
+       "robust": 81559.77,
+       "median": 84886.84,
+       "p10": 78232.69,
+       "p90Dd": 18084
+      },
+      "confirmation": {
+       "robust": 81078.49,
+       "median": 85384.34,
+       "p10": 76772.65,
+       "p90Dd": 18086.75,
+       "p10Unrounded": 76772.646
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 6789.152255279296,
+       "bankedDdLiq": 12071.953920272796,
+       "markedDd": 18086.75
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 16270.33,
+       "centreNet": 88511.49,
+       "medianDd": 16564.54,
+       "p90Dd": 18084,
+       "p90Interval": [
+        17963.14,
+        18387.44
+       ],
+       "p95Dd": 18413.8,
+       "worst10Mean": 19044.2,
+       "worst10K": 26,
+       "worstDd": 22390.3,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 125,
+       "medianNet": 84886.84,
+       "p10Net": 78232.69,
+       "p90Net": 92961.49,
+       "meanNet": 85250.95,
+       "worstNet": 49034.36,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 16270.33,
+       "centreNet": 88511.49,
+       "medianDd": 16627.35,
+       "p90Dd": 18086.75,
+       "p90Interval": [
+        18081.25,
+        18387.44
+       ],
+       "p95Dd": 19007.06,
+       "worst10Mean": 19356.72,
+       "worst10K": 39,
+       "worstDd": 22387.31,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 187,
+       "medianNet": 85384.34,
+       "p10Net": 76772.65,
+       "p90Net": 93213.74,
+       "meanNet": 85087.15,
+       "worstNet": 55891.09,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/ITB.json",
+    "sha256": "5606671101e6f3ac8f47c83c6e97b38f9e0099079762f1e91ac024664e592097"
+   }
+  },
+  {
+   "symbol": "DE",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 511,
+     "qualified": 495,
+     "secondary35Qualified": 256
+    },
+    "D-A": {
+     "members": 67,
+     "qualified": 67,
+     "secondary35Qualified": 37
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": 60595.65,
+    "sequentialDrawdown": 47808.2
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "DE",
+     "role": "P",
+     "status": "primary",
+     "label": "DE:C24/D/refine/D.A1/R105#2 robust",
+     "id": "rc1-4a985757632f1489",
+     "rankInRobustOrdering": 1,
+     "cell": "D.A1",
+     "d1Structure": "A1",
+     "activation": "",
+     "controlPattern": "K3",
+     "cfg": {
+      "cell": "D.A1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 300,
+        "trailingBuyPercentage": 19,
+        "trailingStopPercentage": 101,
+        "maximumHoldDays": 16,
+        "tickWindowSize": 91,
+        "intradayLossBuffer": 0,
+        "pullback": 84,
+        "continuationWindow": 23
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "declineGate": {
+          "mode": "on",
+          "losses": 3,
+          "recoveryTenths": 340,
+          "maxBlockSessions": 144
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "8006a967cdf479efd4c5c4eaff2c8026e57e7030775155ef337dbb2e778185f8",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 191550.56,
+      "centreDd": 31666.4,
+      "centreEnvelope": {
+       "bankedDdMarked": 14155.112430322832,
+       "bankedDdLiquidation": 14198.065011093971,
+       "principalLossMarked": 14155.112430322832,
+       "principalLossLiquidation": 14198.065011093971
+      },
+      "lots": 9,
+      "selection": {
+       "robust": 180209.94,
+       "median": 184903.18,
+       "p10": 175516.7,
+       "p90Dd": 35156.36
+      },
+      "confirmation": {
+       "robust": 179670.5,
+       "median": 185406.6,
+       "p10": 173934.41,
+       "p90Dd": 34853.78,
+       "p10Unrounded": 173934.412
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 19051.630266976634,
+       "bankedDdLiq": 19051.630266976634,
+       "markedDd": 34853.776
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 31666.4,
+       "centreNet": 191550.56,
+       "medianDd": 31615.67,
+       "p90Dd": 35156.36,
+       "p90Interval": [
+        34391.8,
+        35774.54
+       ],
+       "p95Dd": 35894.33,
+       "worst10Mean": 36048.2,
+       "worst10K": 26,
+       "worstDd": 37968.85,
+       "breaches": 28,
+       "breachShare": 0.1094,
+       "breachInterval": [
+        0.0768,
+        0.1535
+       ],
+       "meanExcess": 981.57,
+       "breachLedgers": 28,
+       "sameAsCentre": 1,
+       "clipped": 199,
+       "medianNet": 184903.18,
+       "p10Net": 175516.7,
+       "p90Net": 193254.61,
+       "meanNet": 182060.66,
+       "worstNet": 36157.42,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 31666.4,
+       "centreNet": 191550.56,
+       "medianDd": 31536.91,
+       "p90Dd": 34853.78,
+       "p90Interval": [
+        34317.19,
+        35204.07
+       ],
+       "p95Dd": 35610.11,
+       "worst10Mean": 35859.71,
+       "worst10K": 39,
+       "worstDd": 38666.56,
+       "breaches": 34,
+       "breachShare": 0.0885,
+       "breachInterval": [
+        0.0641,
+        0.1212
+       ],
+       "meanExcess": 1003.82,
+       "breachLedgers": 33,
+       "sameAsCentre": 0,
+       "clipped": 299,
+       "medianNet": 185406.6,
+       "p10Net": 173934.41,
+       "p90Net": 193337.99,
+       "meanNet": 180772.71,
+       "worstNet": 34125.53,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "DE",
+     "role": "A1",
+     "status": "alternate",
+     "label": "DE:C24/D/refine/D.B0/R105#1 profit",
+     "id": "rc2-f83bed86db823263",
+     "rankInRobustOrdering": 396,
+     "cell": "D.B0",
+     "d1Structure": "B0",
+     "activation": "e",
+     "controlPattern": "e",
+     "cfg": {
+      "cell": "D.B0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 223,
+        "trailingBuyPercentage": 22,
+        "trailingStopPercentage": 92,
+        "maximumHoldDays": 6,
+        "tickWindowSize": 130,
+        "intradayLossBuffer": 38,
+        "pullback": 79,
+        "continuationWindow": 21
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 60,
+          "activation": "entry-day"
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "4383d431f196e52c2e7b70984c739a994438d150195397f5a39fc1255c1bee68",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": false,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": false,
+      "failed": [
+       "Q3"
+      ]
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 227441.32,
+      "centreDd": 29075.66,
+      "centreEnvelope": {
+       "bankedDdMarked": 16622.14345738321,
+       "bankedDdLiquidation": 16670.373419069318,
+       "principalLossMarked": 6992.745733904224,
+       "principalLossLiquidation": 6992.745733904224
+      },
+      "lots": 26,
+      "selection": {
+       "robust": 84048.34,
+       "median": 109902.52,
+       "p10": 58194.16,
+       "p90Dd": 36106.53
+      },
+      "confirmation": {
+       "robust": 82416.89,
+       "median": 108824.5,
+       "p10": 56009.27,
+       "p90Dd": 35822.16,
+       "p10Unrounded": 56009.273
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 7894.810728127392,
+       "bankedDdLiq": 22928.582443396957,
+       "markedDd": 35822.159
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 29075.66,
+       "centreNet": 227441.32,
+       "medianDd": 31429.2,
+       "p90Dd": 36106.53,
+       "p90Interval": [
+        35062.76,
+        37262.56
+       ],
+       "p95Dd": 37851.86,
+       "worst10Mean": 38880.85,
+       "worst10K": 26,
+       "worstDd": 48910.95,
+       "breaches": 37,
+       "breachShare": 0.1445,
+       "breachInterval": [
+        0.1067,
+        0.1929
+       ],
+       "meanExcess": 2879.63,
+       "breachLedgers": 37,
+       "sameAsCentre": 0,
+       "clipped": 54,
+       "medianNet": 109902.52,
+       "p10Net": 58194.16,
+       "p90Net": 199475.08,
+       "meanNet": 119030.02,
+       "worstNet": 30594.34,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 29075.66,
+       "centreNet": 227441.32,
+       "medianDd": 31368.64,
+       "p90Dd": 35822.16,
+       "p90Interval": [
+        35378.2,
+        36581.61
+       ],
+       "p95Dd": 37033.83,
+       "worst10Mean": 38314.02,
+       "worst10K": 39,
+       "worstDd": 45412.88,
+       "breaches": 59,
+       "breachShare": 0.1536,
+       "breachInterval": [
+        0.121,
+        0.1931
+       ],
+       "meanExcess": 2343.71,
+       "breachLedgers": 59,
+       "sameAsCentre": 0,
+       "clipped": 81,
+       "medianNet": 108824.5,
+       "p10Net": 56009.27,
+       "p90Net": 198437.7,
+       "meanNet": 119580.35,
+       "worstNet": 7300.99,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "DE",
+     "role": "A2",
+     "status": "alternate",
+     "label": "DE:C24/D/broad/D.B1/R104#2 robust",
+     "id": "rc1-b52cd3f0dd03acc5",
+     "rankInRobustOrdering": 196,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "n",
+     "controlPattern": "K3|n",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 298,
+        "trailingBuyPercentage": 20,
+        "trailingStopPercentage": 68,
+        "maximumHoldDays": 16,
+        "tickWindowSize": 177,
+        "intradayLossBuffer": 12,
+        "pullback": 80,
+        "continuationWindow": 156
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 118
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 3,
+          "recoveryTenths": 480,
+          "maxBlockSessions": 188
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "8067f34e8a8da7b260204c52cdfb560ba7a599b609b8e8b707e96de2f2bbaea9",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 145591.2,
+      "centreDd": 18862.89,
+      "centreEnvelope": {
+       "bankedDdMarked": 11570.347103781374,
+       "bankedDdLiquidation": 11614.972749284954,
+       "principalLossMarked": 10748.708992840155,
+       "principalLossLiquidation": 10793.334638343735
+      },
+      "lots": 14,
+      "selection": {
+       "robust": 132033.77,
+       "median": 136990.39,
+       "p10": 127077.16,
+       "p90Dd": 21724.59
+      },
+      "confirmation": {
+       "robust": 130554.61,
+       "median": 136563.22,
+       "p10": 124546,
+       "p90Dd": 21589.52,
+       "p10Unrounded": 124546.004
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 12759.416876480462,
+       "bankedDdLiq": 14743.183661691435,
+       "markedDd": 21589.524
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 18862.89,
+       "centreNet": 145591.2,
+       "medianDd": 19991.84,
+       "p90Dd": 21724.59,
+       "p90Interval": [
+        21511.08,
+        22198.97
+       ],
+       "p95Dd": 22476.9,
+       "worst10Mean": 22699.85,
+       "worst10K": 26,
+       "worstDd": 24584.81,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 96,
+       "medianNet": 136990.39,
+       "p10Net": 127077.16,
+       "p90Net": 146163.23,
+       "meanNet": 135549.32,
+       "worstNet": 63431.01,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 18862.89,
+       "centreNet": 145591.2,
+       "medianDd": 19959.45,
+       "p90Dd": 21589.52,
+       "p90Interval": [
+        21354.16,
+        21995.78
+       ],
+       "p95Dd": 22188.61,
+       "worst10Mean": 22706.1,
+       "worst10K": 39,
+       "worstDd": 24873.1,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 144,
+       "medianNet": 136563.22,
+       "p10Net": 124546,
+       "p90Net": 145046.13,
+       "meanNet": 134772.28,
+       "worstNet": 77350.99,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/DE.json",
+    "sha256": "be965d65b66432c992e4f9d9ee5da9bec5421e6a0218b9b83d21260d9b8791c1"
+   }
+  },
+  {
+   "symbol": "DIS",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 514,
+     "qualified": 457,
+     "secondary35Qualified": 454
+    },
+    "D-A": {
+     "members": 59,
+     "qualified": 53,
+     "secondary35Qualified": 54
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": -50091.7,
+    "sequentialDrawdown": 65515.853062003196
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "DIS",
+     "role": "P",
+     "status": "primary",
+     "label": "DIS:C24/D/refine/D.D0/R104#2 robust",
+     "id": "rc2-165a9b9c30304401",
+     "rankInRobustOrdering": 1,
+     "cell": "D.D0",
+     "d1Structure": "D0",
+     "activation": "e",
+     "controlPattern": "e",
+     "cfg": {
+      "cell": "D.D0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 297,
+        "trailingBuyPercentage": 33,
+        "trailingStopPercentage": 50,
+        "maximumHoldDays": 27,
+        "tickWindowSize": 99,
+        "intradayLossBuffer": 43,
+        "pullback": 135,
+        "continuationWindow": 170
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 189,
+          "activation": "entry-day"
+         },
+         "hold": {
+          "mode": "adaptive",
+          "extendedHoldDays": 30,
+          "progressTenths": 114
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "f21c02e75e961be45e468ade1629f0d201ed2c40087a0b73e91d86762ba96502",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 91064.63,
+      "centreDd": 22441.18,
+      "centreEnvelope": {
+       "bankedDdMarked": 19222.155360675824,
+       "bankedDdLiquidation": 19222.155360675824,
+       "principalLossMarked": 19222.155360675824,
+       "principalLossLiquidation": 19222.155360675824
+      },
+      "lots": 21,
+      "selection": {
+       "robust": 87623.18,
+       "median": 90761.08,
+       "p10": 84485.28,
+       "p90Dd": 23354.14
+      },
+      "confirmation": {
+       "robust": 87333.15,
+       "median": 90334.79,
+       "p10": 84331.51,
+       "p90Dd": 23439.67,
+       "p10Unrounded": 84331.513
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 20021.35576047591,
+       "bankedDdLiq": 20121.255810450908,
+       "markedDd": 23439.67
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 22441.18,
+       "centreNet": 91064.63,
+       "medianDd": 22655.9,
+       "p90Dd": 23354.14,
+       "p90Interval": [
+        23328.21,
+        23509.22
+       ],
+       "p95Dd": 23519.46,
+       "worst10Mean": 23733.71,
+       "worst10K": 26,
+       "worstDd": 24945.59,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 83,
+       "medianNet": 90761.08,
+       "p10Net": 84485.28,
+       "p90Net": 95335.59,
+       "meanNet": 90299.71,
+       "worstNet": 76162.98,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 22441.18,
+       "centreNet": 91064.63,
+       "medianDd": 22648.44,
+       "p90Dd": 23439.67,
+       "p90Interval": [
+        23340.28,
+        23517.64
+       ],
+       "p95Dd": 23618.49,
+       "worst10Mean": 23757.23,
+       "worst10K": 39,
+       "worstDd": 24945.59,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 124,
+       "medianNet": 90334.79,
+       "p10Net": 84331.51,
+       "p90Net": 95653.83,
+       "meanNet": 90176.58,
+       "worstNet": 75944.32,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "DIS",
+     "role": "A1",
+     "status": "alternate",
+     "label": "DIS:C24/D/refine/D.B1/R103#1 profit",
+     "id": "rc1-279a7e97b8b48bfb",
+     "rankInRobustOrdering": 391,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "n",
+     "controlPattern": "K1|n",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 280,
+        "trailingBuyPercentage": 10,
+        "trailingStopPercentage": 64,
+        "maximumHoldDays": 21,
+        "tickWindowSize": 77,
+        "intradayLossBuffer": 19,
+        "pullback": 144,
+        "continuationWindow": 83
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 32
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 1,
+          "recoveryTenths": 170,
+          "maxBlockSessions": 102
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "3e0fc56ddbcb9e197a2e940dfcd035f62159e12506b351439a5c62e763b7ca91",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 145113.83,
+      "centreDd": 15998.14,
+      "centreEnvelope": {
+       "bankedDdMarked": 12225.563241471264,
+       "bankedDdLiquidation": 12270.87296483308,
+       "principalLossMarked": 9380.553276370396,
+       "principalLossLiquidation": 9425.862999732211
+      },
+      "lots": 21,
+      "selection": {
+       "robust": 25821.06,
+       "median": 46807.96,
+       "p10": 4834.16,
+       "p90Dd": 24852.15
+      },
+      "confirmation": {
+       "robust": 24471.55,
+       "median": 44409.49,
+       "p10": 4533.6,
+       "p90Dd": 25216.51,
+       "p10Unrounded": 4533.604
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 9425.862999732211,
+       "bankedDdLiq": 21929.83945509592,
+       "markedDd": 25216.512
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 15998.14,
+       "centreNet": 145113.83,
+       "medianDd": 19295.1,
+       "p90Dd": 24852.15,
+       "p90Interval": [
+        23861.46,
+        25851.13
+       ],
+       "p95Dd": 26013.68,
+       "worst10Mean": 27004.65,
+       "worst10K": 26,
+       "worstDd": 33479.45,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 96,
+       "medianNet": 46807.96,
+       "p10Net": 4834.16,
+       "p90Net": 86945.84,
+       "meanNet": 45744.06,
+       "worstNet": -22738.23,
+       "positiveShare": 0.9414
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 15998.14,
+       "centreNet": 145113.83,
+       "medianDd": 18907.89,
+       "p90Dd": 25216.51,
+       "p90Interval": [
+        24580.69,
+        25880.99
+       ],
+       "p95Dd": 26155.4,
+       "worst10Mean": 26565.93,
+       "worst10K": 39,
+       "worstDd": 32230.89,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 144,
+       "medianNet": 44409.49,
+       "p10Net": 4533.6,
+       "p90Net": 89301.59,
+       "meanNet": 44893.97,
+       "worstNet": -25199.74,
+       "positiveShare": 0.9245
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "DIS",
+     "role": "A2",
+     "status": "alternate",
+     "label": "DIS:C24/D/refine/D.B0/R107#2 robust",
+     "id": "rc1-ea547fd84bd414c8",
+     "rankInRobustOrdering": 2,
+     "cell": "D.B0",
+     "d1Structure": "B0",
+     "activation": "n",
+     "controlPattern": "n",
+     "cfg": {
+      "cell": "D.B0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 300,
+        "trailingBuyPercentage": 33,
+        "trailingStopPercentage": 50,
+        "maximumHoldDays": 27,
+        "tickWindowSize": 101,
+        "intradayLossBuffer": 17,
+        "pullback": 136,
+        "continuationWindow": 130
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 182
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "939e7c81a37f1e0e67d37bb95e1564147a969d7fce2f2d911b91b721b10a3bb3",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 91766.08,
+      "centreDd": 22368.27,
+      "centreEnvelope": {
+       "bankedDdMarked": 19149.245818041396,
+       "bankedDdLiquidation": 19149.245818041396,
+       "principalLossMarked": 19149.245818041396,
+       "principalLossLiquidation": 19149.245818041396
+      },
+      "lots": 21,
+      "selection": {
+       "robust": 87465.84,
+       "median": 90861.21,
+       "p10": 84070.48,
+       "p90Dd": 23044.07
+      },
+      "confirmation": {
+       "robust": 87616.29,
+       "median": 90637.96,
+       "p10": 84594.63,
+       "p90Dd": 22986.71,
+       "p10Unrounded": 84594.63
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 19322.055410650806,
+       "bankedDdLiq": 19533.810337729527,
+       "markedDd": 22986.71
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 22368.27,
+       "centreNet": 91766.08,
+       "medianDd": 22368.27,
+       "p90Dd": 23044.07,
+       "p90Interval": [
+        22876.44,
+        23618.66
+       ],
+       "p95Dd": 23660.55,
+       "worst10Mean": 26644.54,
+       "worst10K": 26,
+       "worstDd": 38268.24,
+       "breaches": 3,
+       "breachShare": 0.0117,
+       "breachInterval": [
+        0.004,
+        0.0339
+       ],
+       "meanExcess": 2238.07,
+       "breachLedgers": 3,
+       "sameAsCentre": 0,
+       "clipped": 122,
+       "medianNet": 90861.21,
+       "p10Net": 84070.48,
+       "p90Net": 95652.26,
+       "meanNet": 89919.36,
+       "worstNet": 51425.52,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 22368.27,
+       "centreNet": 91766.08,
+       "medianDd": 22368.27,
+       "p90Dd": 22986.71,
+       "p90Interval": [
+        22876.44,
+        23294.73
+       ],
+       "p95Dd": 23509.22,
+       "worst10Mean": 24493.66,
+       "worst10K": 39,
+       "worstDd": 33132.64,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 183,
+       "medianNet": 90637.96,
+       "p10Net": 84594.63,
+       "p90Net": 95656.6,
+       "meanNet": 90225.94,
+       "worstNet": 60143.13,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/DIS.json",
+    "sha256": "92c0e87d89a3836cfd4fd9a57478a608b8382f3db8abd821b61fcd8af3537111"
+   }
+  },
+  {
+   "symbol": "IYT",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 556,
+     "qualified": 547,
+     "secondary35Qualified": 546
+    },
+    "D-A": {
+     "members": 69,
+     "qualified": 69,
+     "secondary35Qualified": 69
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": -56466.28,
+    "sequentialDrawdown": 63883.81115843203
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "IYT",
+     "role": "P",
+     "status": "primary",
+     "label": "IYT:C24/D/refine/D.B0/R106#2 robust",
+     "id": "rc1-0f5065b22a890100",
+     "rankInRobustOrdering": 1,
+     "cell": "D.B0",
+     "d1Structure": "B0",
+     "activation": "n",
+     "controlPattern": "n",
+     "cfg": {
+      "cell": "D.B0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 227,
+        "trailingBuyPercentage": 10,
+        "trailingStopPercentage": 54,
+        "maximumHoldDays": 26,
+        "tickWindowSize": 230,
+        "intradayLossBuffer": 48,
+        "pullback": 200,
+        "continuationWindow": 189
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 30
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "5744d1d0e3d1b36e0af894d64b37d214d7aa1f411da71790e29da45f965f312b",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 86396.73,
+      "centreDd": 16222.24,
+      "centreEnvelope": {
+       "bankedDdMarked": 10035.608372183757,
+       "bankedDdLiquidation": 10085.131846415665,
+       "principalLossMarked": 5494.62599266957,
+       "principalLossLiquidation": 5494.62599266957
+      },
+      "lots": 27,
+      "selection": {
+       "robust": 82538.41,
+       "median": 89154.94,
+       "p10": 75921.88,
+       "p90Dd": 22995.92
+      },
+      "confirmation": {
+       "robust": 82403.11,
+       "median": 88880.79,
+       "p10": 75925.44,
+       "p90Dd": 23486.83,
+       "p10Unrounded": 75925.444
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 6805.93671390186,
+       "bankedDdLiq": 16128.447012778048,
+       "markedDd": 23486.833
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 16222.24,
+       "centreNet": 86396.73,
+       "medianDd": 17671,
+       "p90Dd": 22995.92,
+       "p90Interval": [
+        22447.62,
+        23769.31
+       ],
+       "p95Dd": 24000.52,
+       "worst10Mean": 24454.69,
+       "worst10K": 26,
+       "worstDd": 27163.62,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 205,
+       "medianNet": 89154.94,
+       "p10Net": 75921.88,
+       "p90Net": 101530.04,
+       "meanNet": 88984.73,
+       "worstNet": 51814.89,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 16222.24,
+       "centreNet": 86396.73,
+       "medianDd": 17330.25,
+       "p90Dd": 23486.83,
+       "p90Interval": [
+        22888.94,
+        24145.96
+       ],
+       "p95Dd": 24643.52,
+       "worst10Mean": 24971.37,
+       "worst10K": 39,
+       "worstDd": 27650.57,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 303,
+       "medianNet": 88880.79,
+       "p10Net": 75925.44,
+       "p90Net": 102696.24,
+       "meanNet": 89238.99,
+       "worstNet": 56317.87,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "IYT",
+     "role": "A1",
+     "status": "alternate",
+     "label": "IYT:C24/D/refine/D.D0/R107#1 profit",
+     "id": "rc1-946564b5ea3a1a18",
+     "rankInRobustOrdering": 394,
+     "cell": "D.D0",
+     "d1Structure": "D0",
+     "activation": "n",
+     "controlPattern": "n",
+     "cfg": {
+      "cell": "D.D0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 212,
+        "trailingBuyPercentage": 9,
+        "trailingStopPercentage": 43,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 89,
+        "intradayLossBuffer": 19,
+        "pullback": 31,
+        "continuationWindow": 162
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 31
+         },
+         "hold": {
+          "mode": "adaptive",
+          "extendedHoldDays": 29,
+          "progressTenths": 13
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "1aebca9ce86b4ed94c8e593902129e074e590d3700846ea3b37dbf2aea5e8bc0",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 138287.08,
+      "centreDd": 15347.33,
+      "centreEnvelope": {
+       "bankedDdMarked": 10373.898943116421,
+       "bankedDdLiquidation": 10422.515433262648,
+       "principalLossMarked": 4446.223034363727,
+       "principalLossLiquidation": 4446.223034363727
+      },
+      "lots": 41,
+      "selection": {
+       "robust": 47756.22,
+       "median": 60947.96,
+       "p10": 34564.48,
+       "p90Dd": 27306.64
+      },
+      "confirmation": {
+       "robust": 48176.15,
+       "median": 61846.9,
+       "p10": 34505.4,
+       "p90Dd": 27147.34,
+       "p10Unrounded": 34505.396
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 8904.091119907655,
+       "bankedDdLiq": 21980.59658280239,
+       "markedDd": 27147.341
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 15347.33,
+       "centreNet": 138287.08,
+       "medianDd": 21197.88,
+       "p90Dd": 27306.64,
+       "p90Interval": [
+        25812.59,
+        28274.84
+       ],
+       "p95Dd": 28335.99,
+       "worst10Mean": 29020.09,
+       "worst10K": 26,
+       "worstDd": 33939.26,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 221,
+       "medianNet": 60947.96,
+       "p10Net": 34564.48,
+       "p90Net": 108459.23,
+       "meanNet": 66396.74,
+       "worstNet": 15283.77,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 15347.33,
+       "centreNet": 138287.08,
+       "medianDd": 21231.45,
+       "p90Dd": 27147.34,
+       "p90Interval": [
+        26322.57,
+        27943.48
+       ],
+       "p95Dd": 28606.93,
+       "worst10Mean": 29102.59,
+       "worst10K": 39,
+       "worstDd": 35712.28,
+       "breaches": 1,
+       "breachShare": 0.0026,
+       "breachInterval": [
+        0.0005,
+        0.0146
+       ],
+       "meanExcess": 712.28,
+       "breachLedgers": 1,
+       "sameAsCentre": 0,
+       "clipped": 331,
+       "medianNet": 61846.9,
+       "p10Net": 34505.4,
+       "p90Net": 109608.45,
+       "meanNet": 67111.77,
+       "worstNet": 12024.36,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "IYT",
+     "role": "A2",
+     "status": "alternate",
+     "label": "IYT:C24/D/broad/D.D1/R102#1 profit",
+     "id": "rc2-8b3820e119835ed3",
+     "rankInRobustOrdering": 234,
+     "cell": "D.D1",
+     "d1Structure": "D1",
+     "activation": "e",
+     "controlPattern": "K3|e",
+     "cfg": {
+      "cell": "D.D1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 300,
+        "trailingBuyPercentage": 10,
+        "trailingStopPercentage": 48,
+        "maximumHoldDays": 24,
+        "tickWindowSize": 157,
+        "intradayLossBuffer": 55,
+        "pullback": 37,
+        "continuationWindow": 176
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 241,
+          "activation": "entry-day"
+         },
+         "hold": {
+          "mode": "adaptive",
+          "extendedHoldDays": 43,
+          "progressTenths": 21
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 3,
+          "recoveryTenths": 230,
+          "maxBlockSessions": 85
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "151c52e1663a2f1a08434868078a1ce754d9806811309ff5924978ed92d15d5b",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 93463.77,
+      "centreDd": 12250.04,
+      "centreEnvelope": {
+       "bankedDdMarked": 6653.8823604965,
+       "bankedDdLiquidation": 6701.007474110767,
+       "principalLossMarked": 6653.882360496502,
+       "principalLossLiquidation": 6701.007474110774
+      },
+      "lots": 18,
+      "selection": {
+       "robust": 63635.8,
+       "median": 76616.3,
+       "p10": 50655.3,
+       "p90Dd": 15270.64
+      },
+      "confirmation": {
+       "robust": 62038.16,
+       "median": 74202.52,
+       "p10": 49873.8,
+       "p90Dd": 15788.56,
+       "p10Unrounded": 49873.796
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 10068.094642202906,
+       "bankedDdLiq": 11149.108892862832,
+       "markedDd": 15788.559
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 12250.04,
+       "centreNet": 93463.77,
+       "medianDd": 12477.75,
+       "p90Dd": 15270.64,
+       "p90Interval": [
+        14977.47,
+        16534.6
+       ],
+       "p95Dd": 17049.51,
+       "worst10Mean": 19741.19,
+       "worst10K": 26,
+       "worstDd": 25486.29,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 1,
+       "clipped": 164,
+       "medianNet": 76616.3,
+       "p10Net": 50655.3,
+       "p90Net": 95218.95,
+       "meanNet": 74718.08,
+       "worstNet": 18000.31,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 12250.04,
+       "centreNet": 93463.77,
+       "medianDd": 12421.86,
+       "p90Dd": 15788.56,
+       "p90Interval": [
+        14977.47,
+        16348.88
+       ],
+       "p95Dd": 16534.6,
+       "worst10Mean": 20343.81,
+       "worst10K": 39,
+       "worstDd": 25486.29,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 1,
+       "clipped": 250,
+       "medianNet": 74202.52,
+       "p10Net": 49873.8,
+       "p90Net": 93794.59,
+       "meanNet": 73363.22,
+       "worstNet": 20523.31,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/IYT.json",
+    "sha256": "a4fe41b796123b858e043807074f50c5bc904fddeed9f4991ddfcbf7ca70f9ab"
+   }
+  },
+  {
+   "symbol": "VGT",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 502,
+     "qualified": 495,
+     "secondary35Qualified": 451
+    },
+    "D-A": {
+     "members": 60,
+     "qualified": 57,
+     "secondary35Qualified": 46
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": 40680.14,
+    "sequentialDrawdown": 65515.89041843004
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "VGT",
+     "role": "P",
+     "status": "primary",
+     "label": "VGT:C24/D/refine/D.C0/R102#2 robust",
+     "id": "rc2-0816a8235281780d",
+     "rankInRobustOrdering": 1,
+     "cell": "D.C0",
+     "d1Structure": "C0",
+     "activation": "e",
+     "controlPattern": "e",
+     "cfg": {
+      "cell": "D.C0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 233,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 87,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 68,
+        "intradayLossBuffer": 0,
+        "pullback": 103,
+        "continuationWindow": 99
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 132,
+          "activation": "entry-day"
+         },
+         "hold": {
+          "mode": "disabled"
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "7cfd338b435fce6e1ee489137cd85ece370ffdbbab0ba65949f800cc28617344",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 135290.31,
+      "centreDd": 25611.28,
+      "centreEnvelope": {
+       "bankedDdMarked": 12835.054315422174,
+       "bankedDdLiquidation": 12878.802541689121,
+       "principalLossMarked": 12835.054315422174,
+       "principalLossLiquidation": 12878.802541689121
+      },
+      "lots": 8,
+      "selection": {
+       "robust": 124711.71,
+       "median": 130626.84,
+       "p10": 118796.59,
+       "p90Dd": 33227.15
+      },
+      "confirmation": {
+       "robust": 123372.75,
+       "median": 129905.29,
+       "p10": 116840.22,
+       "p90Dd": 33146.25,
+       "p10Unrounded": 116840.215
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 16510.412328082533,
+       "bankedDdLiq": 21048.654532180273,
+       "markedDd": 33146.24999999999
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 25611.28,
+       "centreNet": 135290.31,
+       "medianDd": 26080.24,
+       "p90Dd": 33227.15,
+       "p90Interval": [
+        31474.78,
+        34949.28
+       ],
+       "p95Dd": 35355.45,
+       "worst10Mean": 36093.09,
+       "worst10K": 26,
+       "worstDd": 44610.4,
+       "breaches": 15,
+       "breachShare": 0.0586,
+       "breachInterval": [
+        0.0358,
+        0.0944
+       ],
+       "meanExcess": 2458.67,
+       "breachLedgers": 15,
+       "sameAsCentre": 0,
+       "clipped": 96,
+       "medianNet": 130626.84,
+       "p10Net": 118796.59,
+       "p90Net": 141304.91,
+       "meanNet": 129242.34,
+       "worstNet": 85894.95,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 25611.28,
+       "centreNet": 135290.31,
+       "medianDd": 26148.06,
+       "p90Dd": 33146.25,
+       "p90Interval": [
+        31849.63,
+        35451.55
+       ],
+       "p95Dd": 36023.16,
+       "worst10Mean": 35856.39,
+       "worst10K": 39,
+       "worstDd": 39443.34,
+       "breaches": 29,
+       "breachShare": 0.0755,
+       "breachInterval": [
+        0.0531,
+        0.1064
+       ],
+       "meanExcess": 1582.4,
+       "breachLedgers": 29,
+       "sameAsCentre": 0,
+       "clipped": 144,
+       "medianNet": 129905.29,
+       "p10Net": 116840.22,
+       "p90Net": 141943.09,
+       "meanNet": 128597.56,
+       "worstNet": 85286.03,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "VGT",
+     "role": "A1",
+     "status": "alternate",
+     "label": "VGT:C24/D/refine/D.C0/R107#1 profit",
+     "id": "rc2-4bddb12e954f606a",
+     "rankInRobustOrdering": 149,
+     "cell": "D.C0",
+     "d1Structure": "C0",
+     "activation": "e",
+     "controlPattern": "e",
+     "cfg": {
+      "cell": "D.C0",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 238,
+        "trailingBuyPercentage": 8,
+        "trailingStopPercentage": 74,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 69,
+        "intradayLossBuffer": 0,
+        "pullback": 93,
+        "continuationWindow": 67
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 142,
+          "activation": "entry-day"
+         },
+         "hold": {
+          "mode": "disabled"
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "a42a3fec28fc42ca80efb055c72ffe416a8942c121d732592e0aefabb0425e2a",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 168692.28,
+      "centreDd": 21967.12,
+      "centreEnvelope": {
+       "bankedDdMarked": 12691.239210923595,
+       "bankedDdLiquidation": 12735.300440633204,
+       "principalLossMarked": 12691.239210923592,
+       "principalLossLiquidation": 12735.300440633198
+      },
+      "lots": 13,
+      "selection": {
+       "robust": 89853.37,
+       "median": 112807.39,
+       "p10": 66899.35,
+       "p90Dd": 25896.35
+      },
+      "confirmation": {
+       "robust": 87525.88,
+       "median": 113656.34,
+       "p10": 61395.43,
+       "p90Dd": 24514.37,
+       "p10Unrounded": 61395.428
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 14181.95236883736,
+       "bankedDdLiq": 14181.95236883736,
+       "markedDd": 24514.367
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 21967.12,
+       "centreNet": 168692.28,
+       "medianDd": 22319.53,
+       "p90Dd": 25896.35,
+       "p90Interval": [
+        24149.79,
+        30259.5
+       ],
+       "p95Dd": 30510.15,
+       "worst10Mean": 30875.76,
+       "worst10K": 26,
+       "worstDd": 39636.94,
+       "breaches": 1,
+       "breachShare": 0.0039,
+       "breachInterval": [
+        0.0007,
+        0.0218
+       ],
+       "meanExcess": 4636.94,
+       "breachLedgers": 1,
+       "sameAsCentre": 0,
+       "clipped": 0,
+       "medianNet": 112807.39,
+       "p10Net": 66899.35,
+       "p90Net": 150346.33,
+       "meanNet": 110605.74,
+       "worstNet": 5958.98,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 21967.12,
+       "centreNet": 168692.28,
+       "medianDd": 22109.99,
+       "p90Dd": 24514.37,
+       "p90Interval": [
+        24041.43,
+        29395.22
+       ],
+       "p95Dd": 29868.12,
+       "worst10Mean": 29266.85,
+       "worst10K": 39,
+       "worstDd": 33311.66,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 0,
+       "medianNet": 113656.34,
+       "p10Net": 61395.43,
+       "p90Net": 149229.64,
+       "meanNet": 109558.7,
+       "worstNet": 17454.61,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "VGT",
+     "role": "A2",
+     "status": "alternate",
+     "label": "VGT:C24/D/refine/D.C1/R107#3 balanced",
+     "id": "rc1-12d04643cd6bcb79",
+     "rankInRobustOrdering": 15,
+     "cell": "D.C1",
+     "d1Structure": "C1",
+     "activation": "n",
+     "controlPattern": "K4|n",
+     "cfg": {
+      "cell": "D.C1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 232,
+        "trailingBuyPercentage": 17,
+        "trailingStopPercentage": 89,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 67,
+        "intradayLossBuffer": 0,
+        "pullback": 106,
+        "continuationWindow": 92
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 172
+         },
+         "hold": {
+          "mode": "disabled"
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 4,
+          "recoveryTenths": 330,
+          "maxBlockSessions": 201
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "e38a35fef4b3912d703609862463a4f5b0ce6feeb6ee6a8429336e93f24ae8a5",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 124447.14,
+      "centreDd": 25273.76,
+      "centreEnvelope": {
+       "bankedDdMarked": 12199.466066918401,
+       "bankedDdLiquidation": 12243.532087309599,
+       "principalLossMarked": 12199.466066918401,
+       "principalLossLiquidation": 12243.532087309599
+      },
+      "lots": 7,
+      "selection": {
+       "robust": 118066.76,
+       "median": 126712.5,
+       "p10": 109421.02,
+       "p90Dd": 26658.75
+      },
+      "confirmation": {
+       "robust": 117439.62,
+       "median": 125570.58,
+       "p10": 109308.66,
+       "p90Dd": 26651.04,
+       "p10Unrounded": 109308.659
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 12678.05640725892,
+       "bankedDdLiq": 12678.05640725892,
+       "markedDd": 26651.04
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 25273.76,
+       "centreNet": 124447.14,
+       "medianDd": 25273.76,
+       "p90Dd": 26658.75,
+       "p90Interval": [
+        26509.41,
+        35741.53
+       ],
+       "p95Dd": 35988.47,
+       "worst10Mean": 34474.67,
+       "worst10K": 26,
+       "worstDd": 38757.88,
+       "breaches": 18,
+       "breachShare": 0.0703,
+       "breachInterval": [
+        0.0449,
+        0.1084
+       ],
+       "meanExcess": 2079.42,
+       "breachLedgers": 18,
+       "sameAsCentre": 0,
+       "clipped": 0,
+       "medianNet": 126712.5,
+       "p10Net": 109421.02,
+       "p90Net": 136312.42,
+       "meanNet": 124454.4,
+       "worstNet": 71874.53,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 25273.76,
+       "centreNet": 124447.14,
+       "medianDd": 25360.34,
+       "p90Dd": 26651.04,
+       "p90Interval": [
+        26509.41,
+        34834.92
+       ],
+       "p95Dd": 35809.15,
+       "worst10Mean": 34303.45,
+       "worst10K": 39,
+       "worstDd": 40028.82,
+       "breaches": 25,
+       "breachShare": 0.0651,
+       "breachInterval": [
+        0.0445,
+        0.0943
+       ],
+       "meanExcess": 2300.01,
+       "breachLedgers": 25,
+       "sameAsCentre": 1,
+       "clipped": 0,
+       "medianNet": 125570.58,
+       "p10Net": 109308.66,
+       "p90Net": 136807.25,
+       "meanNet": 123710.17,
+       "worstNet": 68687.36,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/VGT.json",
+    "sha256": "6d65d49565495f811e049ef64f83096e94188235f39463bdd340528e42f38026"
+   }
+  },
+  {
+   "symbol": "GDX",
+   "status": "QUALIFIED_PRIMARY",
+   "counts": {
+    "D": {
+     "members": 516,
+     "qualified": 506,
+     "secondary35Qualified": 508
+    },
+    "D-A": {
+     "members": 57,
+     "qualified": 57,
+     "secondary35Qualified": 57
+    }
+   },
+   "chronological": {
+    "verdict": "unsupported (sequential net ≤ 0 or sequential drawdown > $40,000)",
+    "supported": false,
+    "sequentialNet": -4160.629999999999,
+    "sequentialDrawdown": 50321.95940676048
+   },
+   "deploymentLabel": "research baseline without chronological support (standard §1.8): not deployment-qualified without an explicit user decision",
+   "candidates": [
+    {
+     "symbol": "GDX",
+     "role": "P",
+     "status": "primary",
+     "label": "GDX:C24/D/refine/D.B1/R107#2 robust",
+     "id": "rc2-05ce8774e617d115",
+     "rankInRobustOrdering": 1,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "e",
+     "controlPattern": "K4|e",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 300,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 70,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 242,
+        "intradayLossBuffer": 21,
+        "pullback": 77,
+        "continuationWindow": 116
+       }
+      },
+      "controls": {
+       "version": 2,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 98,
+          "activation": "entry-day"
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 4,
+          "recoveryTenths": 540,
+          "maxBlockSessions": 59
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "246aef43c8f0d39e42717e50ec8439d4ee64e5d518a3c245d57c469a3a096d18",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 233968.31,
+      "centreDd": 26395.55,
+      "centreEnvelope": {
+       "bankedDdMarked": 17894.817216811818,
+       "bankedDdLiquidation": 17944.180330530537,
+       "principalLossMarked": 6298.348010480306,
+       "principalLossLiquidation": 6345.228973461367
+      },
+      "lots": 48,
+      "selection": {
+       "robust": 179766.9,
+       "median": 195394.5,
+       "p10": 164139.31,
+       "p90Dd": 28448.95
+      },
+      "confirmation": {
+       "robust": 181486.6,
+       "median": 195106.21,
+       "p10": 167866.98,
+       "p90Dd": 27876.31,
+       "p10Unrounded": 167866.98200000002
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 10150.228995091475,
+       "bankedDdLiq": 19326.777500121883,
+       "markedDd": 27876.313
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 26395.55,
+       "centreNet": 233968.31,
+       "medianDd": 22516.42,
+       "p90Dd": 28448.95,
+       "p90Interval": [
+        27222.23,
+        30148.35
+       ],
+       "p95Dd": 30675.49,
+       "worst10Mean": 32747.91,
+       "worst10K": 26,
+       "worstDd": 43109.22,
+       "breaches": 6,
+       "breachShare": 0.0234,
+       "breachInterval": [
+        0.0108,
+        0.0502
+       ],
+       "meanExcess": 6320.12,
+       "breachLedgers": 6,
+       "sameAsCentre": 0,
+       "clipped": 208,
+       "medianNet": 195394.5,
+       "p10Net": 164139.31,
+       "p90Net": 223216.55,
+       "meanNet": 194092.25,
+       "worstNet": 130009.46,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 26395.55,
+       "centreNet": 233968.31,
+       "medianDd": 22786.52,
+       "p90Dd": 27876.31,
+       "p90Interval": [
+        27237.1,
+        29292.06
+       ],
+       "p95Dd": 29797.34,
+       "worst10Mean": 30910.49,
+       "worst10K": 39,
+       "worstDd": 42438.65,
+       "breaches": 5,
+       "breachShare": 0.013,
+       "breachInterval": [
+        0.0056,
+        0.0301
+       ],
+       "meanExcess": 4989.49,
+       "breachLedgers": 5,
+       "sameAsCentre": 0,
+       "clipped": 309,
+       "medianNet": 195106.21,
+       "p10Net": 167866.98,
+       "p90Net": 222062.02,
+       "meanNet": 194394.87,
+       "worstNet": 119124.59,
+       "positiveShare": 1
+      }
+     },
+     "reason": "primary (robust-profit rule)"
+    },
+    {
+     "symbol": "GDX",
+     "role": "A1",
+     "status": "alternate",
+     "label": "GDX:C24/D/refine/D.B1/R105#1 profit",
+     "id": "rc1-f666de7408238861",
+     "rankInRobustOrdering": 19,
+     "cell": "D.B1",
+     "d1Structure": "B1",
+     "activation": "n",
+     "controlPattern": "K4|n",
+     "cfg": {
+      "cell": "D.B1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 300,
+        "trailingBuyPercentage": 2,
+        "trailingStopPercentage": 70,
+        "maximumHoldDays": 5,
+        "tickWindowSize": 244,
+        "intradayLossBuffer": 32,
+        "pullback": 77,
+        "continuationWindow": 126
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "protectiveStop": {
+          "mode": "on",
+          "stopDistanceTenths": 108
+         },
+         "declineGate": {
+          "mode": "on",
+          "losses": 4,
+          "recoveryTenths": 620,
+          "maxBlockSessions": 66
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "da46ef60204e1ab0b7c70133e1489581af35bafe1f87902ae0e2e25f1776561c",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 254904.05,
+      "centreDd": 19821.38,
+      "centreEnvelope": {
+       "bankedDdMarked": 11320.640286149195,
+       "bankedDdLiquidation": 11367.27552337895,
+       "principalLossMarked": 6789.7995130896925,
+       "principalLossLiquidation": 6836.434750319449
+      },
+      "lots": 44,
+      "selection": {
+       "robust": 172492.65,
+       "median": 191687.62,
+       "p10": 153297.67,
+       "p90Dd": 31026.45
+      },
+      "confirmation": {
+       "robust": 176658,
+       "median": 191087.8,
+       "p10": 162228.21,
+       "p90Dd": 30737.02,
+       "p10Unrounded": 162228.209
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 10382.32859564748,
+       "bankedDdLiq": 21619.538638017355,
+       "markedDd": 30737.016
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 19821.38,
+       "centreNet": 254904.05,
+       "medianDd": 24963.12,
+       "p90Dd": 31026.45,
+       "p90Interval": [
+        29699.12,
+        31767.17
+       ],
+       "p95Dd": 31968.24,
+       "worst10Mean": 32599.58,
+       "worst10K": 26,
+       "worstDd": 37408.81,
+       "breaches": 2,
+       "breachShare": 0.0078,
+       "breachInterval": [
+        0.0021,
+        0.028
+       ],
+       "meanExcess": 1478.98,
+       "breachLedgers": 2,
+       "sameAsCentre": 0,
+       "clipped": 158,
+       "medianNet": 191687.62,
+       "p10Net": 153297.67,
+       "p90Net": 221326.68,
+       "meanNet": 190361.69,
+       "worstNet": 124609.14,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 19821.38,
+       "centreNet": 254904.05,
+       "medianDd": 24262.57,
+       "p90Dd": 30737.02,
+       "p90Interval": [
+        29880.32,
+        31984.01
+       ],
+       "p95Dd": 32561.78,
+       "worst10Mean": 32986.44,
+       "worst10K": 39,
+       "worstDd": 38729.23,
+       "breaches": 5,
+       "breachShare": 0.013,
+       "breachInterval": [
+        0.0056,
+        0.0301
+       ],
+       "meanExcess": 1452.63,
+       "breachLedgers": 5,
+       "sameAsCentre": 0,
+       "clipped": 233,
+       "medianNet": 191087.8,
+       "p10Net": 162228.21,
+       "p90Net": 221332.96,
+       "meanNet": 191047.47,
+       "worstNet": 128720.97,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: actual-profit role"
+    },
+    {
+     "symbol": "GDX",
+     "role": "A2",
+     "status": "alternate",
+     "label": "GDX:C24/D/refine/D.A1/R103#2 robust",
+     "id": "rc1-d1e3c13ed3bb8aae",
+     "rankInRobustOrdering": 23,
+     "cell": "D.A1",
+     "d1Structure": "A1",
+     "activation": "",
+     "controlPattern": "K1",
+     "cfg": {
+      "cell": "D.A1",
+      "d1": {
+       "GDX": {
+        "targetPercentChange": 80,
+        "trailingBuyPercentage": 1,
+        "trailingStopPercentage": 30,
+        "maximumHoldDays": 3,
+        "tickWindowSize": 20,
+        "intradayLossBuffer": 0,
+        "pullback": 30,
+        "continuationWindow": 10
+       },
+       "VGT": {
+        "targetPercentChange": 248,
+        "trailingBuyPercentage": 9,
+        "trailingStopPercentage": 62,
+        "maximumHoldDays": 26,
+        "tickWindowSize": 122,
+        "intradayLossBuffer": 60,
+        "pullback": 199,
+        "continuationWindow": 159
+       }
+      },
+      "controls": {
+       "version": 1,
+       "books": {
+        "D1:VGT": {
+         "declineGate": {
+          "mode": "on",
+          "losses": 1,
+          "recoveryTenths": 400,
+          "maxBlockSessions": 95
+         }
+        }
+       }
+      },
+      "g": {
+       "entryMethod": "rise_from_recent_low",
+       "advanceFromRecentLowPercent": 1,
+       "recentLowLookbackBars": 10,
+       "trendFilterEnabled": false,
+       "eligibilityEnabled": false,
+       "drawdownRecoveryGateEnabled": false,
+       "trailingStopPercent": 3,
+       "maximumHoldEnabled": false,
+       "initialStopEnabled": false,
+       "retentionEnabled": false,
+       "continuationEnabled": false,
+       "costBpsPerSide": 5
+      }
+     },
+     "cfgSha256": "591c6424f67c259ad032106b740835b61ec6558f35d8b9c9f0a34d7c7eb4313e",
+     "qualified": true,
+     "gates": {
+      "Q1": true,
+      "Q2": true,
+      "Q3": true,
+      "Q4": true,
+      "Q5": true,
+      "Q6": true
+     },
+     "failed": [],
+     "reasons": [],
+     "secondary35": {
+      "policy": "nl0-control@1.0.0",
+      "gates": {
+       "Q1": true,
+       "Q2": true,
+       "Q3": true,
+       "Q4": true,
+       "Q5": true,
+       "Q6": true
+      },
+      "qualified": true,
+      "failed": []
+     },
+     "training": {
+      "door": "D24 (2016-01-04 → 2024-12-31)",
+      "centreNet": 203627.42,
+      "centreDd": 18779.06,
+      "centreEnvelope": {
+       "bankedDdMarked": 11618.928007993381,
+       "bankedDdLiquidation": 11663.163749468848,
+       "principalLossMarked": 11618.928007993387,
+       "principalLossLiquidation": 11663.163749468842
+      },
+      "lots": 20,
+      "selection": {
+       "robust": 167960.06,
+       "median": 182252.99,
+       "p10": 153667.13,
+       "p90Dd": 21673.83
+      },
+      "confirmation": {
+       "robust": 168189.54,
+       "median": 182250.18,
+       "p10": 154128.9,
+       "p90Dd": 21244.39,
+       "p10Unrounded": 154128.903
+      },
+      "confirmationEnvelopeP90": {
+       "principalLossLiq": 11663.163749468842,
+       "bankedDdLiq": 13792.70468426499,
+       "markedDd": 21244.388
+      },
+      "selectTail": {
+       "n": 256,
+       "centreDd": 18779.06,
+       "centreNet": 203627.42,
+       "medianDd": 18690.5,
+       "p90Dd": 21673.83,
+       "p90Interval": [
+        20879.46,
+        22518.14
+       ],
+       "p95Dd": 22793.15,
+       "worst10Mean": 23114.46,
+       "worst10K": 26,
+       "worstDd": 25203,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0148
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 179,
+       "medianNet": 182252.99,
+       "p10Net": 153667.13,
+       "p90Net": 199391.65,
+       "meanNet": 178610.75,
+       "worstNet": 127980.45,
+       "positiveShare": 1
+      },
+      "confirmTail": {
+       "n": 384,
+       "centreDd": 18779.06,
+       "centreNet": 203627.42,
+       "medianDd": 18559.66,
+       "p90Dd": 21244.39,
+       "p90Interval": [
+        20272.41,
+        22203.75
+       ],
+       "p95Dd": 22473.68,
+       "worst10Mean": 22781.96,
+       "worst10K": 39,
+       "worstDd": 26860.28,
+       "breaches": 0,
+       "breachShare": 0,
+       "breachInterval": [
+        0,
+        0.0099
+       ],
+       "meanExcess": 0,
+       "breachLedgers": 0,
+       "sameAsCentre": 0,
+       "clipped": 268,
+       "medianNet": 182250.18,
+       "p10Net": 154128.9,
+       "p90Net": 199149.28,
+       "meanNet": 179345.93,
+       "worstNet": 123970.48,
+       "positiveShare": 1
+      }
+     },
+     "reason": "alternate: balanced role"
+    }
+   ],
+   "missing": null,
+   "selection": {
+    "file": "research/multi-security-d1-pool/results/selection/C24/GDX.json",
+    "sha256": "6c9b60b9635000ce6ae200041d317378b4704a728a3d17dd376bca6028d6ead8"
+   }
+  }
+ ]
+}
