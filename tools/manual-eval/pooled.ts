@@ -23,6 +23,14 @@
 //   C  the entire window.
 // Outputs (with --out; nothing is written otherwise): summary.json, periods.md, ledger-post-validation.{json,csv},
 // funding-post-validation.json, book-states.json. The output names carry the window and the data versions.
+//
+// N/emergency (2026-12-03; src/gdx-emergency-overlay/): N/original + the D1·GDX emergency overlay E-T0975-AND-n01-r0100,
+// USER-SELECTED CAPITAL PROTECTION — not statistically qualified or prospectively proven. Its replay goes through
+// src/gdx-emergency-overlay/engine.ts overlayReplay (the sealed study engine on D1·GDX; every other book, the pool and the
+// record unchanged) under the declared non-official purpose; summary.json gains `emergency` (the emergency ledger of the
+// whole run and of the reporting window: every emergency exit labelled FUNDED or VIRTUAL ONLY, every restriction with its
+// refusals and release) and --out writes emergency.json. Strategy Lab serves the same ledger object.
+//   GPU_POLICY_PURPOSE=cpu-reference npm run manual-eval -- --subject "N/emergency" --window all
 import fs from 'node:fs';
 import path from 'node:path';
 import { prefixThroughDate, sha256Prefix, vintageOf } from '../../src/lib/canonicalPrefix.ts';
@@ -44,6 +52,10 @@ import { cfgId } from '../../src/vg-l0-full-joint/space.ts';
 import { vOptions } from '../../src/vg-l0-full-joint/nl0.ts';
 import { replay } from '../../src/vg-l0-risk-metrics/engine.ts';
 import { auditSubjects } from '../../src/vg-l0-risk-metrics/subjects.ts';
+import { overlayReplay } from '../../src/gdx-emergency-overlay/engine.ts';
+import { type EmergencyLedger, emergencyLedgerOf, ledgerInWindow } from '../../src/gdx-emergency-overlay/ledger.ts';
+import { overlayPortfolios, studyRowFigures } from '../../src/gdx-emergency-overlay/portfolio.ts';
+import type { OverlayReplay } from '../../src/gdx-emergency-overlay/engine.ts';
 
 const argv = process.argv.slice(2);
 const opt = (name: string) => {
@@ -52,14 +64,38 @@ const opt = (name: string) => {
   return i >= 0 ? argv[i + 1] : undefined;
 };
 const subjects = auditSubjects();
+const overlaid = overlayPortfolios();
 
 if (argv.includes('--list')) {
   for (const s of subjects) console.info(`${s.key.padEnd(14)} ${s.label} — ${s.provenance}`);
+  for (const p of overlaid) console.info(`${p.key.padEnd(14)} ${p.label} — ${p.status}`);
   process.exit(0);
 }
 
 const key = opt('--subject') ?? 'N/original';
-const subject = subjects.find((s) => s.key === key);
+const overlayPortfolio = overlaid.find((p) => p.key === key) ?? null;
+const subject = overlayPortfolio
+  ? (() => {
+      const f = studyRowFigures();
+      const num = (x: string | undefined) => Number(x);
+
+      return {
+        ...overlayPortfolio.base,
+        key: overlayPortfolio.key,
+        label: overlayPortfolio.label,
+        provenance: `${overlayPortfolio.provenance}. ${overlayPortfolio.status}`,
+        // the sealed study figures through the research validation end (2024-12-31 boundary), as the base subjects'
+        target: {
+          net: num(f.validation.hist_net),
+          dd: num(f.validation.hist_dd),
+          lots: num(f.validation.hist_lots),
+          developmentNet: num(f.development.dev_net),
+          validationPnl: num(f.validation.val_change),
+          resetValidationDd: num(f.validation.val_resetDd)
+        }
+      };
+    })()
+  : subjects.find((s) => s.key === key);
 
 if (!subject) throw new Error(`unknown subject '${key}' (--list shows them)`);
 
@@ -81,8 +117,16 @@ const label = plan.label;
 const purpose = `manual evaluation of ${subject.key} (${window.mode} ${window.from} → ${window.to}); report-only, never formal evidence`;
 const t0 = Date.now();
 
+const overlayRuns: OverlayReplay[] = [];
 const run = async (p: ManualRunPlan) =>
-  evaluatePlan(p, await openPlanDoor(p, purpose), (door, boundaries) => replay(door, subject.subject, vOptions, boundaries));
+  evaluatePlan(p, await openPlanDoor(p, purpose), (door, boundaries) => {
+    if (!overlayPortfolio) return replay(door, subject.subject, vOptions, boundaries);
+
+    const x = overlayReplay(door, overlayPortfolio.subject, { purpose: process.env.GPU_POLICY_PURPOSE, boundaries });
+
+    overlayRuns.push(x);
+    return x;
+  });
 
 const main = await run(plan);
 const full = researchReference(plan) ? await run(researchPlan()) : null;
@@ -93,6 +137,14 @@ if (trajectory && !trajectory.identical) {
   process.exitCode = 1;
 }
 
+const emergency: { ledger: EmergencyLedger; reporting: EmergencyLedger } | null = overlayPortfolio
+  ? (() => {
+      const x = overlayRuns.find((r) => r.door === main.door)!;
+      const L = emergencyLedgerOf(x);
+
+      return { ledger: L, reporting: ledgerInWindow(L, main.effective.reporting.from, main.effective.reporting.to) };
+    })()
+  : null;
 const first = main.door.dates[0]!;
 const end = main.door.dates.at(-1)!;
 const specs = main.specs;
@@ -142,8 +194,11 @@ const summary = {
     key: subject.key,
     label: subject.label,
     provenance: subject.provenance,
-    id: subject.cfg ? cfgId(subject.cfg) : null,
-    options: vOptions
+    id: overlayPortfolio ? overlayPortfolio.id : subject.cfg ? cfgId(subject.cfg) : null,
+    options: vOptions,
+    ...(overlayPortfolio
+      ? { baseId: cfgId(overlayPortfolio.base.cfg!), overlay: overlayPortfolio.overlay, studyRow: overlayPortfolio.studyRow, status: overlayPortfolio.status }
+      : {})
   },
   window: { ...window, door: main.door.name, sessions: main.door.sessions, first, end },
   execution: {
@@ -190,6 +245,7 @@ const summary = {
     : null,
   trajectory,
   periods,
+  ...(emergency ? { emergency } : {}),
   seconds: (Date.now() - t0) / 1000
 };
 
@@ -233,6 +289,35 @@ const rows: [string, (p: (typeof periods)[number]) => string][] = [
         : 'none'
   ]
 ];
+function emergencyMarkdown(e: { ledger: EmergencyLedger; reporting: EmergencyLedger }, status: string): string[] {
+  const L = e.ledger;
+  const c = L.counts;
+  const pct = (x: number | null) => (x === null ? '—' : `${(x * 100).toFixed(2)}%`);
+
+  return [
+    `## D1·GDX emergency overlay (${L.studyRow.logicalId}: ${JSON.stringify(L.overlay.policy)})`,
+    '',
+    `**${status}.**`,
+    '',
+    `Whole run: ${c.emergencyExits} emergency exits (${c.funded} FUNDED, ${c.virtualOnly} VIRTUAL ONLY; ${c.gapExits} at a gap), ${c.restrictionActivations} restrictions (${c.fromFunded} from funded, ${c.fromVirtualOnly} from virtual-only exits), ${c.refusedSessions} sessions of refused D1·GDX arming (${c.refusedMinutes} minutes), ${c.releases} releases, open at the end: ${c.openAtEnd ? 'yes' : 'no'}. Reporting window ${e.reporting.window!.from} → ${e.reporting.window!.to}: ${e.reporting.counts.emergencyExits} exits, ${e.reporting.counts.refusedSessions} refused sessions, ${e.reporting.counts.releases} releases.`,
+    '',
+    '| Exit session | Scope | Lot | Trade | Kind | Fill (ET) | Fill | Level | Loss at fill | Funded net | Virtual net |',
+    '|---|---|---:|---:|---|---|---:|---:|---:|---:|---:|',
+    ...L.exits.map(
+      (x) =>
+        `| ${x.session} | ${x.scope === 'funded' ? 'FUNDED' : 'VIRTUAL ONLY'} | ${x.lot ?? '—'} | ${x.trade} | ${x.kind} | ${x.fillEt ?? '—'} | ${x.fillRaw.toFixed(4)} | ${x.level.toFixed(4)} | ${pct(x.lossAtFill)} | ${money(x.fundedNet)} | ${money(x.virtualNet)} |`
+    ),
+    '',
+    '| Restriction armed | Source | Refused sessions (minutes) | New lows | Released (reason) | Eligible from | Open at end |',
+    '|---|---|---|---:|---|---|---|',
+    ...L.episodes.map(
+      (p) =>
+        `| ${p.armed.date} (trade ${p.armed.trade}) | ${p.armed.scope === 'funded' ? `FUNDED lot ${p.armed.lot}` : 'VIRTUAL ONLY'} | ${p.refusals.map((r) => `${r.date} (${r.minutes})`).join(', ') || '—'} | ${p.newLows} | ${p.released ? `${p.released.date} (${p.released.reason}; S ${p.released.S}, R ${pct(p.released.R)})` : '—'} | ${p.released?.eligibleFrom ?? '—'} | ${p.openAtEnd ? `${p.openAtEnd.date}, age ${p.openAtEnd.ageSessions} sessions, low ${p.openAtEnd.low}` : 'no'} |`
+    ),
+    ''
+  ];
+}
+
 const table = [
   `| Item | ${periods.map((p) => p.key).join(' | ')} |`,
   `|---|${periods.map(() => '---:').join('|')}|`,
@@ -254,7 +339,8 @@ const md = [
   ...periods.map((p) => `- **${p.key}** — ${p.label}`),
   '',
   table,
-  ''
+  '',
+  ...(emergency ? emergencyMarkdown(emergency, overlayPortfolio!.status) : [])
 ].join('\n');
 
 console.info(md);
@@ -298,6 +384,7 @@ if (out) {
   fs.writeFileSync(path.join(dir, 'summary.json'), `${JSON.stringify(summary, null, 1)}\n`);
   fs.writeFileSync(path.join(dir, 'periods.md'), md);
   fs.writeFileSync(path.join(dir, 'book-states.json'), `${JSON.stringify(bookStates(main.r), null, 1)}\n`);
+  if (emergency) fs.writeFileSync(path.join(dir, 'emergency.json'), `${JSON.stringify(emergency, null, 1)}\n`);
   if (post) {
     fs.writeFileSync(path.join(dir, 'ledger-post-validation.json'), `${JSON.stringify(ledger, null, 1)}\n`);
     fs.writeFileSync(path.join(dir, 'funding-post-validation.json'), `${JSON.stringify(funding, null, 1)}\n`);

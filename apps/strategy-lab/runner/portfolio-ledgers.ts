@@ -9,6 +9,10 @@
 //   5B development ledgers (D24 door, `lots.csv` with JSON exits): every lot entered by 2024-12-31; those closed by then
 //   in full (the FULL run is causal, so its prefix is the D24 run); the one open at the D24 end on its entry and the
 //   exits it had by then.
+//   The D1·GDX emergency-protection study's validation detail of N/emergency's row (recovered byte for byte: its sha256
+//   is the sealed row-detail map's pin): every funded lot — book, entry and exit instant, raw prices, exit reason, open
+//   flag, principal, interest, costs and net — and every emergency exit and restriction episode of the replay's
+//   emergency ledger against the study's triggers and restriction events.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -271,6 +275,58 @@ function compareTradesTable(repoRoot: string, entry: CandidateEntry, r: ReplayAr
   return { ledger: ref.files.lots.path, scope: ref.scope, compared: `${rows.length} lots of ${String(entry.engine.subject)} (FULL)`, pass: problems.length === 0, problems };
 }
 
+/** N/emergency: the study's recovered validation detail of its row (research window) against the replay. */
+function compareD1gepDetail(repoRoot: string, r: ReplayArtifacts, ref: CandidateEntry['ledgers'][number]): LedgerComparison {
+  const problems: string[] = [];
+  type Lot = { lot: number; book: string; entryUtc: string; entryRaw: number; exitUtc: string | null; exitRaw: number | null; exitReason: string; open: boolean; principal: number; interest: number; entryCost: number; exitCost: number; net: number };
+  type Trig = { trade: number; trigger: { session: string; kind: string; fillRaw: number; level: number; execution: string } | null };
+  type Ep = { armed: { date: string; trade: number }; refusals: { date: string; minutes: number }[]; released: { date: string; reason: string } | null; openAtEnd: { date: string } | null };
+  const d = JSON.parse(readFileSync(join(repoRoot, ref.files.lots.path), 'utf8')) as { lots: Lot[]; emergency: { trades: Trig[] }; restriction: { episodes: Ep[] } };
+  const iso = (t: string) => t.replace('.000Z', 'Z');
+  if (d.lots.length !== r.positions.length) problems.push(`${d.lots.length} archived lots, ${r.positions.length} replayed`);
+  const byLot = new Map<number, PortfolioPosition>(r.positions.map((p) => [p.lot, p]));
+  for (const a of d.lots) {
+    const p = byLot.get(a.lot);
+    const at = `lot ${a.lot}`;
+    if (!p) {
+      problems.push(`${at}: not replayed`);
+      continue;
+    }
+    const last = p.fills.at(-1)!;
+    if (p.book !== a.book) problems.push(`${at}: book ${a.book} ≠ ${p.book}`);
+    if (iso(p.fills[0]!.t) !== a.entryUtc) problems.push(`${at}: entry ${a.entryUtc} ≠ ${p.fills[0]!.t}`);
+    if (p.fills[0]!.price !== a.entryRaw) problems.push(`${at}: entry raw ${a.entryRaw} ≠ ${p.fills[0]!.price}`);
+    if ((p.status === 'open') !== a.open) problems.push(`${at}: open ${String(a.open)} ≠ ${p.status}`);
+    if (!a.open) {
+      if (iso(last.t) !== a.exitUtc) problems.push(`${at}: exit ${a.exitUtc} ≠ ${last.t}`);
+      if (last.price !== a.exitRaw) problems.push(`${at}: exit raw ${a.exitRaw} ≠ ${last.price}`);
+      if (p.exitReason !== a.exitReason) problems.push(`${at}: reason ${a.exitReason} ≠ ${p.exitReason}`);
+      if (!near(p.interest, a.interest, 1e-6)) problems.push(`${at}: interest ${a.interest} ≠ ${p.interest}`);
+      if (!near(p.costs, a.entryCost + a.exitCost, 1e-6)) problems.push(`${at}: costs ${a.entryCost + a.exitCost} ≠ ${p.costs}`);
+    }
+    if (!near(p.principal, a.principal, 1e-9)) problems.push(`${at}: principal ${a.principal} ≠ ${p.principal}`);
+    if (!near(p.net, a.net, 1e-6)) problems.push(`${at}: net ${a.net} ≠ ${p.net}`);
+  }
+  const em = r.metrics.emergency?.ledger;
+  if (!em) problems.push('the replay has no emergency ledger');
+  else {
+    const trig = d.emergency.trades.filter((t) => t.trigger);
+    const got = em.exits.map((x) => [x.trade, x.session, x.kind, x.fillRaw, x.level, x.execution]);
+    const want = trig.map((t) => [t.trade, t.trigger!.session, t.trigger!.kind, t.trigger!.fillRaw, t.trigger!.level, t.trigger!.execution]);
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`emergency exits ${JSON.stringify(got)} ≠ ${JSON.stringify(want)}`);
+    const ep = (x: { armed: { date: string; trade: number }; refusals: { date: string; minutes: number }[]; released: { date: string; reason: string } | null; openAtEnd: { date: string } | null }) => [
+      x.armed.date,
+      x.armed.trade,
+      x.refusals.map((q) => [q.date, q.minutes]),
+      x.released ? [x.released.date, x.released.reason] : null,
+      x.openAtEnd ? x.openAtEnd.date : null
+    ];
+    if (JSON.stringify(em.episodes.map(ep)) !== JSON.stringify(d.restriction.episodes.map(ep)))
+      problems.push(`restriction episodes ${JSON.stringify(em.episodes.map(ep))} ≠ ${JSON.stringify(d.restriction.episodes.map(ep))}`);
+  }
+  return { ledger: ref.files.lots.path, scope: ref.scope, compared: `${d.lots.length} funded lots, ${d.emergency.trades.filter((t) => t.trigger).length} emergency exits, ${d.restriction.episodes.length} restriction episodes (research window)`, pass: problems.length === 0, problems };
+}
+
 /** Every archived ledger of a catalog entry against the replay. */
 export function compareLedgers(repoRoot: string, entry: CandidateEntry, r: ReplayArtifacts): LedgerComparison[] {
   return entry.ledgers.map((ref) =>
@@ -278,6 +334,8 @@ export function compareLedgers(repoRoot: string, entry: CandidateEntry, r: Repla
       ? compareFullLedger(repoRoot, entry, r, ref)
       : ref.scope === 'risk-metrics trades'
         ? compareTradesTable(repoRoot, entry, r, ref)
-        : compareDevLedger(repoRoot, r, ref)
+        : ref.scope === 'd1gep reference detail'
+          ? compareD1gepDetail(repoRoot, r, ref)
+          : compareDevLedger(repoRoot, r, ref)
   );
 }

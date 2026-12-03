@@ -22,6 +22,8 @@ import { type GConfig, type Quad, gId, normalize, quadId } from '../../../src/vg
 import { canonicalOf, cfgId, placeholder } from '../../../src/vg-lifecycle-matched-optimization/config.ts';
 import { type Cfg as A3Cfg, canonicalCfg as a3CanonicalCfg, cfgId as a3CfgId, quadOf as a3QuadOf } from '../../../src/vg-l0-full-joint/space.ts';
 import { jointId, normalize as p2Normalize } from '../../../src/vgt-d1-growth-joint/space.ts';
+import { N_EMERGENCY, STUDY_TABLES, nEmergency, studyRowFigures } from '../../../src/gdx-emergency-overlay/portfolio.ts';
+import { STUDY as D1GEP } from '../../../src/gdx-emergency-overlay/overlay.ts';
 import { canonicalJson } from '../shared/preview.ts';
 import { entrySha256 } from './portfolio-catalog-read.ts';
 import {
@@ -56,7 +58,16 @@ const SRC = {
   rmTrades: 'research/vg-l0-risk-metrics/results/tables/trades.csv',
   nsOutcome: 'research/vg-l0-n-successor/results/outcome.json',
   vg2Config: 'config/research-pools/study8-expanded-regime-d1/S8-VG-F24-3.json',
-  d1Primary: 'config/phenotypes/D1/VGT.json'
+  d1Primary: 'config/phenotypes/D1/VGT.json',
+  // N/emergency (2026-12-03): the D1·GDX emergency-protection study's sealed tables and the recovered validation detail
+  // of its row (byte-identical to the sealed row-detail map's pin; docs/integrations/2026-12-03-n-emergency/)
+  d1gepDev: STUDY_TABLES.development.file,
+  d1gepVal: STUDY_TABLES.validation.file,
+  d1gepFinal: STUDY_TABLES.final.file,
+  d1gepValMap: `${D1GEP.dir}/results/validation/row-detail-map-VAL.csv`,
+  d1gepValRecord: `${D1GEP.dir}/results/validation/validation-record.json`,
+  d1gepFinalManifest: `${D1GEP.dir}/results/final/MANIFEST.json`,
+  d1gepValDetail: `docs/integrations/2026-12-03-n-emergency/evidence/reference-details/VAL/${N_EMERGENCY.studyRow}.detail.json`
 } as const;
 
 type Json = Record<string, unknown>;
@@ -133,8 +144,11 @@ interface Spec {
   name: string;
   summary: string;
   distinctions: string[];
-  /** vg / vgt: Priority 3's pool via 5B runLife (L0); rc: a configuration with RC 2 D1 risk controls (risk-metrics replay). */
-  family: 'vg' | 'vgt' | 'rc';
+  /**
+   * vg / vgt: Priority 3's pool via 5B runLife (L0); rc: a configuration with RC 2 D1 risk controls (risk-metrics replay);
+   * rc-emergency: an rc configuration plus the D1·GDX emergency overlay (src/gdx-emergency-overlay/, N/emergency).
+   */
+  family: 'vg' | 'vgt' | 'rc' | 'rc-emergency';
   /** rc: the sealed finalist label (research/vg-l0-full-joint/FROZEN_SELECTION.json) and the risk-metrics subject key. */
   label?: string;
   subject?: string;
@@ -206,6 +220,22 @@ const SPECS: Spec[] = [
     distinctions: [
       'D1·GDX carries a 15.9% protective stop, an adaptive hold (extended to 28 days at 7.0% progress) and a decline gate (3 losses, 70% recovery, at most 60 sessions); D1·VGT a 12.0% protective stop. Its D1 grids (D1·VGT 237,2,73,15,70,42,103,41; D1·GDX 277,2,61,13,232,24,152,10) differ from New L0’s and from VG #2’s.',
       'Incumbent-informed (Track N): no independent chronological test. Its 2025–2026 figures are validation on previously examined history; it runs on the risk-metrics replay (RC 2 runWithControls2 on Priority 3’s books and pool), the path of `npm run manual-eval`.'
+    ]
+  },
+  {
+    id: N_EMERGENCY.catalogId,
+    name: N_EMERGENCY.name,
+    family: 'rc-emergency',
+    label: N_EMERGENCY.base.label,
+    subject: N_EMERGENCY.base.key,
+    cfgId: N_EMERGENCY.base.id,
+    summary:
+      'N/original exactly (rc1-f1a8b57cb02455c3: D1·GDX + D1·VGT with RC 2 controls, VGT Growth 134e40dc, GDX Growth OFF, L0) plus ONE D1·GDX emergency overlay, E-T0975-AND-n01-r0100: a 9.75% liquidation-equivalent principal-loss stop whose execution — funded or virtual only — restricts new D1·GDX entries until one completed session without a strictly new low AND a close at least 1.00% above the episode low. USER-SELECTED CAPITAL PROTECTION (2026-12-03): not statistically qualified, not prospectively proven.',
+    distinctions: [
+      'Only D1·GDX changes. D1·VGT, Growth·VGT, the allocator and every incumbent parameter are N/original’s; the other books can be funded differently only through the shared slot. N/original stays in the catalog unchanged as the immutable reference.',
+      'The stop is active after the entry fill and through calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7% adaptive latch); afterwards every incumbent exit, including the next-session 15.9% stop, is unchanged. A gap can realize more than 9.75% (July 2026, lot 40: −$10,436.07 instead of N/original’s −$9,113.94).',
+      'A VIRTUAL (unfunded) emergency exit arms the restriction as well: it sells no position and books no P&L, but it can prevent later — possibly profitable — D1·GDX entries.',
+      'Historical evidence: two funded emergency exits (July 2026, adverse; November 2026, favourable — lot 45 −$9,750.00 instead of −$16,225.15 — which motivated the study). Not demonstrated to generalize; no independent holdout or prospective proof; never an order or a trading instruction.'
     ]
   }
 ];
@@ -400,7 +430,7 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
         sources.push(src(SRC.p3LedgerIndex, 'entry 18', 'full-history ledger index'));
       }
       conventions = settings.allocator as Json;
-    } else if (spec.family === 'rc') {
+    } else if (spec.family === 'rc' || spec.family === 'rc-emergency') {
       const a3 = r.json<{ finalists: { label: string; id: string; cell: string; cfg: A3Cfg; track: string }[]; newL0: { cfg: A3Cfg } }>(SRC.a3Frozen);
       const a3v = r.json<{ door: string; stage: string; rows: Json[] }>(SRC.a3Validation);
       const rm = r.json<{ rows: Json[] }>(SRC.rmParity);
@@ -485,6 +515,80 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
         shadowEligibility: 'off'
       };
       rcControls = cfg.controls as unknown as Record<string, unknown>;
+      if (spec.family === 'rc-emergency') {
+        // N/emergency = the base above (identity-checked) + the overlay of the sealed study row; its targets are the
+        // study's sealed figures of that row (hash-pinned tables) and the recovered validation detail, whose sha256 must be
+        // the sealed row-detail map's pin.
+        const reg = nEmergency();
+        if (a3CfgId(reg.base.cfg!) !== spec.cfgId) fail(`${spec.id}: the registry's base is not ${spec.cfgId}`);
+        expect(`${spec.id} registry quad = the catalog base`, normalize(reg.subject.base.quad), quad);
+        const fig = studyRowFigures();
+        for (const [k, rel] of [['development', SRC.d1gepDev], ['validation', SRC.d1gepVal], ['final', SRC.d1gepFinal]] as const)
+          expect(`${spec.id} ${k} table sha256 (sealed)`, r.sha(rel), STUDY_TABLES[k].sha256);
+        expect(`${spec.id} study row effective configuration`, fig.final.effective, JSON.stringify(reg.overlay.policy));
+        expect(`${spec.id} study row effective hash`, fig.final.effectiveHash, reg.studyRow.effectiveHash);
+        const valRecord = r.json<{ outputs: { rowDetailMap: { sha256: string } } }>(SRC.d1gepValRecord);
+        expect(`${spec.id} validation row-detail map sha256 (sealed)`, r.sha(SRC.d1gepValMap), valRecord.outputs.rowDetailMap.sha256);
+        const pinned = r.text(SRC.d1gepValMap).split('\n').find((l) => l.startsWith(`${N_EMERGENCY.studyRow},`))?.split(',')[1] ?? fail(`${spec.id}: no pinned validation detail`);
+        const detailText = r.text(SRC.d1gepValDetail).replace(/\n$/, '');
+        expect(`${spec.id} recovered validation detail sha256 = the sealed pin`, createHash('sha256').update(detailText).digest('hex'), pinned);
+        const detail = JSON.parse(detailText) as { summary: { net: number; dd: number; lots: number; realized: number; unrealized: number }; signature: string };
+        const num = (x: string | undefined) => (x === undefined || x === '' ? fail(`${spec.id}: a sealed figure is missing`) : Number(x));
+        const r2 = (x: number) => Math.round(x * 100) / 100;
+        expect(`${spec.id} detail net = sealed hist_net`, r2(detail.summary.net), num(fig.validation.hist_net));
+        expect(`${spec.id} detail signature = sealed hist_signature`, detail.signature, fig.validation.hist_signature);
+        targets = {
+          window: { from: PORTFOLIO_BENCHMARK.from, to: PORTFOLIO_BENCHMARK.to, boundary: PORTFOLIO_BENCHMARK.boundary },
+          fullNet: num(fig.validation.hist_net),
+          fullMinuteDd: num(fig.validation.hist_dd),
+          validationNet: num(fig.validation.val_change),
+          validationResetDd: num(fig.validation.val_resetDd),
+          developmentNet: num(fig.development.dev_net),
+          developmentMinuteDd: num(fig.development.dev_dd),
+          developmentLots: num(fig.development.dev_lots),
+          fullRealized: r2(detail.summary.realized),
+          fullUnrealized: r2(detail.summary.unrealized),
+          lots: num(fig.validation.hist_lots),
+          signature: fig.validation.hist_signature!,
+          signatureFormat: 'd1gep-row',
+          record: {},
+          recordFormat:
+            'no compact record is archived for this configuration; the targets are the D1·GDX emergency-protection study’s sealed validation figures of its row E-T0975-AND-n01-r0100 (FULL door through 2026-10-30, boundary 2024-12-31) and its sealed row signature'
+        };
+        identities = {
+          ...identities,
+          configurationId: reg.id,
+          baseConfiguration: `N/original ${spec.cfgId}`,
+          studyRow: reg.studyRow.logicalId,
+          studyEffectiveHash: reg.studyRow.effectiveHash,
+          studyCodeDigest: D1GEP.codeDigest
+        };
+        sources = [
+          src(SRC.a3Frozen, `finalists[label=${spec.label}].cfg`, 'base settings (N/original, Assignment 3 frozen selection)'),
+          src(SRC.d1gepFinal, `rows[id=${N_EMERGENCY.studyRow}] (effective, effectiveHash)`, 'the overlay (sealed study grid row; final manifest)'),
+          src(SRC.d1gepVal, `rows[id=${N_EMERGENCY.studyRow}] (hist_*, val_*)`, 'research-window targets (sealed validation catalog)'),
+          src(SRC.d1gepDev, `rows[id=${N_EMERGENCY.studyRow}] (dev_*)`, 'development targets (sealed development catalog)'),
+          src(SRC.d1gepValMap, `${N_EMERGENCY.studyRow} detailSha256`, 'the pin of the validation detail (sealed validation record outputs.rowDetailMap)'),
+          src(SRC.d1gepValDetail, 'summary (realized, unrealized), lots', 'recovered validation detail (= the pinned detail sha256); funded-lot ledger'),
+          src(SRC.d1gepValRecord, 'outputs', 'sealed validation record of the study'),
+          src(SRC.d1gepFinalManifest, 'outputs', 'sealed final manifest of the study')
+        ];
+        ledgers = [
+          {
+            scope: 'd1gep reference detail',
+            engine: `the D1·GDX emergency-protection study engine (${D1GEP.dir}, ${D1GEP.commit.slice(0, 8)}), validation door 2016-01-04 → 2026-10-30`,
+            files: { lots: { path: SRC.d1gepValDetail, sha256: r.sha(SRC.d1gepValDetail) } }
+          }
+        ];
+        conventions = {
+          ...conventions,
+          d1GdxEmergencyOverlay:
+            'D1·GDX only: a liquidation-equivalent principal-loss stop of 975 basis points of the position’s modeled principal (5 bps per side and accrued 11% simple interest included; inclusive), resting at the largest price that meets it; active after the entry fill and through calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7% latch); gap → opening print, minute open → that open, minute low → the level',
+          d1GdxRestriction:
+            'any executed emergency exit (funded or virtual only) blocks new D1·GDX arming until a completed session close (the exit session excluded) without a strictly new episode low AND with close ≥ low × 1.01; eligibility resumes the next session; no expiry, no time-only release, no catch-up entry',
+          status: N_EMERGENCY.status
+        };
+      }
     } else {
       const label = spec.id === 'vgt-d1-g4' ? 'D1 primary + Growth #4 · A' : 'D1 primary + Growth 08500a60 · A';
       const p3key = spec.id === 'vgt-d1-g4' ? 'p2:primary+g4' : 'p2:primary+g085';
@@ -598,7 +702,8 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
           gridUnits: Object.fromEntries(d1Keys.map((k) => [k, D1_PARAM_LABELS[k].grid])),
           engineParams: engine.params,
           inactive: engine.inactive,
-          ...(rcControls ? { controls: ((rcControls.books as Record<string, Record<string, unknown>>)[book] ?? { none: 'no RC 2 control on this book' }) } : {})
+          ...(rcControls ? { controls: ((rcControls.books as Record<string, Record<string, unknown>>)[book] ?? { none: 'no RC 2 control on this book' }) } : {}),
+          ...(spec.family === 'rc-emergency' && book === 'D1:GDX' ? { overlay: nEmergency().overlay as unknown as Record<string, unknown> } : {})
         });
       }
     }
@@ -667,7 +772,15 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
       symbols: spec.family === 'vgt' ? ['VGT'] : ['VGT', 'GDX'],
       lifecycle: 'L0',
       engine:
-        spec.family === 'rc'
+        spec.family === 'rc-emergency'
+          ? {
+              kind: 'rc2-emergency-replay' as const,
+              subject: spec.subject!,
+              path: 'src/gdx-emergency-overlay/engine.ts overlayReplay(door, {base, overlay}, {purpose: strategy-lab}) = the base’s RC 2 books with D1·GDX on src/d1-gdx-emergency-protection/book.ts runD1BookEmergency (the sealed study engine, unchanged) + src/vg-d1-growth-joint/pool.ts runPool + recordOf (also the path of npm run manual-eval -- --subject "N/emergency")',
+              door: 'Priority 3 FULL door (src/vg-d1-growth-joint/data.ts openFullDoor, quiet) for the research window; src/manual-eval/door.ts for all and custom windows',
+              options: { enabled, boundaries: [PORTFOLIO_BENCHMARK.boundary] }
+            }
+          : spec.family === 'rc'
           ? {
               kind: 'rc2-replay' as const,
               subject: spec.subject!,
@@ -684,6 +797,9 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
       enabled,
       quad: quad as unknown as CandidateEntry['quad'],
       ...(rcControls ? { controls: rcControls } : {}),
+      ...(spec.family === 'rc-emergency'
+        ? { overlay: nEmergency().overlay as unknown as Record<string, unknown>, status: { kind: 'user-selected-capital-protection' as const, text: N_EMERGENCY.status } }
+        : {}),
       identities,
       conventions,
       targets,
@@ -704,7 +820,7 @@ export function buildCatalog(repoRoot: string): CandidateCatalog {
     schema: CATALOG_SCHEMA,
     version: CATALOG_VERSION,
     note:
-      'Frozen portfolio candidates for inspection in Strategy Lab: the five of Priority 6, in the order of its brief, then N/original (added 2026-11-27 for manual all-data inspection). The order is not a safety ranking, no candidate is an adopted favourite, and inclusion is permission to inspect, not a trading instruction or a deployment.',
+      'Frozen portfolio candidates for inspection in Strategy Lab: the five of Priority 6, in the order of its brief, then N/original (added 2026-11-27 for manual all-data inspection), then N/emergency (added 2026-12-03: N/original + the D1·GDX emergency overlay the user selected for capital protection; not statistically qualified or prospectively proven). The order is not a safety ranking, and inclusion is permission to inspect, not a trading instruction or a deployment.',
     builtBy: 'apps/strategy-lab/scripts/build-candidate-catalog.ts (runner/portfolio-catalog.ts buildCatalog)',
     benchmark: PORTFOLIO_BENCHMARK,
     candidates

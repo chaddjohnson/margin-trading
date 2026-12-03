@@ -1,7 +1,7 @@
 {
   "schema": "strategy-lab.pooled-candidate-catalog",
   "version": 1,
-  "note": "Frozen portfolio candidates for inspection in Strategy Lab: the five of Priority 6, in the order of its brief, then N/original (added 2026-11-27 for manual all-data inspection). The order is not a safety ranking, no candidate is an adopted favourite, and inclusion is permission to inspect, not a trading instruction or a deployment.",
+  "note": "Frozen portfolio candidates for inspection in Strategy Lab: the five of Priority 6, in the order of its brief, then N/original (added 2026-11-27 for manual all-data inspection), then N/emergency (added 2026-12-03: N/original + the D1·GDX emergency overlay the user selected for capital protection; not statistically qualified or prospectively proven). The order is not a safety ranking, and inclusion is permission to inspect, not a trading instruction or a deployment.",
   "builtBy": "apps/strategy-lab/scripts/build-candidate-catalog.ts (runner/portfolio-catalog.ts buildCatalog)",
   "benchmark": {
     "from": "2016-01-04",
@@ -3190,6 +3190,491 @@
         }
       ],
       "entrySha256": "e6061df04d7e494f5983c0c763e7854e978c8286c5c7d6bbd8e7ab72cc755dae"
+    },
+    {
+      "id": "n-emergency",
+      "order": 7,
+      "name": "N/emergency",
+      "summary": "N/original exactly (rc1-f1a8b57cb02455c3: D1·GDX + D1·VGT with RC 2 controls, VGT Growth 134e40dc, GDX Growth OFF, L0) plus ONE D1·GDX emergency overlay, E-T0975-AND-n01-r0100: a 9.75% liquidation-equivalent principal-loss stop whose execution — funded or virtual only — restricts new D1·GDX entries until one completed session without a strictly new low AND a close at least 1.00% above the episode low. USER-SELECTED CAPITAL PROTECTION (2026-12-03): not statistically qualified, not prospectively proven.",
+      "distinctions": [
+        "Only D1·GDX changes. D1·VGT, Growth·VGT, the allocator and every incumbent parameter are N/original’s; the other books can be funded differently only through the shared slot. N/original stays in the catalog unchanged as the immutable reference.",
+        "The stop is active after the entry fill and through calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7% adaptive latch); afterwards every incumbent exit, including the next-session 15.9% stop, is unchanged. A gap can realize more than 9.75% (July 2026, lot 40: −$10,436.07 instead of N/original’s −$9,113.94).",
+        "A VIRTUAL (unfunded) emergency exit arms the restriction as well: it sells no position and books no P&L, but it can prevent later — possibly profitable — D1·GDX entries.",
+        "Historical evidence: two funded emergency exits (July 2026, adverse; November 2026, favourable — lot 45 −$9,750.00 instead of −$16,225.15 — which motivated the study). Not demonstrated to generalize; no independent holdout or prospective proof; never an order or a trading instruction."
+      ],
+      "symbols": [
+        "VGT",
+        "GDX"
+      ],
+      "lifecycle": "L0",
+      "engine": {
+        "kind": "rc2-emergency-replay",
+        "subject": "N/original",
+        "path": "src/gdx-emergency-overlay/engine.ts overlayReplay(door, {base, overlay}, {purpose: strategy-lab}) = the base’s RC 2 books with D1·GDX on src/d1-gdx-emergency-protection/book.ts runD1BookEmergency (the sealed study engine, unchanged) + src/vg-d1-growth-joint/pool.ts runPool + recordOf (also the path of npm run manual-eval -- --subject \"N/emergency\")",
+        "door": "Priority 3 FULL door (src/vg-d1-growth-joint/data.ts openFullDoor, quiet) for the research window; src/manual-eval/door.ts for all and custom windows",
+        "options": {
+          "enabled": {
+            "D1:GDX": true,
+            "D1:VGT": true,
+            "G:GDX": false,
+            "G:VGT": true
+          },
+          "boundaries": [
+            "2024-12-31"
+          ]
+        }
+      },
+      "components": [
+        {
+          "book": "D1:VGT",
+          "family": "D1",
+          "symbol": "VGT",
+          "enabled": true,
+          "identity": "d1-237,2,73,15,70,42,103,41",
+          "grid": {
+            "targetPercentChange": 237,
+            "trailingBuyPercentage": 2,
+            "trailingStopPercentage": 73,
+            "maximumHoldDays": 15,
+            "tickWindowSize": 70,
+            "intradayLossBuffer": 42,
+            "pullback": 103,
+            "continuationWindow": 41
+          },
+          "gridUnits": {
+            "targetPercentChange": "tenths of a percentage point",
+            "trailingBuyPercentage": "tenths of a percentage point",
+            "trailingStopPercentage": "tenths of a percentage point",
+            "maximumHoldDays": "calendar days",
+            "tickWindowSize": "sessions",
+            "intradayLossBuffer": "tenths of a percentage point",
+            "pullback": "tenths of a percentage point",
+            "continuationWindow": "sessions"
+          },
+          "engineParams": {
+            "continuationWindow": 41,
+            "entryMode": "deep",
+            "intradayLossBuffer": 0.042,
+            "key": "d1",
+            "label": "VGT d1-237,2,73,15,70,42,103,41",
+            "maximumHoldDays": 15,
+            "postExit": true,
+            "pullback": 0.103,
+            "stopPolicy": "net",
+            "swingLookback": null,
+            "swingProximity": null,
+            "targetPercentChange": 0.237,
+            "tickWindowSize": 70,
+            "trailingBuyPercentage": 0.002,
+            "trailingStopPercentage": 0.073
+          },
+          "inactive": [
+            "swingLookback",
+            "swingProximity"
+          ],
+          "controls": {
+            "protectiveStop": {
+              "mode": "on",
+              "stopDistanceTenths": 120
+            }
+          }
+        },
+        {
+          "book": "D1:GDX",
+          "family": "D1",
+          "symbol": "GDX",
+          "enabled": true,
+          "identity": "d1-277,2,61,13,232,24,152,10",
+          "grid": {
+            "targetPercentChange": 277,
+            "trailingBuyPercentage": 2,
+            "trailingStopPercentage": 61,
+            "maximumHoldDays": 13,
+            "tickWindowSize": 232,
+            "intradayLossBuffer": 24,
+            "pullback": 152,
+            "continuationWindow": 10
+          },
+          "gridUnits": {
+            "targetPercentChange": "tenths of a percentage point",
+            "trailingBuyPercentage": "tenths of a percentage point",
+            "trailingStopPercentage": "tenths of a percentage point",
+            "maximumHoldDays": "calendar days",
+            "tickWindowSize": "sessions",
+            "intradayLossBuffer": "tenths of a percentage point",
+            "pullback": "tenths of a percentage point",
+            "continuationWindow": "sessions"
+          },
+          "engineParams": {
+            "continuationWindow": 10,
+            "entryMode": "deep",
+            "intradayLossBuffer": 0.024,
+            "key": "d1",
+            "label": "GDX d1-277,2,61,13,232,24,152,10",
+            "maximumHoldDays": 13,
+            "postExit": true,
+            "pullback": 0.152,
+            "stopPolicy": "net",
+            "swingLookback": null,
+            "swingProximity": null,
+            "targetPercentChange": 0.277,
+            "tickWindowSize": 232,
+            "trailingBuyPercentage": 0.002,
+            "trailingStopPercentage": 0.061
+          },
+          "inactive": [
+            "swingLookback",
+            "swingProximity"
+          ],
+          "controls": {
+            "protectiveStop": {
+              "mode": "on",
+              "stopDistanceTenths": 159
+            },
+            "hold": {
+              "mode": "adaptive",
+              "extendedHoldDays": 28,
+              "progressTenths": 70
+            },
+            "declineGate": {
+              "mode": "on",
+              "losses": 3,
+              "recoveryTenths": 700,
+              "maxBlockSessions": 60
+            }
+          },
+          "overlay": {
+            "kind": "d1-gdx-emergency-principal-loss",
+            "version": 1,
+            "book": "D1:GDX",
+            "policy": {
+              "family": "AND",
+              "tBps": 975,
+              "n": 1,
+              "rBps": 100
+            }
+          }
+        },
+        {
+          "book": "G:VGT",
+          "family": "Growth",
+          "symbol": "VGT",
+          "enabled": true,
+          "identity": "134e40dc8739b464",
+          "effective": {
+            "entryMethod": "rise_from_recent_low",
+            "advanceFromRecentLowPercent": 5.6,
+            "recentLowLookbackBars": 84,
+            "trendFilterEnabled": false,
+            "eligibilityEnabled": true,
+            "eligibilityPolicy": "time_limited",
+            "eligibilityMaxAgeSessions": 20,
+            "drawdownRecoveryGateEnabled": true,
+            "dipLookbackSessions": 64,
+            "dipThresholdPercent": 11.9,
+            "recoveryRetracementPercent": 44.9,
+            "recoveryConfirmationSessions": 5,
+            "trailingStopPercent": 5.7,
+            "maximumHoldEnabled": true,
+            "maximumHoldDays": 22,
+            "intradayLossBufferEnabled": false,
+            "initialStopEnabled": true,
+            "initialStopAtrSessions": 16,
+            "initialStopAtrMultiple": 1.2,
+            "retentionEnabled": false,
+            "continuationEnabled": true,
+            "continuationMethod": "classic_d1",
+            "continuationWindowSessions": 67,
+            "classicPullbackPercent": 11.2,
+            "classicReboundPercent": 2.96,
+            "costBpsPerSide": 5
+          },
+          "engineParams": {
+            "advanceFromRecentLowPercent": 5.6,
+            "continuation": {
+              "method": "classic_d1",
+              "pullbackPercent": 11.2,
+              "reboundPercent": 2.96,
+              "windowSessions": 67
+            },
+            "costBpsPerSide": 5,
+            "drawdownGate": {
+              "confirmationSessions": 5,
+              "dipThresholdPercent": 11.9,
+              "lookbackSessions": 64,
+              "recoveryRetracementPercent": 44.9
+            },
+            "eligibility": {
+              "maxAgeSessions": 20,
+              "policy": "time_limited"
+            },
+            "initialStop": {
+              "atrMultiple": 1.2,
+              "atrSessions": 16
+            },
+            "intradayLossBufferEnabled": false,
+            "intradayLossBufferPercent": null,
+            "maximumHoldDays": 22,
+            "maximumHoldEnabled": true,
+            "recentLowLookbackBars": 84,
+            "resolution": "1d",
+            "trailingStopPercent": 5.7,
+            "trendFilter": null
+          },
+          "inactive": [
+            "intradayLossBufferPercent"
+          ]
+        },
+        {
+          "book": "G:GDX",
+          "family": "Growth",
+          "symbol": "GDX",
+          "enabled": false,
+          "identity": null,
+          "note": "OFF: never run, never funded (the engine carries a placeholder vector for the identity only)"
+        }
+      ],
+      "enabled": {
+        "D1:GDX": true,
+        "D1:VGT": true,
+        "G:GDX": false,
+        "G:VGT": true
+      },
+      "quad": {
+        "d1": {
+          "GDX": {
+            "targetPercentChange": 277,
+            "trailingBuyPercentage": 2,
+            "trailingStopPercentage": 61,
+            "maximumHoldDays": 13,
+            "tickWindowSize": 232,
+            "intradayLossBuffer": 24,
+            "pullback": 152,
+            "continuationWindow": 10
+          },
+          "VGT": {
+            "targetPercentChange": 237,
+            "trailingBuyPercentage": 2,
+            "trailingStopPercentage": 73,
+            "maximumHoldDays": 15,
+            "tickWindowSize": 70,
+            "intradayLossBuffer": 42,
+            "pullback": 103,
+            "continuationWindow": 41
+          }
+        },
+        "g": {
+          "GDX": {
+            "entryMethod": "rise_from_recent_low",
+            "advanceFromRecentLowPercent": 5,
+            "recentLowLookbackBars": 20,
+            "trendFilterEnabled": false,
+            "eligibilityEnabled": false,
+            "drawdownRecoveryGateEnabled": false,
+            "trailingStopPercent": 7.3,
+            "maximumHoldEnabled": true,
+            "maximumHoldDays": 8,
+            "intradayLossBufferEnabled": true,
+            "intradayLossBufferPercent": 2.9,
+            "initialStopEnabled": false,
+            "retentionEnabled": false,
+            "continuationEnabled": false,
+            "costBpsPerSide": 5
+          },
+          "VGT": {
+            "entryMethod": "rise_from_recent_low",
+            "advanceFromRecentLowPercent": 5.6,
+            "recentLowLookbackBars": 84,
+            "trendFilterEnabled": false,
+            "eligibilityEnabled": true,
+            "eligibilityPolicy": "time_limited",
+            "eligibilityMaxAgeSessions": 20,
+            "drawdownRecoveryGateEnabled": true,
+            "dipLookbackSessions": 64,
+            "dipThresholdPercent": 11.9,
+            "recoveryRetracementPercent": 44.9,
+            "recoveryConfirmationSessions": 5,
+            "trailingStopPercent": 5.7,
+            "maximumHoldEnabled": true,
+            "maximumHoldDays": 22,
+            "intradayLossBufferEnabled": false,
+            "initialStopEnabled": true,
+            "initialStopAtrSessions": 16,
+            "initialStopAtrMultiple": 1.2,
+            "retentionEnabled": false,
+            "continuationEnabled": true,
+            "continuationMethod": "classic_d1",
+            "continuationWindowSessions": 67,
+            "classicPullbackPercent": 11.2,
+            "classicReboundPercent": 2.96,
+            "costBpsPerSide": 5
+          }
+        },
+        "first": "D1"
+      },
+      "controls": {
+        "version": 1,
+        "books": {
+          "D1:GDX": {
+            "protectiveStop": {
+              "mode": "on",
+              "stopDistanceTenths": 159
+            },
+            "hold": {
+              "mode": "adaptive",
+              "extendedHoldDays": 28,
+              "progressTenths": 70
+            },
+            "declineGate": {
+              "mode": "on",
+              "losses": 3,
+              "recoveryTenths": 700,
+              "maxBlockSessions": 60
+            }
+          },
+          "D1:VGT": {
+            "protectiveStop": {
+              "mode": "on",
+              "stopDistanceTenths": 120
+            }
+          }
+        }
+      },
+      "overlay": {
+        "kind": "d1-gdx-emergency-principal-loss",
+        "version": 1,
+        "book": "D1:GDX",
+        "policy": {
+          "family": "AND",
+          "tBps": 975,
+          "n": 1,
+          "rBps": 100
+        }
+      },
+      "status": {
+        "kind": "user-selected-capital-protection",
+        "text": "USER-SELECTED CAPITAL PROTECTION (configuration A, adopted by the user 2026-12-03) — not statistically qualified, not deployment-qualified, not prospectively proven; N/original remains the immutable reference"
+      },
+      "identities": {
+        "assignment3CfgId": "rc1-f1a8b57cb02455c3",
+        "priority3QuadId": "ebde8a24d63a0211",
+        "cell": "GD1.VB0",
+        "growthVgt": "134e40dc8739b464",
+        "growthGdxPlaceholder": "1af5b55987a56e2f",
+        "d1Vgt": "d1-237,2,73,15,70,42,103,41",
+        "d1Gdx": "d1-277,2,61,13,232,24,152,10",
+        "track": "N",
+        "configurationId": "gep1-8776bac1b9faf51a",
+        "baseConfiguration": "N/original rc1-f1a8b57cb02455c3",
+        "studyRow": "E-T0975-AND-n01-r0100",
+        "studyEffectiveHash": "b0b75f91c315d1fa",
+        "studyCodeDigest": "f84d59f78046d91fdfd20d09231da0dbe8809ebc6667b4dbe707984ee1cd5783"
+      },
+      "conventions": {
+        "architecture": "one exclusive funded $100,000 slot (Priority 3 pool, L0)",
+        "principalBudget": 100000,
+        "compounding": false,
+        "preemption": false,
+        "simultaneousFundedPositions": false,
+        "sameInstantOrder": "D1 first, then GDX before VGT",
+        "costBpsPerSide": 5,
+        "commission": 0,
+        "interest": "11% simple annual on outstanding principal, calendar days / 365",
+        "stopFill": "at the stop or the gapped open; no extra slippage",
+        "shares": "fractional",
+        "fundingFrom": "2016-01-04",
+        "d1RiskControls": "RC 2 (src/d1-risk-controls-rc2/): per-book protective loss stop, hold policy and decline gate as listed on each D1 component",
+        "growthLifecycle": "L0 — a refused Growth entry becomes an unfunded virtual position and waits for its virtual exit; funding never feeds back",
+        "d1Lifecycle": "canonical shadow book (refusals never feed back into D1)",
+        "shadowEligibility": "off",
+        "d1GdxEmergencyOverlay": "D1·GDX only: a liquidation-equivalent principal-loss stop of 975 basis points of the position’s modeled principal (5 bps per side and accrued 11% simple interest included; inclusive), resting at the largest price that meets it; active after the entry fill and through calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7% latch); gap → opening print, minute open → that open, minute low → the level",
+        "d1GdxRestriction": "any executed emergency exit (funded or virtual only) blocks new D1·GDX arming until a completed session close (the exit session excluded) without a strictly new episode low AND with close ≥ low × 1.01; eligibility resumes the next session; no expiry, no time-only release, no catch-up entry",
+        "status": "USER-SELECTED CAPITAL PROTECTION (configuration A, adopted by the user 2026-12-03) — not statistically qualified, not deployment-qualified, not prospectively proven; N/original remains the immutable reference"
+      },
+      "targets": {
+        "window": {
+          "from": "2016-01-04",
+          "to": "2026-10-30",
+          "boundary": "2024-12-31"
+        },
+        "fullNet": 481378.6,
+        "fullMinuteDd": 21550.66,
+        "validationNet": 93347.58,
+        "validationResetDd": 21550.66,
+        "developmentNet": 388031.02,
+        "developmentMinuteDd": 19459.83,
+        "developmentLots": 32,
+        "fullRealized": 486943.36,
+        "fullUnrealized": -5564.76,
+        "lots": 44,
+        "signature": "bd88865938b2b95e",
+        "signatureFormat": "d1gep-row",
+        "record": {},
+        "recordFormat": "no compact record is archived for this configuration; the targets are the D1·GDX emergency-protection study’s sealed validation figures of its row E-T0975-AND-n01-r0100 (FULL door through 2026-10-30, boundary 2024-12-31) and its sealed row signature"
+      },
+      "sources": [
+        {
+          "role": "base settings (N/original, Assignment 3 frozen selection)",
+          "path": "research/vg-l0-full-joint/FROZEN_SELECTION.json",
+          "pointer": "finalists[label=C24/informed/GD.VB/R2#1 profit].cfg",
+          "sha256": "4080d4b1ca4db93296876f009307ce7cd055e1ab04f16133f7761c40a288f2d7"
+        },
+        {
+          "role": "the overlay (sealed study grid row; final manifest)",
+          "path": "research/d1-gdx-emergency-protection/results/final/all-configurations.csv",
+          "pointer": "rows[id=E-T0975-AND-n01-r0100] (effective, effectiveHash)",
+          "sha256": "4fc9237005cdffa3387ec1342934be95145f658f7a848e6098c7768d05a12f39"
+        },
+        {
+          "role": "research-window targets (sealed validation catalog)",
+          "path": "research/d1-gdx-emergency-protection/results/validation/catalog-VAL.csv",
+          "pointer": "rows[id=E-T0975-AND-n01-r0100] (hist_*, val_*)",
+          "sha256": "ea50b0248ed4abef9fcc6f89305802f81a89871f73350b66d54fd38f8056ee71"
+        },
+        {
+          "role": "development targets (sealed development catalog)",
+          "path": "research/d1-gdx-emergency-protection/results/development/catalog-DEV.csv",
+          "pointer": "rows[id=E-T0975-AND-n01-r0100] (dev_*)",
+          "sha256": "77d8dfd311ff0889978ce8eaaa4213c0d42df79990d21c6931104b1d44dedb57"
+        },
+        {
+          "role": "the pin of the validation detail (sealed validation record outputs.rowDetailMap)",
+          "path": "research/d1-gdx-emergency-protection/results/validation/row-detail-map-VAL.csv",
+          "pointer": "E-T0975-AND-n01-r0100 detailSha256",
+          "sha256": "02d93ecf92c27102908ae9d4df94d2d43e4c9ee88db7f89a435722c5bf9696fb"
+        },
+        {
+          "role": "recovered validation detail (= the pinned detail sha256); funded-lot ledger",
+          "path": "docs/integrations/2026-12-03-n-emergency/evidence/reference-details/VAL/E-T0975-AND-n01-r0100.detail.json",
+          "pointer": "summary (realized, unrealized), lots",
+          "sha256": "45ec605d5ac30b013eb6d02a4a5782db114d01ae565ac49b70107ba192a7cc5f"
+        },
+        {
+          "role": "sealed validation record of the study",
+          "path": "research/d1-gdx-emergency-protection/results/validation/validation-record.json",
+          "pointer": "outputs",
+          "sha256": "2f04c69789ea6c9e99f11c088e38ef68856d32965b1eb4270a8da9654da12376"
+        },
+        {
+          "role": "sealed final manifest of the study",
+          "path": "research/d1-gdx-emergency-protection/results/final/MANIFEST.json",
+          "pointer": "outputs",
+          "sha256": "b348bd1580757b13241ace9f52d2eeb2b9989f8b486f767e20288561f9d019ed"
+        }
+      ],
+      "ledgers": [
+        {
+          "scope": "d1gep reference detail",
+          "engine": "the D1·GDX emergency-protection study engine (research/d1-gdx-emergency-protection, d6d4a7cc), validation door 2016-01-04 → 2026-10-30",
+          "files": {
+            "lots": {
+              "path": "docs/integrations/2026-12-03-n-emergency/evidence/reference-details/VAL/E-T0975-AND-n01-r0100.detail.json",
+              "sha256": "45ec605d5ac30b013eb6d02a4a5782db114d01ae565ac49b70107ba192a7cc5f"
+            }
+          }
+        }
+      ],
+      "entrySha256": "2f1fbcc34100a8963008e97d641d13deade5d708598d5f09a2a32bf2251ac226"
     }
   ]
 }

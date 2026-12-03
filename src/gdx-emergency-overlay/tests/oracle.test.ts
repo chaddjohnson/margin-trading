@@ -171,7 +171,8 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
   type Ev = (typeof b.em.restriction)[number];
   const expected: Partial<Ev>[] = [];
   const spans: { from: number; to: number; fromT: number; toT: number }[] = [];
-  let st: { exitS: number; exitBar: number; exitT: number; openingPrint: boolean; low: number; S: number; newLow: boolean } | null = null;
+  type State = { exitS: number; exitBar: number; exitT: number; openingPrint: boolean; low: number; S: number; newLow: boolean };
+  let st = null as State | null;
   let next = 0;
 
   for (let s = 0; s < ds.sessionCount; s++) {
@@ -230,9 +231,11 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
       tally.releases++;
     }
   }
-  if (st) {
-    expected.push({ type: 'restriction open at end', date: ds.dates.at(-1)!, low: st.low, S: st.S });
-    spans.push({ from: st.exitS, to: Infinity, fromT: st.exitT, toT: Infinity });
+  const open = st as State | null; // assigned inside the loops (TypeScript's narrowing cannot see it)
+
+  if (open) {
+    expected.push({ type: 'restriction open at end', date: ds.dates.at(-1)!, low: open.low, S: open.S });
+    spans.push({ from: open.exitS, to: Infinity, fromT: open.exitT, toT: Infinity });
     tally.openAtEnd++;
   }
   assert.equal(next, exits.length, `${where}: an emergency exit the oracle never reached`);

@@ -17,6 +17,7 @@ import type { LabEvent } from '../../shared/contract.ts';
 import {
   type CandidateEntry,
   type Component,
+  type PortfolioEmergency,
   eventComponent,
   PORTFOLIO_BENCHMARK,
   type PortfolioCoverage,
@@ -408,6 +409,11 @@ function CandidateHeader({
           FROZEN PRESET · READ-ONLY
         </span>
         <span className="badge badge-real">L0 lifecycle · one $100,000 pool · no compounding</span>
+        {entry.status && (
+          <span className="badge badge-warn" data-testid="candidate-status" data-status={entry.status.kind} title={entry.status.text}>
+            USER-SELECTED CAPITAL PROTECTION · NOT QUALIFIED · NOT PROSPECTIVELY PROVEN
+          </span>
+        )}
         {w?.postValidation && (
           <span className="badge badge-warn" data-testid="post-validation-badge" title="Dates after the research validation end: never optimization, selection, qualification or validation evidence">
             MANUAL POST-VALIDATION EVALUATION
@@ -474,6 +480,11 @@ function CandidateHeader({
           </InfoPopover>
         </p>
       )}
+      {entry.status && (
+        <p className="warn small" role="note" data-testid="candidate-status-note">
+          {entry.status.text}. Inspection only: no order is ever placed from Strategy Lab.
+        </p>
+      )}
       <p className="candidate-summary">{entry.summary}</p>
       <ul className="candidate-distinctions small muted">
         {entry.distinctions.map((d) => (
@@ -485,7 +496,13 @@ function CandidateHeader({
           <>
             Replay <code title={detail.id}>{detail.id.slice(0, 15)}…</code> ·{' '}
             {replay?.cacheHit ? 'from the replay cache (validated)' : `computed in ${(detail.executionMs / 1000).toFixed(1)} s`} ·
-            research engine ({entry.engine.kind === 'rc2-replay' ? 'RC 2 risk-metrics replay on the Priority 3 pool, as npm run manual-eval' : 'Priority 3 pool via 5B L0'}) · no saved run created
+            research engine (
+            {entry.engine.kind === 'rc2-emergency-replay'
+              ? 'RC 2 books with the D1·GDX emergency overlay (the sealed study engine) on the Priority 3 pool, as npm run manual-eval -- --subject "N/emergency"'
+              : entry.engine.kind === 'rc2-replay'
+                ? 'RC 2 risk-metrics replay on the Priority 3 pool, as npm run manual-eval'
+                : 'Priority 3 pool via 5B L0'}
+            ) · no saved run created
           </>
         ) : state === 'failed' ? (
           <span className="form-error">
@@ -548,6 +565,12 @@ function CandidateDetails({ entry, detail }: { entry: CandidateEntry; detail: Po
                   />
                 )}
                 {c.effective && <ParamTable rows={Object.entries(c.effective).map(([k, v]) => [k, String(v)])} />}
+                {c.overlay && (
+                  <div data-testid={`overlay-${c.book}`}>
+                    <h5 className="small">Emergency overlay (this book only)</h5>
+                    <ParamTable rows={flat(c.overlay)} />
+                  </div>
+                )}
                 <details>
                   <summary className="small">Engine parameters (as executed){c.inactive?.length ? ` · inactive: ${c.inactive.join(', ')}` : ''}</summary>
                   <ParamTable rows={flat(c.engineParams ?? {})} />
@@ -804,6 +827,7 @@ function ReplayBody(p: BodyProps) {
   return (
     <>
       <PortfolioSummary detail={detail} totals={totals} />
+      {detail.metrics.emergency && <EmergencyPanel e={detail.metrics.emergency} />}
       <section className="card" aria-label="Portfolio equity and drawdown" data-testid="equity-card">
         <div className="equity-head">
           <h3>Portfolio equity and minute drawdown</h3>
@@ -1279,6 +1303,119 @@ function PortfolioSummary({ detail, totals }: { detail: PortfolioReplayDetail; t
         </tbody>
       </table>
       {m.periods.length > 0 && <PeriodTable periods={m.periods} />}
+    </section>
+  );
+}
+
+// ----- the D1·GDX emergency overlay (N/emergency): every exit FUNDED or VIRTUAL ONLY, every restriction -----
+
+/** The emergency ledger of the replay (src/gdx-emergency-overlay/ledger.ts; the CLI's `emergency` object, unchanged). */
+function EmergencyPanel({ e }: { e: PortfolioEmergency }) {
+  const L = e.ledger;
+  const R = e.reporting;
+  const lossPct = (x: number | null) => (x === null ? '—' : pct(x * 100));
+  const scope = (s: 'funded' | 'virtual', lot: number | null) =>
+    s === 'funded' ? (
+      <span className="badge badge-real" data-scope="funded">FUNDED{lot !== null ? ` · P-${lot}` : ''}</span>
+    ) : (
+      <span className="badge badge-muted" data-scope="virtual">VIRTUAL ONLY</span>
+    );
+  const c = L.counts;
+  const windowed = R.window && (R.window.from !== L.run.from || R.window.to !== L.run.to);
+  return (
+    <section className="card emergency-panel" aria-label="D1·GDX emergency protection" data-testid="emergency-panel">
+      <h3>
+        Emergency protection (D1·GDX) — <code>{L.studyRow.logicalId}</code>
+      </h3>
+      <p className="warn small" role="note" data-testid="emergency-status">
+        {e.status}.
+      </p>
+      <p className="small" data-testid="emergency-counts" data-exits={c.emergencyExits} data-funded={c.funded} data-virtual={c.virtualOnly} data-activations={c.restrictionActivations} data-refused={c.refusedSessions} data-releases={c.releases} data-open={String(c.openAtEnd)}>
+        Whole run {L.run.from} → {L.run.to}: <b>{c.emergencyExits}</b> emergency exits — <b>{c.funded}</b> FUNDED (a funded position was sold; portfolio P&amp;L) and <b>{c.virtualOnly}</b> VIRTUAL ONLY
+        (an unfunded shadow trade; no sale, no portfolio P&amp;L) — {c.gapExits} at a gap; <b>{c.restrictionActivations}</b> D1·GDX restrictions ({c.fromFunded} from funded, {c.fromVirtualOnly} from virtual-only
+        exits), <b>{c.refusedSessions}</b> sessions of refused D1·GDX arming ({c.refusedMinutes} minutes), <b>{c.releases}</b> releases; restriction open at the end: {c.openAtEnd ? 'yes' : 'no'}.
+        {windowed && (
+          <span data-testid="emergency-reporting">
+            {' '}Reporting window {R.window!.from} → {R.window!.to}: {R.counts.emergencyExits} exits ({R.counts.funded} funded, {R.counts.virtualOnly} virtual only), {R.counts.refusedSessions} refused sessions, {R.counts.releases} releases.
+          </span>
+        )}
+      </p>
+      <div className="table-scroll">
+        <table className="param-table small" data-testid="emergency-exits">
+          <thead>
+            <tr>
+              <th>Exit session</th>
+              <th>Scope</th>
+              <th>Trade</th>
+              <th>Kind</th>
+              <th>Entry (ET)</th>
+              <th>Fill (ET)</th>
+              <th>Fill</th>
+              <th>Level</th>
+              <th>Loss at fill</th>
+              <th>Hold H / age</th>
+              <th>Funded net</th>
+              <th>Virtual net</th>
+            </tr>
+          </thead>
+          <tbody>
+            {L.exits.map((x) => (
+              <tr key={x.trade} data-trade={x.trade} data-scope={x.scope} title={x.note}>
+                <td>{x.session}</td>
+                <td>{scope(x.scope, x.lot)}</td>
+                <td>{x.trade}</td>
+                <td>{x.kind === 'gap' ? 'gap (opening print)' : x.kind === 'open' ? 'minute open' : 'low (at the level)'}</td>
+                <td>{x.entryEt ?? '—'}</td>
+                <td>{x.fillEt ?? '—'}</td>
+                <td>{formatPrice(x.fillRaw)}</td>
+                <td>{formatPrice(x.level)}</td>
+                <td>{lossPct(x.lossAtFill)}</td>
+                <td>{x.holdDays ?? '—'} d / {x.ageDays} d</td>
+                <td className={x.fundedNet === null ? 'muted' : toneClass(x.fundedNet)}>{x.fundedNet === null ? '— (not funded)' : usd(x.fundedNet, true)}</td>
+                <td className="muted">{usd(x.virtualNet, true)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="table-scroll">
+        <table className="param-table small" data-testid="emergency-episodes">
+          <thead>
+            <tr>
+              <th>Restriction armed</th>
+              <th>Source</th>
+              <th>Refused D1·GDX arming (sessions, minutes)</th>
+              <th>New lows</th>
+              <th>Released at the close of</th>
+              <th>Eligible from</th>
+              <th>Open at the end</th>
+            </tr>
+          </thead>
+          <tbody>
+            {L.episodes.map((p) => (
+              <tr key={`${p.armed.date}|${p.armed.trade}`} data-armed={p.armed.date} data-scope={p.armed.scope} data-released={p.released?.date ?? ''}>
+                <td>
+                  {p.armed.date} (trade {p.armed.trade})
+                </td>
+                <td>{scope(p.armed.scope, p.armed.lot)}</td>
+                <td>{p.refusals.length ? p.refusals.map((r) => `${r.date} (${r.minutes} min, ${r.setup})`).join('; ') : '—'}</td>
+                <td>{p.newLows}</td>
+                <td>{p.released ? `${p.released.date} — ${p.released.reason} (S ${p.released.S}, recovery ${lossPct(p.released.R)}, low ${formatPrice(p.released.low)})` : '—'}</td>
+                <td>{p.released?.eligibleFrom ?? '—'}</td>
+                <td>{p.openAtEnd ? `yes — age ${p.openAtEnd.ageSessions} sessions, low ${formatPrice(p.openAtEnd.low)}, S ${p.openAtEnd.S}` : 'no'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details className="small" data-testid="emergency-semantics">
+        <summary>Semantics (the sealed study’s rules, unchanged)</summary>
+        <ul>
+          {L.semantics.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

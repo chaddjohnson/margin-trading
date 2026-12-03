@@ -178,6 +178,8 @@ export interface CatalogComponent {
   note?: string;
   /** D1: the book's RC 2 risk controls (protective stop, hold policy, decline gate), when the candidate has any. */
   controls?: Record<string, unknown>;
+  /** D1·GDX of an overlaid candidate (N/emergency): the emergency overlay applied to this book (display). */
+  overlay?: Record<string, unknown>;
 }
 
 export interface CandidateSource {
@@ -207,6 +209,12 @@ export interface CandidateTargets {
   fullUnrealized: number;
   lots: number;
   signature: string;
+  /**
+   * Absent: Priority 3's funded-lot ledger signature (recordOf). 'd1gep-row': the D1·GDX emergency-protection study's row
+   * signature (src/d1-gdx-emergency-protection/analysis.ts signatureOf: funded lots, every D1·GDX virtual trade and every
+   * restriction event), the only signature that study sealed.
+   */
+  signatureFormat?: 'd1gep-row';
   /** The engine's archived compact record of the FULL run (Priority 3 `recordOf`). */
   record: Record<string, unknown>;
   recordFormat: string;
@@ -227,7 +235,7 @@ export interface CandidateEntry {
      * with RC 2 D1 risk controls (src/vg-l0-risk-metrics/engine.ts replay = RC 2 runWithControls2 on Priority 3's books
      * and pool), the path of `npm run manual-eval`.
      */
-    kind?: 'rc2-replay';
+    kind?: 'rc2-replay' | 'rc2-emergency-replay';
     /** rc2-replay: the subject key of src/vg-l0-risk-metrics/subjects.ts the runner re-checks the entry against. */
     subject?: string;
     path: string;
@@ -244,6 +252,13 @@ export interface CandidateEntry {
   };
   /** rc2-replay: the executable RC 2 risk-control configuration (src/d1-risk-controls-rc2/config.ts). */
   controls?: Record<string, unknown> | null;
+  /**
+   * rc2-emergency-replay: the D1·GDX emergency overlay (src/gdx-emergency-overlay/overlay.ts, canonical; the runner re-checks
+   * it against the registry). Absent on every other candidate.
+   */
+  overlay?: Record<string, unknown>;
+  /** A status every display of the candidate must show (N/emergency: user-selected capital protection). */
+  status?: { kind: 'user-selected-capital-protection'; text: string };
   identities: Record<string, string>;
   conventions: Record<string, unknown>;
   targets: CandidateTargets;
@@ -430,6 +445,8 @@ export interface PortfolioMetrics {
   /** For a continuous run that is not the research window: the decision-for-decision comparison with the research-window run. */
   trajectory: { identical: boolean; comparedThrough: string; differences: string[]; researchParity: 'verified' | 'mismatch' } | null;
   attribution: Attribution[];
+  /** An overlaid candidate only (N/emergency): the emergency ledger of the run and of its reporting window. */
+  emergency?: PortfolioEmergency | null;
   refusals: { slotOccupied: number; byBook: Partial<Record<BookId, number>> };
   pending: PendingOrder[];
   /**
@@ -487,3 +504,86 @@ export const eventComponent = (e: Pick<LabEvent, 'meta'>): Component | null => {
 export const eventPosition = (e: Pick<LabEvent, 'meta'>): string | null =>
   typeof e.meta?.position === 'string' ? e.meta.position : null;
 export const isRefusedEvent = (e: Pick<LabEvent, 'kind' | 'meta'>) => e.kind === 'rejected_signal' && e.meta?.refused === true;
+
+// ----- the D1·GDX emergency overlay (N/emergency) -----
+// The view of src/gdx-emergency-overlay/ledger.ts EmergencyLedger (the bridge assigns the engine's object to these
+// types, so a drift fails the type check). FUNDED = the pool's lot was sold by the exit (portfolio P&L); VIRTUAL = an
+// unfunded shadow trade (no sale, no portfolio P&L) whose exit still arms the restriction.
+
+export interface EmergencyExitView {
+  trade: number;
+  scope: 'funded' | 'virtual';
+  lot: number | null;
+  allocator: string;
+  setup: string;
+  entryUtc: string | null;
+  entryEt: string | null;
+  entryRaw: number;
+  session: string;
+  kind: 'gap' | 'open' | 'low';
+  reason: string;
+  execution: string;
+  entrySession: boolean;
+  triggerUtc: string | null;
+  fillUtc: string | null;
+  fillEt: string | null;
+  fillRaw: number;
+  level: number;
+  incumbentLevel: number | null;
+  lossAtLevel: number;
+  lossAtTriggerLow: number | null;
+  lossAtFill: number;
+  ageDays: number;
+  holdDays: number | null;
+  virtualNet: number;
+  fundedNet: number | null;
+  fundedMae: number | null;
+  note: string;
+}
+
+export interface RestrictionEpisodeView {
+  armed: { date: string; utc: string | null; et: string | null; trade: number; scope: 'funded' | 'virtual'; lot: number | null; exitRaw: number; execution: string; declineGateBlocked: boolean };
+  newLows: number;
+  low: number;
+  refusals: { date: string; firstUtc: string | null; lastUtc: string | null; setup: string; close: number; minutes: number; declineGateBlocked: boolean }[];
+  closes: { date: string; close: number; low: number; S: number; R: number; stable: boolean | null; recovered: boolean | null; release: boolean; complete: boolean }[];
+  released: { date: string; utc: string | null; reason: string; close: number; low: number; S: number; R: number; ageSessions: number; eligibleFrom: string | null } | null;
+  openAtEnd: { date: string; ageSessions: number; low: number; S: number; R: number | null } | null;
+}
+
+export interface EmergencyLedgerView {
+  format: number;
+  overlay: { kind: string; version: number; book: string; policy: { family: string; tBps: number; n?: number; rBps?: number } };
+  studyRow: { logicalId: string; effectiveHash: string; effective: string };
+  run: { from: string; to: string; sessions: number };
+  window: { from: string; to: string } | null;
+  semantics: string[];
+  counts: {
+    emergencyExits: number;
+    funded: number;
+    virtualOnly: number;
+    gapExits: number;
+    entrySessionExits: number;
+    competingSessions: number;
+    incumbentLabelTies: number;
+    restrictionActivations: number;
+    fromFunded: number;
+    fromVirtualOnly: number;
+    refusedSessions: number;
+    refusedMinutes: number;
+    releases: number;
+    openAtEnd: boolean;
+    declineGateRefusedSessions: number;
+    protectedTrades: number;
+  };
+  exits: EmergencyExitView[];
+  episodes: RestrictionEpisodeView[];
+}
+
+export interface PortfolioEmergency {
+  status: string;
+  /** The whole run (from its first session). */
+  ledger: EmergencyLedgerView;
+  /** The reporting window (= the whole run unless a continuous custom window starts later). */
+  reporting: EmergencyLedgerView;
+}
