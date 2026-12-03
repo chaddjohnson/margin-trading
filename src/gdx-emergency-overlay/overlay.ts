@@ -19,7 +19,14 @@
 //     own policyErrors; the canonical form keeps only the active parameters, so an inactive value can never change the
 //     identity.
 import { createHash } from 'node:crypto';
-import { type EmergencyPolicy, canonicalPolicy, effectiveHash, grid, logicalId, policyErrors } from '../d1-gdx-emergency-protection/policy.ts';
+import {
+  type EmergencyPolicy,
+  canonicalPolicy,
+  effectiveHash,
+  grid,
+  logicalId,
+  policyErrors
+} from '../d1-gdx-emergency-protection/policy.ts';
 
 export const OVERLAY_KIND = 'd1-gdx-emergency-principal-loss';
 export const OVERLAY_VERSION = 1;
@@ -47,18 +54,27 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 
 let tested: Set<string> | null = null;
 // The study's evaluated policies (every logical row except BASE), as canonical effective keys.
-const testedKeys = () => (tested ??= new Set(grid().filter((r) => r.policy).map((r) => r.effective)));
+const testedKeys = () =>
+  (tested ??= new Set(
+    grid()
+      .filter((r) => r.policy)
+      .map((r) => r.effective)
+  ));
 
 export const overlayErrors = (x: unknown): string[] => {
   if (!isObject(x)) return ['the emergency overlay must be an object'];
 
   const errors: string[] = [];
 
-  for (const k of Object.keys(x)) if (!['kind', 'version', 'book', 'policy'].includes(k)) errors.push(`unknown overlay key "${k}"`);
+  for (const k of Object.keys(x))
+    if (!['kind', 'version', 'book', 'policy'].includes(k)) errors.push(`unknown overlay key "${k}"`);
   if (x.kind !== OVERLAY_KIND) errors.push(`overlay kind must be "${OVERLAY_KIND}" (got ${JSON.stringify(x.kind)})`);
-  if (x.version !== OVERLAY_VERSION) errors.push(`overlay version ${JSON.stringify(x.version)} is not supported (only ${OVERLAY_VERSION})`);
+  if (x.version !== OVERLAY_VERSION)
+    errors.push(`overlay version ${JSON.stringify(x.version)} is not supported (only ${OVERLAY_VERSION})`);
   if (x.book !== OVERLAY_BOOK)
-    errors.push(`the emergency overlay applies to ${OVERLAY_BOOK} only (got ${JSON.stringify(x.book)}): D1·VGT, Growth·VGT and Growth·GDX are never overlaid`);
+    errors.push(
+      `the emergency overlay applies to ${OVERLAY_BOOK} only (got ${JSON.stringify(x.book)}): D1·VGT, Growth·VGT and Growth·GDX are never overlaid`
+    );
 
   const pe = policyErrors(x.policy);
 
@@ -80,11 +96,17 @@ export const canonicalOverlay = (x: unknown): EmergencyOverlay => {
   const e = overlayErrors(x);
 
   if (e.length) throw new OverlayError(e.join('; '));
-  return { kind: OVERLAY_KIND, version: OVERLAY_VERSION, book: OVERLAY_BOOK, policy: canonicalPolicy((x as EmergencyOverlay).policy) };
+  return {
+    kind: OVERLAY_KIND,
+    version: OVERLAY_VERSION,
+    book: OVERLAY_BOOK,
+    policy: canonicalPolicy((x as EmergencyOverlay).policy)
+  };
 };
 
 // Absent / null = OFF.
-export const parseOverlay = (x: unknown): EmergencyOverlay | null => (x === undefined || x === null ? null : canonicalOverlay(x));
+export const parseOverlay = (x: unknown): EmergencyOverlay | null =>
+  x === undefined || x === null ? null : canonicalOverlay(x);
 
 export const overlayJson = (o: EmergencyOverlay | null) => (o === null ? 'OFF' : JSON.stringify(canonicalOverlay(o)));
 
@@ -92,10 +114,19 @@ export const overlayJson = (o: EmergencyOverlay | null) => (o === null ? 'OFF' :
 export const studyRowOf = (o: EmergencyOverlay) => {
   const c = canonicalOverlay(o);
 
-  return { logicalId: logicalId(c.policy), effectiveHash: effectiveHash(c.policy), effective: JSON.stringify(c.policy) };
+  return {
+    logicalId: logicalId(c.policy),
+    effectiveHash: effectiveHash(c.policy),
+    effective: JSON.stringify(c.policy)
+  };
 };
 
 // The identity of a configuration = base identity + overlay: "gep1-" + 16 hex of sha256("gep1#" + base id + "#" +
 // canonical overlay JSON). OFF keeps the base identity unchanged.
 export const overlaidId = (baseId: string, o: EmergencyOverlay | null) =>
-  o === null ? baseId : `gep${OVERLAY_VERSION}-${createHash('sha256').update(`gep${OVERLAY_VERSION}#${baseId}#${overlayJson(o)}`).digest('hex').slice(0, 16)}`;
+  o === null
+    ? baseId
+    : `gep${OVERLAY_VERSION}-${createHash('sha256')
+        .update(`gep${OVERLAY_VERSION}#${baseId}#${overlayJson(o)}`)
+        .digest('hex')
+        .slice(0, 16)}`;

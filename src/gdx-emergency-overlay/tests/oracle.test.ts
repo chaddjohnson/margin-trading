@@ -33,8 +33,10 @@ const oracleLiq = (e: number, interest: number, p: number) => {
 
   return q * (p * (1 - COST / 10000)) - C - interest;
 };
-const oracleTriggers = (e: number, interest: number, p: number, tBps: number) => -oracleLiq(e, interest, p) * 10000 >= tBps * C;
-const oracleInterest = (entrySessionTime: number, sessionTime: number) => C * RATE * ((sessionTime - entrySessionTime) / SECONDS_PER_YEAR);
+const oracleTriggers = (e: number, interest: number, p: number, tBps: number) =>
+  -oracleLiq(e, interest, p) * 10000 >= tBps * C;
+const oracleInterest = (entrySessionTime: number, sessionTime: number) =>
+  C * RATE * ((sessionTime - entrySessionTime) / SECONDS_PER_YEAR);
 const closedFormLevel = (e: number, interest: number, tBps: number) => {
   const q = C / (e * (1 + COST / 10000));
 
@@ -44,7 +46,7 @@ const closedFormLevel = (e: number, interest: number, tBps: number) => {
 // a seeded random walk of sessions (gaps, drifts, wicks), as the study's book tests use
 const randomDays = (seed: number, n = 45): Day[] => {
   let x = seed >>> 0;
-  const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const rnd = () => (x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32;
   let p = 100;
   const out: Day[] = [];
 
@@ -66,7 +68,7 @@ const randomDays = (seed: number, n = 45): Day[] => {
 // Gap some minutes down inside sessions: the bar opens 6 % below the previous close (its low and the session low follow).
 const minuteGaps = (sessions: MarketSession[], seed: number): MarketSession[] => {
   let x = seed >>> 0;
-  const rnd = () => ((x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  const rnd = () => (x = (x * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 
   return sessions.map((m) => {
     if (m.bars.length < 3 || rnd() < 0.5) return m;
@@ -85,7 +87,11 @@ const minuteGaps = (sessions: MarketSession[], seed: number): MarketSession[] =>
 };
 
 const nOriginalGdx = nEmergency().base.cfg!.controls!.books['D1:GDX'] as D1RiskControls2;
-const controlSets: (D1RiskControls2 | null)[] = [nOriginalGdx, null, { protectiveStop: { mode: 'on', stopDistanceTenths: 60, activation: 'entry-day' } }];
+const controlSets: (D1RiskControls2 | null)[] = [
+  nOriginalGdx,
+  null,
+  { protectiveStop: { mode: 'on', stopDistanceTenths: 60, activation: 'entry-day' } }
+];
 const policies: EmergencyPolicy[] = [
   { family: 'AND', tBps: 975, n: 1, rBps: 100 }, // N/emergency
   { family: 'AND', tBps: 700, n: 3, rBps: 400 },
@@ -109,7 +115,13 @@ interface Tally {
 }
 
 // The full check of one book run against the oracle. Returns what was exercised.
-const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy, controls: D1RiskControls2 | null, tally: Tally) => {
+const check = (
+  label: string,
+  sessions: MarketSession[],
+  policy: EmergencyPolicy,
+  controls: D1RiskControls2 | null,
+  tally: Tally
+) => {
   const ds = datasetOf(sessions);
   const b: EmergencyVBook = runD1BookEmergency(ds, 'GDX', grid(), controls, policy, {
     armStart: 0,
@@ -135,16 +147,28 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
 
     assert.ok(g, `${where}: an emergency exit without its trigger log`);
     assert.ok(Math.abs(g.level - lvl) <= 4 * Number.EPSILON * lvl, `${where}: level ${g.level} vs closed form ${lvl}`);
-    assert.ok(oracleTriggers(v.eRaw, interest, g.level, policy.tBps), `${where}: the level does not trigger (inclusive)`);
-    assert.ok(!oracleTriggers(v.eRaw, interest, nextUp(g.level), policy.tBps), `${where}: one ulp above the level still triggers`);
-    assert.equal(g.level, emergencyLevel({ shares: C / (v.eRaw * (1 + COST / 10000)), principal: C, interest, costBps: COST }, policy.tBps));
+    assert.ok(
+      oracleTriggers(v.eRaw, interest, g.level, policy.tBps),
+      `${where}: the level does not trigger (inclusive)`
+    );
+    assert.ok(
+      !oracleTriggers(v.eRaw, interest, nextUp(g.level), policy.tBps),
+      `${where}: one ulp above the level still triggers`
+    );
+    assert.equal(
+      g.level,
+      emergencyLevel({ shares: C / (v.eRaw * (1 + COST / 10000)), principal: C, interest, costBps: COST }, policy.tBps)
+    );
 
     const start = ds.sBarStart[f.s]!;
 
     if (g.kind === 'low') {
       assert.equal(f.raw, g.level, `${where}: a low fill is at the level`);
       assert.ok(ds.bLow[start + f.k]! <= g.level, `${where}: the minute's low did not reach the level`);
-      assert.ok(Math.abs(v.vNet + (policy.tBps * C) / 10000) < 0.005, `${where}: a level fill realizes T × C to the cent (${v.vNet})`);
+      assert.ok(
+        Math.abs(v.vNet + (policy.tBps * C) / 10000) < 0.005,
+        `${where}: a level fill realizes T × C to the cent (${v.vNet})`
+      );
       assert.ok(-v.vNet * 10000 >= policy.tBps * C - 1e-6);
       tally.low++;
     } else if (g.kind === 'gap') {
@@ -171,7 +195,15 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
   type Ev = (typeof b.em.restriction)[number];
   const expected: Partial<Ev>[] = [];
   const spans: { from: number; to: number; fromT: number; toT: number }[] = [];
-  type State = { exitS: number; exitBar: number; exitT: number; openingPrint: boolean; low: number; S: number; newLow: boolean };
+  type State = {
+    exitS: number;
+    exitBar: number;
+    exitT: number;
+    openingPrint: boolean;
+    low: number;
+    S: number;
+    newLow: boolean;
+  };
   let st = null as State | null;
   let next = 0;
 
@@ -186,7 +218,15 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
         assert.equal(st, null, `${where}: an emergency exit while restricted`);
         const e = exits[next++]!;
 
-        st = { exitS: s, exitBar: k, exitT: e.t, openingPrint: k < count && OPENING_PRINT.has(e.execution), low: e.raw, S: 0, newLow: false };
+        st = {
+          exitS: s,
+          exitBar: k,
+          exitT: e.t,
+          openingPrint: k < count && OPENING_PRINT.has(e.execution),
+          low: e.raw,
+          S: 0,
+          newLow: false
+        };
         expected.push({ type: 'restriction armed', date: ds.dates[s]!, exitRaw: e.raw, exitBar: k });
       }
       if (k === count || !st) continue;
@@ -220,9 +260,25 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
       stable = policy.n !== undefined ? st.S >= policy.n : null;
       recovered = policy.rBps !== undefined ? close * 10000 >= st.low * (10000 + policy.rBps) : null;
       release =
-        policy.family === 'STAB' ? stable! : policy.family === 'REC' ? recovered! : policy.family === 'AND' ? stable! && recovered! : stable! || recovered!;
+        policy.family === 'STAB'
+          ? stable!
+          : policy.family === 'REC'
+            ? recovered!
+            : policy.family === 'AND'
+              ? stable! && recovered!
+              : stable! || recovered!;
     }
-    expected.push({ type: 'close', date: ds.dates[s]!, close, low: st.low, S: st.S, stable, recovered, release, complete });
+    expected.push({
+      type: 'close',
+      date: ds.dates[s]!,
+      close,
+      low: st.low,
+      S: st.S,
+      stable,
+      recovered,
+      release,
+      complete
+    });
     st.newLow = false;
     if (release) {
       expected.push({ type: 'restriction released', date: ds.dates[s]!, close, low: st.low, S: st.S });
@@ -243,37 +299,65 @@ const check = (label: string, sessions: MarketSession[], policy: EmergencyPolicy
   // the engine's events of the oracle's kinds, compared field by field (refusals are checked separately below)
   const engine = b.em.restriction.filter((e) => e.type !== 'arming refused (restriction)');
 
-  assert.equal(engine.length, expected.length, `${where}: ${engine.length} engine events vs ${expected.length} oracle events`);
+  assert.equal(
+    engine.length,
+    expected.length,
+    `${where}: ${engine.length} engine events vs ${expected.length} oracle events`
+  );
   expected.forEach((x, i) => {
     const e = engine[i] as unknown as Record<string, unknown>;
 
-    for (const [key, want] of Object.entries(x)) assert.deepEqual(e[key], want, `${where}: event ${i} (${String(x.type)}).${key}`);
+    for (const [key, want] of Object.entries(x))
+      assert.deepEqual(e[key], want, `${where}: event ${i} (${String(x.type)}).${key}`);
     if (x.type === 'new low') tally.newLows++;
   });
 
   // no D1·GDX decision while restricted (after the emergency fill through the release close); refusals only inside
   for (const v of b.trades)
-    for (const sp of spans) assert.ok(!(v.dT > sp.fromT && v.dT <= sp.toT), `${where}: a decision on ${ds.dates[v.dS]} inside a restriction`);
+    for (const sp of spans)
+      assert.ok(!(v.dT > sp.fromT && v.dT <= sp.toT), `${where}: a decision on ${ds.dates[v.dS]} inside a restriction`);
   for (const r of b.em.restriction.filter((e) => e.type === 'arming refused (restriction)')) {
     const s = ds.dates.indexOf(r.date);
 
-    assert.ok(spans.some((sp) => s > sp.from && s <= sp.to), `${where}: a refusal on ${r.date} outside every restriction`);
+    assert.ok(
+      spans.some((sp) => s > sp.from && s <= sp.to),
+      `${where}: a refusal on ${r.date} outside every restriction`
+    );
     tally.refusals++;
   }
 };
 
 test('independent oracle: level, fills and the restriction state machine equal the engine on 400 seeded paths × 6 policies × 3 control sets', (t) => {
-  const tally: Tally = { exits: 0, gap: 0, open: 0, low: 0, entrySession: 0, releases: 0, openAtEnd: 0, newLows: 0, refusals: 0, equalRetests: 0 };
+  const tally: Tally = {
+    exits: 0,
+    gap: 0,
+    open: 0,
+    low: 0,
+    entrySession: 0,
+    releases: 0,
+    openAtEnd: 0,
+    newLows: 0,
+    refusals: 0,
+    equalRetests: 0
+  };
   const paths: [string, MarketSession[]][] = [
     ['crash', pathOf(crash)],
     ['recovery', pathOf(recovery)],
     ['whipsaw', pathOf(whipsaw)],
-    ...Array.from({ length: 357 }, (_, i) => [`random ${7000 + i}`, pathOf(randomDays(7000 + i))] as [string, MarketSession[]]),
+    ...Array.from(
+      { length: 357 },
+      (_, i) => [`random ${7000 + i}`, pathOf(randomDays(7000 + i))] as [string, MarketSession[]]
+    ),
     // intra-session gaps: a minute that OPENS below the previous close (fills at that minute's open)
-    ...Array.from({ length: 40 }, (_, i) => [`minute gaps ${8000 + i}`, minuteGaps(pathOf(randomDays(8000 + i)), 8000 + i)] as [string, MarketSession[]])
+    ...Array.from(
+      { length: 40 },
+      (_, i) =>
+        [`minute gaps ${8000 + i}`, minuteGaps(pathOf(randomDays(8000 + i)), 8000 + i)] as [string, MarketSession[]]
+    )
   ];
 
-  for (const [label, days] of paths) for (const p of policies) for (const c of controlSets) check(label, days, p, c, tally);
+  for (const [label, days] of paths)
+    for (const p of policies) for (const c of controlSets) check(label, days, p, c, tally);
 
   // the oracle actually exercised every rule
   assert.ok(tally.exits > 500, `only ${tally.exits} emergency exits`);
@@ -292,7 +376,15 @@ test('normalization by the modeled principal: any principal gives the same resti
         const interest = principal * RATE * ((days * 86400) / SECONDS_PER_YEAR);
         const x = { shares, principal, interest, costBps: COST };
         const L = emergencyLevel(x, 975);
-        const ref = emergencyLevel({ shares: C / (e * (1 + COST / 10000)), principal: C, interest: C * RATE * ((days * 86400) / SECONDS_PER_YEAR), costBps: COST }, 975);
+        const ref = emergencyLevel(
+          {
+            shares: C / (e * (1 + COST / 10000)),
+            principal: C,
+            interest: C * RATE * ((days * 86400) / SECONDS_PER_YEAR),
+            costBps: COST
+          },
+          975
+        );
         const liq = shares * (L * (1 - COST / 10000)) - principal - interest;
 
         assert.ok(Math.abs(L - ref) <= 8 * Number.EPSILON * ref, `level ${L} vs ${ref} at principal ${principal}`);

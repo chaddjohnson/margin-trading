@@ -11,17 +11,42 @@ import { fixtureDoorOf } from '../../vg-d1-growth-joint/data.ts';
 import { crash, pathOf } from '../../d1-risk-controls/tests/scenarios.ts';
 import { CAPABILITY, CapabilityError, refuseGpuEvaluation, requireOverlayCpuPurpose } from '../capability.ts';
 import { overlayReplay, supportErrors } from '../engine.ts';
-import { OVERLAY_KIND, OverlayError, canonicalOverlay, overlaidId, overlayErrors, overlayJson, parseOverlay, studyRowOf } from '../overlay.ts';
+import {
+  OVERLAY_KIND,
+  OverlayError,
+  canonicalOverlay,
+  overlaidId,
+  overlayErrors,
+  overlayJson,
+  parseOverlay,
+  studyRowOf
+} from '../overlay.ts';
 import { N_EMERGENCY, nEmergency, nEmergencyOverlay, studyRowFigures } from '../portfolio.ts';
 
-const syntheticDoor = (label: string) => fixtureDoorOf(label, { GDX: pathOf(crash), VGT: pathOf(crash.map(() => [100, 100, 100])) });
-const ov = (policy: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({ kind: OVERLAY_KIND, version: 1, book: 'D1:GDX', policy, ...extra });
+const syntheticDoor = (label: string) =>
+  fixtureDoorOf(label, { GDX: pathOf(crash), VGT: pathOf(crash.map(() => [100, 100, 100])) });
+const ov = (policy: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+  kind: OVERLAY_KIND,
+  version: 1,
+  book: 'D1:GDX',
+  policy,
+  ...extra
+});
 
 test('N/emergency: the exact selected study row, identity derived from N/original, provenance and status', () => {
   const o = nEmergencyOverlay();
 
-  assert.deepEqual(o, { kind: 'd1-gdx-emergency-principal-loss', version: 1, book: 'D1:GDX', policy: { family: 'AND', tBps: 975, n: 1, rBps: 100 } });
-  assert.deepEqual(studyRowOf(o), { logicalId: 'E-T0975-AND-n01-r0100', effectiveHash: 'b0b75f91c315d1fa', effective: '{"family":"AND","tBps":975,"n":1,"rBps":100}' });
+  assert.deepEqual(o, {
+    kind: 'd1-gdx-emergency-principal-loss',
+    version: 1,
+    book: 'D1:GDX',
+    policy: { family: 'AND', tBps: 975, n: 1, rBps: 100 }
+  });
+  assert.deepEqual(studyRowOf(o), {
+    logicalId: 'E-T0975-AND-n01-r0100',
+    effectiveHash: 'b0b75f91c315d1fa',
+    effective: '{"family":"AND","tBps":975,"n":1,"rBps":100}'
+  });
 
   const p = nEmergency();
 
@@ -45,7 +70,12 @@ test('N/emergency: the exact selected study row, identity derived from N/origina
 
 test('identity: OFF keeps the base identity; key order and serialization never change it; policies are separated', () => {
   const a = canonicalOverlay(ov({ family: 'AND', tBps: 975, n: 1, rBps: 100 }));
-  const b = canonicalOverlay({ policy: { rBps: 100, n: 1, tBps: 975, family: 'AND' }, book: 'D1:GDX', version: 1, kind: OVERLAY_KIND });
+  const b = canonicalOverlay({
+    policy: { rBps: 100, n: 1, tBps: 975, family: 'AND' },
+    book: 'D1:GDX',
+    version: 1,
+    kind: OVERLAY_KIND
+  });
 
   assert.equal(overlayJson(a), overlayJson(b));
   assert.equal(overlaidId('X', a), overlaidId('X', b));
@@ -70,14 +100,27 @@ test('identity: OFF keeps the base identity; key order and serialization never c
 test('inactive parameters can never alter an identity: the family’s inactive keys are refused, not carried', () => {
   // NONE has neither n nor r, STAB no r, REC no n
   assert.ok(overlayErrors(ov({ family: 'NONE', tBps: 975, n: 1 })).some((e) => /n is not a parameter of NONE/.test(e)));
-  assert.ok(overlayErrors(ov({ family: 'STAB', tBps: 975, n: 1, rBps: 100 })).some((e) => /rBps is not a parameter of STAB/.test(e)));
-  assert.ok(overlayErrors(ov({ family: 'REC', tBps: 975, n: 1, rBps: 100 })).some((e) => /n is not a parameter of REC/.test(e)));
-  assert.deepEqual(canonicalOverlay(ov({ family: 'REC', tBps: 975, rBps: 100 })).policy, { family: 'REC', tBps: 975, rBps: 100 });
+  assert.ok(
+    overlayErrors(ov({ family: 'STAB', tBps: 975, n: 1, rBps: 100 })).some((e) =>
+      /rBps is not a parameter of STAB/.test(e)
+    )
+  );
+  assert.ok(
+    overlayErrors(ov({ family: 'REC', tBps: 975, n: 1, rBps: 100 })).some((e) => /n is not a parameter of REC/.test(e))
+  );
+  assert.deepEqual(canonicalOverlay(ov({ family: 'REC', tBps: 975, rBps: 100 })).policy, {
+    family: 'REC',
+    tBps: 975,
+    rBps: 100
+  });
 });
 
 test('fail closed: unknown keys, other books, versions, kinds and untested parameter values are refused', () => {
   const refused = (x: unknown, re: RegExp) => {
-    assert.ok(overlayErrors(x).some((e) => re.test(e)), `${JSON.stringify(x)} should be refused (${overlayErrors(x).join('; ')})`);
+    assert.ok(
+      overlayErrors(x).some((e) => re.test(e)),
+      `${JSON.stringify(x)} should be refused (${overlayErrors(x).join('; ')})`
+    );
     assert.throws(() => canonicalOverlay(x), OverlayError);
   };
 
@@ -114,7 +157,11 @@ test('unsupported evaluation combinations are explained and refused before any e
   const door = syntheticDoor('nem-support');
 
   assert.throws(
-    () => overlayReplay(door, nEmergency().subject, { purpose: 'parity-test', options: { enabled: { 'G:GDX': false }, wholeShares: true } }),
+    () =>
+      overlayReplay(door, nEmergency().subject, {
+        purpose: 'parity-test',
+        options: { enabled: { 'G:GDX': false }, wholeShares: true }
+      }),
     /unsupported combination: whole shares/
   );
 });
@@ -131,13 +178,29 @@ test('capability: official optimization and GPU requests are refused explicitly;
     return 'accepted';
   };
 
-  assert.equal(code(() => requireOverlayCpuPurpose('official-optimization', env())), 'OVERLAY_OFFICIAL_REFUSED');
-  assert.equal(code(() => requireOverlayCpuPurpose('strategy-lab', env('official-optimization'))), 'OVERLAY_OFFICIAL_REFUSED');
-  assert.equal(code(() => requireOverlayCpuPurpose(undefined, env())), 'OVERLAY_PURPOSE_REQUIRED');
-  assert.equal(code(() => requireOverlayCpuPurpose('benchmark', env())), 'OVERLAY_PURPOSE_REFUSED');
-  for (const p of ['strategy-lab', 'cpu-reference', 'diagnostic', 'parity-test']) assert.equal(requireOverlayCpuPurpose(p, env()), p);
+  assert.equal(
+    code(() => requireOverlayCpuPurpose('official-optimization', env())),
+    'OVERLAY_OFFICIAL_REFUSED'
+  );
+  assert.equal(
+    code(() => requireOverlayCpuPurpose('strategy-lab', env('official-optimization'))),
+    'OVERLAY_OFFICIAL_REFUSED'
+  );
+  assert.equal(
+    code(() => requireOverlayCpuPurpose(undefined, env())),
+    'OVERLAY_PURPOSE_REQUIRED'
+  );
+  assert.equal(
+    code(() => requireOverlayCpuPurpose('benchmark', env())),
+    'OVERLAY_PURPOSE_REFUSED'
+  );
+  for (const p of ['strategy-lab', 'cpu-reference', 'diagnostic', 'parity-test'])
+    assert.equal(requireOverlayCpuPurpose(p, env()), p);
   assert.equal(requireOverlayCpuPurpose(undefined, env('cpu-reference')), 'cpu-reference');
-  assert.equal(code(() => refuseGpuEvaluation(nEmergencyOverlay(), 'an EvalLab item')), 'OVERLAY_GPU_UNSUPPORTED');
+  assert.equal(
+    code(() => refuseGpuEvaluation(nEmergencyOverlay(), 'an EvalLab item')),
+    'OVERLAY_GPU_UNSUPPORTED'
+  );
   assert.doesNotThrow(() => refuseGpuEvaluation(null));
   assert.equal(CAPABILITY.gpu.status, 'refused');
   assert.equal(CAPABILITY.officialOptimization.status, 'refused');
@@ -145,14 +208,20 @@ test('capability: official optimization and GPU requests are refused explicitly;
   // the replay itself refuses an official purpose before reading anything
   const door = syntheticDoor('nem-official');
 
-  assert.throws(() => overlayReplay(door, nEmergency().subject, { purpose: 'official-optimization' }), /OVERLAY_OFFICIAL_REFUSED/);
+  assert.throws(
+    () => overlayReplay(door, nEmergency().subject, { purpose: 'official-optimization' }),
+    /OVERLAY_OFFICIAL_REFUSED/
+  );
   assert.throws(() => overlayReplay(door, nEmergency().subject, { purpose: '' }), /OVERLAY_PURPOSE_REQUIRED/);
 });
 
 test('the overlay cannot be smuggled into the official configuration forms: RC 2 and the Assignment 3 Cfg', () => {
   const n = nEmergency();
   const controls = n.base.cfg!.controls!;
-  const smuggled = { ...controls, books: { ...controls.books, 'D1:GDX': { ...controls.books['D1:GDX'], emergency: { tBps: 975 } } } };
+  const smuggled = {
+    ...controls,
+    books: { ...controls.books, 'D1:GDX': { ...controls.books['D1:GDX'], emergency: { tBps: 975 } } }
+  };
 
   assert.throws(() => validateRiskConfig2(smuggled), /unknown key "emergency"/);
   assert.throws(() => validateRiskConfig2({ ...controls, emergency: n.overlay }), /unknown key "emergency"/);
@@ -167,7 +236,9 @@ test('the overlay cannot be smuggled into the official configuration forms: RC 2
 
 test('the overlay and the study engine are outside the GPU compatibility manifest and the enforcement group', () => {
   const m = compatManifest();
-  const pinned = [...m.cpu.files, ...m.cuda.files, ...m.host.files, ...policySources(ENFORCEMENT_EXTRAS).files].map((f) => f.path);
+  const pinned = [...m.cpu.files, ...m.cuda.files, ...m.host.files, ...policySources(ENFORCEMENT_EXTRAS).files].map(
+    (f) => f.path
+  );
 
   for (const f of pinned) {
     assert.ok(!f.startsWith('src/gdx-emergency-overlay/'), f);

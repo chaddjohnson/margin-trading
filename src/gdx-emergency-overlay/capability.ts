@@ -14,14 +14,21 @@ import { type EmergencyOverlay, OVERLAY_KIND } from './overlay.ts';
 
 export const CAPABILITY = {
   feature: OVERLAY_KIND,
-  cpu: { status: 'supported', purposes: ['strategy-lab', 'cpu-reference', 'diagnostic', 'parity-test'] as ExecutionPurpose[] },
-  officialOptimization: { status: 'refused', reason: 'the overlay is outside every optimization genome and official evaluation is GPU-only' },
+  cpu: {
+    status: 'supported',
+    purposes: ['strategy-lab', 'cpu-reference', 'diagnostic', 'parity-test'] as ExecutionPurpose[]
+  },
+  officialOptimization: {
+    status: 'refused',
+    reason: 'the overlay is outside every optimization genome and official evaluation is GPU-only'
+  },
   gpu: { status: 'refused', reason: 'no CUDA implementation, capability bit or parity evidence exists for the overlay' }
 } as const;
 
 export class CapabilityError extends Error {
   constructor(
-    readonly code: 'OVERLAY_OFFICIAL_REFUSED' | 'OVERLAY_GPU_UNSUPPORTED' | 'OVERLAY_PURPOSE_REQUIRED' | 'OVERLAY_PURPOSE_REFUSED',
+    readonly code:
+      'OVERLAY_OFFICIAL_REFUSED' | 'OVERLAY_GPU_UNSUPPORTED' | 'OVERLAY_PURPOSE_REQUIRED' | 'OVERLAY_PURPOSE_REFUSED',
     message: string
   ) {
     super(`${code}: ${message}`);
@@ -30,18 +37,30 @@ export class CapabilityError extends Error {
 
 // The purpose a CPU evaluation of an overlay runs under: explicit, non-official and one of the supported ones. An
 // official process (GPU_POLICY_PURPOSE=official-optimization) can never evaluate the overlay, whatever the caller passes.
-export const requireOverlayCpuPurpose = (purpose: string | null | undefined, env: NodeJS.ProcessEnv = process.env): ExecutionPurpose => {
+export const requireOverlayCpuPurpose = (
+  purpose: string | null | undefined,
+  env: NodeJS.ProcessEnv = process.env
+): ExecutionPurpose => {
   const fromEnv = declaredPurpose(null, env);
 
   if (fromEnv === 'official-optimization' || purpose === 'official-optimization')
-    throw new CapabilityError('OVERLAY_OFFICIAL_REFUSED', `${OVERLAY_KIND} cannot take part in official optimization (${CAPABILITY.officialOptimization.reason})`);
+    throw new CapabilityError(
+      'OVERLAY_OFFICIAL_REFUSED',
+      `${OVERLAY_KIND} cannot take part in official optimization (${CAPABILITY.officialOptimization.reason})`
+    );
 
   const p = declaredPurpose(purpose ?? null, env);
 
   if (p === null)
-    throw new CapabilityError('OVERLAY_PURPOSE_REQUIRED', `an evaluation with ${OVERLAY_KIND} needs an explicit non-official purpose (${CAPABILITY.cpu.purposes.join(', ')}; ${PURPOSE_ENV})`);
+    throw new CapabilityError(
+      'OVERLAY_PURPOSE_REQUIRED',
+      `an evaluation with ${OVERLAY_KIND} needs an explicit non-official purpose (${CAPABILITY.cpu.purposes.join(', ')}; ${PURPOSE_ENV})`
+    );
   if (!NON_OFFICIAL.includes(p) || !CAPABILITY.cpu.purposes.includes(p))
-    throw new CapabilityError('OVERLAY_PURPOSE_REFUSED', `purpose ${p} is not supported for ${OVERLAY_KIND} (${CAPABILITY.cpu.purposes.join(', ')})`);
+    throw new CapabilityError(
+      'OVERLAY_PURPOSE_REFUSED',
+      `purpose ${p} is not supported for ${OVERLAY_KIND} (${CAPABILITY.cpu.purposes.join(', ')})`
+    );
   return p;
 };
 
@@ -49,5 +68,8 @@ export const requireOverlayCpuPurpose = (purpose: string | null | undefined, env
 // ends here: there is no GPU form of the overlay, and evaluating the base configuration instead would silently drop it.
 export const refuseGpuEvaluation = (overlay: EmergencyOverlay | null, what = 'a GPU evaluation'): void => {
   if (overlay === null) return;
-  throw new CapabilityError('OVERLAY_GPU_UNSUPPORTED', `${what} of a configuration with ${OVERLAY_KIND} is refused: ${CAPABILITY.gpu.reason}; evaluate it on the CPU under a non-official purpose`);
+  throw new CapabilityError(
+    'OVERLAY_GPU_UNSUPPORTED',
+    `${what} of a configuration with ${OVERLAY_KIND} is refused: ${CAPABILITY.gpu.reason}; evaluate it on the CPU under a non-official purpose`
+  );
 };

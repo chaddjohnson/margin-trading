@@ -2,14 +2,14 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T14:25Z (clock, UTC). **Status: INCOMPLETE** — stages 1–3 complete; stage 4 (production
-  module tests, CLI, Strategy Lab) in progress.
+- **Updated:** 2026-12-03T14:26Z (clock, UTC). **Status: INCOMPLETE** — stages 1–4 complete; stage 5 (verification: e2e running in unit
+  `nem-e2e`, then final evidence regeneration, full npm test, parity script, GPU verifier) in progress.
 - **Authority:** `BRIEF.md` (this directory; sha256 `14e37196f95ae1bccc7023f919fffee0cd61f72f7a5d9c36e9ba2700fa8e477d`,
   the user's assignment "Adopt N/original GDX emergency protection", configuration A `E-T0975-AND-n01-r0100`).
   Reference study: `research/d1-gdx-emergency-protection/` on branch `research/d1-gdx-emergency-protection` `d6d4a7cc`
   (PROTOCOL.md `0e92c95c…`, amendments O1 + E1, final manifest `b348bd15…`).
 - **Running:** nothing of this task.
-- **Next:** tests of `src/gdx-emergency-overlay/`, then `tools/manual-eval/pooled.ts` (N/emergency subject), then Strategy Lab.
+- **Next:** after e2e: regenerate evidence (verify-replay, CLI runs, e1-reconcile), `npm test` in a unit (sandbox), portfolio-parity, verify-acceptance; then commit, push, merge.
 
 ## Environment
 
@@ -56,11 +56,16 @@
 | 1 | Isolation audit, reading, design, worktree | complete | this file |
 | 2 | Merge the sealed study into the feature branch; verify seals | complete | merge `226a1af2` (tree = d6d4a7cc's); 6/6 seals; code digest f84d59f7… re-verified |
 | 3 | Reference reproduction of the study's BASE + selected row details (DEV, VAL, FINAL) | complete | `tools/n-emergency/repro-study-rows.sh` in scratch worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (unit nem-repro, 42 s); 6/6 details = pinned sha256 (`evidence/reference-details/`); production path `tools/n-emergency/verify-replay.ts`: 6/6 BYTE-IDENTICAL, OFF parity exact (`evidence/replay-verification.json`) |
-| 4 | Production module, CLI, Strategy Lab integration, tests | not started | |
-| 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | not started | |
+| 4 | Production module, CLI, Strategy Lab integration, tests | complete | `src/gdx-emergency-overlay/` (+ tests 19), `tools/manual-eval/pooled.ts`, Strategy Lab catalog/bridge/ledgers/types/UI + tests; catalog: 6 existing entries byte-identical |
+| 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | running | app vitest 337 pass / 2 skip / 0 fail; e2e unit `nem-e2e` (log scratchpad e2e.log); E1 32/32 |
 | 6 | Commit, push, merge into main, push, verify | not started | |
 | 7 | Strategy Lab release deployment | not started | |
 | 8 | ZIP handoff, cleanup, final report | not started | |
+
+## Running work
+
+- Unit `nem-e2e` (Playwright, scratch dist `$SCRATCH/dist`, port 5299, temp state); started 14:23Z. Finished = unit inactive; results in the scratchpad `e2e.log`.
+- Scratch reproduction worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (sparse, 376 MB): remove at cleanup.
 
 ## Guards
 

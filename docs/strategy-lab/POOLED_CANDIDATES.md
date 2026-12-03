@@ -1,8 +1,8 @@
 # Strategy Lab — pooled portfolio candidates
 
 **Priority 6** (brief: [`brief/2026-11-11-pooled-candidate-viewing-brief.md`](brief/2026-11-11-pooled-candidate-viewing-brief.md)).
-The **Portfolios** tab lets you pick one of the frozen D1 + Growth portfolio candidates (the five of Priority 6 and, from
-2026-11-27, **N/original**) and inspect its **actual funded trades**, D1 and Growth together, on VGT and GDX. Each
+The **Portfolios** tab lets you pick one of the frozen D1 + Growth portfolio candidates (the five of Priority 6, from
+2026-11-27 **N/original** and from 2026-12-03 **N/emergency**) and inspect its **actual funded trades**, D1 and Growth together, on VGT and GDX. Each
 candidate is ONE replay of the research engine with one shared $100,000 pool, the same replay the research studies ran,
 over ONE **evaluation window**: its research window (the default), all available data, or a custom window (§3a).
 
@@ -65,6 +65,7 @@ order, which is not a safety ranking.
 | 4 | **VGT-only: D1 primary + Growth #4** (`vgt-d1-g4`) | Standalone VGT D1 primary `d1-ebc9f639b3` [216,3,73,8,74,29,90,60] + Growth #4; architecture A, D1 first; no GDX | Priority 2 joint `04741779be90e639`, P3 quad `dbe7be81867b739a` | Priority 2 `FROZEN_SELECTION.json` control; Priority 3 `CONTROL_MANIFEST.json` `p2:primary+g4` |
 | 5 | **VGT-only: D1 primary + Growth 08500a60** (`vgt-d1-g085`) | The same D1 primary + Growth `08500a60ec56cfae` (50% sale at the first trailing-stop event; the remainder exits on one close below its 160-session SMA, or its initial stop) | Priority 2 joint `a8833010dd6f9c30`, P3 quad `51da785f9a3b5f26` | Priority 2 control; Priority 3 `p2:primary+g085` |
 | 6 | **N/original** (`n-original`, added 2026-11-27) | D1·GDX [277,2,61,13,232,24,152,10] + D1·VGT [237,2,73,15,70,42,103,41] with RC 2 controls (D1·GDX: 15.9% protective stop, adaptive hold to 28 days at 7.0% progress, decline gate 3 losses / 70% / ≤ 60 sessions; D1·VGT: 12.0% protective stop) + VGT Growth `134e40dc8739b464`; GDX Growth OFF; L0; cell GD1.VB0 | Assignment 3 cfg `rc1-f1a8b57cb02455c3`, Priority 3 quad `ebde8a24d63a0211` | `research/vg-l0-full-joint/FROZEN_SELECTION.json` `finalists[C24/informed/GD.VB/R2#1 profit]`; targets from its FULL validation row and the risk-metrics G0 parity (`research/vg-l0-risk-metrics/results/baseline/parity.json`); the preferred research incumbent after P5-NS. Engine: the risk-metrics replay (RC 2 `runWithControls2` on Priority 3's books and pool), exactly `npm run manual-eval`'s; the runner re-checks the entry against the sealed subject |
+| 7 | **N/emergency** (`n-emergency`, added 2026-12-03) | **N/original exactly** + ONE D1·GDX emergency overlay `E-T0975-AND-n01-r0100`: a 9.75% liquidation-equivalent principal-loss stop (costs and accrued interest included; active after the entry fill through calendar age ≤ the effective maximum losing hold, 13 d or 28 d after the +7% latch) whose execution — FUNDED or VIRTUAL ONLY — restricts new D1·GDX entries until one completed session without a strictly new low AND a close ≥ 1.00% above the episode low. **User-selected capital protection; not statistically qualified or prospectively proven** | configuration `gep1-8776bac1b9faf51a` (= base `rc1-f1a8b57cb02455c3` + the canonical overlay); study row `E-T0975-AND-n01-r0100`, effective hash `b0b75f91c315d1fa` | Base: as N/original. Overlay: `research/d1-gdx-emergency-protection` (sealed grid row; `src/gdx-emergency-overlay/`). Targets: the study's sealed validation figures of the row and its row signature (`signatureFormat: d1gep-row`); ledger: the recovered validation detail (= the sealed row-detail pin). Engine `rc2-emergency-replay`: `src/gdx-emergency-overlay/engine.ts overlayReplay` (the sealed study engine on D1·GDX; every other book, the pool and the record unchanged), exactly `npm run manual-eval -- --subject "N/emergency"`'s |
 
 Distinctions the catalog enforces:
 - **VG #2 Balanced** is Study 8 `S8-VG-F24-3` (`s8-vg-balanced`), not Study 7's pool.
@@ -150,7 +151,14 @@ parameter = the research window, so every earlier link and the catalog's benchma
     before any data are read.
   - The VGT-only candidates read the two-symbol door too, so their All endpoint is the common one.
 - **Engines.** The five Priority 6 candidates run on 5B's `runLife(…, 'L0')` as before. N/original runs on the
-  risk-metrics replay (`engine.kind: rc2-replay`). Every window uses the candidate's unchanged engine and parameters,
+  risk-metrics replay (`engine.kind: rc2-replay`). N/emergency (`engine.kind: rc2-emergency-replay`) runs N/original's
+  books with D1·GDX on the sealed emergency engine (`src/gdx-emergency-overlay/engine.ts`, purpose `strategy-lab`, CPU
+  only) and adds `metrics.emergency`: the emergency ledger of the whole run and of the reporting window (every emergency
+  exit labelled FUNDED — a funded lot was sold, portfolio P&L — or VIRTUAL ONLY — an unfunded shadow trade, no sale, no
+  P&L — and every restriction with its refused D1·GDX sessions, its release close and eligibility date, or "open at the
+  end"). The Portfolios view shows it in the **Emergency protection (D1·GDX)** panel, with the candidate's
+  capital-protection status badge; the CLI writes the same object (`summary.json` `emergency`, `emergency.json`), and the
+  tests compare the two field by field (`tests/portfolio-emergency.test.ts`). Every window uses the candidate's unchanged engine and parameters,
   and the catalog is never modified by a replay.
 - **Requested versus evaluated dates of single-symbol runs.**
   - The run header and the Parameters panel show the sessions the runner evaluated (`shared/run-window.ts`, from the

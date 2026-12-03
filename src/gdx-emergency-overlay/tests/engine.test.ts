@@ -10,6 +10,11 @@ import { fixtureDoorOf } from '../../vg-d1-growth-joint/data.ts';
 import type { EvalOptions } from '../../vg-d1-growth-joint/evaluate.ts';
 import { replay as rc2Replay } from '../../vg-l0-risk-metrics/engine.ts';
 import { booksOfRow, clearFixedBooks } from '../../d1-gdx-emergency-protection/run.ts';
+import { runD1BookEmergency } from '../../d1-gdx-emergency-protection/book.ts';
+import { runD1BookRc2 } from '../../d1-risk-controls-rc2/book.ts';
+import type { D1RiskControls2 } from '../../d1-risk-controls-rc2/config.ts';
+import { datasetOf } from '../../d1-risk-controls/tests/fixtures.ts';
+import { baseFriction } from '../../vg-d1-growth-joint/books.ts';
 import { overlayReplay } from '../engine.ts';
 import { emergencyLedgerOf, ledgerInWindow } from '../ledger.ts';
 import { nEmergency } from '../portfolio.ts';
@@ -21,13 +26,21 @@ const base = { quad: { ...n.subject.base.quad, d1: { GDX: grid(), VGT: grid() } 
 const options: EvalOptions = { enabled: { 'G:GDX': false, 'G:VGT': false } };
 // VGT flat (never trades) / VGT dips one session before GDX and then holds the slot in profit to the end
 const vgtFlat: Day[] = crash.map(() => flat(100));
-const vgtHolds: Day[] = [flat(100), flat(100), flat(100), { open: 95, closes: [95, 89.5, 89, 90, 90.5] }, ...Array.from({ length: crash.length - 4 }, (_, i) => flat(91 + i * 0.3))];
+const vgtHolds: Day[] = [
+  flat(100),
+  flat(100),
+  flat(100),
+  { open: 95, closes: [95, 89.5, 89, 90, 90.5] },
+  ...Array.from({ length: crash.length - 4 }, (_, i) => flat(91 + i * 0.3))
+];
 const doorOf = (label: string, vgt: Day[]) => fixtureDoorOf(label, { GDX: pathOf(crash), VGT: pathOf(vgt) });
-const run = (door: ReturnType<typeof doorOf>, on: boolean) => overlayReplay(door, { base, overlay: on ? n.overlay : null }, { purpose: 'parity-test', options });
+const run = (door: ReturnType<typeof doorOf>, on: boolean) =>
+  overlayReplay(door, { base, overlay: on ? n.overlay : null }, { purpose: 'parity-test', options });
 const book = (x: ReturnType<typeof run>, b: string) => x.books.find((y) => y.book === b)!;
 const stripEm = <T extends object>(b: T) => {
-  const { em: _e, ...rest } = b as T & { em?: unknown };
+  const { em, ...rest } = b as T & { em?: unknown };
 
+  void em;
   return rest;
 };
 
@@ -37,12 +50,20 @@ test('OFF is the existing path exactly; the study engine with no policy equals i
     const off = run(door, false);
     const ref = rc2Replay(door, base, options);
 
-    assert.ok(isDeepStrictEqual({ ...off, overlay: undefined, gdx: undefined, purpose: undefined }, { ...ref, overlay: undefined, gdx: undefined, purpose: undefined }));
+    assert.ok(
+      isDeepStrictEqual(
+        { ...off, overlay: undefined, gdx: undefined, purpose: undefined },
+        { ...ref, overlay: undefined, gdx: undefined, purpose: undefined }
+      )
+    );
     clearFixedBooks();
     const s = booksOfRow(door, { id: 't', cfg: null, quad: base.quad, controls } as never, null, options);
 
     clearFixedBooks();
-    assert.ok(isDeepStrictEqual(s.books.map(stripEm), ref.books), 'the study engine with policy null differs from RC 2');
+    assert.ok(
+      isDeepStrictEqual(s.books.map(stripEm), ref.books),
+      'the study engine with policy null differs from RC 2'
+    );
   }
 });
 
@@ -90,7 +111,10 @@ test('funded activation: the funded lot is sold by the emergency exit itself —
   assert.ok(!book(on, 'D1:GDX').trades.some((t) => door.dates[t.dS] === '2021-03-11'));
   assert.equal(L.episodes[0]!.released!.date, '2021-03-11');
   assert.equal(L.episodes[0]!.released!.eligibleFrom, '2021-03-12');
-  assert.deepEqual(L.episodes[0]!.refusals.map((r) => r.date), ['2021-03-10', '2021-03-11']);
+  assert.deepEqual(
+    L.episodes[0]!.refusals.map((r) => r.date),
+    ['2021-03-10', '2021-03-11']
+  );
   // D1·VGT's virtual book is untouched
   assert.deepEqual(book(on, 'D1:VGT'), book(off, 'D1:VGT'));
 });
@@ -140,4 +164,31 @@ test('reporting windows restrict the ledger without changing the run; determinis
   assert.equal(w.counts.restrictionActivations, 1);
   assert.equal(w.exits[0]!.session, '2021-03-18');
   assert.equal(ledgerInWindow(L, door.from, door.to).counts.emergencyExits, L.counts.emergencyExits);
+});
+
+test('precedence: a gap through an ACTIVE trailing stop and the emergency level keeps the trailing-stop exit and arms nothing', () => {
+  // a dip-buy at ~90 (day 5), a rise to 98 (the net-profit trailing stop becomes active), then a gap to 78 — below the
+  // 9.75 % level (~81.7) and below the trailing stop: RC 1's precedence keeps the active trailing stop's opening print
+  const days: Day[] = [
+    ...crash.slice(0, 5),
+    { open: 91, closes: [93, 96, 98] },
+    { open: 78, closes: [78, 77] },
+    flat(77),
+    flat(77)
+  ];
+  const ds = datasetOf(pathOf(days));
+  const opts = { armStart: 0, accountingStart: 0, endIndex: ds.sessionCount - 1, friction: baseFriction };
+  const gdxControls = controls.books['D1:GDX'] as D1RiskControls2;
+  const on = runD1BookEmergency(ds, 'GDX', grid(), gdxControls, n.overlay.policy, opts);
+  const off = runD1BookRc2(ds, 'GDX', grid(), gdxControls, opts);
+  const t = on.trades[0]!;
+
+  assert.equal(t.fills[0]!.reason, 'trailing stop gap');
+  assert.equal(t.fills[0]!.raw, 78);
+  assert.deepEqual(on.trades, off.trades);
+  assert.equal(on.em.summary.emergencyExits, 0);
+  assert.equal(on.em.summary.restrictionActivations, 0);
+  assert.ok(on.em.trades[0]!.activeSessions > 0, 'the emergency stop was active on that session');
+  // the gap went through the level: had the trailing stop not been active, it would have been an emergency exit
+  assert.ok(78 <= on.em.trades[0]!.lastActiveLevel!);
 });

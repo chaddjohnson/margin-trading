@@ -40,6 +40,7 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 | Swing-low entry mode; gross-breakeven stop policy | strategy.ts 'swing', 'breakeven' | — | `D1_SWING`, `D1_BREAKEVEN` | refused (not reachable by the optimizer's genome) |
 | RC per-trade rows and event log (RcLog2 detail) | RcLog2 | — | — | CPU only (diagnostic detail; the records read only the counters) |
 | Trading-session hold unit | research/vg-l0-session-hold branch | — | `SESSION_HOLD_UNIT` | refused (not on this branch) |
+| D1·GDX emergency principal-loss stop + post-emergency restriction (N/emergency, 2026-12-03) | the sealed study engine `src/d1-gdx-emergency-protection/book.ts` through `src/gdx-emergency-overlay/` (overlay schema, capability guard, engine wrapper, ledger) | — | — | **CPU only** (Strategy Lab and `npm run manual-eval`, purposes strategy-lab / cpu-reference / diagnostic / parity-test). Not part of any genome or of the official Task; `requireOverlayCpuPurpose` refuses official optimization, `refuseGpuEvaluation` every GPU request, `validateRiskConfig2` an attempt to embed it in RC 2 controls; no file of the compatibility manifest or enforcement group changed (tests: `src/gdx-emergency-overlay/tests/overlay.test.ts`). A CUDA port, capability bit and parity evidence would be needed before any official study could reach it |
 
 ## Growth 1.4.0 books (both symbols)
 

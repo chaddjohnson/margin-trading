@@ -67,6 +67,13 @@ const detailOf = (rec: Record<string, unknown>, studyDoorName: string) => {
   return { detail: { ...d, door: { ...door, name: studyDoorName } }, productionDoorName: door.name };
 };
 
+const withoutEm = <T extends object>(b: T) => {
+  const { em, ...rest } = b as T & { em?: unknown };
+
+  void em;
+  return rest;
+};
+
 const planOf = (kind: keyof typeof maps): ManualRunPlan =>
   kind === 'VAL'
     ? planManualRun({ mode: 'research' }, 'continuous')
@@ -96,7 +103,7 @@ for (const kind of ['DEV', 'VAL', 'FINAL'] as const) {
   const offParity = {
     result: isDeepStrictEqual(off.result, baseRun.result),
     record: isDeepStrictEqual(off.rec, baseRun.rec),
-    books: isDeepStrictEqual(off.books, baseRun.books.map((b) => (b.book === 'D1:GDX' ? (({ em: _e, ...rest }) => rest)(b as typeof b & { em: unknown }) : b)))
+    books: isDeepStrictEqual(off.books, baseRun.books.map((b) => (b.book === 'D1:GDX' ? withoutEm(b) : b)))
   };
   const ctx = baseContextOf(baseRun);
 

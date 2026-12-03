@@ -80,7 +80,7 @@ describe.skipIf(!hasData)('N/emergency: the CLI and Strategy Lab agree; the seal
       '2026-11-24'
     ]);
     // the funded emergency exits are executed exit events; a virtual-only exit is never a chart fill
-    expect(a.events.filter((e) => e.kind === 'executed_exit' && /emergency stop/.test(e.reason))).toHaveLength(2);
+    expect(a.events.filter((e) => e.kind === 'executed_exit' && /emergency stop/.test(e.reason ?? ''))).toHaveLength(2);
     expect(validateEvents(a.events, RID, entry.symbols)).toEqual([]);
   });
 

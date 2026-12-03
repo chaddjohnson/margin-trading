@@ -66,7 +66,8 @@ export const overlayReplay = (
   const options = run.options ?? vOptions;
   const boundaries = run.boundaries ?? [];
 
-  if (subject.overlay === null) return { ...rc2Replay(door, subject.base, options, boundaries), overlay: null, gdx: null, purpose };
+  if (subject.overlay === null)
+    return { ...rc2Replay(door, subject.base, options, boundaries), overlay: null, gdx: null, purpose };
 
   const overlay = canonicalOverlay(subject.overlay);
   const o: EvalOptions = { ...options, ...(boundaries.length ? { boundaries } : {}) };
@@ -75,7 +76,12 @@ export const overlayReplay = (
   if (errors.length) throw new OverlayError(`unsupported combination: ${errors.join('; ')}`);
 
   // the study's assembly reads only quad and controls of its subject
-  const s = { id: 'overlay', cfg: null, quad: subject.base.quad, controls: subject.base.controls } as unknown as StudySubject;
+  const s = {
+    id: 'overlay',
+    cfg: null,
+    quad: subject.base.quad,
+    controls: subject.base.controls
+  } as unknown as StudySubject;
 
   clearFixedBooks(); // the study keeps the unchanged books per door in a module cache: never carried across replays
   try {

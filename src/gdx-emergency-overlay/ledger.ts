@@ -63,12 +63,40 @@ export interface RestrictionClose {
 }
 
 export interface RestrictionEpisode {
-  armed: { date: string; utc: string | null; et: string | null; trade: number; scope: Scope; lot: number | null; exitRaw: number; execution: string; declineGateBlocked: boolean };
+  armed: {
+    date: string;
+    utc: string | null;
+    et: string | null;
+    trade: number;
+    scope: Scope;
+    lot: number | null;
+    exitRaw: number;
+    execution: string;
+    declineGateBlocked: boolean;
+  };
   newLows: number;
   low: number; // the episode low at the end of the episode (or of the run)
-  refusals: { date: string; firstUtc: string | null; lastUtc: string | null; setup: string; close: number; minutes: number; declineGateBlocked: boolean }[];
+  refusals: {
+    date: string;
+    firstUtc: string | null;
+    lastUtc: string | null;
+    setup: string;
+    close: number;
+    minutes: number;
+    declineGateBlocked: boolean;
+  }[];
   closes: RestrictionClose[];
-  released: { date: string; utc: string | null; reason: string; close: number; low: number; S: number; R: number; ageSessions: number; eligibleFrom: string | null } | null;
+  released: {
+    date: string;
+    utc: string | null;
+    reason: string;
+    close: number;
+    low: number;
+    S: number;
+    R: number;
+    ageSessions: number;
+    eligibleFrom: string | null;
+  } | null;
   openAtEnd: { date: string; ageSessions: number; low: number; S: number; R: number | null } | null;
 }
 
@@ -123,7 +151,11 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
   const allocatorOf = (trade: number) => {
     const f = fundingOf.get(trade);
 
-    return !f ? 'no funding decision (the pool never saw an executable entry)' : f.outcome === 'granted' ? 'granted' : `refused: ${f.reason} (held by ${f.occupant})`;
+    return !f
+      ? 'no funding decision (the pool never saw an executable entry)'
+      : f.outcome === 'granted'
+        ? 'granted'
+        : `refused: ${f.reason} (held by ${f.occupant})`;
   };
   const nextSession = (date: string) => {
     const i = door.dates.indexOf(date);
@@ -141,7 +173,8 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
     const p = prov.get(t.trade)!;
     const lot = lotOf.get(t.trade) ?? null;
 
-    if (!isEmergency(p.exitReason)) throw new Error(`trade ${t.trade}: a trigger without an emergency exit (${p.exitReason})`);
+    if (!isEmergency(p.exitReason))
+      throw new Error(`trade ${t.trade}: a trigger without an emergency exit (${p.exitReason})`);
     if (lot && !lot.fills.some((f) => !f.partial && f.reason === p.exitReason && f.t === p.exitTime))
       throw new Error(`lot ${lot.id}: its final fill is not the virtual trade’s emergency exit`);
     exits.push({
@@ -186,7 +219,17 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
       const lot = lotOf.get(e.trade) ?? null;
 
       ep = {
-        armed: { date: e.date, utc: utc(e.t), et: etOf(e.t), trade: e.trade, scope: lot ? 'funded' : 'virtual', lot: lot?.id ?? null, exitRaw: e.exitRaw, execution: e.execution, declineGateBlocked: e.gateBlocked },
+        armed: {
+          date: e.date,
+          utc: utc(e.t),
+          et: etOf(e.t),
+          trade: e.trade,
+          scope: lot ? 'funded' : 'virtual',
+          lot: lot?.id ?? null,
+          exitRaw: e.exitRaw,
+          execution: e.execution,
+          declineGateBlocked: e.gateBlocked
+        },
         newLows: 0,
         low: e.exitRaw,
         refusals: [],
@@ -202,11 +245,39 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
       ep.newLows++;
       ep.low = e.low;
     } else if (e.type === 'close')
-      ep.closes.push({ date: e.date, close: e.close, low: e.low, S: e.S, R: e.R, stable: e.stable, recovered: e.recovered, release: e.release, complete: e.complete });
+      ep.closes.push({
+        date: e.date,
+        close: e.close,
+        low: e.low,
+        S: e.S,
+        R: e.R,
+        stable: e.stable,
+        recovered: e.recovered,
+        release: e.release,
+        complete: e.complete
+      });
     else if (e.type === 'arming refused (restriction)')
-      ep.refusals.push({ date: e.date, firstUtc: utc(e.t), lastUtc: utc(e.lastT), setup: e.kind, close: e.close, minutes: e.minutes, declineGateBlocked: e.gateBlocked });
+      ep.refusals.push({
+        date: e.date,
+        firstUtc: utc(e.t),
+        lastUtc: utc(e.lastT),
+        setup: e.kind,
+        close: e.close,
+        minutes: e.minutes,
+        declineGateBlocked: e.gateBlocked
+      });
     else if (e.type === 'restriction released') {
-      ep.released = { date: e.date, utc: utc(e.t), reason: e.reason, close: e.close, low: e.low, S: e.S, R: e.R, ageSessions: e.age, eligibleFrom: nextSession(e.date) };
+      ep.released = {
+        date: e.date,
+        utc: utc(e.t),
+        reason: e.reason,
+        close: e.close,
+        low: e.low,
+        S: e.S,
+        R: e.R,
+        ageSessions: e.age,
+        eligibleFrom: nextSession(e.date)
+      };
       ep.low = e.low;
       ep = null;
     } else if (e.type === 'restriction open at end') {
@@ -214,7 +285,8 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
       ep.low = e.low;
     }
   }
-  for (const p of episodes) p.refusals.sort((a, b) => (a.firstUtc! < b.firstUtc! ? -1 : a.firstUtc! > b.firstUtc! ? 1 : 0));
+  for (const p of episodes)
+    p.refusals.sort((a, b) => (a.firstUtc! < b.firstUtc! ? -1 : a.firstUtc! > b.firstUtc! ? 1 : 0));
 
   const s = em.summary;
   const counts: EmergencyLedger['counts'] = {
@@ -246,7 +318,8 @@ export const emergencyLedgerOf = (x: OverlayReplay): EmergencyLedger => {
     ['open at end', counts.openAtEnd, s.openAtEnd]
   ];
 
-  for (const [what, a, b] of checks) if (a !== b) throw new Error(`emergency ledger: ${what} ${String(a)} ≠ the engine’s ${String(b)}`);
+  for (const [what, a, b] of checks)
+    if (a !== b) throw new Error(`emergency ledger: ${what} ${String(a)} ≠ the engine’s ${String(b)}`);
 
   return {
     format: EMERGENCY_LEDGER_FORMAT,
