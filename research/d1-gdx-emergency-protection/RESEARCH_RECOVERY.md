@@ -69,3 +69,13 @@ The final archive was re-verified independently: `unzip -t` clean; extracted int
 their manifest sha256, `expand.py` expanded `E-T0800-NONE` from the extracted copy, `all-configurations.csv` 4,239 rows,
 every stage map 4,239 rows. It holds the complete study directory (reports, sealed records, every catalog and table, the
 three detail bundles and `all-configurations.jsonl`), the engine and tool code, and `reports/code-diff-vs-main-ef0014bc.patch`.
+
+## Closing note (2026-12-03T01:10:32Z)
+
+The study worktree `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` was removed after the
+push and the independent ZIP verification (the user's standing preference: no extra checkout folders). Its ignored
+files were: the raw shard records `.cache/d1-gdx-emergency-protection/` (2.0 GB, the same records as the three
+content-addressed detail bundles), the detail bundles and `all-configurations.jsonl` (all inside the final ZIP), and
+copies of `node_modules` and `src/four-family/generated`. The study slice `d1gep.slice` was stopped. To work on
+the branch again, recreate the worktree with RUN_COMMANDS.md §0 and restore the bundles from the final ZIP
+(`/home/chad/Downloads/d1-gdx-emergency-protection-final-handoff-2026-12-03.zip`).
