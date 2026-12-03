@@ -112,12 +112,16 @@ test('the reachable domain: an emergency domain adds F_D1_EMERGENCY (derived by 
 test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its canonical policies; malformed refused', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'd1em-lab-'));
   const seen: Task[] = [];
+  let corrupt: 'none' | 'drop-em' | 'add-em' = 'none';
   const pool: PoolLike = {
     start: async () => undefined,
     run: async <T,>(tasks: Task[], onResult: (t: Task, v: T, ms: number) => void) => {
       for (const t of tasks) {
         seen.push(t);
-        onResult(t, { id: t.k, net: 0 } as T, 1);
+
+        const em = t.emergency ? { em: Object.fromEntries(Object.keys(t.emergency.books).map((b) => [b, {}])) } : {};
+
+        onResult(t, { id: t.k, net: 0, ...(corrupt === 'drop-em' ? {} : corrupt === 'add-em' ? { em: { 'D1:GDX': {} } } : em) } as T, 1);
       }
     },
     requestStop: () => undefined,
@@ -166,6 +170,11 @@ test('EvalLab: a legacy item keeps its key and task; an ON item is keyed by its 
       EmergencyConfigError
     );
     assert.equal(seen.length, 2, 'nothing reached the pool');
+    // missing or extra emergency outputs are refused on write (fail closed)
+    corrupt = 'drop-em';
+    await assert.rejects(() => lab.evalMany([{ cfg: cfgs[2]!, options: vOptions, emergency: em }]), /emergency counters/);
+    corrupt = 'add-em';
+    await assert.rejects(() => lab.evalMany([{ cfg: cfgs[3]!, options: vOptions }]), /carries emergency counters/);
   } finally {
     await lab.close();
     fs.rmSync(dir, { recursive: true, force: true });

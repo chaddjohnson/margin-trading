@@ -41,6 +41,7 @@ import {
 import { HostPipeline, type PreparedParallel } from './hostPipeline.ts';
 import { CAPACITY_STATUSES, featureNames } from './layout.ts';
 import { PolicyError } from './purpose.ts';
+import { canonicalEmergency } from '../d1-emergency/config.ts';
 import { type OfficialGpuSession, smiTelemetry } from './official.ts';
 
 export { StopRequested };
@@ -362,6 +363,22 @@ export class GpuPool {
       const mismatch = r.results.find(
         (res, i) => res.status === 0 && Boolean(batch[i]!.task.risk) !== (res.envelope !== null)
       );
+      // likewise the emergency counters (GPU Phase 11): exactly one entry per D1 book with a policy, in the record too
+      const emMismatch = r.results.find((res, i) => {
+        if (res.status !== 0) return false;
+
+        const want = Object.keys(canonicalEmergency(batch[i]!.task.emergency)?.books ?? {}).sort().join(',');
+        const got = Object.keys(res.em).sort().join(',');
+        const inRecord = Object.keys((res.record as { em?: object } | null)?.em ?? {}).sort().join(',');
+
+        return want !== got || (res.record !== null && want !== inRecord);
+      });
+
+      if (emMismatch)
+        throw new PolicyError(
+          'emergency-output-mismatch',
+          `task ${emMismatch.key}: the returned emergency counters (${Object.keys(emMismatch.em).join(',') || 'none'}) differ from its policies; the batch's results are withheld`
+        );
 
       if (mismatch)
         throw new PolicyError(

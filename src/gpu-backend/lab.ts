@@ -42,6 +42,8 @@ export const ENVELOPE_FIELDS = [
   'principalLossLiquidation'
 ] as const;
 export type RiskRec<R extends SRec = SRec> = R & { envelope: Envelope };
+// the mark of an evaluation key with emergency policies (src/d1-emergency/config.ts emergencyKeySuffix)
+export const EMERGENCY_KEY_MARK = '|em1:';
 
 // The one validity check of a delivered envelope, used by the Lab on every write and every read and by the
 // qualification code (src/risk-envelope/qualify.ts): exactly the four fields, each a finite number ≥ 0, and the
@@ -320,12 +322,27 @@ export class EvalLab {
     });
   }
 
-  // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed)
+  // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed); a key with
+  // emergency policies (`|em1:` + canonical JSON) must carry exactly their books' counters (`em`), any other key none
   private checkDelivered(k: string, r: unknown, where: string) {
     const env = (r as { envelope?: unknown } | null)?.envelope;
 
     if (k.endsWith(RISK_KEY_SUFFIX)) checkEnvelope(env, `${where} ${k}`);
     else if (env !== undefined) throw new Error(`${where} ${k}: a record without a risk request carries an envelope`);
+
+    const em = (r as { em?: Record<string, unknown> } | null)?.em;
+    const at = k.indexOf(EMERGENCY_KEY_MARK);
+
+    if (at < 0) {
+      if (em !== undefined) throw new Error(`${where} ${k}: a record without emergency policies carries emergency counters`);
+      return;
+    }
+
+    const json = k.slice(at + EMERGENCY_KEY_MARK.length).replace(/\|detail$|\|detail\|risk$|\|risk$/, '');
+    const want = Object.keys((JSON.parse(json) as { books: object }).books).sort().join(',');
+
+    if (typeof em !== 'object' || em === null || Object.keys(em).sort().join(',') !== want)
+      throw new Error(`${where} ${k}: emergency counters [${Object.keys(em ?? {}).join(', ')}] ≠ the key's books [${want}]`);
   }
 
   async close(event = 'job-end') {
