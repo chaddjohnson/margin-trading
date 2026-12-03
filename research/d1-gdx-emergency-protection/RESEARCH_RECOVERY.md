@@ -2,11 +2,12 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-02T23:55:46Z (clock, UTC). **Status: INCOMPLETE** — Stage 1 COMPLETE (engineering gates sealed); next S2.
-  PROTOCOL.md frozen (`97ce2fdf`, sha256 `0e92c95c7e07ab45…`); preflight PASS. Engineering gates
-  `results/engineering/gates.json` sha256 `d288ebe523083f135566450d54797b5de407fedfc7a14f3db2ab06ac6f824b67`
-  (code digest `f84d59f78046d91f…`): OFF = RC 2 path and the development anchors to the cent; neutrality; determinism;
-  causal prefix (2023-12-29); independent mark reconstruction. Only DEV data read so far.
+- **Updated:** 2026-12-03T00:10:08Z (clock, UTC). **Status: INCOMPLETE** — S1, S2 and S3 COMPLETE; next S4 (validation).
+  PROTOCOL.md `0e92c95c…` (commit `97ce2fdf`); gates `d288ebe5…` (code digest `f84d59f7…`, commit `27ece4a4`).
+  S2: 4,239 DEV rows (`.cache/d1-gdx-emergency-protection/S2/grid`, 4 shards, 8.5 min) + 5 stresses × 327 rows.
+  S3 development freeze `results/freeze/development-freeze.json` sha256
+  `8b78ca573262e3009d706f581c2f7bf7309f41d4247588059edfc7fd5dc7cf02` (detail bundle `details-DEV.jsonl.gz`
+  `ded48249…`, not in git, regenerable). Only DEV data read so far.
 - **Brief:** `brief/BRIEF.md` sha256 `e24dfec5d537bb0a2ef6629a6c7d1cbbe6df7183718af58563d996994559a91d` (237 lines, read
   in full; ends with §12 "Definition of done").
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/d1-gdx-emergency-protection` (linked worktree of
@@ -17,7 +18,7 @@
 - **Live study (must not be touched):** `/home/chad/projects/margin-trading` on `research/multi-security-d1-pool`,
   units `msd1-chain`, `msd1-C23-*` (official GPU, gb9). Read-only inspection only.
 - **Running (this study):** nothing.
-- **Next:** S2: `tools/d1-gdx-emergency-protection/launch.sh` × 4 shards on DEV (4,239 rows) + the §9 stresses.
+- **Next:** commit + push the freeze; development report; `authorize-validation.ts` (sealed, committed); then S4 grid on VAL.
 
 ## Environment
 
@@ -32,9 +33,9 @@
 
 | Stage | Status | Notes |
 |---|---|---|
-| 1 Isolation, audit, protocol, engineering, D24 baseline | running | |
-| 2 Development grid (4,239 rows, D24) | not started | |
-| 3 Development freeze (catalog, rankings) | not started | |
+| 1 Isolation, audit, protocol, engineering, D24 baseline | complete | gates sealed d288ebe5…, commit 27ece4a4 |
+| 2 Development grid (4,239 rows, D24) | complete | 4 shards, launch.sh; outputs .cache/…/S2 |
+| 3 Development freeze (catalog, rankings) | complete | freeze-dev.ts --seal; 8b78ca57… |
 | 4 Formal validation (through 2026-10-30) | not started | |
 | 5 Final pinned endpoint, continuous runs, lot 45 | not started | |
 | 6 Reports, ZIP, commit, push | not started | |
