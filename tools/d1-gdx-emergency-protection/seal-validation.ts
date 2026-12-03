@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { grid, EXPECTED_ROWS } from '../../src/d1-gdx-emergency-protection/policy.ts';
-import { anchors, cents, repoRoot, resultsDir, sha256File } from '../../src/d1-gdx-emergency-protection/context.ts';
+import { anchors, repoRoot, resultsDir, sha256File } from '../../src/d1-gdx-emergency-protection/context.ts';
 import { files } from '../../src/d1-gdx-emergency-protection/doors.ts';
 import { argOf, codeDigest, gitHead, seal } from './common.ts';
 import { type Any, DetailWriter, csv, prefixFacts, r2, readDetails, readMap, readShards, reconcilePrefix } from './stage-lib.ts';
@@ -113,8 +113,8 @@ const catalog = grid().map((r) => {
   };
 });
 const anchorChecks = {
-  net: cents(base.hist_net) === Math.round(anchors.validation.net * 100),
-  dd: cents(base.hist_dd) === Math.round(anchors.validation.dd * 100),
+  net: Math.round(base.hist_net * 100) === Math.round(anchors.validation.net * 100),
+  dd: Math.round(base.hist_dd * 100) === Math.round(anchors.validation.dd * 100),
   lots: base.hist_lots === anchors.validation.lots
 };
 const outputs = { catalog: csv(catalog, path.join(outDir, 'catalog-VAL.csv')), ...outputsDetails };
