@@ -2,18 +2,20 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T14:53Z (clock, UTC). **Status: INCOMPLETE** — stages 1–7 complete (merged: main `08b86cca`, pushed; Strategy Lab
-  release `08b86ccac4d0` live, checks PASS); stage 8 (ZIP, removal of the integration worktree, closing checkpoint) in progress.
+- **Updated:** 2026-12-03T14:57Z (clock, UTC). **Status: COMPLETE** — all stages complete: N/emergency integrated, verified, merged into
+  `main` and pushed; Strategy Lab release `08b86ccac4d0` live; handoff ZIP verified; temporary worktrees removed.
 - **Authority:** `BRIEF.md` (this directory; sha256 `14e37196f95ae1bccc7023f919fffee0cd61f72f7a5d9c36e9ba2700fa8e477d`,
   the user's assignment "Adopt N/original GDX emergency protection", configuration A `E-T0975-AND-n01-r0100`).
   Reference study: `research/d1-gdx-emergency-protection/` on branch `research/d1-gdx-emergency-protection` `d6d4a7cc`
   (PROTOCOL.md `0e92c95c…`, amendments O1 + E1, final manifest `b348bd15…`).
 - **Running:** nothing (units nem-repro, nem-e2e, nem-npm-test, nem-npm-test2 finished).
-- **Next:** build + verify the ZIP in ~/Downloads (tools/n-emergency/bundle.py), remove the integration worktree, closing checkpoint commit on main via a temporary index (main checked out nowhere), push.
+- **Next:** none for this task. Follow-up decisions for the user (not started): record the 2026-11-27 → 12-01 GDX/VGT vintage on `main`
+  (today only on research/d1-downside-protection `68bf1273`; the one failing `npm test` check); remove the previous Strategy Lab release
+  `15a7b64638df` when no rollback is wanted; any official research use of the overlay needs a CUDA port + new acceptance (separate authorization).
 
 ## Environment
 
-- Worktree (isolated, outside ~/projects): `/home/chad/.local/share/margin-trading-worktrees/n-emergency`, branch
+- (removed at completion) Worktree (isolated, outside ~/projects): `/home/chad/.local/share/margin-trading-worktrees/n-emergency`, branch
   `feature/n-emergency-gdx-protection` from `main` `ef0014bcb7308435e6e3a730dff18c290e193def` (= `origin/main`).
   Full checkout (4.17 GiB tracked): a sparse set cannot run the mandatory full `npm test` (the D1GEP study's sparse
   worktree could not). `node_modules` (root and Strategy Lab) are REAL copies of the main checkout's (lockfiles
@@ -60,12 +62,13 @@
 | 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | complete | see REPORT.md §4: npm test 1,974/1,968/1 (pre-existing vintage)/5; app vitest 337/2 skip/0; e2e 84/84; parity ALL VERIFIED (7); verify-acceptance VERIFIED; 143 pinned files unchanged; E1 32/32 |
 | 6 | Commit, push, merge into main, push, verify | complete | feature `9b6cbd1b` pushed; main `ef0014bc → 08b86cca` (merge, tree = feature tree), post-merge docs `2b293bf8`+; ls-remote = local; gates on 08b86cca: VERIFIED, 0/143 pinned changed, 92/92 |
 | 7 | Strategy Lab release deployment | complete | release `~/.local/share/strategy-lab/releases/08b86ccac4d0` (locked); smoke 4392 PASS; service switched (rollback: 15a7b64638df); live HTTP smoke PASS; live browser check PASS |
-| 8 | ZIP handoff, cleanup, final report | not started | |
+| 8 | ZIP handoff, cleanup, final report | complete | ZIP `/home/chad/Downloads/n-emergency-integration-handoff-2026-12-03.zip` (745,355 bytes, 142 files, sha256 `f6cbec828778fc09f754591d8ffea9063c7ea026262fdc061b9ad48cb689fce5`, built from `33a83f15` by `tools/n-emergency/bundle.sh`; `unzip -t` clean; fresh extraction 142/142 checksums; no token, no market data). Integration worktree and scratch reproduction worktree removed (`~/.local/share/margin-trading-worktrees/` gone); this closing note committed with a temporary index |
 
 ## Running work
 
-- none. The scratch reproduction worktree was removed (2026-12-03, after verifying its details = the committed evidence; its door log archived in evidence/reference-details/repro-door-openings.jsonl).
-- Isolation aids in the integration worktree (git-ignored): `data/<entry>` mount points, `data/trailing-buy-entry` (writable copy, marker `.nem-local-copy`), `.cache/vg-d1-growth-joint/doors` (mount point), `research/gpu-phase7/cache/*.gb2ds.json` (copies), `state/strategy-lab/imports/study8` (read-only copy).
+- none. No unit of this task remains (nem-repro, nem-e2e, nem-npm-test, nem-npm-test2, nem-sl-smoke all finished/stopped).
+- Kept on purpose: Strategy Lab release `~/.local/share/strategy-lab/releases/08b86ccac4d0` (live service) and the previous
+  release `15a7b64638df` (rollback). Disk: 163 GiB free at the end.
 
 ## Guards
 
