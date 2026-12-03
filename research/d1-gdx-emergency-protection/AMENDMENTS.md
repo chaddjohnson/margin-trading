@@ -23,3 +23,8 @@
 - **Action.** The sealed record `results/validation/validation-record.json` (sha256 `2f04c697…`) is not rewritten. The
   tool's comparison is corrected (both sides in integer cents) for any future run; this erratum is the disclosure.
   Report-only tooling, outside the evaluation-code digest; no row, rule or result changes.
+
+## O1 (continued) — S5
+
+`tools/d1-gdx-emergency-protection/launch.sh` re-applies the protocol's 10G / 12G slice properties at every launch; after
+launching the four S5 units the slice was set back to 13G / 14G immediately (same rationale, same effect: throughput only).
