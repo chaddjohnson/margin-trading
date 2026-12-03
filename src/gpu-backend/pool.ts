@@ -465,6 +465,7 @@ export class GpuPool {
       options: Task['options'];
       detail: boolean;
       risk?: boolean;
+      emergency?: Task['emergency']; // the per-D1-book emergency policies (absent: the legacy task)
     }[],
     onResult: (task: (typeof tasks)[number], value: T, ms: number) => void
   ): Promise<void> {

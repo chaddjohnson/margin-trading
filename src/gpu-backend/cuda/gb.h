@@ -11,7 +11,7 @@
 #pragma once
 #include <stdint.h>
 
-#define GB_PROTOCOL_VERSION 2u
+#define GB_PROTOCOL_VERSION 5u  // v5: the per-D1-book emergency principal-loss protection (F_D1_EMERGENCY)
 #define GB_REQ_MAGIC 0x51324247u
 #define GB_RES_MAGIC 0x52324247u
 #define GB_DATASET_VERSION 2u
@@ -68,7 +68,14 @@ enum GbCandStatus : int32_t {
   C_G_PARTIAL_STATE = 42,
   C_G_EXPIRY_STATE = 43,
   C_G_NO_BAR = 44,
-  C_G_LOOP = 45  // a device loop exceeded its bound (never expected: fail closed instead of hanging)
+  C_G_LOOP = 45,  // a device loop exceeded its bound (never expected: fail closed instead of hanging)
+  // the D1 emergency principal-loss protection (src/d1-gdx-emergency-protection/book.ts, level.ts; codes 46–48 are
+  // RC 3's on research/d1-downside-protection and stay unused here)
+  C_EM_BRACKET = 49,          // 'emergency level: the bracket does not hold'
+  C_EM_TRIGGER = 50,          // 'the effective trigger is neither the incumbent's nor the emergency level's'
+  C_PROFITABLE_EMERGENCY = 51,  // 'a profitable emergency exit' (with the slippage stress)
+  C_EM_STATE = 52,            // a setup or continuation while the restriction is active; an emergency exit without the policy
+  C_EM_ENTRY_INTEREST = 53    // 'entry-session interest'
 };
 
 // capability bits (a candidate's features; the server's supported set is GB_SUPPORTED). Bits outside the supported
@@ -110,7 +117,9 @@ enum GbFeature : uint64_t {
   F_POOL_GROWTH_FIRST = 1ull << 33,
   F_POOL_DETAIL = 1ull << 34,
   F_RISK_METRICS = 1ull << 35,
-  GB_SUPPORTED = (1ull << 36) - 1,
+  // bits 36–39 are taken by unmerged branches (staged stop v3, RC 3 v4) and stay unused here
+  F_D1_EMERGENCY = 1ull << 40,  // the per-D1-book emergency principal-loss stop and post-emergency restriction (v5)
+  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY,
   // never supported by this evaluator (explicit refusal; outside the official optimization domain)
   F_RECORD_MARKS = 1ull << 48,
   F_D1_SWING = 1ull << 49,
@@ -134,7 +143,10 @@ enum GbReason : int32_t {
   RS_PROT_GAP = 5,    // RC 'protective stop gap'
   RS_ISTOP = 6,       // Growth 'initial stop'
   RS_ISTOP_GAP = 7,   // Growth 'initial stop gap'
-  RS_TREND = 8        // Growth 'trend exit'
+  RS_TREND = 8,       // Growth 'trend exit'
+  // 9–11 are RC 3's on research/d1-downside-protection (unused here)
+  RS_EM = 12,         // 'emergency stop'
+  RS_EM_GAP = 13      // 'emergency stop gap'
 };
 
 // trade kinds
@@ -165,10 +177,14 @@ struct GbBatchHeader {  // 64 bytes
   uint64_t reserved2;
 };
 
-struct GbD1In {  // 128 bytes: one D1 book (the CPU's exact doubles for every fraction)
+struct GbD1In {  // 152 bytes: one D1 book (the CPU's exact doubles for every fraction)
   double X, Y, tsp, hold, buffer, pullback;
   double costBps, rate, slipBps;
   int32_t L, W, enabled, stopTenths, entryDay, holdMode, extHold, progTenths, gateOn, gateK, gateR, gateC, armStart, stopFill;
+  // the emergency principal-loss protection (v5; src/d1-emergency/config.ts, exact integers): emOn 0 = OFF (every other
+  // field 0); emT the threshold in bps; emFamily 0 NONE / 1 STAB / 2 REC / 3 AND / 4 OR; emN the stability sessions
+  // (STAB, AND, OR; else 0); emR the recovery in bps (REC, AND, OR; else 0)
+  int32_t emOn, emT, emFamily, emN, emR, emPad;
 };
 
 struct GbGrowthIn {  // 328 bytes: one Growth 1.4.0 book (host-computed doubles by the CPU's own expressions)
@@ -186,7 +202,7 @@ struct GbGrowthIn {  // 328 bytes: one Growth 1.4.0 book (host-computed doubles 
       retOn, retL, retK, cont, coW, coF, coL, coM, pad;
 };
 
-struct GbCandIn {  // 1,016 bytes
+struct GbCandIn {  // 1,064 bytes
   uint32_t id, pad0;
   uint64_t features;
   int32_t first;       // 0 = D1 first, 1 = Growth first
@@ -211,17 +227,20 @@ struct GbTrade {  // 184 bytes: a virtual trade
   GbFill fills[GB_MAX_FILLS];
 };
 
-struct GbBookOut {  // 96 bytes
+struct GbBookOut {  // 128 bytes
   double net, realized, minuteDd, dailyDd;
   int32_t nTrades, signals, protectiveExits, protectiveGapExits, maximumHoldExits, adaptiveExtensions, episodes, blocks,
-      blockedSessions, blockedMinutes, entryDayExits, firstDS, status, errInfo, pad[2];
+      blockedSessions, blockedMinutes, entryDayExits, firstDS, status, errInfo;
+  // the emergency counters of a D1 book with the policy ON (src/d1-emergency/evaluate.ts EmLite); 0 otherwise
+  int32_t emExits, emGapExits, emEntrySession, emTies, emCompeting, emActivations, emRefusedSessions, emRefusedMinutes,
+      emReleases, emOpenAtEnd;
 };
 
 struct GbDD {  // 32 bytes
   double max, peakT, troughT, recoveryT;
 };
 
-struct GbCandOut {  // 624 bytes
+struct GbCandOut {  // 752 bytes
   uint32_t id;
   int32_t status, errInfo, nLots;
   GbBookOut book[4];
@@ -280,13 +299,13 @@ struct GbResultHeader {  // 64 bytes
 
 static_assert(sizeof(GbDatasetHeader) == 64, "dataset header");
 static_assert(sizeof(GbBatchHeader) == 64, "batch header");
-static_assert(sizeof(GbD1In) == 128, "d1 in");
+static_assert(sizeof(GbD1In) == 152, "d1 in");
 static_assert(sizeof(GbGrowthIn) == 328, "growth in");
-static_assert(sizeof(GbCandIn) == 1016, "cand in");
+static_assert(sizeof(GbCandIn) == 1064, "cand in");
 static_assert(sizeof(GbFill) == 48, "fill");
 static_assert(sizeof(GbTrade) == 184, "trade");
-static_assert(sizeof(GbBookOut) == 96, "book out");
-static_assert(sizeof(GbCandOut) == 624, "cand out");
+static_assert(sizeof(GbBookOut) == 128, "book out");
+static_assert(sizeof(GbCandOut) == 752, "cand out");
 static_assert(sizeof(GbLotFill) == 80, "lot fill");
 static_assert(sizeof(GbLot) == 320, "lot");
 static_assert(sizeof(GbFunding) == 56, "funding");

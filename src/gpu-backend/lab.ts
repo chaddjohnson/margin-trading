@@ -23,6 +23,8 @@ import { type Cfg, evalKeyOf, quadOf } from '../vg-l0-full-joint/space.ts';
 import type { Task } from './client.ts';
 import type { Envelope } from './batch.ts';
 import { type JobContext, claimJobDirectory } from '../gpu-jobs/jobs.ts';
+import { type EmergencyConfig, canonicalEmergency, emergencyKeySuffix } from '../d1-emergency/config.ts';
+import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
 import type { OwnershipLock } from '../gpu-jobs/lock.ts';
 
 export { StopRequested };
@@ -206,14 +208,25 @@ export class EvalLab {
   }
 
   // Assignment 3's evalMany, unchanged in its semantics (keys, dedupe, archive reads, input order, the fresh cap). An
-  // item may add `risk: true` (GPU Phase 7): its record carries the risk envelope (RiskRec) under the `|risk` key.
+  // item may add `risk: true` (GPU Phase 7): its record carries the risk envelope (RiskRec) under the `|risk` key. An
+  // item may add `emergency` (the per-D1-book emergency policies, src/d1-emergency/config.ts; GPU Phase 11): it is
+  // validated and canonicalized here, before anything is evaluated (a malformed or unsupported one throws), and an ON
+  // configuration adds `|em1:<canonical JSON>` after the evaluation key, so a record with policies never mixes with one
+  // without (or with others); an item without one (or OFF) keeps the key, the task and the record of every earlier
+  // version, byte for byte.
   async evalMany<R extends SRec = SRec>(
-    items: readonly { cfg: Cfg; options: EvalOptions; detail?: boolean; risk?: boolean }[],
+    items: readonly { cfg: Cfg; options: EvalOptions; detail?: boolean; risk?: boolean; emergency?: EmergencyConfig | null }[],
     tag = 'other'
   ): Promise<R[]> {
+    const ems = items.map((x) => {
+      const em = canonicalEmergency(x.emergency);
+
+      requireEmergencySupport(em, x.options);
+      return em;
+    });
     const keys = items.map(
-      (x) =>
-        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
+      (x, i) =>
+        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${emergencyKeySuffix(ems[i])}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
     );
     const missing = new Map<string, Task>();
     const waits: Promise<void>[] = [];
@@ -244,7 +257,8 @@ export class EvalLab {
         controls: x.cfg.controls,
         options: x.options,
         detail: Boolean(x.detail),
-        ...(x.risk ? { risk: true } : {}) // a plain item's task is exactly the earlier task object
+        ...(x.risk ? { risk: true } : {}), // a plain item's task is exactly the earlier task object
+        ...(ems[i] ? { emergency: ems[i] } : {}) // likewise an item without (or with OFF) emergency policies
       });
     });
 

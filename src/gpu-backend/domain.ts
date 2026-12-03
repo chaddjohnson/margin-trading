@@ -11,6 +11,14 @@ import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { stresses } from '../vg-l0-full-joint/qualify.ts';
 import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
 import { encodeD1, encodeGrowth } from './encode.ts';
+import { D1_BOOKS, type EmergencyPolicy, families as emergencyFamilies, usesN, usesR } from '../d1-emergency/config.ts';
+import {
+  type EmergencyDomain,
+  canReachEmergency,
+  canonicalDomain,
+  emergencyDomainHash,
+  valuesOf
+} from '../d1-emergency/domain.ts';
 import { FEATURE, featureNames } from './layout.ts';
 import type { Quad } from '../vg-d1-growth-joint/space.ts';
 
@@ -147,3 +155,73 @@ export const riskEnvelopePilotDomain = (grid: Quad['d1']['VGT']): DomainFeatures
 
 export const describeFeatures = (f: bigint) => featureNames(f);
 export type { EvalOptions };
+
+// ----- the per-D1-book emergency protection (GPU Phase 11) -----
+// A study that opts in declares an EmergencyDomain (src/d1-emergency/domain.ts: per book off / fixed / search). Its
+// reachable capability is derived by ENCODING, with the encoder the GPU path uses, every family each book can take (at
+// the extreme values of each searchable range, and every fixed policy) on every D1 structure of Assignment 3 under every
+// option set — never declared by hand. A domain whose books are all off adds nothing (and keeps the legacy name).
+export const emergencyStructureFeatures = (grid: Quad['d1']['VGT'], em: EmergencyDomain) => {
+  const c = canonicalDomain(em);
+  let f = 0n;
+  let n = 0;
+
+  for (const b of D1_BOOKS) {
+    const m = c.books[b];
+
+    if (!m || m.mode === 'off') continue;
+
+    const policies: EmergencyPolicy[] =
+      m.mode === 'fixed'
+        ? [m.policy]
+        : m.families.flatMap((family) =>
+            [m.tBps.min, m.tBps.max].map((tBps) => ({
+              family,
+              tBps,
+              ...(usesN(family) ? { n: valuesOf(m.n!).at(-1)! } : {}),
+              ...(usesR(family) ? { rBps: valuesOf(m.rBps!).at(-1)! } : {})
+            }))
+          );
+
+    for (const p of policies) {
+      if (!emergencyFamilies.includes(p.family)) throw new Error(`unknown family ${p.family}`);
+      for (const fam of families)
+        for (const gate of [false, true])
+          for (const entryDay of fam === 'A' ? [false] : [false, true]) {
+            const controls = {
+              books: { 'D1:GDX': controlsOf(fam, gate, entryDay), 'D1:VGT': controlsOf(fam, gate, entryDay) }
+            } as unknown as RiskConfig2;
+            const quad = { d1: { GDX: grid, VGT: grid } } as unknown as Quad;
+
+            for (const o of [
+              vOptions,
+              { ...vOptions, d1Arm: 'native' as const },
+              { ...vOptions, friction: { stopFill: 'next-open' as const, stopSlippageBps: 25 } }
+            ])
+              f |= encodeD1({ ...window, dates: [] } as unknown as Door, quad, controls, b, o, p).features;
+            n++;
+          }
+    }
+  }
+  return { features: f, structures: n };
+};
+
+// a study's domain plus its declared emergency domain
+export const withEmergencyDomain = (
+  base: DomainFeatures,
+  grid: Quad['d1']['VGT'],
+  em: EmergencyDomain
+): DomainFeatures => {
+  if (!canReachEmergency(em)) return base;
+
+  const e = emergencyStructureFeatures(grid, em);
+
+  if ((e.features & FEATURE.D1_EMERGENCY) === 0n) throw new Error('an emergency domain that reaches no emergency feature');
+  return {
+    ...base,
+    name: `${base.name} + D1 emergency protection (domain ${emergencyDomainHash(em).slice(0, 16)})`,
+    features: base.features | e.features,
+    d1Structures: base.d1Structures + e.structures,
+    optionSets: [...base.optionSets, `emergency domain ${emergencyDomainHash(em).slice(0, 16)}`]
+  };
+};

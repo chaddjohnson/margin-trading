@@ -1,4 +1,4 @@
-// The TypeScript layout of protocol v2 (src/gpu-backend/layout.ts) equals the C++ compiler's (gb.h): every struct's
+// The TypeScript layout of the protocol (v5 since GPU Phase 11; src/gpu-backend/layout.ts) equals the C++ compiler's (gb.h): every struct's
 // size and every field's offset, from tools/gpu-backend/layout-dump.cpp compiled with the host g++.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -8,6 +8,8 @@
 struct D1Params {  // the CPU's StrategyParams doubles + the book settings + resolved RC 2 controls
   double X, Y, tsp, hold, buffer, pullback, costBps, rate, slipBps;
   int L, W, stopTenths, entryDay, holdMode, extHold, progTenths, gateOn, gateK, gateR, gateC, armStart, stopFill;
+  // the emergency policy (v5): emOn, threshold bps, family (0 NONE, 1 STAB, 2 REC, 3 AND, 4 OR), n sessions, r bps
+  int emOn, emT, emFamily, emN, emR;
 };
 
 struct D1State {
@@ -30,6 +32,15 @@ struct D1State {
   int episodes, blocks, blockedSessions, blockedMinutes;
   // counters
   int protectiveExits, protectiveGapExits, maximumHoldExits, adaptiveExtensions, entryDayExits;
+  // the emergency protection (src/d1-gdx-emergency-protection/book.ts EmergencyExitManager / EmergencyShadowBook)
+  int emLabel;               // the label of the latest session decision: 0 none, 1 incumbent (tie), 2 emergency
+  bool emEntryLive;          // posDecision is the emergency's entry-session decision
+  bool emDecisionOpening;    // the emergency decision fills at an opening print (opening trade / minute open / first trade)
+  bool rActive;              // the post-emergency restriction
+  int rExitS, rExitBar, rS, rRefusalS;
+  bool rOpening, rNewLow;
+  double rLow;
+  int emExits, emGapExits, emEntrySession, emTies, emCompeting, emActivations, emRefusedSessions, emRefusedMinutes, emReleases;
   int nTrades;
   double realized;
   int status, errInfo;
@@ -136,25 +147,27 @@ struct Trigger {
   int kind;  // 0 gap, 1 open, 2 low
   int triggerK, barIndex;
   double price, time;
+  bool opening;  // the execution is an opening print ('opening trade', 'minute open through stop', 'first trade after decision')
 };
 
 // protectiveTrigger (d1-risk-controls/exit.ts)
 __device__ Trigger protectiveTrigger(const DevSym& d, int s, double level, int stopFill) {
-  Trigger t; t.valid = false;
+  Trigger t; t.valid = false; t.opening = false;
   const int start = LD(d.sBarStart + s), count = LD(d.sBarCount + s);
   const double sOpenS = LD(d.sOpen + s);
 
-  if (sOpenS <= level) { t.valid = true; t.kind = 0; t.triggerK = 0; t.barIndex = 0; t.price = sOpenS; t.time = timeAt(d, s, 0); return t; }
+  if (sOpenS <= level) { t.valid = true; t.kind = 0; t.triggerK = 0; t.barIndex = 0; t.price = sOpenS; t.time = timeAt(d, s, 0); t.opening = true; return t; }
 
   for (int k = 0; k < count; k++) {
     const double o = LD(d.bOpen + start + k);
-    if (o <= level) { t.valid = true; t.kind = 1; t.triggerK = k; t.barIndex = k; t.price = o; t.time = timeAt(d, s, k); return t; }
+    if (o <= level) { t.valid = true; t.kind = 1; t.triggerK = k; t.barIndex = k; t.price = o; t.time = timeAt(d, s, k); t.opening = true; return t; }
     if (LD(d.bLow + start + k) <= level) {
       t.valid = true; t.kind = 2; t.triggerK = k;
-      if (stopFill == 0) { t.barIndex = k; t.price = level; t.time = timeAt(d, s, k); return t; }
+      if (stopFill == 0) { t.barIndex = k; t.price = level; t.time = timeAt(d, s, k); return t; }  // 'stop level'
       const int next = firstTradeFrom(d, s, LD(d.bTime + start + k) + SPM);
-      if (next >= 0) { t.barIndex = next; t.price = priceAt(d, s, next); t.time = timeAt(d, s, next); }
-      else { t.barIndex = k; t.price = LD(d.bClose + start + k); t.time = LD(d.bTime + start + k); }
+      // tradeExecution: 'first trade after decision' (a minute) or 'closing print'
+      if (next >= 0) { t.barIndex = next; t.price = priceAt(d, s, next); t.time = timeAt(d, s, next); t.opening = next < count; }
+      else { t.barIndex = k; t.price = LD(d.bClose + start + k); t.time = LD(d.bTime + start + k); }  // 'trigger minute close'
       return t;
     }
   }
@@ -163,7 +176,7 @@ __device__ Trigger protectiveTrigger(const DevSym& d, int s, double level, int s
 
 // entryDayTrigger (d1-risk-controls-rc2/exit.ts)
 __device__ Trigger entryDayTrigger(const DevSym& d, D1State& st, int s, int fillK, double level, int stopFill) {
-  Trigger t; t.valid = false;
+  Trigger t; t.valid = false; t.opening = false;
   const int start = LD(d.sBarStart + s), count = LD(d.sBarCount + s);
 
   if (fillK < 0 || fillK >= count) return t;
@@ -171,12 +184,12 @@ __device__ Trigger entryDayTrigger(const DevSym& d, D1State& st, int s, int fill
 
   for (int k = fillK; k < count; k++) {
     const double o = LD(d.bOpen + start + k);
-    if (k > fillK && o <= level) { t.valid = true; t.kind = 1; t.triggerK = k; t.barIndex = k; t.price = o; t.time = LD(d.bTime + start + k); return t; }
+    if (k > fillK && o <= level) { t.valid = true; t.kind = 1; t.triggerK = k; t.barIndex = k; t.price = o; t.time = LD(d.bTime + start + k); t.opening = true; return t; }
     if (LD(d.bLow + start + k) <= level) {
       t.valid = true; t.kind = 2; t.triggerK = k;
       if (stopFill == 0) { t.barIndex = k; t.price = level; t.time = LD(d.bTime + start + k); return t; }
       const int next = firstTradeFrom(d, s, LD(d.bTime + start + k) + SPM);
-      if (next >= 0) { t.barIndex = next; t.price = priceAt(d, s, next); t.time = timeAt(d, s, next); }
+      if (next >= 0) { t.barIndex = next; t.price = priceAt(d, s, next); t.time = timeAt(d, s, next); t.opening = next < count; }
       else { t.barIndex = k; t.price = LD(d.bClose + start + k); t.time = LD(d.bTime + start + k); }
       return t;
     }
@@ -258,6 +271,92 @@ __device__ Decision riskEvaluate(const DevSym& d, D1State& st, const D1Params& p
   }
 }
 
+// ----- the emergency principal-loss protection (v5): src/d1-gdx-emergency-protection/level.ts and book.ts -----
+
+// liq(P) = q × (P × (1 − c/10,000)) − C − I, the ShadowBook.close arithmetic in its operation order (level.ts liqAt);
+// the frozen trigger −liq(P) × 10,000 ≥ T_bps × C (inclusive; level.ts triggers)
+__device__ __forceinline__ bool emTriggers(double q, double C, double I, double c, double price, int tBps) {
+  const double liq = q * (price * (1 - c / 10000)) - C - I;
+  return -liq * 10000 >= (double)tBps * C;
+}
+
+// The resting level: the largest double with the trigger true, by bisection over the positive doubles' bit patterns
+// (level.ts emergencyLevel): lo = the bits of the smallest positive double (1), hi = the bits of 2 (C + I) ÷ (q (1 − c));
+// the predicate is monotone, so the result is exact and independent of any estimate. Unsigned 64-bit arithmetic (the
+// BigInt of the CPU: lo + hi never overflows).
+__device__ double emergencyLevel(D1State& st, double q, double C, double I, double c, int tBps, int s) {
+  unsigned long long lo = 1ull;
+  unsigned long long hi = (unsigned long long)__double_as_longlong((2 * (C + I)) / (q * (1 - c / 10000)));
+
+  if (!emTriggers(q, C, I, c, __longlong_as_double((long long)lo), tBps) || emTriggers(q, C, I, c, __longlong_as_double((long long)hi), tBps)) {
+    fail(st, C_EM_BRACKET, s);
+    return NAN;
+  }
+  while (hi - lo > 1ull) {
+    const unsigned long long mid = (lo + hi) >> 1;
+    if (emTriggers(q, C, I, c, __longlong_as_double((long long)mid), tBps)) lo = mid;
+    else hi = mid;
+  }
+  return __longlong_as_double((long long)lo);
+}
+
+// EmergencyExitManager.evaluate: H(s) from RC 1's holdAt (read first; idempotent), the stop active iff the calendar age
+// ≤ H(s); then RC 1's unchanged evaluate with the effective protective level max(L_p, L_e(s)) (L_e alone without an
+// incumbent stop); a protective-type decision is an EMERGENCY exit only if the incumbent level alone would not give the
+// identical fill (bar, instant, price) — otherwise the incumbent label stays (a tie) and nothing is armed.
+__device__ Decision emergencyEvaluate(const DevSym& d, D1State& st, const D1Params& p, int s) {
+  double hold;
+  if (p.holdMode == 0) hold = st.holdBase;
+  else if (p.holdMode == 1) hold = INFINITY;
+  else {
+    if (st.extendedFrom < 0 && st.postEntryHigh >= st.progressPrice) st.extendedFrom = s;
+    hold = st.extendedFrom >= 0 ? st.holdExt : st.holdBase;
+  }
+
+  const double sTimeS = LD(d.sTime + s);
+  const double age = (sTimeS - st.lotHoldTs) / SPD;
+  const bool active = age <= hold;
+
+  st.emLabel = 0;
+  st.emDecisionOpening = false;
+  if (!active) return riskEvaluate(d, st, p, s);  // the incumbent alone (RC 1, unchanged)
+
+  const double le = emergencyLevel(st, st.lotShares, st.lotInvestment, interestOn(st, p.rate, sTimeS), p.costBps, p.emT, s);
+  if (st.status != C_OK) return noDecision();
+
+  const bool hadProt = st.hasProt;
+  const double lp = st.protLevel;
+
+  st.hasProt = true;
+  st.protLevel = hadProt ? jsmax(lp, le) : le;
+  Decision x = riskEvaluate(d, st, p, s);
+  st.hasProt = hadProt;
+  st.protLevel = lp;
+
+  if (!x.valid || !(x.reason == RS_PROT || x.reason == RS_PROT_GAP)) return x;
+
+  Trigger pInc; pInc.valid = false;
+  if (hadProt) pInc = protectiveTrigger(d, s, lp, p.stopFill);
+  const Trigger pEm = protectiveTrigger(d, s, le, p.stopFill);
+  const bool same = pInc.valid && pInc.barIndex == x.barIndex && pInc.time == x.time && pInc.price == x.price;
+
+  if (pInc.valid && pEm.valid) st.emCompeting++;
+  if (same) { st.emLabel = 1; return x; }  // the incumbent's protective stop would have filled identically
+  if (!pEm.valid || pEm.barIndex != x.barIndex || pEm.time != x.time || pEm.price != x.price) {
+    fail(st, C_EM_TRIGGER, s);
+    return noDecision();
+  }
+  st.emLabel = 2;
+  st.emDecisionOpening = pEm.opening;
+  x.reason = pEm.kind == 0 ? RS_EM_GAP : RS_EM;
+  return x;
+}
+
+// the restriction's episode low: strictly lower only (an equal retest is not a new low)
+__device__ __forceinline__ void emObserveLow(D1State& st, double low) {
+  if (low < st.rLow) { st.rLow = low; st.rNewLow = true; }
+}
+
 __device__ __forceinline__ double refHighAt(const DevSym& d, int L, int s) { return LD(d.refHigh + (size_t)(L - 1) * d.S + s); }
 
 // ShadowBook.markAt
@@ -312,6 +411,9 @@ __device__ void d1Close(const DevSym& d, D1State& st, const D1Params& p, D1Out& 
 
   const Decision dec = st.posDecision;
   const bool entryDay = st.entryDayDecisionLive;
+  const bool emergency = dec.reason == RS_EM || dec.reason == RS_EM_GAP;
+  const bool emEntry = st.emEntryLive;
+  const int count = LD(d.sBarCount + s);
   // ShadowBook.close
   const bool isStop = dec.reason == RS_TSTOP || dec.reason == RS_TSTOP_GAP;
   double price = dec.price * (1 - p.costBps / 10000) * (1 - (isStop ? p.slipBps / 10000 : 0));
@@ -339,8 +441,36 @@ __device__ void d1Close(const DevSym& d, D1State& st, const D1Params& p, D1Out& 
   }
   if (dec.reason == RS_MAXHOLD) st.maximumHoldExits++;
   if (st.extendedFrom >= 0) st.adaptiveExtensions++;
-  if (p.gateOn) gateOnExit(st, p, s, net, st.posRefHigh);
+  // EmergencyShadowBook.close: an incumbent-labelled protective exit of an emergency book is a tie
+  if (p.emOn && !emergency && st.emLabel == 1 && protective) st.emTies++;
+  if (p.gateOn) gateOnExit(st, p, s, net, st.posRefHigh);  // RC 1: the net before the emergency slippage (sign only)
   if (entryDay) { st.entryDayExits++; st.entryDayDecisionLive = false; }
+
+  if (emergency) {
+    if (!p.emOn) { fail(st, C_EM_STATE, s); return; }
+    // the stop-slippage stress, exactly as RC 1 applies it to protective fills
+    if (p.slipBps != 0) {
+      if (net > 0) fail(st, C_PROFITABLE_EMERGENCY, s);
+      price = dec.price * (1 - p.costBps / 10000) * (1 - p.slipBps / 10000);
+      proceeds = st.lotShares * price;
+      net = proceeds - st.lotInvestment - interest;
+    }
+    st.emExits++;
+    if (dec.reason == RS_EM_GAP) st.emGapExits++;
+    if (emEntry) st.emEntrySession++;
+    st.emEntryLive = false;
+    if (p.emFamily != 0) {  // arm the restriction (STAB, REC, AND, OR)
+      st.rActive = true;
+      st.rExitS = s;
+      st.rExitBar = dec.barIndex;
+      st.rOpening = dec.barIndex < count && st.emDecisionOpening;
+      st.rLow = dec.price;
+      st.rS = 0;
+      st.rNewLow = false;
+      st.rRefusalS = -1;
+      st.emActivations++;
+    }
+  }
 
   // runner close: the virtual fill
   if (ti < o.tradeCap) {
@@ -391,6 +521,7 @@ __device__ bool d1Fill(const DevSym& d, D1State& st, const D1Params& p, D1Out& o
   st.orderActive = false;
   st.setupActive = false; st.pending = false;  // machine.clearSetup('filled')
   st.entryDayDecisionLive = false;
+  st.emLabel = 0; st.emEntryLive = false; st.emDecisionOpening = false;
 
   if (ti < o.tradeCap) {
     GbTrade& v = o.trades[ti];
@@ -406,15 +537,56 @@ __device__ bool d1Fill(const DevSym& d, D1State& st, const D1Params& p, D1Out& o
       st.entryDayDecisionLive = true;
     }
   }
+
+  // EmergencyShadowBook.open (E3): the entry session after the fill, at L_e with I = 0; with the incumbent's own
+  // entry-day stop the effective trigger is at max(L_p, L_e) and an identical incumbent trigger keeps its label (a tie)
+  if (p.emOn && st.status == C_OK) {
+    const double I0 = interestOn(st, p.rate, sTimeS);
+    if (I0 != 0) { fail(st, C_EM_ENTRY_INTEREST, s); return true; }
+    const double le = emergencyLevel(st, st.lotShares, st.lotInvestment, I0, p.costBps, p.emT, s);
+    if (st.status != C_OK) return true;
+    const double lp = st.protLevel;
+    const Trigger pEm = entryDayTrigger(d, st, s, k, le, p.stopFill);
+    const bool incumbentEntryDay = p.entryDay && st.hasProt;
+    Trigger pInc; pInc.valid = false;
+    Trigger pEff = pEm;
+    if (incumbentEntryDay) {
+      pInc = entryDayTrigger(d, st, s, k, lp, p.stopFill);
+      pEff = entryDayTrigger(d, st, s, k, jsmax(lp, le), p.stopFill);
+    }
+    if (st.status != C_OK || !pEff.valid) return true;
+    const bool same = pInc.valid && pInc.barIndex == pEff.barIndex && pInc.time == pEff.time && pInc.price == pEff.price;
+    if (same) { st.emTies++; return true; }  // RC 2 already scheduled the identical incumbent entry-day exit
+    st.posDecision = mkDecision(RS_EM, pEff.barIndex, pEff.price, pEff.time);
+    st.entryDayDecisionLive = false;
+    st.emEntryLive = true;
+    st.emDecisionOpening = pEff.opening;
+  }
   return true;
 }
 
 // ShadowBook.processBar → EntryMachine.processBar (with RiskShadowBook's gate refusal). Returns 1 on a signal.
 __device__ bool d1ProcessBar(const DevSym& d, D1State& st, const D1Params& p, int s, int k, double& decisionTime, double& decisionPrice) {
+  const int b = LD(d.sBarStart + s) + k;
+
+  // EmergencyShadowBook.processBar: the restriction's running low (minute lows strictly after the fill bar; the fill
+  // bar's own low only for an opening-print fill; every minute of later sessions)
+  if (st.rActive && (s > st.rExitS || k > st.rExitBar || (k == st.rExitBar && st.rOpening))) emObserveLow(st, LD(d.bLow + b));
+
   if (st.positionAtStart || st.exitedThisSession || st.orderActive || st.posActive) return false;
 
-  const int b = LD(d.sBarStart + s) + k;
   const double close = LD(d.bClose + b);
+
+  // while restricted and idle: the frozen machine is not called; the refused arming is counted (before the gate)
+  if (st.rActive) {
+    if (st.setupActive || st.contActive) { fail(st, C_EM_STATE, s); return false; }
+    const int kind = armingKind(d, st, p, s, close);
+    if (kind) {
+      st.emRefusedMinutes++;
+      if (st.rRefusalS != s) { st.rRefusalS = s; st.emRefusedSessions++; }
+    }
+    return false;
+  }
 
   if (p.gateOn && gateBlocked(st)) {
     if (st.setupActive || st.contActive) { fail(st, C_GATE_STATE, s); return false; }
@@ -457,7 +629,12 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   const GbD1In in = cands[c].d1[b];
   GbBookOut& bo = outs[c].book[b];
 
-  if (!in.enabled) { bo.nTrades = 0; bo.signals = 0; bo.firstDS = -1; bo.status = C_OK; bo.errInfo = 0; return; }
+  if (!in.enabled) {
+    bo.nTrades = 0; bo.signals = 0; bo.firstDS = -1; bo.status = C_OK; bo.errInfo = 0;
+    bo.emExits = 0; bo.emGapExits = 0; bo.emEntrySession = 0; bo.emTies = 0; bo.emCompeting = 0; bo.emActivations = 0;
+    bo.emRefusedSessions = 0; bo.emRefusedMinutes = 0; bo.emReleases = 0; bo.emOpenAtEnd = 0;
+    return;
+  }
 
   const DevSym& d = data.sym[b];
   D1Params p;
@@ -465,15 +642,28 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   p.costBps = in.costBps; p.rate = in.rate; p.slipBps = in.slipBps; p.L = in.L; p.W = in.W; p.stopTenths = in.stopTenths;
   p.entryDay = in.entryDay; p.holdMode = in.holdMode; p.extHold = in.extHold; p.progTenths = in.progTenths; p.gateOn = in.gateOn;
   p.gateK = in.gateK; p.gateR = in.gateR; p.gateC = in.gateC; p.armStart = in.armStart; p.stopFill = in.stopFill;
+  p.emOn = in.emOn; p.emT = in.emT; p.emFamily = in.emFamily; p.emN = in.emN; p.emR = in.emR;
 
   D1State st;
   memset(&st, 0, sizeof(st));
   st.posDecision = noDecision();
   st.pendingSignalTime = NAN; st.pendingSignalPrice = NAN;
   st.epRefusalS = -1;
+  st.rRefusalS = -1;
   st.status = C_OK;
 
   if (p.L < 1 || p.L > d.maxL || p.W < 0 || endIndex >= d.S || endIndex < 1) fail(st, C_INVALID, p.L);
+  // the emergency fields: all 0 when OFF; ON: T in (0, 10,000) bps, a family, n ≥ 1 exactly when the family uses it
+  // (STAB, AND, OR), r ≥ 1 exactly when it uses it (REC, AND, OR) — the host encodes only validated canonical policies
+  if (p.emOn == 0) {
+    if (p.emT != 0 || p.emFamily != 0 || p.emN != 0 || p.emR != 0) fail(st, C_INVALID, 1000);
+  } else {
+    const bool useN = p.emFamily == 1 || p.emFamily == 3 || p.emFamily == 4;
+    const bool useR = p.emFamily == 2 || p.emFamily == 3 || p.emFamily == 4;
+    if (p.emOn != 1 || p.emT < 1 || p.emT >= 10000 || p.emFamily < 0 || p.emFamily > 4 || (useN ? p.emN < 1 : p.emN != 0) ||
+        (useR ? p.emR < 1 : p.emR != 0))
+      fail(st, C_INVALID, 1001);
+  }
 
   D1Out o;
   o.trades = tradesAll + ((size_t)c * 2 + b) * tradeCap;
@@ -498,8 +688,9 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
     st.positionAtStart = st.posActive;
     if (st.orderActive && st.orderFillBar < 0) st.orderFillBar = firstTradeAfterDecision(d, s, st.orderDecisionTime);
     if (st.posActive) {
-      st.posDecision = riskEvaluate(d, st, p, s);
+      st.posDecision = p.emOn ? emergencyEvaluate(d, st, p, s) : riskEvaluate(d, st, p, s);
       st.entryDayDecisionLive = false;
+      st.emEntryLive = false;
     }
 
     for (int k = 0; k < count; k++) {
@@ -549,6 +740,25 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
       if (s - st.contStart >= p.W) st.contActive = false;
     }
     if (p.gateOn) gateAfterClose(d, st, p, s);
+    // EmergencyShadowBook.afterSession: the close as an episode-low observation, then stability S (the exit session
+    // never counts; a new low resets), recovery R (integer form) and the release at this close (next-session eligibility)
+    if (st.rActive) {
+      const double c = LD(d.sClose + s);
+      const bool complete = LD(d.sBarCount + s) > 0 && isfinite(c);
+      bool release = false;
+      if (complete) emObserveLow(st, c);
+      if (s == st.rExitS) st.rS = 0;
+      else if (complete) {
+        st.rS = st.rNewLow ? 0 : st.rS + 1;
+        const bool useN = p.emFamily == 1 || p.emFamily == 3 || p.emFamily == 4;
+        const bool useR = p.emFamily == 2 || p.emFamily == 3 || p.emFamily == 4;
+        const bool stable = useN && st.rS >= p.emN;
+        const bool recovered = useR && c * 10000 >= st.rLow * (double)(10000 + p.emR);
+        release = p.emFamily == 1 ? stable : p.emFamily == 2 ? recovered : p.emFamily == 3 ? (stable && recovered) : (stable || recovered);
+      }
+      st.rNewLow = false;
+      if (release) { st.emReleases++; st.rActive = false; }
+    }
 
     const double closeS = LD(d.sClose + s);
     updateStrict(minute, st.realized + markAt(st, p, closeS, sTimeS), LD(d.sCloseTime + s));
@@ -582,6 +792,9 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   bo.firstDS = st.nTrades > 0 ? o.trades[0].dS : -1;
   bo.status = st.status;
   bo.errInfo = st.errInfo;
+  bo.emExits = st.emExits; bo.emGapExits = st.emGapExits; bo.emEntrySession = st.emEntrySession; bo.emTies = st.emTies;
+  bo.emCompeting = st.emCompeting; bo.emActivations = st.emActivations; bo.emRefusedSessions = st.emRefusedSessions;
+  bo.emRefusedMinutes = st.emRefusedMinutes; bo.emReleases = st.emReleases; bo.emOpenAtEnd = st.rActive ? 1 : 0;
   atomicAdd(executed, 1u);
 }
 

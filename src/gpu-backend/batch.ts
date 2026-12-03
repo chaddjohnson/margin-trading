@@ -55,6 +55,8 @@ import {
   Trade
 } from './layout.ts';
 import { type Task, encodeTask } from './encode.ts';
+import { canonicalEmergency, emergencyId } from '../d1-emergency/config.ts';
+import { type EmLite, emLiteOf } from '../d1-emergency/evaluate.ts';
 
 export type { Task };
 
@@ -66,6 +68,14 @@ export class GpuError extends Error {
     super(`GPU evaluator: ${STATUS[status] ?? status}: ${message}`);
   }
 }
+
+// an exit reason code of the device (gb.h GbReason); an unknown code is a decoder/server mismatch (fail closed)
+const reasonOf = (code: number): string => {
+  const r = REASONS[code];
+
+  if (r === undefined) throw new Error(`GPU evaluator: unknown exit reason code ${code}`);
+  return r;
+};
 
 export interface BatchOptions {
   tradeCapD1?: number;
@@ -95,6 +105,7 @@ export interface TaskResult {
   features: bigint;
   books: VBook[]; // in bookIds order, as booksWithControls2 returns them
   rc: Partial<Record<'D1:GDX' | 'D1:VGT', RcLite>>;
+  em: Partial<Record<'D1:GDX' | 'D1:VGT', EmLite>>; // the emergency counters of each D1 book with a policy (v5)
   pool: PoolResult | null;
   record: SRec | DRec | null;
   envelope: Envelope | null;
@@ -488,7 +499,7 @@ const readTrade = (v: View, at: number, book: BookId): VTrade => {
       price: f64(fa + F.price!),
       partial: i32(fa + F.partial!) !== 0,
       f: f64(fa + F.f!),
-      reason: REASONS[i32(fa + F.reason!)]!
+      reason: reasonOf(i32(fa + F.reason!))
     });
   }
 
@@ -550,6 +561,7 @@ export const decodeRange = (
       features: e.features,
       books: [],
       rc: {},
+      em: {},
       pool: null,
       record: null,
       envelope: null
@@ -557,6 +569,8 @@ export const decodeRange = (
 
     results.push(res);
     if (status !== 0) continue;
+
+    const em = canonicalEmergency(t.emergency);
 
     // trades: books 0–3
     const trades: VTrade[][] = [[], [], [], []];
@@ -605,6 +619,36 @@ export const decodeRange = (
           blocks: i32(bo + BO.blocks!),
           blockedSessions: i32(bo + BO.blockedSessions!)
         };
+      if (isD1) {
+        const counters = [
+          BO.emExits!,
+          BO.emGapExits!,
+          BO.emEntrySession!,
+          BO.emTies!,
+          BO.emCompeting!,
+          BO.emActivations!,
+          BO.emRefusedSessions!,
+          BO.emRefusedMinutes!,
+          BO.emReleases!,
+          BO.emOpenAtEnd!
+        ].map((x) => i32(bo + x));
+
+        if (em?.books[book as 'D1:GDX'])
+          res.em[book as 'D1:GDX'] = emLiteOf({
+            exits: counters[0]!,
+            gapExits: counters[1]!,
+            entrySession: counters[2]!,
+            ties: counters[3]!,
+            competing: counters[4]!,
+            activations: counters[5]!,
+            refusedSessions: counters[6]!,
+            refusedMinutes: counters[7]!,
+            releases: counters[8]!,
+            openAtEnd: counters[9]! !== 0
+          });
+        else if (counters.some((x) => x !== 0))
+          throw new Error(`task ${t.k}: ${book} has no emergency policy but the device reports emergency counters`);
+      }
     }
 
     if (!runPool || !(flags & FLAGS.RETURN_LOTS)) continue;
@@ -636,7 +680,7 @@ export const decodeRange = (
           interest: f64(fa + LF.interest!),
           proceeds: f64(fa + LF.proceeds!),
           net: f64(fa + LF.net!),
-          reason: REASONS[i32(fa + LF.reason!)]!
+          reason: reasonOf(i32(fa + LF.reason!))
         });
       }
 
@@ -785,7 +829,12 @@ export const decodeRange = (
     if (o.record ?? true) {
       const rec: Rec = recordOf(door, t.quad, { books: res.books, result: pool }, t.options);
       const legacy = isLegacy2(t.controls);
-      const srec = { ...(legacy ? rec : { ...rec, id: riskId2(t.quad, t.controls) }), rc: res.rc } as SRec;
+      // with an emergency policy: src/d1-emergency/evaluate.ts recordOfRun (the em1- identity, the counters after rc)
+      const srec = (
+        em
+          ? { ...rec, id: emergencyId(riskId2(t.quad, t.controls), em), rc: res.rc, em: res.em }
+          : { ...(legacy ? rec : { ...rec, id: riskId2(t.quad, t.controls) }), rc: res.rc }
+      ) as SRec;
 
       res.record = t.detail ? ({ ...srec, risk: riskInputsOf(door, { result: pool }, rec) } as DRec) : srec;
     }
