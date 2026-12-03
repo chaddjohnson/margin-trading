@@ -89,15 +89,15 @@ Against the record in force (Phase 9):
 | 6–11 | risk-delivery parity through the EvalLab: Phase 9's four runs; with emergency policies on D19 (random) and D24 (finalists) | R1–R3, R4 |
 | 12–15 | sealed replays: Assignment 3 C19 broad1 plain and with the envelope requested, Assignment 2 C19 base | A3 |
 | 16–25 | **the fixed-seed mini-optimization** without policies (Phase 9's schedule, nine comparisons) | A4 |
-| 26–32 | **the fixed-seed emergency mini-optimization** (`tools/gpu-phase11/emmini.ts`: [base] ++ emergency genes; canonical genes, sampling, crossover by book, mutation, the re-40-25-25 ranking with stable identity ties, neighbourhoods; mixed domain and the fixed adopted policy): GPU (8 and 0 host workers), CPU, stopped + resumed, SIGKILLed + resumed, fixed GPU and CPU; five comparisons | A4-EM |
-| 33–34 | qualification and ranking parity on the risk mini archives and on the emergency mini archives | Q1, Q2 |
-| 35 | the real-data anchors (§4): production CPU = generic CPU = GPU; the generic run reproduces the sealed study details; the brief's figures, lots and events | EM1 |
-| 36 | the one-ulp boundary census on the CPU reference (the GPU equality on the same doors is part of A1) | EM2 |
-| 37 | compute-sanitizer (memcheck, racecheck, initcheck, synccheck), risk mode and emergency policies included | A5 |
-| 38–39 | negative suite (emergency group included) and source-tamper suite (T1–T27; sandbox clone) | E3, E4 |
-| 40 | bounded reliability run, Mode A: two processes × 32 min, emergency policies in the load | A6 |
-| 41 | throughput of the OFF and ON paths (joint and multi-security D1 topologies; report-only) | P2 |
-| 42 | `npm test`, root tsc, ESLint (GPU and emergency directories), Strategy Lab (typecheck, lint, Vitest, scratch build, Playwright; portfolio parity), integrity | E7–E10 |
+| 26–33 | **the fixed-seed emergency mini-optimization** (`tools/gpu-phase11/emmini.ts`: [base] ++ emergency genes; canonical genes, sampling, crossover by book, mutation, the re-40-25-25 ranking with stable identity ties, neighbourhoods; mixed domain and the fixed adopted policy): GPU (8 and 0 host workers), CPU, stopped + resumed, SIGKILLed + resumed, fixed GPU and CPU; five comparisons | A4-EM |
+| 34–35 | qualification and ranking parity on the risk mini archives and on the emergency mini archives | Q1, Q2 |
+| 36 | the real-data anchors (§4): production CPU = generic CPU = GPU; the generic run reproduces the sealed study details; the brief's figures, lots and events | EM1 |
+| 37 | the one-ulp boundary census on the CPU reference (the GPU equality on the same doors is part of A1) | EM2 |
+| 38 | compute-sanitizer (memcheck, racecheck, initcheck, synccheck), risk mode and emergency policies included | A5 |
+| 39–40 | negative suite (emergency group included) and source-tamper suite (T1–T27; sandbox clone) | E3, E4 |
+| 41 | bounded reliability run, Mode A: two processes × 32 min, emergency policies in the load | A6 |
+| 42 | throughput of the OFF and ON paths (joint and multi-security D1 topologies; report-only) | P2 |
+| 43 | `npm test`, root tsc, ESLint (GPU and emergency directories), Strategy Lab (typecheck, lint, Vitest, scratch build, Playwright; portfolio parity), integrity | E7–E10 |
 | then | the generator (P1, P5 policy and emergency tests), commit; post-record: the record-in-force tests, the independent verifier with rebuild and device, the live official gate with an emergency domain | — |
 
 The mini-optimizations are engineering verification only. Their archives are compared with each other by identity.

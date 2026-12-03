@@ -19,7 +19,7 @@ if dirty:
 t = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 files = lambda pattern: {f: sha(f) for f in sorted(glob.glob(pattern))}
 rec = {
-    'kind': 'gpu-phase9 protocol freeze',
+    'kind': 'gpu-phase11 protocol freeze',
     't': t,
     'protocol': {'path': 'research/gpu-phase11/PROTOCOL.md', 'sha256': sha('research/gpu-phase11/PROTOCOL.md')},
     'adoption': {'path': 'research/gpu-phase11/STANDARD_ADOPTION.json', 'sha256': sha('research/gpu-phase11/STANDARD_ADOPTION.json')},

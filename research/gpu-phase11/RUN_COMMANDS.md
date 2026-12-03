@@ -25,6 +25,13 @@ tools/gpu-phase11/launch-slice.sh p11chain-final $PWD/research/gpu-phase11/resul
   /usr/bin/env START=1 /bin/bash research/gpu-phase11/chains/final.sh
 ```
 
+Step map (for `START=<n>`): 1 B1 build · 2 A1 parity campaign · 3 parity summary · 4 D1 · 5 A2 finalists · 6–9 R1–R3 ·
+10–11 R4 (emergency) · 12–14 A3 replays · 15 A3 comparisons · 16–19 mini GPU w8 / CPU / w1 / w0 · 20 mini stop + resume ·
+21 mini kill + resume · 22–23 mini risk GPU / CPU · 24 two jobs at once · 25 A4 comparisons · 26–28 emmini GPU w8 / CPU /
+w0 · 29 emmini stop + resume · 30 emmini kill + resume · 31–32 emmini fixed GPU / CPU · 33 A4-EM comparisons · 34 Q1 ·
+35 Q2 · 36 EM1 anchors · 37 EM2 census · 38 A5 sanitizer · 39 E3 negative · 40 E4 tamper · 41 A6 reliability · 42 P2
+throughput · 43 E7–E10 suites.
+
 ## The record (after the chain, on the committed tree)
 
 ```bash

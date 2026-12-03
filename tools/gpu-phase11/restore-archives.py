@@ -38,7 +38,7 @@ manifest_sha = sha(MANIFEST)
 entries = {os.path.basename(e['job']): e for e in manifest['compressedArchives'] if '/vg-l0-full-joint/jobs/' in e['job']}
 os.makedirs(SCRATCH, exist_ok=True)
 record = json.load(open(OUT)) if os.path.exists(OUT) else {
-    'kind': 'gpu-phase9 restoration of compressed Assignment 3 archives (read-only scratch copies)',
+    'kind': 'gpu-phase11 restoration of compressed Assignment 3 archives (read-only scratch copies)',
     'manifest': {'path': MANIFEST, 'sha256': manifest_sha},
     'scratch': SCRATCH,
     'restores': []
