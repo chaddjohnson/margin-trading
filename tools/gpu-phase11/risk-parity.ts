@@ -349,7 +349,7 @@ const pass =
   r3.length === 0 &&
   Object.values(rankings).every((x) => x.sameQualifiedOrder && x.sameConstrainedOrder);
 
-writeJson(path.join(repoRoot, out), {
+writeJson(path.resolve(repoRoot, out), {
   kind: 'gpu-phase11 risk-delivery parity (R1–R4)',
   emergency: emMode,
   emergencyItems: items.filter((x) => x.em).length,

@@ -81,7 +81,7 @@ const pass =
   differing.length === 0 &&
   Object.values(perPolicy).every((x) => x.sameQualifiedOrder && x.sameConstrainedOrder);
 
-writeJson(path.join(repoRoot, out), {
+writeJson(path.resolve(repoRoot, out), {
   kind: 'gpu-phase11 qualification and ranking parity on risk mini-optimization archives (Q1, Q2)',
   t: new Date().toISOString(),
   runtime: engineRuntime(),
