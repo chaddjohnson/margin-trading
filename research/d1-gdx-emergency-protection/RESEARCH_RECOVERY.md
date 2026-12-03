@@ -55,3 +55,17 @@
   (`D1GEP_DRY=1`) was used only on partial copies in the scratchpad, never for a sealed record.
 - Report-only tools (report_*.py, per_trade.py, expand.py, final-assemble.ts, seal-validation.ts, freeze-dev.ts) were
   written during the study, outside the frozen evaluation-code digest; the row runner and engine never changed.
+
+## Handoff archives (~/Downloads; each with MANIFEST.sha256 and MANIFEST.json inside; integrity-tested on write)
+
+| Archive | Bytes | sha256 | Files | Built from |
+|---|---:|---|---:|---|
+| `/home/chad/Downloads/d1-gdx-emergency-protection-S1-engineering-protocol-2026-12-03.zip` | 119,474 | `d271470440387e32aa2d1ecf9bed56f929f05de40e21199c3d0e432e3364ddc7` | 36 | `7cf15909` |
+| `/home/chad/Downloads/d1-gdx-emergency-protection-S3-development-freeze-2026-12-03.zip` | 43,332,478 | `da33511951d1ef2752a4cd31e455281e655c2c75482a73bc0dcc302ef5fd10a7` | 46 | `7cf15909` |
+| `/home/chad/Downloads/d1-gdx-emergency-protection-S4-validation-2026-12-03.zip` | 62,845,425 | `4b17a8aabb0e4beac3a01d80ed76449472944827e5d46638a8434bfba38633da` | 24 | `99a665e7` |
+| `/home/chad/Downloads/d1-gdx-emergency-protection-final-handoff-2026-12-03.zip` | 183,189,403 | `2b0cce64c8565719e36925b289115e9a0a1a4a9516582602ba25f73cdaefd845` | 80 | `1377223f` |
+
+The final archive was re-verified independently: `unzip -t` clean; extracted into a fresh directory, 78 / 78 files equal
+their manifest sha256, `expand.py` expanded `E-T0800-NONE` from the extracted copy, `all-configurations.csv` 4,239 rows,
+every stage map 4,239 rows. It holds the complete study directory (reports, sealed records, every catalog and table, the
+three detail bundles and `all-configurations.jsonl`), the engine and tool code, and `reports/code-diff-vs-main-ef0014bc.patch`.
