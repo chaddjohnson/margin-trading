@@ -2,14 +2,14 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T13:52Z (clock, UTC). **Status: INCOMPLETE** — stage 1 (isolation, audit, design) complete;
-  stage 2 (merge the sealed study into the feature branch) next.
+- **Updated:** 2026-12-03T14:25Z (clock, UTC). **Status: INCOMPLETE** — stages 1–3 complete; stage 4 (production
+  module tests, CLI, Strategy Lab) in progress.
 - **Authority:** `BRIEF.md` (this directory; sha256 `14e37196f95ae1bccc7023f919fffee0cd61f72f7a5d9c36e9ba2700fa8e477d`,
   the user's assignment "Adopt N/original GDX emergency protection", configuration A `E-T0975-AND-n01-r0100`).
   Reference study: `research/d1-gdx-emergency-protection/` on branch `research/d1-gdx-emergency-protection` `d6d4a7cc`
   (PROTOCOL.md `0e92c95c…`, amendments O1 + E1, final manifest `b348bd15…`).
 - **Running:** nothing of this task.
-- **Next command:** `git -C <worktree> -c gc.auto=0 merge --no-ff research/d1-gdx-emergency-protection` (stage 2).
+- **Next:** tests of `src/gdx-emergency-overlay/`, then `tools/manual-eval/pooled.ts` (N/emergency subject), then Strategy Lab.
 
 ## Environment
 
@@ -54,8 +54,8 @@
 | # | Stage | Status | Notes |
 |---|---|---|---|
 | 1 | Isolation audit, reading, design, worktree | complete | this file |
-| 2 | Merge the sealed study into the feature branch; verify seals | not started | |
-| 3 | Reference reproduction of the study's BASE + selected row details (DEV, VAL, FINAL) | not started | scratch worktree at d6d4a7cc, bwrap ro data |
+| 2 | Merge the sealed study into the feature branch; verify seals | complete | merge `226a1af2` (tree = d6d4a7cc's); 6/6 seals; code digest f84d59f7… re-verified |
+| 3 | Reference reproduction of the study's BASE + selected row details (DEV, VAL, FINAL) | complete | `tools/n-emergency/repro-study-rows.sh` in scratch worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (unit nem-repro, 42 s); 6/6 details = pinned sha256 (`evidence/reference-details/`); production path `tools/n-emergency/verify-replay.ts`: 6/6 BYTE-IDENTICAL, OFF parity exact (`evidence/replay-verification.json`) |
 | 4 | Production module, CLI, Strategy Lab integration, tests | not started | |
 | 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | not started | |
 | 6 | Commit, push, merge into main, push, verify | not started | |
