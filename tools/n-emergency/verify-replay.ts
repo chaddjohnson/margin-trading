@@ -112,11 +112,15 @@ for (const kind of ['DEV', 'VAL', 'FINAL'] as const) {
   const onRun: RowRun = { door, options: on.options, books: on.books, gdx: on.gdx!, result: on.result, rec: on.rec, ledger: toLedger(on) };
   const ledger = emergencyLedgerOf(on);
 
+  const details: Record<string, Record<string, unknown>> = {};
+
   for (const [id, run] of [['BASE', baseRun], [SELECTED, onRun]] as const) {
     const rec = analyzeRow(rowById(id), run, ctx, windows) as unknown as Record<string, unknown>;
     const { detail, productionDoorName } = detailOf(rec, studyName);
     const json = JSON.stringify(detail);
     const h = sha(json);
+
+    details[id] = detail;
     const ok = h === pinned.get(id);
     const diffs = ok ? [] : diffPaths(detail, ref(id));
 
@@ -139,9 +143,35 @@ for (const kind of ['DEV', 'VAL', 'FINAL'] as const) {
     });
     console.log(`${ok ? 'BYTE-IDENTICAL' : 'MISMATCH      '} ${kind} ${ends[kind]} ${id.padEnd(22)} net ${r2(s.net)} dd ${r2(s.dd)} lots ${s.lots} worst GDX liq ${r2(s.worstGdxLiqLoss)} sha ${h.slice(0, 16)} (pinned ${pinned.get(id)?.slice(0, 16)})${diffs.length ? `\n   ${diffs.join('\n   ')}` : ''}`);
   }
+  // funded positions matched by provenance (book; D1·GDX by its setup: kind, arming instant, reference and anchor highs;
+  // the other books by their entry instant, their virtual books being identical in both runs), never by lot ordinal
+  type LotRow = { lot: number; book: string; entryUtc: string; exitUtc: string | null; exitReason: string; net: number; maeSigned: number | null; principalLossLiq: number; setup: { kind: string; armedUtc: string; referenceHigh: number; anchorHigh: number } | null };
+  const keyOf = (l: LotRow) => (l.book === 'D1:GDX' && l.setup ? `${l.book}|${l.setup.kind}|${l.setup.armedUtc}|${l.setup.referenceHigh}|${l.setup.anchorHigh}` : `${l.book}|${l.entryUtc}`);
+  const baseLots = new Map((details.BASE!.lots as LotRow[]).map((l) => [keyOf(l), l]));
+  const rowLots = details[SELECTED]!.lots as LotRow[];
+  const changed = rowLots
+    .filter((l) => {
+      const b = baseLots.get(keyOf(l));
+
+      return !b || b.exitUtc !== l.exitUtc || b.exitReason !== l.exitReason || b.net !== l.net;
+    })
+    .map((l) => {
+      const b = baseLots.get(keyOf(l)) ?? null;
+
+      return {
+        lot: l.lot,
+        book: l.book,
+        entryUtc: l.entryUtc,
+        base: b && { lot: b.lot, exitUtc: b.exitUtc, exitReason: b.exitReason, net: r2(b.net), mae: b.maeSigned === null ? null : r2(b.maeSigned), principalLossLiq: r2(b.principalLossLiq) },
+        row: { exitUtc: l.exitUtc, exitReason: l.exitReason, net: r2(l.net), mae: l.maeSigned === null ? null : r2(l.maeSigned), principalLossLiq: r2(l.principalLossLiq) }
+      };
+    });
+  const lotChanges = { funded: rowLots.length, unchanged: rowLots.length - changed.length, onlyInBase: [...baseLots.keys()].filter((k) => !rowLots.some((l) => keyOf(l) === k)).length, changed };
+
+  console.log(`  ${kind}: funded positions by provenance: ${lotChanges.unchanged} unchanged, ${changed.length} changed (${changed.map((c) => `lot ${c.lot} ${c.base?.net ?? '—'} → ${c.row.net} ${c.row.exitReason}`).join('; ')}), ${lotChanges.onlyInBase} only in N/original`);
   if (!pinsOk) failures++;
   if (!offParity.result || !offParity.record || !offParity.books) failures++;
-  report.push({ endpoint: ends[kind], stage: kind, offParity, ledgerCounts: ledger.counts, seconds: (Date.now() - t0) / 1000 });
+  report.push({ endpoint: ends[kind], stage: kind, offParity, ledgerCounts: ledger.counts, lotChanges, seconds: (Date.now() - t0) / 1000 });
   console.log(`  ${kind}: data prefixes = the study's pins: ${pinsOk}; OFF parity (production path = study engine with policy null): ${JSON.stringify(offParity)}; ledger ${JSON.stringify(ledger.counts)}`);
   clearFixedBooks();
 }

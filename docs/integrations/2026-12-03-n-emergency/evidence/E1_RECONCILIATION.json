@@ -1,0 +1,113 @@
+{
+ "kind": "d1gep erratum E1 reconciliation (separate record; the sealed validation record is not rewritten)",
+ "integration": "docs/integrations/2026-12-03-n-emergency (N/emergency)",
+ "erratum": "research/d1-gdx-emergency-protection/AMENDMENTS.md E1 (2026-12-03T00:31:08Z)",
+ "sealedRecord": {
+  "file": "research/d1-gdx-emergency-protection/results/validation/validation-record.json",
+  "sha256": "2f04c69789ea6c9e99f11c088e38ef68856d32965b1eb4270a8da9654da12376",
+  "anchorChecksAsSealed": {
+   "net": false,
+   "dd": false,
+   "lots": true
+  },
+  "values": {
+   "historicalNet": 482700.73,
+   "historicalDd": 20385.99,
+   "lots": 44,
+   "validationChange": 94669.7,
+   "validationResetDd": 20385.99
+  }
+ },
+ "otherSeals": {
+  "developmentFreeze": "8b78ca573262e3009d706f581c2f7bf7309f41d4247588059edfc7fd5dc7cf02",
+  "finalManifest": "b348bd1580757b13241ace9f52d2eeb2b9989f8b486f767e20288561f9d019ed"
+ },
+ "committedAnchors": {
+  "development": {
+   "net": 388031.02,
+   "dd": 19459.83,
+   "lots": 32,
+   "worstD1Liq": 8092.81
+  },
+  "validation": {
+   "net": 482700.73,
+   "dd": 20385.99,
+   "lots": 44
+  },
+  "final20261201": {
+   "net": 477002.83,
+   "dd": 25794.56,
+   "lots": 46
+  }
+ },
+ "checks": {
+  "sealedRecordCorrected": {
+   "method": "the sealed record’s own baseline values against the committed validation anchors, BOTH sides in integer cents (Math.round(x × 100))",
+   "net": true,
+   "dd": true,
+   "lots": true
+  },
+  "recoveredDetails": {
+   "method": "the recovered BASE details (sha256 = the sealed row-detail maps’ pins) against the committed anchors, in integer cents",
+   "development": {
+    "pinned": "eee14411852d11d2b156572130c2f853be134300ddae42560ba8f3bd57613421",
+    "net": true,
+    "dd": true,
+    "lots": true,
+    "worstD1Liq": true
+   },
+   "validation": {
+    "pinned": "67c3aa0edd27a16c6ccdaac9a219f4d563b8c0cc363939ee737bdf97668448f8",
+    "net": true,
+    "dd": true,
+    "lots": true
+   },
+   "final": {
+    "pinned": "bba859cece469149568951e5cba29585cfa39b06ebc9145bfe12d65d1b745443",
+    "net": true,
+    "dd": true,
+    "lots": true
+   }
+  },
+  "productionReplays": {
+   "method": "this integration’s production-path replays of N/original (overlay OFF) from the pinned byte prefixes (tools/n-emergency/verify-replay.ts), and the CLI’s research reference",
+   "development": {
+    "net": true,
+    "dd": true,
+    "lots": true,
+    "detailByteIdentical": true
+   },
+   "validation": {
+    "net": true,
+    "dd": true,
+    "lots": true,
+    "detailByteIdentical": true
+   },
+   "final": {
+    "net": true,
+    "dd": true,
+    "lots": true,
+    "detailByteIdentical": true
+   },
+   "cliResearchReference": {
+    "net": true,
+    "dd": true,
+    "lots": true,
+    "equalsSealed": true
+   }
+  },
+  "finalManifest": {
+   "net": true,
+   "dd": true,
+   "lots": true
+  }
+ },
+ "correctedAnchorChecks": {
+  "net": true,
+  "dd": true,
+  "lots": true
+ },
+ "conclusion": "every numerical anchor of the study agrees to the cent with the sealed values, the recovered sealed details and the independent production replays; the sealed flags net = false and dd = false were caused only by the unit bug E1",
+ "allChecksPass": true,
+ "checksEvaluated": 32
+}

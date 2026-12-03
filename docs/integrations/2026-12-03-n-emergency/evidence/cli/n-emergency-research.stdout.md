@@ -1,0 +1,42 @@
+# N/emergency: manual evaluation
+
+Window 2016-01-04 → 2026-10-30 (research; 2723 sessions; common complete endpoint 2026-12-01, limited by GDX, VGT). Research date range R1: validation ends 2026-10-30.
+
+- **A** — historical research window 2016-01-04 → 2026-10-30
+- **A1** — development 2016-01-04 → 2024-12-31
+- **A2** — formal validation window (after the 2024-12-31 close) → 2026-10-30
+- **C** — entire window 2016-01-04 → 2026-10-30
+
+| Item | A | A1 | A2 | C |
+|---|---:|---:|---:|---:|
+| Net profit (Δ marked net) | $481,378.60 | $388,031.02 | $93,347.58 | $481,378.60 |
+| Gross trading P&L (net + interest + costs) | $558,427.47 | $452,935.34 | $105,492.13 | $558,427.47 |
+| Margin interest | $72,419.18 | $61,479.45 | $10,939.73 | $72,419.18 |
+| Transaction costs | $4,629.69 | $3,424.87 | $1,204.82 | $4,629.69 |
+| Realized P&L in the period | $486,943.36 | $388,031.02 | $98,912.34 | $486,943.36 |
+| Unrealized at the start / end | $0.00 / $-5,564.76 | $0.00 / $0.00 | $0.00 / $-5,564.76 | $0.00 / $-5,564.76 |
+| Max marked DD, reset at the period start | $21,550.66 (2026-06-17 13:42 ET → 2026-07-31 10:10 ET) | $19,459.83 (2023-01-25 15:49 ET → 2023-02-24 09:30 ET) | $21,550.66 (2026-06-17 13:42 ET → 2026-07-31 10:10 ET) | $21,550.66 (2026-06-17 13:42 ET → 2026-07-31 10:10 ET) |
+| Max marked DD from the continuous peak | $21,550.66 | $19,459.83 | $21,550.66 | $21,550.66 |
+| Max banked-capital DD | $14,644.56 | $10,335.73 | $14,644.56 | $14,644.56 |
+| Max trade-principal loss | $10,436.07 (lot 40 D1:GDX) | $8,092.81 (lot 26 D1:GDX) | $10,436.07 (lot 40 D1:GDX) | $10,436.07 (lot 40 D1:GDX) |
+| Lots: active / entered / closed / carried in | 44 / 44 / 43 / 0 | 32 / 32 / 32 / 0 | 12 / 12 / 11 / 0 | 44 / 44 / 43 / 0 |
+| Win rate (closed lots) | 83.72% (36 of 43) | 87.5% (28 of 32) | 72.73% (8 of 11) | 83.72% (36 of 43) |
+| Open positions at the end | lot 44 D1:GDX $-5,564.76 | none | lot 44 D1:GDX $-5,564.76 | lot 44 D1:GDX $-5,564.76 |
+
+## D1·GDX emergency overlay (E-T0975-AND-n01-r0100: {"family":"AND","tBps":975,"n":1,"rBps":100})
+
+**USER-SELECTED CAPITAL PROTECTION (configuration A, adopted by the user 2026-12-03) — not statistically qualified, not deployment-qualified, not prospectively proven; N/original remains the immutable reference.**
+
+Whole run: 2 emergency exits (1 FUNDED, 1 VIRTUAL ONLY; 1 at a gap), 2 restrictions (1 from funded, 1 from virtual-only exits), 3 sessions of refused D1·GDX arming (1170 minutes), 2 releases, open at the end: no. Reporting window 2016-01-04 → 2026-10-30: 2 exits, 3 refused sessions, 2 releases.
+
+| Exit session | Scope | Lot | Trade | Kind | Fill (ET) | Fill | Level | Loss at fill | Funded net | Virtual net |
+|---|---|---:|---:|---|---|---:|---:|---:|---:|---:|
+| 2022-07-05 | VIRTUAL ONLY | — | 27 | low | 2022-07-05 10:31:00 | 26.8213 | 26.8213 | 9.75% | — | $-9,750.00 |
+| 2026-07-17 | FUNDED | 40 | 43 | gap | 2026-07-17 09:30:00 | 70.3000 | 70.8367 | 10.44% | $-10,436.07 | $-10,436.07 |
+
+| Restriction armed | Source | Refused sessions (minutes) | New lows | Released (reason) | Eligible from | Open at end |
+|---|---|---|---:|---|---|---|
+| 2022-07-05 (trade 27) | VIRTUAL ONLY | 2022-07-06 (390), 2022-07-07 (390) | 31 | 2022-07-07 (stability and recovery; S 1, R 4.30%) | 2022-07-08 | no |
+| 2026-07-17 (trade 43) | FUNDED lot 40 | 2026-07-20 (390) | 4 | 2026-07-20 (stability and recovery; S 1, R 1.43%) | 2026-07-21 | no |
+
+written: /home/chad/.local/share/margin-trading-worktrees/n-emergency/docs/integrations/2026-12-03-n-emergency/evidence/cli/n-emergency-research

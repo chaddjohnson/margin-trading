@@ -2,14 +2,14 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-03T14:26Z (clock, UTC). **Status: INCOMPLETE** — stages 1–4 complete; stage 5 (verification: e2e running in unit
-  `nem-e2e`, then final evidence regeneration, full npm test, parity script, GPU verifier) in progress.
+- **Updated:** 2026-12-03T14:47Z (clock, UTC). **Status: INCOMPLETE** — stages 1–5 complete (all gates pass; the one npm test failure is the
+  pre-existing vintage-registry check, reproduced on `main`); stage 6 (commit, push, merge into main) next.
 - **Authority:** `BRIEF.md` (this directory; sha256 `14e37196f95ae1bccc7023f919fffee0cd61f72f7a5d9c36e9ba2700fa8e477d`,
   the user's assignment "Adopt N/original GDX emergency protection", configuration A `E-T0975-AND-n01-r0100`).
   Reference study: `research/d1-gdx-emergency-protection/` on branch `research/d1-gdx-emergency-protection` `d6d4a7cc`
   (PROTOCOL.md `0e92c95c…`, amendments O1 + E1, final manifest `b348bd15…`).
-- **Running:** nothing of this task.
-- **Next:** after e2e: regenerate evidence (verify-replay, CLI runs, e1-reconcile), `npm test` in a unit (sandbox), portfolio-parity, verify-acceptance; then commit, push, merge.
+- **Running:** nothing (units nem-repro, nem-e2e, nem-npm-test, nem-npm-test2 finished).
+- **Next:** commit + push `feature/n-emergency-gdx-protection`; merge commit on `main` (commit-tree; main is checked out nowhere), push main, verify; Strategy Lab release + smoke + switch; ZIP; cleanup.
 
 ## Environment
 
@@ -57,15 +57,15 @@
 | 2 | Merge the sealed study into the feature branch; verify seals | complete | merge `226a1af2` (tree = d6d4a7cc's); 6/6 seals; code digest f84d59f7… re-verified |
 | 3 | Reference reproduction of the study's BASE + selected row details (DEV, VAL, FINAL) | complete | `tools/n-emergency/repro-study-rows.sh` in scratch worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (unit nem-repro, 42 s); 6/6 details = pinned sha256 (`evidence/reference-details/`); production path `tools/n-emergency/verify-replay.ts`: 6/6 BYTE-IDENTICAL, OFF parity exact (`evidence/replay-verification.json`) |
 | 4 | Production module, CLI, Strategy Lab integration, tests | complete | `src/gdx-emergency-overlay/` (+ tests 19), `tools/manual-eval/pooled.ts`, Strategy Lab catalog/bridge/ledgers/types/UI + tests; catalog: 6 existing entries byte-identical |
-| 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | running | app vitest 337 pass / 2 skip / 0 fail; e2e unit `nem-e2e` (log scratchpad e2e.log); E1 32/32 |
+| 5 | Verification (replays, ledgers, E1 reconciliation, suites, GPU checks) | complete | see REPORT.md §4: npm test 1,974/1,968/1 (pre-existing vintage)/5; app vitest 337/2 skip/0; e2e 84/84; parity ALL VERIFIED (7); verify-acceptance VERIFIED; 143 pinned files unchanged; E1 32/32 |
 | 6 | Commit, push, merge into main, push, verify | not started | |
 | 7 | Strategy Lab release deployment | not started | |
 | 8 | ZIP handoff, cleanup, final report | not started | |
 
 ## Running work
 
-- Unit `nem-e2e` (Playwright, scratch dist `$SCRATCH/dist`, port 5299, temp state); started 14:23Z. Finished = unit inactive; results in the scratchpad `e2e.log`.
-- Scratch reproduction worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (sparse, 376 MB): remove at cleanup.
+- none. Scratch reproduction worktree `~/.local/share/margin-trading-worktrees/n-emergency-repro-d6d4a7cc` (sparse, 376 MB) still exists: remove at cleanup.
+- Isolation aids in the integration worktree (git-ignored): `data/<entry>` mount points, `data/trailing-buy-entry` (writable copy, marker `.nem-local-copy`), `.cache/vg-d1-growth-joint/doors` (mount point), `research/gpu-phase7/cache/*.gb2ds.json` (copies), `state/strategy-lab/imports/study8` (read-only copy).
 
 ## Guards
 
@@ -76,4 +76,12 @@
 
 ## Disclosures
 
-- (none yet)
+- The study's handoff ZIPs were gone from ~/Downloads; the per-row details were regenerated with the study's own runner
+  and verified against the sealed pins (6/6).
+- First full `npm test` ran with the whole canonical data directory read-only: 3 trailing-buy golden-master tests that
+  WRITE into data/trailing-buy-entry were refused (EROFS) — nothing was written; the final run used an isolated writable copy.
+- The vintage-registry test fails on `main` itself with today's local data (the 12-01 vintage is recorded only on the
+  unmerged research/d1-downside-protection branch); not changed here.
+- The live official GPU preflight was not run (it writes into GPU Phase 9's evidence namespace and uses the GPU); the
+  acceptance is proven valid statically (no pinned file changed; verifier VERIFIED).
+- An `rm -rf` on a variable path was refused by the harness safety check; the command was rewritten without any removal.
