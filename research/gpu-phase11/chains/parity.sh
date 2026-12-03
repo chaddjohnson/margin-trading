@@ -1,4 +1,9 @@
 #!/bin/bash
+# gpu-phase11 parity campaign (gate A1): research/gpu-phase9/chains/parity.sh unchanged (the 54 runs WITHOUT emergency policies:
+# the OFF parity of the new binary, ≥ 100,000 seeded genomes) followed by the EMERGENCY runs (tools/gpu-phase11/parity.ts
+# --emergency: seeded per-D1-book policies of the whole supported domain; every real door and window, every option set
+# except whole shares (refused by design; `allem` = `all` without it), Growth first, the adversarial fixtures and the
+# one-ulp boundary doors; determinism with policies). Phase 9's header follows.
 # gpu-phase9 parity campaign (a copy of research/gpu-phase5/chains/parity.sh with this study's tools, binary gb9 and fresh seeds; gate A1; Phase 2's campaign, chains/parity.sh of research/gpu-phase2, re-run on the FINAL
 # binary with the GPU side going through the parallel host path, this study's own seeds): every door/window, ≥ 100,000
 # seeded random Assignment 3 genomes, every Growth structural value, the reference identities, branch-heavy D1 designs,
@@ -52,5 +57,32 @@ done
 for s in 0 1 2 3 4 5 6 7; do
   P "S$s-base" --fixture "$s" --sessions 420 --options base --random 400 --strata 2 --label "S-$s" --detail --risk $DET
   P "S$s-all"  --fixture "$s" --sessions 420 --options all  --random 300 --strata 1 --label "SA-$s" --detail --risk
+done
+# ----- the per-D1-book emergency protection (≈ 65,000 subjects with policies) -----
+P D24-em-core     --door D24  --options base --emergency mixed --refs --strata 4 --branch --neighbours 32 --random 3000 --label EA0 $DET
+P D24-em-detail   --door D24  --options base --emergency both  --refs --strata 2 --fine 1500 --label EA1 --detail --risk $DET
+P D24-em-adopted  --door D24  --options base --emergency adopted --refs --random 2500 --fine 500 --label EA2
+P D24-em-bulk     --door D24  --options base --emergency mixed --random 8000 --label EA3
+P FULL-em         --door FULL --options base --emergency mixed --refs --random 3000 --label EA4 --detail --risk
+P D19-em          --door D19  --options base --emergency mixed --refs --random 3000 --label EA5
+P D21-em          --door D21  --options base --emergency mixed --refs --random 3000 --label EA6
+P D23-em          --door D23  --options base --emergency both  --refs --random 3000 --label EA7
+for w in W-QUIET W-CRASH W-BEAR W-TREND E-2020 E-2022 E-2025; do
+  P "$w-em" --door "$w" --options base --emergency mixed --refs --random 1500 --strata 1 --label "EA8-$w" --detail --risk
+done
+for o in cost0 cost10 cost20 rate14 slip25 nextopen native fund blackout periods tie ggdx d1only vgtonly allem; do
+  P "D24-em-$o" --door D24 --options "$o" --emergency mixed --refs --random 1000 --strata 1 --label "EO-$o" --detail --risk
+done
+P D24-em-gfirst --door D24 --options base --growth-first --emergency mixed --refs --random 1000 --strata 1 --label EO-gfirst --detail --risk
+for o in nextopen periods allem; do
+  P "FULL-em-$o" --door FULL --options "$o" --emergency mixed --random 800 --label "EOF-$o" --detail --risk
+done
+for s in 0 1 2 3 4 5 6 7; do
+  P "S$s-em-both"  --fixture "$s" --sessions 420 --options base  --emergency both  --random 500 --strata 1 --label "SE-$s" --detail --risk $DET
+  P "S$s-em-allem" --fixture "$s" --sessions 420 --options allem --emergency mixed --random 400 --label "SEA-$s" --detail --risk
+done
+# the one-ulp boundary doors (src/gpu-phase11/boundary.ts): exactly the planted subjects and policies (label BOUNDARY-<b>)
+for b in 0 1 2 3 4 5 6 7; do
+  P "B$b-em" --boundary "$b" --sessions 420 --options base --emergency both --random 12 --label "BOUNDARY-$b" --detail --risk $DET
 done
 echo "$(date -u +%FT%TZ) chain complete"

@@ -1,23 +1,24 @@
-// gpu-phase9: the ACCEPTANCE GENERATOR for the research-date-boundaries integration (Assignment 2; PROTOCOL.md §6;
-// docs/gpu/PARITY_CHECKLIST.md §2 — a FULL cycle: files of the CPU closure changed — src/lib/csv.ts, src/lib/evaluation.ts,
-// src/vg-d1-growth-joint/context.ts and data.ts changed, src/lib/canonicalPrefix.ts and src/lib/researchRanges.ts are new
-// in the closure: the FULL door's verified byte prefix and the loaders' bounds — and toolchain.ts in the host group (the
-// default binary path); the enforcement group changed too (preflight.ts, the entrypoint registry); standard 5.0.0 §9.9;
-// adapted from tools/gpu-phase7/accept.ts).
+// gpu-phase11: the ACCEPTANCE GENERATOR for the per-D1-book emergency principal-loss protection (PROTOCOL.md §6;
+// docs/gpu/PARITY_CHECKLIST.md §2 — a FULL cycle: the CPU closure gained src/d1-emergency/{config,evaluate}.ts and the sealed
+// study's book.ts / level.ts / policy.ts (unchanged files, new in the closure); the CUDA sources changed (gb.h protocol v5,
+// gb_d1.cuh the port); the host group changed (batch, client, compat, encode, layout, pool, toolchain); the enforcement
+// group changed (official, domain, lab, entrypoints and their registry); adapted from tools/gpu-phase9/accept.ts).
 //
-// FRESH evidence on this study's final binary research/gpu-phase11/build/gb11 (every gate below that names a file of
-// research/gpu-phase11/): the final binary (reproducible, kernels byte-identical to the accepted gb7), the GPU dataset
-// identity of every real-data door with GPU Phase 7's export (D1), the parity campaign (≥ 100,000 seeded random genomes
-// through the host path, zero tolerance), the sealed finalists, the risk-delivery parity R1–R3, the sealed optimizer
-// replays (plain, and with the envelope requested), the fixed-seed mini-optimization (CPU = GPU, worker counts, stopped
-// and killed + resumed; with the envelope requested CPU = GPU; risk = plain decisions), the qualification and ranking
-// parity of the risk mini archives (Q1), the sanitizer, the bounded reliability run, the negative and tamper suites on
-// the final pinned files, the repository and Strategy Lab suites, the integrity of historical research.
+// FRESH evidence on this study's final binary research/gpu-phase11/build/gb11: the reproducible build (B1), the GPU dataset
+// identity with Phase 9 (D1), the parity campaign (A1: Phase 9's runs without policies, >= 100,000 genomes, plus >= 40,000
+// subjects with per-book emergency policies, every family, both books, every option set except whole shares, the
+// fixtures and the one-ulp boundary doors, determinism), the sealed finalists (A2), the risk-delivery parity R1-R3 and
+// with emergency policies R4, the sealed optimizer replays (A3), the fixed-seed mini-optimization (A4) and the emergency
+// mini-optimization (A4-EM: CPU = GPU, worker counts, stopped and killed + resumed, the fixed policy), the qualification
+// and ranking parity (Q1, Q2), the real-data anchors (EM1) and the boundary census (EM2), the sanitizer (A5), the bounded
+// reliability run (A6), the negative and tamper suites (E3, E4: emergency cases included), the report-only throughput
+// (P2), the repository and Strategy Lab suites (E7-E10).
 // CARRIED (valid only because the files they depend on are unchanged, each checked here against the record in force):
-// Phase 5's root-cause evidence of the V8 defect (R1–R3), the offline codec equivalence (A2), the atomic dataset export
-// (A10) and Phase 6's job-isolation campaign (E2), as GPU Phase 7 carried them.
+// Phase 5's atomic dataset export (A10, dataset.ts unchanged) and Phase 6's job-isolation campaign (E2, the job module
+// unchanged). NOT carried: Phase 5's V8 root-cause evidence (R1-R3) and offline codec equivalence (A2), whose codec files
+// changed (the determinism across host-worker counts 0, 1, 3, 12 of A1 replaces them for protocol v5).
 // It writes config/gpu-backend/acceptance.json in schema 2 — ACCEPTED only if every gate passed — and names the
-// superseded Phase 7 record (sha256 bb0e3fcf…).
+// superseded Phase 9 record (sha256 9ebb33ce...).
 //   node --no-maglev --experimental-transform-types tools/gpu-phase11/accept.ts [--dry-run]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +34,8 @@ import {
   uncommittedPinnedFiles,
   type AcceptanceRecord
 } from '../../src/gpu-backend/acceptance.ts';
-import { riskEnvelopePilotDomain, assignment3Domain } from '../../src/gpu-backend/domain.ts';
+import { riskEnvelopePilotDomain, assignment3Domain, withEmergencyDomain } from '../../src/gpu-backend/domain.ts';
+import { fullSearchDomain } from '../../src/d1-emergency/domain.ts';
 import { DEFAULT_HOST_WORKERS } from '../../src/gpu-backend/hostPipeline.ts';
 import { SUPPORTED, featureNames } from '../../src/gpu-backend/layout.ts';
 import { incumbents } from '../../src/vg-l0-full-joint/nl0.ts';
@@ -60,27 +62,43 @@ const gate = (name: string, file: string | null, pass: boolean, why: string) => 
 const m = compatManifest();
 const policy = policySources([...ENFORCEMENT_EXTRAS, generator]);
 
-// ----- the superseded record (Phase 7's, in force at baseline; a copy kept in this study before it is replaced) -----
-const supersededFile = R('superseded/acceptance-gpu-phase7.json');
+// ----- the superseded record (Phase 9's, in force at baseline; a copy kept in this study before it is replaced) -----
+const supersededFile = R('superseded/acceptance-gpu-phase9.json');
 
 if (!fs.existsSync(supersededFile)) {
   const cur = read<AcceptanceRecord>(acceptanceFile);
 
-  if (cur?.study !== 'research/gpu-phase7') throw new Error(`the record in force is not Phase 7's (${cur?.study})`);
+  if (cur?.study !== 'research/gpu-phase9') throw new Error(`the record in force is not Phase 9's (${cur?.study})`);
   fs.mkdirSync(path.dirname(supersededFile), { recursive: true });
   fs.copyFileSync(acceptanceFile, supersededFile);
 }
 const prev = read<AcceptanceRecord>(supersededFile)!;
-const PREV_SHA = 'bb0e3fcf6bde45cc654dc2d8d166153353918dfe3aa18d826dd8deda5cabf7b7';
+const PREV_SHA = '9ebb33ce8620dead93ebab349a8263ad3ca8bbc676861771724a745ef2361bf4';
 
-gate('S0 the superseded record is the accepted Phase 7 record (out-of-repository sha256)', null, sha(supersededFile) === PREV_SHA && prev.status === 'ACCEPTED', sha(supersededFile).slice(0, 16));
+gate('S0 the superseded record is the accepted Phase 9 record (out-of-repository sha256)', null, sha(supersededFile) === PREV_SHA && prev.status === 'ACCEPTED', sha(supersededFile).slice(0, 16));
 
-// ----- S1 the change is exactly the declared one: CUDA unchanged; CPU closure: the four changed and two new files of the
-// research-date-boundaries work; host group: toolchain.ts only (the default binary path) -----
+// ----- S1 the change is exactly the declared one: CUDA gb.h and gb_d1.cuh; CPU closure: nothing changed, the generic
+// module (config.ts, evaluate.ts) and the sealed study's unchanged book.ts / level.ts / policy.ts added; host group: the
+// codec, client, manifest, encoder, layout, pool and toolchain -----
 const DECLARED = {
-  cpuChanged: ['src/lib/csv.ts', 'src/lib/evaluation.ts', 'src/vg-d1-growth-joint/context.ts', 'src/vg-d1-growth-joint/data.ts'],
-  cpuAdded: ['src/lib/canonicalPrefix.ts', 'src/lib/researchRanges.ts'],
-  hostChanged: ['src/gpu-backend/toolchain.ts']
+  cudaChanged: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh'],
+  cpuChanged: [] as string[],
+  cpuAdded: [
+    'src/d1-emergency/config.ts',
+    'src/d1-emergency/evaluate.ts',
+    'src/d1-gdx-emergency-protection/book.ts',
+    'src/d1-gdx-emergency-protection/level.ts',
+    'src/d1-gdx-emergency-protection/policy.ts'
+  ],
+  hostChanged: [
+    'src/gpu-backend/batch.ts',
+    'src/gpu-backend/client.ts',
+    'src/gpu-backend/compat.ts',
+    'src/gpu-backend/encode.ts',
+    'src/gpu-backend/layout.ts',
+    'src/gpu-backend/pool.ts',
+    'src/gpu-backend/toolchain.ts'
+  ]
 };
 {
   const pinOf = (g: { files: { path: string; sha256: string }[] }) => new Map(g.files.map((f) => [f.path, f.sha256]));
@@ -90,16 +108,22 @@ const DECLARED = {
     removed: [...was.keys()].filter((p) => !now.files.some((f) => f.path === p)).sort()
   });
   const cpu = delta(m.cpu, pinOf(prev.compat.cpu));
+  const cuda = delta(m.cuda, pinOf(prev.compat.cuda));
   const host = delta(m.host, pinOf(prev.compat.host));
   const same = (a: string[], b: string[]) => JSON.stringify(a) === JSON.stringify([...b].sort());
+  // the sealed study files enter the closure UNCHANGED: their bytes = the sealed study commit d6d4a7cc's
+  const sealedSame = ['book.ts', 'level.ts', 'policy.ts'].every(
+    (f) =>
+      spawnSync('git', ['diff', '--quiet', 'd6d4a7cc157fa620191b82fc241619a22021c29f', 'HEAD', '--', `src/d1-gdx-emergency-protection/${f}`], { cwd: repoRoot }).status === 0
+  );
 
   gate(
-    'S1 the evaluation change is exactly the declared one (CUDA sources unchanged; CPU closure: csv.ts, evaluation.ts, vg-d1-growth-joint/context.ts and data.ts changed, canonicalPrefix.ts and researchRanges.ts added; host group: toolchain.ts only)',
+    'S1 the evaluation change is exactly the declared one (CUDA: gb.h, gb_d1.cuh; CPU closure: no file changed, src/d1-emergency/config.ts and evaluate.ts added with the sealed study’s unchanged book.ts, level.ts, policy.ts; host: batch, client, compat, encode, layout, pool, toolchain)',
     null,
-    m.cuda.digest === prev.compat.cuda.digest &&
-      same(cpu.changed, DECLARED.cpuChanged) && same(cpu.added, DECLARED.cpuAdded) && cpu.removed.length === 0 &&
+    same(cuda.changed, DECLARED.cudaChanged) && cuda.added.length === 0 && cuda.removed.length === 0 &&
+      same(cpu.changed, DECLARED.cpuChanged) && same(cpu.added, DECLARED.cpuAdded) && cpu.removed.length === 0 && sealedSame &&
       same(host.changed, DECLARED.hostChanged) && host.added.length === 0 && host.removed.length === 0,
-    `cuda ${m.cuda.digest === prev.compat.cuda.digest}, cpu ${JSON.stringify(cpu)}, host ${JSON.stringify(host)}`
+    `cuda ${JSON.stringify(cuda)}, cpu ${JSON.stringify(cpu)}, sealed study files unchanged ${sealedSame}, host ${JSON.stringify(host)}`
   );
 }
 
@@ -109,13 +133,13 @@ const DECLARED = {
   const unchanged = (files: string[]) => files.every((f) => fs.existsSync(path.join(repoRoot, f)) && prevPins.get(f) === sha(path.join(repoRoot, f)));
   const codec = ['src/gpu-backend/batch.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/client.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/hostPipeline.ts', 'src/gpu-backend/hostWorker.ts', 'src/gpu-backend/hostDoor.ts'];
   const sameEngine = engineRuntime().node === prev.runtime?.node && engineRuntime().v8 === prev.runtime?.v8;
-  // NOT carried: Phase 5's A10 isolation-under-concurrency run (i6) and every kernel, parity, optimizer, sanitizer and
-  // reliability entry — they ran on the earlier pool.ts / binary and are replaced by this study's fresh evidence
+  // NOT carried: Phase 5's R1-R3 and A2 (the codec files changed for protocol v5) and every kernel, parity, optimizer,
+  // sanitizer and reliability entry — replaced by this study's fresh evidence
+  void codec;
+  void sameEngine;
   const groups: { re: RegExp; files: string[]; extra: boolean; why: string }[] = [
-    { re: /^\[carried from research\/gpu-phase5 via gpu-phase6\] R[123] /, files: codec, extra: sameEngine, why: 'the JavaScript engine (Node v24.21.0 / V8 13.6.233.17) and the codec / host-path files unchanged' },
-    { re: /^\[carried from research\/gpu-phase5 via gpu-phase6\] A2 /, files: codec, extra: true, why: 'the codec and host-path files unchanged' },
-    { re: /^\[carried from research\/gpu-phase5 via gpu-phase6\] A10 atomic dataset export/, files: ['src/gpu-backend/dataset.ts'], extra: true, why: 'the dataset export unchanged' },
-    { re: /^\[carried from research\/gpu-phase6\] E2 job isolation/, files: ['src/gpu-jobs/jobs.ts', 'src/gpu-jobs/lock.ts', 'src/gpu-jobs/cli.ts'], extra: true, why: 'the job module unchanged' }
+    { re: /^\[carried from research\/gpu-phase5 via gpu-phase6 and gpu-phase7\] A10 atomic dataset export/, files: ['src/gpu-backend/dataset.ts'], extra: true, why: 'the dataset export unchanged' },
+    { re: /^\[carried from research\/gpu-phase6 via gpu-phase7\] E2 job isolation/, files: ['src/gpu-jobs/jobs.ts', 'src/gpu-jobs/lock.ts', 'src/gpu-jobs/cli.ts'], extra: true, why: 'the job module unchanged' }
   ];
   let n = 0;
 
@@ -126,14 +150,14 @@ const DECLARED = {
       const f = path.join(repoRoot, e.path);
       const ok = e.pass && cond && fs.existsSync(f) && sha(f) === e.sha256;
       const name = e.name
-        .replace('[carried from research/gpu-phase5 via gpu-phase6]', '[carried from research/gpu-phase5 via gpu-phase6 and gpu-phase7]')
-        .replace('[carried from research/gpu-phase6]', '[carried from research/gpu-phase6 via gpu-phase7]');
+        .replace('[carried from research/gpu-phase5 via gpu-phase6 and gpu-phase7]', '[carried from research/gpu-phase5 via gpu-phase6, gpu-phase7 and gpu-phase9]')
+        .replace('[carried from research/gpu-phase6 via gpu-phase7]', '[carried from research/gpu-phase6 via gpu-phase7 and gpu-phase9]');
 
       n++;
       gate(name, f, ok, ok ? '' : `${e.path} changed or missing, or ${g.why} does not hold`);
     }
   }
-  gate('S2 the carried set: Phase 5 R1–R3 (5), A2 (1), A10 atomic export (4) and Phase 6 E2 (1) — 11 entries, each with its unchanged-file condition', null, n === 11, `${n} entries`);
+  gate('S2 the carried set: Phase 5 A10 atomic export (4) and Phase 6 E2 (1) — 5 entries, each with its unchanged-file condition (R1-R3 and A2 are not carried: the codec changed)', null, n === 5, `${n} entries`);
 }
 
 // ----- A0 the engine runtime of this study's evidence -----
@@ -149,48 +173,48 @@ const DECLARED = {
   const pdir = R('parity/final');
 
   for (const x of fs.existsSync(pdir) ? fs.readdirSync(pdir).filter((x) => x.endsWith('.json') && x !== 'SUMMARY.json') : []) check(path.join(pdir, x));
-  for (const j of fs.existsSync(R('jobs')) ? fs.readdirSync(R('jobs')).filter((j) => /^(a3|a2|mini)-/.test(j)) : [])
+  for (const j of fs.existsSync(R('jobs')) ? fs.readdirSync(R('jobs')).filter((j) => /^(a3|a2|mini|emmini)-/.test(j)) : [])
     if (fs.existsSync(R(`jobs/${j}/profile.json`))) check(R(`jobs/${j}/profile.json`));
-  for (const f of ['parity/finalists.json', 'policy/negative-final.json', 'qualify/mini-risk.json', 'risk-parity/edge-D21.json', 'risk-parity/edge-D24.json', 'risk-parity/finalists-D24.json', 'risk-parity/random-D19.json']) check(R(f));
-  gate(`A0 engine runtime: every parity run, job, the finalists, the risk parity, Q1 and the negative suite ran under ${ENGINE_FLAG}; this generator too`, null, n >= 60 && bad.length === 0 && engineRuntime().maglev === 'disabled', `${n} records; not disabled: ${bad.slice(0, 6).join(', ') || 'none'}`);
+  for (const f of ['parity/finalists.json', 'policy/negative-final.json', 'qualify/mini-risk.json', 'qualify/emmini.json', 'risk-parity/edge-D21.json', 'risk-parity/edge-D24.json', 'risk-parity/finalists-D24.json', 'risk-parity/random-D19.json', 'risk-parity/em-random-D19.json', 'risk-parity/em-finalists-D24.json', 'anchors/anchors.json', 'boundary/census.json', 'throughput/throughput.json']) check(R(f));
+  gate(`A0 engine runtime: every parity run, job, the finalists, the risk parity, Q1/Q2, the anchors, the census, the throughput and the negative suite ran under ${ENGINE_FLAG}; this generator too`, null, n >= 120 && bad.length === 0 && engineRuntime().maglev === 'disabled', `${n} records; not disabled: ${bad.slice(0, 6).join(', ') || 'none'}`);
 }
 
 // ----- B1 the final binary -----
 {
   const f = R('final-binary.json');
-  const s = read<{ binary: { sha256: string }; compat: { digest: string }; reproducible: boolean; kernels: { phase7Binary: { sha256: string }; fatbinIdenticalToPhase7: boolean; sassIdenticalToPhase7: boolean } }>(f);
+  const s = read<{ binary: { sha256: string }; compat: { digest: string }; reproducible: boolean; testBinaries: { dev: string; perturbed: string; stale: string }; kernels: { phase9Binary: { sha256: string }; differFromPhase9: boolean } }>(f);
 
   gate(
-    'B1 final binary gb9 (reproducible; built from this tree; device code and SASS byte-identical to the accepted gb7)',
+    'B1 final binary gb11 (reproducible; built from this tree; its test builds; the device code differs from the accepted gb9 by design: the CUDA sources changed)',
     f,
-    !!s && s.binary.sha256 === binarySha && s.compat.digest === m.digest && s.reproducible && s.kernels.phase7Binary.sha256 === prev.binary.sha256 && s.kernels.fatbinIdenticalToPhase7 && s.kernels.sassIdenticalToPhase7,
+    !!s && s.binary.sha256 === binarySha && s.compat.digest === m.digest && s.reproducible && s.testBinaries.dev === binarySha && s.testBinaries.perturbed !== binarySha && s.testBinaries.stale !== binarySha && s.kernels.phase9Binary.sha256 === prev.binary.sha256 && s.kernels.differFromPhase9,
     s ? `binary ${s.binary.sha256.slice(0, 12)} vs server ${binarySha.slice(0, 12)}, digest ${s.compat.digest.slice(0, 12)} vs ${m.digest.slice(0, 12)}, reproducible ${s.reproducible}` : 'missing'
   );
 }
 
-// ----- D1 the GPU input: every real-data door's exported dataset = GPU Phase 7's (tools/gpu-phase11/dataset-identity.ts) -----
+// ----- D1 the GPU input: every real-data door's exported dataset = GPU Phase 9's (= Phase 7's) (tools/gpu-phase11/dataset-identity.ts) -----
 {
   const f = R('dataset-identity.json');
-  const s = read<{ pass: boolean; binarySha256: string; compared: number; identical: number; doors: string[] }>(f);
+  const s = read<{ pass: boolean; binarySha256: string; compared: number; identical: number; doors: string[]; emergencyRuns: { compared: number; identical: number } }>(f);
 
   gate(
-    'D1 GPU dataset identity: every real-data door of the parity campaign (D19–D24, FULL, the regime windows and episodes) exports byte for byte the dataset GPU Phase 7 accepted',
+    'D1 GPU dataset identity: every real-data door of the parity campaign (D19-D24, FULL, the regime windows and episodes), with and without emergency policies, exports byte for byte the dataset GPU Phase 9 (= Phase 7) accepted',
     f,
-    !!s && s.pass && s.binarySha256 === binarySha && s.compared === 38 && s.identical === s.compared && ['D19', 'D21', 'D23', 'D24', 'FULL'].every((d) => s.doors.includes(d)),
-    s ? `${s.identical}/${s.compared} runs, doors ${s.doors.join(',')}` : 'missing'
+    !!s && s.pass && s.binarySha256 === binarySha && s.compared === 38 && s.identical === s.compared && s.emergencyRuns.compared >= 30 && s.emergencyRuns.identical === s.emergencyRuns.compared && ['D19', 'D21', 'D23', 'D24', 'FULL'].every((d) => s.doors.includes(d)),
+    s ? `${s.identical}/${s.compared} runs, emergency ${s.emergencyRuns.identical}/${s.emergencyRuns.compared}, doors ${s.doors.join(',')}` : 'missing'
   );
 }
 
 // ----- A1 the parity campaign; A2 the sealed finalists -----
 {
   const f = R('parity/final/SUMMARY.json');
-  const s = read<{ pass: boolean; build: { binaries: string[] }; totals: { subjects: number; mismatches: number; random?: number; envelopes?: number } }>(f);
+  const s = read<{ pass: boolean; checks: Record<string, boolean>; build: { binaries: string[] }; totals: { subjects: number; mismatches: number; randomGenomes: number; emergency: { subjects: number } } }>(f);
 
   gate(
-    'A1 parity campaign through the final host path (every door and option set, ≥ 100,000 seeded random genomes, fixtures, determinism; zero mismatches)',
+    'A1 parity campaign through the final host path: Phase 9’s runs without policies (every door and option set, >= 100,000 seeded random genomes, fixtures, determinism) and >= 40,000 subjects with per-D1-book emergency policies (every family, both books, every counter, every door, window and option set except whole shares, the fixtures and the one-ulp boundary doors, determinism); zero mismatches',
     f,
-    !!s && s.pass && s.build.binaries.length === 1 && s.build.binaries[0] === binarySha && s.totals.mismatches === 0 && s.totals.subjects >= 100_000,
-    s ? `subjects ${s.totals.subjects}, mismatches ${s.totals.mismatches}, binaries ${s.build.binaries.map((b) => b.slice(0, 12))}` : 'missing'
+    !!s && s.pass && Object.values(s.checks).every(Boolean) && s.build.binaries.length === 1 && s.build.binaries[0] === binarySha && s.totals.mismatches === 0 && s.totals.randomGenomes >= 100_000 && s.totals.emergency.subjects >= 40_000,
+    s ? `subjects ${s.totals.subjects}, mismatches ${s.totals.mismatches}, emergency ${JSON.stringify(s.totals.emergency).slice(0, 160)}, failing checks ${Object.entries(s.checks).filter(([, v]) => !v).map(([k]) => k).join(',') || 'none'}` : 'missing'
   );
   const g = R('parity/finalists.json');
   const t = read<{ pass: boolean; binarySha256: string; runtime?: { maglev: string }; runs: { door: string; tasks: number; identical: number; sealedChecked: number; sealedEqual: number }[] }>(g);
@@ -203,7 +227,9 @@ for (const [name, min, edge] of [
   ['edge-D21', 2000, true],
   ['edge-D24', 2000, true],
   ['finalists-D24', 48, false],
-  ['random-D19', 1000, false]
+  ['random-D19', 1000, false],
+  ['em-random-D19', 800, false],
+  ['em-finalists-D24', 48, false]
 ] as const) {
   const f = R(`risk-parity/${name}.json`);
   const x = read<{
@@ -213,9 +239,13 @@ for (const [name, min, edge] of [
     r1: { compared: number; differing: number };
     r2: { differing: number; archive: { compared: number; differing: number } };
     r3: { differing: number; rankings: Record<string, { sameQualifiedOrder: boolean; sameConstrainedOrder: boolean }> };
+    emergency?: string;
+    emergencyItems?: number;
   }>(f);
+  const em = name.startsWith('em-');
   const ok =
     !!x &&
+    (em ? x.emergency !== 'off' && (x.emergencyItems ?? 0) >= min : (x.emergency ?? 'off') === 'off') &&
     x.pass &&
     x.build.binarySha256 === binarySha &&
     x.subjects.total >= (edge ? min / 2 : min) &&
@@ -227,7 +257,7 @@ for (const [name, min, edge] of [
     Object.values(x.r3.rankings).every((r) => r.sameQualifiedOrder && r.sameConstrainedOrder);
 
   gate(
-    `R1–R3 risk-delivery parity ${name}: delivered values GPU = CPU, records unchanged by the request${edge ? ' and = Assignment 3’s archived records' : ''}, both policies' decisions and rankings identical`,
+    `${em ? 'R4' : 'R1–R3'} risk-delivery parity ${name}${em ? ' with per-D1-book emergency policies' : ''}: delivered values GPU = CPU, records unchanged by the request${edge ? ' and = Assignment 3’s archived records' : ''}, both policies' decisions and rankings identical`,
     f,
     ok,
     x ? JSON.stringify({ n: x.subjects.total, r1: x.r1.differing, r2: x.r2.differing, archive: x.r2.archive, r3: x.r3.differing }) : 'missing'
@@ -264,20 +294,57 @@ for (const [name, file, strip] of [
 
   gate(name, f, !!s && s.identical && gpuSide.includes(final16) && (strip ? (s.envelopesStripped ?? 0) > 0 : s.envelopesStripped === null), s ? `identical ${s.identical}, stripped ${s.envelopesStripped}, backends ${gpuSide}` : 'missing');
 }
-{
-  const f = R('qualify/mini-risk.json');
+// ----- A4-EM the fixed-seed emergency mini-optimization (tools/gpu-phase11/emmini.ts) -----
+for (const [name, file] of [
+  ['A4-EM emergency mini-optimization CPU = GPU (canonical genes, sampling, crossover, mutation, ranking with stable ties, neighbourhoods)', 'compare/emmini-gpu-vs-cpu.json'],
+  ['A4-EM emergency mini-optimization serial path (host workers 0) = 8', 'compare/emmini-w0-vs-w8.json'],
+  ['A4-EM emergency mini-optimization stopped (exit 75) + resumed = uninterrupted', 'compare/emmini-stopped-resumed-vs-ref.json'],
+  ['A4-EM emergency mini-optimization SIGKILLed + resumed = uninterrupted', 'compare/emmini-killed-resumed-vs-ref.json'],
+  ['A4-EM emergency mini-optimization with the FIXED adopted policy: CPU = GPU', 'compare/emmini-fixed-gpu-vs-cpu.json']
+] as const) {
+  const f = R(file);
+  const s = read<{ identical: boolean; envelopesStripped: number | null; a: { backend: string }; b: { backend: string }; archivedEvaluations: { a: number } }>(f);
+  const gpuSide = `${s?.a.backend ?? ''} ${s?.b.backend ?? ''}`;
+
+  gate(name, f, !!s && s.identical && gpuSide.includes(final16) && s.envelopesStripped === null && s.archivedEvaluations.a >= 40, s ? `identical ${s.identical}, evaluations ${s.archivedEvaluations.a}, backends ${gpuSide}` : 'missing');
+}
+for (const [name, file, min] of [
+  ['Q1 qualification and ranking parity on the risk mini archives (both policies, every evaluation; CPU = GPU)', 'qualify/mini-risk.json', 20_000],
+  ['Q2 qualification and ranking parity on the emergency mini archives (both policies, every evaluation with policies; CPU = GPU)', 'qualify/emmini.json', 300]
+] as const) {
+  const f = R(file);
   const q = read<{ pass: boolean; assessmentsCompared: number; assessmentsDiffering: number; evaluationsWithoutRisk: number }>(f);
 
-  gate('Q1 qualification and ranking parity on the risk mini archives (both policies, every evaluation; CPU = GPU)', f, !!q && q.pass && q.assessmentsCompared >= 20_000 && q.assessmentsDiffering === 0 && q.evaluationsWithoutRisk === 0, q ? JSON.stringify(q) .slice(0, 200) : 'missing');
+  gate(name, f, !!q && q.pass && q.assessmentsCompared >= min && q.assessmentsDiffering === 0 && q.evaluationsWithoutRisk === 0, q ? JSON.stringify(q).slice(0, 200) : 'missing');
+}
+
+// ----- EM1 the mandatory real-data anchors; EM2 the one-ulp boundary census -----
+{
+  const f = R('anchors/anchors.json');
+  const a = read<{ failures: number; binary: { sha256: string }; results: { stage: string; gpu: Record<string, { identical: boolean }>; sealedDetails: Record<string, { identical: boolean }>; genericEqualsProduction: Record<string, boolean> }[] }>(f);
+  const stages = a?.results.map((r) => r.stage) ?? [];
+
+  gate(
+    'EM1 real-data anchors (brief §6): N/original and N/emergency at 2024-12-31, 2026-10-30, 2026-12-01 = the brief’s figures; production CPU = generic CPU = GPU (records, books, pool, envelope, counters); the generic run reproduces the sealed study details (6/6); 46 funded lots, 44 unchanged; the three events; the open restriction at 2026-11-20',
+    f,
+    !!a && a.failures === 0 && a.binary.sha256 === binarySha && ['DEV', 'VAL', 'FINAL', 'OPEN-2026-11-20'].every((x) => stages.includes(x)) &&
+      a.results.every((r) => Object.values(r.gpu).every((g) => g.identical) && Object.values(r.genericEqualsProduction).every(Boolean)) &&
+      a.results.filter((r) => r.stage !== 'OPEN-2026-11-20').every((r) => Object.values(r.sealedDetails).length === 2 && Object.values(r.sealedDetails).every((d) => d.identical)),
+    a ? `failures ${a.failures}, stages ${stages.join(',')}` : 'missing'
+  );
+  const g = R('boundary/census.json');
+  const c = read<{ pass: boolean; totals: { targets: number; exactLevelFills: number; aboveHeld: number; bad: number } }>(g);
+
+  gate('EM2 one-ulp boundary census (8 boundary doors): planted lows exactly at, one ulp above and one ulp below the emergency level behave as the inclusive trigger requires; exact-level fills observed (the GPU equality on the same doors is part of A1)', g, !!c && c.pass && c.totals.bad === 0 && c.totals.exactLevelFills >= 100 && c.totals.aboveHeld >= 50, c ? JSON.stringify(c.totals) : 'missing');
 }
 
 // ----- A5 sanitizer; A6 bounded reliability -----
 {
   const f = R('sanitizer-final/sanitizer.json');
-  const s = read<{ binarySha256?: string; rows: { tool: string; errors: number | null; subjects: number; identical: number; smoke: boolean }[] }>(f);
-  const ok = !!s && s.binarySha256 === binarySha && ['memcheck', 'racecheck', 'initcheck', 'synccheck'].every((t) => s.rows.some((r) => r.tool === t)) && s.rows.every((r) => r.errors === 0 && r.smoke && r.identical === r.subjects);
+  const s = read<{ binarySha256?: string; emergencySubjects?: number; rows: { tool: string; errors: number | null; subjects: number; identical: number; smoke: boolean }[] }>(f);
+  const ok = !!s && s.binarySha256 === binarySha && (s.emergencySubjects ?? 0) > 0 && ['memcheck', 'racecheck', 'initcheck', 'synccheck'].every((t) => s.rows.some((r) => r.tool === t)) && s.rows.every((r) => r.errors === 0 && r.smoke && r.identical === r.subjects);
 
-  gate('A5 compute-sanitizer (memcheck, racecheck, initcheck, synccheck) on the final binary, requests from the host path (risk mode included)', f, ok, s ? JSON.stringify(s.rows.map((r) => [r.tool, r.errors, r.identical, r.subjects])) : 'missing');
+  gate('A5 compute-sanitizer (memcheck, racecheck, initcheck, synccheck) on the final binary, requests from the host path (risk mode and emergency policies included)', f, ok, s ? JSON.stringify(s.rows.map((r) => [r.tool, r.errors, r.identical, r.subjects])) : 'missing');
 }
 for (const p of ['p0', 'p1']) {
   const f = R(`sustained/${p}/summary.json`);
@@ -299,12 +366,20 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const f = R('policy/negative-final.json');
   const s = read<{ pass: boolean; total: number; passed: number; head: string; binaries: { dev: string }; rows: { group: string }[] }>(f);
 
-  gate('E3 negative tests on the final pinned files (final binary; job, runtime and risk-delivery cases included)', f, !!s && s.pass && s.binaries.dev === binarySha && samePins(s.head) && s.rows.filter((r) => r.group === 'job').length >= 10 && s.rows.filter((r) => r.group === 'risk').length >= 6, s ? `${s.passed}/${s.total} at ${s.head.slice(0, 12)}, pins equal ${samePins(s.head)}` : 'missing');
+  gate('E3 negative tests on the final pinned files (final binary; job, runtime, risk-delivery and emergency cases included)', f, !!s && s.pass && s.binaries.dev === binarySha && samePins(s.head) && s.rows.filter((r) => r.group === 'job').length >= 10 && s.rows.filter((r) => r.group === 'risk').length >= 6 && s.rows.filter((r) => r.group === 'emergency').length >= 18, s ? `${s.passed}/${s.total} at ${s.head.slice(0, 12)}, pins equal ${samePins(s.head)}, emergency ${s.rows.filter((r) => r.group === 'emergency').length}` : 'missing');
   const g = R('policy/tamper-final.json');
   const t = read<{ pass: boolean; cases: number; passed: number; baselineOk: boolean; head?: string; mainHead?: string; rows: { id: string }[] }>(g);
   const th = t?.head ?? t?.mainHead;
 
-  gate('E4 source-tamper tests in a sandbox clone (T1–T23; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 23 && ['T21', 'T22', 'T23'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
+  gate('E4 source-tamper tests in a sandbox clone (T1-T27, the emergency cases T24-T27 included; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 27 && ['T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
+}
+
+// ----- P2 the throughput of the OFF and ON paths (report-only: measured, never a pass/fail threshold) -----
+{
+  const f = R('throughput/throughput.json');
+  const t = read<{ binary: { sha256: string }; rows: { failed: number }[]; summary: Record<string, unknown> }>(f);
+
+  gate('P2 throughput of the OFF and ON paths measured (joint and multi-security D1 topologies; OFF / both books / one book; report-only)', f, !!t && t.binary.sha256 === binarySha && t.rows.length >= 18 && t.rows.every((r) => r.failed === 0) && Object.keys(t.summary).length === 6, t ? JSON.stringify(t.summary).slice(0, 200) : 'missing');
 }
 
 // ----- E7–E10 suites, Strategy Lab, integrity -----
@@ -351,7 +426,11 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
       'src/gpu-jobs/tests/jobs.test.ts',
       'src/risk-envelope/tests/policy.test.ts',
       'src/risk-envelope/tests/labRisk.test.ts',
-      'src/risk-envelope/tests/diagnostics.test.ts'
+      'src/risk-envelope/tests/diagnostics.test.ts',
+      'src/d1-emergency/tests/config.test.ts',
+      'src/d1-emergency/tests/domain.test.ts',
+      'src/d1-emergency/tests/evaluate.test.ts',
+      'src/d1-emergency/tests/gpu-interface.test.ts'
     ],
     { cwd: repoRoot, encoding: 'utf8', timeout: 900_000 }
   );
@@ -364,7 +443,7 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, `${r.stdout}\n${r.stderr}`);
   }
-  gate('P5 policy, enforcement, layout, host-pipeline, dataset, jobs and risk-envelope tests (before the record: only the record-in-force tests may fail)', dry ? null : f, /# pass [1-9]/.test(r.stdout) && expectedStale && failing.length <= 2, failing.join(' | ') || 'all pass');
+  gate('P5 policy, enforcement, layout, host-pipeline, dataset, jobs, risk-envelope and emergency tests (before the record: only the record-in-force tests may fail)', dry ? null : f, /# pass [1-9]/.test(r.stdout) && expectedStale && failing.length <= 2, failing.join(' | ') || 'all pass');
 }
 
 const draft = { compat: { cpu: m.cpu, cuda: m.cuda, host: m.host }, policy } as unknown as AcceptanceRecord;
@@ -374,7 +453,7 @@ if (dirty.length) blockers.push(`pinned files are not committed unmodified: ${di
 
 const uuid = smiUuid();
 const grid = incumbents().NL0.quad.d1.VGT;
-const domain = riskEnvelopePilotDomain(grid);
+const domain = withEmergencyDomain(riskEnvelopePilotDomain(grid), grid, fullSearchDomain());
 const a3 = assignment3Domain(grid);
 
 if ((domain.features & ~SUPPORTED) !== 0n || (a3.features & ~SUPPORTED) !== 0n)
@@ -408,7 +487,7 @@ const record: AcceptanceRecord = {
   device: prev.device,
   capabilities: SUPPORTED.toString(16),
   domain: {
-    name: 'Assignment 3 genome ∪ risk-envelope pilot domain (NL0 controls grid); the risk-envelope inputs delivered to the search through EvalLab items with risk: true (GPU Phase 7)',
+    name: 'Assignment 3 genome ∪ risk-envelope pilot domain (NL0 controls grid) ∪ the per-D1-book emergency protection over its whole supported domain (both D1 books, every family, T 700…1000 bps step 25, n 1…10, r 100…800 bps step 50; GPU Phase 11); the risk-envelope inputs delivered through EvalLab items with risk: true (GPU Phase 7)',
     features: (domain.features | a3.features).toString(16)
   },
   runtime: {

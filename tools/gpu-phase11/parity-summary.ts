@@ -1,3 +1,6 @@
+// gpu-phase11: tools/gpu-phase9/parity-summary.ts plus the emergency coverage targets (PROTOCOL.md §6 gate A1): ≥ 40,000
+// subjects with emergency policies, every family, both books ON, every counter observed, the emergency option sets,
+// every real door and window, the fixtures and the one-ulp boundary doors, determinism with policies. Phase 9's header follows.
 // gpu-phase9 (copy of tools/gpu-phase5/parity-summary.ts with this study's namespace; itself a copy of tools/gpu-phase3/parity-summary.ts, this study's namespace) (Phase 2 summary + the host-path determinism checks): aggregates a parity campaign's records (results/parity/<campaign>/*.json, chains/parity.sh) into
 // SUMMARY.json — per run: door, options, subjects by set, identical / mismatches, envelopes compared, determinism runs,
 // binary sha256 and compat digest; totals: subjects, seeded random genomes (A), strata (G, B, N), references (R),
@@ -33,8 +36,24 @@ type Run = {
     lots: number;
     fundingRecords: number;
     partialFills: number;
+    emergency?: {
+      tasks: number;
+      booksOn: Record<string, number>;
+      families: Record<string, number>;
+      exits: number;
+      gapExits: number;
+      entrySession: number;
+      ties: number;
+      competing: number;
+      activations: number;
+      refusedSessions: number;
+      refusedMinutes: number;
+      releases: number;
+      openAtEnd: number;
+    };
   };
   build: { binarySha256: string; compatDigest: string; uuid: string };
+  emergency?: string;
   hostPath: { workers: number; mode: string };
   seconds: { cpu: number; gpu: number; total: number };
 };
@@ -83,6 +102,38 @@ const requiredDet = [
   'host workers 12'
 ];
 const random = sum((r) => r.subjects.bySet.A ?? 0);
+// the emergency evidence (runs with --emergency other than off)
+const emRuns = runs.filter((x) => (x.r.emergency ?? 'off') !== 'off');
+const emSum = (k: 'exits' | 'gapExits' | 'entrySession' | 'ties' | 'competing' | 'activations' | 'refusedSessions' | 'refusedMinutes' | 'releases' | 'openAtEnd' | 'tasks') =>
+  emRuns.reduce((a, x) => a + (x.r.coverage.emergency?.[k] ?? 0), 0);
+const emUnion = (f: (e: NonNullable<Run['coverage']['emergency']>) => Record<string, number>) => {
+  const m: Record<string, number> = {};
+
+  for (const { r } of emRuns) for (const [k, v] of Object.entries(r.coverage.emergency ? f(r.coverage.emergency) : {})) m[k] = (m[k] ?? 0) + v;
+  return m;
+};
+const emDoors = [...new Set(emRuns.map((x) => x.r.door))].sort();
+const emOptionSets = [...new Set(emRuns.map((x) => `${x.r.options}${x.r.growthFirst && x.r.options !== 'allem' ? '+gfirst' : ''}`))].sort();
+const requiredEmOptions = ['base', 'cost0', 'cost10', 'cost20', 'rate14', 'slip25', 'nextopen', 'native', 'fund', 'blackout', 'periods', 'tie', 'ggdx', 'd1only', 'vgtonly', 'allem', 'base+gfirst'];
+const emergencyTotals = {
+  runs: emRuns.length,
+  subjects: emSum('tasks'),
+  booksOn: emUnion((e) => e.booksOn),
+  families: emUnion((e) => e.families),
+  exits: emSum('exits'),
+  gapExits: emSum('gapExits'),
+  entrySession: emSum('entrySession'),
+  ties: emSum('ties'),
+  competing: emSum('competing'),
+  activations: emSum('activations'),
+  refusedSessions: emSum('refusedSessions'),
+  refusedMinutes: emSum('refusedMinutes'),
+  releases: emSum('releases'),
+  openAtEnd: emSum('openAtEnd'),
+  doors: emDoors,
+  optionSets: emOptionSets,
+  determinismRuns: emRuns.flatMap((x) => x.r.determinism.runs.map((d) => d.run)).length
+};
 const checks = {
   everyRunPassed: runs.every((x) => x.r.result.pass),
   oneBinary: binaries.length === 1,
@@ -91,16 +142,28 @@ const checks = {
   fixtures: doors.filter((d) => /^S\d$/.test(d)).length >= 8,
   determinismBatchSizes: requiredDet.every((d) => detRuns.includes(d)),
   determinismZero: runs.every((x) => x.r.determinism.runs.every((d) => d.mismatches === 0)),
-  everyRunThroughTheParallelHostPath: runs.every((x) => x.r.hostPath?.mode === 'parallel')
+  everyRunThroughTheParallelHostPath: runs.every((x) => x.r.hostPath?.mode === 'parallel'),
+  // the emergency evidence
+  emergencySubjectsAtLeast40k: emergencyTotals.subjects >= 40_000,
+  emergencyEveryFamily: ['NONE', 'STAB', 'REC', 'AND', 'OR'].every((f) => (emergencyTotals.families[f] ?? 0) > 0),
+  emergencyBothBooks: (emergencyTotals.booksOn['D1:GDX'] ?? 0) > 0 && (emergencyTotals.booksOn['D1:VGT'] ?? 0) > 0,
+  emergencyEveryCounterObserved: (['exits', 'gapExits', 'entrySession', 'ties', 'competing', 'activations', 'refusedMinutes', 'releases', 'openAtEnd'] as const).every((k) => emergencyTotals[k] > 0),
+  emergencyEveryDoorAndWindow: requiredDoors.every((d) => emDoors.includes(d)),
+  emergencyFixtures: emDoors.filter((d) => /^S\d$/.test(d)).length >= 8,
+  emergencyBoundaryDoors: emDoors.filter((d) => /^B\d$/.test(d)).length >= 8,
+  emergencyOptionSets: requiredEmOptions.every((o) => emOptionSets.includes(o)),
+  emergencyDeterminism: emergencyTotals.determinismRuns >= 16,
+  emergencyExitReasons: ['D1:emergency stop', 'D1:emergency stop gap'].every((r) => (union((x) => x.coverage.reasons)[r] ?? 0) > 0)
 };
 const rec = {
-  kind: 'gpu-phase9 parity campaign summary (H2, through the host pipeline)',
+  kind: 'gpu-phase11 parity campaign summary (A1, through the host pipeline; with the emergency coverage)',
   t: new Date().toISOString(),
   campaign: dir,
   runs: runs.map(({ file, r }) => ({
     file,
     door: r.door,
     options: r.options,
+    emergency: r.emergency ?? 'off',
     detail: r.detail,
     risk: r.risk,
     growthFirst: r.growthFirst,
@@ -133,7 +196,8 @@ const rec = {
     exitReasons: union((r) => r.coverage.reasons),
     entryKinds: union((r) => r.coverage.kinds),
     cpuSeconds: sum((r) => r.seconds.cpu),
-    gpuSeconds: sum((r) => r.seconds.gpu)
+    gpuSeconds: sum((r) => r.seconds.gpu),
+    emergency: emergencyTotals
   },
   build: {
     binaries,
