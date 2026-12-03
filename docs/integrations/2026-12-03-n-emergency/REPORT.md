@@ -87,7 +87,37 @@ The production path was checked against the sealed study details:
 | Production path vs the sealed details, three endpoints | 6 / 6 byte-identical; OFF parity exact | `evidence/replay-verification.json` |
 | E1 reconciliation | 32 / 32 | `evidence/E1_RECONCILIATION.json` |
 
-## 5. Operational note
+## 5. Git, merge and deployment
+
+- **Branches:**
+  - `feature/n-emergency-gdx-protection` was pushed at `9b6cbd1b`. It contains the merge `226a1af2` of
+    `research/d1-gdx-emergency-protection`.
+  - The study branch is kept as is: `d6d4a7cc` on the remote, never rewritten.
+- **`main`:**
+  - `ef0014bc → 08b86cca` is a `--no-ff` merge commit, made with `commit-tree` and a guarded `update-ref`; `main` was
+    checked out nowhere, and no checkout was mutated. Its tree is identical to the verified feature tree.
+  - Pushed as a fast-forward; `git ls-remote origin main` = local `main`.
+  - The gates were re-run on `08b86cca`: acceptance VERIFIED, 143/143 pinned files unchanged, 92/92 gate and feature
+    tests (MERGE GATE included). See `evidence/final-main/`.
+  - `origin/main` had not moved during the work, so there were no concurrent changes to reconcile.
+- **Strategy Lab:**
+  - New locked release `~/.local/share/strategy-lab/releases/08b86ccac4d0`, built with the established
+    `strategy-lab-release.sh`.
+  - Smoke-tested on loopback port 4392 against a copy of the state: PASS.
+  - Switched with `install-service.mjs` + `daemon-reload` + `restart`. The unit file is identical except the release
+    path; the state and token come from `~/.config/strategy-lab/env`, unchanged. Up in 2 s, 0 restarts.
+  - Live checks:
+    - an unauthenticated request gets 401;
+    - the authenticated HTTP smoke test passes;
+    - the headless browser check passes with no console errors (`evidence/deployment/`).
+  - **URL:** `http://100.68.60.114:4317/#/portfolio/n-emergency` (tailnet; `http://apollo:4317/#/portfolio/n-emergency`
+    with MagicDNS).
+  - **Rollback:** the previous release `15a7b64638df` is kept. Run `node --no-maglev
+    ~/.local/share/strategy-lab/releases/15a7b64638df/apps/strategy-lab/scripts/install-service.mjs && systemctl --user
+    daemon-reload && systemctl --user restart strategy-lab`.
+- **Unrelated services:** none was restarted.
+
+## 6. Operational note
 
 See `OPERATIONAL_NOTE.md`:
 - you chose this 9.75 % policy for capital protection;
