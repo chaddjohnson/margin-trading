@@ -35,6 +35,26 @@ high) as a boolean interval, and (b) a second, stateless "would-arm" detector ru
 position — both written as event intervals, never fed back. Its parity test: the book's own trades are unchanged
 (byte-identical ledger) with the hook enabled.
 
+## 1a. What assignment 01 found that the next stages must carry
+
+- **All seven symbols have a qualified primary and two distinct alternates** (`frozen_candidates.json`;
+  `standalone_summary.csv`).
+  - Primary phenotypes: COPX `rc1-8edb911cee427540` (D.D0), ITB `rc2-33ee42500f44d770` (D.B1), DE `rc1-4a985757632f1489`
+    (D.A1), DIS `rc2-165a9b9c30304401` (D.D0), IYT `rc1-0f5065b22a890100` (D.B0), VGT `rc2-0816a8235281780d` (D.C0),
+    GDX `rc2-05ce8774e617d115` (D.B1).
+  - Identify each phenotype by (symbol, id). Use the frozen `cfg` JSON, never a re-derived one.
+- **No symbol's procedure is chronologically supported** (REPORT §8). Every candidate's `deploymentLabel` is "research
+  baseline without chronological support". Later pool stages should run their own chronological check and must not
+  assume the standalone ranking carries forward.
+- **Occupancy matters for contention.** Profitable D1 lots run until the trailing stop; the maximum hold only exits a lot
+  below break-even. Virtual holds therefore reach 447 days (ITB), 329 (DE) and 323 (VGT, cell C0 without a maximum hold).
+  Invested shares of sessions range from 14 % (DIS) to 47 % (ITB) (REPORT §6). Long overlapping holds will dominate
+  first-eligible contention in a one-slot pool.
+- **Concentration.** 2020 makes 46–59 % of the net of GDX, IYT, DE and VGT. One DE lot is 66 % of DE's net. Report
+  contribution in absolute dollars beside shares (brief §7).
+- **Execution cost.** COPX (30 % minute coverage) and IYT are thin. The stresses (REPORT §7) show primaries keep
+  90–98 % of their net at 20 bps per side, but DE A1 does not ($227k → $73k). Prefer primaries.
+
 ## 2. Blocker for assignment 03 (the 120-subset pool screen) — must be resolved before it starts
 
 **The accepted GPU pool engine has exactly TWO symbol slots** (`src/vg-d1-growth-joint/context.ts`: `symbols = ['GDX',
@@ -58,7 +78,13 @@ counterpart and a new GPU acceptance (standard §9.6–§9.9; docs/gpu/PARITY_CH
 - **Prior exposure:** the 2025-01-01 → 2026-10-23 interval is previously examined history (VGT/GDX results, the user's
   charts); it can only be a retrospective validation, never a pristine holdout.
 
-## 4. Restart commands (if anything was incomplete)
+## 4. Status and restart commands
 
-See `RUN_COMMANDS.md` (§4: the chain is idempotent — rerunning it skips sealed stages and resumes an interrupted job from its
-archive with `--resume`) and `RESEARCH_RECOVERY.md` (the stage table).
+Assignment 01 is **complete**: nothing is pending. To reproduce, see:
+- `RUN_COMMANDS.md`. The official chain `MSD1_PARALLEL=2 /bin/bash research/multi-security-d1-pool/chains/chain.sh C19 C21
+  C23 C24` is idempotent: sealed stages refuse to rerun, and an interrupted job resumes from its archive with `--resume`.
+- `frozen_candidates_reproduce.json`, for the per-candidate CPU replay inputs and command.
+- `RESEARCH_RECOVERY.md`, the final checkpoint.
+
+The job archives needed for a mid-stage resume are local and git-ignored (`cache/jobs/<job>/archive.sqlite.zst`, listed in
+`storage/JOB_ACTIONS.jsonl`).

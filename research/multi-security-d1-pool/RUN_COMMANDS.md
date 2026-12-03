@@ -75,5 +75,24 @@ GPU_POLICY_PURPOSE=official-optimization npm run msd1 -- ledger
 MSD1_DIAG_TEST=C19 GPU_POLICY_PURPOSE=diagnostic npm run msd1-diag -- exports     # tool test on C19/D19 (cache/diag-test)
 GPU_POLICY_PURPOSE=diagnostic npm run msd1-diag -- exports         # trades/, annual/, signals/, results/diagnostics/exports.json
 GPU_POLICY_PURPOSE=diagnostic npm run msd1-diag -- references      # N/original D1 books standalone (report-only)
+P1=$(date -u -d 2006-01-01 +%s); P2=$(date -u -d 2016-01-01 +%s)   # AD9 reference history (pre-2016, disjoint from every door)
+for s in COPX ITB DE DIS IYT VGT GDX; do curl -sS -m 60 -A "Mozilla/5.0" -o research/multi-security-d1-pool/cache/independent/yahoo-$s-daily-pre2016.json \
+  "https://query1.finance.yahoo.com/v8/finance/chart/$s?period1=$P1&period2=$P2&interval=1d&events=div%7Csplit&includeAdjustedClose=true"; done
 GPU_POLICY_PURPOSE=diagnostic npm run msd1-diag -- tail            # pre-2016 daily tail stress
+GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/multi-security-d1-pool/analyze.ts   # robustness/, standalone_summary.csv (reads sealed records only)
+python3 -I tools/multi-security-d1-pool/manifest.py                # manifest.json
+python3 -I tools/multi-security-d1-pool/reproduce.py               # frozen_candidates_reproduce.json
+python3 -I tools/multi-security-d1-pool/report_tables.py tools/multi-security-d1-pool/REPORT.template.md research/multi-security-d1-pool/REPORT.md
+GPU_POLICY_PURPOSE=official-optimization npm run msd1 -- verify     # every seal re-hashed (242 ok)
+# checksum manifests (from the repository root; CHECKSUMS.sha256 omits the living checkpoint RESEARCH_RECOVERY.md and bundle/)
+S=research/multi-security-d1-pool; git ls-files --cached --others --exclude-standard -z $S | tr '\0' '\n' | grep -v -e "^$S/CHECKSUMS" -e "^$S/RESEARCH_RECOVERY.md$" -e "^$S/bundle/" | sort | tr '\n' '\0' | xargs -0 sha256sum > $S/CHECKSUMS.sha256
+sha256sum -c --quiet $S/CHECKSUMS.sha256; grep -v '^#' $S/CHECKSUMS.external.sha256 | sha256sum -c --quiet
+```
+
+## Phase 6 — delivery
+
+```bash
+git push origin research/multi-security-d1-pool                     # unsandboxed (the sandbox has no DNS for github.com)
+git ls-remote origin research/multi-security-d1-pool               # must equal HEAD
+tools/multi-security-d1-pool/bundle.sh <empty scratch dir> $(git rev-parse HEAD)   # verified ZIP; then copy to research/multi-security-d1-pool/bundle/
 ```

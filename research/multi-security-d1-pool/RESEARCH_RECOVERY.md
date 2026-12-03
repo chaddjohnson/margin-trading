@@ -2,37 +2,76 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-02T18:01:13Z (clock, UTC). **Status: INCOMPLETE** — engineering gates in progress; no official evaluation has
-  run; the protocol is NOT frozen (PROTOCOL.md + STANDARD_ADOPTION.json written; preflight PASS).
-- **Brief:** `brief/BRIEF.md` (sha256 `687d84fc…cdc25`, 178 lines, read in full incl. §9). Assignment 01 only.
-- **Branch:** `research/multi-security-d1-pool` from `main` `ef0014bc` (main checkout). Nothing committed yet.
-- **Gates so far:** E1 PASS (acceptance VERIFIED with rebuild); E2 PASS (rerun under code digest `6a72f7ac…` after the
-  stages.ts rank fix + eslint --fix; superseded record kept in cache/E2-data.superseded-1.json); pilot (E9): single DIS
-  2,181 req/s; concurrent DIS+DE 2,750 req/s (×1.26 ≥ 1.25) → **MSD1_PARALLEL=2**; ≈ 13.6k requested per broad lane;
-  4,036 bytes per fresh evaluation; VRAM 6.0 GB (one job) / 11.3 GB (two).
-- **Running:** units `msd1-e4` (CPU/GPU parity, 7 symbols × D19/D24) and `msd1-e6` (identities); harness wait task bdk395nuj.
-- **Next:** E5 → tests chain (`chains/tests.sh`, E7) → record E7 → commit code+docs → `msd1 -- gates` → commit →
-  `msd1 -- freeze` → commit → chain C19…C24 with MSD1_PARALLEL=2.
+- **Updated:** 2026-12-03T02:26:28Z (clock, UTC). **Status: COMPLETE** (assignment 01 only) once the delivery below is recorded. Every
+  research stage is complete and sealed; deliverables are written and verified.
+- **Protocol FROZEN** 2026-12-02T18:11:06Z:
+  - `results/protocol-freeze.json` sha256 `57e134d6a2154ea8830aa64ba0040998659924582016a2f9b4eaef9a91d3dbb4` (commit
+    `068b7d10`).
+  - PROTOCOL.md sha256 `a2554e6d…` (full value in the freeze); code digest `6a72f7ac9de766d7…`; acceptance `9ebb33ce…`;
+    door pins `8ef0ccdb…`.
+  - Gates `results/engineering/gates.json` sha256 `d28dfb1fa892d6f9…`, all pass (commit `af127b06`).
+  - Amendment head: none.
+- **Running:** nothing. Unit `msd1-chain` is inactive; chain log `cache/logs/chain.log` ends `CHAIN COMPLETE`.
+- **Sealed chain outputs:**
+  - `frozen_candidates.json` `1ada4ff84b65f359a4288cda1eaa196482d570f86014c235a6a5c27c911dee0e` (commit `7de3f899`).
+  - `results/sequential.json` `f84b2651d49e0996…`.
+  - Selections (commit `9e04b1af`): C19 `53be01b6…`, C21 `417f1b5d…`, C23 `aa804705…`, C24 `0807cd3c…`.
+  - Slices: C19 `23a2eeda…`, C21 `46e2c6a4…`, C23 `b2445997…`.
+  - `npm run msd1 -- verify`: 242/242 seals ok.
+- **Outcome:** all 7 symbols are QUALIFIED_PRIMARY with P, A1 and A2. 0 of 7 are chronologically supported. See
+  `REPORT.md`.
+- **Next authorised step:** none. Assignment 02 needs the user's separate authorization (`NEXT.md`). Do NOT continue.
+
+## Stage table
+
+| Stage | Status | Command (repo root) | Output / record | Resume semantics |
+|---|---|---|---|---|
+| Data acquisition, import, pins, audit | complete | `RUN_COMMANDS.md` Phase 1 | `DATA_AUDIT.*`, `data/DOOR_PINS.json` | verified; do not redo |
+| Engineering gates E1–E9 | complete (sealed 18:11:00Z) | `RUN_COMMANDS.md` Phase 2 | `results/engineering/gates.json` | sealed; never rerun |
+| Protocol freeze | complete 18:11:06Z | `npm run msd1 -- freeze` | `results/protocol-freeze.json` | sealed |
+| Official chain C19 → C21 → C23 → C24 | complete 2026-12-02T18:11:12Z → 2026-12-03T02:12:46Z | `MSD1_PARALLEL=2 /bin/bash research/multi-security-d1-pool/chains/chain.sh C19 C21 C23 C24` (unit `msd1-chain`) | `results/{search,rounds,qualification,refine-plan,selection,slices}/`, `results/sequential.json`, `frozen_candidates.json` | idempotent: sealed stages refuse to rerun |
+| Report-only exports, references, tail stress | complete 02:14Z; exports rerun byte-identical | `GPU_POLICY_PURPOSE=diagnostic npm run msd1-diag -- exports / references / tail` (pre-2016 Yahoo fetch first, `RUN_COMMANDS.md` Phase 5) | `trades/`, `annual/`, `signals/`, `results/diagnostics/` | deterministic; rerunnable |
+| Analysis tables | complete | `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/multi-security-d1-pool/analyze.ts` | `robustness/`, `standalone_summary.csv` | rerunnable (reads sealed records) |
+| Reports | complete | `python3 -I tools/multi-security-d1-pool/report_tables.py tools/multi-security-d1-pool/REPORT.template.md research/multi-security-d1-pool/REPORT.md`; `python3 -I tools/multi-security-d1-pool/reproduce.py`; `python3 -I tools/multi-security-d1-pool/manifest.py` | `REPORT.md`, `VERIFY.md`, `NEXT.md`, `SCHEMA.md`, `frozen_candidates_reproduce.json`, `manifest.json`, `CHECKSUMS.sha256` | rerunnable |
+| Commit, push, ZIP | see Delivery | `git push origin research/multi-security-d1-pool` (unsandboxed); `tools/multi-security-d1-pool/bundle.sh <empty dir> <commit>` | `bundle/multi-security-d1-pool-assignment01-handoff.zip` | — |
+
+## Delivery
+
+DELIVERY_PENDING
+
+## Progress log
+
+- 2026-12-02T18:33:04Z: C19 COPX pipeline complete: 3.73 M requested, converged by the frozen rules, 504/521 qualified,
+  primary `rc1-de26ba2a2c8092f1` D.A1. Its 4 archives were preserved with zstd. Tool tests `analyze.ts --partial` and
+  `MSD1_DIAG_TEST=C19 … exports` passed; outputs went to `cache/diag-test`, never to a report.
+- 2026-12-02T19:50:50Z: **C19 COMPLETE** (18:11 → 19:50Z). All 7 symbols converged by the frozen rules, each with a
+  qualified C19 primary. `results/selection/C19.json` `53be01b69b2b7b6e…` was committed (03f0e77a) before D21 opened.
+- 2026-12-03T02:13:39Z: **CHAIN COMPLETE**: C21; C23 including sequential; C24 including freeze-candidates.
+  - Recovery after a context compaction was verified: the unit is inactive, `chain.log` ends `CHAIN COMPLETE`, and the
+    hashes above were recomputed.
+- 2026-12-03T02:14Z–02:26Z: post-chain work.
+  - Pre-2016 Yahoo daily data fetched (AD9).
+  - Exports run: 21/21 reconciled; references and tail stress run.
+  - `analyze.ts` (full).
+  - Seals verified (242 ok); ledger used 113,447,538.
+  - Final checks: study tests 20/20, preflight PASS, eslint 0 errors, tsc 0.
+  - Exports rerun byte-identical.
+  - Reports written.
 
 ## Environment
 
-- Node via fnm (`.node-version`), every evaluating process `node --no-maglev`. Credentials: `.env` (git-ignored; never printed).
-- Untracked, NOT ours, never stage: `research/d1-downside-protection/`, `research/d1-downside-protection-campaign/`,
-  `research/gpu-phase10/` (ignored caches of the d1dp branch whose .gitignore lives on that branch), `research/msft-d1-growth/`,
-  `research/qqq-multi-hour-feasibility/`.
-
-## Decisions (pre-freeze; to be recorded in PROTOCOL.md)
-
-- Code lineage: P9-MSFT's study code (`research/msft-d1-growth` @ `0e5d943b`) arm D → `src/multi-security-d1-pool/`; the
-  symbol is a job dimension; search lane re-derived mechanically from the pilot lane (byte-identical to MSFT's but header/type).
-- Policy: `re-40-25-25@1.0.0` (pilot EXP arm) = the brief's caps; secondary $35k = pilot CTRL verdict (report-only).
-- Primary rule: robust-profit with the brief's tie-breaks; up to 2 alternates (distinct ledgers); diagnostic candidate
-  when no qualified member.
-- Seeds: symbol-free lane keys (common random numbers across symbols).
-- Dates: development 2016-01-04 → 2024-12-31 (R1; = brief's 2016-01-01 in trading days); validation end fixed at the
-  brief's 2026-10-23 (earlier than R1's 2026-10-30, permitted by standard §0.3) — never opened (no door beyond D24).
+- Node via fnm (`.node-version`); every evaluating process runs `node --no-maglev`. Credentials are read from `.env`
+  (git-ignored; never printed).
+- Untracked directories that are NOT ours and must never be staged:
+  - `research/d1-downside-protection/`, `research/d1-downside-protection-campaign/` and `research/gpu-phase10/` (ignored
+    caches of the d1dp branch, whose `.gitignore` lives on that branch);
+  - `research/msft-d1-growth/`;
+  - `research/qqq-multi-hour-feasibility/`.
 
 ## Data (canonical files; git-ignored)
+
+Per-symbol paths, sha256 and coverage for all seven are in `DATA_AUDIT.json`, and the door byte prefixes are in
+`data/DOOR_PINS.json`. The four new files are listed below.
 
 | Symbol | Rows | sha256 | First → last row (UTC) |
 |---|---:|---|---|
@@ -43,5 +82,16 @@
 
 ## Guards
 
-- Do-not-rerun: the four imports (verified). No sealed stage yet.
-- Never open any door beyond 2024-12-31; never compute validation-period returns.
+- **Do not rerun:** every sealed stage (all of them); the imports; the engineering gates. The sealed records are 0444.
+- **Never** open a door beyond 2024-12-31, and never compute validation-period returns. The validation window
+  2025-01-01 → 2026-10-23 is reserved for a separately authorized assignment, and the user should confirm the 2026-10-23
+  versus 2026-10-30 end first (AD7).
+- **Do not continue into assignment 02.**
+
+## Disclosures (in REPORT §9–§10 and VERIFY)
+
+- E5 attempt 1 failed because of timing; the failed record is kept, and the gate passed as `r2`.
+- E7 has 1 environmental npm-test failure: VGT/GDX vintages from branch `research/d1-downside-protection`.
+- E2's closing-print disclosure.
+- The 2-slot pool engine blocks assignment 03.
+- The validation-end conflict (AD7).

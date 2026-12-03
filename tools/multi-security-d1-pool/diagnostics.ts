@@ -80,7 +80,7 @@ interface Subject {
 
 const subjects = (): Subject[] => {
   if (test) {
-    return SYMBOLS.flatMap((sym) => {
+    return SYMBOLS.filter((sym) => fs.existsSync(symSelectionFile('C19' as CutoffKey, sym))).flatMap((sym) => {
       const sel = readSealed<{ finalists: { key: string; label: string }[]; diagnostics: Record<string, string | null>; primaries: Record<string, string | null>; subjects: Evidence[] }>(symSelectionFile('C19' as CutoffKey, sym));
       const byLabel = new Map(sel.subjects.map((e) => [e.label, e]));
       const picks = sel.finalists.length ? sel.finalists : sel.diagnostics.D ? [{ key: 'DIAG', label: sel.diagnostics.D }] : [];
@@ -160,8 +160,9 @@ const analyse = async (s: Subject) => {
     sealedNet: s.sealed ? rec.net === s.sealed.net : null,
     sealedDd: s.sealed ? rec.dd === s.sealed.dd : null,
     sealedLots: s.sealed ? rec.lots === s.sealed.lots : null,
-    ledgerNet: close(net, rec.net),
-    ledgerDd: close(mdd.max, rec.dd),
+    // the record's net and DD are cent-rounded (recordOf); the ledger's are exact: compare in cents
+    ledgerNet: r2(net) === rec.net,
+    ledgerDd: r2(mdd.max) === rec.dd,
     ledgerBdLiqVsSealed: s.sealed ? close(bdLiq.max, s.sealed.envelope.bankedDdLiquidation) : null,
     ledgerPlLiqVsSealed: s.sealed ? close(worstPl.v, s.sealed.envelope.principalLossLiquidation) : null,
     ledgerBdMarkedVsSealed: s.sealed ? close(bdMarked.max, s.sealed.envelope.bankedDdMarked) : null,

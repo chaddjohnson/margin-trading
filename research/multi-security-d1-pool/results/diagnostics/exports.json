@@ -1,0 +1,3132 @@
+{
+ "kind": "MSD1-A01 training exports of the frozen candidates (report-only; canonical CPU engine, purpose diagnostic)",
+ "window": "2016-01-04 → 2024-12-31 (D24)",
+ "basis": "each candidate’s continuous standalone run on its symbol’s door from 2016-01-04, arm D options (D1 of the symbol only), 5 bps per side inside the fill prices, 11 % simple interest by calendar day; the ledger re-marked from the raw minute bars (src/vg-l0-risk-metrics) and reconciled exactly with the engine; a lot open at the window end is marked, never closed",
+ "eventTrace": "signals/<SYM>-<role>.csv: the D1 book’s virtual trades in the standalone run — decision = the entry opportunity the standalone state machine generated (a deep-dip trailing-buy trigger or a post-exit continuation trigger; the dip arming before it is not exposed), entry_fill = the actual entry, exit fills with their reasons. In a standalone run every decision is funded (one book, one slot). The book arms only while flat, so opportunities that would have arisen while a lot was held are NOT generated: an independent eligibility trace needs instrumentation (NEXT.md)",
+ "candidates": [
+  {
+   "symbol": "COPX",
+   "role": "P",
+   "status": "primary",
+   "label": "COPX:C24/D/refine/D.D0/R103#2 robust",
+   "id": "rc1-8edb911cee427540",
+   "cell": "D.D0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 299735.17,
+    "costsUsd": 8696.71,
+    "interestUsd": 29805.48,
+    "netUsd": 261232.98,
+    "realizedUsd": 263841.26,
+    "unrealizedUsd": -2608.28,
+    "totalReturnPctOf100k": 2.6123,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": true,
+    "lot": 86,
+    "entry": "2024-12-20",
+    "markedValueUsd": -2608.28,
+    "shares": 2559.5396923817225,
+    "markPrice": 38.18,
+    "marketValueMultiple": 0.9772,
+    "shareOfNet": -0.01
+   },
+   "activity": {
+    "trades": 86,
+    "closed": 85,
+    "open": 1,
+    "winRate": 0.7176,
+    "meanTradeUsd": 3104.01,
+    "medianTradeUsd": 2602.36,
+    "profitFactor": 3.5095,
+    "largestWinUsd": 31387.37,
+    "largestLossUsd": -6513.58,
+    "holdCalendarDays": {
+     "mean": 11.5,
+     "max": 42
+    },
+    "holdSessions": {
+     "mean": 7.91,
+     "max": 29
+    },
+    "investedSessions": 766,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3383,
+    "idleShare": 0.6617,
+    "yearsWithEntries": 8,
+    "bookDecisions": 86,
+    "bookSignals": 86,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 18970.35,
+     "pctOf100k": 0.1897,
+     "peak": "2020-02-12",
+     "peakUtc": "2020-02-12T20:57:00Z",
+     "trough": "2020-03-23",
+     "troughUtc": "2020-03-23T19:59:00Z",
+     "recovery": "2020-03-25",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 18965.51,
+     "peak": "2020-02-12",
+     "trough": "2020-03-23"
+    },
+    "bankedDdLiquidation": {
+     "usd": 15659.06,
+     "pctOf100k": 0.1566,
+     "high": "2020-02-18",
+     "trough": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 15611.78,
+     "high": "2020-02-18",
+     "trough": "2020-03-23"
+    },
+    "principalLossLiquidation": {
+     "usd": 6513.58,
+     "pctOfPrincipal": 0.0651,
+     "lot": 11,
+     "date": "2018-10-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6513.58
+    },
+    "realizedEquityDd": {
+     "usd": 13470.6,
+     "peak": "2022-03-29",
+     "trough": "2022-07-14",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -4960.24127350873,
+      "from": "2017-05-05",
+      "to": "2017-06-15"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -11539.390578683258,
+      "from": "2020-02-27",
+      "to": "2020-03-06"
+     }
+    },
+    "worstTrade": {
+     "lot": 11,
+     "entry": "2018-10-12",
+     "exit": "2018-10-23",
+     "netUsd": -6513.58,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 86,
+     "median": -2102.43,
+     "p10Worst": -5814.9,
+     "worst": -6513.58
+    }
+   },
+   "files": {
+    "trades": "trades/COPX-P.csv",
+    "annual": "annual/COPX-P.csv",
+    "signals": "signals/COPX-P.csv"
+   }
+  },
+  {
+   "symbol": "COPX",
+   "role": "A1",
+   "status": "alternate",
+   "label": "COPX:C24/D/refine/D.C1/R103#1 profit",
+   "id": "rc1-966c9c8ae7cd902d",
+   "cell": "D.C1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 345530.64,
+    "costsUsd": 9818.29,
+    "interestUsd": 31704.11,
+    "netUsd": 304008.24,
+    "realizedUsd": 305121.72,
+    "unrealizedUsd": -1113.48,
+    "totalReturnPctOf100k": 3.0401,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": true,
+    "lot": 97,
+    "entry": "2024-12-19",
+    "markedValueUsd": -1113.48,
+    "shares": 2599.480493823309,
+    "markPrice": 38.18,
+    "marketValueMultiple": 0.9925,
+    "shareOfNet": -0.0037
+   },
+   "activity": {
+    "trades": 97,
+    "closed": 96,
+    "open": 1,
+    "winRate": 0.6146,
+    "meanTradeUsd": 3178.35,
+    "medianTradeUsd": 1744.98,
+    "profitFactor": 3.5816,
+    "largestWinUsd": 32917.38,
+    "largestLossUsd": -4778.41,
+    "holdCalendarDays": {
+     "mean": 10.85,
+     "max": 49
+    },
+    "holdSessions": {
+     "mean": 7.51,
+     "max": 34
+    },
+    "investedSessions": 825,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3644,
+    "idleShare": 0.6356,
+    "yearsWithEntries": 8,
+    "bookDecisions": 97,
+    "bookSignals": 97,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 18012.33,
+     "pctOf100k": 0.1801,
+     "peak": "2022-08-11",
+     "peakUtc": "2022-08-11T14:17:00Z",
+     "trough": "2022-09-26",
+     "troughUtc": "2022-09-26T17:59:00Z",
+     "recovery": "2022-11-04",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 18005.15,
+     "peak": "2022-08-11",
+     "trough": "2022-09-26"
+    },
+    "bankedDdLiquidation": {
+     "usd": 13329.45,
+     "pctOf100k": 0.1333,
+     "high": "2022-08-15",
+     "trough": "2022-09-26",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 13280.34,
+     "high": "2022-08-15",
+     "trough": "2022-09-26"
+    },
+    "principalLossLiquidation": {
+     "usd": 5486.72,
+     "pctOfPrincipal": 0.0549,
+     "lot": 35,
+     "date": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 5439.44
+    },
+    "realizedEquityDd": {
+     "usd": 12005.63,
+     "peak": "2018-01-23",
+     "trough": "2018-10-23",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 3,
+      "sum": -11281.752147890233,
+      "from": "2018-09-28",
+      "to": "2018-10-23"
+     },
+     "deepest": {
+      "n": 3,
+      "sum": -11281.752147890233,
+      "from": "2018-09-28",
+      "to": "2018-10-23"
+     }
+    },
+    "worstTrade": {
+     "lot": 52,
+     "entry": "2021-09-17",
+     "exit": "2021-09-20",
+     "netUsd": -4778.41,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 97,
+     "median": -1640.91,
+     "p10Worst": -3638.51,
+     "worst": -5439.44
+    }
+   },
+   "files": {
+    "trades": "trades/COPX-A1.csv",
+    "annual": "annual/COPX-A1.csv",
+    "signals": "signals/COPX-A1.csv"
+   }
+  },
+  {
+   "symbol": "COPX",
+   "role": "A2",
+   "status": "alternate",
+   "label": "COPX:C24/D/refine/D.D0/R107#3 balanced",
+   "id": "rc1-9b8d81869509b27c",
+   "cell": "D.D0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 249749.66,
+    "costsUsd": 8620.63,
+    "interestUsd": 25767.12,
+    "netUsd": 215361.91,
+    "realizedUsd": 215361.91,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.1536,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 85,
+    "closed": 85,
+    "open": 0,
+    "winRate": 0.6353,
+    "meanTradeUsd": 2533.67,
+    "medianTradeUsd": 2431.72,
+    "profitFactor": 3.0397,
+    "largestWinUsd": 19627.3,
+    "largestLossUsd": -5516.97,
+    "holdCalendarDays": {
+     "mean": 10.06,
+     "max": 43
+    },
+    "holdSessions": {
+     "mean": 6.94,
+     "max": 28
+    },
+    "investedSessions": 675,
+    "sessions": 2264,
+    "timeInvestedShare": 0.2981,
+    "idleShare": 0.7019,
+    "yearsWithEntries": 8,
+    "bookDecisions": 85,
+    "bookSignals": 85,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 21647.03,
+     "pctOf100k": 0.2165,
+     "peak": "2022-03-25",
+     "peakUtc": "2022-03-25T19:59:00Z",
+     "trough": "2022-07-01",
+     "troughUtc": "2022-07-01T14:37:00Z",
+     "recovery": "2022-10-04",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 21590.81,
+     "peak": "2022-03-25",
+     "trough": "2022-07-01"
+    },
+    "bankedDdLiquidation": {
+     "usd": 18056.69,
+     "pctOf100k": 0.1806,
+     "high": "2022-03-29",
+     "trough": "2022-07-01",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 18056.69,
+     "high": "2022-03-29",
+     "trough": "2022-07-01"
+    },
+    "principalLossLiquidation": {
+     "usd": 5516.97,
+     "pctOfPrincipal": 0.0552,
+     "lot": 67,
+     "date": "2022-09-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 5516.97
+    },
+    "realizedEquityDd": {
+     "usd": 18056.69,
+     "peak": "2022-03-29",
+     "trough": "2022-07-01",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 3,
+      "sum": -5074.002052854465,
+      "from": "2017-05-05",
+      "to": "2017-06-19"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -9971.52879940705,
+      "from": "2020-02-27",
+      "to": "2020-03-06"
+     }
+    },
+    "worstTrade": {
+     "lot": 67,
+     "entry": "2022-09-19",
+     "exit": "2022-09-23",
+     "netUsd": -5516.97,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 85,
+     "median": -1965.86,
+     "p10Worst": -5041.51,
+     "worst": -5516.97
+    }
+   },
+   "files": {
+    "trades": "trades/COPX-A2.csv",
+    "annual": "annual/COPX-A2.csv",
+    "signals": "signals/COPX-A2.csv"
+   }
+  },
+  {
+   "symbol": "ITB",
+   "role": "P",
+   "status": "primary",
+   "label": "ITB:C24/D/refine/D.B1/R107#2 robust",
+   "id": "rc2-33ee42500f44d770",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 239974.84,
+    "costsUsd": 2418.84,
+    "interestUsd": 45506.85,
+    "netUsd": 192049.15,
+    "realizedUsd": 192049.15,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 1.9205,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 23,
+    "closed": 23,
+    "open": 0,
+    "winRate": 0.5652,
+    "meanTradeUsd": 8349.96,
+    "medianTradeUsd": 380.93,
+    "profitFactor": 7.3518,
+    "largestWinUsd": 51334.63,
+    "largestLossUsd": -5955.75,
+    "holdCalendarDays": {
+     "mean": 65.65,
+     "max": 447
+    },
+    "holdSessions": {
+     "mean": 45.3,
+     "max": 306
+    },
+    "investedSessions": 1065,
+    "sessions": 2264,
+    "timeInvestedShare": 0.4704,
+    "idleShare": 0.5296,
+    "yearsWithEntries": 8,
+    "bookDecisions": 23,
+    "bookSignals": 23,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 22805.38,
+     "pctOf100k": 0.2281,
+     "peak": "2020-02-21",
+     "peakUtc": "2020-02-21T14:33:00Z",
+     "trough": "2020-05-14",
+     "troughUtc": "2020-05-14T15:40:00Z",
+     "recovery": "2020-05-26",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 22783.04,
+     "peak": "2020-02-21",
+     "trough": "2020-05-14"
+    },
+    "bankedDdLiquidation": {
+     "usd": 12182.96,
+     "pctOf100k": 0.1218,
+     "high": "2021-12-20",
+     "trough": "2022-11-04",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 12134.26,
+     "high": "2021-12-20",
+     "trough": "2022-11-04"
+    },
+    "principalLossLiquidation": {
+     "usd": 5955.75,
+     "pctOfPrincipal": 0.0596,
+     "lot": 6,
+     "date": "2020-03-09",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 5955.75
+    },
+    "realizedEquityDd": {
+     "usd": 10581.34,
+     "peak": "2020-02-26",
+     "trough": "2020-03-11",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -510.19427971117125,
+      "from": "2018-02-06",
+      "to": "2018-03-19"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -10581.340384249706,
+      "from": "2020-03-02",
+      "to": "2020-03-11"
+     }
+    },
+    "worstTrade": {
+     "lot": 6,
+     "entry": "2020-03-02",
+     "exit": "2020-03-09",
+     "netUsd": -5955.75,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 23,
+     "median": -1413.52,
+     "p10Worst": -4806.41,
+     "worst": -5955.75
+    }
+   },
+   "files": {
+    "trades": "trades/ITB-P.csv",
+    "annual": "annual/ITB-P.csv",
+    "signals": "signals/ITB-P.csv"
+   }
+  },
+  {
+   "symbol": "ITB",
+   "role": "A1",
+   "status": "alternate",
+   "label": "ITB:C24/D/refine/D.B1/R108#1 profit",
+   "id": "rc1-ade3d34f0181cec3",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 256144.24,
+    "costsUsd": 2626.82,
+    "interestUsd": 45597.26,
+    "netUsd": 207920.15,
+    "realizedUsd": 207920.15,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.0792,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 25,
+    "closed": 25,
+    "open": 0,
+    "winRate": 0.56,
+    "meanTradeUsd": 8316.81,
+    "medianTradeUsd": 49.08,
+    "profitFactor": 9.9169,
+    "largestWinUsd": 50798.96,
+    "largestLossUsd": -5955.75,
+    "holdCalendarDays": {
+     "mean": 60.52,
+     "max": 447
+    },
+    "holdSessions": {
+     "mean": 41.76,
+     "max": 306
+    },
+    "investedSessions": 1069,
+    "sessions": 2264,
+    "timeInvestedShare": 0.4722,
+    "idleShare": 0.5278,
+    "yearsWithEntries": 7,
+    "bookDecisions": 25,
+    "bookSignals": 25,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 24851.5,
+     "pctOf100k": 0.2485,
+     "peak": "2020-02-21",
+     "peakUtc": "2020-02-21T14:33:00Z",
+     "trough": "2020-05-14",
+     "troughUtc": "2020-05-14T15:40:00Z",
+     "recovery": "2020-05-26",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 24814.74,
+     "peak": "2020-02-21",
+     "trough": "2020-05-14"
+    },
+    "bankedDdLiquidation": {
+     "usd": 10899.29,
+     "pctOf100k": 0.109,
+     "high": "2020-02-26",
+     "trough": "2020-05-14",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 10849.78,
+     "high": "2020-02-26",
+     "trough": "2020-05-14"
+    },
+    "principalLossLiquidation": {
+     "usd": 5955.75,
+     "pctOfPrincipal": 0.0596,
+     "lot": 7,
+     "date": "2020-03-09",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 5955.75
+    },
+    "realizedEquityDd": {
+     "usd": 9882.04,
+     "peak": "2020-02-26",
+     "trough": "2020-03-11",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 3,
+      "sum": -5546.711785752476,
+      "from": "2022-01-24",
+      "to": "2022-10-20"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -9882.040034424615,
+      "from": "2020-03-02",
+      "to": "2020-03-11"
+     }
+    },
+    "worstTrade": {
+     "lot": 7,
+     "entry": "2020-03-02",
+     "exit": "2020-03-09",
+     "netUsd": -5955.75,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 25,
+     "median": -1272.41,
+     "p10Worst": -3944.37,
+     "worst": -5955.75
+    }
+   },
+   "files": {
+    "trades": "trades/ITB-A1.csv",
+    "annual": "annual/ITB-A1.csv",
+    "signals": "signals/ITB-A1.csv"
+   }
+  },
+  {
+   "symbol": "ITB",
+   "role": "A2",
+   "status": "alternate",
+   "label": "ITB:C24/D/refine/D.B1/R106#3 balanced",
+   "id": "rc1-b8bfa44af31cb31d",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 96010.25,
+    "costsUsd": 2646.71,
+    "interestUsd": 4852.05,
+    "netUsd": 88511.49,
+    "realizedUsd": 88511.49,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 0.8851,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 26,
+    "closed": 26,
+    "open": 0,
+    "winRate": 0.7692,
+    "meanTradeUsd": 3404.29,
+    "medianTradeUsd": 2617.03,
+    "profitFactor": 4.563,
+    "largestWinUsd": 22916.35,
+    "largestLossUsd": -4379.54,
+    "holdCalendarDays": {
+     "mean": 6.19,
+     "max": 14
+    },
+    "holdSessions": {
+     "mean": 4.23,
+     "max": 9
+    },
+    "investedSessions": 136,
+    "sessions": 2264,
+    "timeInvestedShare": 0.0601,
+    "idleShare": 0.9399,
+    "yearsWithEntries": 4,
+    "bookDecisions": 26,
+    "bookSignals": 26,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 16270.33,
+     "pctOf100k": 0.1627,
+     "peak": "2020-04-07",
+     "peakUtc": "2020-04-07T14:05:00Z",
+     "trough": "2020-04-23",
+     "troughUtc": "2020-04-23T13:54:00Z",
+     "recovery": "2020-04-28",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 16261.91,
+     "peak": "2020-04-07",
+     "trough": "2020-04-23"
+    },
+    "bankedDdLiquidation": {
+     "usd": 10161.18,
+     "pctOf100k": 0.1016,
+     "high": "2020-04-08",
+     "trough": "2020-04-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 10112.12,
+     "high": "2020-04-08",
+     "trough": "2020-04-23"
+    },
+    "principalLossLiquidation": {
+     "usd": 6453.59,
+     "pctOfPrincipal": 0.0645,
+     "lot": 9,
+     "date": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6406.8
+    },
+    "realizedEquityDd": {
+     "usd": 8203.06,
+     "peak": "2020-04-08",
+     "trough": "2020-04-20",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -8203.062852135568,
+      "from": "2020-04-09",
+      "to": "2020-04-20"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -8203.062852135568,
+      "from": "2020-04-09",
+      "to": "2020-04-20"
+     }
+    },
+    "worstTrade": {
+     "lot": 7,
+     "entry": "2020-03-17",
+     "exit": "2020-03-18",
+     "netUsd": -4379.54,
+     "reason": "trailing stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 26,
+     "median": -1963.03,
+     "p10Worst": -4278.21,
+     "worst": -6406.8
+    }
+   },
+   "files": {
+    "trades": "trades/ITB-A2.csv",
+    "annual": "annual/ITB-A2.csv",
+    "signals": "signals/ITB-A2.csv"
+   }
+  },
+  {
+   "symbol": "DE",
+   "role": "P",
+   "status": "primary",
+   "label": "DE:C24/D/refine/D.A1/R105#2 robust",
+   "id": "rc1-4a985757632f1489",
+   "cell": "D.A1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 212145.23,
+    "costsUsd": 1005.62,
+    "interestUsd": 19589.04,
+    "netUsd": 191550.56,
+    "realizedUsd": 191550.56,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 1.9155,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 9,
+    "closed": 9,
+    "open": 0,
+    "winRate": 0.6667,
+    "meanTradeUsd": 21283.4,
+    "medianTradeUsd": 4829.89,
+    "profitFactor": 259.9826,
+    "largestWinUsd": 126830.73,
+    "largestLossUsd": -600.04,
+    "holdCalendarDays": {
+     "mean": 72.22,
+     "max": 329
+    },
+    "holdSessions": {
+     "mean": 49.89,
+     "max": 227
+    },
+    "investedSessions": 458,
+    "sessions": 2264,
+    "timeInvestedShare": 0.2023,
+    "idleShare": 0.7977,
+    "yearsWithEntries": 3,
+    "bookDecisions": 9,
+    "bookSignals": 9,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 31666.4,
+     "pctOf100k": 0.3167,
+     "peak": "2021-05-10",
+     "peakUtc": "2021-05-10T14:18:00Z",
+     "trough": "2021-06-17",
+     "troughUtc": "2021-06-17T16:24:00Z",
+     "recovery": "2022-08-23",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 31582.36,
+     "peak": "2021-05-10",
+     "trough": "2021-06-17"
+    },
+    "bankedDdLiquidation": {
+     "usd": 14198.07,
+     "pctOf100k": 0.142,
+     "high": "2016-01-04",
+     "trough": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 14155.11,
+     "high": "2016-01-04",
+     "trough": "2020-03-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 14198.07,
+     "pctOfPrincipal": 0.142,
+     "lot": 1,
+     "date": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 14155.11
+    },
+    "realizedEquityDd": {
+     "usd": 600.04,
+     "peak": "2022-06-13",
+     "trough": "2022-07-11",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -70.33245715223109,
+      "from": "2020-04-13",
+      "to": "2020-05-01"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -600.0432136068023,
+      "from": "2022-06-24",
+      "to": "2022-07-11"
+     }
+    },
+    "worstTrade": {
+     "lot": 7,
+     "entry": "2022-06-24",
+     "exit": "2022-07-11",
+     "netUsd": -600.04,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 9,
+     "median": -4211.41,
+     "p10Worst": -9822,
+     "worst": -14155.11
+    }
+   },
+   "files": {
+    "trades": "trades/DE-P.csv",
+    "annual": "annual/DE-P.csv",
+    "signals": "signals/DE-P.csv"
+   }
+  },
+  {
+   "symbol": "DE",
+   "role": "A1",
+   "status": "alternate",
+   "label": "DE:C24/D/refine/D.B0/R105#1 profit",
+   "id": "rc2-f83bed86db823263",
+   "cell": "D.B0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 264679.21,
+    "costsUsd": 2731.04,
+    "interestUsd": 34506.85,
+    "netUsd": 227441.32,
+    "realizedUsd": 227441.32,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.2744,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 26,
+    "closed": 26,
+    "open": 0,
+    "winRate": 0.6154,
+    "meanTradeUsd": 8747.74,
+    "medianTradeUsd": 1405.8,
+    "profitFactor": 8.5653,
+    "largestWinUsd": 125445.03,
+    "largestLossUsd": -6992.75,
+    "holdCalendarDays": {
+     "mean": 44.04,
+     "max": 272
+    },
+    "holdSessions": {
+     "mean": 30.19,
+     "max": 187
+    },
+    "investedSessions": 811,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3582,
+    "idleShare": 0.6418,
+    "yearsWithEntries": 5,
+    "bookDecisions": 26,
+    "bookSignals": 26,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 29075.66,
+     "pctOf100k": 0.2908,
+     "peak": "2019-11-11",
+     "peakUtc": "2019-11-11T19:49:00Z",
+     "trough": "2020-03-24",
+     "troughUtc": "2020-03-24T15:06:00Z",
+     "recovery": "2020-05-22",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 29062.07,
+     "peak": "2019-11-11",
+     "trough": "2020-03-24"
+    },
+    "bankedDdLiquidation": {
+     "usd": 16670.37,
+     "pctOf100k": 0.1667,
+     "high": "2019-12-03",
+     "trough": "2020-03-24",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 16622.14,
+     "high": "2019-12-03",
+     "trough": "2020-03-24"
+    },
+    "principalLossLiquidation": {
+     "usd": 6992.75,
+     "pctOfPrincipal": 0.0699,
+     "lot": 10,
+     "date": "2020-03-16",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6992.75
+    },
+    "realizedEquityDd": {
+     "usd": 13116.84,
+     "peak": "2019-12-03",
+     "trough": "2020-03-18",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 3,
+      "sum": -3856.1860154155834,
+      "from": "2022-06-13",
+      "to": "2022-07-07"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -13116.835743693864,
+      "from": "2020-03-12",
+      "to": "2020-03-18"
+     }
+    },
+    "worstTrade": {
+     "lot": 10,
+     "entry": "2020-03-12",
+     "exit": "2020-03-16",
+     "netUsd": -6992.75,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 26,
+     "median": -3168.02,
+     "p10Worst": -5960.62,
+     "worst": -6992.75
+    }
+   },
+   "files": {
+    "trades": "trades/DE-A1.csv",
+    "annual": "annual/DE-A1.csv",
+    "signals": "signals/DE-A1.csv"
+   }
+  },
+  {
+   "symbol": "DE",
+   "role": "A2",
+   "status": "alternate",
+   "label": "DE:C24/D/broad/D.B1/R104#2 robust",
+   "id": "rc1-b52cd3f0dd03acc5",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 160692.76,
+    "costsUsd": 1479.65,
+    "interestUsd": 13621.92,
+    "netUsd": 145591.2,
+    "realizedUsd": 145591.2,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 1.4559,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 14,
+    "closed": 14,
+    "open": 0,
+    "winRate": 0.7143,
+    "meanTradeUsd": 10399.37,
+    "medianTradeUsd": 6475.28,
+    "profitFactor": 38.6817,
+    "largestWinUsd": 43964.45,
+    "largestLossUsd": -1232.26,
+    "holdCalendarDays": {
+     "mean": 32.29,
+     "max": 126
+    },
+    "holdSessions": {
+     "mean": 22.36,
+     "max": 88
+    },
+    "investedSessions": 327,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1444,
+    "idleShare": 0.8556,
+    "yearsWithEntries": 4,
+    "bookDecisions": 14,
+    "bookSignals": 14,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 18862.89,
+     "pctOf100k": 0.1886,
+     "peak": "2020-03-16",
+     "peakUtc": "2020-03-16T15:25:00Z",
+     "trough": "2020-03-18",
+     "troughUtc": "2020-03-18T18:04:00Z",
+     "recovery": "2020-03-25",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 18853.87,
+     "peak": "2020-03-16",
+     "trough": "2020-03-18"
+    },
+    "bankedDdLiquidation": {
+     "usd": 11614.97,
+     "pctOf100k": 0.1161,
+     "high": "2016-01-04",
+     "trough": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 11570.35,
+     "high": "2016-01-04",
+     "trough": "2020-03-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 10793.33,
+     "pctOfPrincipal": 0.1079,
+     "lot": 2,
+     "date": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 10748.71
+    },
+    "realizedEquityDd": {
+     "usd": 1232.26,
+     "peak": "2023-01-05",
+     "trough": "2023-02-09",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -821.6381109412198,
+      "from": "2020-03-16",
+      "to": "2020-03-17"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -1232.2558333708175,
+      "from": "2023-01-24",
+      "to": "2023-02-09"
+     }
+    },
+    "worstTrade": {
+     "lot": 14,
+     "entry": "2023-01-24",
+     "exit": "2023-02-09",
+     "netUsd": -1232.26,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 14,
+     "median": -2551.3,
+     "p10Worst": -5534.34,
+     "worst": -10748.71
+    }
+   },
+   "files": {
+    "trades": "trades/DE-A2.csv",
+    "annual": "annual/DE-A2.csv",
+    "signals": "signals/DE-A2.csv"
+   }
+  },
+  {
+   "symbol": "DIS",
+   "role": "P",
+   "status": "primary",
+   "label": "DIS:C24/D/refine/D.D0/R104#2 robust",
+   "id": "rc2-165a9b9c30304401",
+   "cell": "D.D0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 106326.33,
+    "costsUsd": 2152.11,
+    "interestUsd": 13109.59,
+    "netUsd": 91064.63,
+    "realizedUsd": 91064.63,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 0.9106,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 21,
+    "closed": 21,
+    "open": 0,
+    "winRate": 0.6667,
+    "meanTradeUsd": 4336.41,
+    "medianTradeUsd": 2801.01,
+    "profitFactor": 3.5966,
+    "largestWinUsd": 27601.05,
+    "largestLossUsd": -19222.16,
+    "holdCalendarDays": {
+     "mean": 20.71,
+     "max": 49
+    },
+    "holdSessions": {
+     "mean": 14.48,
+     "max": 32
+    },
+    "investedSessions": 325,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1436,
+    "idleShare": 0.8564,
+    "yearsWithEntries": 5,
+    "bookDecisions": 21,
+    "bookSignals": 21,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 22441.18,
+     "pctOf100k": 0.2244,
+     "peak": "2020-03-10",
+     "peakUtc": "2020-03-10T19:59:00Z",
+     "trough": "2020-03-18",
+     "troughUtc": "2020-03-18T13:30:00Z",
+     "recovery": "2020-03-25",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 22389.57,
+     "peak": "2020-03-10",
+     "trough": "2020-03-18"
+    },
+    "bankedDdLiquidation": {
+     "usd": 19222.16,
+     "pctOf100k": 0.1922,
+     "high": "2016-01-04",
+     "trough": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 19222.16,
+     "high": "2016-01-04",
+     "trough": "2020-03-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 19222.16,
+     "pctOfPrincipal": 0.1922,
+     "lot": 1,
+     "date": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 19222.16
+    },
+    "realizedEquityDd": {
+     "usd": 19222.16,
+     "peak": "2016-01-04",
+     "trough": "2020-03-18",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -8753.53485040734,
+      "from": "2022-05-03",
+      "to": "2022-07-12"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -19222.155360675824,
+      "from": "2020-03-10",
+      "to": "2020-03-18"
+     }
+    },
+    "worstTrade": {
+     "lot": 1,
+     "entry": "2020-03-10",
+     "exit": "2020-03-18",
+     "netUsd": -19222.16,
+     "reason": "protective stop"
+    },
+    "maeDistributionUsd": {
+     "n": 21,
+     "median": -3962.35,
+     "p10Worst": -8440.82,
+     "worst": -19222.16
+    }
+   },
+   "files": {
+    "trades": "trades/DIS-P.csv",
+    "annual": "annual/DIS-P.csv",
+    "signals": "signals/DIS-P.csv"
+   }
+  },
+  {
+   "symbol": "DIS",
+   "role": "A1",
+   "status": "alternate",
+   "label": "DIS:C24/D/refine/D.B1/R103#1 profit",
+   "id": "rc1-279a7e97b8b48bfb",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 159498.01,
+    "costsUsd": 2178.7,
+    "interestUsd": 12205.48,
+    "netUsd": 145113.83,
+    "realizedUsd": 145113.83,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 1.4511,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 21,
+    "closed": 21,
+    "open": 0,
+    "winRate": 0.7619,
+    "meanTradeUsd": 6910.18,
+    "medianTradeUsd": 3394.4,
+    "profitFactor": 11.4445,
+    "largestWinUsd": 26846.9,
+    "largestLossUsd": -3417.3,
+    "holdCalendarDays": {
+     "mean": 19.29,
+     "max": 131
+    },
+    "holdSessions": {
+     "mean": 13.43,
+     "max": 91
+    },
+    "investedSessions": 303,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1338,
+    "idleShare": 0.8662,
+    "yearsWithEntries": 4,
+    "bookDecisions": 21,
+    "bookSignals": 21,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 15998.14,
+     "pctOf100k": 0.16,
+     "peak": "2020-03-16",
+     "peakUtc": "2020-03-16T15:13:00Z",
+     "trough": "2020-03-18",
+     "troughUtc": "2020-03-18T18:08:00Z",
+     "recovery": "2020-03-19",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 15989.9,
+     "peak": "2020-03-16",
+     "trough": "2020-03-18"
+    },
+    "bankedDdLiquidation": {
+     "usd": 12270.87,
+     "pctOf100k": 0.1227,
+     "high": "2016-01-04",
+     "trough": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 12225.56,
+     "high": "2016-01-04",
+     "trough": "2020-03-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 9425.86,
+     "pctOfPrincipal": 0.0943,
+     "lot": 3,
+     "date": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 9380.55
+    },
+    "realizedEquityDd": {
+     "usd": 3417.3,
+     "peak": "2022-08-22",
+     "trough": "2022-09-27",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -3326.8886104892754,
+      "from": "2020-03-09",
+      "to": "2020-03-10"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -3417.299569393371,
+      "from": "2022-09-23",
+      "to": "2022-09-27"
+     }
+    },
+    "worstTrade": {
+     "lot": 15,
+     "entry": "2022-09-23",
+     "exit": "2022-09-27",
+     "netUsd": -3417.3,
+     "reason": "protective stop"
+    },
+    "maeDistributionUsd": {
+     "n": 21,
+     "median": -1722.44,
+     "p10Worst": -3513.67,
+     "worst": -9380.55
+    }
+   },
+   "files": {
+    "trades": "trades/DIS-A1.csv",
+    "annual": "annual/DIS-A1.csv",
+    "signals": "signals/DIS-A1.csv"
+   }
+  },
+  {
+   "symbol": "DIS",
+   "role": "A2",
+   "status": "alternate",
+   "label": "DIS:C24/D/refine/D.B0/R107#2 robust",
+   "id": "rc1-ea547fd84bd414c8",
+   "cell": "D.B0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 106997.98,
+    "costsUsd": 2152.45,
+    "interestUsd": 13079.45,
+    "netUsd": 91766.08,
+    "realizedUsd": 91766.08,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 0.9177,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 21,
+    "closed": 21,
+    "open": 0,
+    "winRate": 0.6667,
+    "meanTradeUsd": 4369.81,
+    "medianTradeUsd": 2801.01,
+    "profitFactor": 3.67,
+    "largestWinUsd": 27601.05,
+    "largestLossUsd": -19149.25,
+    "holdCalendarDays": {
+     "mean": 20.67,
+     "max": 49
+    },
+    "holdSessions": {
+     "mean": 14.43,
+     "max": 32
+    },
+    "investedSessions": 324,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1431,
+    "idleShare": 0.8569,
+    "yearsWithEntries": 5,
+    "bookDecisions": 21,
+    "bookSignals": 21,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 22368.27,
+     "pctOf100k": 0.2237,
+     "peak": "2020-03-10",
+     "peakUtc": "2020-03-10T19:59:00Z",
+     "trough": "2020-03-18",
+     "troughUtc": "2020-03-18T13:30:00Z",
+     "recovery": "2020-03-25",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 22316.67,
+     "peak": "2020-03-10",
+     "trough": "2020-03-18"
+    },
+    "bankedDdLiquidation": {
+     "usd": 19149.25,
+     "pctOf100k": 0.1915,
+     "high": "2016-01-04",
+     "trough": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 19149.25,
+     "high": "2016-01-04",
+     "trough": "2020-03-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 19149.25,
+     "pctOfPrincipal": 0.1915,
+     "lot": 1,
+     "date": "2020-03-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 19149.25
+    },
+    "realizedEquityDd": {
+     "usd": 19149.25,
+     "peak": "2016-01-04",
+     "trough": "2020-03-18",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -8753.53485040734,
+      "from": "2022-05-03",
+      "to": "2022-07-12"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -19149.245818041396,
+      "from": "2020-03-10",
+      "to": "2020-03-18"
+     }
+    },
+    "worstTrade": {
+     "lot": 1,
+     "entry": "2020-03-10",
+     "exit": "2020-03-18",
+     "netUsd": -19149.25,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 21,
+     "median": -3962.35,
+     "p10Worst": -8440.82,
+     "worst": -19149.25
+    }
+   },
+   "files": {
+    "trades": "trades/DIS-A2.csv",
+    "annual": "annual/DIS-A2.csv",
+    "signals": "signals/DIS-A2.csv"
+   }
+  },
+  {
+   "symbol": "IYT",
+   "role": "P",
+   "status": "primary",
+   "label": "IYT:C24/D/refine/D.B0/R106#2 robust",
+   "id": "rc1-0f5065b22a890100",
+   "cell": "D.B0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 105241.15,
+    "costsUsd": 2751.27,
+    "interestUsd": 16093.15,
+    "netUsd": 86396.73,
+    "realizedUsd": 86396.73,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 0.864,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 27,
+    "closed": 27,
+    "open": 0,
+    "winRate": 0.5556,
+    "meanTradeUsd": 3199.88,
+    "medianTradeUsd": 644.33,
+    "profitFactor": 3.0369,
+    "largestWinUsd": 21944.3,
+    "largestLossUsd": -5494.63,
+    "holdCalendarDays": {
+     "mean": 19.78,
+     "max": 89
+    },
+    "holdSessions": {
+     "mean": 13.37,
+     "max": 61
+    },
+    "investedSessions": 388,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1714,
+    "idleShare": 0.8286,
+    "yearsWithEntries": 4,
+    "bookDecisions": 27,
+    "bookSignals": 27,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 16222.24,
+     "pctOf100k": 0.1622,
+     "peak": "2022-08-16",
+     "peakUtc": "2022-08-16T18:17:00Z",
+     "trough": "2022-10-21",
+     "troughUtc": "2022-10-21T14:35:00Z",
+     "recovery": "2023-01-12",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 16211.31,
+     "peak": "2022-08-16",
+     "trough": "2022-10-21"
+    },
+    "bankedDdLiquidation": {
+     "usd": 10085.13,
+     "pctOf100k": 0.1009,
+     "high": "2022-06-09",
+     "trough": "2022-07-14",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 10035.61,
+     "high": "2022-06-09",
+     "trough": "2022-07-14"
+    },
+    "principalLossLiquidation": {
+     "usd": 5494.63,
+     "pctOfPrincipal": 0.0549,
+     "lot": 15,
+     "date": "2020-06-15",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 5494.63
+    },
+    "realizedEquityDd": {
+     "usd": 9082.56,
+     "peak": "2022-06-09",
+     "trough": "2022-07-13",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 2,
+      "sum": -6314.450993681217,
+      "from": "2020-03-06",
+      "to": "2020-03-11"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -7164.470154263611,
+      "from": "2022-09-16",
+      "to": "2022-10-13"
+     }
+    },
+    "worstTrade": {
+     "lot": 15,
+     "entry": "2020-06-12",
+     "exit": "2020-06-15",
+     "netUsd": -5494.63,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 27,
+     "median": -2737.6,
+     "p10Worst": -3547.45,
+     "worst": -5494.63
+    }
+   },
+   "files": {
+    "trades": "trades/IYT-P.csv",
+    "annual": "annual/IYT-P.csv",
+    "signals": "signals/IYT-P.csv"
+   }
+  },
+  {
+   "symbol": "IYT",
+   "role": "A1",
+   "status": "alternate",
+   "label": "IYT:C24/D/refine/D.D0/R107#1 profit",
+   "id": "rc1-946564b5ea3a1a18",
+   "cell": "D.D0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 165190.92,
+    "costsUsd": 4180.55,
+    "interestUsd": 22723.29,
+    "netUsd": 138287.08,
+    "realizedUsd": 138287.08,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 1.3829,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 41,
+    "closed": 41,
+    "open": 0,
+    "winRate": 0.6829,
+    "meanTradeUsd": 3372.86,
+    "medianTradeUsd": 2167.67,
+    "profitFactor": 4.8387,
+    "largestWinUsd": 27152,
+    "largestLossUsd": -4446.22,
+    "holdCalendarDays": {
+     "mean": 18.39,
+     "max": 74
+    },
+    "holdSessions": {
+     "mean": 12.73,
+     "max": 53
+    },
+    "investedSessions": 563,
+    "sessions": 2264,
+    "timeInvestedShare": 0.2487,
+    "idleShare": 0.7513,
+    "yearsWithEntries": 7,
+    "bookDecisions": 41,
+    "bookSignals": 41,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 15347.33,
+     "pctOf100k": 0.1535,
+     "peak": "2019-04-24",
+     "peakUtc": "2019-04-24T14:56:00Z",
+     "trough": "2020-03-12",
+     "troughUtc": "2020-03-12T19:59:00Z",
+     "recovery": "2020-03-24",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 15341.18,
+     "peak": "2019-04-24",
+     "trough": "2020-03-12"
+    },
+    "bankedDdLiquidation": {
+     "usd": 10422.52,
+     "pctOf100k": 0.1042,
+     "high": "2019-05-01",
+     "trough": "2020-03-12",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 10373.9,
+     "high": "2019-05-01",
+     "trough": "2020-03-12"
+    },
+    "principalLossLiquidation": {
+     "usd": 4446.22,
+     "pctOfPrincipal": 0.0445,
+     "lot": 30,
+     "date": "2022-06-13",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 4446.22
+    },
+    "realizedEquityDd": {
+     "usd": 8225.16,
+     "peak": "2021-05-12",
+     "trough": "2022-06-16",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 3,
+      "sum": -7606.879235572428,
+      "from": "2019-05-07",
+      "to": "2020-03-11"
+     },
+     "deepest": {
+      "n": 2,
+      "sum": -7703.348581179362,
+      "from": "2022-06-10",
+      "to": "2022-06-16"
+     }
+    },
+    "worstTrade": {
+     "lot": 30,
+     "entry": "2022-06-10",
+     "exit": "2022-06-13",
+     "netUsd": -4446.22,
+     "reason": "protective stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 41,
+     "median": -1439.94,
+     "p10Worst": -3424.6,
+     "worst": -4446.22
+    }
+   },
+   "files": {
+    "trades": "trades/IYT-A1.csv",
+    "annual": "annual/IYT-A1.csv",
+    "signals": "signals/IYT-A1.csv"
+   }
+  },
+  {
+   "symbol": "IYT",
+   "role": "A2",
+   "status": "alternate",
+   "label": "IYT:C24/D/broad/D.D1/R102#1 profit",
+   "id": "rc2-8b3820e119835ed3",
+   "cell": "D.D1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 110054.88,
+    "costsUsd": 1854.13,
+    "interestUsd": 14736.99,
+    "netUsd": 93463.77,
+    "realizedUsd": 93463.77,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 0.9346,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 18,
+    "closed": 18,
+    "open": 0,
+    "winRate": 0.8889,
+    "meanTradeUsd": 5192.43,
+    "medianTradeUsd": 2298.81,
+    "profitFactor": 20.969,
+    "largestWinUsd": 20443.37,
+    "largestLossUsd": -4557.98,
+    "holdCalendarDays": {
+     "mean": 27.17,
+     "max": 102
+    },
+    "holdSessions": {
+     "mean": 18.72,
+     "max": 70
+    },
+    "investedSessions": 355,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1568,
+    "idleShare": 0.8432,
+    "yearsWithEntries": 3,
+    "bookDecisions": 18,
+    "bookSignals": 18,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 12250.04,
+     "pctOf100k": 0.1225,
+     "peak": "2021-05-10",
+     "peakUtc": "2021-05-10T15:37:00Z",
+     "trough": "2021-06-18",
+     "troughUtc": "2021-06-18T14:04:00Z",
+     "recovery": "2022-11-10",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 12240.07,
+     "peak": "2021-05-10",
+     "trough": "2021-06-18"
+    },
+    "bankedDdLiquidation": {
+     "usd": 6701.01,
+     "pctOf100k": 0.067,
+     "high": "2021-05-12",
+     "trough": "2021-06-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 6653.88,
+     "high": "2021-05-12",
+     "trough": "2021-06-18"
+    },
+    "principalLossLiquidation": {
+     "usd": 6701.01,
+     "pctOfPrincipal": 0.067,
+     "lot": 15,
+     "date": "2021-06-18",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6653.88
+    },
+    "realizedEquityDd": {
+     "usd": 4557.98,
+     "peak": "2021-05-12",
+     "trough": "2021-07-01",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -4557.979436803302,
+      "from": "2021-05-19",
+      "to": "2021-07-01"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -4557.979436803302,
+      "from": "2021-05-19",
+      "to": "2021-07-01"
+     }
+    },
+    "worstTrade": {
+     "lot": 15,
+     "entry": "2021-05-19",
+     "exit": "2021-07-01",
+     "netUsd": -4557.98,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 18,
+     "median": -1341.52,
+     "p10Worst": -5793.84,
+     "worst": -6653.88
+    }
+   },
+   "files": {
+    "trades": "trades/IYT-A2.csv",
+    "annual": "annual/IYT-A2.csv",
+    "signals": "signals/IYT-A2.csv"
+   }
+  },
+  {
+   "symbol": "VGT",
+   "role": "P",
+   "status": "primary",
+   "label": "VGT:C24/D/refine/D.C0/R102#2 robust",
+   "id": "rc2-0816a8235281780d",
+   "cell": "D.C0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 172343.74,
+    "costsUsd": 828.78,
+    "interestUsd": 36224.66,
+    "netUsd": 135290.31,
+    "realizedUsd": 125945.28,
+    "unrealizedUsd": 9345.02,
+    "totalReturnPctOf100k": 1.3529,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": true,
+    "lot": 8,
+    "entry": "2024-07-30",
+    "markedValueUsd": 9345.02,
+    "shares": 183.3163711245081,
+    "markPrice": 621.8,
+    "marketValueMultiple": 1.1399,
+    "shareOfNet": 0.0691
+   },
+   "activity": {
+    "trades": 8,
+    "closed": 7,
+    "open": 1,
+    "winRate": 1,
+    "meanTradeUsd": 17992.18,
+    "medianTradeUsd": 16209.46,
+    "profitFactor": "undefined (no losing trade)",
+    "largestWinUsd": 46135.65,
+    "largestLossUsd": null,
+    "holdCalendarDays": {
+     "mean": 150.25,
+     "max": 323
+    },
+    "holdSessions": {
+     "mean": 103.25,
+     "max": 222
+    },
+    "investedSessions": 834,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3684,
+    "idleShare": 0.6316,
+    "yearsWithEntries": 5,
+    "bookDecisions": 8,
+    "bookSignals": 8,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 25611.28,
+     "pctOf100k": 0.2561,
+     "peak": "2019-05-01",
+     "peakUtc": "2019-05-01T15:44:00Z",
+     "trough": "2020-03-23",
+     "troughUtc": "2020-03-23T15:44:00Z",
+     "recovery": "2020-04-14",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 25585.91,
+     "peak": "2019-05-01",
+     "trough": "2020-03-23"
+    },
+    "bankedDdLiquidation": {
+     "usd": 12878.8,
+     "pctOf100k": 0.1288,
+     "high": "2019-05-23",
+     "trough": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 12835.05,
+     "high": "2019-05-23",
+     "trough": "2020-03-23"
+    },
+    "principalLossLiquidation": {
+     "usd": 12878.8,
+     "pctOfPrincipal": 0.1288,
+     "lot": 2,
+     "date": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 12835.05
+    },
+    "realizedEquityDd": {
+     "usd": 0,
+     "peak": "2016-01-04",
+     "trough": "2016-01-04",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 0,
+      "sum": 0,
+      "from": "",
+      "to": ""
+     },
+     "deepest": {
+      "n": 0,
+      "sum": 0,
+      "from": "",
+      "to": ""
+     }
+    },
+    "worstTrade": {
+     "lot": 4,
+     "entry": "2022-05-20",
+     "exit": "2022-06-10",
+     "netUsd": 1683.9,
+     "reason": "trailing stop"
+    },
+    "maeDistributionUsd": {
+     "n": 8,
+     "median": -2939.31,
+     "p10Worst": -11158.22,
+     "worst": -12835.05
+    }
+   },
+   "files": {
+    "trades": "trades/VGT-P.csv",
+    "annual": "annual/VGT-P.csv",
+    "signals": "signals/VGT-P.csv"
+   }
+  },
+  {
+   "symbol": "VGT",
+   "role": "A1",
+   "status": "alternate",
+   "label": "VGT:C24/D/refine/D.C0/R107#1 profit",
+   "id": "rc2-4bddb12e954f606a",
+   "cell": "D.C0",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 217389.15,
+    "costsUsd": 1351.66,
+    "interestUsd": 47345.21,
+    "netUsd": 168692.28,
+    "realizedUsd": 160713.61,
+    "unrealizedUsd": 7978.67,
+    "totalReturnPctOf100k": 1.6869,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": true,
+    "lot": 13,
+    "entry": "2024-07-25",
+    "markedValueUsd": 7978.67,
+    "shares": 181.36129808478572,
+    "markPrice": 621.8,
+    "marketValueMultiple": 1.1277,
+    "shareOfNet": 0.0473
+   },
+   "activity": {
+    "trades": 13,
+    "closed": 12,
+    "open": 1,
+    "winRate": 0.9167,
+    "meanTradeUsd": 13392.8,
+    "medianTradeUsd": 11040.38,
+    "profitFactor": 34.0888,
+    "largestWinUsd": 50497.55,
+    "largestLossUsd": -4857.05,
+    "holdCalendarDays": {
+     "mean": 120.85,
+     "max": 326
+    },
+    "holdSessions": {
+     "mean": 82.92,
+     "max": 223
+    },
+    "investedSessions": 1091,
+    "sessions": 2264,
+    "timeInvestedShare": 0.4819,
+    "idleShare": 0.5181,
+    "yearsWithEntries": 7,
+    "bookDecisions": 13,
+    "bookSignals": 13,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 21967.12,
+     "pctOf100k": 0.2197,
+     "peak": "2022-08-15",
+     "peakUtc": "2022-08-15T19:21:00Z",
+     "trough": "2022-10-13",
+     "troughUtc": "2022-10-13T13:32:00Z",
+     "recovery": "2023-03-31",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 21951.11,
+     "peak": "2022-08-15",
+     "trough": "2022-10-13"
+    },
+    "bankedDdLiquidation": {
+     "usd": 12735.3,
+     "pctOf100k": 0.1274,
+     "high": "2022-08-26",
+     "trough": "2022-10-13",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 12691.24,
+     "high": "2022-08-26",
+     "trough": "2022-10-13"
+    },
+    "principalLossLiquidation": {
+     "usd": 12735.3,
+     "pctOfPrincipal": 0.1274,
+     "lot": 11,
+     "date": "2022-10-13",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 12691.24
+    },
+    "realizedEquityDd": {
+     "usd": 4857.05,
+     "peak": "2020-03-06",
+     "trough": "2020-03-16",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -4857.046097085528,
+      "from": "2020-03-12",
+      "to": "2020-03-16"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -4857.046097085528,
+      "from": "2020-03-12",
+      "to": "2020-03-16"
+     }
+    },
+    "worstTrade": {
+     "lot": 4,
+     "entry": "2020-03-12",
+     "exit": "2020-03-16",
+     "netUsd": -4857.05,
+     "reason": "trailing stop gap"
+    },
+    "maeDistributionUsd": {
+     "n": 13,
+     "median": -2912.99,
+     "p10Worst": -9638.36,
+     "worst": -12691.24
+    }
+   },
+   "files": {
+    "trades": "trades/VGT-A1.csv",
+    "annual": "annual/VGT-A1.csv",
+    "signals": "signals/VGT-A1.csv"
+   }
+  },
+  {
+   "symbol": "VGT",
+   "role": "A2",
+   "status": "alternate",
+   "label": "VGT:C24/D/refine/D.C1/R107#3 balanced",
+   "id": "rc1-12d04643cd6bcb79",
+   "cell": "D.C1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 161788.89,
+    "costsUsd": 725.31,
+    "interestUsd": 36616.44,
+    "netUsd": 124447.14,
+    "realizedUsd": 118592.72,
+    "unrealizedUsd": 5854.42,
+    "totalReturnPctOf100k": 1.2445,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": true,
+    "lot": 7,
+    "entry": "2024-07-31",
+    "markedValueUsd": 5854.42,
+    "shares": 177.6541920468997,
+    "markPrice": 621.8,
+    "marketValueMultiple": 1.1047,
+    "shareOfNet": 0.047
+   },
+   "activity": {
+    "trades": 7,
+    "closed": 6,
+    "open": 1,
+    "winRate": 1,
+    "meanTradeUsd": 19765.45,
+    "medianTradeUsd": 17420.89,
+    "profitFactor": "undefined (no losing trade)",
+    "largestWinUsd": 46901.58,
+    "largestLossUsd": null,
+    "holdCalendarDays": {
+     "mean": 173.57,
+     "max": 324
+    },
+    "holdSessions": {
+     "mean": 119.14,
+     "max": 223
+    },
+    "investedSessions": 841,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3715,
+    "idleShare": 0.6285,
+    "yearsWithEntries": 5,
+    "bookDecisions": 7,
+    "bookSignals": 7,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 25273.76,
+     "pctOf100k": 0.2527,
+     "peak": "2019-05-01",
+     "peakUtc": "2019-05-01T15:44:00Z",
+     "trough": "2020-03-23",
+     "troughUtc": "2020-03-23T15:44:00Z",
+     "recovery": "2020-04-14",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 25249.66,
+     "peak": "2019-05-01",
+     "trough": "2020-03-23"
+    },
+    "bankedDdLiquidation": {
+     "usd": 12243.53,
+     "pctOf100k": 0.1224,
+     "high": "2019-05-29",
+     "trough": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 12199.47,
+     "high": "2019-05-29",
+     "trough": "2020-03-23"
+    },
+    "principalLossLiquidation": {
+     "usd": 12243.53,
+     "pctOfPrincipal": 0.1224,
+     "lot": 2,
+     "date": "2020-03-23",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 12199.47
+    },
+    "realizedEquityDd": {
+     "usd": 0,
+     "peak": "2016-01-04",
+     "trough": "2016-01-04",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 0,
+      "sum": 0,
+      "from": "",
+      "to": ""
+     },
+     "deepest": {
+      "n": 0,
+      "sum": 0,
+      "from": "",
+      "to": ""
+     }
+    },
+    "worstTrade": {
+     "lot": 4,
+     "entry": "2022-05-12",
+     "exit": "2022-08-29",
+     "netUsd": 2944.96,
+     "reason": "trailing stop"
+    },
+    "maeDistributionUsd": {
+     "n": 7,
+     "median": -7605.44,
+     "p10Worst": -12153.07,
+     "worst": -12199.47
+    }
+   },
+   "files": {
+    "trades": "trades/VGT-A2.csv",
+    "annual": "annual/VGT-A2.csv",
+    "signals": "signals/VGT-A2.csv"
+   }
+  },
+  {
+   "symbol": "GDX",
+   "role": "P",
+   "status": "primary",
+   "label": "GDX:C24/D/refine/D.B1/R107#2 robust",
+   "id": "rc2-05ce8774e617d115",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 265389.02,
+    "costsUsd": 4930.3,
+    "interestUsd": 26490.41,
+    "netUsd": 233968.31,
+    "realizedUsd": 233968.31,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.3397,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 48,
+    "closed": 48,
+    "open": 0,
+    "winRate": 0.4583,
+    "meanTradeUsd": 4874.34,
+    "medianTradeUsd": -140.74,
+    "profitFactor": 5.8244,
+    "largestWinUsd": 37563.72,
+    "largestLossUsd": -6079.28,
+    "holdCalendarDays": {
+     "mean": 18.31,
+     "max": 108
+    },
+    "holdSessions": {
+     "mean": 12.63,
+     "max": 72
+    },
+    "investedSessions": 654,
+    "sessions": 2264,
+    "timeInvestedShare": 0.2889,
+    "idleShare": 0.7111,
+    "yearsWithEntries": 8,
+    "bookDecisions": 48,
+    "bookSignals": 48,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 26395.55,
+     "pctOf100k": 0.264,
+     "peak": "2021-10-22",
+     "peakUtc": "2021-10-22T14:15:00Z",
+     "trough": "2022-11-03",
+     "troughUtc": "2022-11-03T18:05:00Z",
+     "recovery": "2022-11-23",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 26386.51,
+     "peak": "2021-10-22",
+     "trough": "2022-11-03"
+    },
+    "bankedDdLiquidation": {
+     "usd": 17944.18,
+     "pctOf100k": 0.1794,
+     "high": "2021-11-01",
+     "trough": "2022-11-03",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 17894.82,
+     "high": "2021-11-01",
+     "trough": "2022-11-03"
+    },
+    "principalLossLiquidation": {
+     "usd": 6345.23,
+     "pctOfPrincipal": 0.0635,
+     "lot": 36,
+     "date": "2022-07-14",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6298.35
+    },
+    "realizedEquityDd": {
+     "usd": 16621.04,
+     "peak": "2021-11-01",
+     "trough": "2022-11-02",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 6,
+      "sum": -12483.922451533428,
+      "from": "2021-11-23",
+      "to": "2022-10-13"
+     },
+     "deepest": {
+      "n": 6,
+      "sum": -12483.922451533428,
+      "from": "2021-11-23",
+      "to": "2022-10-13"
+     }
+    },
+    "worstTrade": {
+     "lot": 45,
+     "entry": "2023-02-21",
+     "exit": "2023-02-24",
+     "netUsd": -6079.28,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 48,
+     "median": -1640.25,
+     "p10Worst": -4548.46,
+     "worst": -6298.35
+    }
+   },
+   "files": {
+    "trades": "trades/GDX-P.csv",
+    "annual": "annual/GDX-P.csv",
+    "signals": "signals/GDX-P.csv"
+   }
+  },
+  {
+   "symbol": "GDX",
+   "role": "A1",
+   "status": "alternate",
+   "label": "GDX:C24/D/refine/D.B1/R105#1 profit",
+   "id": "rc1-f666de7408238861",
+   "cell": "D.B1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 287804.65,
+    "costsUsd": 4541.7,
+    "interestUsd": 28358.9,
+    "netUsd": 254904.05,
+    "realizedUsd": 254904.05,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.549,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 44,
+    "closed": 44,
+    "open": 0,
+    "winRate": 0.5455,
+    "meanTradeUsd": 5793.27,
+    "medianTradeUsd": 865.06,
+    "profitFactor": 8.8169,
+    "largestWinUsd": 37563.72,
+    "largestLossUsd": -4018.99,
+    "holdCalendarDays": {
+     "mean": 21.39,
+     "max": 108
+    },
+    "holdSessions": {
+     "mean": 14.57,
+     "max": 72
+    },
+    "investedSessions": 685,
+    "sessions": 2264,
+    "timeInvestedShare": 0.3026,
+    "idleShare": 0.6974,
+    "yearsWithEntries": 8,
+    "bookDecisions": 44,
+    "bookSignals": 44,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 19821.38,
+     "pctOf100k": 0.1982,
+     "peak": "2021-10-22",
+     "peakUtc": "2021-10-22T14:15:00Z",
+     "trough": "2022-07-14",
+     "troughUtc": "2022-07-14T13:47:00Z",
+     "recovery": "2022-11-08",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 19809.61,
+     "peak": "2021-10-22",
+     "trough": "2022-07-14"
+    },
+    "bankedDdLiquidation": {
+     "usd": 11367.28,
+     "pctOf100k": 0.1137,
+     "high": "2021-11-01",
+     "trough": "2022-07-14",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 11320.64,
+     "high": "2021-11-01",
+     "trough": "2022-07-14"
+    },
+    "principalLossLiquidation": {
+     "usd": 6836.43,
+     "pctOfPrincipal": 0.0684,
+     "lot": 36,
+     "date": "2022-07-14",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 6789.8
+    },
+    "realizedEquityDd": {
+     "usd": 7018.32,
+     "peak": "2021-11-01",
+     "trough": "2022-07-18",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 5,
+      "sum": -7018.315429642488,
+      "from": "2021-11-23",
+      "to": "2022-07-18"
+     },
+     "deepest": {
+      "n": 5,
+      "sum": -7018.315429642488,
+      "from": "2021-11-23",
+      "to": "2022-07-18"
+     }
+    },
+    "worstTrade": {
+     "lot": 2,
+     "entry": "2017-02-27",
+     "exit": "2017-03-06",
+     "netUsd": -4018.99,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 44,
+     "median": -1564.62,
+     "p10Worst": -4886.68,
+     "worst": -6789.8
+    }
+   },
+   "files": {
+    "trades": "trades/GDX-A1.csv",
+    "annual": "annual/GDX-A1.csv",
+    "signals": "signals/GDX-A1.csv"
+   }
+  },
+  {
+   "symbol": "GDX",
+   "role": "A2",
+   "status": "alternate",
+   "label": "GDX:C24/D/refine/D.A1/R103#2 robust",
+   "id": "rc1-d1e3c13ed3bb8aae",
+   "cell": "D.A1",
+   "window": "2016-01-04 → 2024-12-31 (2264 sessions; door D24)",
+   "reconciliation": {
+    "engine": "exact (reconcile(): every engine minute-mark change, the DD and its instants, every lot net, MAE and best mark)",
+    "check": {
+     "sealedNet": true,
+     "sealedDd": true,
+     "sealedLots": true,
+     "ledgerNet": true,
+     "ledgerDd": true,
+     "ledgerBdLiqVsSealed": true,
+     "ledgerPlLiqVsSealed": true,
+     "ledgerBdMarkedVsSealed": true,
+     "ledgerPlMarkedVsSealed": true,
+     "envelopeOnReplay": null
+    },
+    "ok": true
+   },
+   "pnl": {
+    "grossUsd": 221438.51,
+    "costsUsd": 2109.72,
+    "interestUsd": 15701.37,
+    "netUsd": 203627.42,
+    "realizedUsd": 203627.42,
+    "unrealizedUsd": 0,
+    "totalReturnPctOf100k": 2.0363,
+    "denominator": "the fixed $100,000 per-trade notional C0 (not peak equity)"
+   },
+   "endOfWindow": {
+    "open": false
+   },
+   "activity": {
+    "trades": 20,
+    "closed": 20,
+    "open": 0,
+    "winRate": 0.85,
+    "meanTradeUsd": 10181.37,
+    "medianTradeUsd": 5669.36,
+    "profitFactor": 28.4679,
+    "largestWinUsd": 38747.58,
+    "largestLossUsd": -3410.4,
+    "holdCalendarDays": {
+     "mean": 26.05,
+     "max": 61
+    },
+    "holdSessions": {
+     "mean": 18.1,
+     "max": 41
+    },
+    "investedSessions": 382,
+    "sessions": 2264,
+    "timeInvestedShare": 0.1687,
+    "idleShare": 0.8313,
+    "yearsWithEntries": 8,
+    "bookDecisions": 20,
+    "bookSignals": 20,
+    "unfundedDecisions": 0
+   },
+   "risk": {
+    "markedDd": {
+     "usd": 18779.06,
+     "pctOf100k": 0.1878,
+     "peak": "2021-10-22",
+     "peakUtc": "2021-10-22T14:15:00Z",
+     "trough": "2022-05-12",
+     "troughUtc": "2022-05-12T18:38:00Z",
+     "recovery": "2022-11-07",
+     "limit": 40000,
+     "pass": true,
+     "pass35k": true,
+     "sampling": "every regular-session minute close while a lot is held and every session close (strict tracker)"
+    },
+    "markedDdLiquidationTwin": {
+     "usd": 18767.42,
+     "peak": "2021-10-22",
+     "trough": "2022-05-12"
+    },
+    "bankedDdLiquidation": {
+     "usd": 11663.16,
+     "pctOf100k": 0.1166,
+     "high": "2021-10-29",
+     "trough": "2022-05-12",
+     "limit": 25000,
+     "pass": true
+    },
+    "bankedDdMarked": {
+     "usd": 11618.93,
+     "high": "2021-10-29",
+     "trough": "2022-05-12"
+    },
+    "principalLossLiquidation": {
+     "usd": 11663.16,
+     "pctOfPrincipal": 0.1166,
+     "lot": 13,
+     "date": "2022-05-12",
+     "limit": 25000,
+     "pass": true
+    },
+    "principalLossMarked": {
+     "usd": 11618.93
+    },
+    "realizedEquityDd": {
+     "usd": 3410.4,
+     "peak": "2020-12-14",
+     "trough": "2021-02-22",
+     "note": "the strict drawdown of the banked (realized) net; distinct from banked-capital DD and principal loss"
+    },
+    "losingStreaks": {
+     "longest": {
+      "n": 1,
+      "sum": -1328.77456401713,
+      "from": "2016-10-04",
+      "to": "2016-10-31"
+     },
+     "deepest": {
+      "n": 1,
+      "sum": -3410.3952858381317,
+      "from": "2021-01-27",
+      "to": "2021-02-22"
+     }
+    },
+    "worstTrade": {
+     "lot": 11,
+     "entry": "2021-01-27",
+     "exit": "2021-02-22",
+     "netUsd": -3410.4,
+     "reason": "maximum hold"
+    },
+    "maeDistributionUsd": {
+     "n": 20,
+     "median": -1718.01,
+     "p10Worst": -5475.36,
+     "worst": -11618.93
+    }
+   },
+   "files": {
+    "trades": "trades/GDX-A2.csv",
+    "annual": "annual/GDX-A2.csv",
+    "signals": "signals/GDX-A2.csv"
+   }
+  }
+ ],
+ "failed": 0,
+ "finished": "2026-12-03T02:22:43.590Z"
+}
