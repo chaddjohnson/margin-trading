@@ -485,8 +485,13 @@ static void evalBatch(const std::vector<unsigned char>& req, const GbBatchHeader
   CK(cudaDeviceSynchronize());
   const auto tLaunch = std::chrono::steady_clock::now();
   if constexpr (POOL) {
-    d1PoolKernel<<<dim3(blocks, GB_MAX_POOL_BOOKS), tpb, 0, sD1>>>(g_ds.devN, (const GbPoolIn*)b_cands.p, (int)n, (GbTrade*)b_d1t.p,
-                                                                   (int)h.tradeCapD1, (GbPoolOut*)b_outs.p, (int)h.endIndex, counters + 0);
+#ifdef GB_POOL_SPECIALIZED
+    const unsigned slots = (unsigned)g_ds.nSym;  // engineering comparison: only the dataset's symbol slots
+#else
+    const unsigned slots = GB_MAX_POOL_BOOKS;
+#endif
+    d1PoolKernel<<<dim3(blocks, slots), tpb, 0, sD1>>>(g_ds.devN, (const GbPoolIn*)b_cands.p, (int)n, (GbTrade*)b_d1t.p,
+                                                       (int)h.tradeCapD1, (GbPoolOut*)b_outs.p, (int)h.endIndex, counters + 0);
   } else {
     d1Kernel<<<dim3(blocks, 2), tpb, 0, sD1>>>(g_ds.dev, (const GbCandIn*)b_cands.p, (int)n, (GbTrade*)b_d1t.p, (int)h.tradeCapD1,
                                                (GbCandOut*)b_outs.p, (int)h.endIndex, counters + 0);
@@ -505,13 +510,26 @@ static void evalBatch(const std::vector<unsigned char>& req, const GbBatchHeader
   DBG("Growth done");
   unsigned kernels = POOL ? 2 : 3;
   if (runPool) {
-    if constexpr (POOL)
-      poolKernelD1N<<<blocks, tpb>>>(g_ds.devN, (const GbPoolIn*)b_cands.p, (int)n, (const GbTrade*)b_d1t.p, (int)h.tradeCapD1,
-                                     (const GbRange*)b_ranges.p, (GbPoolOut*)b_outs.p, (GbLot*)b_lots.p, (int)h.lotCap,
-                                     (GbFunding*)b_fund.p, (int)fundCap, (GbPeriod*)b_periods.p, (double*)b_daily.p,
-                                     (double*)b_prin.p, (double*)b_val.p, (int8_t*)b_held.p, retSeries ? 1 : 0, retDaily ? 1 : 0,
-                                     (int)h.endIndex, counters + 2);
-    else
+    if constexpr (POOL) {
+#define GB_LAUNCH_POOL(NBR)                                                                                                      \
+  poolKernelD1N<NBR><<<blocks, tpb>>>(g_ds.devN, (const GbPoolIn*)b_cands.p, (int)n, (const GbTrade*)b_d1t.p, (int)h.tradeCapD1,  \
+                                      (const GbRange*)b_ranges.p, (GbPoolOut*)b_outs.p, (GbLot*)b_lots.p, (int)h.lotCap,         \
+                                      (GbFunding*)b_fund.p, (int)fundCap, (GbPeriod*)b_periods.p, (double*)b_daily.p,             \
+                                      (double*)b_prin.p, (double*)b_val.p, (int8_t*)b_held.p, retSeries ? 1 : 0, retDaily ? 1 : 0, \
+                                      (int)h.endIndex, counters + 2)
+#ifdef GB_POOL_SPECIALIZED
+      switch (g_ds.nSym) {
+        case 1: GB_LAUNCH_POOL(1); break;
+        case 2: GB_LAUNCH_POOL(2); break;
+        case 3: GB_LAUNCH_POOL(3); break;
+        case 4: GB_LAUNCH_POOL(4); break;
+        default: GB_LAUNCH_POOL(5); break;
+      }
+#else
+      GB_LAUNCH_POOL(GB_MAX_POOL_BOOKS);
+#endif
+#undef GB_LAUNCH_POOL
+    } else
       poolKernel<<<blocks, tpb>>>(g_ds.dev, (const GbCandIn*)b_cands.p, (int)n, (const GbTrade*)b_d1t.p, (int)h.tradeCapD1,
                                   (const GbTrade*)b_gt.p, (int)h.tradeCapG, (const GbRange*)b_ranges.p, (GbCandOut*)b_outs.p,
                                   (GbLot*)b_lots.p, (int)h.lotCap, (GbFunding*)b_fund.p, (int)fundCap, (GbPeriod*)b_periods.p,

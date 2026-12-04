@@ -1,4 +1,4 @@
-// gpu-phase12 (PROTOCOL.md §6 gate EM2): ONE-ULP BOUNDARY DOORS for the emergency stop. A seeded adversarial fixture
+// gpu-phase12 (a copy of src/gpu-phase11/boundary.ts with this study's seeds and label): ONE-ULP BOUNDARY DOORS for the emergency stop. A seeded adversarial fixture
 // (src/gpu-phase5/fixtures.ts) is replayed on the CPU reference with seeded subjects and per-book policies; for each
 // virtual position of an ON book, the resting level L_e(s) of its entry session (I = 0, after the fill bar) and of its
 // next session (the stop is active there: calendar age ≤ the base hold ≤ H(s)) is computed with the sealed level.ts
@@ -106,7 +106,7 @@ export const boundaryPlan = (seed: number, sessions = 420) => {
       }
     }
   }
-  return { door: fixtureDoorOf(`gpup11-boundary-${seed}`, hist), targets };
+  return { door: fixtureDoorOf(`gpup12-boundary-${seed}`, hist), targets };
 };
 
 const cache = new Map<string, Door>();

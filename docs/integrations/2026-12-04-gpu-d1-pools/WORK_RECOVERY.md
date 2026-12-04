@@ -2,12 +2,12 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T09:14:00Z (clock, UTC). **Status: INCOMPLETE** — stage 2 (CPU reference) next.
+- **Updated:** 2026-12-04T09:40:18Z (clock, UTC). **Status: INCOMPLETE** — stages 2–3 done (CPU reference; CUDA v6 + host path; early gate 2,720/2,720 identical on gb12-wip). Next: real-data pool doors, benchmarks, official integration.
 - **Brief:** `BRIEF.md` here = `research/gpu-phase12/brief/BRIEF.md` (sha256 `70438ffad737a208e2adbae1b5679926ab3c1c5723e744fdbe39916cdc2ad756`, 161 lines, read in full).
 - **Design / engineering protocol:** `research/gpu-phase12/DESIGN.md` (sha256 `11135375d88648e0a98feb358ec959fa571996d4cd00f9da043751400a42511b`). Amendments: `research/gpu-phase12/AMENDMENTS.md` (none yet).
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`, branch `feature/gpu-d1-pools-5` from `origin/main` `53568e1e3d61a0a12e59629427c7459dfb958c31`. The main checkout `/home/chad/projects/margin-trading` stays on `research/multi-security-d1-pool` (`e96ec5ca`) and is NEVER written.
 - **Running:** nothing.
-- **Next step:** implement `src/d1-pools/` (topology, config, door, pool, evaluate) with unit tests; then the CUDA refactor.
+- **Next step:** real-data pool door (pinned MSD1 byte prefixes, read-only) + parity on D19/D24; legacy after-benchmark and pool size benchmarks; then official integration (Lab, gate, domain, capability).
 
 ## Environment
 
@@ -26,9 +26,9 @@
 | Stage | Status | Notes |
 |---|---|---|
 | 1 Baseline audit, worktree, verify, legacy benchmark | complete | above |
-| 2 CPU N-book reference (src/d1-pools) + tests | not started | |
-| 3 CUDA refactor (shared d1Book, poolCore template) + v6 ABI + host path | not started | |
-| 4 Early GPU gate (legacy = gb11; pool N=1,2) | not started | |
+| 2 CPU N-book reference (src/d1-pools) + tests | complete (b04e82a2) | runPoolN = runPool bit for bit; GDX/VGT pool = legacy D1-only path; 40/40 tests incl. Phase 11's |
+| 3 CUDA refactor (shared d1Book, poolCore template) + v6 ABI + host path | complete (582edc7a) | gb12-wip `38202a1a…` (scratch, digest 'dev') |
+| 4 Early GPU gate (legacy = CPU; pool N=1–5 = CPU) | complete (synthetic) | tools/gpu-phase12/smoke.ts --n 20: 2,720/2,720 identical, 11 refused by both |
 | 5 N = 3, 4, 5 end to end + emergency | not started | |
 | 6 Benchmarks + capacity decision | not started | |
 | 7 Official integration (Lab, gate, domain, capability) + engineering runner | not started | |
