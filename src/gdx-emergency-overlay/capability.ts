@@ -4,8 +4,11 @@
 //   CPU (authoritative TypeScript engine)   supported for NON-OFFICIAL purposes only: Strategy Lab ('strategy-lab'),
 //                                           manual evaluation ('cpu-reference' / 'diagnostic'), tests ('parity-test')
 //   official optimization                   REFUSED (the overlay is not part of any genome; official evaluation is GPU-only)
-//   GPU / CUDA evaluator                    REFUSED (no CUDA implementation, no capability bit, no parity evidence; the
-//                                           accepted GPU record is unchanged because no pinned file changed)
+//   GPU / CUDA evaluator                    REFUSED for the overlay OBJECT, which is not an official task. Since GPU
+//                                           Phase 11 (2026-12-03) the same policy is supported on the official GPU
+//                                           evaluator through the generic per-D1-book configuration (src/d1-emergency/:
+//                                           emergencyOfOverlay maps the overlay losslessly; capability F_D1_EMERGENCY);
+//                                           the overlay's identity (gep1-…) and its CPU replay are unchanged
 //
 // A refusal is an explicit error; nothing is ever ignored or silently evaluated without the overlay, and nothing falls
 // back from the GPU to the CPU.
@@ -22,7 +25,11 @@ export const CAPABILITY = {
     status: 'refused',
     reason: 'the overlay is outside every optimization genome and official evaluation is GPU-only'
   },
-  gpu: { status: 'refused', reason: 'no CUDA implementation, capability bit or parity evidence exists for the overlay' }
+  gpu: {
+    status: 'refused',
+    reason:
+      'the overlay object is not an official GPU task (map its policy with emergencyOfOverlay, src/d1-emergency/overlay.ts, to the generic per-D1-book configuration, which the official GPU evaluator supports: capability F_D1_EMERGENCY, GPU Phase 11)'
+  }
 } as const;
 
 export class CapabilityError extends Error {

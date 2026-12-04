@@ -92,7 +92,14 @@ export const D1In = layout('GbD1In', [
   i('gateR'),
   i('gateC'),
   i('armStart'),
-  i('stopFill')
+  i('stopFill'),
+  // the emergency principal-loss protection (v5; gb.h)
+  i('emOn'),
+  i('emT'),
+  i('emFamily'),
+  i('emN'),
+  i('emR'),
+  i('emPad')
 ]);
 export const GrowthIn = layout('GbGrowthIn', [
   f('riseFactor'),
@@ -209,7 +216,17 @@ export const BookOut = layout('GbBookOut', [
   i('firstDS'),
   i('status'),
   i('errInfo'),
-  i('pad', 2)
+  // the emergency counters (v5; gb.h)
+  i('emExits'),
+  i('emGapExits'),
+  i('emEntrySession'),
+  i('emTies'),
+  i('emCompeting'),
+  i('emActivations'),
+  i('emRefusedSessions'),
+  i('emRefusedMinutes'),
+  i('emReleases'),
+  i('emOpenAtEnd')
 ]);
 export const DD = layout('GbDD', [f('max'), f('peakT'), f('troughT'), f('recoveryT')]);
 export const CandOut = layout('GbCandOut', [
@@ -345,7 +362,7 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 5; // v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
 export const DATASET_VERSION = 2;
 export const REQ_MAGIC = 0x51324247;
 export const RES_MAGIC = 0x52324247;
@@ -391,6 +408,7 @@ export const FEATURE = {
   POOL_GROWTH_FIRST: bit(33),
   POOL_DETAIL: bit(34),
   RISK_METRICS: bit(35),
+  D1_EMERGENCY: bit(40), // bits 36–39: unmerged branches (staged stop, RC 3), unused here
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -400,7 +418,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = (1n << 36n) - 1n; // GB_SUPPORTED
+export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n); // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -451,7 +469,12 @@ export const CAND_STATUS: Record<number, string> = {
   42: 'a partial sale outside stage full',
   43: 'D1 window expiry disagrees with the episode state',
   44: 'no completed bar',
-  45: 'a device loop exceeded its bound'
+  45: 'a device loop exceeded its bound',
+  49: 'emergency level: the bracket does not hold',
+  50: 'the effective trigger is neither the incumbent level nor the emergency level',
+  51: 'a profitable emergency exit',
+  52: 'a setup, continuation or emergency exit inconsistent with the emergency restriction',
+  53: 'emergency entry-session interest'
 };
 // capacity statuses: re-evaluated on the GPU with larger capacities (never on the CPU)
 export const CAPACITY_STATUSES = new Set([1, 2, 3, 5]);
@@ -466,8 +489,14 @@ export const REASONS = [
   'protective stop gap',
   'initial stop',
   'initial stop gap',
-  'trend exit'
-];
+  'trend exit',
+  // 9–11: RC 3's codes on research/d1-downside-protection; never produced by this evaluator (a decode of one fails)
+  undefined,
+  undefined,
+  undefined,
+  'emergency stop',
+  'emergency stop gap'
+] as (string | undefined)[];
 // trade kinds (gb.h GbKind)
 export const KINDS = ['deep', 'continuation', 'rise', 'trend_breakout', 'breakout', 'shallow_pullback', 'ma_cross'];
 // funding refusal reasons (gb.h GbRefusal) → runPool's strings

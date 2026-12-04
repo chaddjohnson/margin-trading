@@ -17,7 +17,9 @@
 //                   worker holding the attested door (digest);
 //   8. parity       a precommitted mini-set (the reference identities and seeded genomes) evaluated on the GPU — through
 //                   the same host path the run's pool will use — equals the canonical CPU engine bit for bit (CPU replay
-//                   as independent verification, never a score);
+//                   as independent verification, never a score); a domain that reaches the per-D1-book emergency
+//                   protection (F_D1_EMERGENCY, GPU Phase 11) adds precommitted emergency subjects, compared with the
+//                   CPU reference src/d1-emergency/evaluate.ts;
 //   9. attestation  all of the above is written to research/<study>/results/gpu-attestations/<run>-<time>.json.
 //
 // THE JOB (GPU Phase 6, research/gpu-phase6/): an official run owns an isolated job (src/gpu-jobs/jobs.ts openJob — its
@@ -35,8 +37,9 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import type { Door } from '../vg-d1-growth-joint/data.ts';
-import { runWithControls2 } from '../d1-risk-controls-rc2/run.ts';
-import { evaluate } from '../vg-l0-risk-families/evaluate.ts';
+import { evaluateEm, runWithEmergency } from '../d1-emergency/evaluate.ts';
+import { D1_BOOKS, EMERGENCY_VERSION, type EmergencyConfig } from '../d1-emergency/config.ts';
+import { decodeEmergencyGenes, fullSearchDomain, sampleEmergencyGenes } from '../d1-emergency/domain.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { incumbents } from '../vg-l0-full-joint/nl0.ts';
 import { decode, levelsOf } from '../vg-l0-full-joint/space.ts';
@@ -48,7 +51,7 @@ import { type DomainFeatures } from './domain.ts';
 import { exportDataset } from './dataset.ts';
 import { GpuServer, type ServerInfo, type Task } from './client.ts';
 import { DEFAULT_HOST_WORKERS, HostPipeline } from './hostPipeline.ts';
-import { SUPPORTED, featureNames } from './layout.ts';
+import { CandIn, CandOut, FEATURE, SUPPORTED, featureNames } from './layout.ts';
 import { PolicyError, declaredPurpose } from './purpose.ts';
 import { bookView, canonHash, poolView } from './canon.ts';
 import { ENGINE_FLAG, type EngineRuntime, engineRuntime, runtimeProblem } from './runtime.ts';
@@ -140,7 +143,7 @@ export const smiTelemetry = () => {
 
 // approximate device bytes of one batch (gb_server.cu's own budget formula with the default capacities)
 export const plannedBytes = (n: number, sessions: number) =>
-  n * (1016 + 2 * (512 + 512) * 184 + 624 + 8 + 512 * 320 + 2048 * 56 + sessions * 8);
+  n * (CandIn.size + 2 * (512 + 512) * 184 + CandOut.size + 8 + 512 * 320 + 2048 * 56 + sessions * 8);
 
 // the precommitted parity mini-set: the reference identities and seeded Assignment 3 genomes (never chosen by outcome)
 export const parityMiniSet = (n: number): Task[] => {
@@ -164,6 +167,38 @@ export const parityMiniSet = (n: number): Task[] => {
     );
 
     tasks.push({ k: `P:${i}`, quad: s.quad, controls: s.controls, options: vOptions, detail: false });
+  }
+  return tasks;
+};
+
+// the precommitted EMERGENCY subjects (GPU Phase 11; only when the domain reaches F_D1_EMERGENCY): the reference
+// identity NL0 with N/emergency's adopted policy on D1:GDX (E-T0975-AND-n01-r0100), then seeded Assignment 3 genomes,
+// each with seeded per-book policies of the whole supported domain (heterogeneous: OFF / any family on either book; at
+// least one book ON) — never chosen by outcome
+export const emergencyParitySet = (n: number): Task[] => {
+  const inc = incumbents();
+  const adopted: EmergencyConfig = {
+    version: EMERGENCY_VERSION,
+    books: { 'D1:GDX': { family: 'AND', tBps: 975, n: 1, rBps: 100 } }
+  };
+  const tasks: Task[] = [
+    { k: 'E:NL0', quad: inc.NL0.quad, controls: null, options: vOptions, detail: false, emergency: adopted }
+  ];
+  const levels = levelsOf('coarse');
+  const dom = fullSearchDomain(D1_BOOKS, true);
+
+  for (let i = 0; i < n; i++) {
+    const rng = new Rng(deriveSeed('gpu-backend', 'preflight-emergency', i));
+    const s = subjectOfCfg(
+      decode(
+        levels.map((l) => rng.int(l)),
+        'coarse'
+      )
+    );
+    let em = decodeEmergencyGenes(dom, sampleEmergencyGenes(dom, rng));
+
+    for (let j = 0; em === null && j < 16; j++) em = decodeEmergencyGenes(dom, sampleEmergencyGenes(dom, rng));
+    tasks.push({ k: `E:${i}`, quad: s.quad, controls: s.controls, options: vOptions, detail: false, emergency: em });
   }
   return tasks;
 };
@@ -369,7 +404,11 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
     );
 
     // 8. parity mini-set against the canonical CPU engine, through the run's host path
-    const tasks = parityMiniSet(spec.parityMiniSet ?? 14);
+    const reachesEmergency = (spec.domain.features & FEATURE.D1_EMERGENCY) !== 0n;
+    const tasks = [
+      ...parityMiniSet(spec.parityMiniSet ?? 14),
+      ...(reachesEmergency ? emergencyParitySet(spec.parityMiniSet ?? 14) : [])
+    ];
     const gpu = pipeline
       ? await (async () => {
           const p = await pipeline!.prepare(spec.door, tasks, { returnTrades: true });
@@ -381,8 +420,10 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
 
     for (const [i, t] of tasks.entries()) {
       const g = gpu.results[i]!;
-      const x = runWithControls2(spec.door, t.quad, t.controls, t.options, false, false, { cache: false });
-      const rec = evaluate(spec.door, t.quad, t.controls, t.options);
+      // the canonical CPU engine: RC 2's runner and record for a task without emergency policies (runWithEmergency and
+      // evaluateEm call them unchanged), the emergency CPU reference otherwise
+      const x = runWithEmergency(spec.door, t.quad, t.controls, t.emergency, t.options, false, false, { cache: false });
+      const rec = evaluateEm(spec.door, t.quad, t.controls, t.emergency, t.options, { cache: false });
 
       if (
         g.status === 0 &&

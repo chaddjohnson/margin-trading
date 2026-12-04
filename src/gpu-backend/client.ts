@@ -118,6 +118,12 @@ export class GpuServer {
       if (this.stderr.length > 65536) this.stderr = this.stderr.slice(-32768);
     });
     child.on('error', (e) => this.die(new Error(`GPU evaluator could not start: ${e.message}`)));
+    // a write to a server that has just died (before its 'exit' event is delivered) fails asynchronously with EPIPE on
+    // the input pipe: the server is dead (the pending request fails), never an unhandled error that ends the process
+    // (the host-path race GPU Phase 10 found on research/d1-downside-protection, its amendment AM2; ported in GPU Phase 11)
+    child.stdin!.on('error', (e) =>
+      this.die(new Error(`GPU evaluator input closed (${e.message})${this.stderr ? `: ${this.stderr.trim()}` : ''}`))
+    );
     child.on('exit', (code, signal) =>
       this.die(new Error(`GPU evaluator exited (${code ?? signal})${this.stderr ? `: ${this.stderr.trim()}` : ''}`))
     );
@@ -266,7 +272,9 @@ export class GpuServer {
   }
 
   async close() {
-    if (this.dead) return;
+    // a server that is gone or was killed (GpuPool kills it when a batch fails) gets no QUIT: its pipe is closing
+    // (GPU Phase 10 AM2, ported in GPU Phase 11)
+    if (this.dead || this.child.killed || this.child.exitCode !== null || this.child.signalCode !== null) return;
     try {
       await this.request(TYPE.QUIT);
     } catch {

@@ -29,6 +29,13 @@ import {
 import { fraction as gateFraction } from '../growth-trading/entryGates.ts';
 import { fractionOf as rulesFraction } from '../growth-trading/optionalRules.ts';
 import { CandIn, D1In, FEATURE, GrowthIn } from './layout.ts';
+import {
+  type EmergencyConfig,
+  type EmergencyPolicy,
+  canonicalEmergency,
+  families as emergencyFamilies
+} from '../d1-emergency/config.ts';
+import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
 
 // the percentage → fraction expression of continuation.ts and drawdownGate.ts (module-private there; identical text)
 const fraction = (percent: number) => {
@@ -44,6 +51,9 @@ export interface Task {
   options: EvalOptions;
   detail: boolean;
   risk?: boolean; // the risk-envelope inputs (trade principal loss, banked-capital drawdown)
+  // the per-D1-book emergency principal-loss protection (src/d1-emergency/config.ts; absent / null / no book ON = OFF:
+  // the task, its encoding and its record are exactly the legacy ones)
+  emergency?: EmergencyConfig | null;
 }
 
 const frictionOf = (o: EvalOptions): Friction => ({ ...baseFriction, ...(o.friction ?? {}) });
@@ -229,7 +239,8 @@ export const encodeD1 = (
   quad: Quad,
   controls: RiskConfig2 | null,
   b: 'D1:GDX' | 'D1:VGT',
-  o: EvalOptions
+  o: EvalOptions,
+  policy: EmergencyPolicy | null = null
 ): D1Encoding => {
   const s = symbolOf(b) as 'GDX' | 'VGT';
   const fr = frictionOf(o);
@@ -247,6 +258,7 @@ export const encodeD1 = (
   if (fr.stopFill !== 'stop') features |= FEATURE.NEXT_OPEN;
   if (fr.stopSlippageBps !== 0) features |= FEATURE.SLIPPAGE;
   if (o.d1Arm === 'native') features |= FEATURE.ARM_START;
+  if (policy) features |= FEATURE.D1_EMERGENCY;
 
   return {
     values: {
@@ -272,7 +284,13 @@ export const encodeD1 = (
       gateR: g?.mode === 'on' ? g.recoveryTenths : 0,
       gateC: g?.mode === 'on' ? g.maxBlockSessions : 0,
       armStart: o.d1Arm === 'native' ? indexOnOrAfter(door, '2017-06-15') : 0,
-      stopFill: fr.stopFill === 'stop' ? 0 : 1
+      stopFill: fr.stopFill === 'stop' ? 0 : 1,
+      // the emergency policy (canonical; exact integers; every field 0 when OFF)
+      emOn: policy ? 1 : 0,
+      emT: policy ? policy.tBps : 0,
+      emFamily: policy ? emergencyFamilies.indexOf(policy.family) : 0,
+      emN: policy?.n ?? 0,
+      emR: policy?.rBps ?? 0
     },
     features
   };
@@ -304,6 +322,10 @@ export const encodeTask = (door: Door, t: Task, id: number, rangeBase: number, e
   validateAgainstGrids2(canonicalConfig2(t.controls), t.quad.d1);
 
   const o = t.options;
+  // the emergency policies: validated (fail closed), canonical, and refused in an unsupported combination
+  const em = canonicalEmergency(t.emergency);
+
+  requireEmergencySupport(em, o);
   const fr = frictionOf(o);
   const po = poolOptionsOf(door, o, t.detail);
   const buf = Buffer.alloc(CandIn.size);
@@ -316,7 +338,7 @@ export const encodeTask = (door: Door, t: Task, id: number, rangeBase: number, e
     if (!isEnabled(o, b)) continue;
     books.push(b);
     if (b.startsWith('D1')) {
-      const e = encodeD1(door, t.quad, t.controls, b as 'D1:GDX', o);
+      const e = encodeD1(door, t.quad, t.controls, b as 'D1:GDX', o, em?.books[b as 'D1:GDX'] ?? null);
 
       writeStruct(buf, off.d1! + (b === 'D1:GDX' ? 0 : D1In.size), D1In, e.values);
       features |= e.features;

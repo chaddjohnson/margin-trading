@@ -23,6 +23,8 @@ import { type Cfg, evalKeyOf, quadOf } from '../vg-l0-full-joint/space.ts';
 import type { Task } from './client.ts';
 import type { Envelope } from './batch.ts';
 import { type JobContext, claimJobDirectory } from '../gpu-jobs/jobs.ts';
+import { type EmergencyConfig, canonicalEmergency, emergencyKeySuffix } from '../d1-emergency/config.ts';
+import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
 import type { OwnershipLock } from '../gpu-jobs/lock.ts';
 
 export { StopRequested };
@@ -40,6 +42,8 @@ export const ENVELOPE_FIELDS = [
   'principalLossLiquidation'
 ] as const;
 export type RiskRec<R extends SRec = SRec> = R & { envelope: Envelope };
+// the mark of an evaluation key with emergency policies (src/d1-emergency/config.ts emergencyKeySuffix)
+export const EMERGENCY_KEY_MARK = '|em1:';
 
 // The one validity check of a delivered envelope, used by the Lab on every write and every read and by the
 // qualification code (src/risk-envelope/qualify.ts): exactly the four fields, each a finite number ≥ 0, and the
@@ -206,14 +210,31 @@ export class EvalLab {
   }
 
   // Assignment 3's evalMany, unchanged in its semantics (keys, dedupe, archive reads, input order, the fresh cap). An
-  // item may add `risk: true` (GPU Phase 7): its record carries the risk envelope (RiskRec) under the `|risk` key.
+  // item may add `risk: true` (GPU Phase 7): its record carries the risk envelope (RiskRec) under the `|risk` key. An
+  // item may add `emergency` (the per-D1-book emergency policies, src/d1-emergency/config.ts; GPU Phase 11): it is
+  // validated and canonicalized here, before anything is evaluated (a malformed or unsupported one throws), and an ON
+  // configuration adds `|em1:<canonical JSON>` after the evaluation key, so a record with policies never mixes with one
+  // without (or with others); an item without one (or OFF) keeps the key, the task and the record of every earlier
+  // version, byte for byte.
   async evalMany<R extends SRec = SRec>(
-    items: readonly { cfg: Cfg; options: EvalOptions; detail?: boolean; risk?: boolean }[],
+    items: readonly {
+      cfg: Cfg;
+      options: EvalOptions;
+      detail?: boolean;
+      risk?: boolean;
+      emergency?: EmergencyConfig | null;
+    }[],
     tag = 'other'
   ): Promise<R[]> {
+    const ems = items.map((x) => {
+      const em = canonicalEmergency(x.emergency);
+
+      requireEmergencySupport(em, x.options);
+      return em;
+    });
     const keys = items.map(
-      (x) =>
-        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
+      (x, i) =>
+        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${emergencyKeySuffix(ems[i])}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
     );
     const missing = new Map<string, Task>();
     const waits: Promise<void>[] = [];
@@ -244,7 +265,8 @@ export class EvalLab {
         controls: x.cfg.controls,
         options: x.options,
         detail: Boolean(x.detail),
-        ...(x.risk ? { risk: true } : {}) // a plain item's task is exactly the earlier task object
+        ...(x.risk ? { risk: true } : {}), // a plain item's task is exactly the earlier task object
+        ...(ems[i] ? { emergency: ems[i] } : {}) // likewise an item without (or with OFF) emergency policies
       });
     });
 
@@ -306,12 +328,32 @@ export class EvalLab {
     });
   }
 
-  // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed)
+  // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed); a key with
+  // emergency policies (`|em1:` + canonical JSON) must carry exactly their books' counters (`em`), any other key none
   private checkDelivered(k: string, r: unknown, where: string) {
     const env = (r as { envelope?: unknown } | null)?.envelope;
 
     if (k.endsWith(RISK_KEY_SUFFIX)) checkEnvelope(env, `${where} ${k}`);
     else if (env !== undefined) throw new Error(`${where} ${k}: a record without a risk request carries an envelope`);
+
+    const em = (r as { em?: Record<string, unknown> } | null)?.em;
+    const at = k.indexOf(EMERGENCY_KEY_MARK);
+
+    if (at < 0) {
+      if (em !== undefined)
+        throw new Error(`${where} ${k}: a record without emergency policies carries emergency counters`);
+      return;
+    }
+
+    const json = k.slice(at + EMERGENCY_KEY_MARK.length).replace(/\|detail$|\|detail\|risk$|\|risk$/, '');
+    const want = Object.keys((JSON.parse(json) as { books: object }).books)
+      .sort()
+      .join(',');
+
+    if (typeof em !== 'object' || em === null || Object.keys(em).sort().join(',') !== want)
+      throw new Error(
+        `${where} ${k}: emergency counters [${Object.keys(em ?? {}).join(', ')}] ≠ the key's books [${want}]`
+      );
   }
 
   async close(event = 'job-end') {

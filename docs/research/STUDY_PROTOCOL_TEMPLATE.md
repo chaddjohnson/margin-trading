@@ -101,6 +101,10 @@ governed work). Afterwards it is never edited; changes go to `AMENDMENTS.md` (ap
   | not protected, because …>`, its budget in proposals and evaluations, and how its members are promoted, qualified
   and selected (by default under the same gates and primary rule). Not an equal-activity rule, not a requirement that
   the winner fund every component.
+- **Optional per-D1-book emergency protection** (GPU Phase 11; off unless declared here): per D1 book off / fixed policy
+  / searchable ranges inside the supported domain (`src/d1-emergency/domain.ts`; narrowed, never widened), the domain
+  hash (`emergencyDomainHash`), its conditional genes and their canonicalization, and its neighbourhood treatment; see
+  [docs/gpu/D1_EMERGENCY.md](../gpu/D1_EMERGENCY.md).
 
 ## 7. Search, budget and stopping (search studies)
 

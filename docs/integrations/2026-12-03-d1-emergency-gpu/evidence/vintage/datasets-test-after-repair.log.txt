@@ -1,0 +1,35 @@
+▶ data/partitions.json
+  ✔ the shipped boundaries: inclusive New York dates, consecutive, all unbounded (3.334641ms)
+  ✔ strict validation: gaps, overlaps, bad dates, other zones, unknown keys and a bounded all are refused (1.197647ms)
+  ✔ migrate writes the default metadata only when there is none (1.585091ms)
+✔ data/partitions.json (6.753164ms)
+▶ migrating the former four files
+  ✔ all becomes data/<SYMBOL>/data.csv byte for byte; the four files go; other files stay (18.158817ms)
+  ✔ a dry run checks everything and changes nothing (4.942772ms)
+  ✔ an all that is not the ordered union stops the symbol (1.733671ms)
+  ✔ physical files that disagree with partitions.json stop the symbol (4.320248ms)
+  ✔ duplicates, disorder, rows outside the partitions and malformed rows stop the symbol (13.496497ms)
+  ✔ an incomplete former layout, or a different existing canonical file, is refused (3.979385ms)
+  ✔ an interrupted migration (canonical file written, former files still there) resumes (2.681247ms)
+✔ migrating the former four files (49.72621ms)
+▶ verify and import
+  ✔ verify catches a damaged canonical file and reports left-over former files (5.421985ms)
+  ✔ a new download becomes the canonical file without any partition files; a header is left out (8.958068ms)
+  ✔ an invalid download is refused and nothing is written (1.162657ms)
+✔ verify and import (15.692441ms)
+▶ appending new sessions
+  ✔ rows after the last bar are appended; overlapping identical rows are skipped; history is untouched (7.042175ms)
+  ✔ the append proves the byte prefix, records both vintages, and the earlier file stays a verifiable prefix (5.258715ms)
+  ✔ a download that revises existing rows, or holds rows the file lacks, is refused and nothing changes (3.964075ms)
+✔ appending new sessions (16.407656ms)
+▶ the recorded vintages of the local canonical files
+  ✔ every recorded vintage of a present canonical file is a verified byte prefix of it (the latest is the whole file) (279.731382ms)
+✔ the recorded vintages of the local canonical files (279.866502ms)
+ℹ tests 17
+ℹ suites 5
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 477.165633
