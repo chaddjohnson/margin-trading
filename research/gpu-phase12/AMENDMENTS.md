@@ -102,3 +102,39 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
     logs and the chain log through step 57.
   - **Effect:** the chain resumes with `START=57`, which reruns A6 in full (both processes, concurrently) and continues
     with steps 58–61. Steps 1–56 are not rerun.
+- **A3 (2026-12-04T22:21Z, gate P5 of the record generator, after the chain completed; a timing-sensitive control test
+  under parallel load, not a defect of the engine, the CUDA port, the host path, the enforcement or any test's
+  criterion).**
+  - **What happened:** the campaign chain completed at 22:14:10Z (attempt 3, steps 57–61 PASS; committed in
+    `8655390f`). The first generator run (`tools/gpu-phase12/accept.ts`, not a dry run) reported NOT_ACCEPTED with
+    exactly one blocker, P5. Every other gate passed (A0–A6, B1, D1, PA, PB, PD, PO, PM, Q1–Q3, R1–R4, EM1, EM2, E3,
+    E4, E7–E10, P1, P2). P5 runs 16 policy, enforcement, layout, host-pipeline, dataset, jobs, risk-envelope, emergency
+    and D1-pool test files and may fail only the two record-in-force tests (55 "the recorded acceptance re-verifies
+    independently", 77 "MERGE GATE"), which can pass only once this record exists. It also failed test 58 "engine
+    runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it", at its first
+    assertion: "the probe detects Maglev code in an unprotected process" (false). The protection assertions after it
+    were not reached.
+  - **Cause:** test 58 is a positive control. It starts an unprotected Node process that runs a hot function for up
+    to 4 s and samples `%ActiveTierIsMaglev` every 500 iterations; it proves that the detector can see Maglev at all,
+    so that the "no Maglev under `--no-maglev`" assertions after it are not vacuous. `node --test` runs the 16 files
+    concurrently (16 CPUs). With the other files (dataset writers and readers, host-pipeline workers, job locks)
+    competing for the CPU, V8's tier-up timing changes and the sampled control can miss the Maglev tier. No file of
+    `src/gpu-backend/runtime.ts`, the test or the guard changed on this branch. The same test passed in the chain's
+    full `npm test` (step 61). **Diagnosis (outside `results/`, not evidence; `cache/precheck/record-p5/`):** the
+    test alone, 8 runs: 8 pass; the generator's exact 16-file command, 3 runs: 1 failed test 58, 2 passed it (only
+    tests 55 and 77 failing). The same command with `--test-concurrency=1`, 3 runs: all three failed only tests 55 and
+    77 (101 tests, 41 s each; `serial-1..3.txt`). The three parallel-run TAP files were overwritten by the serial check
+    (a scratch-script naming slip); their counts are as printed at the time.
+  - **The change:** `tools/gpu-phase12/accept.ts` (sha256 `50ade85bce4b0309…` → `91bd2a630560d82e…`): P5 passes
+    `--test-concurrency=1`, so that the 16 files run one at a time. Nothing else changed: the same files, the same
+    criterion (at least one pass; only tests 55 and 77 may fail; at most two failures) and every other gate. No test,
+    expectation, tolerance or evaluation code changed.
+  - **Consequence for E3 and E4:** the generator is itself in the policy pin set
+    (`policySources([...ENFORCEMENT_EXTRAS, generator])`). E3 (negative, 140/140) and E4 (tamper, 31/31) passed, but
+    on the pins before A3, and gates E3/E4 require the final pinned files (as in Phase 11's A4). The chain resumes
+    only from a step to its end, so steps 55–61 run again: E3, E4, A6 (both processes), P2 and E7–E10.
+  - **The failed record attempt's evidence is preserved** in `results/superseded/record-attempt-1/`
+    (`acceptance-not-accepted.json` sha256 `a0084b26c5b33abe…`, `policy/policy-tests.txt` `9f2bdb7301f37918…`,
+    `logs/accept.log.txt` `b78b7a1a1f86a929…`). The outputs of steps 55–61 from attempt 3, each of which passed, are
+    preserved in `results/superseded/steps-55-61-before-a3-pins/` before the resume.
+  - **Effect:** the chain resumes with `START=55` (attempt 4). Steps 1–54 are not rerun.

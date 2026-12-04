@@ -486,6 +486,9 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const claude = fs.readFileSync(path.join(repoRoot, 'CLAUDE.md'), 'utf8');
 
   gate('P1 policy text (CLAUDE.md, standard 5.0.0 registered, current and unchanged)', null, reg.current === '5.0.0' && reg.versions.some((v) => v.version === '5.0.0' && v.sha256 === std) && claude.includes('GPU-only official optimization and CPU/GPU parity (MANDATORY'), `registry current ${reg.current}`);
+  // one test file at a time (amendment A3): the engine-runtime control "the probe detects Maglev in an unprotected
+  // process" can miss Maglev while 15 other test files compete for the CPU; serially it holds, so the protection checks
+  // after it are not vacuous. The pass criterion below is unchanged.
   const r = spawnSync(
     process.execPath,
     [
@@ -493,6 +496,7 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
       '--experimental-transform-types',
       '--disable-warning=ExperimentalWarning',
       '--test',
+      '--test-concurrency=1',
       '--test-reporter=tap',
       'src/gpu-backend/tests/policy.test.ts',
       'src/gpu-backend/tests/layout.test.ts',
