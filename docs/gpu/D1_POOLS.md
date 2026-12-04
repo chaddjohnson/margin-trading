@@ -57,7 +57,7 @@ evaluation-dependency change: CUDA counterpart + parity evidence + a new accepta
 ## 4. Adopting it in a study (verified example)
 
 1. **Merge `main`** into the research branch (`git merge --no-ff main`); verify the record
-   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <sha256> --binary research/gpu-phase12/build/gb12 --rebuild --device`)
+   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d --binary research/gpu-phase12/build/gb12 --rebuild --device`)
    and run `npm run research-preflight -- --study research/<study>`. Merging changes nothing in a frozen study.
 2. **Protocol:** fix the topology (symbols, book order, tie order), each book's mode (fixed phenotype or searchable
    structures), each book's emergency choice, the options, the door pins and the budget; record `poolDomainHash(domain)`
@@ -74,8 +74,9 @@ evaluation-dependency change: CUDA counterpart + parity evidence + a new accepta
 
 The example below is `docs/gpu/examples/d1-pool-adoption.example.ts` (run:
 `GPU_POLICY_PURPOSE=cpu-reference node --no-maglev --experimental-transform-types docs/gpu/examples/d1-pool-adoption.example.ts`;
-its output is in `docs/integrations/2026-12-04-gpu-d1-pools/evidence/docs-example/`), and the same domains opened the
-official gate on pinned D24 doors after the record (`tools/gpu-phase12/live-gate-pool.ts`, `research/gpu-phase12/results/post-record/`).
+its output is in `docs/integrations/2026-12-04-gpu-d1-pools/evidence/docs-example/`), and domains of the same kinds (five
+books searchable, five books with N/emergency's policy fixed on one book, four books searchable, three books OFF) opened
+the official gate on pinned D24 doors after the record (`tools/gpu-phase12/live-gate-pool.ts`, `research/gpu-phase12/results/post-record/`).
 
 ```ts
 import { fullSearchDomain } from '../d1-emergency/domain.ts';
