@@ -26,6 +26,31 @@ import { type JobContext, claimJobDirectory } from '../gpu-jobs/jobs.ts';
 import { type EmergencyConfig, canonicalEmergency, emergencyKeySuffix } from '../d1-emergency/config.ts';
 import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
 import type { OwnershipLock } from '../gpu-jobs/lock.ts';
+import {
+  type PoolCandidate,
+  type PoolEvalOptions,
+  candidateId,
+  canonicalCandidate,
+  poolEvalKey,
+  requirePoolSupport
+} from '../d1-pools/config.ts';
+import { topologyId } from '../d1-pools/topology.ts';
+
+// ----- the D1-only pool items (GPU Phase 12) -----
+// An evalMany item `{ pool, options, detail?, risk? }` is a D1-only pool candidate (src/d1-pools/config.ts) evaluated on a
+// pool door (the Lab's pool must be one). It is validated and canonicalized here before anything is evaluated (a
+// malformed or unsupported one throws); its key is the pool evaluation key ("D1POOL|<door>|<topology>|<options>|<dp1 id>",
+// never equal to a legacy key) + "|detail" / "|risk"; its delivered record must carry the candidate's identity and
+// topology and exactly the emergency counters of its books with a policy (fail closed on write and on read).
+export interface PoolItem {
+  pool: PoolCandidate;
+  options: PoolEvalOptions;
+  detail?: boolean;
+  risk?: boolean;
+}
+export const POOL_KEY_PREFIX = 'D1POOL|';
+export const isPoolItem = (x: unknown): x is PoolItem =>
+  typeof x === 'object' && x !== null && 'pool' in x && !('cfg' in x);
 
 export { StopRequested };
 
@@ -217,24 +242,39 @@ export class EvalLab {
   // without (or with others); an item without one (or OFF) keeps the key, the task and the record of every earlier
   // version, byte for byte.
   async evalMany<R extends SRec = SRec>(
-    items: readonly {
-      cfg: Cfg;
-      options: EvalOptions;
-      detail?: boolean;
-      risk?: boolean;
-      emergency?: EmergencyConfig | null;
-    }[],
+    items: readonly (
+      | {
+          cfg: Cfg;
+          options: EvalOptions;
+          detail?: boolean;
+          risk?: boolean;
+          emergency?: EmergencyConfig | null;
+        }
+      | PoolItem
+    )[],
     tag = 'other'
   ): Promise<R[]> {
+    // pool items: canonical candidates, checked for support before anything runs (GPU Phase 12)
+    const pools = items.map((x) => {
+      if (!isPoolItem(x)) return null;
+
+      const c = canonicalCandidate(x.pool);
+
+      requirePoolSupport(c, x.options);
+      return c;
+    });
     const ems = items.map((x) => {
+      if (isPoolItem(x)) return null;
+
       const em = canonicalEmergency(x.emergency);
 
       requireEmergencySupport(em, x.options);
       return em;
     });
-    const keys = items.map(
-      (x, i) =>
-        `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${emergencyKeySuffix(ems[i])}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
+    const keys = items.map((x, i) =>
+      isPoolItem(x)
+        ? `${poolEvalKey(this.o.door, pools[i]!, x.options)}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
+        : `${evalKeyOf(this.o.door as never, x.cfg, x.options)}${emergencyKeySuffix(ems[i])}${x.detail ? '|detail' : ''}${x.risk ? RISK_KEY_SUFFIX : ''}`
     );
     const missing = new Map<string, Task>();
     const waits: Promise<void>[] = [];
@@ -259,6 +299,16 @@ export class EvalLab {
 
       const x = items[i]!;
 
+      if (isPoolItem(x)) {
+        missing.set(k, {
+          k,
+          pool: pools[i]!,
+          options: x.options,
+          detail: Boolean(x.detail),
+          ...(x.risk ? { risk: true } : {})
+        } as never);
+        return;
+      }
       missing.set(k, {
         k,
         quad: quadOf(x.cfg),
@@ -291,7 +341,7 @@ export class EvalLab {
 
         for (let i = 0; i < tasks.length; i += chunk)
           await this.pool.run<SRec | DRec>(tasks.slice(i, i + chunk), (task, record, ms) => {
-            this.checkDelivered(task.k, record, 'delivered');
+            this.checkDelivered(task.k, record, 'delivered', (task as unknown as { pool?: PoolCandidate }).pool);
             this.store.write('points', task.k, record);
             this.fresh++;
             this.evalMs += ms;
@@ -319,24 +369,43 @@ export class EvalLab {
         `job ${this.o.job}: ${this.archivedAtOpen + this.fresh} unique fresh evaluations exceed its frozen cap ${this.o.maxFresh}`
       );
 
-    return keys.map((k) => {
+    return keys.map((k, i) => {
       const r = this.store.read<R>('points', k);
 
       if (!r) throw new Error(`${k} missing after evaluation`);
-      this.checkDelivered(k, r, 'archived');
+      this.checkDelivered(k, r, 'archived', pools[i] ?? undefined);
       return r;
     });
   }
 
   // a `|risk` key's record must carry a valid envelope; any other key's record must carry none (fail closed); a key with
   // emergency policies (`|em1:` + canonical JSON) must carry exactly their books' counters (`em`), any other key none
-  private checkDelivered(k: string, r: unknown, where: string) {
+  private checkDelivered(k: string, r: unknown, where: string, pool?: PoolCandidate) {
     const env = (r as { envelope?: unknown } | null)?.envelope;
 
     if (k.endsWith(RISK_KEY_SUFFIX)) checkEnvelope(env, `${where} ${k}`);
     else if (env !== undefined) throw new Error(`${where} ${k}: a record without a risk request carries an envelope`);
 
     const em = (r as { em?: Record<string, unknown> } | null)?.em;
+
+    // a D1-only pool record (GPU Phase 12): its candidate's identity and topology, exactly its policy books' counters
+    if (k.startsWith(POOL_KEY_PREFIX) || pool) {
+      if (!pool || !k.startsWith(POOL_KEY_PREFIX))
+        throw new Error(`${where} ${k}: a pool key without its candidate (or the reverse)`);
+
+      const rec = r as { id?: string; topology?: string } | null;
+      const want = Object.keys(pool.emergency?.books ?? {})
+        .sort()
+        .join(',');
+
+      if (rec?.id !== candidateId(pool) || rec.topology !== topologyId(pool.topology))
+        throw new Error(`${where} ${k}: the record's identity ${rec?.id}/${rec?.topology} is not the candidate's`);
+      if (typeof em !== 'object' || em === null || Object.keys(em).sort().join(',') !== want)
+        throw new Error(
+          `${where} ${k}: emergency counters [${Object.keys(em ?? {}).join(', ')}] ≠ the candidate's policy books [${want}]`
+        );
+      return;
+    }
     const at = k.indexOf(EMERGENCY_KEY_MARK);
 
     if (at < 0) {
