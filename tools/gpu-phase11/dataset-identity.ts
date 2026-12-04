@@ -2,7 +2,10 @@
 // in force; its datasets are Phase 7's, its own gate D1): every real-data run that Phase 9 ran under the same name must
 // deliver the identical GPU dataset (38 runs), and every additional real-data run of this study (the emergency runs) must
 // deliver, for its door, the dataset Phase 9 accepted for that door. dataset.ts and the loaders are unchanged; this
-// proves the GPU input of the emergency evidence is the accepted one. Phase 9's header follows.
+// proves the GPU input of the emergency evidence is the accepted one. Synthetic doors are outside this gate, as in Phase 9:
+// the fixtures S0–S7 and (amendment A1) the one-ulp boundary doors B0–B7 (src/gpu-phase11/boundary.ts: seeded
+// modifications of the Phase 5 fixtures, this study's own); they are listed under `synthetic` with their datasets and do
+// not enter the verdict. Phase 9's header follows.
 // gpu-phase9 (PROTOCOL.md §6 gate D1): THE GPU INPUT IS THE ACCEPTED ONE. For every real-data run of this study's parity
 // campaign (results/parity/final/<run>.json: D19, D21, D23, D24, FULL, the regime windows W-* and the episodes E-*), the
 // exported GPU dataset (build.dataset: the sha256 of the .gb2ds file the server loaded), the door's per-symbol data hashes
@@ -30,10 +33,20 @@ const mine = path.join(resultsDir, 'parity', 'final');
 const theirs = path.join(repoRoot, 'research', 'gpu-phase9', 'results', 'parity', 'final');
 const out = path.join(resultsDir, 'dataset-identity.json');
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')) as Run;
-const runs = fs
+// synthetic doors: the fixtures S0–S7 and the boundary doors B0–B7 (amendment A1)
+const synthetic = (f: string) => /^[SB]\d-/.test(f);
+const runFiles = fs
   .readdirSync(mine)
-  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json' && !/^S\d-/.test(f))
+  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json')
   .sort();
+const runs = runFiles.filter((f) => !synthetic(f));
+const syntheticRuns = runFiles
+  .filter((f) => /^B\d-/.test(f))
+  .map((f) => {
+    const a = read(path.join(mine, f));
+
+    return { run: f.replace(/\.json$/, ''), door: a.door, dataset: a.build.dataset, binarySha256: a.build.binarySha256 };
+  });
 const rows = runs.map((f) => {
   const a = read(path.join(mine, f));
   const pf = path.join(theirs, f);
@@ -63,7 +76,7 @@ const named = rows.filter((r) => r.phase7Dataset !== null);
 const extra = rows
   .filter((r) => r.phase7Dataset === null)
   .map((r) => ({ ...r, acceptedForDoor: [...(accepted.get(r.door) ?? [])], identical: accepted.get(r.door)?.size === 1 && accepted.get(r.door)!.has(r.dataset) }));
-const binaries = [...new Set(rows.map((r) => r.binarySha256))];
+const binaries = [...new Set([...rows, ...syntheticRuns].map((r) => r.binarySha256))];
 const pass =
   named.length === 38 &&
   named.every((r) => r.identical) &&
@@ -85,6 +98,7 @@ writeJson(out, {
   phase9Records: path.relative(repoRoot, theirs),
   rows: named,
   emergencyRows: extra,
+  synthetic: { note: 'boundary doors B0–B7: synthetic, outside gate D1 (amendment A1); same binary; their parity is gate A1', rows: syntheticRuns },
   pass
 });
 fs.chmodSync(out, 0o444);
