@@ -66,3 +66,39 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
     all 139 pool runs of `parity.sh` passed; `tools/gpu-phase12/pool-parity-summary.ts` on them: pass, 118,336
     evaluations (118,144 unique), 0 mismatches, 153 refused by both, determinism 14,304/14,304, every predeclared PA
     coverage check true. The campaign evidence is the rerun of step 2.
+- **A2 (2026-12-04T21:14Z, gate A6 p1, during the campaign; a gap in the pool reliability tool's stress stream, not a defect of the
+  CPU engine, the CUDA port, the GpuPool, the host path or the enforcement).**
+  - **What happened:** attempt 2 (`START=2`, 15:01:08Z) passed steps 2–56. Step 57 (A6, Mode A, two concurrent
+    processes) failed at 21:05:29Z: p0, the legacy process, PASSED (72 rounds, 2,359,296 evaluations, parity 3,456/0,
+    repeat 14,336/0, 32.6 min); p1, the five-book pool process, stopped at round 26 (D23, mix `all-options`) after 26
+    rounds and 425,984 evaluations (parity 1,248/0, repeat 1,536/0): "evaluation POOL-STRESS-26:mixed:5:5577 failed on
+    the GPU: a profitable protective exit (1134) — the canonical engine refuses this configuration too; the job stops".
+  - **Cause:** the `all-options` mix carries the stop-slippage stress (25 bps, next-open stop fills). Under it the
+    canonical engine refuses a candidate whose protective exit is profitable (`src/d1-risk-controls/book.ts` "a
+    profitable protective exit"; likewise "a profitable emergency exit" in the sealed emergency book; layout statuses 13
+    and 51), and the CUDA port refuses it identically. The GpuPool stops a job on any refused candidate — the official
+    fail-closed behaviour, correct. The parity campaign already counts such candidates as "refused by both" (153 in PA,
+    all under the `all` option set or on the synthetic one-ulp boundary doors); the legacy reliability process (Phase
+    11's tool, GDX/VGT) met none in 72 rounds; the pool tool, adapted from it, had no rule for them, and five-book random
+    subjects on real doors met one in 425,984 evaluations.
+  - **The change:** `tools/gpu-phase12/pool-sustained.ts` (sha256 `e2efdaff52aa98d6…` → `86abc94ba551f30d…`): a round whose options
+    carry a non-zero stop slippage is first screened on the GPU through the host pipeline (per-candidate status, the
+    GpuPool's level-0 capacities); a candidate is set aside only if its GPU status is one of those two refusals AND the
+    CPU reference worker refuses the same candidate (same options and detail) with the same reason. Each is recorded in
+    the summary's `engineRefusals` (round, door, mix, key, GPU status, CPU error); any disagreement is a failure. Every
+    other candidate — any other status included — goes through the GpuPool round exactly as before, and every gate
+    criterion (no failure, CPU parity samples, repeatability, 30–75 min, four doors, the binary) is unchanged; rounds
+    without the slippage stress are not screened. A development-only `--from-round` option (accepted only with
+    `--smoke`) replays a given round. Nothing else changed: no seed, door, mix, round size, chain script, generator or
+    file of the evaluation manifest.
+  - **Development check (outside `results/`, not evidence):** `--smoke --minutes 3 --from-round 26` set aside exactly
+    `POOL-STRESS-26:mixed:5:5577` (GPU "a profitable protective exit (1134)", CPU "a profitable protective exit"),
+    evaluated the other 16,383 of the round and passed (7 rounds, 114,687 evaluations, parity 336/0, repeat 1,024/0).
+  - **Results that existed:** steps 1–56 (attempt 1 step 1; attempt 2 steps 2–56), all passed and kept: A1 112 runs /
+    209,773 subjects / 0 mismatches; PA 139 runs / 118,336 evaluations / 0 mismatches; D1; PD; PO; A2; R1–R4; A3 replays
+    identical to the sealed archives; A4, A4-EM and PM comparisons identical; Q1–Q3; EM1; EM2; PB; A5; E3 140/140; E4 31/31.
+  - **The failed attempt's evidence is preserved** in `results/superseded/sustained-attempt-1/`: both processes'
+    outputs (`p0/summary.json` sha256 `10e12a08…`, `p1/summary.json` `7982adeb…`, rounds, ledgers, telemetry), their
+    logs and the chain log through step 57.
+  - **Effect:** the chain resumes with `START=57`, which reruns A6 in full (both processes, concurrently) and continues
+    with steps 58–61. Steps 1–56 are not rerun.

@@ -5,7 +5,9 @@
 // (mixed policies; every book ON with detail + risk; all options: frictions, native arming, funding start, blackouts,
 // periods; a disabled book). Throughout: CPU parity samples of every round (canonical record hashes, CPU reference
 // workers), repeatability of a fixed batch per door, telemetry every 30 s, an atomically rewritten summary. Refuses a
-// duration outside 30–60 minutes (--smoke: 1–5 minutes into a path containing /dev/, never evidence).
+// duration outside 30–60 minutes (--smoke: 1–5 minutes into a path containing /dev/, never evidence). Amendment A2: a
+// round under the stop-slippage stress is screened first; a candidate refused by BOTH engines with the same reason ('a
+// profitable protective exit' / 'a profitable emergency exit') is set aside and recorded (engineRefusals).
 //   node --no-maglev --expose-gc --experimental-transform-types tools/gpu-phase12/pool-sustained.ts --minutes 32 --out-dir <dir>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -69,6 +71,8 @@ const mixOf = (door: PoolDoor, mix: string): { options: PoolEvalOptions; detail:
         : { options: { enabled: { [`D1:${door.symbols.at(-1)}`]: false } }, detail: false, mode: 'mixed' };
 };
 const mixNames = ['mixed', 'all-on detail+risk', 'all-options', 'disabled-book'];
+// the canonical engine's refusals under the stop-slippage stress (src/d1-risk-controls/book.ts; the sealed emergency book)
+const SLIPPAGE_REFUSALS = new Set(['a profitable protective exit', 'a profitable emergency exit']);
 
 fs.mkdirSync(path.join(dir, 'ledger'), { recursive: true });
 
@@ -87,6 +91,8 @@ const S = {
   parity: { samples: 0, mismatches: 0, cpuRefused: 0, gpuRefused: 0, examples: [] as unknown[] },
   repeat: { checks: 0, tasks: 0, mismatches: 0 },
   failures: [] as { t: string; round: number; error: string }[],
+  screen: { rounds: 0, tasks: 0 },
+  engineRefusals: [] as { t: string; round: number; door: string; mix: string; k: string; gpu: string; cpu: string }[],
   byDoor: {} as Record<string, { rounds: number; evaluations: number; seconds: number }>,
   telemetry: [] as unknown[],
   finished: null as string | null,
@@ -117,7 +123,9 @@ const info = await server.info();
 // GpuPool.close() closes its server: one server shared by the rounds is wrapped so that only this process closes it
 const shared = new Proxy(server, { get: (t, p) => (p === 'close' ? async () => undefined : (Reflect.get(t, p, t) as unknown)) }) as GpuServer;
 const repeatSets = new Map<string, { tasks: PoolTask[]; hashes: string[] }>();
-let round = 0;
+// --from-round n (development smoke runs only): start at round n (its door, mix and seeds), e.g. to replay a given round
+if (args.includes('--from-round') && !smoke) throw new Error('--from-round is for --smoke development runs only');
+let round = smoke ? Number(opt('from-round', '0')) : 0;
 
 while (Date.now() < deadline) {
   const spec = doors[Math.floor(round / mixNames.length) % doors.length]!;
@@ -132,7 +140,7 @@ while (Date.now() < deadline) {
   for (let m = 0; m < mixNames.length && Date.now() < deadline; m++, round++) {
     const mixName = mixNames[round % mixNames.length]!;
     const mix = mixOf(door, mixName);
-    const tasks: PoolTask[] = randomPoolSubjects(t, roundTasks, `POOL-STRESS-${round}`, mix.mode).map((x) => {
+    const generated: PoolTask[] = randomPoolSubjects(t, roundTasks, `POOL-STRESS-${round}`, mix.mode).map((x) => {
       let cand = x.cand;
       const dis = mix.options.enabled ? Object.keys(mix.options.enabled)[0]! : null;
 
@@ -143,6 +151,47 @@ while (Date.now() < deadline) {
       }
       return { k: x.key, pool: cand, options: mix.options, detail: mix.detail, ...(mix.risk ? { risk: true } : {}) };
     });
+    let tasks = generated;
+
+    // amendment A2: under the stop-slippage stress the canonical engine refuses a candidate whose protective or emergency
+    // exit is profitable (RC 2's invariant; layout statuses 13 and 51), and the GpuPool stops the job on it, as on the
+    // official path. Such a round is first screened on the GPU through the host pipeline (per-candidate status, the
+    // GpuPool's level-0 capacities); a candidate is set aside only if its status is one of those two refusals AND the CPU
+    // reference refuses the same candidate with the same reason (recorded in engineRefusals). Every other candidate —
+    // any other status included — goes through the GpuPool round as before, where a failure is a failure.
+    if ((mix.options.friction?.stopSlippageBps ?? 0) !== 0) {
+      const screened = new Map<string, { status: number; statusText: string; errInfo: number }>();
+
+      for (let i = 0; i < generated.length; i += 8192) {
+        const part = generated.slice(i, i + 8192);
+        const p = await pipe.prepare(door, part, { tradeCapD1: 512, tradeCapG: 512, lotCap: 512, fundCap: 2048, record: true });
+        const r = await pipe.complete(p, await server.submit(p), info.uuid, 'lean');
+
+        r.results.forEach((x, j) => screened.set(part[j]!.k, { status: x.status, statusText: x.statusText, errInfo: x.errInfo }));
+      }
+
+      const suspects = generated.filter((x) => SLIPPAGE_REFUSALS.has(screened.get(x.k)!.statusText));
+
+      S.screen.rounds++;
+      S.screen.tasks += generated.length;
+      if (suspects.length) {
+        const cpu = await ref.run(suspects.map((x) => ({ ...x, risk: false })), 4);
+
+        await ref.release();
+        suspects.forEach((x, i) => {
+          const g = screened.get(x.k)!;
+          const c = cpu[i]!;
+          const row = { t: new Date().toISOString(), round, door: spec.name, mix: mixName, k: x.k, gpu: `${g.statusText} (${g.errInfo})`, cpu: c.ok ? 'accepted' : (c.error ?? '').split('\n')[0]! };
+
+          if (!c.ok && row.cpu === g.statusText) S.engineRefusals.push(row);
+          else S.failures.push({ t: row.t, round, error: `screen: ${x.k} refused on the GPU (${row.gpu}) but the CPU reference gives "${row.cpu}"` });
+        });
+        tasks = generated.filter((x) => !suspects.includes(x));
+        log(`round ${round} ${spec.name} ${mixName}: screen set aside ${suspects.length} candidate(s) refused by both engines (${[...new Set(suspects.map((x) => screened.get(x.k)!.statusText))].join(', ')})`);
+      }
+      if (S.failures.length) break;
+    }
+
     const pool = new GpuPool({ door, session: null, server: shared, uuid: info.uuid, ledgerFile: path.join(dir, 'ledger', `round-${String(round).padStart(5, '0')}.jsonl`), batchSize: 8192, lingerMs: 25, pipeline: pipe });
     const values = new Map<string, unknown>();
     const rt0 = Date.now();
