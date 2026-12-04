@@ -1,0 +1,48 @@
+# WORK_RECOVERY — GPU D1-only pools of up to five books (GPU Phase 12)
+
+## Top screen
+
+- **Updated:** 2026-12-04T09:14:00Z (clock, UTC). **Status: INCOMPLETE** — stage 2 (CPU reference) next.
+- **Brief:** `BRIEF.md` here = `research/gpu-phase12/brief/BRIEF.md` (sha256 `70438ffad737a208e2adbae1b5679926ab3c1c5723e744fdbe39916cdc2ad756`, 161 lines, read in full).
+- **Design / engineering protocol:** `research/gpu-phase12/DESIGN.md` (sha256 `11135375d88648e0a98feb358ec959fa571996d4cd00f9da043751400a42511b`). Amendments: `research/gpu-phase12/AMENDMENTS.md` (none yet).
+- **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`, branch `feature/gpu-d1-pools-5` from `origin/main` `53568e1e3d61a0a12e59629427c7459dfb958c31`. The main checkout `/home/chad/projects/margin-trading` stays on `research/multi-security-d1-pool` (`e96ec5ca`) and is NEVER written.
+- **Running:** nothing.
+- **Next step:** implement `src/d1-pools/` (topology, config, door, pool, evaluate) with unit tests; then the CUDA refactor.
+
+## Environment
+
+- Node v24.21.0 (fnm), every evaluating process `node --no-maglev`; RTX 5090 `GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4`, driver 595.91.07, nvcc 13.2.86.
+- Worktree inputs: `scripts/worktree-env.sh` (real node_modules copies, generated sources, .cache links, 0444 modes of 1,489 files mirrored, 0 differing). Data: only through `tools/n-emergency/sandbox.sh` (live data bound read-only); GPU steps through `tools/gpu-phase12/launch-slice.sh` (gpup12.slice, MemoryHigh 44G / MemoryMax 48G, swap 0, inside the sandbox).
+- Disk: 155 GiB free after the worktree + env (7.8 GiB). Keep ≥ 40 GiB free.
+
+## Baseline (stage 1, complete)
+
+- Record in force: Phase 11 `475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3`; `verify-acceptance.sh --rebuild --device` VERIFIED (evidence/baseline/verify-acceptance-phase11.log.txt); gb11 built at research/gpu-phase11/build/gb11 = `2607f2bf…` (VERIFIED with --binary).
+- Legacy benchmark BEFORE edits (gb11, Phase 11 host path, D24 8,192 × 3, 8 workers): evidence/baseline/bench-legacy-before.json (joint OFF 1,423/s; d1-2book OFF 2,223/s; d1-1book OFF 2,425/s).
+- Identifiers: GPU Phase 12, protocol v6, bit 41 F_D1_POOL, statuses 54–56, dataset v3 (checked on every branch).
+
+## Stage table
+
+| Stage | Status | Notes |
+|---|---|---|
+| 1 Baseline audit, worktree, verify, legacy benchmark | complete | above |
+| 2 CPU N-book reference (src/d1-pools) + tests | not started | |
+| 3 CUDA refactor (shared d1Book, poolCore template) + v6 ABI + host path | not started | |
+| 4 Early GPU gate (legacy = gb11; pool N=1,2) | not started | |
+| 5 N = 3, 4, 5 end to end + emergency | not started | |
+| 6 Benchmarks + capacity decision | not started | |
+| 7 Official integration (Lab, gate, domain, capability) + engineering runner | not started | |
+| 8 Acceptance tooling, pre-checks, protocol freeze | not started | |
+| 9 Acceptance campaign, record | not started | |
+| 10 Docs, merge, push, ZIP, cleanup | not started | |
+
+## Guards
+
+- Never write in the main checkout; never switch its branch; never touch research/multi-security-d1-pool (read-only via git show).
+- Never edit sealed study files, frozen protocols, N/original or N/emergency identities, Phase 11's record/evidence.
+- `src/vg-d1-growth-joint/pool.ts` (Strategy Lab's portfolio closure) stays byte-identical.
+- No new strategy optimization; only fixed-seed acceptance mini-optimizations.
+
+## Disclosures
+
+- worktree-env.sh's first draft (a failed sed) still copied gb9 into research/gpu-phase9/build/ of the worktree (harmless; git-ignored; removed with the worktree).
