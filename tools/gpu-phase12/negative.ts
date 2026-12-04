@@ -1012,6 +1012,309 @@ await runPool(
   );
 }
 
+// ----- GPU Phase 12: the D1-only shared-capital pool (group 'pool') -----
+{
+  const { poolFixtureDoor } = await import('../../src/gpu-phase12/fixtures.ts');
+  const { randomPoolSubjects, searchPoolDomain } = await import('../../src/gpu-phase12/poolSubjects.ts');
+  const { exportPoolDataset } = await import('../../src/gpu-backend/dataset.ts');
+  const { encodeBatch } = await import('../../src/gpu-backend/batch.ts');
+  const { d1PoolDomain } = await import('../../src/gpu-backend/domain.ts');
+  const { PoolIn, MAX_POOL_BOOKS } = await import('../../src/gpu-backend/layout.ts');
+  const { canonicalTopology, topologyOf } = await import('../../src/d1-pools/topology.ts');
+  const { canonicalCandidate, PoolConfigError } = await import('../../src/d1-pools/config.ts');
+  const { evaluatePool } = await import('../../src/d1-pools/evaluate.ts');
+  const pdoor = poolFixtureDoor(7, { n: 5, sessions: 300 });
+  const pds = exportPoolDataset(pdoor, path.join(tmp, 'pool-ds'));
+  const pt = topologyOf(pdoor.symbols);
+  const psubs = randomPoolSubjects(pt, 24, 'NEG-POOL', 'mixed');
+  const ptasks = () => psubs.map((x) => ({ k: `NEG-POOL|${x.key}`, pool: x.cand, options: {}, detail: false }));
+  const ANDp = { family: 'AND' as const, tBps: 975, n: 1, rBps: 100 };
+  const pdom = searchPoolDomain(pt, 'mixed');
+  const pfeat = d1PoolDomain(pdom);
+  const refusedP = (name: string, expect: RegExp, f: () => unknown) => {
+    let observed = 'accepted';
+
+    try {
+      f();
+    } catch (e) {
+      observed = `${(e as Error).constructor.name}: ${(e as Error).message}`;
+    }
+    record('pool', name, expect, observed);
+  };
+  const poolRun = async (
+    name: string,
+    expect: RegExp,
+    tasks: { k: string }[],
+    o: { mut?: (rs: TaskResult[]) => void; positive?: (v: Map<string, unknown>) => boolean; binary?: string; door?: unknown; dataset?: string } = {}
+  ) => {
+    const server = GpuServer.start({ binary: o.binary ?? dev, libDir: toolkitLib });
+    const info = await server.info();
+    let observed = '';
+    const values = new Map<string, unknown>();
+    let pool: GpuPool | null = null;
+
+    try {
+      await server.load(o.dataset ?? pds.file);
+      pool = new GpuPool({
+        door: (o.door ?? pdoor) as never,
+        session: null,
+        server: o.mut ? tamperedPool(server, o.mut) : server,
+        uuid: info.uuid,
+        ledgerFile: path.join(tmp, `pool-${name.replace(/\W+/g, '-').slice(0, 60)}.jsonl`),
+        batchSize: 64,
+        lingerMs: 5
+      });
+      await pool.run(tasks as never, (t, v) => values.set((t as { k: string }).k, v));
+      observed = `completed ${values.size}/${tasks.length}`;
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    try {
+      if (pool) await pool.close();
+      else await server.close();
+    } catch (e) {
+      observed += ` | close: ${(e as Error).message}`;
+    }
+    record('pool', name, expect, observed, pool?.counters.cpuScored ?? 0, values.size, o.positive ? values.size === tasks.length && o.positive(values) : values.size === 0);
+  };
+  const tamperedPool = (server: GpuServer, mut: (rs: TaskResult[]) => void) =>
+    new Proxy(server, {
+      get(target, p) {
+        if (p === 'complete')
+          return (...a: Parameters<GpuServer['complete']>) => {
+            const x = target.complete(...a);
+
+            mut(x.results);
+            return x;
+          };
+        const v = Reflect.get(target, p, target) as unknown;
+
+        return typeof v === 'function' ? (v as (...x: unknown[]) => unknown).bind(target) : v;
+      }
+    });
+  // a raw pool batch: valid tasks encoded, then one candidate's bytes changed (the server's own admission must refuse)
+  const rawPool = async (name: string, expect: RegExp, mutate: (buf: Buffer, at: number) => void, o: { binary?: string; dataset?: string; kind?: number } = {}) => {
+    const server = GpuServer.start({ binary: o.binary ?? dev, libDir: toolkitLib });
+    let observed = 'evaluated';
+
+    try {
+      await server.info();
+      await server.load(o.dataset ?? pds.file);
+
+      const enc = encodeBatch(pdoor, ptasks().slice(0, 4) as never, { returnTrades: false });
+      const at = 64 + 2 * PoolIn.size; // the third candidate (the header is 64 bytes)
+
+      mutate(enc.buffer, at);
+      if (o.kind !== undefined) enc.buffer.writeUInt32LE(o.kind, 52);
+      await server.submit({ enc } as never);
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    await server.close().catch(() => server.kill());
+    record('pool', name, expect, observed);
+  };
+  const off = PoolIn.offsets;
+
+  // positive control: a five-book pool through the GPU pool; every record = the CPU reference
+  await poolRun('a five-book D1 pool through the GPU pool: records = the CPU reference (positive control)', /completed 24\/24/, ptasks(), {
+    positive: (v) => ptasks().every((t) => canonHash(v.get(t.k)) === canonHash(evaluatePool(pdoor, t.pool, {}, { cache: false })))
+  });
+  // the door decides the kind: a legacy task on a pool door, a pool task on a legacy door
+  await poolRun('a legacy task on a D1-pool door is refused before encoding', /a legacy task on a D1-pool door/, tasksOf(2, 'NEG-POOL-L'));
+  await poolRun('a D1-pool task on a legacy door is refused before encoding', /a D1-pool task on a legacy door/, ptasks(), { door, dataset: ds.file });
+  // topology and candidate validation (the Lab and the encoder call them; nothing reaches the GPU)
+  for (const n of [6, 7])
+    refusedP(`a pool of ${n} books is refused (the code limit is ${MAX_POOL_BOOKS})`, /PoolTopologyError.*1 to 5 books/, () =>
+      canonicalTopology({ version: 1, books: Array.from({ length: n }, (_v, i) => ({ id: `D1:S${i}`, symbol: `S${i}` })) })
+    );
+  refusedP('duplicate symbols in one pool are refused', /PoolTopologyError.*appears twice/, () => topologyOf(['AAA', 'BBB', 'AAA']));
+  refusedP('a malformed symbol is refused', /PoolTopologyError.*not a valid ticker/, () => topologyOf(['AAA', 'b-b']));
+  refusedP('a book id that is not D1:<symbol> is refused (invalid book mapping)', /PoolTopologyError.*must be "D1:BBB"/, () =>
+    canonicalTopology({ version: 1, books: [{ id: 'D1:AAA', symbol: 'AAA' }, { id: 'G:BBB', symbol: 'BBB' }] })
+  );
+  refusedP('a tie order that is not a permutation of the books is refused', /PoolTopologyError.*exactly once/, () =>
+    canonicalTopology({ ...pt, tieOrder: [pt.tieOrder[0], pt.tieOrder[0], ...pt.tieOrder.slice(2)] })
+  );
+  refusedP('a policy on a book outside the topology (unknown book) is refused', /PoolConfigError.*not a D1 book of the evaluation/, () =>
+    canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { 'D1:ZZZ': ANDp } } })
+  );
+  refusedP('a policy on a Growth book is refused', /PoolConfigError.*not a D1 book/, () =>
+    canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { 'G:AAA': ANDp } } })
+  );
+  refusedP('an off-grid threshold (990 bps) is refused', /PoolConfigError.*outside the supported domain/, () =>
+    canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { [pt.books[0]!.id]: { ...ANDp, tBps: 990 } } } })
+  );
+  refusedP('an inactive parameter (n on REC) is refused', /PoolConfigError.*n is not a parameter of REC/, () =>
+    canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { [pt.books[0]!.id]: { family: 'REC', tBps: 800, rBps: 200, n: 2 } } } })
+  );
+  refusedP('a D1 phenotype outside the evaluator domain (tickWindowSize 301) is refused', /PoolConfigError.*tickWindowSize 301/, () =>
+    canonicalCandidate({ ...psubs[0]!.cand, d1: { ...psubs[0]!.cand.d1, [pt.books[0]!.id]: { ...psubs[0]!.cand.d1[pt.books[0]!.id]!, tickWindowSize: 301 } } })
+  );
+  // the Lab refuses unsupported combinations before the pool (nothing evaluated)
+  for (const [what, item, expect] of [
+    ['a policy on a disabled pool book', { pool: canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { [pt.books[1]!.id]: ANDp } } }), options: { enabled: { [pt.books[1]!.id]: false } } }, /disabled in this evaluation/],
+    ['a pool policy with whole shares', { pool: canonicalCandidate({ ...psubs[0]!.cand, emergency: { version: 1, books: { [pt.books[1]!.id]: ANDp } } }), options: { wholeShares: true } }, /whole shares/],
+    ['an unsupported pool option (a tieOrder option: the tie order belongs to the topology)', { pool: psubs[0]!.cand, options: { tieOrder: pt.tieOrder } }, /unknown or unsupported key "tieOrder"/],
+    ['every book disabled', { pool: canonicalCandidate({ ...psubs[0]!.cand, emergency: null }), options: { enabled: Object.fromEntries(pt.books.map((b) => [b.id, false])) } }, /at least one book must be enabled/]
+  ] as const) {
+    let evaluated = 0;
+    const fake = { start: async () => undefined, run: async () => void evaluated++, requestStop: () => undefined, stopping: null, close: async () => undefined };
+    const lab = new EvalLab({ study: 'research/gpu-phase12', job: `neg-pool-lab-${jobN++}`, door: pdoor.name, doorPin: 'negative', purpose: 'parity-test: negative', pool: fake as never, backend: 'gpu:negative', codeDigest: 'negative', cacheRoot: path.join(tmp, 'pool-labs') });
+    let observed = 'evaluated';
+
+    await lab.open();
+    try {
+      await lab.evalMany([item as never]);
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    await lab.close().catch(() => undefined);
+    record('pool', `the Lab refuses ${what} before the pool (nothing evaluated)`, expect, observed, 0, evaluated, evaluated === 0);
+  }
+  // a candidate book whose symbol the door lacks: the encoder refuses the batch (nothing evaluated, nothing released)
+  {
+    const other = topologyOf(['AAA', 'BBB', 'XYZ']);
+    const s0 = randomPoolSubjects(other, 2, 'NEG-POOL-X', 'off');
+
+    await poolRun('a pool book whose symbol is not on the door is refused before the GPU', /has no data for D1:XYZ/, s0.map((x) => ({ k: x.key, pool: x.cand, options: {}, detail: false })));
+  }
+  // the server's own admission of raw pool batches (each a whole-batch refusal)
+  await rawPool('the server refuses a pool candidate of 6 books', /a D1 pool has 1 to 5 books/, (b, at) => b.writeUInt32LE(6, at + off.nBooks!));
+  await rawPool('the server refuses two books on one symbol slot', /share one symbol slot/, (b, at) => b.writeInt32LE(b.readInt32LE(at + off.sym!), at + off.sym! + 4));
+  await rawPool('the server refuses a symbol slot outside the loaded dataset', /outside the loaded dataset/, (b, at) => b.writeInt32LE(4 + 3, at + off.sym!));
+  await rawPool('the server refuses a tie order that is not a permutation', /not a permutation/, (b, at) => b.writeInt32LE(b.readInt32LE(at + off.tie!), at + off.tie! + 4));
+  await rawPool('the server refuses a present flag that differs from the enabled book', /present books differ/, (b, at) => b.writeInt32LE(0, at + off.present!));
+  await rawPool('the server refuses a pool candidate without the pool capability bit', /without the D1-pool capability bit/, (b, at) => b.writeBigUInt64LE(b.readBigUInt64LE(at + off.features!) & ~FEATURE.D1_POOL, at + off.features!));
+  await rawPool('the server refuses an unknown capability bit on a pool candidate (bit 42)', /unsupported features/, (b, at) => b.writeBigUInt64LE(b.readBigUInt64LE(at + off.features!) | (1n << 42n), at + off.features!));
+  await rawPool('the server refuses an unknown batch kind (2)', /unknown batch kind 2/, () => undefined, { kind: 2 });
+  await rawPool('the server refuses a pool batch on a legacy (v2) dataset', /a D1-pool batch needs a v3/, () => undefined, { dataset: ds.file });
+  await rawPool('the accepted Phase 11 server (protocol v5) refuses a v6 pool batch', /bad dataset magic|unsupported batch version|version/i, () => undefined, { binary: path.join(repoRoot, 'research', 'gpu-phase11', 'build', 'gb11') });
+  {
+    const server = GpuServer.start({ binary: dev, libDir: toolkitLib });
+    let observed = 'evaluated';
+
+    try {
+      await server.info();
+      await server.load(pds.file);
+      await server.evaluate(door, tasksOf(2, 'NEG-POOL-L2'), {});
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    await server.close().catch(() => server.kill());
+    record('pool', 'the server refuses a legacy batch on a pool (v3) dataset', /a legacy batch needs a v2/, observed);
+  }
+  {
+    const server = GpuServer.start({ binary: dev, libDir: toolkitLib });
+    let observed = 'evaluated';
+
+    try {
+      await server.info();
+      await server.load(pds.file);
+
+      const enc = encodeBatch(door, tasksOf(2, 'NEG-POOL-L3'), {});
+
+      enc.buffer.writeBigUInt64LE(enc.buffer.readBigUInt64LE(64 + 8) | FEATURE.D1_POOL, 64 + 8);
+      await server.load(ds.file);
+      await server.submit({ enc } as never);
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    await server.close().catch(() => server.kill());
+    record('pool', 'the server refuses a legacy candidate carrying the pool capability bit', /legacy candidate carries the D1-pool capability bit/, observed);
+  }
+  // decoded outputs that do not match their request are withheld (pool) and never archived (Lab)
+  const withPolicy = ptasks().filter((t) => t.pool.emergency);
+
+  await poolRun('a pool task with policies whose decoded result lost its emergency counters', /emergency-output-mismatch/, withPolicy, {
+    mut: (rs) => rs.forEach((r) => {
+      r.em = {};
+      if (r.record) (r.record as { em?: unknown }).em = {};
+    })
+  });
+  await poolRun('a pool task whose decoded result gained counters on a book without a policy', /emergency-output-mismatch/, randomPoolSubjects(pt, 8, 'NEG-POOL-OFF', 'off').map((x) => ({ k: `NEG-POOL-OFF|${x.key}`, pool: x.cand, options: {}, detail: false })), {
+    mut: (rs) => rs.forEach((r) => (r.em = { [pt.books[0]!.id]: {} as never }))
+  });
+  {
+    const server = GpuServer.start({ binary: dev, libDir: toolkitLib });
+    const info = await server.info();
+
+    await server.load(pds.file);
+
+    const pool = new GpuPool({ door: pdoor as never, session: null, server: tamperedPool(server, (rs) => rs.forEach((r) => r.record && ((r.record as { id: string }).id = 'dp1-0000000000000000'))), uuid: info.uuid, ledgerFile: path.join(tmp, `pool-lab-${jobN}.jsonl`), batchSize: 64, lingerMs: 5 });
+    const lab = new EvalLab({ study: 'research/gpu-phase12', job: `neg-pool-lab-${jobN++}`, door: pdoor.name, doorPin: 'negative', purpose: 'parity-test: negative', pool, backend: 'gpu:negative', codeDigest: 'negative', cacheRoot: path.join(tmp, 'pool-labs') });
+    let observed = '';
+
+    await lab.open();
+    try {
+      await lab.evalMany(psubs.slice(0, 6).map((x) => ({ pool: x.cand, options: {} })));
+      observed = 'archived';
+    } catch (e) {
+      observed = (e as Error).message;
+    }
+    const archived = lab.store.count('points');
+
+    await lab.close().catch(() => undefined);
+    record('pool', 'a delivered pool record with another identity is never archived (Lab)', /identity .* is not the candidate's/, observed, 0, archived, archived === 0);
+  }
+  // the official gate with pool doors and domains
+  const pspec = (o: Partial<Parameters<typeof openOfficialGpuSession>[0]> = {}) => spec({ door: pdoor, domain: pfeat, poolDomain: pdom, job: heldJob(), runId: undefined, cacheDir: undefined, ...o });
+  const poolGate = async (name: string, expect: RegExp, o: Partial<Parameters<typeof openOfficialGpuSession>[0]>, positive?: (s: Awaited<ReturnType<typeof openOfficialGpuSession>>) => boolean) => {
+    try {
+      const s = await openOfficialGpuSession(pspec(o));
+
+      await s.pipeline?.close();
+      await s.server.close();
+      record('pool', name, expect, `OPENED pool ${JSON.stringify(s.attestation.pool)} parity ${s.attestation.parity.identical}/${s.attestation.parity.subjects}`, 0, 0, positive ? positive(s) : true);
+    } catch (e) {
+      record('pool', name, expect, (e as Error).message);
+    }
+  };
+
+  await poolGate('the official gate with a five-book pool domain opens on the final binary; its pool parity subjects are identical (positive control)', /OPENED pool .*"books":5.*parity (\d+)\/\1/, {}, (s) => s.attestation.parity.identical === s.attestation.parity.subjects && s.attestation.parity.keys.every((k) => k.startsWith('PP:')));
+  await poolGate('a pool door with a legacy (Assignment 3) domain is refused', /preflight-topology.*pool door needs a pool domain/, { domain });
+  await poolGate('a legacy door with a pool domain is refused', /preflight-topology.*pool domain on a legacy door/, { door });
+  await poolGate('a pool door without its PoolDomain is refused', /preflight-topology.*needs its PoolDomain/, { poolDomain: undefined });
+  await poolGate('pool features not derived from the given PoolDomain are refused', /preflight-topology.*not derived from this PoolDomain/, { poolDomain: searchPoolDomain(pt, 'off') });
+  await poolGate('a topology whose symbols are not on the door is refused', /preflight-topology.*not all on the door/, (() => {
+    const t3 = topologyOf(['AAA', 'BBB', 'XYZ']);
+    const d3 = searchPoolDomain(t3, 'off');
+
+    return { poolDomain: d3, domain: d1PoolDomain(d3) };
+  })());
+  await poolGate('the official gate with a pool domain refuses a wrong kernel (perturbed build): the pool parity subjects differ', /preflight-parity/, { binary: perturbed });
+  await poolGate('a forged ACCEPTED record WITHOUT a pool capability (a Phase 11-style record) refuses every pool run', /preflight-topology.*accepts no D1-only pool topology/, { allowUnaccepted: false, acceptanceFile: forged({}) });
+  await poolGate('a forged record accepting at most four books refuses a five-book pool', /preflight-topology.*5 book\(s\) is outside the accepted capability/, {
+    allowUnaccepted: false,
+    acceptanceFile: forged({ poolCapability: { kind: 'd1-only shared-capital pool', maxBooks: 4, sizes: [1, 2, 3, 4], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: 6, datasetVersion: 3 } })
+  });
+  {
+    const p4 = poolFixtureDoor(7, { n: 4, sessions: 300 });
+    const d4 = searchPoolDomain(topologyOf(p4.symbols), 'mixed');
+
+    await poolGate('the same forged four-book record opens a four-book pool (positive control of the capability check)', /OPENED pool .*"books":4/, {
+      allowUnaccepted: false,
+      door: p4,
+      poolDomain: d4,
+      domain: d1PoolDomain(d4),
+      acceptanceFile: forged({ poolCapability: { kind: 'd1-only shared-capital pool', maxBooks: 4, sizes: [1, 2, 3, 4], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: 6, datasetVersion: 3 } })
+    });
+  }
+  // a job's identity names its pool settings: a resume with another topology is refused
+  {
+    const base = { study: 'research/gpu-phase12', job: `neg-pool-identity-${jobN++}`, purpose: 'parity-test', cacheRoot: path.join(jobsRoot, 'cache'), resultsRoot: path.join(jobsRoot, 'results') };
+    const j = openJob({ ...base, identity: { poolDoor: { kind: 'pool-fixture', seed: 1, n: 5 }, poolmini: { domain: 'mixed' } } });
+
+    j.release('test');
+    try {
+      openJob({ ...base, resume: true, identity: { poolDoor: { kind: 'pool-fixture', seed: 1, n: 4 }, poolmini: { domain: 'mixed' } } });
+      record('pool', 'a pool job resumed with another topology (another definition)', /JOB_IDENTITY_CONFLICT/, 'opened');
+    } catch (e) {
+      record('pool', 'a pool job resumed with another topology (another definition)', /JOB_IDENTITY_CONFLICT/, (e as Error).message);
+    }
+  }
+  void PoolConfigError;
+}
+
 // ----- CLI, CPU workers and the preflight -----
 const npm = (script: string, env: Record<string, string>) =>
   spawnSync('npm', ['run', '--silent', script], {

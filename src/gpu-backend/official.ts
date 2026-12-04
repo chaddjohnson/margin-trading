@@ -515,7 +515,7 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
 
       for (const [i, t] of ptasks.entries()) {
         const g = gpu.results[i]!;
-        const x = runPoolCandidate(door, t.pool, t.options, false, false, { cache: false });
+        const x = runPoolCandidate(door, t.pool, t.options, t.detail, false, { cache: false });
         const rec = t.detail
           ? evaluatePoolDetail(door, t.pool, t.options, { cache: false })
           : evaluatePool(door, t.pool, t.options, { cache: false });
