@@ -7,8 +7,8 @@ official study needs the user's authorization, its own protocol and the prefligh
 ## Rebuild and verify the accepted binary (any checkout of `main`, including a fresh one)
 
 ```bash
-sha256sum config/gpu-backend/acceptance.json   # RECORD_SHA256 (GPU Phase 12)
-tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 RECORD_SHA256 \
+sha256sum config/gpu-backend/acceptance.json   # 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d (GPU Phase 12)
+tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d \
   --binary research/gpu-phase12/build/gb12 --rebuild --device
 # expected: VERIFIED; the rebuilt binary's sha256 = 0b5828e784aa68423c4c297e9255db8ecdbf66c62f7d4ae9adf73f157c766f43
 ```
@@ -18,13 +18,13 @@ tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 RECORD_SHA256 \
 `--fmad=false`, stripped) and compares its sha256 with the record; `--device` checks the RTX 5090's identity and runs
 the smoke kernel. A clone also needs the git-ignored generated sources (`src/four-family/generated`) and, for data, the
 canonical files under `data/` (never copied by these commands). The out-of-band pin of the record is
-`~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase12-RECORD_SHA8.json`.
+`~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase12-16ca0f29.json`.
 
 ## The record-in-force checks, the live gates and the preflight (post-record; `results/post-record/`)
 
 ```bash
 # needs .cache/gpu-backend/datasets as a writable directory of THIS checkout (the gates export pool datasets there)
-docs/integrations/2026-12-04-gpu-d1-pools/scripts/post-record.sh RECORD_SHA256 <out dir> [--no-npm-test]
+docs/integrations/2026-12-04-gpu-d1-pools/scripts/post-record.sh 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d <out dir> [--no-npm-test]
 ```
 
 It runs (each in the read-only data sandbox `tools/n-emergency/sandbox.sh`): the record-in-force tests (policy / merge

@@ -28,13 +28,14 @@ protocol v6, dataset v3; supersedes Phase 11's `475b224d…`). Out-of-band pin:
 | Device / toolchain | RTX 5090 `GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4` (32,607 MiB), driver 595.91.07, CUDA 13.2 user-space toolkit (nvcc 13.2.86, `--fmad=false`), Node v24.21.0 with `--no-maglev` |
 | Final binary | `research/gpu-phase12/build/gb12` sha256 `0b5828e784aa68423c4c297e9255db8ecdbf66c62f7d4ae9adf73f157c766f43` (git-ignored; reproducible: two builds identical, gate B1) |
 | Final record | `config/gpu-backend/acceptance.json` sha256 `16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d` (record commit `4da50bfa`; 70 gates, 65 evidence files) |
-| Final `main` | ⟨TBD⟩ |
+| Final `main` | merge `e3d12f17160e9a7426fd622619cda9567f79b616` (`--no-ff`, parents `53568e1e` and the feature head `9e7dbc9b`; its tree = the verified feature tree), pushed as a fast-forward `53568e1e..e3d12f17`; later commits on `main` are evidence and documentation only (no pinned file; re-verified, `WORK_RECOVERY.md`) |
 
 Commits on the branch (oldest first): `5882fb9d` design and baseline · `b04e82a2` N-book CPU reference · `582edc7a` shared
 CUDA refactor + protocol v6 · `4624daac` real-data pool doors and parity tooling · `00656f6d` capacity decision ·
 `38644446` official integration · `cf3b06eb`–`707758de` acceptance tooling and protocol · `e24275ab` protocol freeze ·
 `82d479a0` adoption guide · `625db75b`, `3151bd15` amendment A1 · `7ee34235` amendment A2 · `8655390f` campaign results ·
-`ebbae117`, `0f2deecb` amendment A3 · ⟨TBD later commits⟩.
+`ebbae117`, `0f2deecb` amendment A3 · `7ab3df15` attempt 4 · `4da50bfa` the record · `9e7dbc9b` post-record checks, CPU
+throughput and docs · merge `e3d12f17` on `main`.
 
 ## 2. What was built
 
@@ -254,7 +255,47 @@ changed to agree with the GPU.
 
 ## 5. Tests, post-record checks, merge
 
-⟨TBD⟩
+### 5.1 Test suites
+
+| Suite | When | Result |
+|---|---|---|
+| Unit tests of the new and changed modules (`src/d1-pools/tests`, `src/gpu-backend/tests`, `src/d1-emergency/tests`) | every commit; map in `TEST_COVERAGE.md` | pass |
+| `npm test` (E8, before the record) | attempt 4 | 2,018 tests: 2,011 pass, 3 fail = exactly the record-in-force tests before the new record (the generator's criterion), 4 skipped; root `tsc` 0 errors |
+| `npm test` with the record in force | post-record | 2,018 tests: 2,014 pass, **0 fail**, 4 skipped |
+| Strategy Lab (E9) | attempt 4 | typecheck 0, lint 0, Vitest 339/339, build, Playwright 84/84; the live release untouched (no UI change, no deployment needed) |
+| Record-in-force tests (policy / merge gate, enforcement, emergency, pools; serial) | post-record; final `main` | 60/60; 60/60 |
+
+### 5.2 Post-record checks (feature branch, record in force)
+
+`VERIFICATION.md` §2: the independent verifier with a reproducible rebuild and the device VERIFIED; the live official
+gate opened for the legacy pilot domain (18/18 parity subjects), an emergency search domain (33/33) and four D1-pool
+domains on pinned D24 doors (28/28 each): **five books GDX, VGT, COPX, ITB, IYT with every policy searchable**, the same
+five books with **N/emergency's policy fixed**, **four books DE, DIS, GDX, VGT searchable**, three books COPX, ITB, IYT
+OFF; a non-official purpose and a process without `--no-maglev` were refused (exit 3); every study's preflight passed
+(35/35).
+
+### 5.3 Merge into `main`
+
+Before the merge: `git ls-remote origin main` = `53568e1e` (= local `main`, unchanged since the base); the worktrees
+were the user's checkout (`research/multi-security-d1-pool` `e96ec5ca`, untouched), the two locked Strategy Lab release
+worktrees and this task's; no job or unit of this task was running. The feature branch was pushed first
+(`feature/gpu-d1-pools-5` = `9e7dbc9b`, ls-remote equal), then `main` was merged `--no-ff` in this task's worktree
+(`e3d12f17`, tree identical to the verified feature tree), verified (below) and pushed as a fast-forward
+(`53568e1e..e3d12f17`, ls-remote equal). No force push.
+
+On the merged commit (`research/gpu-phase12/results/final-main/`): `verify-acceptance.sh --rebuild --device` VERIFIED;
+record-in-force tests 60/60; the live official gate open for the legacy pilot domain (18/18), five books with
+N/emergency's policy fixed (28/28) and four books searchable (28/28); `research-preflight` of `research/gpu-phase12`
+PASS.
+
+### 5.4 Trial merge into the research branch (isolated)
+
+`git merge-tree --write-tree research/multi-security-d1-pool main` (no checkout, no ref changed; the research branch
+stays `e96ec5ca`): **clean, 0 conflicts** (merged tree `0cf17b36`). It would bring Phase 11, the N/emergency integration
+and Phase 12 into that branch (2,628 files, mostly `research/gpu-phase11/` and `research/gpu-phase12/` evidence) and
+changes **no file of `research/multi-security-d1-pool/`**. Not performed: merging into the research branch is not
+authorized; its owner merges `main` when its next assignment is authorized (`docs/gpu/D1_POOLS.md` §4). Output:
+`results/final-main/trial-merge-research-branch.txt`.
 
 ## 6. Supported and unsupported
 
@@ -275,4 +316,20 @@ books are fixed or searchable, budget), its own pinned pool doors, its selection
 
 ## 8. Storage and cleanup
 
-⟨TBD⟩
+| Item | Value |
+|---|---|
+| Free space at the start | 155 GiB after the worktree and its environment (7.8 GiB) |
+| Peak footprint of this task | about 53 GiB: the worktree 51 GiB (the campaign's job archives 24 GiB, restored copies of the sealed Assignment 2/3 archives 10 GiB, pool doors and datasets 4.7 GiB, working caches) plus the preserved bundles 1.7 GiB; lowest free space observed 111 GiB, never near the 40 GiB floor |
+| Preserved (lossless, outside every checkout) | `~/.local/share/margin-trading-gpu/evidence/gpu-phase12/`: `gpu-phase12-jobs.tar.zst` (the campaign's `cache/jobs`, sha256 `56c7dc3b2cdcc524…`) and `gpu-phase12-raw-large.tar.zst` (the jobs' raw JSONL, `6c27205d629d70fc…`): 482 files, 27,567,411,986 bytes → 1,804,454,287 bytes (zstd -9); every member streamed back out of the bundles and hashed equal to the source (`RESTORE-CHECK.txt`, `FILES.sha256`); the binary `gb12` (`0b5828e7…`, 0555); all read-only. Procedure: `scripts/preserve-archives.sh` |
+| In git | every evidence file the record hashes (65), the gate outputs, logs (force-added), superseded attempts, post-record and final-main checks |
+| Removed with the temporary worktree (created by this task, regenerable) | the restored copies of the sealed archives (the originals stay compressed in the user's checkout, untouched), the pool doors and datasets and every `.gb2ds` / `.gb3ds` export (write-once exports of pinned canonical data), the sustained / overlap / anchors / pre-check / smoke / bench working directories, the worktree's dataset cache, `node_modules` copies, and the test binaries `gb12-dev`, `gb12-perturbed`, `gb12-stale`, `gb12-wip` (rebuilt by the tools that use them) |
+| Untouched | the user's checkout and its untracked folders, the shared canonical data, the Strategy Lab release worktrees and live state, every earlier job cache, acceptance pin and handoff |
+| Final | no extra checkout folder; free space after the removal is recorded in `WORK_RECOVERY.md` |
+
+Rebuild: `RUN_COMMANDS.md` (tested in a fresh blob-less clone of `origin/main` from GitHub: `verify-acceptance.sh
+--rebuild --device` VERIFIED, and the build command it prints produced gb12 = `0b5828e7…` byte for byte;
+`research/gpu-phase12/results/final-main/fresh-clone-verify.txt`).
+
+The handoff ZIP (`~/Downloads/gpu-phase12-d1-pools-handoff.zip`) holds this directory, the study, the changed sources and
+tools, the source diff and the pin; its size and sha256 are in `WORK_RECOVERY.md` (written after its fresh-extraction
+check). No Strategy Lab deployment was needed: no file of the application or its evaluator changed behaviour (E7, E9).

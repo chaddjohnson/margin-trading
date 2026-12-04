@@ -15,7 +15,7 @@ through §10 and the definition of done). Acceptance: `config/gpu-backend/accept
 | §1 TypeScript CPU engine authoritative | the CPU reference was never changed to agree with the GPU; the legacy `runPool` and the sealed emergency files byte-identical (S1) | pass |
 | §2 Baseline verified before changing anything; next unused identifiers | `evidence/baseline/` (verify-acceptance VERIFIED, legacy benchmark before edits); protocol v6, bit 41, statuses 54–55, dataset v3 checked on every branch | pass |
 | §2 Isolated worktree from `origin/main`; the main checkout never switched, written or merged into | worktree `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`; main checkout still `research/multi-security-d1-pool` `e96ec5ca` with its own untracked folders | pass |
-| §2 No market data downloaded or appended; ≥ 40 GiB free | data read only through the read-only sandbox; disk ⟨TBD peak / final⟩ | pass |
+| §2 No market data downloaded or appended; ≥ 40 GiB free | data read only through the read-only sandbox (`tools/n-emergency/sandbox.sh`); no `datasets append` run; lowest free space observed 111 GiB | pass |
 | §3 Design committed before invasive edits; bounded vs specialized compared | `5882fb9d` (DESIGN.md); CAPACITY_DECISION.md (+8.3 % at most for specialization, below the 10 % rule) | pass |
 | §4 Sealed files byte-for-byte; N/emergency unchanged; default OFF | S1; EM1; no study, phenotype or registry changed (`git diff` touches no research file outside `research/gpu-phase12/`) | pass |
 | §5 Incremental gates: N-book CPU reference and overlap first; 3/4 then 5; capacity decision before the freeze | stages 2–6 of WORK_RECOVERY.md; `00656f6d` before `e24275ab` | pass |
@@ -26,10 +26,10 @@ through §10 and the definition of done). Acceptance: `config/gpu-backend/accept
 | §8 A mismatch: evidence preserved and the first divergent field identified before repair | A1 (`results/superseded/parity-attempt-1/`, the lot excursion fields) | done |
 | §8.3 Negative and tamper suites rerun against the final pins after any amendment | E3 140/140 and E4 31/31 at the final pins (attempt 4, after A3) | pass |
 | §9 Full acceptance on the committed final tree; record with explicit capability; independent pin; independent verification with rebuild and device | the record; `results/post-record/verify-acceptance.txt`; the out-of-band pin | ACCEPTED (70 gates, 65 evidence files); VERIFIED with rebuild and device; pin `acceptance-gpu-phase12-16ca0f29.json` 0444 + `pins.jsonl` |
-| §9 Merge into `main` after rechecking the remote, worktrees and jobs; final `main` verified; pushed without force | §3 below | ⟨TBD⟩ |
-| §9 Optional trial merge into the research branch, isolated | `git merge-tree --write-tree` (no checkout, no ref changed) | ⟨TBD⟩ |
+| §9 Merge into `main` after rechecking the remote, worktrees and jobs; final `main` verified; pushed without force | §3 below | merged `e3d12f17`, fast-forward push, VERIFIED |
+| §9 Optional trial merge into the research branch, isolated | `git merge-tree --write-tree` (no checkout, no ref changed) | clean, 0 conflicts; not performed on the branch (not authorized) |
 | §9 No Strategy Lab deployment needed | no file under `apps/` changed; E7, E9 | no UI change |
-| §10 Report, adoption guide, capability matrix, ZIP with START_HERE and checksums, cleanup | this directory; `docs/gpu/D1_POOLS.md`; the ZIP (REPORT §8) | ⟨TBD⟩ |
+| §10 Report, adoption guide, capability matrix, ZIP with START_HERE and checksums, cleanup | this directory; `docs/gpu/D1_POOLS.md`; the ZIP (checksums verified from a fresh extraction; `WORK_RECOVERY.md`); archives preserved and restore-verified, the worktree removed (REPORT §8) | done |
 
 ## 2. Post-record checks (on the feature branch, record in force; `research/gpu-phase12/results/post-record/`)
 
@@ -57,4 +57,17 @@ it evaluates only the precommitted parity subjects, never a search candidate.
 
 ## 3. Final `main`
 
-⟨TBD⟩
+- `origin/main` before the merge: `53568e1e3d61a0a12e59629427c7459dfb958c31` (= local `main`, checked with `git ls-remote`
+  immediately before the merge and again before the push).
+- Feature branch pushed first: `feature/gpu-d1-pools-5` = `9e7dbc9ba18aedbb7a68ef0a456a40d8f65a304f` (ls-remote equal).
+- Merge: `e3d12f17160e9a7426fd622619cda9567f79b616`, `--no-ff` (parents `53568e1e`, `9e7dbc9b`), tree identical to the
+  verified feature tree. Pushed as a fast-forward `53568e1e..e3d12f17`; `git ls-remote origin refs/heads/main` =
+  `e3d12f17…`.
+- Independent acceptance on the merged commit (`research/gpu-phase12/results/final-main/`): `verify-acceptance.sh
+  --expect-record-sha256 16ca0f29… --binary research/gpu-phase12/build/gb12 --rebuild --device` **VERIFIED**; record-in-force
+  tests 60/60; the live official gate open for the legacy pilot domain (18/18 parity subjects), five books with
+  N/emergency's policy fixed (28/28) and four books searchable (28/28); `research-preflight` of `research/gpu-phase12` PASS.
+- Trial merge into `research/multi-security-d1-pool` (`git merge-tree --write-tree`, isolated): clean, 0 conflicts, no
+  file of that study changed (`results/final-main/trial-merge-research-branch.txt`).
+- Later commits on `main` (evidence, documentation, closing checkpoint) touch no pinned file; the final `main` is
+  re-verified after the last one (`WORK_RECOVERY.md`).
