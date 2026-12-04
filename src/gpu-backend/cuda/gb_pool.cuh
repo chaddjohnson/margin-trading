@@ -4,6 +4,14 @@
 // mode (the funding log and every lot's worst/best marks), plus the risk-envelope inputs of
 // src/vg-l0-risk-metrics/metrics.ts (trade principal loss and banked-capital drawdown on the marked and liquidation
 // bases, from the lots' re-marks exactly as engine.ts remark() and portfolioPath() build them). One thread = one candidate.
+//
+// ONE ALLOCATOR (GPU Phase 12, research/gpu-phase12/DESIGN.md §3.1): poolCore<NB, NS> is the former poolKernel body,
+// unchanged statement for statement, with the book and symbol counts as template sizes and the topology's constants as
+// arguments — the books (their trades, counts and symbol slots), presence, the exit/fill scan order of the symbols, the
+// reference fallback and the risk liquidation cost. It is the port of runPool (legacy) = runPoolN (src/d1-pools/pool.ts,
+// proven equal to runPool on the legacy topology). The legacy poolKernel instantiates it at NB = 4, NS = 2 (D1·GDX,
+// D1·VGT, G·GDX, G·VGT on GDX, VGT; exits VGT then GDX); poolKernelD1N at NB = NS = GB_MAX_POOL_BOOKS (the D1-only pool,
+// book b on its own symbol slot; exits in book order). An allocator rule changes here only.
 #pragma once
 #include "gb_common.cuh"
 
@@ -15,37 +23,32 @@ struct BookView {
 
 #define GB_MAX_PERIODS 16
 
-__global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int nCand, const GbTrade* d1Trades, int tradeCapD1,
-                           const GbTrade* gTrades, int tradeCapG, const GbRange* __restrict__ ranges, GbCandOut* outs,
-                           GbLot* lotsAll, int lotCap, GbFunding* fundAll, int fundCap, GbPeriod* periodsAll, double* dailyAll,
-                           double* principalAll, double* valueAll, int8_t* heldAll, int writeSeries, int writeDaily,
-                           int endIndexIn, unsigned* executed) {
-  const int c = blockIdx.x * blockDim.x + threadIdx.x;
-  if (c >= nCand) return;
-
-  GbCandOut& out = outs[c];
-  const GbCandIn& cin = cands[c];
-  // a book failed: the candidate is void (the first failing book in the order D1:GDX, D1:VGT, G:GDX, G:VGT)
-  for (int b = 0; b < 4; b++)
+template <int NB, int NS, class DD, class CIn, class COut>
+__device__ __forceinline__ void poolCore(const DD& data, const CIn& cin, COut& out, const BookView (&bk)[NB],
+                                         const bool (&present)[NB], const int (&symOrder)[NS], const int (&exitOrder)[NS],
+                                         int refFallback,
+                                         double costBps, const GbRange* __restrict__ ranges, GbLot* lots, int lotCap,
+                                         GbFunding* funding, int fundCap, GbPeriod* periods, double* daily,
+                                         double* principalAtClose, double* valueAtClose, int8_t* heldAtClose,
+                                         int writeSeries, int writeDaily, int endIndexIn, unsigned* executed) {
+  // a book failed: the candidate is void (the first failing book in book order; legacy: D1:GDX, D1:VGT, G:GDX, G:VGT)
+  for (int b = 0; b < NB; b++)
     if (out.book[b].status != C_OK) { out.status = out.book[b].status; out.errInfo = (b << 24) | (out.book[b].errInfo & 0xFFFFFF); atomicAdd(executed, 1u); out.executed = 1; return; }
 
-  BookView bk[4];
-  bool present[4];
-  for (int b = 0; b < 2; b++) {
-    present[b] = cin.present[b] != 0;
-    bk[b].t = d1Trades + ((size_t)c * 2 + b) * tradeCapD1; bk[b].n = present[b] ? out.book[b].nTrades : 0; bk[b].sym = b;
-    present[2 + b] = cin.present[2 + b] != 0;
-    bk[2 + b].t = gTrades + ((size_t)c * 2 + b) * tradeCapG; bk[2 + b].n = present[2 + b] ? out.book[2 + b].nTrades : 0; bk[2 + b].sym = b;
-  }
   const bool detail = cin.detail != 0, risk = cin.risk != 0, whole = cin.wholeShares != 0;
   const double budget = cin.budget, rate = cin.poolRate;
 
   // the tie order filtered by the books given (runPool: options.tieOrder ?? tieOrderOf(first), then filter present)
-  int order[4], nOrder = 0;
-  for (int i = 0; i < 4; i++) { const int b = cin.tie[i]; if (b >= 0 && b < 4 && present[b]) order[nOrder++] = b; }
-  // the timeline's symbols (GDX, VGT order) and the reference dataset
-  const bool symOn[2] = {present[0] || present[2], present[1] || present[3]};
-  const DevSym& ref = data.sym[symOn[0] ? 0 : 1];
+  int order[NB], nOrder = 0;
+  for (int i = 0; i < NB; i++) { const int b = cin.tie[i]; if (b >= 0 && b < NB && present[b]) order[nOrder++] = b; }
+  // the timeline's symbols and the reference dataset: the first symbol of the topology's symbol order (symOrder: slot
+  // indices, −1 = none) with a book given; refFallback when none (legacy: VGT)
+  bool symOn[NS];
+  for (int sym = 0; sym < NS; sym++) symOn[sym] = false;
+  for (int b = 0; b < NB; b++) if (present[b]) symOn[bk[b].sym] = true;
+  int refSym = refFallback;
+  for (int i = NS - 1; i >= 0; i--) if (symOrder[i] >= 0 && symOn[symOrder[i]]) refSym = symOrder[i];
+  const DevSym& ref = data.sym[refSym];
   const int S = ref.S;
   const int endIndex = endIndexIn < S - 1 ? endIndexIn : S - 1;
   const int fundFrom = cin.fundFrom;
@@ -57,16 +60,10 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   // sort the boundaries ascending (runPool sorts a copy; insertion sort)
   for (int i = 1; i < nPeriods; i++) { const int x = boundaries[i]; int j = i - 1; while (j >= 0 && boundaries[j] > x) { boundaries[j + 1] = boundaries[j]; j--; } boundaries[j + 1] = x; }
 
-  int cursor[4] = {0, 0, 0, 0};
-  for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) out.decisions[i][j] = 0;
+  int cursor[NB];
+  for (int b = 0; b < NB; b++) cursor[b] = 0;
+  for (int i = 0; i < NB; i++) for (int j = 0; j < 3; j++) out.decisions[i][j] = 0;
   for (int i = 0; i < 5; i++) out.refusals[i] = 0;
-  GbLot* lots = lotsAll + (size_t)c * lotCap;
-  GbFunding* funding = fundAll + (size_t)c * fundCap;
-  GbPeriod* periods = periodsAll + (size_t)cin.periodOff;
-  double* daily = writeDaily ? dailyAll + (size_t)c * S : nullptr;
-  double* principalAtClose = writeSeries ? principalAll + (size_t)c * S : nullptr;
-  double* valueAtClose = writeSeries ? valueAll + (size_t)c * S : nullptr;
-  int8_t* heldAtClose = writeSeries ? heldAll + (size_t)c * S : nullptr;
   int nLots = 0, nFunding = 0;
   int openLot = -1;               // index into lots, -1 = flat
   int resBook = -1, resIdx = -1;  // the reserved order
@@ -77,7 +74,7 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   // risk-envelope inputs (metrics.ts on engine.ts's re-marks): the portfolio path's realized-before, the banked
   // high-water mark, and the worst lot P&L of the open lot on both bases
   double rkBefore = 0, rkH = 0, bdM = 0, bdL = 0, plM = 0, plL = 0, lotWorstM = 0, lotWorstL = 0;
-  const double costBps = cin.d1[1].costBps;  // the run's friction cost (every book of a candidate shares it)
+  // costBps: the run's friction cost (every book of a candidate shares it; an argument of the topology's kernel)
 
   if (writeDaily) for (int s = 0; s < S; s++) daily[s] = NAN;
   if (writeSeries) for (int s = 0; s < S; s++) { principalAtClose[s] = 0; valueAtClose[s] = 0; heldAtClose[s] = -1; }
@@ -216,8 +213,8 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   for (int i = 0; i < nPeriods; i++) { pOn[i] = false; periods[i].boundary = boundaries[i]; periods[i].equity = NAN; periods[i].pad = 0; }
   double peakPrincipal = 0, peakValue = 0;
   int sessionsHeld = 0;
-  const int exitOrder[2] = {1, 0};  // VGT, then GDX
-  int ix[2] = {0, 0};
+  int ix[NS];
+  for (int sym = 0; sym < NS; sym++) ix[sym] = 0;
 
   auto markOf = [&](const GbLot& L, double price, double sTime) {
     return L.shares * price - L.principal - L.principal * rate * ((sTime - L.entryTs) / SPY);
@@ -265,10 +262,10 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
         record(realized + (mv - L.principal - interest), LD(ds.bTime + start + k));
       }
     } else if (!skipBars) {
-      ix[0] = 0; ix[1] = 0;
+      for (int sym = 0; sym < NS; sym++) ix[sym] = 0;
       for (;;) {
         double T = INFINITY;
-        for (int sym = 0; sym < 2; sym++) {
+        for (int sym = 0; sym < NS; sym++) {
           if (!symOn[sym]) continue;
           const DevSym& ds = data.sym[sym];
           if (ix[sym] < LD(ds.sBarCount + s)) { const double bt = LD(ds.bTime + LD(ds.sBarStart + s) + ix[sym]); if (bt < T) T = bt; }
@@ -278,10 +275,10 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
         const int heldBefore = openLot >= 0 ? bk[lots[openLot].book].sym : -1;
 
         decideUntil(T);
-        for (int e = 0; e < 2; e++) { const int sym = exitOrder[e]; if (symOn[sym] && printsAt(s, sym, T)) exitsAt(s, sym, ix[sym]); }
-        for (int e = 0; e < 2; e++) {
+        for (int e = 0; e < NS; e++) { const int sym = exitOrder[e]; if (sym >= 0 && symOn[sym] && printsAt(s, sym, T)) exitsAt(s, sym, ix[sym]); }
+        for (int e = 0; e < NS; e++) {
           const int sym = exitOrder[e];
-          if (!symOn[sym] || !printsAt(s, sym, T)) continue;
+          if (sym < 0 || !symOn[sym] || !printsAt(s, sym, T)) continue;
           if (resBook >= 0 && bk[resBook].sym == sym) {
             const GbTrade& r = tradeOf(resBook, resIdx);
             if (r.eS == s && r.eK == ix[sym]) { openLotNow(); exitsAt(s, sym, ix[sym]); }
@@ -290,7 +287,7 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
 
         const int lotAfter = openLot;
         bool markHeld = false;
-        for (int sym = 0; sym < 2; sym++) {
+        for (int sym = 0; sym < NS; sym++) {
           if (!symOn[sym] || !printsAt(s, sym, T)) continue;
           if (sym == heldBefore || (lotAfter >= 0 && sym == bk[lots[lotAfter].book].sym)) markHeld = true;
         }
@@ -311,14 +308,14 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
           }
           record(value, T);
         }
-        for (int sym = 0; sym < 2; sym++) if (symOn[sym] && printsAt(s, sym, T)) ix[sym]++;
+        for (int sym = 0; sym < NS; sym++) if (symOn[sym] && printsAt(s, sym, T)) ix[sym]++;
       }
 
       decideUntil(closeTime);
-      for (int e = 0; e < 2; e++) { const int sym = exitOrder[e]; if (symOn[sym]) exitsAt(s, sym, LD(data.sym[sym].sBarCount + s)); }
-      for (int e = 0; e < 2; e++) {
+      for (int e = 0; e < NS; e++) { const int sym = exitOrder[e]; if (sym >= 0 && symOn[sym]) exitsAt(s, sym, LD(data.sym[sym].sBarCount + s)); }
+      for (int e = 0; e < NS; e++) {
         const int sym = exitOrder[e];
-        if (!symOn[sym]) continue;
+        if (sym < 0 || !symOn[sym]) continue;
         const int count = LD(data.sym[sym].sBarCount + s);
         if (resBook >= 0 && bk[resBook].sym == sym) {
           const GbTrade& r = tradeOf(resBook, resIdx);
@@ -388,4 +385,68 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   if (status != C_OK) { out.status = status; out.errInfo = errInfo; }
   out.executed = 1;
   atomicAdd(executed, 1u);
+}
+
+// The legacy topology (v2 dataset, GbCandIn): D1·GDX, D1·VGT, G·GDX, G·VGT on GDX (0), VGT (1); exits VGT then GDX; the
+// reference fallback VGT; the risk cost is D1·VGT's friction cost (the encoder writes the run's cost there).
+__global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int nCand, const GbTrade* d1Trades, int tradeCapD1,
+                           const GbTrade* gTrades, int tradeCapG, const GbRange* __restrict__ ranges, GbCandOut* outs,
+                           GbLot* lotsAll, int lotCap, GbFunding* fundAll, int fundCap, GbPeriod* periodsAll, double* dailyAll,
+                           double* principalAll, double* valueAll, int8_t* heldAll, int writeSeries, int writeDaily,
+                           int endIndexIn, unsigned* executed) {
+  const int c = blockIdx.x * blockDim.x + threadIdx.x;
+  if (c >= nCand) return;
+
+  GbCandOut& out = outs[c];
+  const GbCandIn& cin = cands[c];
+  BookView bk[4];
+  bool present[4];
+  for (int b = 0; b < 2; b++) {
+    present[b] = cin.present[b] != 0;
+    bk[b].t = d1Trades + ((size_t)c * 2 + b) * tradeCapD1; bk[b].n = present[b] ? out.book[b].nTrades : 0; bk[b].sym = b;
+    present[2 + b] = cin.present[2 + b] != 0;
+    bk[2 + b].t = gTrades + ((size_t)c * 2 + b) * tradeCapG; bk[2 + b].n = present[2 + b] ? out.book[2 + b].nTrades : 0; bk[2 + b].sym = b;
+  }
+  const int symOrder[2] = {0, 1};   // GDX, VGT (Priority 3's `symbols`)
+  const int exitOrder[2] = {1, 0};  // VGT, then GDX
+  const int S = data.sym[0].S;
+  poolCore<4, 2>(data, cin, out, bk, present, symOrder, exitOrder, 1, cin.d1[1].costBps, ranges, lotsAll + (size_t)c * lotCap, lotCap,
+                 fundAll + (size_t)c * fundCap, fundCap, periodsAll + (size_t)cin.periodOff,
+                 writeDaily ? dailyAll + (size_t)c * S : nullptr, writeSeries ? principalAll + (size_t)c * S : nullptr,
+                 writeSeries ? valueAll + (size_t)c * S : nullptr, writeSeries ? heldAll + (size_t)c * S : nullptr,
+                 writeSeries, writeDaily, endIndexIn, executed);
+}
+
+// The D1-only pool (v3 dataset, GbPoolIn): book b on its own symbol slot cin.sym[b] (distinct slots); the timeline's
+// symbol order is the BOOK order (runPoolN's d1PoolSpec: symbols and exits in book order), so the reference is the symbol
+// of the first enabled book; the risk cost is the candidate's riskCostBps.
+// The BOUNDED kernel (research/gpu-phase12/CAPACITY_DECISION.md): one instantiation at GB_MAX_POOL_BOOKS slots serves
+// every pool size 1…5 (a per-size instantiation of the same template measured ≤ 8.3 % faster end to end, below the
+// predeclared 10 % rule; the comparison build is commit 4624daac's GB_POOL_SPECIALIZED)
+__global__ void poolKernelD1N(DevDataN data, const GbPoolIn* __restrict__ cands, int nCand, const GbTrade* trades, int tradeCap,
+                              const GbRange* __restrict__ ranges, GbPoolOut* outs, GbLot* lotsAll, int lotCap,
+                              GbFunding* fundAll, int fundCap, GbPeriod* periodsAll, double* dailyAll, double* principalAll,
+                              double* valueAll, int8_t* heldAll, int writeSeries, int writeDaily, int endIndexIn,
+                              unsigned* executed) {
+  const int c = blockIdx.x * blockDim.x + threadIdx.x;
+  if (c >= nCand) return;
+
+  GbPoolOut& out = outs[c];
+  const GbPoolIn& cin = cands[c];
+  BookView bk[GB_MAX_POOL_BOOKS];
+  bool present[GB_MAX_POOL_BOOKS];
+  for (int b = 0; b < GB_MAX_POOL_BOOKS; b++) {
+    present[b] = b < (int)cin.nBooks && cin.present[b] != 0;
+    bk[b].t = trades + ((size_t)c * GB_MAX_POOL_BOOKS + b) * tradeCap;
+    bk[b].n = present[b] ? out.book[b].nTrades : 0;
+    bk[b].sym = present[b] ? cin.sym[b] : 0;
+  }
+  int symOrder[GB_MAX_DATA_SYMS];
+  for (int b = 0; b < GB_MAX_DATA_SYMS; b++) symOrder[b] = b < (int)cin.nBooks ? cin.sym[b] : -1;
+  const int S = data.S;
+  poolCore<GB_MAX_POOL_BOOKS, GB_MAX_DATA_SYMS>(
+      data, cin, out, bk, present, symOrder, symOrder, cin.sym[0], cin.riskCostBps, ranges, lotsAll + (size_t)c * lotCap, lotCap,
+      fundAll + (size_t)c * fundCap, fundCap, periodsAll + (size_t)cin.periodOff, writeDaily ? dailyAll + (size_t)c * S : nullptr,
+      writeSeries ? principalAll + (size_t)c * S : nullptr, writeSeries ? valueAll + (size_t)c * S : nullptr,
+      writeSeries ? heldAll + (size_t)c * S : nullptr, writeSeries, writeDaily, endIndexIn, executed);
 }

@@ -29,7 +29,8 @@ import path from 'node:path';
 import type { Dataset } from '../four-family/data.ts';
 import type { Door, SymDoor } from '../vg-d1-growth-joint/data.ts';
 import { newYorkOffset } from '../lib/session.ts';
-import { DATASET_VERSION, DatasetHeader } from './layout.ts';
+import { DATASET_VERSION, DATASET_VERSION_POOL, DatasetHeader, DatasetHeader3, MAX_DATA_SYMS } from './layout.ts';
+import type { PoolDoor } from '../d1-pools/door.ts';
 
 export const checksum32 = (buf: Buffer, from: number) => {
   const words = new Uint32Array(buf.buffer, buf.byteOffset + from, (buf.length - from) / 4);
@@ -143,12 +144,14 @@ const STALE_TEMPORARY_MS = 15 * 60 * 1000;
 const hashOf = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 const remedy = 'remove the file, or give this job its own dataset cache directory (the recommended practice)';
 
-// a complete GB2 dataset by its own header (magic, version, size, payload checksum) — the checks the server makes
+// a complete GB2 (v2) or GB3 (v3, the D1-pool dataset) dataset by its own header (magic, version, size, payload
+// checksum) — the checks the server makes
 export const isCompleteDataset = (b: Buffer) => {
-  const H = DatasetHeader.size;
-  const off = DatasetHeader.offsets;
+  const v3 = b.length >= 8 && b.toString('latin1', 0, 8) === 'GB3DSET1';
+  const H = v3 ? DatasetHeader3.size : DatasetHeader.size;
+  const off = v3 ? DatasetHeader3.offsets : DatasetHeader.offsets;
 
-  if (b.length < H || b.toString('latin1', off.magic!, off.magic! + 8) !== 'GB2DSET1') return false;
+  if (b.length < H || (!v3 && b.toString('latin1', off.magic!, off.magic! + 8) !== 'GB2DSET1')) return false;
   if (Number(b.readBigUInt64LE(off.payloadBytes!)) !== b.length - H || (b.length - H) % 4 !== 0) return false;
   return BigInt(checksum32(b, H)) === b.readBigUInt64LE(off.checksum!);
 };
@@ -424,6 +427,119 @@ export const exportDataset = (door: Door, dir: string, label: string = door.name
     full: rec.full,
     door: door.name,
     dataSha256: { GDX: door.sym.GDX.dataSha256, VGT: door.sym.VGT.dataSha256 },
+    published
+  };
+};
+
+// ----- the D1-pool dataset (v3, GPU Phase 12) -----
+// The same per-symbol payload as v2 (derive: the exact arrays, the same refusals), for the door's 1…5 symbols in the
+// door's symbol order (the GbPoolIn symbol slots), behind a 128-byte GbDatasetHeader3. Published write-once exactly as v2.
+
+export interface PoolDatasetFile {
+  file: string;
+  sidecar: string;
+  sha256: string;
+  sessions: number;
+  symbols: string[];
+  bars: Record<string, number>;
+  full: Record<string, number>;
+  door: string;
+  dataSha256: Record<string, string>;
+  published: 'created' | 'reused';
+}
+
+export const exportPoolDataset = (door: PoolDoor, dir: string, label: string = door.name): PoolDatasetFile => {
+  const S = door.sessions;
+  const syms = door.symbols;
+
+  if (syms.length < 1 || syms.length > MAX_DATA_SYMS)
+    throw new Error(`a pool dataset holds 1 to ${MAX_DATA_SYMS} symbols`);
+
+  const parts = syms.map((s) => derive(door.sym[s]!, S));
+  const payload = parts.reduce((a, p) => a + S * 12 * 8 + S * 4 * 4 + p.ds.barCount * 5 * 8 + p.F * 8, 0);
+  const H = DatasetHeader3.size;
+  const buf = Buffer.alloc(H + payload);
+  let o = H;
+  const put = (a: Float64Array | Int32Array, n: number) => {
+    const bytes = Buffer.from(a.buffer, a.byteOffset, n * a.BYTES_PER_ELEMENT);
+
+    bytes.copy(buf, o);
+    o += bytes.length;
+  };
+
+  for (const p of parts) {
+    const ds = p.ds;
+
+    for (const a of [
+      ds.sTime,
+      ds.sCloseTime,
+      ds.sOpen,
+      ds.sHigh,
+      ds.sLow,
+      ds.sClose,
+      ds.sClosingPrint,
+      p.barEnd,
+      p.barOpen,
+      p.barHigh,
+      p.barLow,
+      p.barClose
+    ])
+      put(a, S);
+    for (const a of [ds.sBarStart, ds.sBarCount, p.nyOffset, p.fullStart]) put(a, S);
+    for (const a of [ds.bTime, ds.bOpen, ds.bHigh, ds.bLow, ds.bClose]) put(a, ds.barCount);
+    put(p.fullPrice, p.F);
+  }
+  if (o !== buf.length) throw new Error('dataset layout mismatch');
+
+  const off = DatasetHeader3.offsets;
+
+  buf.write('GB3DSET1', off.magic!, 'latin1');
+  buf.writeUInt32LE(DATASET_VERSION_POOL, off.version!);
+  buf.writeUInt32LE(syms.length, off.nSym!);
+  buf.writeUInt32LE(S, off.sessions!);
+  buf.writeUInt32LE(0, off.flags!);
+  parts.forEach((p, i) => {
+    buf.writeUInt32LE(p.ds.barCount, off.bars! + 4 * i);
+    buf.writeUInt32LE(p.F, off.full! + 4 * i);
+  });
+  buf.writeBigUInt64LE(BigInt(checksum32(buf, H)), off.checksum!);
+  buf.writeBigUInt64LE(BigInt(payload), off.payloadBytes!);
+
+  const safe = label.replace(/[^A-Za-z0-9_.-]/g, '_');
+  const file = path.join(dir, `${safe}.gb3ds`);
+  const sidecar = `${file}.json`;
+  const sha256 = createHash('sha256').update(buf).digest('hex');
+  const rec = {
+    kind: 'gb3 pool dataset',
+    version: DATASET_VERSION_POOL,
+    door: door.name,
+    symbols: syms,
+    sessions: S,
+    first: door.dates[0],
+    last: door.dates.at(-1),
+    bars: Object.fromEntries(syms.map((s, i) => [s, parts[i]!.ds.barCount])),
+    full: Object.fromEntries(syms.map((s, i) => [s, parts[i]!.F])),
+    dataSha256: Object.fromEntries(syms.map((s) => [s, door.sym[s]!.dataSha256])),
+    fileSha256: sha256,
+    bytes: buf.length
+  };
+
+  fs.mkdirSync(dir, { recursive: true });
+  removeStaleTemporaries(dir, path.basename(file));
+
+  const published = publishOnce(file, buf, sha256, () => describe(sidecar));
+
+  publishSidecar(sidecar, rec, file);
+  return {
+    file,
+    sidecar,
+    sha256,
+    sessions: S,
+    symbols: [...syms],
+    bars: rec.bars,
+    full: rec.full,
+    door: door.name,
+    dataSha256: rec.dataSha256,
     published
   };
 };

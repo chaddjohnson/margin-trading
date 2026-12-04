@@ -1,0 +1,235 @@
+{
+ "kind": "gpu-phase12 D1-pool parity run",
+ "t": "2026-12-04T18:07:34.349Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--max-old-space-size=14000",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning"
+  ]
+ },
+ "head": "06078fee6806d6305d61d520a3fd26a9a16fb246",
+ "binary": {
+  "path": "research/gpu-phase12/build/gb12",
+  "sha256": "0b5828e784aa68423c4c297e9255db8ecdbf66c62f7d4ae9adf73f157c766f43",
+  "compat": "0c4bb8de092a63ac3f6478ec9bd6419f23e39a8d22381fcf07f07a474b805ad6"
+ },
+ "device": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+ "door": {
+  "label": "PF6x1s",
+  "spec": {
+   "kind": "pool-fixture",
+   "seed": 6,
+   "n": 1,
+   "sessions": 420,
+   "sparse": true
+  },
+  "sessions": 420,
+  "symbols": [
+   "AAA"
+  ],
+  "dataset": "1ba49eef02c7b5b09c1996e22ff2d17c840dbac8bba18702074f22555f2b1679",
+  "dataSha256": {
+   "AAA": "fixture"
+  }
+ },
+ "topology": {
+  "id": "tp1-7fbafcee1e19728d",
+  "books": [
+   "D1:AAA"
+  ],
+  "tieOrder": [
+   "D1:AAA"
+  ],
+  "tie": "default",
+  "bookOrder": "reverse"
+ },
+ "subjects": {
+  "mode": "mixed",
+  "n": 150,
+  "from": 0,
+  "label": "PFS-6-1"
+ },
+ "detail": true,
+ "risk": true,
+ "hostWorkers": 8,
+ "batch": 8192,
+ "runs": [
+  {
+   "options": "base",
+   "n": 150,
+   "identical": 150,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 183,
+   "gpuMs": 246
+  },
+  {
+   "options": "nextopen",
+   "n": 150,
+   "identical": 150,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 136,
+   "gpuMs": 29
+  },
+  {
+   "options": "periods",
+   "n": 150,
+   "identical": 150,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 163,
+   "gpuMs": 27
+  },
+  {
+   "options": "all",
+   "n": 150,
+   "identical": 150,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 142,
+   "gpuMs": 30
+  }
+ ],
+ "determinism": [],
+ "coverage": {
+  "subjects": 600,
+  "perSlot": [
+   {
+    "id": "D1:AAA",
+    "decisions": 1049,
+    "granted": 1049,
+    "refused": 0,
+    "lots": 1049,
+    "virtualTrades": 1049,
+    "emergencyExitsVirtual": 0,
+    "emergencyExitsFunded": 207
+   }
+  ],
+  "refusals": {},
+  "exitReasons": {
+   "maximum hold": 481,
+   "protective stop": 263,
+   "emergency stop": 145,
+   "emergency stop gap": 62,
+   "trailing stop gap": 37,
+   "protective stop gap": 58,
+   "trailing stop": 3
+  },
+  "lotExitReasons": {
+   "maximum hold": 481,
+   "protective stop": 263,
+   "emergency stop": 145,
+   "emergency stop gap": 62,
+   "trailing stop gap": 37,
+   "protective stop gap": 58,
+   "trailing stop": 3
+  },
+  "sameInstantGroups": {
+   "two": 0,
+   "threePlus": 0,
+   "maxBooks": 1
+  },
+  "sameSessionVirtualEmergencies": 0,
+  "emergency": {
+   "OR": {
+    "exits": 53,
+    "gapExits": 15,
+    "entrySession": 3,
+    "ties": 18,
+    "competing": 14,
+    "activations": 53,
+    "refusedSessions": 163,
+    "refusedMinutes": 973,
+    "releases": 53,
+    "openAtEnd": 0
+   },
+   "NONE": {
+    "exits": 51,
+    "gapExits": 8,
+    "entrySession": 0,
+    "ties": 14,
+    "competing": 6,
+    "activations": 0,
+    "refusedSessions": 0,
+    "refusedMinutes": 0,
+    "releases": 0,
+    "openAtEnd": 0
+   },
+   "AND": {
+    "exits": 24,
+    "gapExits": 10,
+    "entrySession": 0,
+    "ties": 14,
+    "competing": 4,
+    "activations": 24,
+    "refusedSessions": 1765,
+    "refusedMinutes": 8786,
+    "releases": 15,
+    "openAtEnd": 9
+   },
+   "REC": {
+    "exits": 42,
+    "gapExits": 10,
+    "entrySession": 0,
+    "ties": 33,
+    "competing": 23,
+    "activations": 42,
+    "refusedSessions": 2758,
+    "refusedMinutes": 13598,
+    "releases": 29,
+    "openAtEnd": 13
+   },
+   "STAB": {
+    "exits": 37,
+    "gapExits": 19,
+    "entrySession": 1,
+    "ties": 14,
+    "competing": 13,
+    "activations": 37,
+    "refusedSessions": 530,
+    "refusedMinutes": 2842,
+    "releases": 37,
+    "openAtEnd": 0
+   }
+  },
+  "restrictedWhileOtherFunded": 0,
+  "openRestrictionsAtEnd": 22,
+  "partialFills": 0,
+  "lots": 1049,
+  "features": {
+   "D1_BOOK": 600,
+   "RC_CONTROLS": 508,
+   "POOL": 600,
+   "POOL_DETAIL": 600,
+   "RISK_METRICS": 600,
+   "D1_EMERGENCY": 294,
+   "D1_POOL": 600,
+   "NEXT_OPEN": 300,
+   "POOL_PERIODS": 300,
+   "SLIPPAGE": 150,
+   "ARM_START": 150,
+   "POOL_FUND_FROM": 150,
+   "POOL_BLACKOUTS": 150
+  }
+ },
+ "totals": {
+  "identical": 600,
+  "refusedBoth": 0,
+  "mismatches": 0,
+  "evaluations": 600,
+  "uniqueCandidates": 600
+ },
+ "wallSeconds": 2,
+ "pass": true
+}

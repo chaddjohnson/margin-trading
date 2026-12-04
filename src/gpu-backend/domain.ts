@@ -10,7 +10,10 @@ import { type Family, families } from '../vg-l0-full-joint/space.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { stresses } from '../vg-l0-full-joint/qualify.ts';
 import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
-import { encodeD1, encodeGrowth } from './encode.ts';
+import { encodeD1, encodeD1Book, encodeGrowth } from './encode.ts';
+import { d1Box } from '../vg-d1-growth-joint/space.ts';
+import { type PoolDomain, canonicalPoolDomain, poolDomainHash } from '../d1-pools/genome.ts';
+import { bookIdsOf, topologyId } from '../d1-pools/topology.ts';
 import { D1_BOOKS, type EmergencyPolicy, families as emergencyFamilies, usesN, usesR } from '../d1-emergency/config.ts';
 import {
   type EmergencyDomain,
@@ -224,5 +227,109 @@ export const withEmergencyDomain = (
     features: base.features | e.features,
     d1Structures: base.d1Structures + e.structures,
     optionSets: [...base.optionSets, `emergency domain ${emergencyDomainHash(em).slice(0, 16)}`]
+  };
+};
+
+// ----- the D1-only shared-capital pool (GPU Phase 12) -----
+// A pool study declares a PoolDomain (src/d1-pools/genome.ts: its topology, per book a fixed D1 phenotype or the
+// searchable structures, per book an emergency mode). Its reachable capability is derived by ENCODING, with the pool
+// encoder's per-book function (encodeD1Book), every structure each book can take × every policy family its emergency mode
+// can reach (at the extreme values of each searchable range; a fixed policy; OFF) × the option sets — never declared by
+// hand — plus the pool's option bits and F_D1_POOL. `pool` carries what the gate checks against the accepted capability
+// (the number of books, the topology).
+export interface PoolDomainFeatures extends DomainFeatures {
+  pool: { topology: string; books: number; symbols: string[]; domainHash: string };
+}
+
+const POOL_OPTIONS_N =
+  FEATURE.POOL |
+  FEATURE.D1_POOL |
+  FEATURE.POOL_ENABLED |
+  FEATURE.POOL_PERIODS |
+  FEATURE.POOL_DETAIL |
+  FEATURE.POOL_BLACKOUTS |
+  FEATURE.POOL_WHOLE_SHARES |
+  FEATURE.POOL_FUND_FROM;
+
+export const d1PoolDomain = (pd: PoolDomain, o: { risk?: boolean } = {}): PoolDomainFeatures => {
+  const c = canonicalPoolDomain(pd);
+  const ids = bookIdsOf(c.topology);
+  const midGrid = Object.fromEntries(
+    d1Box.map((b) => [b.key, Math.floor((b.min + b.max) / 2)])
+  ) as unknown as Quad['d1']['VGT'];
+  const optionSets = [
+    vOptions,
+    { ...vOptions, d1Arm: 'native' as const },
+    { ...vOptions, friction: { stopFill: 'next-open' as const, stopSlippageBps: 25 } }
+  ];
+  let f = POOL_OPTIONS_N | (o.risk ? FEATURE.RISK_METRICS : 0n);
+  let n = 0;
+
+  if (c.topology.tieOrder.some((b, i) => b !== ids[i])) f |= FEATURE.POOL_TIE_ORDER;
+  for (const b of ids) {
+    const m = c.books[b]!;
+    const sym = b.slice(3);
+    const structures: { grid: Quad['d1']['VGT']; controls: RiskConfig2['books']['D1:VGT'] }[] =
+      m.mode === 'fixed'
+        ? [{ grid: m.d1, controls: (m.controls ?? undefined) as never }]
+        : m.families!.flatMap((fam) =>
+            m.gates!.flatMap((gate) =>
+              (fam === 'A' ? [false] : m.activations!.map((a) => a === 'entry-day')).map((entryDay) => ({
+                grid: midGrid,
+                controls: controlsOf(fam, gate, entryDay)
+              }))
+            )
+          );
+    const em = c.emergency?.books[b];
+    const policies: (EmergencyPolicy | null)[] =
+      !em || em.mode === 'off'
+        ? [null]
+        : em.mode === 'fixed'
+          ? [em.policy]
+          : [
+              ...(em.allowOff ? [null] : []),
+              ...em.families.flatMap((family) =>
+                [em.tBps.min, em.tBps.max].map((tBps) => ({
+                  family,
+                  tBps,
+                  ...(usesN(family) ? { n: valuesOf(em.n!).at(-1)! } : {}),
+                  ...(usesR(family) ? { rBps: valuesOf(em.rBps!).at(-1)! } : {})
+                }))
+              )
+            ];
+
+    for (const s of structures)
+      for (const p of policies)
+        for (const os of optionSets) {
+          f |= encodeD1Book({ dates: [] }, sym, s.grid, s.controls as never, os, p).features;
+          n++;
+        }
+  }
+
+  const h = poolDomainHash(c);
+
+  return {
+    name: `D1-only pool ${topologyId(c.topology)} (${ids.length} books: ${ids.join(', ')}) domain ${h.slice(0, 16)}`,
+    features: f,
+    growthStructures: 0,
+    d1Structures: n,
+    optionSets: [
+      'base',
+      'native arming',
+      'next-open + slippage',
+      'enabled books',
+      'periods',
+      'detail',
+      'blackouts',
+      'whole shares',
+      'funding start',
+      ...(o.risk ? ['risk-envelope inputs'] : [])
+    ],
+    pool: {
+      topology: topologyId(c.topology),
+      books: ids.length,
+      symbols: c.topology.books.map((x) => x.symbol),
+      domainHash: h
+    }
   };
 };

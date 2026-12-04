@@ -12,7 +12,8 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
   [D1_EMERGENCY.md](D1_EMERGENCY.md)); risk-envelope reference
   `src/vg-l0-risk-metrics/{engine,metrics}.ts`. The exact file list and digests: `src/gpu-backend/compat.ts --manifest`.
 - CUDA (accelerator): `src/gpu-backend/cuda/` — `gb_d1.cuh` (D1 + RC), `gb_growth.cuh` (Growth 1.4.0), `gb_pool.cuh`
-  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v2).
+  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v6 since GPU
+  Phase 12: batch kinds legacy / D1 pool; the legacy layouts unchanged since v5).
 - Status legend: **GPU** = implemented and bit-exact in the parity suite; **refused** = an explicit capability refusal
   (the server rejects the batch; official runs reaching it are blocked); **CPU only** = outside the official domain.
 
@@ -91,6 +92,19 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 | Risk-envelope DELIVERY to a search (GPU Phase 7): EvalLab items `risk: true` → `{ ...record, envelope }` under the `|risk` key; validated (`checkEnvelope`); interpreted only by `src/risk-envelope/policy.ts` | CPU reference: src/gpu-phase7/envelope.ts (= Phases 2–6's envelopeOf) through src/gpu-phase7/cpuEvalWorker.ts | `pool.ts` (value + mismatch check), `lab.ts` (key, validation) | `RISK_METRICS` | GPU (research/gpu-phase7: risk-delivery parity R1–R3, Q1, sealed replay with the envelope requested) |
 | Minute-mark change recording | PoolOptions recordMarks | — | `RECORD_MARKS` | refused (charts/slices diagnostics) |
 | Funding lifecycles L1/L2, shadow-position eligibility | experimental study namespaces | — | `LIFECYCLE_L1_L2`, `SHADOW_ELIGIBILITY` | refused (outside the domain) |
+
+## D1-only shared-capital pools of 1–5 books (GPU Phase 12; usage [D1_POOLS.md](D1_POOLS.md))
+
+| Feature | TypeScript | CUDA / host | Bit | Status |
+|---|---|---|---|---|
+| Topology: 1–5 distinct symbols, explicit book order and tie order, `tp1-` identity | `src/d1-pools/topology.ts` | `GbPoolIn.nBooks/sym/tie`, server admission | `D1_POOL`, `POOL_TIE_ORDER` | GPU (sizes 1–5 accepted; 6+ refused) |
+| Per-book D1 phenotype and RC 2 controls on its own symbol (every D1 rule) | the sealed D1 books via `src/d1-pools/evaluate.ts` | the shared `d1Book` (`gb_d1.cuh`) in `d1PoolKernel` | `D1_BOOK`, `RC_CONTROLS` | GPU (the same device function as the legacy D1 books) |
+| Per-book emergency policy OFF / fixed / searchable, heterogeneous | `src/d1-emergency/` with the topology's book list | `d1Book` emergency path | `D1_EMERGENCY` | GPU |
+| One-slot allocator over N books (ties, refusals, reservation, marks, drawdowns, periods, detail, risk inputs) | `runPoolN` (`src/d1-pools/pool.ts`; = `runPool` on the legacy topology) | `poolCore<5,5>` in `poolKernelD1N` (bounded) | `POOL*`, `RISK_METRICS` | GPU |
+| Options: friction stresses, native arming, funding start, blackouts, boundaries, disabled books, whole shares (without policies) | `PoolEvalOptions` (`src/d1-pools/config.ts`) | `encodePoolTask` | the legacy option bits | GPU |
+| Candidate identity `dp1-`, archive key `D1POOL|…`, genome (conditional genes, canonicalization, operators, hashes) | `src/d1-pools/config.ts`, `genome.ts` | `lab.ts` pool items, `domain.ts` `d1PoolDomain` | — | host (identities never alias the legacy ones) |
+| Pool dataset (N symbols, one calendar) | `src/d1-pools/door.ts`, `dataset.ts` `exportPoolDataset` | dataset v3 `GB3DSET1` (v2 per-symbol payload behind a 128-byte header) | — | GPU (PD: = the v2 payload byte for byte) |
+| Acceptance | `acceptance.ts` `poolCapability` (absent = no pool accepted) | the official gate's topology check | — | record of GPU Phase 12 |
 
 ## Data and numerics
 

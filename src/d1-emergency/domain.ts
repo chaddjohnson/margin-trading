@@ -23,7 +23,7 @@ import {
   type D1Book,
   EMERGENCY_DOMAIN_V1,
   EMERGENCY_VERSION,
-  type EmergencyConfig,
+  type EmergencyConfigOf,
   EmergencyConfigError,
   type EmergencyPolicy,
   type Family,
@@ -49,6 +49,16 @@ export interface EmergencyDomain {
   version: typeof EMERGENCY_VERSION;
   books: Partial<Record<D1Book, BookMode>>; // an absent book is off
 }
+
+// GPU Phase 12 (research/gpu-phase12/DESIGN.md §3.3): the same domain addressed to an EXPLICIT list of D1 books (a D1-only
+// pool's topology books). Every function below takes the list as an optional last argument whose default is the two
+// engine slots D1_BOOKS, so every existing call, canonical JSON, hash, genome and draw is the Phase 11 one byte for byte;
+// with a list, the books are taken (and their genes laid out, and crossover draws made) in the list's order.
+export interface EmergencyDomainOf<B extends string = string> {
+  version: typeof EMERGENCY_VERSION;
+  books: Partial<Record<B, BookMode>>;
+}
+const LEGACY = D1_BOOKS as readonly string[];
 
 export interface RngLike {
   int(n: number): number;
@@ -89,7 +99,7 @@ export const valuesOf = (r: Range) => {
   return out;
 };
 
-export const emergencyDomainErrors = (d: unknown): string[] => {
+export const emergencyDomainErrors = (d: unknown, bookList: readonly string[] = LEGACY): string[] => {
   if (!isObject(d)) return ['the emergency domain must be an object { version, books }'];
 
   const e: string[] = [];
@@ -98,8 +108,8 @@ export const emergencyDomainErrors = (d: unknown): string[] => {
   if (d.version !== EMERGENCY_VERSION) e.push(`version ${JSON.stringify(d.version)} is not supported`);
   if (!isObject(d.books)) return [...e, 'books must be an object keyed by D1 book'];
   for (const [b, m] of Object.entries(d.books)) {
-    if (!(D1_BOOKS as readonly string[]).includes(b)) {
-      e.push(`"${b}" is not a D1 book (D1:GDX, D1:VGT)`);
+    if (!bookList.includes(b)) {
+      e.push(`"${b}" is not a D1 book (${bookList.join(', ')})`);
       continue;
     }
     if (!isObject(m)) {
@@ -149,25 +159,34 @@ export const emergencyDomainErrors = (d: unknown): string[] => {
   return e;
 };
 
-export const validateEmergencyDomain = (d: unknown): EmergencyDomain => {
-  const e = emergencyDomainErrors(d);
+export const validateEmergencyDomain = <B extends string = D1Book>(
+  d: unknown,
+  bookList: readonly B[] = LEGACY as readonly B[]
+): EmergencyDomainOf<B> => {
+  const e = emergencyDomainErrors(d, bookList);
 
   if (e.length) throw new EmergencyConfigError(e);
-  return d as EmergencyDomain;
+  return d as EmergencyDomainOf<B>;
 };
 
 // Canonical JSON of a domain (books in the fixed order; off books omitted; families in the canonical order).
-export const canonicalDomain = (d: EmergencyDomain): EmergencyDomain => {
-  validateEmergencyDomain(d);
+export const canonicalDomain = <B extends string = D1Book>(
+  d: EmergencyDomainOf<B>,
+  bookList: readonly B[] = LEGACY as readonly B[]
+): EmergencyDomainOf<B> => {
+  validateEmergencyDomain(d, bookList);
 
-  const books: EmergencyDomain['books'] = {};
+  const books: EmergencyDomainOf<B>['books'] = {};
 
-  for (const b of D1_BOOKS) {
+  for (const b of bookList) {
     const m = d.books[b];
 
     if (!m || m.mode === 'off') continue;
     if (m.mode === 'fixed')
-      books[b] = { mode: 'fixed', policy: canonicalEmergency({ version: 1, books: { [b]: m.policy } })!.books[b]! };
+      books[b] = {
+        mode: 'fixed',
+        policy: canonicalEmergency({ version: 1, books: { [b]: m.policy } }, bookList)!.books[b]!
+      };
     else {
       const fams = families.filter((f) => m.families.includes(f));
 
@@ -184,18 +203,22 @@ export const canonicalDomain = (d: EmergencyDomain): EmergencyDomain => {
   return { version: EMERGENCY_VERSION, books };
 };
 
-export const emergencyDomainJson = (d: EmergencyDomain) => JSON.stringify(canonicalDomain(d));
-export const emergencyDomainHash = (d: EmergencyDomain) =>
+export const emergencyDomainJson = <B extends string = D1Book>(d: EmergencyDomainOf<B>, bookList?: readonly B[]) =>
+  JSON.stringify(canonicalDomain(d, bookList));
+export const emergencyDomainHash = <B extends string = D1Book>(d: EmergencyDomainOf<B>, bookList?: readonly B[]) =>
   createHash('sha256')
-    .update(`emd1#${emergencyDomainJson(d)}`)
+    .update(`emd1#${emergencyDomainJson(d, bookList)}`)
     .digest('hex');
 
 // Whether a policy can be ON in some evaluation of the domain (the GPU preflight's reachable capability).
-export const canReachEmergency = (d: EmergencyDomain) =>
-  Object.values(canonicalDomain(d).books).some((m) => m && m.mode !== 'off');
+export const canReachEmergency = <B extends string = D1Book>(d: EmergencyDomainOf<B>, bookList?: readonly B[]) =>
+  Object.values(canonicalDomain(d, bookList).books).some((m) => m && (m as BookMode).mode !== 'off');
 
 // The whole supported domain on the given books (every family, every grid value, OFF allowed).
-export const fullSearchDomain = (books: readonly D1Book[] = D1_BOOKS, allowOff = true): EmergencyDomain => ({
+export const fullSearchDomain = <B extends string = D1Book>(
+  books: readonly B[] = D1_BOOKS as unknown as readonly B[],
+  allowOff = true
+): EmergencyDomainOf<B> => ({
   version: EMERGENCY_VERSION,
   books: Object.fromEntries(
     books.map((b) => [
@@ -209,18 +232,21 @@ export const fullSearchDomain = (books: readonly D1Book[] = D1_BOOKS, allowOff =
         rBps: { min: 100, max: 800, step: 50 }
       }
     ])
-  ) as EmergencyDomain['books']
+  ) as EmergencyDomainOf<B>['books']
 });
 
 // A domain whose books carry the given policies, frozen.
-export const fixedDomain = (c: EmergencyConfig | null): EmergencyDomain => {
-  const x = canonicalEmergency(c);
+export const fixedDomain = <B extends string = D1Book>(
+  c: EmergencyConfigOf<B> | null,
+  bookList: readonly B[] = LEGACY as readonly B[]
+): EmergencyDomainOf<B> => {
+  const x = canonicalEmergency(c, bookList);
 
   return {
     version: EMERGENCY_VERSION,
     books: Object.fromEntries(
-      D1_BOOKS.filter((b) => x?.books[b]).map((b) => [b, { mode: 'fixed', policy: x!.books[b]! }])
-    ) as EmergencyDomain['books']
+      bookList.filter((b) => x?.books[b]).map((b) => [b, { mode: 'fixed', policy: x!.books[b]! }])
+    ) as EmergencyDomainOf<B>['books']
   };
 };
 
@@ -229,14 +255,14 @@ export const fixedDomain = (c: EmergencyConfig | null): EmergencyDomain => {
 export type GeneName = 'on' | 'family' | 't' | 'n' | 'r';
 
 export interface Gene {
-  book: D1Book;
+  book: string;
   name: GeneName;
   levels: number;
   kind: 'categorical' | 'ordinal';
 }
 
 interface BookPlan {
-  book: D1Book;
+  book: string;
   allowOff: boolean;
   families: Family[];
   t: number[];
@@ -245,12 +271,12 @@ interface BookPlan {
   at: Partial<Record<GeneName, number>>; // gene index in the emergency genome
 }
 
-const plansOf = (d: EmergencyDomain) => {
-  const c = canonicalDomain(d);
+const plansOf = (d: EmergencyDomainOf, bookList: readonly string[]) => {
+  const c = canonicalDomain(d, bookList);
   const genes: Gene[] = [];
   const plans: BookPlan[] = [];
 
-  for (const b of D1_BOOKS) {
+  for (const b of bookList) {
     const m = c.books[b];
 
     if (!m || m.mode !== 'search') continue;
@@ -280,7 +306,8 @@ const plansOf = (d: EmergencyDomain) => {
   return { c, genes, plans };
 };
 
-export const emergencyGenes = (d: EmergencyDomain): Gene[] => plansOf(d).genes;
+export const emergencyGenes = (d: EmergencyDomainOf, bookList: readonly string[] = LEGACY): Gene[] =>
+  plansOf(d, bookList).genes;
 
 const checkGenome = (genes: Gene[], g: readonly number[]) => {
   if (g.length !== genes.length) throw new Error(`emergency genome has ${g.length} genes, the domain ${genes.length}`);
@@ -293,8 +320,12 @@ const checkGenome = (genes: Gene[], g: readonly number[]) => {
 const levelOf = (p: BookPlan, name: GeneName, g: readonly number[]) => (p.at[name] === undefined ? 0 : g[p.at[name]!]!);
 
 // Inactive genes at level 0 (the canonical genome).
-export const canonicalEmergencyGenes = (d: EmergencyDomain, g: readonly number[]): number[] => {
-  const { genes, plans } = plansOf(d);
+export const canonicalEmergencyGenes = (
+  d: EmergencyDomainOf,
+  g: readonly number[],
+  bookList: readonly string[] = LEGACY
+): number[] => {
+  const { genes, plans } = plansOf(d, bookList);
 
   checkGenome(genes, g);
 
@@ -320,15 +351,19 @@ export const canonicalEmergencyGenes = (d: EmergencyDomain, g: readonly number[]
 };
 
 // genome → canonical configuration (null = every book off)
-export const decodeEmergencyGenes = (d: EmergencyDomain, g: readonly number[]): EmergencyConfig | null => {
-  const { c, genes, plans } = plansOf(d);
+export const decodeEmergencyGenes = <B extends string = D1Book>(
+  d: EmergencyDomainOf<B>,
+  g: readonly number[],
+  bookList: readonly B[] = LEGACY as readonly B[]
+): EmergencyConfigOf<B> | null => {
+  const { c, genes, plans } = plansOf(d, bookList);
 
   checkGenome(genes, g);
 
-  const books: EmergencyConfig['books'] = {};
+  const books: EmergencyConfigOf['books'] = {};
 
-  for (const b of D1_BOOKS) {
-    const m = c.books[b];
+  for (const b of bookList) {
+    const m = c.books[b] as BookMode | undefined;
 
     if (m?.mode === 'fixed') books[b] = m.policy;
   }
@@ -344,19 +379,23 @@ export const decodeEmergencyGenes = (d: EmergencyDomain, g: readonly number[]): 
       ...(usesR(family) ? { rBps: p.r[levelOf(p, 'r', g)]! } : {})
     };
   }
-  return canonicalEmergency({ version: EMERGENCY_VERSION, books });
+  return canonicalEmergency({ version: EMERGENCY_VERSION, books }, bookList);
 };
 
 // configuration → canonical genome; throws if the configuration is not in the domain
-export const encodeEmergencyGenes = (d: EmergencyDomain, x: unknown): number[] => {
-  const { c, genes, plans } = plansOf(d);
-  const cfg = canonicalEmergency(x);
+export const encodeEmergencyGenes = (
+  d: EmergencyDomainOf,
+  x: unknown,
+  bookList: readonly string[] = LEGACY
+): number[] => {
+  const { c, genes, plans } = plansOf(d, bookList);
+  const cfg = canonicalEmergency(x, bookList);
   const g = new Array<number>(genes.length).fill(0);
   const fail = (m: string) => {
     throw new EmergencyConfigError([`not in the domain: ${m}`]);
   };
 
-  for (const b of D1_BOOKS) {
+  for (const b of bookList) {
     const m = c.books[b];
     const p = cfg?.books[b];
 
@@ -386,37 +425,43 @@ export const encodeEmergencyGenes = (d: EmergencyDomain, x: unknown): number[] =
     if (usesR(p.family)) set('r', plan.r.indexOf(p.rBps!));
   }
 
-  const out = canonicalEmergencyGenes(d, g);
+  const out = canonicalEmergencyGenes(d, g, bookList);
 
-  if (JSON.stringify(decodeEmergencyGenes(d, out)) !== JSON.stringify(cfg))
+  if (JSON.stringify(decodeEmergencyGenes(d, out, bookList)) !== JSON.stringify(cfg))
     fail('the genome does not reproduce the configuration');
   return out;
 };
 
-export const inEmergencyDomain = (d: EmergencyDomain, x: unknown) => {
+export const inEmergencyDomain = (d: EmergencyDomainOf, x: unknown, bookList: readonly string[] = LEGACY) => {
   try {
-    encodeEmergencyGenes(d, x);
+    encodeEmergencyGenes(d, x, bookList);
     return true;
   } catch {
     return false;
   }
 };
 
-export const sampleEmergencyGenes = (d: EmergencyDomain, rng: RngLike): number[] =>
+export const sampleEmergencyGenes = (
+  d: EmergencyDomainOf,
+  rng: RngLike,
+  bookList: readonly string[] = LEGACY
+): number[] =>
   canonicalEmergencyGenes(
     d,
-    emergencyGenes(d).map((x) => rng.int(x.levels))
+    emergencyGenes(d, bookList).map((x) => rng.int(x.levels)),
+    bookList
   );
 
 // Each gene mutates with probability `rate`: a categorical gene to another level, an ordinal gene one step (reflected
 // at the ends). The result is canonical (a mutation of an inactive gene vanishes).
 export const mutateEmergencyGenes = (
-  d: EmergencyDomain,
+  d: EmergencyDomainOf,
   g: readonly number[],
   rng: RngLike,
-  rate: number
+  rate: number,
+  bookList: readonly string[] = LEGACY
 ): number[] => {
-  const genes = emergencyGenes(d);
+  const genes = emergencyGenes(d, bookList);
 
   checkGenome(genes, g);
   return canonicalEmergencyGenes(
@@ -431,39 +476,43 @@ export const mutateEmergencyGenes = (
       const w = up ? v + 1 : v - 1;
 
       return w < 0 ? 1 : w >= x.levels ? x.levels - 2 : w;
-    })
+    }),
+    bookList
   );
 };
 
 // Uniform crossover by BOOK: each book's whole gene block comes from one parent (its conditional structure stays
 // coherent); the result is canonical.
 export const crossoverEmergencyGenes = (
-  d: EmergencyDomain,
+  d: EmergencyDomainOf,
   a: readonly number[],
   b: readonly number[],
-  rng: RngLike
+  rng: RngLike,
+  bookList: readonly string[] = LEGACY
 ): number[] => {
-  const genes = emergencyGenes(d);
+  const genes = emergencyGenes(d, bookList);
 
   checkGenome(genes, a);
   checkGenome(genes, b);
 
-  const pick = new Map<D1Book, boolean>(D1_BOOKS.map((x) => [x, rng.int(2) === 1]));
+  const pick = new Map<string, boolean>(bookList.map((x) => [x, rng.int(2) === 1]));
 
   return canonicalEmergencyGenes(
     d,
-    genes.map((x, i) => (pick.get(x.book) ? b[i]! : a[i]!))
+    genes.map((x, i) => (pick.get(x.book) ? b[i]! : a[i]!)),
+    bookList
   );
 };
 
 // The neighbourhood of a configuration in the domain: ±1 step of each active ordinal parameter (t; n and r when the
 // family uses them) of each searchable ON book, alone (single) and jointly (joint); family and on/off stay fixed.
-export const emergencyNeighbours = (
-  d: EmergencyDomain,
-  x: unknown
-): { single: EmergencyConfig[]; joint: EmergencyConfig[] } => {
-  const { genes, plans } = plansOf(d);
-  const g = encodeEmergencyGenes(d, x);
+export const emergencyNeighbours = <B extends string = D1Book>(
+  d: EmergencyDomainOf<B>,
+  x: unknown,
+  bookList: readonly B[] = LEGACY as readonly B[]
+): { single: EmergencyConfigOf<B>[]; joint: EmergencyConfigOf<B>[] } => {
+  const { genes, plans } = plansOf(d, bookList);
+  const g = encodeEmergencyGenes(d, x, bookList);
   const dims: number[] = [];
 
   for (const p of plans) {
@@ -475,13 +524,13 @@ export const emergencyNeighbours = (
       if (p.at[name] !== undefined) dims.push(p.at[name]!);
   }
 
-  const single: EmergencyConfig[] = [];
-  const joint: EmergencyConfig[] = [];
+  const single: EmergencyConfigOf<B>[] = [];
+  const joint: EmergencyConfigOf<B>[] = [];
   const rec = (i: number, cur: number[], moved: number) => {
     if (i === dims.length) {
       if (moved === 0) return;
 
-      const c = decodeEmergencyGenes(d, cur)!;
+      const c = decodeEmergencyGenes(d, cur, bookList)!;
 
       (moved === 1 ? single : joint).push(c);
       return;
@@ -506,11 +555,11 @@ export const emergencyNeighbours = (
 };
 
 // The number of distinct effective configurations of the domain.
-export const emergencyDomainCount = (d: EmergencyDomain) => {
-  const { c, plans } = plansOf(d);
+export const emergencyDomainCount = (d: EmergencyDomainOf, bookList: readonly string[] = LEGACY) => {
+  const { c, plans } = plansOf(d, bookList);
   let total = 1;
 
-  for (const b of D1_BOOKS) {
+  for (const b of bookList) {
     const m = c.books[b];
 
     if (!m || m.mode === 'fixed') continue;
@@ -527,22 +576,26 @@ export const emergencyDomainCount = (d: EmergencyDomain) => {
 };
 
 // Every distinct effective configuration of the domain (canonical, in genome order); refuses more than `limit`.
-export const enumerateEmergency = (d: EmergencyDomain, limit = 100000): (EmergencyConfig | null)[] => {
-  const n = emergencyDomainCount(d);
+export const enumerateEmergency = <B extends string = D1Book>(
+  d: EmergencyDomainOf<B>,
+  limit = 100000,
+  bookList: readonly B[] = LEGACY as readonly B[]
+): (EmergencyConfigOf<B> | null)[] => {
+  const n = emergencyDomainCount(d, bookList);
 
   if (n > limit) throw new Error(`the domain has ${n} configurations (> ${limit})`);
 
-  const genes = emergencyGenes(d);
+  const genes = emergencyGenes(d, bookList);
   const seen = new Set<string>();
-  const out: (EmergencyConfig | null)[] = [];
+  const out: (EmergencyConfigOf<B> | null)[] = [];
   const rec = (i: number, g: number[]) => {
     if (i === genes.length) {
-      const c = canonicalEmergencyGenes(d, g);
+      const c = canonicalEmergencyGenes(d, g, bookList);
       const k = c.join(',');
 
       if (seen.has(k)) return;
       seen.add(k);
-      out.push(decodeEmergencyGenes(d, c));
+      out.push(decodeEmergencyGenes(d, c, bookList));
       return;
     }
     for (let v = 0; v < genes[i]!.levels; v++) rec(i + 1, [...g, v]);

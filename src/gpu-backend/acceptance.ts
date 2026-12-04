@@ -68,7 +68,36 @@ export interface AcceptanceRecord {
   evidence: { name: string; path: string; sha256: string; pass: boolean }[];
   blockers: string[]; // empty when ACCEPTED
   supersedes: { study: string; acceptedAt: string; sha256: string } | null;
+  // the D1-only shared-capital pool path (GPU Phase 12, protocol v6): the EXPLICIT accepted capability — the maximum and
+  // every size the evidence covers, each with emergency OFF / fixed / searchable per book. Absent (every earlier record):
+  // the record accepts no pool topology, and the official gate refuses every pool run (it is never inferred from the
+  // evaluator's code limit, the capability mask or the emergency bit)
+  poolCapability?: PoolCapability;
 }
+
+export interface PoolCapability {
+  kind: 'd1-only shared-capital pool';
+  maxBooks: number;
+  sizes: number[];
+  emergency: ('off' | 'fixed' | 'search')[];
+  topologyVersion: number;
+  candidateVersion: number;
+  protocolVersion: number;
+  datasetVersion: number;
+}
+
+// Why the record does not accept a D1-only pool of `books` books (null = accepted)
+export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number): string | null => {
+  const c = r?.poolCapability;
+
+  if (!c)
+    return 'the acceptance record in force accepts no D1-only pool topology (its evidence covers the legacy topology only)';
+  if (c.kind !== 'd1-only shared-capital pool' || !Array.isArray(c.sizes) || !Number.isInteger(c.maxBooks))
+    return 'the acceptance record carries a malformed pool capability';
+  if (!c.sizes.includes(books) || books > c.maxBooks)
+    return `a D1-only pool of ${books} book(s) is outside the accepted capability (sizes ${c.sizes.join(', ')}, maximum ${c.maxBooks})`;
+  return null;
+};
 
 export interface AcceptanceCheck {
   ok: boolean;

@@ -37,6 +37,12 @@ struct DevData {
   int S;
 };
 
+// the D1-pool dataset (v3, GPU Phase 12): up to GB_MAX_DATA_SYMS symbol slots (the legacy kernels keep DevData)
+struct DevDataN {
+  DevSym sym[GB_MAX_DATA_SYMS];
+  int S, nSym;
+};
+
 #define LD(p) __ldg(p)
 
 // ----- JavaScript Math.max / Math.min semantics (NaN propagates; +0 > −0) -----

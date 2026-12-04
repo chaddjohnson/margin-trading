@@ -27,17 +27,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import type { Door } from '../vg-d1-growth-joint/data.ts';
 import { StopRequested } from '../growth140-vgt-s8m/pool.ts';
 import {
+  type AnyDoor,
   type BatchOptions,
   type BatchReceipt,
   GpuError,
   GpuServer,
+  type PoolTask,
+  type PoolTaskResult,
   type PreparedBatch,
   type Task,
   type TaskResult
 } from './client.ts';
+import { isPoolTask } from './encode.ts';
+import { canonicalCandidate } from '../d1-pools/config.ts';
 import { HostPipeline, type PreparedParallel } from './hostPipeline.ts';
 import { CAPACITY_STATUSES, featureNames } from './layout.ts';
 import { PolicyError } from './purpose.ts';
@@ -47,7 +51,7 @@ import { type OfficialGpuSession, smiTelemetry } from './official.ts';
 export { StopRequested };
 
 export interface GpuPoolOptions {
-  door: Door;
+  door: AnyDoor; // a Priority 3 door (legacy tasks) or a D1-pool door (pool tasks, GPU Phase 12)
   session: OfficialGpuSession | null; // null: a NON-OFFICIAL pool (parity tests, benchmarks) on `server`
   server?: GpuServer; // the non-official pool's server (already loaded with the door's dataset)
   uuid?: string;
@@ -66,11 +70,17 @@ export interface GpuPoolOptions {
 }
 
 interface Pending {
-  task: Task;
+  task: Task | PoolTask;
   orig: object; // the caller's task object
-  resolve: (r: TaskResult, ms: number) => void;
+  resolve: (r: TaskResult | PoolTaskResult, ms: number) => void;
   caps: number; // capacity escalation level
 }
+
+// the books a task's emergency policies name (a legacy task: its EmergencyConfig; a pool task: its candidate's)
+const policyBooks = (t: Task | PoolTask) =>
+  Object.keys((isPoolTask(t) ? canonicalCandidate(t.pool).emergency : canonicalEmergency(t.emergency))?.books ?? {})
+    .sort()
+    .join(',');
 
 export class GpuPool {
   private queue: Pending[] = [];
@@ -292,16 +302,8 @@ export class GpuPool {
 
     try {
       const prepared: PreparedBatch | PreparedParallel = pipe
-        ? await pipe.prepare(
-            this.o.door,
-            batch.map((p) => p.task),
-            opts
-          )
-        : this.server.prepare(
-            this.o.door,
-            batch.map((p) => p.task),
-            opts
-          );
+        ? await pipe.prepare(this.o.door, batch.map((p) => p.task) as never, opts)
+        : this.server.prepare(this.o.door, batch.map((p) => p.task) as never, opts);
       const timeout = new Promise<never>((_r, reject) => {
         timer = setTimeout(
           () =>
@@ -367,9 +369,7 @@ export class GpuPool {
       const emMismatch = r.results.find((res, i) => {
         if (res.status !== 0) return false;
 
-        const want = Object.keys(canonicalEmergency(batch[i]!.task.emergency)?.books ?? {})
-          .sort()
-          .join(',');
+        const want = policyBooks(batch[i]!.task);
         const got = Object.keys(res.em).sort().join(',');
         const inRecord = Object.keys((res.record as { em?: object } | null)?.em ?? {})
           .sort()
@@ -478,18 +478,20 @@ export class GpuPool {
   // optional risk-envelope delivery) gets `{ ...record, envelope }` instead: the record's own fields unchanged, plus the
   // four envelope inputs computed on the device (TaskResult.envelope: banked-capital drawdown and trade principal loss,
   // marked and liquidation bases, in dollars).
-  async run<T>(
-    tasks: {
-      k: string;
-      quad: Task['quad'];
-      controls: Task['controls'];
-      options: Task['options'];
-      detail: boolean;
-      risk?: boolean;
-      emergency?: Task['emergency']; // the per-D1-book emergency policies (absent: the legacy task)
-    }[],
-    onResult: (task: (typeof tasks)[number], value: T, ms: number) => void
-  ): Promise<void> {
+  async run<
+    T,
+    X extends
+      | {
+          k: string;
+          quad: Task['quad'];
+          controls: Task['controls'];
+          options: Task['options'];
+          detail: boolean;
+          risk?: boolean;
+          emergency?: Task['emergency']; // the per-D1-book emergency policies (absent: the legacy task)
+        }
+      | PoolTask = Task // a D1-only pool task (GPU Phase 12; on a pool door only)
+  >(tasks: X[], onResult: (task: X, value: T, ms: number) => void): Promise<void> {
     let left = tasks.length;
 
     if (left === 0) return;

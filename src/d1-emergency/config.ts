@@ -47,6 +47,15 @@ export interface EmergencyConfig {
   books: Partial<Record<D1Book, EmergencyPolicy>>;
 }
 
+// GPU Phase 12 (research/gpu-phase12/DESIGN.md §3.3): the same versioned per-book configuration addressed to an EXPLICIT
+// list of D1 books (a D1-only pool's topology books, src/d1-pools/topology.ts). Every function below takes the list as
+// an optional last argument whose default is the two engine slots D1_BOOKS: every existing call, canonical JSON,
+// identity, key and label is byte for byte the Phase 11 one. The canonical form orders the books as the list does.
+export interface EmergencyConfigOf<B extends string = string> {
+  version: typeof EMERGENCY_VERSION;
+  books: Partial<Record<B, EmergencyPolicy>>;
+}
+
 // The initial supported parameter domain (brief §3): the sealed study's grid, exact integers.
 export const EMERGENCY_DOMAIN_V1 = {
   families: [...families] as Family[],
@@ -81,7 +90,7 @@ export const policyDomainErrors = (p: unknown): string[] => {
   return out;
 };
 
-export const emergencyErrors = (x: unknown): string[] => {
+export const emergencyErrors = (x: unknown, bookList: readonly string[] = D1_BOOKS): string[] => {
   if (!isObject(x)) return ['the emergency configuration must be an object { version, books }'];
 
   const errors: string[] = [];
@@ -89,12 +98,12 @@ export const emergencyErrors = (x: unknown): string[] => {
   for (const k of Object.keys(x)) if (k !== 'version' && k !== 'books') errors.push(`unknown key "${k}"`);
   if (x.version !== EMERGENCY_VERSION)
     errors.push(`version ${JSON.stringify(x.version)} is not supported (only ${EMERGENCY_VERSION})`);
-  if (!isObject(x.books)) errors.push('books must be an object keyed by D1 book (D1:GDX, D1:VGT)');
+  if (!isObject(x.books)) errors.push(`books must be an object keyed by D1 book (${bookList.join(', ')})`);
   else
     for (const [b, p] of Object.entries(x.books)) {
-      if (!(D1_BOOKS as readonly string[]).includes(b)) {
+      if (!bookList.includes(b)) {
         errors.push(
-          `"${b}" is not a D1 book of the evaluation (D1:GDX, D1:VGT): the policy applies to D1 books only, never to Growth`
+          `"${b}" is not a D1 book of the evaluation (${bookList.join(', ')}): the policy applies to D1 books only, never to Growth`
         );
         continue;
       }
@@ -105,29 +114,32 @@ export const emergencyErrors = (x: unknown): string[] => {
 };
 
 // Canonical form; null = OFF (absent, null, or no book ON). Throws EmergencyConfigError on anything invalid.
-export const canonicalEmergency = (x: unknown): EmergencyConfig | null => {
+export function canonicalEmergency(x: unknown): EmergencyConfig | null;
+export function canonicalEmergency<B extends string>(x: unknown, bookList: readonly B[]): EmergencyConfigOf<B> | null;
+export function canonicalEmergency(x: unknown, bookList: readonly string[] = D1_BOOKS): EmergencyConfigOf | null {
   if (x === undefined || x === null) return null;
 
-  const e = emergencyErrors(x);
+  const e = emergencyErrors(x, bookList);
 
   if (e.length) throw new EmergencyConfigError(e);
 
-  const books: EmergencyConfig['books'] = {};
+  const books: EmergencyConfigOf['books'] = {};
 
-  for (const b of D1_BOOKS) {
-    const p = (x as EmergencyConfig).books[b];
+  for (const b of bookList) {
+    const p = (x as EmergencyConfigOf).books[b];
 
     if (p !== undefined) books[b] = canonicalPolicy(p);
   }
   return Object.keys(books).length ? { version: EMERGENCY_VERSION, books } : null;
-};
+}
 
-export const isEmergencyOn = (x: unknown) => canonicalEmergency(x) !== null;
+export const isEmergencyOn = (x: unknown, bookList: readonly string[] = D1_BOOKS) =>
+  canonicalEmergency(x, bookList) !== null;
 export const policyOfBook = (c: EmergencyConfig | null, b: D1Book): EmergencyPolicy | null => c?.books[b] ?? null;
 
 // The canonical JSON ('OFF' when off).
-export const emergencyJson = (x: unknown) => {
-  const c = canonicalEmergency(x);
+export const emergencyJson = (x: unknown, bookList: readonly string[] = D1_BOOKS) => {
+  const c = canonicalEmergency(x, bookList);
 
   return c === null ? 'OFF' : JSON.stringify(c);
 };
@@ -135,8 +147,8 @@ export const emergencyJson = (x: unknown) => {
 // Identity of a configuration with emergency policies: "em1-" + 16 hex of sha256("em1#" + base id + "#" + canonical
 // JSON). The base id is the configuration's existing identity (Priority 3's quadId, RC 1's rc1-…, RC 2's rc2-…), which
 // already masks inactive genes; OFF keeps the base identity unchanged.
-export const emergencyId = (baseId: string, x: unknown) => {
-  const c = canonicalEmergency(x);
+export const emergencyId = (baseId: string, x: unknown, bookList: readonly string[] = D1_BOOKS) => {
+  const c = canonicalEmergency(x, bookList);
 
   return c === null
     ? baseId
@@ -147,19 +159,20 @@ export const emergencyId = (baseId: string, x: unknown) => {
 };
 
 // The evaluation-key suffix (archive keys, in-flight dedupe, resume): empty when OFF, so every legacy key is unchanged.
-export const emergencyKeySuffix = (x: unknown) => {
-  const c = canonicalEmergency(x);
+export const emergencyKeySuffix = (x: unknown, bookList: readonly string[] = D1_BOOKS) => {
+  const c = canonicalEmergency(x, bookList);
 
   return c === null ? '' : `|em${EMERGENCY_VERSION}:${JSON.stringify(c)}`;
 };
 
 // A readable label per book (the sealed study's logical ids, e.g. D1:GDX=E-T0975-AND-n01-r0100).
-export const emergencyLabel = (x: unknown) => {
-  const c = canonicalEmergency(x);
+export const emergencyLabel = (x: unknown, bookList: readonly string[] = D1_BOOKS) => {
+  const c = canonicalEmergency(x, bookList);
 
   return c === null
     ? 'OFF'
-    : D1_BOOKS.filter((b) => c.books[b])
+    : bookList
+        .filter((b) => c.books[b])
         .map((b) => `${b}=${logicalId(c.books[b]!)}`)
         .join(' ');
 };

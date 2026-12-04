@@ -38,8 +38,9 @@ const taskOf = (i: number, extra: Partial<Task> = {}): Task => ({
 });
 const d1At = (b: 0 | 1) => CandIn.offsets.d1! + b * D1In.size;
 
-test('protocol v5 and the capability bit: F_D1_EMERGENCY (bit 40) is supported, bits 36–39 are not', () => {
-  assert.equal(PROTOCOL_VERSION, 5);
+// GPU Phase 12: protocol v6 (batch kinds: legacy / D1 pool; the legacy layouts below are unchanged)
+test('protocol v6 and the capability bit: F_D1_EMERGENCY (bit 40) is supported, bits 36–39 are not', () => {
+  assert.equal(PROTOCOL_VERSION, 6);
   assert.equal(FEATURE.D1_EMERGENCY, 1n << 40n);
   assert.ok((SUPPORTED & FEATURE.D1_EMERGENCY) !== 0n);
   for (const b of [36n, 37n, 38n, 39n]) assert.equal(SUPPORTED & (1n << b), 0n);

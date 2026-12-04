@@ -19,7 +19,12 @@ import { type EvalOptions, growthNextOpenSupported, isEnabled, poolOptionsOf } f
 import { tieOrderOf } from '../vg-d1-growth-joint/pool.ts';
 import type { Quad } from '../vg-d1-growth-joint/space.ts';
 import { economics, resolution } from '../vg-d1-growth-joint/context.ts';
-import { type RiskConfig2, canonicalConfig2, validateAgainstGrids2 } from '../d1-risk-controls-rc2/config.ts';
+import {
+  type D1RiskControls2,
+  type RiskConfig2,
+  canonicalConfig2,
+  validateAgainstGrids2
+} from '../d1-risk-controls-rc2/config.ts';
 import {
   assertTradingParams,
   entryMethodOf,
@@ -28,7 +33,17 @@ import {
 } from '../growth-trading/riseTrading.ts';
 import { fraction as gateFraction } from '../growth-trading/entryGates.ts';
 import { fractionOf as rulesFraction } from '../growth-trading/optionalRules.ts';
-import { CandIn, D1In, FEATURE, GrowthIn } from './layout.ts';
+import { CandIn, D1In, FEATURE, GrowthIn, MAX_POOL_BOOKS, PoolIn } from './layout.ts';
+import {
+  type PoolCandidate,
+  type PoolEvalOptions,
+  canonicalCandidate,
+  isBookEnabled,
+  requirePoolSupport
+} from '../d1-pools/config.ts';
+import type { PoolDoor } from '../d1-pools/door.ts';
+import { poolOptionsOfPool, requireDoorBooks } from '../d1-pools/evaluate.ts';
+import { bookIdsOf, symbolOfBook } from '../d1-pools/topology.ts';
 import {
   type EmergencyConfig,
   type EmergencyPolicy,
@@ -243,10 +258,23 @@ export const encodeD1 = (
   policy: EmergencyPolicy | null = null
 ): D1Encoding => {
   const s = symbolOf(b) as 'GDX' | 'VGT';
-  const fr = frictionOf(o);
-  const c = canonicalConfig2(controls);
-  const p = d1StrategyParams(s, quad.d1[s]);
-  const ctl = c?.books[b];
+
+  return encodeD1Book(door, s, quad.d1[s], canonicalConfig2(controls)?.books[b], o, policy);
+};
+
+// ONE D1 book's GbD1In (GPU Phase 12: every topology's D1 slots are encoded here — the legacy engine slots through
+// encodeD1, a D1-only pool's books through encodePoolTask): the CPU's own StrategyParams (d1StrategyParams; the symbol
+// is only its label), RC 2's canonical controls of the book, the run's friction and arming, the canonical policy
+export const encodeD1Book = (
+  door: Pick<Door, 'dates'>,
+  s: string,
+  grid: Quad['d1']['GDX'],
+  ctl: D1RiskControls2 | undefined | null,
+  o: Pick<EvalOptions, 'friction' | 'd1Arm'>,
+  policy: EmergencyPolicy | null = null
+): D1Encoding => {
+  const fr = frictionOf(o as EvalOptions);
+  const p = d1StrategyParams(s as 'GDX', grid);
   const ps = ctl?.protectiveStop;
   const h = ctl?.hold;
   const g = ctl?.declineGate;
@@ -390,4 +418,120 @@ export const encodeTask = (door: Door, t: Task, id: number, rangeBase: number, e
   buf.writeDoubleLE(po.rate ?? fr.rate, off.poolRate!);
 
   return { bytes: buf, features: features | extraFeatures, ranges: [...blackouts, ...periods], books, growth };
+};
+
+// ----- the D1-only pool (GPU Phase 12, batch kind 1) -----
+
+// One evaluation of a D1-only shared-capital pool: the canonical candidate (topology, per-book D1 phenotypes, controls,
+// policies), its evaluation options, the detailed record and the risk inputs on request
+export interface PoolTask {
+  k: string;
+  pool: PoolCandidate;
+  options: PoolEvalOptions;
+  detail: boolean;
+  risk?: boolean;
+}
+
+export const isPoolTask = (t: unknown): t is PoolTask =>
+  typeof t === 'object' && t !== null && 'pool' in t && !('quad' in t);
+
+export interface EncodedPool {
+  bytes: Buffer; // GbPoolIn
+  features: bigint;
+  ranges: { first: number; last: number }[]; // blackouts, then period boundaries
+  books: string[]; // the books given to the pool (book order)
+}
+
+// one pool task → GbPoolIn (id = its index in the batch; range offsets relative to the batch's range block). Book j of
+// the topology is slot j; its symbol is the door's symbol slot (door.symbols order); the tie order is written as book
+// indices; slots beyond the topology are empty (symbol −1, tie −1, absent, disabled).
+export const encodePoolTask = (
+  door: PoolDoor,
+  t: PoolTask,
+  id: number,
+  rangeBase: number,
+  extraFeatures = 0n
+): EncodedPool => {
+  const c = canonicalCandidate(t.pool);
+  const o = t.options;
+
+  requirePoolSupport(c, o);
+  requireDoorBooks(door, c, o);
+
+  const ids = bookIdsOf(c.topology);
+
+  if (ids.length > MAX_POOL_BOOKS)
+    throw new Error(`a D1 pool of ${ids.length} books exceeds the evaluator's ${MAX_POOL_BOOKS} slots`);
+
+  const fr = frictionOf(o as EvalOptions);
+  const po = poolOptionsOfPool(door, o, t.detail);
+  const buf = Buffer.alloc(PoolIn.size);
+  const off = PoolIn.offsets;
+  let features = FEATURE.POOL | FEATURE.D1_POOL;
+  const books: string[] = [];
+
+  for (let j = 0; j < MAX_POOL_BOOKS; j++) {
+    const b = ids[j];
+
+    if (b === undefined) {
+      buf.writeInt32LE(-1, off.sym! + j * 4);
+      buf.writeInt32LE(-1, off.tie! + j * 4);
+      buf.writeInt32LE(0, off.present! + j * 4);
+      continue;
+    }
+
+    const slot = door.symbols.indexOf(symbolOfBook(c.topology, b));
+
+    buf.writeInt32LE(slot, off.sym! + j * 4);
+    buf.writeInt32LE(ids.indexOf(c.topology.tieOrder[j]!), off.tie! + j * 4);
+    if (!isBookEnabled(o, b)) {
+      buf.writeInt32LE(0, off.present! + j * 4);
+      continue;
+    }
+    buf.writeInt32LE(1, off.present! + j * 4);
+    books.push(b);
+
+    const e = encodeD1Book(
+      door,
+      symbolOfBook(c.topology, b),
+      c.d1[b]!,
+      c.controls?.[b],
+      o,
+      c.emergency?.books[b] ?? null
+    );
+
+    writeStruct(buf, off.d1! + j * D1In.size, D1In, e.values);
+    features |= e.features;
+  }
+
+  if (c.topology.tieOrder.some((b, j) => b !== ids[j])) features |= FEATURE.POOL_TIE_ORDER;
+  if (books.length < ids.length) features |= FEATURE.POOL_ENABLED;
+  if ((po.fundFrom ?? 0) !== 0) features |= FEATURE.POOL_FUND_FROM;
+  if (po.wholeShares) features |= FEATURE.POOL_WHOLE_SHARES;
+  if ((po.blackouts ?? []).length) features |= FEATURE.POOL_BLACKOUTS;
+  if ((po.periods ?? []).length) features |= FEATURE.POOL_PERIODS;
+  if (t.detail) features |= FEATURE.POOL_DETAIL;
+  if (t.risk) features |= FEATURE.RISK_METRICS;
+
+  const blackouts = (po.blackouts ?? []).map((x) => ({ first: x.first, last: x.last }));
+  const periods = (po.periods ?? []).map((p) => ({ first: p, last: p }));
+
+  if (periods.length > 16) throw new Error('more than 16 period boundaries');
+
+  buf.writeUInt32LE(id, off.id!);
+  buf.writeUInt32LE(ids.length, off.nBooks!);
+  buf.writeBigUInt64LE(features | extraFeatures, off.features!);
+  buf.writeInt32LE(po.fundFrom ?? 0, off.fundFrom!);
+  buf.writeInt32LE(po.wholeShares ? 1 : 0, off.wholeShares!);
+  buf.writeInt32LE(t.detail ? 1 : 0, off.detail!);
+  buf.writeInt32LE(t.risk ? 1 : 0, off.risk!);
+  buf.writeInt32LE(rangeBase, off.blackoutOff!);
+  buf.writeInt32LE(blackouts.length, off.blackoutN!);
+  buf.writeInt32LE(rangeBase + blackouts.length, off.periodOff!);
+  buf.writeInt32LE(periods.length, off.periodN!);
+  buf.writeDoubleLE(economics.budget, off.budget!);
+  buf.writeDoubleLE(po.rate ?? fr.rate, off.poolRate!);
+  buf.writeDoubleLE(fr.costBps, off.riskCostBps!);
+
+  return { bytes: buf, features: features | extraFeatures, ranges: [...blackouts, ...periods], books };
 };

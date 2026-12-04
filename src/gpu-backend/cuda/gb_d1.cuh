@@ -619,15 +619,13 @@ __device__ bool d1ProcessBar(const DevSym& d, D1State& st, const D1Params& p, in
   return true;
 }
 
+// THE D1 BOOK (one implementation; GPU Phase 12): the former d1Kernel body, unchanged statement for statement, on one
+// symbol's data `d`, one book's parameters `inRef`, its trade slots and its output record. Every kernel that runs D1 books
+// (the legacy d1Kernel, the D1-pool d1PoolKernel) calls this function; a D1 rule changes here only.
 // The receipt counter `executed` counts the (candidate, book) threads that ran a D1 book to its end on this device.
-__global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int nCand, GbTrade* tradesAll, int tradeCap,
-                         GbCandOut* outs, int endIndex, unsigned* executed) {
-  const int c = blockIdx.x * blockDim.x + threadIdx.x;
-  const int b = blockIdx.y;  // 0 = D1:GDX, 1 = D1:VGT
-  if (c >= nCand) return;
-
-  const GbD1In in = cands[c].d1[b];
-  GbBookOut& bo = outs[c].book[b];
+__device__ __forceinline__ void d1Book(const DevSym& d, const GbD1In& inRef, GbTrade* bookTrades, int tradeCap,
+                                       GbBookOut& bo, int endIndex, unsigned* executed) {
+  const GbD1In in = inRef;
 
   if (!in.enabled) {
     bo.nTrades = 0; bo.signals = 0; bo.firstDS = -1; bo.status = C_OK; bo.errInfo = 0;
@@ -636,7 +634,6 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
     return;
   }
 
-  const DevSym& d = data.sym[b];
   D1Params p;
   p.X = in.X; p.Y = in.Y; p.tsp = in.tsp; p.hold = in.hold; p.buffer = in.buffer; p.pullback = in.pullback;
   p.costBps = in.costBps; p.rate = in.rate; p.slipBps = in.slipBps; p.L = in.L; p.W = in.W; p.stopTenths = in.stopTenths;
@@ -666,7 +663,7 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   }
 
   D1Out o;
-  o.trades = tradesAll + ((size_t)c * 2 + b) * tradeCap;
+  o.trades = bookTrades;
   o.tradeCap = tradeCap;
 
   Tracker minute, daily;
@@ -796,5 +793,31 @@ __global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int n
   bo.emCompeting = st.emCompeting; bo.emActivations = st.emActivations; bo.emRefusedSessions = st.emRefusedSessions;
   bo.emRefusedMinutes = st.emRefusedMinutes; bo.emReleases = st.emReleases; bo.emOpenAtEnd = st.rActive ? 1 : 0;
   atomicAdd(executed, 1u);
+}
+
+// The legacy topology: D1:GDX (b = 0) and D1:VGT (b = 1) of a GbCandIn on the two-symbol dataset.
+__global__ void d1Kernel(DevData data, const GbCandIn* __restrict__ cands, int nCand, GbTrade* tradesAll, int tradeCap,
+                         GbCandOut* outs, int endIndex, unsigned* executed) {
+  const int c = blockIdx.x * blockDim.x + threadIdx.x;
+  const int b = blockIdx.y;  // 0 = D1:GDX, 1 = D1:VGT
+  if (c >= nCand) return;
+
+  d1Book(data.sym[b], cands[c].d1[b], tradesAll + ((size_t)c * 2 + b) * tradeCap, tradeCap, outs[c].book[b], endIndex,
+         executed);
+}
+
+// The D1-only pool (GPU Phase 12): book b (blockIdx.y, 0 … GB_MAX_POOL_BOOKS − 1) of a GbPoolIn on its own symbol slot of
+// the pool dataset. A slot beyond the candidate's books, or a disabled book, has enabled = 0: d1Book only zeroes its
+// record (the server validated every symbol slot before the launch; an invalid one never reads data).
+__global__ void d1PoolKernel(DevDataN data, const GbPoolIn* __restrict__ cands, int nCand, GbTrade* tradesAll, int tradeCap,
+                             GbPoolOut* outs, int endIndex, unsigned* executed) {
+  const int c = blockIdx.x * blockDim.x + threadIdx.x;
+  const int b = blockIdx.y;
+  if (c >= nCand) return;
+
+  const int sym = cands[c].sym[b];
+
+  d1Book(data.sym[sym >= 0 && sym < GB_MAX_DATA_SYMS ? sym : 0], cands[c].d1[b],
+         tradesAll + ((size_t)c * GB_MAX_POOL_BOOKS + b) * tradeCap, tradeCap, outs[c].book[b], endIndex, executed);
 }
 
