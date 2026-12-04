@@ -1,0 +1,60 @@
+{
+ "kind": "gpu-phase12 E8 npm test",
+ "t": "2026-12-04T23:30:11.538Z",
+ "command": "npm test (node --test --test-concurrency=4 src/**/*.test.ts)",
+ "totals": {
+  "tests": 2018,
+  "pass": 2011,
+  "fail": 3,
+  "cancelled": 0,
+  "skipped": 4
+ },
+ "baseline": {
+  "tests": 2003,
+  "fail": 0,
+  "source": "origin/main 53568e1e with GPU Phase 11’s record in force: 2,003 tests, 1,999 pass, 0 fail, 4 skipped (research/gpu-phase11/results/tests/npm-test.json: the same 2,003 tests before that record, failing only its 3 record-in-force tests by design)"
+ },
+ "failures": [
+  {
+   "file": "src/gpu-backend/tests/enforcement.test.ts",
+   "test": "the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not",
+   "known": false
+  },
+  {
+   "file": "src/gpu-backend/tests/policy.test.ts",
+   "test": "MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)",
+   "known": false
+  },
+  {
+   "file": "src/research-standard/tests/preflight.test.ts",
+   "test": "every study that declares an adoption passes the preflight",
+   "known": false
+  }
+ ],
+ "unexpected": [],
+ "recordInForceBeforeRecord": {
+  "tests": [
+   {
+    "file": "src/gpu-backend/tests/enforcement.test.ts",
+    "test": "the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not"
+   },
+   {
+    "file": "src/gpu-backend/tests/policy.test.ts",
+    "test": "MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)"
+   },
+   {
+    "file": "src/research-standard/tests/preflight.test.ts",
+    "test": "every study that declares an adoption passes the preflight"
+   }
+  ],
+  "staleReason": true,
+  "rule": "amendment A4: accepted only with the stale-enforcement reason; rerun after the new record must pass (results/tests/record-in-force-after.txt)"
+ },
+ "rootTsc": "exit 0",
+ "eslintGpu": [
+  "✖ 8 problems (0 errors, 8 warnings)",
+  "exit=0"
+ ],
+ "summary": "2018 tests, 2011 pass, 3 fail (0 known pre-existing, 3 record-in-force before the new record (A4), 0 unexpected), 4 skipped",
+ "pass": true
+}
