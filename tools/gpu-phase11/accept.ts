@@ -300,13 +300,17 @@ for (const [name, file] of [
   ['A4-EM emergency mini-optimization serial path (host workers 0) = 8', 'compare/emmini-w0-vs-w8.json'],
   ['A4-EM emergency mini-optimization stopped (exit 75) + resumed = uninterrupted', 'compare/emmini-stopped-resumed-vs-ref.json'],
   ['A4-EM emergency mini-optimization SIGKILLed + resumed = uninterrupted', 'compare/emmini-killed-resumed-vs-ref.json'],
-  ['A4-EM emergency mini-optimization with the FIXED adopted policy: CPU = GPU', 'compare/emmini-fixed-gpu-vs-cpu.json']
+  ['A4-EM emergency mini-optimization with the FIXED adopted policy: CPU = GPU (its whole search space: N/original + the 6 seeded bases)', 'compare/emmini-fixed-gpu-vs-cpu.json']
 ] as const) {
   const f = R(file);
   const s = read<{ identical: boolean; envelopesStripped: number | null; a: { backend: string }; b: { backend: string }; archivedEvaluations: { a: number } }>(f);
   const gpuSide = `${s?.a.backend ?? ''} ${s?.b.backend ?? ''}`;
 
-  gate(name, f, !!s && s.identical && gpuSide.includes(final16) && s.envelopesStripped === null && s.archivedEvaluations.a >= 40, s ? `identical ${s.identical}, evaluations ${s.archivedEvaluations.a}, backends ${gpuSide}` : 'missing');
+  // Amendment A3: the mixed-domain arms need >= 40 archived evaluations; the FIXED arm searches only `base`, whose space
+  // has exactly 7 points (N/original + the job's default 6 seeded bases): it must evaluate all of them
+  const enough = file.includes('emmini-fixed') ? s?.archivedEvaluations.a === 7 : (s?.archivedEvaluations.a ?? 0) >= 40;
+
+  gate(name, f, !!s && s.identical && gpuSide.includes(final16) && s.envelopesStripped === null && enough, s ? `identical ${s.identical}, evaluations ${s.archivedEvaluations.a}, backends ${gpuSide}` : 'missing');
 }
 for (const [name, file, min] of [
   ['Q1 qualification and ranking parity on the risk mini archives (both policies, every evaluation; CPU = GPU)', 'qualify/mini-risk.json', 20_000],
@@ -387,7 +391,7 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const p = R('tests/strategy-lab-portfolio-parity.json');
   const x = read<{ pass: boolean; summary: string }>(p);
 
-  gate('E7 Strategy Lab portfolio parity: every catalog candidate (the five Priority 6 pooled candidates, New L0 among them, and N/original) = its sealed records (runners under --no-maglev)', p, !!x && x.pass, x ? x.summary : 'missing');
+  gate('E7 Strategy Lab portfolio parity: every catalog candidate (the five Priority 6 pooled candidates, New L0 among them, N/original and N/emergency) = its sealed records (runners under --no-maglev)', p, !!x && x.pass, x ? x.summary : 'missing');
   const f = R('tests/npm-test.json');
   const s = read<{ pass: boolean; summary: string; rootTsc: string }>(f);
 

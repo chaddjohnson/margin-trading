@@ -144,11 +144,31 @@ const check = (name: string, pass: boolean, detail: unknown) => {
   const ownOk = own.every(
     (x) => (x.status === 'protected' || x.status === 'untracked or modified in Git') && x.mode === '444'
   );
+  // Amendment A3: seal-protect.ts --check exits 1 iff a seal is 'writable (verified)' (its line `process.exitCode`). This
+  // worktree's baseline already had 6 such seals (research/d1-gdx-emergency-protection/, checked out 0664 because the
+  // main checkout the worktree's mode mirror reads is on a branch without that study), so the exit status must be the
+  // one the counts imply (a crash or any other status fails), and every writable seal of another study must be
+  // unchanged since before the baseline: its inode change time (any chmod or write updates it) precedes the baseline
+  // check's own time.
+  const baseT = Date.parse(
+    (JSON.parse(fs.readFileSync(path.join(B, 'seals-check.txt'), 'utf8').split('\n')[0]!) as { t: string }).t
+  );
+  const writable = others
+    .filter((x) => x.status === 'writable (verified)')
+    .map((x) => ({ file: x.file, mode: x.mode, ctime: fs.statSync(path.join(repoRoot, x.file)).ctime.toISOString() }));
+  const writableOk = Number.isFinite(baseT) && writable.every((x) => Date.parse(x.ctime) < baseT);
+  const statusOk = r.status === (line.writableVerified! > 0 ? 1 : 0);
 
   check(
     'sealed-file protection as at baseline (read-only check; other studies = baseline, own seals verified 0444)',
-    r.status === 0 && keys.every((k) => line[k] === (base[k] ?? 0)) && ownOk,
-    { others: Object.fromEntries(keys.map((k) => [k, [base[k] ?? 0, line[k]]])), own }
+    statusOk && keys.every((k) => line[k] === (base[k] ?? 0)) && ownOk && writableOk,
+    {
+      others: Object.fromEntries(keys.map((k) => [k, [base[k] ?? 0, line[k]]])),
+      own,
+      exitStatus: r.status,
+      baselineCheckT: new Date(baseT).toISOString(),
+      writableOthers: writable
+    }
   );
 }
 // the B4/B5 forward freeze

@@ -53,3 +53,39 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
     step log's sha256), the step log, the chain log through step 37 and the two diagnostic
     scripts (`diagnostic-census-*.ts.txt`).
   - **Effect:** the chain resumes with `START=37`, which reruns EM2 and continues. Steps 1–36 are not rerun.
+- **A3 (2026-12-04T03:10Z, gates A4-EM (fixed arm), E7 and E10, after the chain completed; defects of the generator and of two
+  record tools adapted from Phase 9, found by `accept.ts --dry-run` before the record; no test, engine, port or data
+  defect).**
+  - **What happened:** the chain completed at 03:06:02Z (step 43 rc 0). The dry run of the generator reported
+    NOT_ACCEPTED with exactly three blockers; every other gate passed.
+  - **A4-EM, fixed arm (generator):** `compare/emmini-fixed-gpu-vs-cpu.json` is identical (7 = 7 archived evaluations, 0
+    differing) but the generator applied the mixed arms' minimum of 40 archived evaluations to it. The fixed arm
+    searches only the `base` gene (PROTOCOL.md §6 steps 26–33: "fixed: only base is searched"), whose space has exactly
+    7 points (N/original + the job's default 6 seeded bases). The run evaluated all 7, so 40 was unattainable. **Change:**
+    the fixed arm must evaluate its whole 7-point space (exactly 7); the mixed arms keep >= 40.
+  - **E7 (tests-record.ts):** the portfolio parity log says "ALL VERIFIED", `allVerified` is true and all 7 catalog
+    candidates are verified, N/emergency included (net 481,378.60, minute DD 21,550.66: the brief's figures). The record
+    tool still required Phase 9's count of **6** candidates. N/emergency joined the catalog in merge `08b86cca`, before
+    this study's base `9a73a4ec`. **Change:** 7 candidates, all verified, N/original **and** N/emergency named; the
+    generator's gate text names N/emergency.
+  - **E10 (integrity.ts):** 4 of 5 checks passed. The sealed-file check failed only on `seal-protect.ts --check`'s exit
+    status, which is 1 iff any seal is "writable (verified)". The baseline (21:34:04.546Z, before anything was sealed)
+    already counted **6** such seals, all of `research/d1-gdx-emergency-protection/` (gates.json, MANIFEST.json,
+    vintage.json, development-freeze.json, authorization.json, validation-record.json; contents verified against their
+    seals). Git checked them out 0664 at the worktree's creation, because the main checkout that the worktree's mode
+    mirror reads is on a branch without that study. Every count equals the baseline's. The two requirements "exit 0"
+    and "counts = baseline" therefore contradicted each other. **Change:** the exit status must be the one the counts
+    imply (a crash or any other status still fails), the counts must equal the baseline's as before, and every
+    writable seal of another study must have an inode change time (updated by any chmod or write) before the baseline
+    check's time. The six were last changed at 2026-12-03T20:41:59Z, the worktree checkout. Nothing was chmodded:
+    the campaign stays read-only towards other studies.
+  - **Checked before the rerun (read-only, on the files on disk):** fixed arm 7/7, identical; 7 candidates verified; 6
+    writable seals of other studies, all changed before the baseline; own seals 0444.
+  - **Tool sha256 now:** `accept.ts` `692829a600f7cf8b…`, `tests-record.ts` `c058801e6da6604f…`, `integrity.ts`
+    `854bde5384540177…`. Nothing else changed: no other criterion, count, test, expectation, tolerance or evaluation
+    code.
+  - **Results that existed:** steps 1–43, kept. Step 43's records are preserved in `results/superseded/tests-attempt-1/`
+    (`tests/`, `integrity/`: `integrity.json` `eb309bcc…`, `strategy-lab-portfolio-parity.json` `c3fa4b24…`), with the
+    chain log through step 43 and the dry run's output.
+  - **Effect:** the chain resumes with `START=43`, which reruns E7–E10 (`chains/tests.sh`). Steps 1–42 are not rerun.
+    The record is then generated (`accept.ts`).

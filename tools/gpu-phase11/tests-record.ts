@@ -133,14 +133,17 @@ const pp = fs.existsSync(path.join(D, 'portfolio-parity.json'))
   : null;
 const ppLog = txt('portfolio-parity.txt');
 // GPU Phase 9: the catalog has six candidates since Assignment 1 (the five Priority 6 candidates and N/original); every
-// one must be verified, N/original included
+// one must be verified, N/original included. Amendment A3: seven since the N/emergency merge (08b86cca, before this
+// study's base 9a73a4ec); N/emergency must be verified too
 const ppResults = (pp?.results as { id?: string; status?: string }[] | undefined) ?? [];
 const ppPass =
   ok('portfolio-parity.txt') &&
   /ALL VERIFIED/.test(ppLog) &&
   pp?.allVerified === true &&
-  ppResults.length === 6 &&
+  ppResults.length === 7 &&
+  ppResults.every((r) => r.status === 'verified') &&
   ppResults.some((r) => r.id === 'n-original' && r.status === 'verified') &&
+  ppResults.some((r) => r.id === 'n-emergency' && r.status === 'verified') &&
   /node --no-maglev /.test(ppLog); // npm echoes the script line
 
 writeJson(path.join(D, 'strategy-lab-portfolio-parity.json'), {
