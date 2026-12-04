@@ -89,3 +89,15 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
     chain log through step 43 and the dry run's output.
   - **Effect:** the chain resumes with `START=43`, which reruns E7–E10 (`chains/tests.sh`). Steps 1–42 are not rerun.
     The record is then generated (`accept.ts`).
+- **A4 (2026-12-04T03:24Z, gates E3 and E4, a consequence of A3; no new defect).**
+  - **What happened:** after A3's step-43 rerun passed and the evidence was committed (`de37b97a`), a second generator
+    dry run gave exactly two blockers. E3 (negative, 95/95) and E4 (tamper, 27/27) both passed, but at `302f0de4`,
+    before A3. Gate E3/E4 requires the suites to have run on the **final pinned files**. The generator
+    `tools/gpu-phase11/accept.ts` is itself in the policy pin set (`policySources([...ENFORCEMENT_EXTRAS, generator])`),
+    and A3 changed it.
+  - **The change:** none to any file. Steps 39–43 run again on the current pins. The chain only resumes from a step to
+    its end, so A6, P2 and E7–E10 run again too (as in Phase 9's A1).
+  - **The earlier outputs of steps 39–43 are preserved** in `results/superseded/steps-39-43-before-a3-pins/` (`policy/`,
+    `sustained/`, `throughput/`, `tests/`, `integrity/`; the chain log; the second dry run's output). Each passed its
+    own checks.
+  - **Effect:** the chain resumes with `START=39`. Steps 1–38 are not rerun.

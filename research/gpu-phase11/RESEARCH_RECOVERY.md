@@ -2,12 +2,12 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T03:10Z (clock, UTC). **Status: INCOMPLETE** — chain complete through step 43; step 43 rerunning after amendment A3; then the generator.
+- **Updated:** 2026-12-04T03:24Z (clock, UTC). **Status: INCOMPLETE** — steps 39–43 rerunning on the final pinned files (amendment A4); then the generator.
 - **Protocol:** `PROTOCOL.md` (its sha256 in `STANDARD_ADOPTION.json`; frozen by `results/protocol-freeze.json` when
-  written). Amendment head: A3.
+  written). Amendment head: A4.
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/d1-emergency-gpu`, branch `feature/d1-emergency-gpu`
   (integration checkpoint: `docs/integrations/2026-12-03-d1-emergency-gpu/WORK_RECOVERY.md`).
-- **Running:** `p11chain-final` (systemd user unit; `results/logs/final/chain.txt`), resumed `START=43` (after A3; earlier `START=37` after A2, `START=4` after A1).
+- **Running:** `p11chain-final` (systemd user unit; `results/logs/final/chain.txt`), resumed `START=39` (after A4; `START=43` after A3, earlier `START=37` after A2, `START=4` after A1).
 - **Next step:** watch the chain to its end; a failed step → an amendment and `START=<n>`; then `accept.ts` (RUN_COMMANDS.md).
 
 ## Stage table
