@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T00:56Z (clock, UTC). **Status: INCOMPLETE** — pre-checks complete (all pass); protocol frozen 2026-12-03T21:48:20Z (`b88c41f5…`); the GPU Phase 11 campaign is running (steps 1–4 passed; amendment A1 on gate D1's tool); integration docs drafted (REPORT, CAPABILITY_MATRIX, TEST_COVERAGE, RUN_COMMANDS, scripts/bundle.sh).
+- **Updated:** 2026-12-04T04:29Z (clock, UTC). **Status: INCOMPLETE** — GPU Phase 11 ACCEPTED (record `475b224d…`, pin written); docs and reports written; next: merge into `main`.
 - **Brief:** `BRIEF.md` in this directory (verbatim copy of the user's upload; sha256
   `0ad048a6bc5b9685f70cdac568b80a5af8b339da1e3a758ad08ef12ae8d21504`, 147 newline-terminated lines, read in full
   through §10).
@@ -10,10 +10,10 @@
   branch `feature/d1-emergency-gpu` from `main` `9a73a4ec75891d73dcc61b55647b76cfc1f34d5d` (= `origin/main`, verified
   2026-12-03T20:38Z). The main checkout `/home/chad/projects/margin-trading` stays on
   `research/multi-security-d1-pool` (`e96ec5ca`, complete; its sealed files are 0444) and is never written.
-- **Running:** `p11chain-final` (systemd user unit, `research/gpu-phase11/results/logs/final/chain.txt`), resumed `START=4` at 00:55Z.
-- **Next step:** watch the chain (study checkpoint `research/gpu-phase11/RESEARCH_RECOVERY.md`); then `accept.ts`, commit
-  the record, out-of-band pin, post-record checks, docs (REPORT §3–5, VERIFICATION, README/CLAUDE.md/ROADMAP status),
-  merge to `main`, final-main verification, push, ZIP (`scripts/bundle.sh`), worktree removal.
+- **Running:** nothing.
+- **Next step:** verify `origin/main` = `9a73a4ec`; `--no-ff` merge of `feature/d1-emergency-gpu` into `main` (commit-tree,
+  as the N/emergency integration did); verify on the merged tree; push `main` and the feature branch; closing checkpoint;
+  ZIP (`scripts/bundle.sh`); remove the worktree and scratch directories.
 
 ## Environment
 

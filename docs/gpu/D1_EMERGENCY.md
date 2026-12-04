@@ -1,6 +1,6 @@
 # The per-D1-book emergency principal-loss protection on the official GPU path
 
-Since GPU Phase 11 (2026-12-03; `research/gpu-phase11/`, integration report
+Since GPU Phase 11 (accepted 2026-12-04, record `475b224d…`, binary gb11 `2607f2bf…`; `research/gpu-phase11/`, integration report
 `docs/integrations/2026-12-03-d1-emergency-gpu/REPORT.md`) the emergency protection that N/emergency adopted on D1·GDX is a
 **first-class, opt-in capability of the official GPU evaluator for every D1 book** of the accepted topology. Nothing is
 enabled by default: every existing study, phenotype, genome and protocol runs exactly as before.
@@ -91,7 +91,7 @@ const domain = withEmergencyDomain(assignment3Domain(grid), grid, emDomain); // 
 ```bash
 # inherit: merge main into a research branch (no conflict expected unless it edits src/gpu-backend/), then verify
 git merge --no-ff main
-tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <the record's sha256 from the handoff> --binary research/gpu-phase11/build/gb11 --rebuild --device
+tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3 --binary research/gpu-phase11/build/gb11 --rebuild --device
 npm run research-preflight -- --study research/<study>
 # engineering parity (non-official) of a few emergency subjects on a door
 GPU_POLICY_PURPOSE=parity-test node --no-maglev --expose-gc --experimental-transform-types tools/gpu-phase11/parity.ts \

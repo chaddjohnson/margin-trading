@@ -12,7 +12,7 @@ fixed-seed engineering mini-optimizations; nothing was selected, promoted or dep
 | Record in force at the start | GPU Phase 9 `9ebb33ce8620dead…` (binary gb9 `36dcc251…`), VERIFIED in the worktree before any change |
 | Engineering branch | `feature/d1-emergency-gpu` (temporary worktree `/home/chad/.local/share/margin-trading-worktrees/d1-emergency-gpu`; the main checkout stayed on the completed multi-security study and was never written during the work) |
 | Baseline tests (the worktree, read-only data) | `npm test` 1,974 / 1,969 pass / 1 fail (the vintage registry) / 4 skipped |
-| Final | ⟨§5⟩ |
+| Final | GPU Phase 11 **ACCEPTED** 2026-12-04T04:18:55Z: record `475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3`, binary gb11 `2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c` (reproducible), out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase11-475b224d.json`; supersedes Phase 9's `9ebb33ce…`. `npm test` with the record in force: 2,003 / 1,999 pass / **0 fail** / 4 skipped. Merge into `main`: §5.3 |
 
 ## 2. What was built
 
@@ -64,11 +64,92 @@ fixed-seed engineering mini-optimizations; nothing was selected, promoted or dep
 | Identity | `gep1-…` (configuration `gep1-8776bac1b9faf51a`) | `em1-…` of the record; the overlay maps losslessly (`emergencyOfOverlay`) |
 | Diagnostics | the overlay ledger (funded / virtual, episodes) | per-book `emergencyDiagnostics` (same content, any book) and the record counters |
 
-## 3. Acceptance ⟨filled after the campaign⟩
+## 3. Acceptance (GPU Phase 11, `research/gpu-phase11/`)
 
-## 4. Real-data anchors (brief §6) ⟨filled after the campaign⟩
+Protocol frozen 2026-12-03T21:48:20Z (`results/protocol-freeze.json` `b88c41f5…`, commit `4ac1c9f8`); the 43-step chain
+`chains/final.sh` ran 2026-12-03T21:48:26Z → 2026-12-04T04:17:53Z on the final binary; the generator wrote the record at
+04:18:55Z with **53 of 53 gates PASS** (`results/accept-generator.log.txt`).
 
-## 5. Tests, gates, merge ⟨filled after the campaign⟩
+| Gate | Evidence | Result |
+|---|---|---|
+| B1 | `results/final-binary.json` | gb11 `2607f2bf…` reproducible; kernels differ from gb9 by design |
+| A1 | `results/parity/final/SUMMARY.json` | 112 runs, **209,773 subjects** (205,296 seeded random genomes; 64,624 with per-D1-book emergency policies over the whole supported domain), 28 doors incl. the 8 fixtures and the 8 one-ulp boundary doors, 19 option sets, 464 determinism runs, 105,761 envelopes: **0 mismatches**; every coverage check true (every family, both books, every counter observed, every door and window, every option set, exit reasons) |
+| D1 | `results/dataset-identity.json` | 38/38 named real-data runs and 34/34 emergency real-data runs: GPU dataset = Phase 9's (after A1) |
+| A2 | `results/parity/finalists.json` | 48 sealed C24 finalists: CPU = GPU = sealed figures |
+| R1–R3 | `results/risk-parity/` | edge D21 4,000, edge D24 4,000, finalists D24 384, random D19 4,000: 0 differing records / envelopes / rankings |
+| R4 | `results/risk-parity/em-*.json` | with emergency policies: random D19 4,800 (base, slip 25, next-open), finalists D24 288 (base, cost 10, rate 14): 0 differing |
+| A3 | `results/compare/a3-*.json`, `a2-*.json` | Assignment 3 C19 broad1 replay (64 lanes, 1,242,714 evaluations; 10.1× faster than sealed CPU), with risk (8.7×), Assignment 2 base (128 lanes, 2,196,920; 6.5×): identical to the sealed records |
+| A4 | `results/compare/mini-*.json` | 9/9 identical (16 lanes, 30,749 evaluations): CPU = GPU, w1 = w0 = w8, stop 75 + resume, SIGKILL + resume, risk, two concurrent jobs |
+| A4-EM | `results/compare/emmini-*.json` | 5/5 identical: mixed domain (184 evaluations) CPU = GPU, w0 = w8, stop + resume, SIGKILL + resume; fixed N/emergency policy (its whole 7-point space) CPU = GPU |
+| Q1, Q2 | `results/qualify/` | 30,749 and 184 evaluations: both risk policies' qualification and orders CPU = GPU |
+| EM1 | `results/anchors/anchors.json` | §4 |
+| EM2 | `results/boundary/census.json` | 1,633 planted lows (at / one ulp above / one ulp below L_e, entry session and the next): 430 triggers at the target minute, **all filled at exactly L_e**; 189 lows one ulp above held, **0 triggered**; 0 bad (after A2) |
+| A5 | `results/sanitizer-final/` | memcheck, racecheck, initcheck, synccheck: 0 errors, 97 subjects (64 with policies), all = CPU |
+| A6 | `results/sustained/` | two concurrent processes × 32 min: 48 rounds and 1,572,864 evaluations each, parity 2,304/0, repeat 6,144/0, 0 failures |
+| E3, E4 | `results/policy/` | negative 95/95 (22 emergency cases), tamper 27/27 (T24–T27 emergency), on the final pins |
+| P2 | `results/throughput/throughput.json` | §3.1 |
+| E7–E10 | `results/tests/`, `results/integrity/` | npm test (only the 3 record-in-force failures before the record), root tsc 0, Strategy Lab typecheck / lint / Vitest 339 / build / Playwright 84, portfolio parity 7/7 (N/emergency included), integrity 5/5 |
+| S0–S2, A0, P1, P5 | the generator | superseded record, declared change exactly, carried set (A10 ×4, E2), --no-maglev everywhere, policy text, policy tests |
+
+**Amendments** (`research/gpu-phase11/AMENDMENTS.md`; each preserved its failed attempt in `results/superseded/`): **A1**
+gate D1's adapted tool also compared the synthetic boundary doors with Phase 9 (none exist there); **A2** the census
+identified a target's position without its entry bar, so a position moved by another planted low was mistaken for it
+(the engine behaved correctly); **A3** three defects of the generator and record tools found by the dry run (the fixed
+A4-EM arm's 40-evaluation minimum on a 7-point space; Phase 9's 6-candidate catalog count; the seal check's exit status
+against a baseline with 6 writable seals of `research/d1-gdx-emergency-protection/`); **A4** E3/E4 rerun on the final
+pins because the generator is pinned. None changed a criterion, tolerance, the engine, the port or any data.
+
+### 3.1 Throughput (P2, report-only; D24, 8,192 tasks × 3, 8 host workers)
+
+| Topology | OFF evaluations/s | ON, both books | ON, D1·GDX only | wall ON/OFF (both) | D1 kernel ON/OFF |
+|---|---|---|---|---|---|
+| Joint (two D1 + Growth) | 1,420 | 1,404 | 1,414 | 1.012 | 1.276 |
+| Multi-security D1 (D1 books only) | 2,235 | 1,999 | 1,994 | 1.120 | 1.284 |
+
+The emergency path costs ~28 % in the D1 kernel (the level bisection, the restriction state); end to end ~1 % on the
+joint topology (Growth dominates) and ~11–12 % on the D1-only topology.
+
+## 4. Real-data anchors (brief §6; gate EM1, `research/gpu-phase11/results/anchors/anchors.json`)
+
+At each endpoint the production overlay replay (Strategy Lab's path), the generic CPU reference and the GPU are
+identical: records, books, pool, envelopes and emergency counters. The generic run reproduces the sealed study's
+details (sha256 equal to the pins), and the data prefixes equal the study's pins.
+
+| Endpoint | N/original | N/emergency | N/emergency minute DD | Funded lots | Emergency exits (funded / virtual) | Restrictions (released / open) |
+|---|---|---|---|---|---|---|
+| 2024-12-31 (DEV) | 388,031.02 | 388,031.02 | 19,459.83 | 32, all unchanged | 1 (0 / 1) | 1 (1 / 0) |
+| 2026-10-30 (VAL) | 482,700.73 | 481,378.60 | 21,550.66 | 44, lot 40 altered | 2 (1 / 1), 1 gap | 2 (2 / 0) |
+| 2026-12-01 (FINAL) | 477,002.83 | 482,155.86 | 21,550.66 | 46: 44 unchanged, lots 40 and 45 altered | 3 (2 / 1), 1 gap | 3 (3 / 0) |
+| 2026-11-20 (open-restriction check) | 475,339.99 | 480,493.03 | — | — | 3 | 3 (2 / **1 open**) |
+
+Events: 2022-07-05 virtual-only exit (trade 27, refused by the pool: the slot was held by D1·VGT lot 20; arms the
+restriction); 2026-07-17 lot 40 gap exit at the open (−10,436.07 instead of −9,113.94); 2026-11-18 lot 45 exit at
+exactly 9.75 % (−9,750.00 instead of −16,225.15); at 2026-11-20 the restriction after lot 45 is open. These are the
+brief's figures exactly.
+
+## 5. Tests, gates, merge
+
+### 5.1 Tests
+
+| Suite | Baseline (`9a73a4ec`, the worktree) | Final (record in force) |
+|---|---|---|
+| `npm test` | 1,974 / 1,969 pass / 1 fail (vintage registry) / 4 skipped | **2,003 / 1,999 pass / 0 fail / 4 skipped** (29 new tests; the vintage failure repaired) |
+| Record-in-force subset (merge gate, independent re-verification, every study's preflight, emergency, overlay, datasets) | — | 115 / 115 |
+| Root `tsc` | 0 errors | 0 errors |
+| Strategy Lab | — | typecheck, lint, Vitest 339/339, build, Playwright 84 passed / 0 failed (campaign E9) |
+| Study preflights | 33 | 34/34 PASS (incl. `gpu-phase11`) |
+
+### 5.2 Post-record checks (`research/gpu-phase11/results/post-record/`)
+
+`verify-acceptance.sh --expect-record-sha256 475b224d… --binary research/gpu-phase11/build/gb11 --rebuild --device`:
+VERIFIED (19 PASS, reproducible rebuild, device). The live official gate: pilot domain on D24 open (35 features, 18/18
+parity subjects); **an emergency search domain** (both D1 books, the whole supported domain, OFF allowed) open (36
+features incl. `F_D1_EMERGENCY`, 33/33 parity subjects incl. the precommitted emergency subjects); N/emergency's fixed
+policy open (36, 33/33); without `--no-maglev` and with purpose `diagnostic` refused (exit 3).
+
+### 5.3 Merge into `main`
+
+See the closing checkpoint (`WORK_RECOVERY.md`) and `VERIFICATION.md` §3.
 
 ## 6. Supported and unsupported (see `CAPABILITY_MATRIX.md`)
 

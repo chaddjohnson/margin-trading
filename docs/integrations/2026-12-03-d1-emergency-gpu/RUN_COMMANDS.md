@@ -6,8 +6,8 @@ official study needs the user's authorization, its own protocol and the prefligh
 ## Verify the inherited acceptance
 
 ```bash
-sha256sum config/gpu-backend/acceptance.json        # the GPU Phase 11 record (sha256 in REPORT.md §3 and the handoff)
-tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <record sha256> --binary research/gpu-phase11/build/gb11 --rebuild --device
+sha256sum config/gpu-backend/acceptance.json   # 475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3 (GPU Phase 11)
+tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3 --binary research/gpu-phase11/build/gb11 --rebuild --device
 node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test \
   src/gpu-backend/tests/policy.test.ts src/gpu-backend/tests/enforcement.test.ts src/d1-emergency/tests/*.test.ts
 ```

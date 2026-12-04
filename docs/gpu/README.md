@@ -1,10 +1,12 @@
 # GPU evaluator — operations guide
 
 How to build, verify, run and troubleshoot the CUDA evaluator on Apollo (RTX 5090). Acceptance status: see
-`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-11-28 written by `research/gpu-phase9/` — the
-research-date-boundaries integration: the FULL door as a verified byte prefix and the loaders' bounds, a full checklist
-§2 cycle on its own binary `research/gpu-phase9/build/gb9`, kernels byte-identical to gb7, every real-data door's GPU
-dataset equal to Phase 7's; it supersedes `research/gpu-phase7/` — the risk-envelope delivery on
+`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-12-04 written by `research/gpu-phase11/` — the
+per-D1-book emergency principal-loss protection as an opt-in capability (protocol v5, `F_D1_EMERGENCY`; usage
+[D1_EMERGENCY.md](D1_EMERGENCY.md)), a full checklist §2 cycle on its own binary `research/gpu-phase11/build/gb11`
+`2607f2bf…`, record `475b224d…`, every real-data door's GPU dataset equal to Phase 9's; it supersedes
+`research/gpu-phase9/` — the research-date-boundaries integration on `research/gpu-phase9/build/gb9` — which superseded
+`research/gpu-phase7/` — the risk-envelope delivery on
 `research/gpu-phase7/build/gb7` — which superseded `research/gpu-phase6/` — the
 enforcement-only re-acceptance for the Maglev protection beyond the official path and the automatic job isolation, which
 carries the evaluation evidence of `research/gpu-phase5/`, which
