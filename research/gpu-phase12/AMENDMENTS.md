@@ -62,3 +62,7 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
     fixed tree, so every A1/PA run shares one commit; the frozen chain scripts are not edited. Before the resume, the
     complete pool section of `parity.sh` was pre-checked outside `results/` (`cache/precheck/parity-a1/`) with the
     fix; its result is recorded below.
+  - **Pre-check result (outside `results/`, not evidence; 2026-12-04T14:05:51Z → 15:00:49Z, fix committed in 625db75b):**
+    all 139 pool runs of `parity.sh` passed; `tools/gpu-phase12/pool-parity-summary.ts` on them: pass, 118,336
+    evaluations (118,144 unique), 0 mismatches, 153 refused by both, determinism 14,304/14,304, every predeclared PA
+    coverage check true. The campaign evidence is the rerun of step 2.
