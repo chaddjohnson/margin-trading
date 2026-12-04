@@ -2,12 +2,13 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T10:50:29Z (clock, UTC). **Status: INCOMPLETE** — implementation, integration and capacity decision done (FIVE books, bounded kernel); acceptance tooling adapted and pre-checked; protocol written (`research/gpu-phase12/PROTOCOL.md`, NOT yet frozen); full `npm test` pre-check running.
+- **Updated:** 2026-12-04T10:56:32Z (clock, UTC). **Status: INCOMPLETE** — protocol FROZEN (`research/gpu-phase12/results/protocol-freeze.json` sha256 `d6e5cbacbaced3534f0e3e0d07ae2056b2c243ffaacf307f0ef93aa995184a34`, commit 707758de; freeze commit e24275ab); the acceptance campaign `chains/final.sh` is RUNNING.
 - **Brief:** `BRIEF.md` here = `research/gpu-phase12/brief/BRIEF.md` (sha256 `70438ffad737a208e2adbae1b5679926ab3c1c5723e744fdbe39916cdc2ad756`, 161 lines, read in full).
 - **Design / engineering protocol:** `research/gpu-phase12/DESIGN.md` (sha256 `11135375d88648e0a98feb358ec959fa571996d4cd00f9da043751400a42511b`). Amendments: `research/gpu-phase12/AMENDMENTS.md` (none yet).
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`, branch `feature/gpu-d1-pools-5` from `origin/main` `53568e1e3d61a0a12e59629427c7459dfb958c31`. The main checkout `/home/chad/projects/margin-trading` stays on `research/multi-security-d1-pool` (`e96ec5ca`) and is NEVER written.
-- **Running:** unit `gpup12-pre-npmtest` (full npm test pre-check, log `research/gpu-phase12/cache/precheck/npm-test.log.txt`).
-- **Next step:** check the npm test pre-check; commit; `python3 -I tools/gpu-phase12/protocol-freeze.py`; launch `chains/final.sh` (RUN_COMMANDS.md).
+- **Running:** systemd user unit `p12chain-final` (started 2026-12-04T10:56:01Z, `START=1`), log `research/gpu-phase12/results/logs/final/chain.txt`; each step runs in its own `gpup12-*` sub-unit with its log in `results/logs/final/` (parity runs in `results/logs/parity/`). Finished cleanly iff the chain log ends with `chain final complete`; a failure prints `FAILED: <step>` and the unit exits 1. Check with `systemctl --user is-active p12chain-final` and `tail results/logs/final/chain.txt`. NEVER relaunch while it is active; never edit `chains/*.sh` while it runs.
+- **Resume semantics:** fail-fast; resume at the failed step n with `START=n` (RUN_COMMANDS.md step map; jobs refuse re-creation, JOB_EXISTS — a failed step's partial outputs are moved to `results/superseded/` under an amendment first).
+- **Next step:** when the chain completes: `tools/n-emergency/sandbox.sh $NODE --no-maglev --experimental-transform-types tools/gpu-phase12/accept.ts`, commit the record, pin it out of band, post-record checks (RUN_COMMANDS.md).
 
 ## Environment
 
@@ -32,8 +33,8 @@
 | 5 N = 3, 4, 5 end to end + emergency | complete (engineering, gb12-wip) | real D19 five books 480/480 + determinism; synthetic N=3/4/5 3,600/3,600; poolmini GPU=CPU |
 | 6 Benchmarks + capacity decision | complete | research/gpu-phase12/CAPACITY_DECISION.md: five accepted target, bounded kernel; legacy -1.3..+0.3 % |
 | 7 Official integration (Lab, gate, domain, capability) + engineering runner | integration complete (38644446); runner = poolmini jobs + post-record live gate `tools/gpu-phase12/live-gate-pool.ts` | |
-| 8 Acceptance tooling, pre-checks, protocol freeze | tooling committed 32f496f5; pre-checks done (below); freeze pending | baseline captured (`results/baseline/`, base 53568e1e, 34 studies); archives restored (`results/restore/restore-record.json`); edge subjects D21 `1130d8b0…`, D24 `401b0000…`; adoption manifest + preflight PASS |
-| 9 Acceptance campaign, record | not started | |
+| 8 Acceptance tooling, pre-checks, protocol freeze | complete: tooling 32f496f5 + 707758de; pre-checks (below); freeze e24275ab (`d6e5cbac…`) | baseline captured (`results/baseline/`, base 53568e1e, 34 studies); archives restored (`results/restore/restore-record.json`); edge subjects D21 `1130d8b0…`, D24 `401b0000…`; adoption manifest + preflight PASS |
+| 9 Acceptance campaign, record | running since 2026-12-04T10:56:01Z (unit p12chain-final, 61 steps) | |
 | 10 Docs, merge, push, ZIP, cleanup | not started | |
 
 ## Pre-check results (never evidence; outputs under research/gpu-phase12/cache/precheck/, git-ignored)
