@@ -33,7 +33,9 @@ export const poolReference = (door: PoolDoor, t: PoolRefTask) => {
   const t0 = performance.now();
 
   try {
-    const x = runPoolCandidate(door, t.pool, t.options, true, false, { cache: false });
+    // the task's own detail flag, as the legacy reference (cpuRefWorker.ts) and both engines: the per-lot excursion marks
+    // (worst/best) and the funding log exist only in a detailed replay (amendment A1)
+    const x = runPoolCandidate(door, t.pool, t.options, t.detail, false, { cache: false });
     const rec = t.detail ? evaluatePoolDetail(door, t.pool, t.options) : evaluatePool(door, t.pool, t.options);
     const env = t.risk ? envelopeOfPool(door, x, t.options) : null;
 
