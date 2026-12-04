@@ -2,12 +2,12 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T09:40:18Z (clock, UTC). **Status: INCOMPLETE** — stages 2–3 done (CPU reference; CUDA v6 + host path; early gate 2,720/2,720 identical on gb12-wip). Next: real-data pool doors, benchmarks, official integration.
+- **Updated:** 2026-12-04T10:12:34Z (clock, UTC). **Status: INCOMPLETE** — CPU reference, CUDA v6, host path, official integration and capacity decision done (FIVE books, bounded kernel); acceptance tooling being adapted.
 - **Brief:** `BRIEF.md` here = `research/gpu-phase12/brief/BRIEF.md` (sha256 `70438ffad737a208e2adbae1b5679926ab3c1c5723e744fdbe39916cdc2ad756`, 161 lines, read in full).
 - **Design / engineering protocol:** `research/gpu-phase12/DESIGN.md` (sha256 `11135375d88648e0a98feb358ec959fa571996d4cd00f9da043751400a42511b`). Amendments: `research/gpu-phase12/AMENDMENTS.md` (none yet).
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`, branch `feature/gpu-d1-pools-5` from `origin/main` `53568e1e3d61a0a12e59629427c7459dfb958c31`. The main checkout `/home/chad/projects/margin-trading` stays on `research/multi-security-d1-pool` (`e96ec5ca`) and is NEVER written.
 - **Running:** nothing.
-- **Next step:** real-data pool door (pinned MSD1 byte prefixes, read-only) + parity on D19/D24; legacy after-benchmark and pool size benchmarks; then official integration (Lab, gate, domain, capability).
+- **Next step:** adapt the copied acceptance tools (negative/tamper pool cases, sanitizer/sustained pool load, dataset identity, pool census, overlap, summary, generator gates), write PROTOCOL.md + chains, pre-check, freeze, run the campaign.
 
 ## Environment
 
@@ -29,9 +29,9 @@
 | 2 CPU N-book reference (src/d1-pools) + tests | complete (b04e82a2) | runPoolN = runPool bit for bit; GDX/VGT pool = legacy D1-only path; 40/40 tests incl. Phase 11's |
 | 3 CUDA refactor (shared d1Book, poolCore template) + v6 ABI + host path | complete (582edc7a) | gb12-wip `38202a1a…` (scratch, digest 'dev') |
 | 4 Early GPU gate (legacy = CPU; pool N=1–5 = CPU) | complete (synthetic) | tools/gpu-phase12/smoke.ts --n 20: 2,720/2,720 identical, 11 refused by both |
-| 5 N = 3, 4, 5 end to end + emergency | not started | |
-| 6 Benchmarks + capacity decision | not started | |
-| 7 Official integration (Lab, gate, domain, capability) + engineering runner | not started | |
+| 5 N = 3, 4, 5 end to end + emergency | complete (engineering, gb12-wip) | real D19 five books 480/480 + determinism; synthetic N=3/4/5 3,600/3,600; poolmini GPU=CPU |
+| 6 Benchmarks + capacity decision | complete | research/gpu-phase12/CAPACITY_DECISION.md: five accepted target, bounded kernel; legacy -1.3..+0.3 % |
+| 7 Official integration (Lab, gate, domain, capability) + engineering runner | integration complete (38644446); runner/docs pending | |
 | 8 Acceptance tooling, pre-checks, protocol freeze | not started | |
 | 9 Acceptance campaign, record | not started | |
 | 10 Docs, merge, push, ZIP, cleanup | not started | |
