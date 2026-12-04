@@ -420,10 +420,9 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
 // The D1-only pool (v3 dataset, GbPoolIn): book b on its own symbol slot cin.sym[b] (distinct slots); the timeline's
 // symbol order is the BOOK order (runPoolN's d1PoolSpec: symbols and exits in book order), so the reference is the symbol
 // of the first enabled book; the risk cost is the candidate's riskCostBps.
-// NB_RUN: the number of book slots the kernel walks — GB_MAX_POOL_BOOKS (the bounded kernel, every pool size) or, in the
-// engineering comparison build GB_POOL_SPECIALIZED only, the loaded dataset's symbol count (the same template
-// instantiated per size; the data layout keeps GB_MAX_POOL_BOOKS slots either way)
-template <int NB_RUN = GB_MAX_POOL_BOOKS>
+// The BOUNDED kernel (research/gpu-phase12/CAPACITY_DECISION.md): one instantiation at GB_MAX_POOL_BOOKS slots serves
+// every pool size 1…5 (a per-size instantiation of the same template measured ≤ 8.3 % faster end to end, below the
+// predeclared 10 % rule; the comparison build is commit 4624daac's GB_POOL_SPECIALIZED)
 __global__ void poolKernelD1N(DevDataN data, const GbPoolIn* __restrict__ cands, int nCand, const GbTrade* trades, int tradeCap,
                               const GbRange* __restrict__ ranges, GbPoolOut* outs, GbLot* lotsAll, int lotCap,
                               GbFunding* fundAll, int fundCap, GbPeriod* periodsAll, double* dailyAll, double* principalAll,
@@ -434,18 +433,18 @@ __global__ void poolKernelD1N(DevDataN data, const GbPoolIn* __restrict__ cands,
 
   GbPoolOut& out = outs[c];
   const GbPoolIn& cin = cands[c];
-  BookView bk[NB_RUN];
-  bool present[NB_RUN];
-  for (int b = 0; b < NB_RUN; b++) {
+  BookView bk[GB_MAX_POOL_BOOKS];
+  bool present[GB_MAX_POOL_BOOKS];
+  for (int b = 0; b < GB_MAX_POOL_BOOKS; b++) {
     present[b] = b < (int)cin.nBooks && cin.present[b] != 0;
     bk[b].t = trades + ((size_t)c * GB_MAX_POOL_BOOKS + b) * tradeCap;
     bk[b].n = present[b] ? out.book[b].nTrades : 0;
     bk[b].sym = present[b] ? cin.sym[b] : 0;
   }
-  int symOrder[NB_RUN];
-  for (int b = 0; b < NB_RUN; b++) symOrder[b] = b < (int)cin.nBooks ? cin.sym[b] : -1;
+  int symOrder[GB_MAX_DATA_SYMS];
+  for (int b = 0; b < GB_MAX_DATA_SYMS; b++) symOrder[b] = b < (int)cin.nBooks ? cin.sym[b] : -1;
   const int S = data.S;
-  poolCore<NB_RUN, NB_RUN>(
+  poolCore<GB_MAX_POOL_BOOKS, GB_MAX_DATA_SYMS>(
       data, cin, out, bk, present, symOrder, symOrder, cin.sym[0], cin.riskCostBps, ranges, lotsAll + (size_t)c * lotCap, lotCap,
       fundAll + (size_t)c * fundCap, fundCap, periodsAll + (size_t)cin.periodOff, writeDaily ? dailyAll + (size_t)c * S : nullptr,
       writeSeries ? principalAll + (size_t)c * S : nullptr, writeSeries ? valueAll + (size_t)c * S : nullptr,
