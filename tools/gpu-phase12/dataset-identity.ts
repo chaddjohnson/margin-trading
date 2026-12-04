@@ -1,4 +1,4 @@
-// gpu-phase11 (PROTOCOL.md §6 gate D1): tools/gpu-phase9/dataset-identity.ts against GPU Phase 9's sealed campaign (the record
+// gpu-phase12: Phase 11's tool on this study's campaign (the pool runs excluded by their kind). gpu-phase11 (PROTOCOL.md §6 gate D1): tools/gpu-phase9/dataset-identity.ts against GPU Phase 9's sealed campaign (the record
 // in force; its datasets are Phase 7's, its own gate D1): every real-data run that Phase 9 ran under the same name must
 // deliver the identical GPU dataset (38 runs), and every additional real-data run of this study (the emergency runs) must
 // deliver, for its door, the dataset Phase 9 accepted for that door. dataset.ts and the loaders are unchanged; this
@@ -35,9 +35,13 @@ const out = path.join(resultsDir, 'dataset-identity.json');
 const read = (f: string) => JSON.parse(fs.readFileSync(f, 'utf8')) as Run;
 // synthetic doors: the fixtures S0–S7 and the boundary doors B0–B7 (amendment A1)
 const synthetic = (f: string) => /^[SB]\d-/.test(f);
+// GPU Phase 12: the D1-only pool runs (tools/gpu-phase12/pool-parity.ts) share the directory; their datasets are the v3
+// pool exports (gate PD: tools/gpu-phase12/pool-dataset-identity.ts), never compared with Phase 9's legacy runs here
+const isPoolRun = (f: string) =>
+  (JSON.parse(fs.readFileSync(path.join(mine, f), 'utf8')) as { kind?: string }).kind === 'gpu-phase12 D1-pool parity run';
 const runFiles = fs
   .readdirSync(mine)
-  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json')
+  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json' && f !== 'POOL-SUMMARY.json' && !isPoolRun(f))
   .sort();
 const runs = runFiles.filter((f) => !synthetic(f));
 const syntheticRuns = runFiles

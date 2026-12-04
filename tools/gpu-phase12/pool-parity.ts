@@ -29,7 +29,7 @@ import { PoolRefPool } from '../../src/gpu-phase12/poolRefPool.ts';
 import { type PoolEmMode, randomPoolSubjects } from '../../src/gpu-phase12/poolSubjects.ts';
 import type { PoolRefTask } from '../../src/gpu-phase12/poolRefWorker.ts';
 import { topologyOf, topologyId } from '../../src/d1-pools/topology.ts';
-import { type PoolEvalOptions, canonicalCandidate } from '../../src/d1-pools/config.ts';
+import { type PoolEvalOptions, canonicalCandidate, candidateId } from '../../src/d1-pools/config.ts';
 import { Rng, deriveSeed } from '../../src/optimizer/rng.ts';
 
 if (process.env.GPU_POLICY_PURPOSE !== 'parity-test') throw new Error('pool-parity: GPU_POLICY_PURPOSE=parity-test is required');
@@ -50,7 +50,10 @@ const t0 = Date.now();
 const door = await resolvePoolDoor(spec, 'gpu-phase12 pool parity');
 const label = poolDoorLabel(spec);
 const tie = opt('tie', 'default');
-const syms = door.symbols;
+// the topology's BOOK order against the door's symbol slots: 'door' (book b = slot b), 'reverse' or 'rotate' (book b on
+// another slot: the encoder's slot mapping and the kernels' timeline order are exercised)
+const books = opt('books', 'door');
+const syms = books === 'reverse' ? [...door.symbols].reverse() : books === 'rotate' ? [...door.symbols.slice(1), door.symbols[0]!] : door.symbols;
 const tieSyms = tie === 'reverse' ? [...syms].reverse() : tie === 'rotate' ? [...syms.slice(1), syms[0]!] : undefined;
 const topology = topologyOf(syms, tieSyms);
 const mode = opt('mode', 'mixed') as PoolEmMode;
@@ -85,13 +88,19 @@ const optionSets: Record<string, PoolEvalOptions> = {
   }
 };
 const optionNames = opt('options', 'base').split(',');
-const subjects = randomPoolSubjects(topology, nSubjects, `PARITY-${opt('label', 'A')}`, mode, from);
+// every option set draws its OWN seeded genomes (the label names the option set): the campaign's subjects are distinct
+// candidates, never one genome counted once per option set
+// (--exact-label: the label verbatim for every option set — the one-ulp boundary doors' PLANTED subjects)
+const subjectsOf = (name: string) =>
+  flag('exact-label')
+    ? randomPoolSubjects(topology, nSubjects, opt('label', 'A'), mode, from)
+    : randomPoolSubjects(topology, nSubjects, `PARITY-${opt('label', 'A')}-${name}`, mode, from);
 // a policy needs its book (the last book is disabled under 'enabled'): drop policies of disabled books; whole shares
 // are refused with any policy (both engines' support rule; tested in the negative suite), so 'whole' keeps policy-free subjects
 const tasksOf = (name: string): PoolTask[] => {
   const o = optionSets[name]!;
 
-  return subjects
+  return subjectsOf(name)
     .map((s) => {
       let cand = s.cand;
 
@@ -223,6 +232,7 @@ const census = (t: PoolTask, r: PoolTaskResult) => {
 
 // ----- the runs -----
 const runs: Record<string, unknown>[] = [];
+const uniqueCandidates = new Set<string>();
 let mismatches = 0;
 let identical = 0;
 let refusedBoth = 0;
@@ -231,6 +241,8 @@ const recordHashes = new Map<string, string>();
 for (const name of optionNames) {
   const tasks = tasksOf(name);
   const rt0 = Date.now();
+
+  for (const t of tasks) uniqueCandidates.add(candidateId(t.pool));
   const cpu = await ref.run(tasks as PoolRefTask[], 4);
   const cpuMs = Date.now() - rt0;
   const gt0 = Date.now();
@@ -331,7 +343,7 @@ writeJson(path.resolve(repoRoot, out), {
   binary: { path: path.relative(repoRoot, serverBinary), sha256: createHash('sha256').update(fs.readFileSync(serverBinary)).digest('hex'), compat: info.compatDigest },
   device: info.uuid,
   door: { label, spec, sessions: door.sessions, symbols: door.symbols, dataset: ds.sha256, dataSha256: ds.dataSha256 },
-  topology: { id: topologyId(topology), books: ids, tieOrder: topology.tieOrder, tie },
+  topology: { id: topologyId(topology), books: ids, tieOrder: topology.tieOrder, tie, bookOrder: books },
   subjects: { mode, n: nSubjects, from, label: opt('label', 'A') },
   detail,
   risk,
@@ -340,7 +352,7 @@ writeJson(path.resolve(repoRoot, out), {
   runs,
   determinism,
   coverage: cov,
-  totals: { identical, refusedBoth, mismatches },
+  totals: { identical, refusedBoth, mismatches, evaluations: identical + mismatches, uniqueCandidates: uniqueCandidates.size },
   wallSeconds: Math.round((Date.now() - t0) / 1000),
   pass: mismatches === 0
 });
