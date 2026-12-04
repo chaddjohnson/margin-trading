@@ -1,0 +1,47 @@
+{
+ "kind": "gpu-phase11 final binary",
+ "t": "2026-12-03T21:49:00Z",
+ "sourceCommit": "9fd66c7e8c3e18227316cc71559ae33c199c281b",
+ "binary": {
+  "path": "research/gpu-phase11/build/gb11",
+  "sha256": "2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c"
+ },
+ "compat": {
+  "digest": "39e0039170ffdaf153bcbc649aa2fda1d5aad1efebcf6e39323d6725c7881e8f"
+ },
+ "builds": [
+  "2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c",
+  "2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c"
+ ],
+ "reproducible": true,
+ "testBinaries": {
+  "dev": "2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c",
+  "perturbed": "112ba3906beea4c981740bd8d18eeb96ff42519a4822fd5c0b0e15fafe14e92a",
+  "stale": "6b4c37ba7c26ca5bb00381e285f2942d045dc3d832b08effeff5ec37471b0a38"
+ },
+ "nvcc": "Cuda compilation tools, release 13.2, V13.2.86",
+ "kernels": {
+  "phase9Binary": {
+   "path": "research/gpu-phase9/build/gb9",
+   "sha256": "36dcc25109a9ffada8951ba02d7745fe242e8bf781d268b68f4b57ddf7ab36aa"
+  },
+  "fatbin": {
+   "gb11": "4c85f0f162d1eddbc94933368534eabe3881b24729843bb75930a64c93f97ee8",
+   "gb9": "a8e53c14894376e540eaa63c71e3311bea53829cfe5d04389bfb4337d6175cb3",
+   "bytes": {
+    "gb11": 2176096,
+    "gb9": 2064184
+   }
+  },
+  "sass": {
+   "gb11": "44c72183bce9297fcb1a4da39f2d76169f99193b342162339f187056f4f39b70",
+   "gb9": "6a558a85a8573f9894e493349e29238c8ccb8aa538da6eee30eea677d0bc944c",
+   "lines": {
+    "gb11": 170655,
+    "gb9": 160991
+   }
+  },
+  "differFromPhase9": true,
+  "note": "the CUDA sources changed (protocol v5, the emergency protection): the device code differs from gb9 by design; every kernel gate is fresh on gb11"
+ }
+}
