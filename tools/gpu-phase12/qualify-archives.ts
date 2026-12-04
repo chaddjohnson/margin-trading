@@ -82,13 +82,15 @@ const pass =
   Object.values(perPolicy).every((x) => x.sameQualifiedOrder && x.sameConstrainedOrder);
 
 writeJson(path.resolve(repoRoot, out), {
-  kind: 'gpu-phase12 qualification and ranking parity on risk mini-optimization archives (Q1, Q2)',
+  kind: 'gpu-phase12 qualification and ranking parity on risk mini-optimization archives (Q1, Q2, Q3)',
   t: new Date().toISOString(),
   runtime: engineRuntime(),
   a: { job: a, binding: A.binding, evaluations: A.rows.size },
   b: { job: b, binding: B.binding, evaluations: B.rows.size },
   sameKeySets,
   evaluationsWithoutRisk: plain.length,
+  // GPU Phase 12 (Q3): the D1-pool archives' evaluations are pool keys (src/gpu-backend/lab.ts POOL_KEY_PREFIX)
+  poolEvaluations: keys.filter((k) => k.startsWith('D1POOL|')).length,
   assessmentsCompared: sameKeySets ? keys.length * policies.length : 0,
   assessmentsDiffering: differing.length,
   examples: differing.slice(0, 10),

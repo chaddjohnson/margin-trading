@@ -1,3 +1,7 @@
+// gpu-phase12: tools/gpu-phase11/integrity.ts with this study's base commit 53568e1e (origin/main before this integration),
+// its 34 study preflights and its declared evaluation change (the D1-only pools: CPU closure d1-emergency/config.ts and
+// domain.ts changed, src/d1-pools added; CUDA gb.h, gb_common.cuh, gb_d1.cuh, gb_pool.cuh, gb_server.cu; host batch, client,
+// compat, dataset, encode, hostDoor, hostPipeline, hostWorker, layout, pool, toolchain). Phase 11's header follows.
 // gpu-phase11: tools/gpu-phase9/integrity.ts with this study's base commit 9a73a4ec (main before this integration), its 33
 // study preflights and its declared evaluation change (the emergency protection: CPU closure + 2 new files, CUDA gb.h and
 // gb_d1.cuh, host batch/client/compat/encode/layout/pool/toolchain). Phase 9's header follows.
@@ -76,7 +80,7 @@ const check = (name: string, pass: boolean, detail: unknown) => {
     .filter(Boolean);
 
   check(
-    `tracked research files outside gpu-phase11 as at the base commit 9a73a4ec (${before.size})`,
+    `tracked research files outside gpu-phase12 as at the base commit 53568e1e (${before.size})`,
     changed.length === 0 && added.length === 0 && dirty.length === 0,
     { changed: changed.slice(0, 10), added: added.slice(0, 10), dirty: dirty.slice(0, 10) }
   );
@@ -111,7 +115,7 @@ const check = (name: string, pass: boolean, detail: unknown) => {
 
   check(
     `study preflights of the base commit (${base.length}): PASS, or (before the new record) only the §9.9 stale-acceptance block on pinned files — ${rows.filter((x) => x.pass).length} PASS, ${rows.filter((x) => x.stale).length} stale-blocked`,
-    base.length === 33 && rows.every((x) => x.pass || x.stale),
+    base.length === 34 && rows.every((x) => x.pass || x.stale),
     { rows: rows.filter((x) => !x.pass) }
   );
 }
@@ -213,13 +217,26 @@ const check = (name: string, pass: boolean, detail: unknown) => {
       .map((f) => f.path)
       .sort();
   const want = {
-    cpu: ['src/d1-emergency/config.ts', 'src/d1-emergency/evaluate.ts'],
-    cuda: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh'],
+    cpu: [
+      'src/d1-emergency/config.ts',
+      'src/d1-emergency/domain.ts',
+      'src/d1-pools/config.ts',
+      'src/d1-pools/door.ts',
+      'src/d1-pools/evaluate.ts',
+      'src/d1-pools/genome.ts',
+      'src/d1-pools/pool.ts',
+      'src/d1-pools/topology.ts'
+    ],
+    cuda: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_common.cuh', 'src/gpu-backend/cuda/gb_d1.cuh', 'src/gpu-backend/cuda/gb_pool.cuh', 'src/gpu-backend/cuda/gb_server.cu'],
     host: [
       'src/gpu-backend/batch.ts',
       'src/gpu-backend/client.ts',
       'src/gpu-backend/compat.ts',
+      'src/gpu-backend/dataset.ts',
       'src/gpu-backend/encode.ts',
+      'src/gpu-backend/hostDoor.ts',
+      'src/gpu-backend/hostPipeline.ts',
+      'src/gpu-backend/hostWorker.ts',
       'src/gpu-backend/layout.ts',
       'src/gpu-backend/pool.ts',
       'src/gpu-backend/toolchain.ts'
@@ -228,7 +245,7 @@ const check = (name: string, pass: boolean, detail: unknown) => {
   const got = { cpu: changed('cpu'), cuda: changed('cuda'), host: changed('host') };
 
   check(
-    'GPU evaluation: against the base commit, exactly the declared change (CPU closure: src/d1-emergency/config.ts and evaluate.ts new; CUDA: gb.h, gb_d1.cuh; host: batch, client, compat, encode, layout, pool, toolchain)',
+    'GPU evaluation: against the base commit, exactly the declared change (CPU closure: d1-emergency/config.ts and domain.ts changed, the six src/d1-pools modules new; CUDA: gb.h, gb_common.cuh, gb_d1.cuh, gb_pool.cuh, gb_server.cu; host: batch, client, compat, dataset, encode, hostDoor, hostPipeline, hostWorker, layout, pool, toolchain)',
     (['cpu', 'cuda', 'host'] as const).every((g) => JSON.stringify(got[g]) === JSON.stringify(want[g])),
     { digest: m.digest, changed: got, declared: want }
   );

@@ -1,3 +1,7 @@
+// gpu-phase12: tools/gpu-phase11/tests-record.ts with this study's baseline (origin/main 53568e1e, GPU Phase 11's record in
+// force: 2,003 tests, 0 failures, 4 skipped — research/gpu-phase11/results/tests/npm-test.json ran the same 2,003 tests
+// before its record with only the 3 record-in-force failures, which pass since the record): no failure may remain except,
+// before the new record, the record-in-force tests; the suite must have grown (the D1-pool tests). Phase 11's header follows.
 // gpu-phase11: tools/gpu-phase9/tests-record.ts with this study's baseline (9a73a4ec in this worktree: 1,974 tests, 1 failure —
 // the vintage-registry check this integration repairs — 4 skipped; docs/integrations/2026-12-03-d1-emergency-gpu/evidence/
 // baseline/npm-test-baseline.log.txt): no failure may remain except, before the new record, the record-in-force tests.
@@ -49,7 +53,7 @@ const npmPass =
   totals.fail === beforeRecord.length &&
   beforeRecord.length <= 3 &&
   totals.cancelled === 0 &&
-  totals.tests > 1974;
+  totals.tests > 2003;
 
 writeJson(path.join(D, 'npm-test.json'), {
   kind: 'gpu-phase12 E8 npm test',
@@ -57,10 +61,10 @@ writeJson(path.join(D, 'npm-test.json'), {
   command: 'npm test (node --test --test-concurrency=4 src/**/*.test.ts)',
   totals,
   baseline: {
-    tests: 1974,
-    fail: 1,
+    tests: 2003,
+    fail: 0,
     source:
-      'docs/integrations/2026-12-03-d1-emergency-gpu/evidence/baseline/npm-test-baseline.log.txt (9a73a4ec in the integration worktree, read-only data: 1,974 tests, 1,969 pass, 1 failure = src/data-partition/tests/datasets.test.ts:501, the vintage registry repaired by this integration, 4 skipped)'
+      'origin/main 53568e1e with GPU Phase 11’s record in force: 2,003 tests, 1,999 pass, 0 fail, 4 skipped (research/gpu-phase11/results/tests/npm-test.json: the same 2,003 tests before that record, failing only its 3 record-in-force tests by design)'
   },
   failures: failures.map((f) => ({ ...f, known: known(f) })),
   unexpected,

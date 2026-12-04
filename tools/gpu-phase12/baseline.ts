@@ -1,3 +1,5 @@
+// gpu-phase12: tools/gpu-phase11/baseline.ts with this study's base commit 53568e1e (origin/main before any change of this
+// integration: the Phase 11 merge, record 475b224d in force). Phase 11's header follows.
 // gpu-phase11: tools/gpu-phase9/baseline.ts with this study's base commit 9a73a4ec (main before any change of this integration).
 // gpu-phase9 (a copy of tools/gpu-phase8/baseline.ts on research/vg-l0-staged-trailing-stop): the integrity baseline
 // (research/gpu-phase12/results/baseline/), taken from the LAST COMMIT BEFORE ANY ASSIGNMENT 2 CHANGE — f2c414ef
@@ -19,7 +21,7 @@ import { spawnSync } from 'node:child_process';
 import { repoRoot, resultsDir, writeJson } from '../../src/gpu-phase12/context.ts';
 import { compatManifest } from '../../src/gpu-backend/compat.ts';
 
-export const BASE_COMMIT = '9a73a4ec'; // main at the start of GPU Phase 11 (the N/emergency closing checkpoint)
+export const BASE_COMMIT = '53568e1e'; // origin/main at the start of GPU Phase 12 (GPU Phase 11 merged, record 475b224d)
 const B = path.join(resultsDir, 'baseline');
 const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { cwd: repoRoot, encoding: 'utf8', maxBuffer: 512 << 20 });
 const ts = ['--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning'];

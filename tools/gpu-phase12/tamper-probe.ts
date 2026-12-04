@@ -1,3 +1,5 @@
+// gpu-phase12: plus the mode gate-pool — openOfficialGpuSession on a FIVE-book D1-only pool fixture door with a searchable
+// pool domain (the record's explicit pool capability, the server's slots, the v3 dataset and the pool parity mini-set).
 // gpu-phase9 (copy of tools/gpu-phase5/tamper-probe.ts; the gate now opens with a held job, src/gpu-jobs/jobs.ts) tamper suite (PROTOCOL.md §6 gate E4): ONE enforcement mechanism of the tree it runs in (a sandbox clone), in a
 // fresh process so a tampered module is what gets imported. Modes:
 //   static   checkAcceptance({ binary }) of the sandbox's record
@@ -48,6 +50,37 @@ if (mode === 'static') {
   } catch (e) {
     console.log(JSON.stringify({ mode, outcome: 'refused', message: (e as Error).message.slice(0, 400) }));
   }
+} else if (mode === 'gate-pool') {
+  const { openOfficialGpuSession } = await import(path.join(root, 'src/gpu-backend/official.ts'));
+  const { d1PoolDomain } = await import(path.join(root, 'src/gpu-backend/domain.ts'));
+  const { canonicalPoolDomain } = await import(path.join(root, 'src/d1-pools/genome.ts'));
+  const { topologyOf } = await import(path.join(root, 'src/d1-pools/topology.ts'));
+  const { poolFixtureDoor } = await import(path.join(root, 'src/gpu-phase12/fixtures.ts'));
+  const jobs = await import(path.join(root, 'src/gpu-jobs/jobs.ts'));
+
+  try {
+    const door = poolFixtureDoor(5, { n: 5, sessions: 300 });
+    const pd = canonicalPoolDomain({ version: 1, topology: topologyOf(door.symbols), books: Object.fromEntries(door.symbols.map((x: string) => [`D1:${x}`, { mode: 'search' }])), emergency: null });
+    const job = jobs.openJob({ study: 'research/zz-tamper', label: 'tamper-pool', identity: { probe: 'gate-pool' }, purpose: 'official-optimization' });
+    const s = await openOfficialGpuSession({
+      study: 'research/zz-tamper',
+      job,
+      purpose: 'official-optimization',
+      door,
+      domain: d1PoolDomain(pd),
+      poolDomain: pd,
+      plannedBatch: 256,
+      binary,
+      parityMiniSet: 2,
+      hostWorkers: 2
+    });
+
+    await s.pipeline?.close();
+    await s.server.close();
+    console.log(JSON.stringify({ mode, outcome: 'opened', checks: s.attestation.checks.map((c: { name: string }) => c.name) }));
+  } catch (e) {
+    console.log(JSON.stringify({ mode, outcome: 'refused', message: (e as Error).message.slice(0, 400) }));
+  }
 } else if (mode === 'runner') {
   const r = spawnSync(
     process.execPath,
@@ -76,6 +109,6 @@ if (mode === 'static') {
     })
   );
 } else {
-  console.error('usage: tamper-probe.ts static|gate|runner');
+  console.error('usage: tamper-probe.ts static|gate|gate-pool|runner');
   process.exit(2);
 }

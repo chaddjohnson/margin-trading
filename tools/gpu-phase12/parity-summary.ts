@@ -15,7 +15,9 @@ import { writeJson } from '../../src/gpu-phase12/context.ts';
 const dir = process.argv[2]!;
 const files = fs
   .readdirSync(dir)
-  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json')
+  .filter((f) => f.endsWith('.json') && f !== 'SUMMARY.json' && f !== 'POOL-SUMMARY.json')
+  // GPU Phase 12: the D1-only pool runs share the directory; they have their own summary (pool-parity-summary.ts)
+  .filter((f) => (JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { kind?: string }).kind !== 'gpu-phase12 D1-pool parity run')
   .sort();
 type Run = {
   door: string;

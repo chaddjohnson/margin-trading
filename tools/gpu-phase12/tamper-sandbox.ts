@@ -1,3 +1,7 @@
+// gpu-phase12: tools/gpu-phase11/tamper-sandbox.ts plus T28–T31 for the D1-only pools (the official gate's pool-capability
+// check, the CPU topology limit, the server's pool admission, the record's explicit capability) and the probe gate-pool
+// (a five-book pool fixture door through the official gate) in the baseline and in every case; the provisional fixture
+// record carries the explicit pool capability (sizes 1–5) like the record this study writes.
 // gpu-phase11: tools/gpu-phase9/tamper-sandbox.ts plus T24–T27 for the per-D1-book emergency protection (the pool's emergency
 // output check, the archive key suffix, the official gate's emergency parity subjects, the CPU reference's support refusal).
 // gpu-phase9 (copy of tools/gpu-phase6/tamper-sandbox.ts; new cases T21–T23 for the Phase 7 risk-envelope delivery: the
@@ -79,7 +83,7 @@ const writeRecord = (commit = head) => {
 
   fs.writeFileSync(
     path.join(root, 'config/gpu-backend/acceptance.json'),
-    `${JSON.stringify({ kind: 'gpu-backend acceptance', schema: 2, status: 'ACCEPTED', study: 'research/zz-tamper (sandbox fixture)', acceptedAt: new Date().toISOString(), standard: { version: '3.0.0', sha256: '' }, compat: { digest: m.digest, cpu: m.cpu, cuda: m.cuda, host: m.host, nvcc: m.nvcc, nvccFlags: m.nvccFlags, protocolVersion: m.protocolVersion, datasetVersion: m.datasetVersion, version: m.version }, policy: { ...policySources([...ENFORCEMENT_EXTRAS, generator]), generator }, source: { commit, tree: '', branch: 'sandbox' }, hostPath: { defaultWorkers: 2, modes: ['serial', 'parallel'] }, binary: { path: path.relative(root, binary), sha256: createHash('sha256').update(fs.readFileSync(binary)).digest('hex') }, device: { uuid, name: '', driver: '', cc: '' }, capabilities: '', domain: { name: '', features: '' }, evidence: [], blockers: [], supersedes: null }, null, 1)}\n`
+    `${JSON.stringify({ kind: 'gpu-backend acceptance', schema: 2, status: 'ACCEPTED', study: 'research/zz-tamper (sandbox fixture)', acceptedAt: new Date().toISOString(), standard: { version: '3.0.0', sha256: '' }, compat: { digest: m.digest, cpu: m.cpu, cuda: m.cuda, host: m.host, nvcc: m.nvcc, nvccFlags: m.nvccFlags, protocolVersion: m.protocolVersion, datasetVersion: m.datasetVersion, version: m.version }, policy: { ...policySources([...ENFORCEMENT_EXTRAS, generator]), generator }, source: { commit, tree: '', branch: 'sandbox' }, hostPath: { defaultWorkers: 2, modes: ['serial', 'parallel'] }, poolCapability: { kind: 'd1-only shared-capital pool', maxBooks: 5, sizes: [1, 2, 3, 4, 5], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: m.protocolVersion, datasetVersion: 3 }, binary: { path: path.relative(root, binary), sha256: createHash('sha256').update(fs.readFileSync(binary)).digest('hex') }, device: { uuid, name: '', driver: '', cc: '' }, capabilities: '', domain: { name: '', features: '' }, evidence: [], blockers: [], supersedes: null }, null, 1)}\n`
   );
 };
 
@@ -149,6 +153,7 @@ interface Case {
   expect: {
     static: 'STALE' | 'ACCEPTED' | 'any';
     gate: 'refused' | 'opened' | 'any';
+    gatePool?: 'refused' | 'opened' | 'any'; // GPU Phase 12 (absent = any)
     runner: 'refused' | 'ran' | 'any';
     verify: boolean;
     mergeGate: boolean;
@@ -366,6 +371,38 @@ const cases: Case[] = [
     expect: R
   },
   {
+    id: 'T28',
+    name: "the official gate's pool-capability check removed (a pool size the record does not accept would open)",
+    file: 'src/gpu-backend/official.ts',
+    find: 'const capProblem = spec.allowUnaccepted ? null : poolCapabilityProblem(acc.record, books);',
+    replace: 'const capProblem = null as string | null;',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T29',
+    name: "the CPU reference's topology limit widened to six books (the CPU closure)",
+    file: 'src/d1-pools/topology.ts',
+    find: 'export const POOL_MAX_BOOKS = 5;',
+    replace: 'export const POOL_MAX_BOOKS = 6;',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T30',
+    name: "the server's pool admission weakened (a pool candidate without an enabled book would run)",
+    file: 'src/gpu-backend/cuda/gb_server.cu',
+    find: '  if (nPresent < 1) return "Fa D1 pool candidate without an enabled book";\n',
+    replace: '',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T31',
+    name: "the record's explicit pool capability removed (an edited record): the legacy gate still opens, the pool gate refuses, the out-of-band pin detects the edit",
+    file: 'config/gpu-backend/acceptance.json',
+    find: /,\n "poolCapability": \{[^}]*\}/,
+    replace: '',
+    expect: { static: 'ACCEPTED', gate: 'opened', gatePool: 'refused', runner: 'ran', verify: true, mergeGate: true }
+  },
+  {
     id: 'T14',
     name: 'a weakened gate committed with a regenerated record (the malicious-committer case: the parity mini-set shrunk to one seeded genome); only the out-of-band record pin detects it',
     file: 'src/gpu-backend/official.ts',
@@ -379,6 +416,7 @@ const cases: Case[] = [
 const baseline = {
   static: probe('static'),
   gate: probe('gate'),
+  gatePool: probe('gate-pool'),
   runner: probe('runner'),
   verify: verify(),
   mergeGate: mergeGate()
@@ -386,6 +424,7 @@ const baseline = {
 const baselineOk =
   baseline.static.status === 'ACCEPTED' &&
   baseline.gate.outcome === 'opened' &&
+  baseline.gatePool.outcome === 'opened' &&
   baseline.runner.outcome === 'ran' &&
   baseline.verify.verified &&
   baseline.mergeGate.pass;
@@ -408,6 +447,7 @@ for (const c of cases) {
   const got = {
     static: probe('static'),
     gate: c.id === 'T13' || c.id === 'T14' || c.id === 'T20' ? { outcome: 'not run' } : probe('gate'),
+    gatePool: !c.expect.gatePool ? { outcome: 'not run' } : probe('gate-pool'),
     runner: probe('runner'),
     verify: verify(),
     verifyPinned: verify(['--expect-record-sha256', recordSha]),
@@ -418,6 +458,7 @@ for (const c of cases) {
     applied,
     static: e.static === 'any' || got.static.status === e.static,
     gate: e.gate === 'any' || got.gate.outcome === e.gate,
+    gatePool: !e.gatePool || e.gatePool === 'any' || got.gatePool.outcome === e.gatePool,
     runner: e.runner === 'any' || got.runner.outcome === e.runner,
     verify: got.verify.verified === e.verify,
     mergeGate: got.mergeGate.pass === e.mergeGate,
@@ -427,6 +468,7 @@ for (const c of cases) {
   const detected =
     got.static.status !== 'ACCEPTED' ||
     got.gate.outcome === 'refused' ||
+    got.gatePool.outcome === 'refused' ||
     got.runner.outcome === 'refused' ||
     !got.verify.verified ||
     !got.mergeGate.pass ||
@@ -455,6 +497,8 @@ for (const c of cases) {
       staticReason: String((got.static.reasons as string[] | undefined)?.[0] ?? '').slice(0, 200),
       gate: got.gate.outcome,
       gateMessage: String(got.gate.message ?? '').slice(0, 200),
+      gatePool: got.gatePool.outcome,
+      gatePoolMessage: String((got.gatePool as { message?: string }).message ?? '').slice(0, 200),
       runner: got.runner.outcome,
       runnerMessage: String(got.runner.message ?? '').slice(0, 200),
       verify: got.verify.verified,

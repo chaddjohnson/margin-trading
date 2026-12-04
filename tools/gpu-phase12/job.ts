@@ -490,7 +490,7 @@ if (backend === 'gpu') {
   };
 
   backendId = `cpu:${opt('workers', '12')} workers`;
-  pool = new CpuEvalPool(Number(opt('workers', '12')), poolDoorSpec ?? { kind: 'market', name: plan.door });
+  pool = new CpuEvalPool(Number(opt('workers', '12')), (poolDoorSpec ?? { kind: 'market', name: plan.door }) as never);
 }
 
 const labOptions = {
@@ -518,7 +518,7 @@ if (riskMode) {
 
   lab.evalMany = ((items: Parameters<EvalLab['evalMany']>[0], tagName?: string) =>
     plainEvalMany(
-      items.map((x) => ({ ...x, risk: true })),
+      items.map((x) => ({ ...x, risk: true })) as never,
       tagName
     )) as typeof lab.evalMany;
 }

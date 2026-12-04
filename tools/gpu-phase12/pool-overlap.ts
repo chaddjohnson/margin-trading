@@ -117,7 +117,9 @@ for (const shape of shapes) {
         const legacyOrder = ['D1:GDX', 'D1:VGT', 'G:GDX', 'G:VGT'];
         const poolOrder = shape.syms.map((sy) => `D1:${sy}`);
         const strip = (r: object, remap: boolean) => {
-          const { decisions: _d, ...rest } = poolView(r as never) as Record<string, unknown>;
+          const rest: Record<string, unknown> = { ...(poolView(r as never) as Record<string, unknown>) };
+
+          delete rest.decisions;
 
           if (remap) rest.heldAtClose = Int8Array.from(rest.heldAtClose as Int8Array, (i) => (i < 0 ? i : poolOrder.indexOf(legacyOrder[i]!)));
           return rest;

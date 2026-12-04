@@ -649,7 +649,7 @@ await runPool(
           return (...a: Parameters<GpuServer['complete']>) => {
             const x = target.complete(...a);
 
-            mut(x.results);
+            mut(x.results as never);
             return x;
           };
         const v = Reflect.get(target, p, target) as unknown;
@@ -781,7 +781,7 @@ await runPool(
           return (...a: Parameters<GpuServer['complete']>) => {
             const x = target.complete(...a);
 
-            mut(x.results);
+            mut(x.results as never);
             return x;
           };
         const v = Reflect.get(target, p, target) as unknown;
@@ -1084,7 +1084,7 @@ await runPool(
           return (...a: Parameters<GpuServer['complete']>) => {
             const x = target.complete(...a);
 
-            mut(x.results);
+            mut(x.results as never);
             return x;
           };
         const v = Reflect.get(target, p, target) as unknown;
