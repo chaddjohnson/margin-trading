@@ -2,12 +2,12 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T10:12:34Z (clock, UTC). **Status: INCOMPLETE** — CPU reference, CUDA v6, host path, official integration and capacity decision done (FIVE books, bounded kernel); acceptance tooling being adapted.
+- **Updated:** 2026-12-04T10:50:29Z (clock, UTC). **Status: INCOMPLETE** — implementation, integration and capacity decision done (FIVE books, bounded kernel); acceptance tooling adapted and pre-checked; protocol written (`research/gpu-phase12/PROTOCOL.md`, NOT yet frozen); full `npm test` pre-check running.
 - **Brief:** `BRIEF.md` here = `research/gpu-phase12/brief/BRIEF.md` (sha256 `70438ffad737a208e2adbae1b5679926ab3c1c5723e744fdbe39916cdc2ad756`, 161 lines, read in full).
 - **Design / engineering protocol:** `research/gpu-phase12/DESIGN.md` (sha256 `11135375d88648e0a98feb358ec959fa571996d4cd00f9da043751400a42511b`). Amendments: `research/gpu-phase12/AMENDMENTS.md` (none yet).
 - **Worktree:** `/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5`, branch `feature/gpu-d1-pools-5` from `origin/main` `53568e1e3d61a0a12e59629427c7459dfb958c31`. The main checkout `/home/chad/projects/margin-trading` stays on `research/multi-security-d1-pool` (`e96ec5ca`) and is NEVER written.
-- **Running:** nothing.
-- **Next step:** adapt the copied acceptance tools (negative/tamper pool cases, sanitizer/sustained pool load, dataset identity, pool census, overlap, summary, generator gates), write PROTOCOL.md + chains, pre-check, freeze, run the campaign.
+- **Running:** unit `gpup12-pre-npmtest` (full npm test pre-check, log `research/gpu-phase12/cache/precheck/npm-test.log.txt`).
+- **Next step:** check the npm test pre-check; commit; `python3 -I tools/gpu-phase12/protocol-freeze.py`; launch `chains/final.sh` (RUN_COMMANDS.md).
 
 ## Environment
 
@@ -31,10 +31,22 @@
 | 4 Early GPU gate (legacy = CPU; pool N=1–5 = CPU) | complete (synthetic) | tools/gpu-phase12/smoke.ts --n 20: 2,720/2,720 identical, 11 refused by both |
 | 5 N = 3, 4, 5 end to end + emergency | complete (engineering, gb12-wip) | real D19 five books 480/480 + determinism; synthetic N=3/4/5 3,600/3,600; poolmini GPU=CPU |
 | 6 Benchmarks + capacity decision | complete | research/gpu-phase12/CAPACITY_DECISION.md: five accepted target, bounded kernel; legacy -1.3..+0.3 % |
-| 7 Official integration (Lab, gate, domain, capability) + engineering runner | integration complete (38644446); runner/docs pending | |
-| 8 Acceptance tooling, pre-checks, protocol freeze | not started | |
+| 7 Official integration (Lab, gate, domain, capability) + engineering runner | integration complete (38644446); runner = poolmini jobs + post-record live gate `tools/gpu-phase12/live-gate-pool.ts` | |
+| 8 Acceptance tooling, pre-checks, protocol freeze | tooling committed 32f496f5; pre-checks done (below); freeze pending | baseline captured (`results/baseline/`, base 53568e1e, 34 studies); archives restored (`results/restore/restore-record.json`); edge subjects D21 `1130d8b0…`, D24 `401b0000…`; adoption manifest + preflight PASS |
 | 9 Acceptance campaign, record | not started | |
 | 10 Docs, merge, push, ZIP, cleanup | not started | |
+
+## Pre-check results (never evidence; outputs under research/gpu-phase12/cache/precheck/, git-ignored)
+
+| Check | Result |
+|---|---|
+| sanitizer (`--pool 24`, memcheck + initcheck) | 0 errors, legacy 37/37, pool 24/24 identical |
+| pool-sustained smoke (3 min, round 4,096) | PASS: 15 rounds, 61,440 evaluations, parity 720/0, repeat 2,048/0 |
+| v3 dataset publication tests | 4/4 |
+| integrity (5 checks) | 5/5 (29 preflights PASS, 5 stale-blocked by design before the record) |
+| tamper (T1–T31) | 30/31: T1–T13, T15–T31 pass (T28–T31 the pool cases); T14's only failed check is the merge-gate control test "the probe detects Maglev", run while the PM pre-check loaded every core; 3/3 passes on the idle machine — load-induced flake of a pre-existing Phase 6 test, the campaign runs E4 alone |
+| PM sequence (pop 16, 3 gens) | GPU w8 = CPU = w0 = stopped+resumed = killed+resumed = concurrent 5- and 4-book = each reference (108 archived); fixed GPU = CPU (93); Q3 pass |
+| generator dry run | S0, S1, S2, P1 pass; P5 found `src/d1-emergency/tests/gpu-interface.test.ts` asserting protocol v5 → updated to v6 (test file only) |
 
 ## Guards
 

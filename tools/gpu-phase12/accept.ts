@@ -352,7 +352,8 @@ for (const [name, file, min] of [
   ['PM pool mini-optimization serial path (host workers 0) = 8', 'compare/pm-w0-vs-w8.json', 300],
   ['PM pool mini-optimization stopped (exit 75) + resumed = uninterrupted', 'compare/pm-stopped-resumed-vs-ref.json', 300],
   ['PM pool mini-optimization SIGKILLed + resumed = uninterrupted', 'compare/pm-killed-resumed-vs-ref.json', 300],
-  ['PM two pool jobs at once on one GPU (four- and five-book doors): each = its isolated reference', 'compare/pm-concurrent-vs-ref.json', 300],
+  ['PM two pool jobs at once on one GPU (five books on D19 + four books on D21): the five-book job = its isolated reference', 'compare/pm-concurrent-5-vs-ref.json', 300],
+  ['PM two pool jobs at once on one GPU (five books on D19 + four books on D21): the four-book job = its isolated reference', 'compare/pm-concurrent-4-vs-ref.json', 300],
   ['PM pool mini-optimization with fixed phenotypes and FIXED adopted policies: CPU = GPU', 'compare/pm-fixed-gpu-vs-cpu.json', 40]
 ] as const) {
   const f = R(file);
@@ -448,6 +449,13 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const u = read<{ binary: { sha256: string }; rows: { failed: number }[]; summary: Record<string, unknown>; cpu: unknown[] }>(g);
 
   gate('P2 D1-pool throughput by size measured on the final binary (real D24 doors of 1–5 books; emergency OFF / all ON / mixed; the CPU reference beside it; report-only)', g, !!u && u.binary.sha256 === binarySha && u.rows.length >= 45 && u.rows.every((r) => r.failed === 0) && Object.keys(u.summary).length === 15 && u.cpu.length === 5, u ? JSON.stringify(u.summary).slice(0, 200) : 'missing');
+  // the sensitivity runs (five books, D24, mixed policies): batch sizes, host-worker counts, two concurrent processes
+  for (const x of ['pool-batch-2048', 'pool-batch-32768', 'pool-hw-1', 'pool-hw-4', 'pool-hw-12', 'pool-conc-a', 'pool-conc-b']) {
+    const h = R(`throughput/${x}.json`);
+    const v = read<{ binary: { sha256: string }; rows: { failed: number }[] }>(h);
+
+    gate(`P2 D1-pool sensitivity run ${x} measured on the final binary (report-only)`, h, !!v && v.binary.sha256 === binarySha && v.rows.length >= 3 && v.rows.every((r) => r.failed === 0), v ? `${v.rows.length} rows` : 'missing');
+  }
 }
 
 // ----- E7–E10 suites, Strategy Lab, integrity -----

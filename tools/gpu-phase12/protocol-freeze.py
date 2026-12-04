@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# gpu-phase12: as gpu-phase11's, plus the design, the capacity decision, the amendment log and the pool door pins.
 # gpu-phase9: writes the PROTOCOL FREEZE once, on the committed tree, before the campaign (PROTOCOL.md §5; as GPU Phase 7's
 # results/protocol-freeze.json): the sha256 of the protocol, the adoption, the brief, the chains, the generator, the
 # campaign tools, the edge subjects and the baseline, with the commit and the record in force. Sealed (0444) and appended
@@ -19,11 +20,15 @@ if dirty:
 t = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 files = lambda pattern: {f: sha(f) for f in sorted(glob.glob(pattern))}
 rec = {
-    'kind': 'gpu-phase11 protocol freeze',
+    'kind': 'gpu-phase12 protocol freeze',
     't': t,
     'protocol': {'path': 'research/gpu-phase12/PROTOCOL.md', 'sha256': sha('research/gpu-phase12/PROTOCOL.md')},
     'adoption': {'path': 'research/gpu-phase12/STANDARD_ADOPTION.json', 'sha256': sha('research/gpu-phase12/STANDARD_ADOPTION.json')},
     'brief': {'path': 'research/gpu-phase12/brief/BRIEF.md', 'sha256': sha('research/gpu-phase12/brief/BRIEF.md')},
+    'design': {'path': 'research/gpu-phase12/DESIGN.md', 'sha256': sha('research/gpu-phase12/DESIGN.md')},
+    'capacityDecision': {'path': 'research/gpu-phase12/CAPACITY_DECISION.md', 'sha256': sha('research/gpu-phase12/CAPACITY_DECISION.md')},
+    'amendments': {'path': 'research/gpu-phase12/AMENDMENTS.md', 'sha256': sha('research/gpu-phase12/AMENDMENTS.md')},
+    'poolDoorPins': {'path': 'research/gpu-phase12/data/POOL_DOOR_PINS.json', 'sha256': sha('research/gpu-phase12/data/POOL_DOOR_PINS.json')},
     'chains': files('research/gpu-phase12/chains/*'),
     'generator': {'path': 'tools/gpu-phase12/accept.ts', 'sha256': sha('tools/gpu-phase12/accept.ts')},
     'tools': files('tools/gpu-phase12/*'),
