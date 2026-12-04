@@ -49,6 +49,7 @@ Each entry: ID, UTC time, the change, why, which results existed, and its effect
   - **Results that existed:** steps 1–36, unaffected and kept (A1; D1 after A1; A2; R1–R4; A3; A4 9/9; A4-EM 5/5;
     Q1; Q2; EM1 anchors, 0 failures).
   - **The failed attempt's evidence is preserved** in `results/superseded/boundary-census-attempt-1/`: `census.json`
-    (sha256 `cda91c07…`; the census writes no seal), the step log, the chain log through step 37 and the two diagnostic
+    (sha256 `1aaccc98…`; the census writes no seal. Corrected 02:12Z: first written here as `cda91c07…`, which is the
+    step log's sha256), the step log, the chain log through step 37 and the two diagnostic
     scripts (`diagnostic-census-*.ts.txt`).
   - **Effect:** the chain resumes with `START=37`, which reruns EM2 and continues. Steps 1–36 are not rerun.
