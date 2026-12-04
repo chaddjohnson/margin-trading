@@ -2,7 +2,19 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T04:32Z (clock, UTC). **Status: INCOMPLETE** — merged into `main` (`cd65f990`, pushed, verified on the merged commit); next: the ZIP, the closing checkpoint, worktree removal.
+- **Updated:** 2026-12-04T04:33Z (clock, UTC). **Status: COMPLETE** — the per-D1-book emergency protection is an accepted,
+  opt-in official GPU capability, merged into `main`.
+- **Deliverables:** GPU Phase 11 record `config/gpu-backend/acceptance.json` sha256
+  `475b224da49399129254dd68f7296e1d37ac4321d749c3786b598ac3b69b43c3` (ACCEPTED 2026-12-04T04:18:55Z, 53/53; binary gb11
+  `2607f2bfa27d8abbf439d00c598341728a372fabc264712bec5822171c9c689c`, git-ignored, rebuilt by `verify-acceptance.sh
+  --rebuild`); out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase11-475b224d.json`;
+  merge `cd65f99028089ffe4b4786ae3dcd5486ba7ed2ba` into `main` (pushed; verified on the merged commit, VERIFICATION.md
+  §3); handoff ZIP `/home/chad/Downloads/d1-emergency-gpu-integration-handoff.zip`, 7,008,384 bytes, sha256
+  `7eee9d012062d58e15c9e61b892b006e4bbe3b35ba1e11a49996d2e347bd3241` (669 files; built from `d1ec80c1`; `unzip -t` and
+  CHECKSUMS.sha256 verified on a fresh extraction).
+- **Follow-up gate (needs the user):** any study that uses the capability needs its own protocol and the user's
+  authorization; pools of three or more D1 books need N-slot GPU engineering with its own acceptance; the next
+  multi-security assignment (`research/multi-security-d1-pool`, unmodified) needs authorization.
 - **Brief:** `BRIEF.md` in this directory (verbatim copy of the user's upload; sha256
   `0ad048a6bc5b9685f70cdac568b80a5af8b339da1e3a758ad08ef12ae8d21504`, 147 newline-terminated lines, read in full
   through §10).
@@ -11,9 +23,10 @@
   2026-12-03T20:38Z). The main checkout `/home/chad/projects/margin-trading` stays on
   `research/multi-security-d1-pool` (`e96ec5ca`, complete; its sealed files are 0444) and is never written.
 - **Running:** nothing.
-- **Next step:** `scripts/bundle.sh` from this commit into `~/Downloads`; closing checkpoint on `main` (ZIP path, size,
-  sha256); push `main` and fast-forward the feature branch to it; remove this worktree and
-  `/home/chad/.local/share/margin-trading-worktrees/scratch-d1em/`.
+- **Next step:** none. Right after this commit, `main` is pushed, the feature branch is fast-forwarded to it and
+  pushed, and this worktree and `/home/chad/.local/share/margin-trading-worktrees/scratch-d1em/` are removed. The final
+  report to the user confirms that; no further commit is made. The main checkout was never written and stays on
+  `research/multi-security-d1-pool`.
 
 ## Environment
 
@@ -69,3 +82,19 @@
 - Never edit sealed study files, frozen protocols, N/original or N/emergency identities.
 - No new strategy optimization; the only optimization is the fixed-seed engineering mini schedule.
 - Never hand-edit an acceptance record, pin, digest or test expectation.
+
+## Disclosures (closing)
+
+- Four amendments of the acceptance study (`research/gpu-phase11/AMENDMENTS.md` A1–A4). Each fixed a defect of a tool
+  adapted from Phase 9, or followed from such a fix (A4), and preserved its failed attempt. None changed a criterion,
+  a tolerance, the engine, the CUDA port or any data. A2 first quoted the wrong sha256 for its preserved census (the
+  log's). That was corrected openly in the next commit.
+- The chain's E10 integrity check found 6 sealed files of `research/d1-gdx-emergency-protection/` at mode 0664 in this
+  worktree (content verified; unchanged since the checkout, before the baseline). They were not chmodded. Their mode is
+  local to a checkout.
+- gb11 is git-ignored. A checkout of `main` that runs official work first rebuilds it reproducibly
+  (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 475b224d… --binary research/gpu-phase11/build/gb11
+  --rebuild --device`).
+- Strategy Lab's live service runs from the release checkout of `08b86cca`. No Strategy Lab code changed, so no
+  deployment was needed or made. N/emergency there is unchanged.
+
