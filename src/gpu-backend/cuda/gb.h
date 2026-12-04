@@ -2,6 +2,12 @@
 // evaluator server (gb_server.cu). Little-endian, natural alignment, every struct size asserted on both sides
 // (src/gpu-backend/layout.ts mirrors these definitions).
 //
+// v6 (GPU Phase 12, research/gpu-phase12/DESIGN.md §3.2): a batch has a KIND (GbBatchHeader.kind). Kind 0 is the
+// legacy topology (GbCandIn / GbCandOut, byte-identical in layout to v5) on a v2 dataset (GDX, VGT). Kind 1 is a D1-only
+// shared-capital pool of 1…GB_MAX_POOL_BOOKS books (GbPoolIn / GbPoolOut) on a v3 dataset (1…5 symbols, GbDatasetHeader3).
+// The D1 book and the allocator are ONE implementation each (gb_d1.cuh d1Book, gb_pool.cuh poolCore), instantiated by
+// topology-specific kernels.
+//
 // Frames on the server's stdin/stdout:  u32 magic | u32 type-or-status | u64 payload bytes | payload
 //   request magic 0x51324247 ("GB2Q"), response magic 0x52324247 ("GB2R").
 //   types: 1 LOAD (UTF-8 path of a GB2 dataset file), 2 EVAL (a batch), 3 INFO, 4 QUIT, 5 FAULT (test only),
@@ -11,10 +17,15 @@
 #pragma once
 #include <stdint.h>
 
-#define GB_PROTOCOL_VERSION 5u  // v5: the per-D1-book emergency principal-loss protection (F_D1_EMERGENCY)
+#define GB_PROTOCOL_VERSION 6u  // v6: batch kinds; the D1-only pool of up to five books (F_D1_POOL); v5 added F_D1_EMERGENCY
 #define GB_REQ_MAGIC 0x51324247u
 #define GB_RES_MAGIC 0x52324247u
-#define GB_DATASET_VERSION 2u
+#define GB_DATASET_VERSION 2u       // the legacy two-symbol dataset (GDX, VGT)
+#define GB_DATASET_VERSION_POOL 3u  // the D1-pool dataset: 1…GB_MAX_POOL_BOOKS symbols
+#define GB_MAX_POOL_BOOKS 5         // the code limit of the pool kernels (the ACCEPTED maximum is the acceptance record's)
+#define GB_MAX_DATA_SYMS 5
+#define GB_KIND_LEGACY 0u
+#define GB_KIND_D1_POOL 1u
 
 enum GbType : uint32_t { GB_LOAD = 1, GB_EVAL = 2, GB_INFO = 3, GB_QUIT = 4, GB_FAULT = 5, GB_SMOKE = 6 };
 
@@ -75,7 +86,10 @@ enum GbCandStatus : int32_t {
   C_EM_TRIGGER = 50,          // 'the effective trigger is neither the incumbent's nor the emergency level's'
   C_PROFITABLE_EMERGENCY = 51,  // 'a profitable emergency exit' (with the slippage stress)
   C_EM_STATE = 52,            // a setup or continuation while the restriction is active; an emergency exit without the policy
-  C_EM_ENTRY_INTEREST = 53    // 'entry-session interest'
+  C_EM_ENTRY_INTEREST = 53,   // 'entry-session interest'
+  // the D1-only pool (v6): never expected — the host and the server validate the topology before any kernel runs
+  C_POOL_TOPOLOGY = 54,       // a candidate's books, symbol slots, tie order or presence are inconsistent
+  C_POOL_DATASET = 55         // a book's symbol slot is outside the loaded dataset
 };
 
 // capability bits (a candidate's features; the server's supported set is GB_SUPPORTED). Bits outside the supported
@@ -119,7 +133,8 @@ enum GbFeature : uint64_t {
   F_RISK_METRICS = 1ull << 35,
   // bits 36–39 are taken by unmerged branches (staged stop v3, RC 3 v4) and stay unused here
   F_D1_EMERGENCY = 1ull << 40,  // the per-D1-book emergency principal-loss stop and post-emergency restriction (v5)
-  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY,
+  F_D1_POOL = 1ull << 41,       // a D1-only shared-capital pool candidate (batch kind 1, v6)
+  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY | F_D1_POOL,
   // never supported by this evaluator (explicit refusal; outside the official optimization domain)
   F_RECORD_MARKS = 1ull << 48,
   F_D1_SWING = 1ull << 49,
@@ -169,11 +184,21 @@ struct GbDatasetHeader {  // 64 bytes
   uint64_t reserved;
 };
 
+struct GbDatasetHeader3 {  // 128 bytes (v3: the D1-pool dataset; each symbol's payload is the v2 symbol payload)
+  char magic[8];           // "GB3DSET1"
+  uint32_t version, nSym, sessions, flags;
+  uint32_t bars[GB_MAX_DATA_SYMS];  // minute bars per symbol slot (0 beyond nSym)
+  uint32_t full[GB_MAX_DATA_SYMS];  // full drawdown-gate observations per symbol slot
+  uint64_t checksum;       // FNV-1a over the payload's 32-bit words
+  uint64_t payloadBytes;
+  uint64_t reserved[6];
+};
+
 struct GbBatchHeader {  // 64 bytes
   char magic[8];        // "GB2BATCH"
   uint32_t version, nCand, flags, tradeCapD1, tradeCapG, lotCap, fundCap, nRanges;
   uint64_t batchNonce;  // echoed in the receipt
-  uint32_t endIndex, reserved;
+  uint32_t endIndex, kind;  // kind (v6): GB_KIND_LEGACY (GbCandIn) or GB_KIND_D1_POOL (GbPoolIn)
   uint64_t reserved2;
 };
 
@@ -216,6 +241,20 @@ struct GbCandIn {  // 1,064 bytes
   GbGrowthIn g[2];   // G:GDX, G:VGT
 };
 
+// a D1-only shared-capital pool candidate (kind 1): books 0 … nBooks−1 in the topology's book order
+struct GbPoolIn {  // 896 bytes
+  uint32_t id, nBooks;
+  uint64_t features;
+  int32_t sym[GB_MAX_POOL_BOOKS];      // the dataset symbol slot of each book (distinct; −1 beyond nBooks)
+  int32_t tie[GB_MAX_POOL_BOOKS];      // the same-instant order: book indices, a permutation of 0 … nBooks−1 (−1 beyond)
+  int32_t present[GB_MAX_POOL_BOOKS];  // the books run and offered to the pool (enabled; 0 beyond nBooks)
+  int32_t fundFrom, wholeShares, detail, risk;
+  int32_t blackoutOff, blackoutN, periodOff, periodN;
+  int32_t pad1;
+  double budget, poolRate, riskCostBps;  // riskCostBps: the run's friction cost (every book shares it; the risk liquidation)
+  GbD1In d1[GB_MAX_POOL_BOOKS];
+};
+
 struct GbFill {  // 48 bytes
   double t, raw, price, f;
   int32_t s, k, partial, reason;
@@ -252,6 +291,22 @@ struct GbCandOut {  // 752 bytes
   int32_t refusals[5];      // by GbRefusal (slot, disabled, before funding, blackout)
   int32_t executed;         // set by the device when this candidate's pool thread completed (receipt)
   double bdMarked, bdLiq, plMarked, plLiq;  // risk-envelope inputs (risk mode)
+};
+
+// a D1-only pool candidate's outputs (kind 1): GbCandOut's fields with GB_MAX_POOL_BOOKS books
+struct GbPoolOut {  // 896 bytes
+  uint32_t id;
+  int32_t status, errInfo, nLots;
+  GbBookOut book[GB_MAX_POOL_BOOKS];
+  double net, realized, unrealized, peakPrincipal, peakValue;
+  GbDD dd, ddDaily;
+  int32_t sessionsHeld, nFunding;
+  int64_t marks;
+  int32_t decisions[GB_MAX_POOL_BOOKS][3];  // [book] × [total, granted, refused]
+  int32_t refusals[5];
+  int32_t executed;
+  int32_t pad;
+  double bdMarked, bdLiq, plMarked, plLiq;
 };
 
 struct GbLotFill {  // 80 bytes
@@ -298,6 +353,9 @@ struct GbResultHeader {  // 64 bytes
 #pragma pack(pop)
 
 static_assert(sizeof(GbDatasetHeader) == 64, "dataset header");
+static_assert(sizeof(GbDatasetHeader3) == 128, "dataset header v3");
+static_assert(sizeof(GbPoolIn) == 896, "pool in");
+static_assert(sizeof(GbPoolOut) == 896, "pool out");
 static_assert(sizeof(GbBatchHeader) == 64, "batch header");
 static_assert(sizeof(GbD1In) == 152, "d1 in");
 static_assert(sizeof(GbGrowthIn) == 328, "growth in");

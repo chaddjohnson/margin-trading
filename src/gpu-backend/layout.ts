@@ -1,4 +1,4 @@
-// gpu-backend: the binary layout of protocol v2 (src/gpu-backend/cuda/gb.h), declared once as ordered field lists with
+// gpu-backend: the binary layout of protocol v2–v6 (src/gpu-backend/cuda/gb.h), declared once as ordered field lists with
 // natural alignment (#pragma pack(8)). Every offset is checked against the C++ compiler's own offsetof by
 // src/gpu-backend/tests/layout.test.ts (tools/gpu-backend/layout-dump.cpp), so the two sides cannot drift silently.
 export type FieldType = 'f64' | 'i32' | 'u32' | 'i64' | 'u64' | 'u8' | 'i8';
@@ -66,8 +66,23 @@ export const BatchHeader = layout('GbBatchHeader', [
   u('nRanges'),
   { name: 'batchNonce', type: 'u64' },
   u('endIndex'),
-  u('reserved'),
+  u('kind'), // v6: 0 legacy (GbCandIn), 1 D1-only pool (GbPoolIn)
   { name: 'reserved2', type: 'u64' }
+]);
+// the D1-pool dataset (v3, GPU Phase 12): up to MAX_DATA_SYMS symbol slots
+export const MAX_POOL_BOOKS = 5; // gb.h GB_MAX_POOL_BOOKS (the code limit; the accepted maximum is the record's capability)
+export const MAX_DATA_SYMS = 5;
+export const DatasetHeader3 = layout('GbDatasetHeader3', [
+  u8('magic', 8),
+  u('version'),
+  u('nSym'),
+  u('sessions'),
+  u('flags'),
+  u('bars', MAX_DATA_SYMS),
+  u('full', MAX_DATA_SYMS),
+  { name: 'checksum', type: 'u64' },
+  { name: 'payloadBytes', type: 'u64' },
+  { name: 'reserved', type: 'u64', count: 6 }
 ]);
 export const D1In = layout('GbD1In', [
   f('X'),
@@ -178,6 +193,28 @@ export const CandIn = layout('GbCandIn', [
   s('d1', D1In, 2),
   s('g', GrowthIn, 2)
 ]);
+// a D1-only shared-capital pool candidate (kind 1; GPU Phase 12)
+export const PoolIn = layout('GbPoolIn', [
+  u('id'),
+  u('nBooks'),
+  { name: 'features', type: 'u64' },
+  i('sym', MAX_POOL_BOOKS),
+  i('tie', MAX_POOL_BOOKS),
+  i('present', MAX_POOL_BOOKS),
+  i('fundFrom'),
+  i('wholeShares'),
+  i('detail'),
+  i('risk'),
+  i('blackoutOff'),
+  i('blackoutN'),
+  i('periodOff'),
+  i('periodN'),
+  i('pad1'),
+  f('budget'),
+  f('poolRate'),
+  f('riskCostBps'),
+  s('d1', D1In, MAX_POOL_BOOKS)
+]);
 export const Fill = layout('GbFill', [f('t'), f('raw'), f('price'), f('f'), i('s'), i('k'), i('partial'), i('reason')]);
 export const Trade = layout('GbTrade', [
   f('dT'),
@@ -248,6 +285,32 @@ export const CandOut = layout('GbCandOut', [
   i('decisions', 12),
   i('refusals', 5),
   i('executed'),
+  f('bdMarked'),
+  f('bdLiq'),
+  f('plMarked'),
+  f('plLiq')
+]);
+// a D1-only pool candidate's outputs (kind 1): CandOut's fields with MAX_POOL_BOOKS books
+export const PoolOut = layout('GbPoolOut', [
+  u('id'),
+  i('status'),
+  i('errInfo'),
+  i('nLots'),
+  s('book', BookOut, MAX_POOL_BOOKS),
+  f('net'),
+  f('realized'),
+  f('unrealized'),
+  f('peakPrincipal'),
+  f('peakValue'),
+  s('dd', DD),
+  s('ddDaily', DD),
+  i('sessionsHeld'),
+  i('nFunding'),
+  { name: 'marks', type: 'i64' },
+  i('decisions', 3 * MAX_POOL_BOOKS),
+  i('refusals', 5),
+  i('executed'),
+  i('pad'),
   f('bdMarked'),
   f('bdLiq'),
   f('plMarked'),
@@ -344,15 +407,18 @@ export const ResultHeader = layout('GbResultHeader', [
 
 export const LAYOUTS = [
   DatasetHeader,
+  DatasetHeader3,
   BatchHeader,
   D1In,
   GrowthIn,
   CandIn,
+  PoolIn,
   Fill,
   Trade,
   BookOut,
   DD,
   CandOut,
+  PoolOut,
   LotFill,
   Lot,
   Funding,
@@ -362,8 +428,10 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 5; // v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
-export const DATASET_VERSION = 2;
+export const PROTOCOL_VERSION = 6; // v6: batch kinds, the D1-only pool (GPU Phase 12); v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
+export const DATASET_VERSION = 2; // the legacy two-symbol dataset
+export const DATASET_VERSION_POOL = 3; // the D1-pool dataset (GbDatasetHeader3)
+export const KIND = { LEGACY: 0, D1_POOL: 1 } as const;
 export const REQ_MAGIC = 0x51324247;
 export const RES_MAGIC = 0x52324247;
 export const TYPE = { LOAD: 1, EVAL: 2, INFO: 3, QUIT: 4, FAULT: 5, SMOKE: 6 } as const;
@@ -409,6 +477,7 @@ export const FEATURE = {
   POOL_DETAIL: bit(34),
   RISK_METRICS: bit(35),
   D1_EMERGENCY: bit(40), // bits 36–39: unmerged branches (staged stop, RC 3), unused here
+  D1_POOL: bit(41), // a D1-only shared-capital pool candidate (v6, GPU Phase 12)
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -418,7 +487,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n); // GB_SUPPORTED
+export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n) | (1n << 41n); // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -474,7 +543,9 @@ export const CAND_STATUS: Record<number, string> = {
   50: 'the effective trigger is neither the incumbent level nor the emergency level',
   51: 'a profitable emergency exit',
   52: 'a setup, continuation or emergency exit inconsistent with the emergency restriction',
-  53: 'emergency entry-session interest'
+  53: 'emergency entry-session interest',
+  54: 'D1-pool candidate topology inconsistent',
+  55: 'D1-pool symbol slot outside the dataset'
 };
 // capacity statuses: re-evaluated on the GPU with larger capacities (never on the CPU)
 export const CAPACITY_STATUSES = new Set([1, 2, 3, 5]);

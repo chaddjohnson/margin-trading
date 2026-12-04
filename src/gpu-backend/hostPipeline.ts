@@ -18,7 +18,7 @@
 // checkpoints; there is no CPU fallback and no silent retry). Test hooks (an injected decode failure or worker exit)
 // exist only with allowFaultInjection, which an official session refuses.
 import { type Transferable, Worker } from 'node:worker_threads';
-import type { Door } from '../vg-d1-growth-joint/data.ts';
+import { type AnyDoor, type ResultOf, type TaskOf, outLayoutOf } from './batch.ts';
 import {
   type BatchOptions,
   type BatchReceipt,
@@ -41,7 +41,7 @@ import { doorDigest, workerDoorOf } from './hostDoor.ts';
 export const DEFAULT_HOST_WORKERS = 8;
 
 export interface HostPipelineOptions {
-  door: Door;
+  door: AnyDoor;
   workers: number; // ≥ 1
   minShard?: number; // candidates per shard at least (default 64): a small batch uses fewer workers
   opTimeoutMs?: number; // one worker operation (default 10 min)
@@ -49,10 +49,10 @@ export interface HostPipelineOptions {
   allowFaultInjection?: boolean; // TESTS ONLY
 }
 
-export interface PreparedParallel {
+export interface PreparedParallel<D extends AnyDoor = AnyDoor> {
   seq: number;
-  door: Door;
-  tasks: Task[];
+  door: D;
+  tasks: TaskOf<D>[];
   o: BatchOptions;
   enc: EncodedBatch;
   encodeMs: number;
@@ -121,7 +121,7 @@ export class HostPipeline {
     return p;
   }
 
-  private spawn(i: number, door: Door) {
+  private spawn(i: number, door: AnyDoor) {
     return new Promise<void>((resolve, reject) => {
       const w = new Worker(new URL('./hostWorker.ts', import.meta.url), {
         workerData: { door },
@@ -233,7 +233,7 @@ export class HostPipeline {
     return out;
   }
 
-  async prepare(door: Door, tasks: Task[], o: BatchOptions = {}): Promise<PreparedParallel> {
+  async prepare<D extends AnyDoor>(door: D, tasks: TaskOf<D>[], o: BatchOptions = {}): Promise<PreparedParallel<D>> {
     if (door !== this.o.door) throw new Error('host pipeline: a batch for another door');
     if (this.failure) throw this.failure;
 
@@ -284,14 +284,14 @@ export class HostPipeline {
     for (const w of this.workers) w?.postMessage({ t: 'drop', seq });
   }
 
-  async complete(
-    p: PreparedParallel,
+  async complete<D extends AnyDoor>(
+    p: PreparedParallel<D>,
     raw: { payload: Buffer; roundTripMs: number },
     expectUuid: string | undefined,
     mode: 'lean' | 'full' = 'lean',
     testCrash?: { shard: number; kind: 'throw' | 'exit' | 'hang' }
   ): Promise<{
-    results: TaskResult[];
+    results: ResultOf<D>[];
     receipt: BatchReceipt;
     timing: { encodeMs: number; roundTripMs: number; decodeMs: number; requestBytes: number; responseBytes: number };
   }> {
@@ -345,7 +345,7 @@ export class HostPipeline {
       hashes.set(m.hashes as BigUint64Array, p.enc.shards[k]!.c0);
     }
     verifyChecksum(receipt, hashes);
-    verifyCandidates(v, n, flags);
+    verifyCandidates(v, n, flags, outLayoutOf(p.door));
 
     const failed = replies.find((m) => m.error);
 
@@ -353,7 +353,7 @@ export class HostPipeline {
     if (expectUuid && receipt.uuid !== expectUuid)
       throw new GpuError(109, `receipt from ${receipt.uuid}, expected ${expectUuid}`);
 
-    const results = replies.flatMap((m) => m.results as TaskResult[]);
+    const results = replies.flatMap((m) => m.results as ResultOf<D>[]);
 
     this.stats.decodeShards += replies.length;
     return {

@@ -9,8 +9,10 @@
 // The per-candidate checksum hashes are computed before decoding and returned even when decoding fails, so the caller
 // reports a corrupted response as such (its precedence over any decoding error, as in the serial path).
 import { parentPort, workerData } from 'node:worker_threads';
-import type { Door } from '../vg-d1-growth-joint/data.ts';
 import {
+  type AnyDoor,
+  bookSlotsOf,
+  outLayoutOf,
   type BatchOptions,
   type CandMeta,
   type Task,
@@ -22,10 +24,11 @@ import {
   leanResult,
   viewOf
 } from './batch.ts';
-import { CandOut, Receipt, ResultHeader } from './layout.ts';
+import { Receipt, ResultHeader } from './layout.ts';
 import { doorDigest } from './hostDoor.ts';
 
-const door = (workerData as { door: Door }).door;
+const door = (workerData as { door: AnyDoor }).door;
+const OUT = outLayoutOf(door); // the door's candidate output structure (GbCandOut, or GbPoolOut for a D1-pool door)
 const shards = new Map<string, { tasks: Task[]; c0: number; metas: CandMeta[] }>();
 const port = parentPort!;
 const errorOf = (e: unknown) => ({
@@ -99,10 +102,15 @@ port.on(
       let hashes: BigUint64Array | null = null;
 
       try {
-        hashes = candHashes(new Uint8Array(m.sab, ResultHeader.size + Receipt.size, m.n * CandOut.size), s.c0, c1);
+        hashes = candHashes(
+          new Uint8Array(m.sab, ResultHeader.size + Receipt.size, m.n * OUT.size),
+          s.c0,
+          c1,
+          OUT.size
+        );
 
         const metas = s.metas.map((x) => ({ ...x, periodOff: x.periodOff + m.rangeBase }));
-        const L = layoutOf(v, m.n, m.flags, m.S, m.totalRanges);
+        const L = layoutOf(v, m.n, m.flags, m.S, m.totalRanges, OUT, bookSlotsOf(door));
         const results = decodeRange(door, s.tasks, metas, v, m.n, m.flags, m.S, L, s.c0, c1, m.o);
 
         if (m.crash === 'throw') throw new Error('host worker: injected decode failure (test)');
