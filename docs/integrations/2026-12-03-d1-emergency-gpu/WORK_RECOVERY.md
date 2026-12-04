@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-04T04:29Z (clock, UTC). **Status: INCOMPLETE** — GPU Phase 11 ACCEPTED (record `475b224d…`, pin written); docs and reports written; next: merge into `main`.
+- **Updated:** 2026-12-04T04:32Z (clock, UTC). **Status: INCOMPLETE** — merged into `main` (`cd65f990`, pushed, verified on the merged commit); next: the ZIP, the closing checkpoint, worktree removal.
 - **Brief:** `BRIEF.md` in this directory (verbatim copy of the user's upload; sha256
   `0ad048a6bc5b9685f70cdac568b80a5af8b339da1e3a758ad08ef12ae8d21504`, 147 newline-terminated lines, read in full
   through §10).
@@ -11,9 +11,9 @@
   2026-12-03T20:38Z). The main checkout `/home/chad/projects/margin-trading` stays on
   `research/multi-security-d1-pool` (`e96ec5ca`, complete; its sealed files are 0444) and is never written.
 - **Running:** nothing.
-- **Next step:** verify `origin/main` = `9a73a4ec`; `--no-ff` merge of `feature/d1-emergency-gpu` into `main` (commit-tree,
-  as the N/emergency integration did); verify on the merged tree; push `main` and the feature branch; closing checkpoint;
-  ZIP (`scripts/bundle.sh`); remove the worktree and scratch directories.
+- **Next step:** `scripts/bundle.sh` from this commit into `~/Downloads`; closing checkpoint on `main` (ZIP path, size,
+  sha256); push `main` and fast-forward the feature branch to it; remove this worktree and
+  `/home/chad/.local/share/margin-trading-worktrees/scratch-d1em/`.
 
 ## Environment
 

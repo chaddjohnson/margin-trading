@@ -30,5 +30,15 @@ search domain and N/emergency's fixed policy (36 features incl. `F_D1_EMERGENCY`
 
 ## 3. Final `main`
 
-Recorded by the closing checkpoint after the merge (`WORK_RECOVERY.md` top screen): `origin/main` before the merge, the
-merge commit, `git ls-remote`, and the acceptance re-verified independently on the final `main` tree.
+- `origin/main` before the merge: `9a73a4ec75891d73dcc61b55647b76cfc1f34d5d` (= local `main`, checked with
+  `git ls-remote` immediately before).
+- Feature branch pushed first: `feature/d1-emergency-gpu` = `832f89a713792cc4bde588c7e4ce16af8a4ca653` (ls-remote equal).
+- Merge: `cd65f99028089ffe4b4786ae3dcd5486ba7ed2ba`, a `--no-ff` merge (parents `9a73a4ec`, `832f89a7`) whose tree is
+  exactly the verified feature tree (`main` had not moved). Pushed as a fast-forward `9a73a4ec..cd65f990`; `git
+  ls-remote origin refs/heads/main` = `cd65f990…`.
+- Independent acceptance on the merged commit (`research/gpu-phase11/results/final-main/`): `verify-acceptance.sh
+  --expect-record-sha256 475b224d… --binary research/gpu-phase11/build/gb11 --rebuild --device` **VERIFIED**; the
+  record-in-force tests 115/115; the live official gate with an emergency search domain on D24 open (36 features, 33/33
+  parity subjects); `research-preflight` of `research/gpu-phase11` PASS.
+- Later commits on `main` (evidence, closing checkpoint) are documentation and evidence only; none touches a pinned file
+  (re-verified after each, see `WORK_RECOVERY.md`).
