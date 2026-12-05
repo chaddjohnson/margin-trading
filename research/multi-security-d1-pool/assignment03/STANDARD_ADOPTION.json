@@ -1,0 +1,173 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment03",
+ "scope": "continuation",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-05T15:23:52Z",
+ "adoptedAt": "2026-12-05T16:00:39Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment03/PROTOCOL.md",
+  "sha256": "c7212ad6c569cacfbde5ba3c2c86646136edcd8e76b7582befaf5515630549da"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "COPX": {
+   "file": "data/COPX/data.csv",
+   "bytes": 30040014,
+   "sha256": "f67db6ab0f5f96e701c5dd5503be6a0066e18a8d0be3db9f642f1e89b11583b0",
+   "through": "2026-10-23"
+  },
+  "ITB": {
+   "file": "data/ITB/data.csv",
+   "bytes": 55879069,
+   "sha256": "bebe1c8af91c3e93b39f8bedbfab9e34abd5b50d64e031b814601d4fbe005384",
+   "through": "2026-10-23"
+  },
+  "DE": {
+   "file": "data/DE/data.csv",
+   "bytes": 59122069,
+   "sha256": "220311f2dd759b2c8b98a8b316e06beb1e5647e2f437bce08545d3aac293d771",
+   "through": "2026-10-23"
+  },
+  "DIS": {
+   "file": "data/DIS/data.csv",
+   "bytes": 71877212,
+   "sha256": "f042c103d302104bf902850760e5c6a868adc886acbc21a091dcfee3c231e3f2",
+   "through": "2026-10-23"
+  },
+  "IYT": {
+   "file": "data/IYT/data.csv",
+   "bytes": 35542706,
+   "sha256": "35e03cd0bcd9004bd56178df5db58e9ec99ce43811b3e654b6022f2de0011704",
+   "through": "2026-10-23"
+  },
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53231972,
+   "sha256": "1ac6ec6097bbbe2362b09bb0244bd7a2c1802d46ea71b9c73336fa07f3699b23",
+   "through": "2026-10-23"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 79860180,
+   "sha256": "5b1a6298d2ebc65e2c6ca4473f281e3618de46e6ffdd7956f02019942ae86866",
+   "through": "2026-10-23"
+  }
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "Per unique subset: the Q1-Q6 qualified configuration with the highest SELECTION robust net (1/2 median + 1/2 p10 of the pooled selection draws, 2 x 128; cents); ties: lower selection p90 marked DD, then the canonical identity dp1-... . Per category (neither / VGT only / GDX only / both): up to 3 qualified pools advance by the same rule applied to their selected configuration (provisional shortlist, up to 12); shortfalls reported, never backfilled. The best primary-only configuration is kept separately. Confirmation (3 x 128, independent seeds) decides qualification only. Report-only roles per subset: actual-profit (highest centre net), robust-profit (= the selection), balanced (selection robust / selection p90 DD), lower-drawdown (lowest selection p90 DD with robust >= 50 % of the robust-profit holder). Chronology is a governance label (PROTOCOL.md §7, §9).",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD ≤ 40 % of it; every funded trade's principal loss ≤ 25 % of its funded entry principal ($25,000); banked-capital DD ≤ 25 % of it ($25,000); both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": 9072,
+  "backendEvaluations": 18000000,
+  "notes": "Brief §2: 18,000,000 official backend evaluations total ceiling, inclusive of the pilot, the 9,072 configurations (incl. the 112 primary-only) with their neighbourhoods (<= 642 each), references, fold replays, sensitivity, removal and cost replays, and the gates' parity subjects and smoke kernels. Planned upper bound ~6.0 M (results/protocol-freeze.json). Other centres reported apart: 21 one-book references, 336 fold configurations, <= 36 role-matched, <= 48 tie configurations."
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "GPU Phase 12 record 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d (= out-of-band pin; poolCapability maxBooks 5, sizes 1-5), gb12 0b5828e784aa6842..., device GPU-ae5f222c...; openOfficialGpuSession with d1PoolDomain(pd, { risk: true }) and poolDomain pd; GpuPool; EvalLab; openJob; node --no-maglev; no CPU fallback. Adopted by this continuation (A01 keeps its Phase 9 record for its own completed runs)."
+ },
+ "chronologicalConsequence": "Standard §1.8 default: a pool whose topology-level fold-primary chain is unsupported or incomplete carries 'no chronological support: not deployment-qualified without an explicit user decision'. In A03 no configuration is authorized for deployment regardless of the label (brief §4). Governance only: never a fitness term, rank, qualification gate or advancement input. Alternate combinations carry 'no candidate-specific chronological test'.",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "§2.1",
+   "kind": "departure",
+   "description": "The risk budget is A01's three caps (policy re-40-25-25@1.0.0, liquidation basis: marked DD <= $40,000; trade principal loss <= $25,000; banked-capital DD <= $25,000) in qualification (Q2, Q3, Q5) and the chronological verdict, instead of the single $35,000 marked-DD ceiling, which is reported as a secondary diagnostic only.",
+   "justification": "The A01/A03 research screen; the existing tested policy object implements it exactly.",
+   "userAgreement": "assignment03/brief/BRIEF.md §1 ('Risk policy re-40-25-25@1.0.0, liquidation basis: marked DD <= $40,000; trade principal loss <= $25,000; banked-capital DD <= $25,000; $35,000 marked DD secondary diagnostic')"
+  },
+  {
+   "id": "AD1",
+   "section": "§0.3, §1.3",
+   "kind": "adaptation",
+   "description": "Validation end 2026-10-23 (A01 AD7) inside R1; sealed, never opened in A03.",
+   "justification": "brief §1",
+   "userAgreement": null
+  },
+  {
+   "id": "AD2",
+   "section": "§4.1",
+   "kind": "adaptation",
+   "description": "No search: a fixed-phenotype enumeration of 9,072 configurations (112 pools of 2-5 frozen A01 candidates per member role); hard cap 5 books.",
+   "justification": "brief §0, §1, §2",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§5.3",
+   "kind": "adaptation",
+   "description": "A01's instrument applied jointly: one joint Latin hypercube per family over 7 x 14 per-symbol columns, common random numbers, A01's per-book radii and normalization.",
+   "justification": "brief §3",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§1.8",
+   "kind": "adaptation",
+   "description": "Chronology = the topology-level fold-primary chain of every pool (plus a report-only role-matched chain for shortlisted selections holding an alternate); the per-subset selection is not repeated at earlier cutoffs; alternates carry no candidate-specific chronological test.",
+   "justification": "brief §4 (fixes the chronology and forbids changing it now)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD5",
+   "section": "§2.3, §2.5",
+   "kind": "adaptation",
+   "description": "Roles: the per-subset selection and the separately kept best primary-only configuration; up to 3 qualified pools advance per category.",
+   "justification": "brief §5",
+   "userAgreement": null
+  },
+  {
+   "id": "AD6",
+   "section": "§5.1, §6.3",
+   "kind": "adaptation",
+   "description": "Engineering gates = the accepted Phase 12 campaign + the per-job official gate + A03's pilot (one-book equivalence with A01's sealed evidence, determinism, graceful/unit-kill/server-kill resume); no tuning benchmark (the accepted host path: batch 8,192, 8 workers, linger 30 ms).",
+   "justification": "no evaluation code changes; brief §2 stage 1",
+   "userAgreement": null
+  },
+  {
+   "id": "AD7",
+   "section": "§6.2",
+   "kind": "adaptation",
+   "description": "One official job at a time inside msd1.slice (MemoryHigh 44G, MemoryMax 48G, MemorySwapMax 0).",
+   "justification": "one GPU; Phase 4/12 measurements",
+   "userAgreement": null
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "campaign": "MSD1-A03 stage P0 (pilot: P0-EQ 7 jobs, P0-PL 4 jobs, P0-DET 2 jobs; 17,334 requested evaluations upper bound)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 322268520448,
+   "availableGiB": 300.14,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 200.14,
+   "peakGiB": 2.1,
+   "projectedRemainingGiB": 298.04,
+   "availableInodes": 66412326,
+   "peakFiles": 299,
+   "items": [
+    {
+     "name": "shared pool datasets (7 one-book D24 + 4 pools of 2-5 books D24)",
+     "bytes": 1288490188,
+     "GiB": 1.2,
+     "basis": "189 book-years x 4.5 MB per book-year (Maintenance 01: 66.5 MB for 5 books x 4 years D19; 108.4 MB 4 books x 6 years D21) x 1.5",
+     "path": "research/multi-security-d1-pool/assignment03/cache/datasets"
+    },
+    {
+     "name": "compression temporary (.zst.partial) and one full restore test",
+     "bytes": 322122547,
+     "GiB": 0.3,
+     "basis": "the largest pilot archive (5 books x 642 evaluations x 4,800 B x 3) twice",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-a03-restore"
+    },
+    {
+     "name": "job archives raw (all 13 pilot jobs, nothing compressed)",
+     "bytes": 268435456,
+     "GiB": 0.25,
+     "basis": "17,334 evaluations x 4,800 B (the study's archiveBytesPerFresh; measured 4,016 A01, 4,353 Phase 12 pool mini-jobs, 2,252 B A03 CPU dry run one-book) x 3 safety for unmeasured 2-5-book GPU pool records",
+     "path": "research/multi-security-d1-pool/assignment03/cache/jobs"
+    },
+    {
+     "name": "sealed records, job records, receipts, telemetry, ledger",
+     "bytes": 214748364,
+     "GiB": 0.2,
+     "basis": "13 jobs; evidence about 6 KB per configuration (CPU dry run); receipts/telemetry per batch",
+     "path": "research/multi-security-d1-pool/assignment03/results"
+    },
+    {
+     "name": "logs",
+     "bytes": 107374182,
+     "GiB": 0.1,
+     "basis": "job logs (A01: a few MB per job)",
+     "path": "research/multi-security-d1-pool/assignment03/results/jobs"
+    },
+    {
+     "name": "SQLite WAL/SHM sidecars",
+     "bytes": 53687091,
+     "GiB": 0.05,
+     "basis": "per open archive (one job at a time)",
+     "path": "research/multi-security-d1-pool/assignment03/cache/jobs"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

@@ -1,4 +1,59 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 02 COMPLETE; assignment 01 record below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 03 INCOMPLETE (in progress); A02 and A01 records below
+
+## Top screen (assignment 03)
+
+- **Updated:** 2026-12-05T16:04:09Z (clock, UTC). **Status: INCOMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen)
+  in progress. Brief `assignment03/brief/BRIEF.md` (107 lines, 25,834 bytes, sha256 `827f9c41ae67007103f70a85742bfb6d113007025a5c4db0ae95f770d6b90322`,
+  read in full to §7 "Stop conditions").
+- **Current stage:** S1 — code, tests, protocol and adoption written (preflight PASS); next: commit, `freeze`, commit the freeze, then P0. Nothing official has run.
+- **Authority:** the brief; A01 `PROTOCOL.md` (frozen `57e134d6…`) and A02 records are authoritative for details; the A03
+  protocol `assignment03/PROTOCOL.md` does not exist yet.
+- **Start state (S0.1, `assignment03/evidence/state/start/`):** HEAD `552e4460` = origin; `origin/main` = `main` = `b047017c`;
+  local `cleanup/storage-2026-12-05` = `0a495763` (not on origin); acceptance `16ca0f29…` = pin; gb12 `0b5828e7…`; `/` avail
+  322,273,247,232 B (300.14 GiB); GPU idle (763 MiB used); A01 seals 242/242 (0444); checksums 1,253 + 35 + 120 OK; data pins OK.
+- **Running:** nothing.
+- **S0 results:** `cleanup/storage-2026-12-05` pushed (`0a495763`, ls-remote equal); `main` = `09629c17` pushed (ff from
+  `b047017c`: merges of `maintenance/storage-policy-2026-12-05` `236e918f` [tools/storage helper + 11 tests,
+  docs/research/STORAGE_POLICY.md, pointers; no npm script — census file pinned by the acceptance record] and
+  `data/msd1-vintages-2026-12-05` `a0954345` [COPX/DE/DIS/ITB/IYT vintages from recorded metadata]); 12 sealed files
+  restored to 0444 (content unchanged; seal-protect check exit 0, 1,667 protected); study merge of main = `1779cb6c`
+  (A01 seals 242/242, checksums OK, frozen identities unchanged, verify-acceptance --rebuild --device VERIFIED 19/19).
+- **Disclosure (S0.4):** `verifyVintages` (my registry verification) read the first row after each of the 8 earlier
+  VGT/GDX vintages for its timestamp (2 rows dated 2026-10-14 lie in the sealed window); no price parsed/output/used.
+  datasets.test.ts and full `npm test` do the same and are therefore NOT run in A03.
+- **S1 state:** `assignment03/PROTOCOL.md` + `STANDARD_ADOPTION.json` (scope continuation; preflight PASS); code
+  `src/multi-security-d1-pool-a03/` (16/16 tests; tsc 0; eslint 0), tools `tools/multi-security-d1-pool/a03/`, chain
+  `chains/a03.sh`, npm script `msd1-a03`; pilot storage plan PASS (peak 2.1 GiB); pre-freeze CPU reference: 21/21 one-book
+  pools reproduce A01's sealed C24 evidence (`assignment03/evidence/pre-freeze/`). No pooled real-data outcome exists.
+- **Next step:** commit; `GPU_POLICY_PURPOSE=official-optimization npm run msd1-a03 -- freeze`; commit the freeze; then
+  `/bin/bash research/multi-security-d1-pool/chains/a03.sh p0` as a unit (`tools/multi-security-d1-pool/launch.sh`).
+
+### Stage table (assignment 03)
+
+| Stage | Status | Output |
+|---|---|---|
+| S0.1 state snapshot | complete | `assignment03/evidence/state/start/` |
+| S0.2 push maintenance records branch | complete | origin `cleanup/storage-2026-12-05` = `0a495763` |
+| S0.3 storage helper/policy onto `main` | complete | `236e918f` → main `acfe49aa` → `09629c17` pushed |
+| S0.4 vintages for COPX/DE/DIS/ITB/IYT on `main` | complete | `a0954345` → main `09629c17`; `assignment03/evidence/main-integration/` |
+| S0.5 permission repair of 12 sealed files | complete | `assignment03/evidence/seal-repair/` |
+| S0.6 merge `main` into the study branch | complete | `1779cb6c`; `assignment03/evidence/state/after-merge/`, `evidence/phase12/` |
+| S1 protocol, adoption, preflight, freeze | running | `assignment03/PROTOCOL.md`, `STANDARD_ADOPTION.json` |
+| S2 pilot | not started | — |
+| S3 primary-only screen (112) | not started | — |
+| S4 full screen (8,960 more) | not started | — |
+| S5 chronology, tie-order, removal, COPX cost | not started | — |
+| S6 exports, reports, tests, commit/push, ZIP | not started | — |
+
+### Guards (assignment 03)
+
+- Never open a door after 2024-12-31; validation 2025-01-01 → 2026-10-23 stays sealed. At most five books per pool in
+  everything (CPU included). No official evaluation before the A03 protocol is frozen and its preflight passes.
+- Do not rerun A01/A02 stages. Never force-push or rewrite history. Do not merge the study branch into `main`.
+
+---
+
+## Assignment 02 record (COMPLETE; unchanged below)
 
 ## Top screen (assignment 02)
 

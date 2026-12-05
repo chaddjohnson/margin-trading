@@ -1,0 +1,13 @@
+{
+ "campaign": "MSD1-A03 stage P0 (pilot: P0-EQ 7 jobs, P0-PL 4 jobs, P0-DET 2 jobs; 17,334 requested evaluations upper bound)",
+ "reserveGiB": {"/": 100},
+ "warnGiB": {"/": 120},
+ "items": [
+  {"name": "job archives raw (all 13 pilot jobs, nothing compressed)", "path": "research/multi-security-d1-pool/assignment03/cache/jobs", "bytes": "0.25GiB", "basis": "17,334 evaluations x 4,800 B (the study's archiveBytesPerFresh; measured 4,016 A01, 4,353 Phase 12 pool mini-jobs, 2,252 B A03 CPU dry run one-book) x 3 safety for unmeasured 2-5-book GPU pool records", "files": 60},
+  {"name": "shared pool datasets (7 one-book D24 + 4 pools of 2-5 books D24)", "path": "research/multi-security-d1-pool/assignment03/cache/datasets", "bytes": "1.2GiB", "basis": "189 book-years x 4.5 MB per book-year (Maintenance 01: 66.5 MB for 5 books x 4 years D19; 108.4 MB 4 books x 6 years D21) x 1.5", "files": 22},
+  {"name": "sealed records, job records, receipts, telemetry, ledger", "path": "research/multi-security-d1-pool/assignment03/results", "bytes": "0.2GiB", "basis": "13 jobs; evidence about 6 KB per configuration (CPU dry run); receipts/telemetry per batch", "files": 200},
+  {"name": "logs", "path": "research/multi-security-d1-pool/assignment03/results/jobs", "bytes": "0.1GiB", "basis": "job logs (A01: a few MB per job)", "files": 13},
+  {"name": "compression temporary (.zst.partial) and one full restore test", "path": "/home/chad/projects/margin-trading/.cache/msd1-a03-restore", "bytes": "0.3GiB", "basis": "the largest pilot archive (5 books x 642 evaluations x 4,800 B x 3) twice", "files": 2},
+  {"name": "SQLite WAL/SHM sidecars", "path": "research/multi-security-d1-pool/assignment03/cache/jobs", "bytes": "0.05GiB", "basis": "per open archive (one job at a time)", "files": 2}
+ ]
+}
