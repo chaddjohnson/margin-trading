@@ -1,0 +1,186 @@
+{
+ "kind": "MSD1-A03 protocol freeze",
+ "protocolId": "MSD1-A03 1.0.0",
+ "frozenAt": "2026-12-05T16:04:26.419Z",
+ "head": "67880a8a351c22dfacf11c7b450d431189343423",
+ "protocol": {
+  "file": "research/multi-security-d1-pool/assignment03/PROTOCOL.md",
+  "sha256": "c7212ad6c569cacfbde5ba3c2c86646136edcd8e76b7582befaf5515630549da"
+ },
+ "adoption": {
+  "file": "research/multi-security-d1-pool/assignment03/STANDARD_ADOPTION.json",
+  "sha256": "28d5a53fd1075128173b4cc8a98aab7259dbe6dc0c5266ded9f510977cbf497e"
+ },
+ "brief": {
+  "file": "research/multi-security-d1-pool/assignment03/brief/BRIEF.md",
+  "sha256": "827f9c41ae67007103f70a85742bfb6d113007025a5c4db0ae95f770d6b90322"
+ },
+ "codeDigest": "4ddef046fda31ad031201491826d664174853c5cceb4383ff4d6cad3159715cf",
+ "codeFiles": 182,
+ "inputs": {
+  "frozenCandidates": "1ada4ff84b65f359a4288cda1eaa196482d570f86014c235a6a5c27c911dee0e",
+  "doorPins": "8ef0ccdbeb03922f85035fccdfc12d1b1e81fda2b78350d648ce1f0c7e4c52b8",
+  "a01Freeze": "57e134d6a2154ea8830aa64ba0040998659924582016a2f9b4eaef9a91d3dbb4",
+  "a02Manifest": "8532ec3b7bac8c37fafdcdaf3f87eb1546abbb683e7c29b6da7a08aeca8745e0",
+  "acceptance": "16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d"
+ },
+ "seeds": {
+  "namespace": "deriveSeed(\"multi-security-d1-pool\", \"a03\", \"nbhd\", role, rep)",
+  "units": {
+   "columns": 98,
+   "rows": 128,
+   "families": [
+    "select1",
+    "select2",
+    "confirm1",
+    "confirm2",
+    "confirm3"
+   ],
+   "sha256": "e534e0800d9cca2196710d1dc52086bbaed83ff5a9121148ac2c5f6dbc9741f4"
+  },
+  "a01EquivalenceUnits": "27d0a344c4bfff0f779da3b5350ac6d1e2a1f1dc7b7be60e01f9dc0c79700f23"
+ },
+ "execution": {
+  "batchSize": 8192,
+  "lingerMs": 30,
+  "hostWorkers": 8
+ },
+ "storage": {
+  "reserveGiB": 100,
+  "warnGiB": 120,
+  "pilotEstimate": "207011ae379469991e3949439f12c03f12827bdda4d879b39faefa65d2064e73",
+  "pilotPlan": "d74387ea4f9ad02115c79057eaa1e6525eef7eed2b7d53fb8959b7b1c70bc392"
+ },
+ "pilot": {
+  "equivalence": [
+   "COPX",
+   "DE",
+   "DIS",
+   "GDX",
+   "ITB",
+   "IYT",
+   "VGT"
+  ],
+  "pools": [
+   "COPX+DE",
+   "COPX+DE+DIS",
+   "COPX+DE+DIS+GDX",
+   "COPX+DE+DIS+GDX+ITB"
+  ],
+  "determinism": [
+   {
+    "id": "stop",
+    "pool": "COPX+DE+DIS+GDX+ITB",
+    "batch": 128,
+    "stopAfterFresh": 256,
+    "interruption": "graceful: EvalLab stopAfterFresh 256, then --resume"
+   },
+   {
+    "id": "unitkill",
+    "pool": "COPX+DE",
+    "batch": 128,
+    "stopAfterFresh": 0,
+    "interruption": "abrupt: SIGKILL of the job unit after ≥ 2 batch receipts, then --resume"
+   },
+   {
+    "id": "serverkill",
+    "pool": "COPX+DE+DIS",
+    "batch": 128,
+    "stopAfterFresh": 0,
+    "interruption": "abrupt: SIGKILL of the job GPU server (gb12) after ≥ 2 batch receipts (the job must fail closed), then --resume"
+   },
+   {
+    "id": "plain",
+    "pool": "COPX+DE+DIS+GDX",
+    "batch": 8192,
+    "stopAfterFresh": 0,
+    "interruption": "none: a second, uninterrupted job"
+   }
+  ]
+ },
+ "jobMap": {
+  "sha256": "f209a5ddc1a2c4110fb679c8e58a7f52da45b5d893e263537d3973b7f672aef3",
+  "jobs": 582,
+  "conditional": {
+   "S5-RM": {
+    "rule": "each shortlisted pool whose selected configuration holds an alternate: the role-matched fold chain (P → robust-profit, A1 → actual-profit, A2 → balanced role holder at C19/C21/C23); unavailable roles are labelled, never substituted",
+    "maxJobs": 36,
+    "maxRequested": 10248
+   },
+   "S5-TIE": {
+    "rule": "each shortlisted pool × its tie permutations (reversed lexical; left rotation by one, deduplicated for pairs): the selected configuration and the primary-only configuration (if different) through the full instrument",
+    "maxJobs": 24,
+    "maxRequested": 30816
+   },
+   "S5-SENS": {
+    "rule": "each shortlisted selected configuration, plus the strongest COPX-containing configuration of each size 2–5 not already shortlisted: detail centre, the eight report-only stresses, each member removed (centre + 10 bps), COPX whole-pool uniform 20 and 50 bps",
+    "maxJobs": 16,
+    "maxRequested": 336
+   }
+  }
+ },
+ "budget": {
+  "ceiling": 18000000,
+  "byStage": {
+   "P0-EQ": {
+    "jobs": 7,
+    "requested": 13482,
+    "parity": 203
+   },
+   "P0-PL": {
+    "jobs": 4,
+    "requested": 2568,
+    "parity": 116
+   },
+   "P0-DET": {
+    "jobs": 4,
+    "requested": 2568,
+    "parity": 116
+   },
+   "S3": {
+    "jobs": 112,
+    "requested": 71904,
+    "parity": 3248
+   },
+   "S3-REF": {
+    "jobs": 7,
+    "requested": 13482,
+    "parity": 203
+   },
+   "S4": {
+    "jobs": 112,
+    "requested": 5752320,
+    "parity": 3248
+   },
+   "S5-CH": {
+    "jobs": 336,
+    "requested": 95648,
+    "parity": 9744
+   },
+   "S5-RM": {
+    "jobs": 36,
+    "requested": 10248,
+    "parity": 1044
+   },
+   "S5-TIE": {
+    "jobs": 24,
+    "requested": 30816,
+    "parity": 696
+   },
+   "S5-SENS": {
+    "jobs": 16,
+    "requested": 336,
+    "parity": 464
+   }
+  },
+  "plannedUpperBound": 6012454,
+  "headroom": 11987546,
+  "fits": true
+ },
+ "counts": {
+  "pools": 112,
+  "configurations": 9072,
+  "primaryOnly": 112,
+  "references": 21
+ }
+}
