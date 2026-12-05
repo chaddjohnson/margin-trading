@@ -1,39 +1,38 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 03 INCOMPLETE (in progress); A02 and A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 03 COMPLETE; A02 and A01 records below
 
 ## Top screen (assignment 03)
 
-- **Updated:** 2026-12-05T16:10:17Z (clock, UTC). **Status: INCOMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen)
-  in progress. Brief `assignment03/brief/BRIEF.md` (107 lines, 25,834 bytes, sha256 `827f9c41ae67007103f70a85742bfb6d113007025a5c4db0ae95f770d6b90322`,
-  read in full to §7 "Stop conditions").
-- **Current stage:** S3–S5 — unit `msd1a03-chain-main` runs `chains/a03.sh s3; s4; select; s5; chain` (fail-fast; log
-  `assignment03/cache/logs/chain-main.log`; per-step logs `assignment03/cache/logs/<step>.log`). If interrupted: check the unit
-  and logs, then rerun the same chain steps (idempotent; interrupted jobs resume from their archives).
-- **Pilot (S2) COMPLETE:** `results/P0/pilot-check.json` PASS (commit `db4e87d4`): P0-EQ 21/21 equal to A01's sealed C24
-  evidence on the official GPU; P0-DET 4/4 identical to P0-PL (plain; graceful stop+resume; unit SIGKILL+resume; gb12 SIGKILL →
-  failed closed, CPU-scored 0, +resume). Measured: archives 2.2–4.3 kB/evaluation, zstd 0.07–0.12, D24 datasets 18–42 MB per
-  book. Full storage plan PASS (`storage/plan-full.json`: peak 76.3 GiB, 223 GiB would remain).
-- **Authority:** `assignment03/PROTOCOL.md` (MSD1-A03 1.0.0, sha256 `c7212ad6…`), FROZEN 2026-12-05T16:04:26Z:
-  `assignment03/results/protocol-freeze.json` sha256 `e46c06f9192f07c3c85cdd0643b91e210a119b38a09cdbe5cfc82ec673e8e712`
-  (commit `241c1524`; code digest `4ddef046fda31ad0…`, 582 jobs, upper bound 6,012,454 of 18,000,000). Amendments: none.
-- **Start state (S0.1, `assignment03/evidence/state/start/`):** HEAD `552e4460` = origin; `origin/main` = `main` = `b047017c`;
-  local `cleanup/storage-2026-12-05` = `0a495763` (not on origin); acceptance `16ca0f29…` = pin; gb12 `0b5828e7…`; `/` avail
-  322,273,247,232 B (300.14 GiB); GPU idle (763 MiB used); A01 seals 242/242 (0444); checksums 1,253 + 35 + 120 OK; data pins OK.
-- **Running:** nothing.
-- **S0 results:** `cleanup/storage-2026-12-05` pushed (`0a495763`, ls-remote equal); `main` = `09629c17` pushed (ff from
-  `b047017c`: merges of `maintenance/storage-policy-2026-12-05` `236e918f` [tools/storage helper + 11 tests,
-  docs/research/STORAGE_POLICY.md, pointers; no npm script — census file pinned by the acceptance record] and
-  `data/msd1-vintages-2026-12-05` `a0954345` [COPX/DE/DIS/ITB/IYT vintages from recorded metadata]); 12 sealed files
-  restored to 0444 (content unchanged; seal-protect check exit 0, 1,667 protected); study merge of main = `1779cb6c`
-  (A01 seals 242/242, checksums OK, frozen identities unchanged, verify-acceptance --rebuild --device VERIFIED 19/19).
-- **Disclosure (S0.4):** `verifyVintages` (my registry verification) read the first row after each of the 8 earlier
-  VGT/GDX vintages for its timestamp (2 rows dated 2026-10-14 lie in the sealed window); no price parsed/output/used.
-  datasets.test.ts and full `npm test` do the same and are therefore NOT run in A03.
-- **S1 state:** `assignment03/PROTOCOL.md` + `STANDARD_ADOPTION.json` (scope continuation; preflight PASS); code
-  `src/multi-security-d1-pool-a03/` (16/16 tests; tsc 0; eslint 0), tools `tools/multi-security-d1-pool/a03/`, chain
-  `chains/a03.sh`, npm script `msd1-a03`; pilot storage plan PASS (peak 2.1 GiB); pre-freeze CPU reference: 21/21 one-book
-  pools reproduce A01's sealed C24 evidence (`assignment03/evidence/pre-freeze/`). No pooled real-data outcome exists.
-- **Next step:** commit; `GPU_POLICY_PURPOSE=official-optimization npm run msd1-a03 -- freeze`; commit the freeze; then
-  `/bin/bash research/multi-security-d1-pool/chains/a03.sh p0` as a unit (`tools/multi-security-d1-pool/launch.sh`).
+- **Updated:** 2026-12-05T20:13:00Z (clock, UTC). **Status: COMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen of the
+  112 supported pools). Brief `assignment03/brief/BRIEF.md` (sha256 `827f9c41…`). Nothing is running.
+- **Authority:** `assignment03/PROTOCOL.md` (MSD1-A03 1.0.0, `c7212ad6…`), FROZEN 2026-12-05T16:04:26Z
+  (`assignment03/results/protocol-freeze.json` `e46c06f9192f07c3c85cdd0643b91e210a119b38a09cdbe5cfc82ec673e8e712`, commit
+  `241c1524`); adoption `assignment03/STANDARD_ADOPTION.json` (standard 5.0.0, scope continuation, GPU Phase 12 `16ca0f29…`;
+  preflight PASS). Amendments: none. Code digest at the end = frozen `4ddef046fda31ad0…`.
+- **Outcome:** 735/9,072 configurations qualified (primary-only 9/112); 96/112 pools with a qualified configuration (all
+  96 selections hold an alternate); provisional shortlist of 12 (3 per category; COPX in all 12): see
+  `assignment03/SUMMARY.md`. Chronology 0/112 supported. Every configuration is not deployment-qualified.
+- **Sealed records:** `assignment03/results/` (659 A03 seals, `results/seals.jsonl`); selection `results/selection/selection.json`
+  (commit `d408ad72`); chronology `results/chronology/chronology.json` (commit `71857c75`); ledger `results/ledger.jsonl`
+  (6,012,270 of 18,000,000).
+- **Deliverables:** `assignment03/{SUMMARY,REPORT,VERIFY,RUN_COMMANDS,NEXT}.md`, `results/analysis/`, `results/exports/`,
+  `storage/` (plans, `JOB_ACTIONS.jsonl`), `evidence/`, `CHECKSUMS.sha256`; code `src/multi-security-d1-pool-a03/` (16 tests),
+  tools `tools/multi-security-d1-pool/a03/`, chain `chains/a03.sh`; on `main`: `tools/storage/`, `docs/research/STORAGE_POLICY.md`,
+  vintages (`09629c17`, pushed). Commit/push/ZIP: see "A03 delivery" below.
+- **Next authorised step:** none. A04 needs the owner's brief; decisions in `assignment03/NEXT.md` §2. Do NOT start A04.
+
+### Guards (assignment 03)
+
+- Never open a door after 2024-12-31; validation 2025-01-01 → 2026-10-23 stays sealed. At most five books per pool in
+  everything (CPU included). Never rerun a sealed A03 job (the runner refuses); never delete the `.zst` archives (restore:
+  `assignment03/RUN_COMMANDS.md` §4). Do not rerun A01/A02 stages. Never force-push or rewrite history. Do not merge the
+  study branch into `main`.
+
+### Disclosures (assignment 03)
+
+- S0.4: `verifyVintages` read the timestamp of the row after each of 8 earlier VGT/GDX vintages (2 rows dated 2026-10-14
+  in the sealed window); nothing printed or used (`assignment03/results/data-access-disclosures.jsonl`). The full `npm test`
+  and `datasets.test.ts` were therefore not run.
+- Drafting corrections of REPORT ranges (VERIFY §8 D3); the intended interruption logs (D4); the duplicate COPX 20 bps arm (D5).
 
 ### Stage table (assignment 03)
 
@@ -47,10 +46,12 @@
 | S0.6 merge `main` into the study branch | complete | `1779cb6c`; `assignment03/evidence/state/after-merge/`, `evidence/phase12/` |
 | S1 protocol, adoption, preflight, freeze | complete | freeze `e46c06f9…` (commit `241c1524`) |
 | S2 pilot (P0-EQ, P0-PL, P0-DET, pilot-check) | complete (PASS) | `assignment03/results/{P0-EQ,P0-PL,P0-DET,P0}/`; commits `99f83389`…`db4e87d4` |
-| S3 primary-only screen (112) + S3-REF | running | `assignment03/results/{S3,S3-REF}/` |
-| S4 full screen (8,960 more) | not started | — |
-| S5 chronology, tie-order, removal, COPX cost | not started | — |
-| S6 exports, reports, tests, commit/push, ZIP | not started | — |
+| S3 primary-only screen (112) + S3-REF | complete | `assignment03/results/{S3,S3-REF}/` (commits `c6f500aa`, `cf0daac7`; 9/112 primary-only qualified) |
+| S4 full screen (8,960 more) | complete (commits `138d4d17`, `7f3ff21c`, `eaabf8df`, `be2218c9`) | `assignment03/results/S4/` |
+| Selection (sealed) | complete: `results/selection/selection.json` (commit `d408ad72`): 735/9,072 qualified; 96/112 pools; shortlist of 12 (3 per category; COPX in all 12) | — |
+| S5 chronology, tie-order, removal, COPX cost | complete (S5-CH 336, S5-RM 36, S5-TIE 24, S5-SENS 13; chronology commit `71857c75`) | `assignment03/results/S5-*/`, `results/chronology/` |
+| Report-only exports (CPU, non-official) | complete: 37/37 reconciled with the sealed GPU centres | `assignment03/results/exports/` |
+| S6 analysis, reports, tests, commit/push, ZIP | complete (see A03 delivery) | `assignment03/results/analysis/`, reports, `assignment03/bundle/` |
 
 ### Guards (assignment 03)
 
