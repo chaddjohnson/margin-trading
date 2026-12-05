@@ -1,0 +1,250 @@
+{
+ "kind": "MSD1-A02 GPU readiness checks (no GPU session; no MSD1 candidate evaluated)",
+ "finished": "2026-12-05T11:34:52.532Z",
+ "record": {
+  "sha256": "16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d",
+  "status": "ACCEPTED",
+  "capabilities": "30fffffffff",
+  "poolCapability": {
+   "kind": "d1-only shared-capital pool",
+   "maxBooks": 5,
+   "sizes": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "emergency": [
+    "off",
+    "fixed",
+    "search"
+   ],
+   "topologyVersion": 1,
+   "candidateVersion": 1,
+   "protocolVersion": 6,
+   "datasetVersion": 3
+  },
+  "binary": {
+   "path": "research/gpu-phase12/build/gb12",
+   "sha256": "0b5828e784aa68423c4c297e9255db8ecdbf66c62f7d4ae9adf73f157c766f43"
+  },
+  "device": {
+   "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+   "name": "NVIDIA GeForce RTX 5090",
+   "driver": "595.91.07",
+   "cc": "12.0"
+  }
+ },
+ "compiledSupported": "30fffffffff",
+ "adapterExample": {
+  "command": "GPU_POLICY_PURPOSE=cpu-reference node --no-maglev --experimental-transform-types docs/gpu/examples/msd1-pool-adapter.example.ts --symbols COPX,ITB,DE,DIS,IYT --ref HEAD",
+  "status": 0,
+  "stdout": {
+   "ref": "HEAD",
+   "symbols": [
+    "COPX",
+    "ITB",
+    "DE",
+    "DIS",
+    "IYT"
+   ],
+   "provenance": {
+    "D1:COPX": "rc1-8edb911cee427540 (COPX:C24/D/refine/D.D0/R103#2 robust)",
+    "D1:ITB": "rc2-33ee42500f44d770 (ITB:C24/D/refine/D.B1/R107#2 robust)",
+    "D1:DE": "rc1-4a985757632f1489 (DE:C24/D/refine/D.A1/R105#2 robust)",
+    "D1:DIS": "rc2-165a9b9c30304401 (DIS:C24/D/refine/D.D0/R104#2 robust)",
+    "D1:IYT": "rc1-0f5065b22a890100 (IYT:C24/D/refine/D.B0/R106#2 robust)"
+   },
+   "domainHash": "fd01859edb25dd8dc45b6f28c293334b3708e6640b9426c8ee5a14dd6582e54d",
+   "genes": [
+    "D1:ITB:em.on",
+    "D1:ITB:em.family",
+    "D1:ITB:em.t",
+    "D1:ITB:em.n",
+    "D1:ITB:em.r"
+   ],
+   "candidates": "4239",
+   "sampled": "dp1-946aa5233499e7a1",
+   "features": "D1_BOOK RC_CONTROLS NEXT_OPEN SLIPPAGE ARM_START POOL POOL_FUND_FROM POOL_ENABLED POOL_WHOLE_SHARES POOL_BLACKOUTS POOL_PERIODS POOL_DETAIL RISK_METRICS D1_EMERGENCY D1_POOL",
+   "cpuFixture": {
+    "idIsCandidate": true,
+    "lots": 4
+   }
+  },
+  "stderr": ""
+ },
+ "domainKinds": [
+  {
+   "label": "A03 baseline: 2 fixed primaries, emergency OFF, lexical tie",
+   "books": 2,
+   "domainHash": "4b512d97c43cffefc0b2e8013a47918005440fefc1b3f37396dda685f14ea496",
+   "genes": 0,
+   "candidates": 1,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  },
+  {
+   "label": "A03 baseline: 5 fixed primaries, emergency OFF, lexical tie",
+   "books": 5,
+   "domainHash": "2c6a7413a6ffde4a4e7998f8fc6d2d62ee57fdaae8c046210fa6a4ffd19ac441",
+   "genes": 0,
+   "candidates": 1,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  },
+  {
+   "label": "later tie sensitivity: 5 fixed primaries, reversed tie",
+   "books": 5,
+   "domainHash": "c1c4a3a8b7534d59522b12062796b44c016c9fc197fd7fe402b497c3496ce843",
+   "genes": 0,
+   "candidates": 1,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_TIE_ORDER",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  },
+  {
+   "label": "later emergency ablation: 5 fixed primaries, fixed policy on 1 book",
+   "books": 5,
+   "domainHash": "8d65d357c55ae3e081a7b6eaccb710baadbd437b3217bb47a01b3e7790f68963",
+   "genes": 0,
+   "candidates": 1,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_EMERGENCY",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  },
+  {
+   "label": "later emergency ablation: 5 fixed primaries, fixed policy on all 5 books",
+   "books": 5,
+   "domainHash": "c0179db066a11f611164704c54f5dc6c6eb35379627bd3a923b3fef5a7c0ef19",
+   "genes": 0,
+   "candidates": 1,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_EMERGENCY",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  },
+  {
+   "label": "A05-shaped: 5 books, D1 searchable (Assignment 3 structures), emergency searchable incl. OFF",
+   "books": 5,
+   "domainHash": "a6ba4ac079a038570a083bf769e018d15ac195c8be7d4e02da2ba6a054c3f74a",
+   "genes": 110,
+   "candidates": 5.665128875553534e+156,
+   "features": [
+    "D1_BOOK",
+    "RC_CONTROLS",
+    "NEXT_OPEN",
+    "SLIPPAGE",
+    "ARM_START",
+    "POOL",
+    "POOL_FUND_FROM",
+    "POOL_ENABLED",
+    "POOL_WHOLE_SHARES",
+    "POOL_BLACKOUTS",
+    "POOL_PERIODS",
+    "POOL_DETAIL",
+    "RISK_METRICS",
+    "D1_EMERGENCY",
+    "D1_POOL"
+   ],
+   "withinRecordCapabilities": true,
+   "withinCompiledSupported": true,
+   "poolSizeProblem": null
+  }
+ ],
+ "allCovered": true,
+ "sizes": {
+  "0": "a D1-only pool of 0 book(s) is outside the accepted capability (sizes 1, 2, 3, 4, 5, maximum 5)",
+  "1": "accepted",
+  "2": "accepted",
+  "3": "accepted",
+  "4": "accepted",
+  "5": "accepted",
+  "6": "a D1-only pool of 6 book(s) is outside the accepted capability (sizes 1, 2, 3, 4, 5, maximum 5)",
+  "7": "a D1-only pool of 7 book(s) is outside the accepted capability (sizes 1, 2, 3, 4, 5, maximum 5)"
+ }
+}

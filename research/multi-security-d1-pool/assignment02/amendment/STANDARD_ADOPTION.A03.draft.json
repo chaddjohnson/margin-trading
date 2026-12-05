@@ -1,0 +1,139 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment03",
+ "scope": "continuation",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "<set when adopting: the time the then-current standard was read in full>",
+ "adoptedAt": "<set when adopting (after readAt)>",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment03/PROTOCOL.md",
+  "sha256": "<sha256 of the frozen A03 protocol>"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "COPX": {
+   "file": "data/COPX/data.csv",
+   "bytes": 30040014,
+   "sha256": "f67db6ab0f5f96e701c5dd5503be6a0066e18a8d0be3db9f642f1e89b11583b0",
+   "through": "2026-10-23"
+  },
+  "ITB": {
+   "file": "data/ITB/data.csv",
+   "bytes": 55879069,
+   "sha256": "bebe1c8af91c3e93b39f8bedbfab9e34abd5b50d64e031b814601d4fbe005384",
+   "through": "2026-10-23"
+  },
+  "DE": {
+   "file": "data/DE/data.csv",
+   "bytes": 59122069,
+   "sha256": "220311f2dd759b2c8b98a8b316e06beb1e5647e2f437bce08545d3aac293d771",
+   "through": "2026-10-23"
+  },
+  "DIS": {
+   "file": "data/DIS/data.csv",
+   "bytes": 71877212,
+   "sha256": "f042c103d302104bf902850760e5c6a868adc886acbc21a091dcfee3c231e3f2",
+   "through": "2026-10-23"
+  },
+  "IYT": {
+   "file": "data/IYT/data.csv",
+   "bytes": 35542706,
+   "sha256": "35e03cd0bcd9004bd56178df5db58e9ec99ce43811b3e654b6022f2de0011704",
+   "through": "2026-10-23"
+  },
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53231972,
+   "sha256": "1ac6ec6097bbbe2362b09bb0244bd7a2c1802d46ea71b9c73336fa07f3699b23",
+   "through": "2026-10-23"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 79860180,
+   "sha256": "5b1a6298d2ebc65e2c6ca4473f281e3618de46e6ffdd7956f02019942ae86866",
+   "through": "2026-10-23"
+  }
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "DRAFT (amendment A03-P12 \u00a78): per category, the m highest QUALIFIED pools by pooled robust net (1/2 median + 1/2 p10 of the pool's selection neighbourhood); ties: lower P90 marked DD, canonical key; equal m per category; no size restriction; the chronological label is governance only.",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD \u2264 40 % of it; every funded trade's principal loss \u2264 25 % of its funded entry principal ($25,000); banked-capital DD \u2264 25 % of it ($25,000); both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": 112,
+  "backendEvaluations": 2000000,
+  "notes": "DRAFT: 112 primary-only pools (mandatory); optional 9,072 role configurations decided before A03 (then 9,184 proposals and a 12,000,000 ceiling). Expected ~160k evaluations primary-only (\u2248650 per pool + fold slices)."
+ },
+ "referenceMethod": {
+  "id": "NL0",
+  "path": "docs/research/methods/NEW_L0_METHOD.md",
+  "version": "1.0.0",
+  "sha256": "9b387bb47ce02178ee27bb8379a11e4940c9c6c5a44c3e7ab5fcc3c2cc0411e4"
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "GPU Phase 12 record 16ca0f29\u2026 (poolCapability sizes 1\u20135); openOfficialGpuSession with d1PoolDomain(pd,{risk:true}) and poolDomain pd; no CPU fallback."
+ },
+ "chronologicalConsequence": "Standard \u00a71.8 default: a failed or uncomputable pooled fold verdict means 'no chronological support: not a deployment-qualified candidate without an explicit user decision'. Governance only, never a fitness term, rank or gate.",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "\u00a72.1",
+   "kind": "departure",
+   "description": "The risk budget is the brief's three pilot caps (marked DD \u2264 $40,000; trade principal loss \u2264 $25,000; banked-capital DD \u2264 $25,000; liquidation basis for the two new metrics; policy re-40-25-25@1.0.0) in search feasibility, plausibility, qualification (Q2, Q3, Q5), the hypervolume reference and the chronological verdict, instead of the single $35,000 marked-DD ceiling, which is reported as a secondary diagnostic only.",
+   "justification": "The brief's pilot risk thresholds are the primary research screen of this study; the existing, tested policy object implements them exactly.",
+   "userAgreement": "brief/BRIEF.md \u00a75 (\"Pilot risk thresholds \u2026 use $40k/$25k/$25k as the primary research screen, and report pass/fail at $35k marked DD as a secondary diagnostic\")"
+  },
+  {
+   "id": "AD-A03-1",
+   "section": "\u00a71.3",
+   "kind": "adaptation",
+   "description": "Validation end 2026-10-23 (study-specific, A01 AD7) inside R1; not opened in A03.",
+   "justification": "brief A02 \u00a72",
+   "userAgreement": null
+  },
+  {
+   "id": "AD-A03-2",
+   "section": "\u00a74.1",
+   "kind": "adaptation",
+   "description": "Fixed-phenotype screen of all 112 pools of 2\u20135 frozen primaries (no search of the phenotypes); hard cap 5 books.",
+   "justification": "brief A02 \u00a70, \u00a75",
+   "userAgreement": null
+  }
+ ]
+}

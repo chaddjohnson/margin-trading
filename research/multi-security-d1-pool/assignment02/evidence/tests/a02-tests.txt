@@ -1,0 +1,44 @@
+▶ intervals and the closed boundary
+  ✔ a decision AT the blocker’s exit instant is blocked; one second later it is not (0.435783ms)
+  ✔ an exact decision tie is contended only when the blocker precedes in the tie order (0.169641ms)
+  ✔ later availability: the contended lot outlives the blocker (availability only, no P&L inferred) (0.082041ms)
+✔ intervals and the closed boundary (1.155078ms)
+▶ no look-ahead and determinism of the allocation emulator (timing only)
+  ✔ each decision’s outcome depends only on decisions at or before it (0.781805ms)
+  ✔ a funded lot holds the slot through its exit inclusive; refusals never feed back (0.08381ms)
+  ✔ input order does not matter (deterministic metrics) (0.581844ms)
+  ✔ a book deciding inside its own funded lot is an error, never silently accepted (0.248032ms)
+✔ no look-ahead and determinism of the allocation emulator (timing only) (1.850142ms)
+▶ double counting and censored lots
+  ✔ a decision inside two blockers counts once per blocker pairwise and ONCE at the group level (0.132151ms)
+  ✔ censored lots are reported apart and never enter realized sums (0.245841ms)
+  ✔ coincidence: windows are monotone, exact ⊂ same session, symmetric share is symmetric (0.264802ms)
+  ✔ overlap counts neither / only / both sessions and calendar days of intersection (0.141421ms)
+  ✔ quantiles interpolate linearly between order statistics (0.039901ms)
+✔ double counting and censored lots (0.974307ms)
+▶ trace loading (A01 CSV format)
+  ✔ lots map 1:1 to decisions; a censored lot ends at the last close (0.290182ms)
+  ✔ a decision that does not match its lot is refused (0.09757ms)
+  ✔ quoted CSV cells (0.04591ms)
+✔ trace loading (A01 CSV format) (0.491443ms)
+▶ the 112-pool manifest and the hard five-book cap
+  ✔ exactly 112 distinct pools: 21 / 35 / 35 / 21 by size; categories 26 / 30 / 30 / 26 (0.233192ms)
+  ✔ every symbol is eligible in every size; no symbol is preferred (0.130051ms)
+  ✔ the six- and seven-symbol subsets are excluded; the seven standalone references are separate (0.276211ms)
+  ✔ candidate counts: 112 primary-only; 9,072 with two alternates per member (1.913112ms)
+  ✔ refusals BEFORE evaluation: 0, 6, 7 books, duplicates, unknown tickers, invalid tie orders (0.306362ms)
+  ✔ tie order is explicit identity (a distinct topology), never another unordered combination (0.109381ms)
+  ✔ categories (0.033681ms)
+✔ the 112-pool manifest and the hard five-book cap (3.130861ms)
+▶ merge regressions: the Phase 12 topology API behaves as the study relies on
+  ✔ the generic API accepts 1–5 books and refuses 6 and 7 (the global capacity is unchanged here) (0.119611ms)
+  ✔ topology identities are stable (the manifest pins them) (0.11628ms)
+✔ merge regressions: the Phase 12 topology API behaves as the study relies on (0.281302ms)
+ℹ tests 24
+ℹ suites 6
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.86488

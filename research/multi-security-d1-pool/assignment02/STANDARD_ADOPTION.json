@@ -1,0 +1,118 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment02",
+ "scope": "diagnostic",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-05T11:03:51Z",
+ "adoptedAt": "2026-12-05T11:07:18Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment02/PROTOCOL.md",
+  "sha256": "712e288866bea16fc464b8cf53251483f748d3d32e58f90319e33291f4e4db77"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "COPX": {
+   "file": "data/COPX/data.csv",
+   "bytes": 30040014,
+   "sha256": "f67db6ab0f5f96e701c5dd5503be6a0066e18a8d0be3db9f642f1e89b11583b0",
+   "through": "2026-10-23"
+  },
+  "ITB": {
+   "file": "data/ITB/data.csv",
+   "bytes": 55879069,
+   "sha256": "bebe1c8af91c3e93b39f8bedbfab9e34abd5b50d64e031b814601d4fbe005384",
+   "through": "2026-10-23"
+  },
+  "DE": {
+   "file": "data/DE/data.csv",
+   "bytes": 59122069,
+   "sha256": "220311f2dd759b2c8b98a8b316e06beb1e5647e2f437bce08545d3aac293d771",
+   "through": "2026-10-23"
+  },
+  "DIS": {
+   "file": "data/DIS/data.csv",
+   "bytes": 71877212,
+   "sha256": "f042c103d302104bf902850760e5c6a868adc886acbc21a091dcfee3c231e3f2",
+   "through": "2026-10-23"
+  },
+  "IYT": {
+   "file": "data/IYT/data.csv",
+   "bytes": 35542706,
+   "sha256": "35e03cd0bcd9004bd56178df5db58e9ec99ce43811b3e654b6022f2de0011704",
+   "through": "2026-10-23"
+  },
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53231972,
+   "sha256": "1ac6ec6097bbbe2362b09bb0244bd7a2c1802d46ea71b9c73336fa07f3699b23",
+   "through": "2026-10-23"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 79860180,
+   "sha256": "5b1a6298d2ebc65e2c6ca4473f281e3618de46e6ffdd7956f02019942ae86866",
+   "through": "2026-10-23"
+  }
+ },
+ "objective": {
+  "prioritizes": "not-applicable",
+  "primaryRule": "none: assignment 02 is descriptive (brief \u00a72, \u00a77); it selects, ranks, qualifies and searches nothing. The only ordering is the predeclared descriptive complementarity ordering of PROTOCOL.md \u00a75, never a profitability ranking.",
+  "roles": []
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD \u2264 40 % of it; every funded trade's principal loss \u2264 25 % of its funded entry principal ($25,000); banked-capital DD \u2264 25 % of it ($25,000); both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": null,
+  "backendEvaluations": null,
+  "notes": "no search and no official evaluation. Non-official CPU diagnostic replays only: 21 frozen candidates x (legacy replay + Phase 12 one-book pool x 2) on D24; 21 fold-primary replays on D21/D23/D24; the predeclared allocation-emulator verification set (PROTOCOL.md \u00a75). Counts are reported in REPORT.md."
+ },
+ "evaluationBackend": {
+  "policy": "non-official-cpu",
+  "purpose": "diagnostic",
+  "justification": "brief \u00a70: diagnostic CPU replays are permitted only under the current standard and inside the frozen development door; no official candidate evaluation is authorized in assignment 02 (standard \u00a79.8). The CPU results are never official optimization evidence."
+ },
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "\u00a72.1",
+   "kind": "departure",
+   "description": "The risk definitions are A01's three caps ($40,000 marked DD; $25,000 trade principal loss; $25,000 banked-capital DD; liquidation basis; policy re-40-25-25@1.0.0), used only to describe; the $35,000 marked-DD rule is a secondary diagnostic.",
+   "justification": "assignment 02 retains A01's economic model and risk caps unchanged",
+   "userAgreement": "assignment02/brief/BRIEF.md \u00a72 (\"Retain the economic model: $100k per funded trade, 11% interest, 5 bps per side and risk caps $40k marked DD/$25k maximum trade principal loss/$25k banked-capital DD\")"
+  },
+  {
+   "id": "AD1",
+   "section": "\u00a71.3",
+   "kind": "adaptation",
+   "description": "Validation end 2026-10-23 (study-specific, A01 AD7) inside R1; never opened in assignment 02.",
+   "justification": "brief \u00a72: resolve the 10-30 discrepancy as study-specific 10-23, not a change to R1",
+   "userAgreement": null
+  }
+ ]
+}
