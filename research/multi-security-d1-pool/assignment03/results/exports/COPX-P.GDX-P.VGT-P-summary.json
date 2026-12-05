@@ -1,0 +1,130 @@
+{
+ "configuration": "COPX:P+GDX:P+VGT:P",
+ "why": "shortlisted (both) primary-only",
+ "id": "dp1-4ed2c53c755359a5",
+ "reconciled": true,
+ "net": 274389.31,
+ "realized": 265044.28,
+ "unrealized": 9345.02,
+ "markedDd": 28314.03,
+ "envelope": {
+  "bankedDdMarked": 23758.888283831096,
+  "bankedDdLiquidation": 23802.636510098047,
+  "principalLossMarked": 12835.054315422174,
+  "principalLossLiquidation": 12878.802541689121
+ },
+ "realizedEquityDd": 11539.39,
+ "lots": 75,
+ "wins": 42,
+ "losses": 32,
+ "sessions": 2264,
+ "sessionsHeld": 1340,
+ "occupancy": 0.5919,
+ "timeInCash": 0.4081,
+ "decisions": 142,
+ "granted": 75,
+ "refused": 67,
+ "refusalsByOccupant": {
+  "D1:COPX": {
+   "D1:GDX": 19,
+   "D1:VGT": 27
+  },
+  "D1:VGT": {
+   "D1:GDX": 1,
+   "D1:COPX": 1
+  },
+  "D1:GDX": {
+   "D1:COPX": 4,
+   "D1:VGT": 15
+  }
+ },
+ "collisions": 0,
+ "collisionInstants": [],
+ "survivingRefusedOpportunities": {
+  "count": 12,
+  "note": "refused virtual trades still open after their occupant lot exited — descriptive only; their standalone profits are never summed as achievable"
+ },
+ "holdDays": {
+  "median": 11,
+  "p90": 57.00000000000013,
+  "max": 176,
+  "over30": 16,
+  "over60": 8,
+  "over90": 5
+ },
+ "concentration": {
+  "principalDaysShare": {
+   "COPX": 0.2955,
+   "GDX": 0.3085,
+   "VGT": 0.396
+  },
+  "herfindahl": 0.3393,
+  "topEpisodeShare": 0.1305
+ },
+ "perSymbol": {
+  "COPX": {
+   "role": "P",
+   "lots": 40,
+   "booked": 107314.32,
+   "wins": 28,
+   "losses": 12,
+   "open": 0,
+   "principalDays": 54400000,
+   "decisions": 86,
+   "granted": 40,
+   "refused": 46,
+   "standalone": {
+    "trades": 86,
+    "net": 261232.98,
+    "dd": 18970.35,
+    "first": "2017-05-05"
+   }
+  },
+  "GDX": {
+   "role": "P",
+   "lots": 29,
+   "booked": 74211.67,
+   "wins": 9,
+   "losses": 20,
+   "open": 0,
+   "principalDays": 56800000,
+   "decisions": 48,
+   "granted": 29,
+   "refused": 19,
+   "standalone": {
+    "trades": 48,
+    "net": 233968.31,
+    "dd": 26395.55,
+    "first": "2016-12-16"
+   }
+  },
+  "VGT": {
+   "role": "P",
+   "lots": 6,
+   "booked": 92863.31,
+   "wins": 5,
+   "losses": 0,
+   "open": 1,
+   "principalDays": 72900000,
+   "decisions": 8,
+   "granted": 6,
+   "refused": 2,
+   "standalone": {
+    "trades": 8,
+    "net": 135290.31,
+    "dd": 25611.28,
+    "first": "2018-12-24"
+   }
+  }
+ },
+ "mae": {
+  "median": -2169.19,
+  "worst": -12835.05
+ },
+ "definitions": {
+  "marked": "marked net = realized + Σ open lots (shares × last price − outstanding principal − accrued interest)",
+  "annualMarked": "the record's change of the marked net inside each calendar year",
+  "annualRealized": "Σ net of the lots closed in the year",
+  "realizedEquityDd": "the maximum decline of the cumulative realized net (closed lots at their exit times) from its running peak"
+ }
+}

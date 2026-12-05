@@ -1,0 +1,105 @@
+{
+ "configuration": "COPX:A2+DE:P",
+ "why": "category/size reference: best neither selection of size 2",
+ "id": "dp1-9cbb11c23c804332",
+ "reconciled": true,
+ "net": 331836.84,
+ "realized": 331836.84,
+ "unrealized": 0,
+ "markedDd": 31666.4,
+ "envelope": {
+  "bankedDdMarked": 21079.368873497762,
+  "bankedDdLiquidation": 21122.32145426891,
+  "principalLossMarked": 14155.112430322832,
+  "principalLossLiquidation": 14198.065011093971
+ },
+ "realizedEquityDd": 13351.39,
+ "lots": 68,
+ "wins": 43,
+ "losses": 25,
+ "sessions": 2264,
+ "sessionsHeld": 966,
+ "occupancy": 0.4267,
+ "timeInCash": 0.5733,
+ "decisions": 94,
+ "granted": 68,
+ "refused": 26,
+ "refusalsByOccupant": {
+  "D1:COPX": {
+   "D1:DE": 25
+  },
+  "D1:DE": {
+   "D1:COPX": 1
+  }
+ },
+ "collisions": 0,
+ "collisionInstants": [],
+ "survivingRefusedOpportunities": {
+  "count": 1,
+  "note": "refused virtual trades still open after their occupant lot exited — descriptive only; their standalone profits are never summed as achievable"
+ },
+ "holdDays": {
+  "median": 11,
+  "p90": 23.300000000000004,
+  "max": 329,
+  "over30": 5,
+  "over60": 3,
+  "over90": 2
+ },
+ "concentration": {
+  "principalDaysShare": {
+   "COPX": 0.5183,
+   "DE": 0.4817
+  },
+  "herfindahl": 0.5007,
+  "topEpisodeShare": 0.4889
+ },
+ "perSymbol": {
+  "COPX": {
+   "role": "A2",
+   "lots": 60,
+   "booked": 140215.94,
+   "wins": 37,
+   "losses": 23,
+   "open": 0,
+   "principalDays": 68000000,
+   "decisions": 85,
+   "granted": 60,
+   "refused": 25,
+   "standalone": {
+    "trades": 85,
+    "net": 215361.91,
+    "dd": 21647.03,
+    "first": "2017-05-05"
+   }
+  },
+  "DE": {
+   "role": "P",
+   "lots": 8,
+   "booked": 191620.9,
+   "wins": 6,
+   "losses": 2,
+   "open": 0,
+   "principalDays": 63200000,
+   "decisions": 9,
+   "granted": 8,
+   "refused": 1,
+   "standalone": {
+    "trades": 9,
+    "net": 191550.56,
+    "dd": 31666.4,
+    "first": "2020-03-16"
+   }
+  }
+ },
+ "mae": {
+  "median": -2031.89,
+  "worst": -14155.11
+ },
+ "definitions": {
+  "marked": "marked net = realized + Σ open lots (shares × last price − outstanding principal − accrued interest)",
+  "annualMarked": "the record's change of the marked net inside each calendar year",
+  "annualRealized": "Σ net of the lots closed in the year",
+  "realizedEquityDd": "the maximum decline of the cumulative realized net (closed lots at their exit times) from its running peak"
+ }
+}

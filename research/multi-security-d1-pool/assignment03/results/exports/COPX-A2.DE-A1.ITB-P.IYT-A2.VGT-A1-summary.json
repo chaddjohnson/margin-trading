@@ -1,0 +1,198 @@
+{
+ "configuration": "COPX:A2+DE:A1+ITB:P+IYT:A2+VGT:A1",
+ "why": "shortlisted (VGT only) selection",
+ "id": "dp1-d16fa4fb955f5d7c",
+ "reconciled": true,
+ "net": 301808.05,
+ "realized": 301808.05,
+ "unrealized": 0,
+ "markedDd": 24974.28,
+ "envelope": {
+  "bankedDdMarked": 16000.739971529576,
+  "bankedDdLiquidation": 16047.916741817346,
+  "principalLossMarked": 12691.239210923592,
+  "principalLossLiquidation": 12735.300440633198
+ },
+ "realizedEquityDd": 11350.29,
+ "lots": 57,
+ "wins": 35,
+ "losses": 22,
+ "sessions": 2264,
+ "sessionsHeld": 1760,
+ "occupancy": 0.7774,
+ "timeInCash": 0.2226,
+ "decisions": 165,
+ "granted": 57,
+ "refused": 108,
+ "refusalsByOccupant": {
+  "D1:COPX": {
+   "D1:ITB": 10,
+   "D1:DE": 14,
+   "D1:VGT": 31,
+   "D1:IYT": 12
+  },
+  "D1:DE": {
+   "D1:COPX": 2,
+   "D1:VGT": 5,
+   "D1:IYT": 8
+  },
+  "D1:ITB": {
+   "D1:VGT": 9,
+   "D1:COPX": 1,
+   "D1:IYT": 4
+  },
+  "D1:VGT": {
+   "D1:IYT": 3,
+   "D1:COPX": 1,
+   "D1:DE": 1,
+   "D1:ITB": 1
+  },
+  "D1:IYT": {
+   "D1:COPX": 1,
+   "D1:ITB": 1,
+   "D1:VGT": 4
+  }
+ },
+ "collisions": 2,
+ "collisionInstants": [
+  {
+   "t_utc": "2020-03-12T13:51:00Z",
+   "books": [
+    "D1:IYT",
+    "D1:VGT"
+   ]
+  },
+  {
+   "t_utc": "2020-04-17T13:31:00Z",
+   "books": [
+    "D1:COPX",
+    "D1:DE"
+   ]
+  }
+ ],
+ "survivingRefusedOpportunities": {
+  "count": 27,
+  "note": "refused virtual trades still open after their occupant lot exited — descriptive only; their standalone profits are never summed as achievable"
+ },
+ "holdDays": {
+  "median": 13,
+  "p90": 117.19999999999995,
+  "max": 447,
+  "over30": 17,
+  "over60": 11,
+  "over90": 7
+ },
+ "concentration": {
+  "principalDaysShare": {
+   "COPX": 0.0612,
+   "DE": 0.1192,
+   "ITB": 0.2698,
+   "IYT": 0.1285,
+   "VGT": 0.4213
+  },
+  "herfindahl": 0.2847,
+  "topEpisodeShare": 0.5567
+ },
+ "perSymbol": {
+  "COPX": {
+   "role": "A2",
+   "lots": 18,
+   "booked": 27730.33,
+   "wins": 8,
+   "losses": 10,
+   "open": 0,
+   "principalDays": 15200000,
+   "decisions": 85,
+   "granted": 18,
+   "refused": 67,
+   "standalone": {
+    "trades": 85,
+    "net": 215361.91,
+    "dd": 21647.03,
+    "first": "2017-05-05"
+   }
+  },
+  "DE": {
+   "role": "A1",
+   "lots": 11,
+   "booked": 20642.67,
+   "wins": 4,
+   "losses": 7,
+   "open": 0,
+   "principalDays": 29600000,
+   "decisions": 26,
+   "granted": 11,
+   "refused": 15,
+   "standalone": {
+    "trades": 26,
+    "net": 227441.32,
+    "dd": 29075.66,
+    "first": "2018-04-25"
+   }
+  },
+  "ITB": {
+   "role": "P",
+   "lots": 9,
+   "booked": 84782.23,
+   "wins": 4,
+   "losses": 5,
+   "open": 0,
+   "principalDays": 67000000,
+   "decisions": 23,
+   "granted": 9,
+   "refused": 14,
+   "standalone": {
+    "trades": 23,
+    "net": 192049.15,
+    "dd": 22805.38,
+    "first": "2016-11-09"
+   }
+  },
+  "IYT": {
+   "role": "A2",
+   "lots": 12,
+   "booked": 81220.63,
+   "wins": 12,
+   "losses": 0,
+   "open": 0,
+   "principalDays": 31900000,
+   "decisions": 18,
+   "granted": 12,
+   "refused": 6,
+   "standalone": {
+    "trades": 18,
+    "net": 93463.77,
+    "dd": 12250.04,
+    "first": "2020-03-12"
+   }
+  },
+  "VGT": {
+   "role": "A1",
+   "lots": 7,
+   "booked": 87432.17,
+   "wins": 7,
+   "losses": 0,
+   "open": 0,
+   "principalDays": 104600000,
+   "decisions": 13,
+   "granted": 7,
+   "refused": 6,
+   "standalone": {
+    "trades": 13,
+    "net": 168692.28,
+    "dd": 21967.12,
+    "first": "2018-12-24"
+   }
+  }
+ },
+ "mae": {
+  "median": -2351.41,
+  "worst": -12691.24
+ },
+ "definitions": {
+  "marked": "marked net = realized + Σ open lots (shares × last price − outstanding principal − accrued interest)",
+  "annualMarked": "the record's change of the marked net inside each calendar year",
+  "annualRealized": "Σ net of the lots closed in the year",
+  "realizedEquityDd": "the maximum decline of the cumulative realized net (closed lots at their exit times) from its running peak"
+ }
+}
