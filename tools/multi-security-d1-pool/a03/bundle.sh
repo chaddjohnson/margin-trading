@@ -6,6 +6,7 @@
 # data, door files, A03's job archives (.zst) and pool datasets, the git-ignored gb12 binary and run logs.
 #   tools/multi-security-d1-pool/a03/bundle.sh <empty scratch dir> <commit>
 set -euo pipefail
+export LC_ALL=C
 OUT=$1; COMMIT=$2
 R=/home/chad/projects/margin-trading
 S=research/multi-security-d1-pool
