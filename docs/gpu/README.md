@@ -204,6 +204,10 @@ await lab.close(); job.complete({ … }); job.release('complete');
   (or `status --job <job>`). **Cleanup:** `… cli.ts remove-cache --study research/<study> --job <job> --yes` deletes the
   git-ignored state of a job that is not active (its archive: it can then only be rerun, deterministically); its records
   under `results/jobs/<job>/` are research records — commit them, or delete them by hand when the job was a scratch run.
+- **Disk:** campaigns follow [docs/research/STORAGE_POLICY.md](../research/STORAGE_POLICY.md) — a measured peak estimate
+  and `python3 -I tools/storage/storage_preflight.py plan <estimate.json>` before a campaign (100 GiB reserve, 120 GiB
+  warning), `… monitor research/<study>/cache` between job batches, each job's archive compressed at close, and a shared
+  write-once or delete-after-seal dataset cache.
 
 ## 5. Telemetry and records
 

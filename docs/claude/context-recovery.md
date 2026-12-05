@@ -178,6 +178,10 @@ docs/claude/context-recovery.md` and committing).
   edited, re-hashed or rerun. A new question gets a new study namespace and its own protocol.
 - Several studies verify a code manifest spanning `src/**/*.ts`; adding source files later changes that manifest.
   Check a historical study at its own commit (e.g. a detached `git worktree`) rather than relaxing its guard.
+- Git does not preserve the ordinary read-only bit of sealed files: after a checkout, switch, clone or merge that
+  touches `research/`, run `node --no-maglev --experimental-transform-types tools/gpu-phase5/seal-protect.ts --check`
+  and restore modes only with its `--apply` (content-verified files only; never reseal changed content;
+  `docs/research/STORAGE_POLICY.md` §7).
 - Market data under `data/<SYMBOL>/` is local and git-ignored (see `docs/canonical-dataset-migration.md`). A
   checkpoint should record data hashes, not assume they are versioned.
 - Committing and pushing follow the delivery preference in `CLAUDE.md` (at completion, commit task-related work and
