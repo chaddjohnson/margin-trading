@@ -183,12 +183,18 @@ Consideration never relabels a gate, changes a sealed outcome, approves deployme
 - **Pilot:** the benchmark (optimization studies) and the interruption tests (graceful, unit kill, worker kill).
 - **GPU (from 3.0.0):** batch size, VRAM budget, batch timeout and the server inside the slice; the benchmark measures
   end-to-end GPU throughput of the study's own jobs; the interruption tests include a killed GPU server.
+- **Storage plan** ([STORAGE_POLICY.md](STORAGE_POLICY.md)): the peak simultaneous disk estimate (raw and compressed
+  archives, records, WAL/SHM, datasets, logs, compression temporaries, the largest restore; unknowns refused) checked with
+  `python3 -I tools/storage/storage_preflight.py plan` before the first expensive stage and re-planned with pilot-measured
+  sizes; `monitor` between stages (100 GiB reserve, 120 GiB warning); compress-at-close; the dataset-cache policy.
 
 ## 14. Integrity
 
 - **The freeze records:** the protocol, amendments, brief and fixtures sha256; the code digest; the data and door pins;
   `HEAD`; budgets; the resource contract.
-- **Sealed records:** write-once with `seals.jsonl`.
+- **Sealed records:** write-once with `seals.jsonl`. Git does not keep the read-only bit: after a checkout, switch or
+  merge that touches `research/`, check the modes (`tools/gpu-phase5/seal-protect.ts --check`; restore with `--apply`,
+  which changes modes only of files whose content verifies; STORAGE_POLICY.md §7).
 - **Checkpoint:** `RESEARCH_RECOVERY.md` per [context-recovery.md](../claude/context-recovery.md).
 
 ## 15. Reporting commitments
