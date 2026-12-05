@@ -1,0 +1,60 @@
+{
+ "campaign": "MSD1-A03 (draft) \u2014 provisional 18M-evaluation ceiling, WORST CASE: nothing compressed or cleaned until the campaign ends (planning input only; A03 is not authorized)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 322276892672,
+   "availableGiB": 300.14,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 200.14,
+   "peakGiB": 138.19,
+   "projectedRemainingGiB": 161.95,
+   "availableInodes": 66412592,
+   "peakFiles": 22900,
+   "items": [
+    {
+     "name": "job archives, raw (18,000,000 evaluations x 4,800 B; MSD1 budget.ts archiveBytesPerFresh; measured A01 4,016 B/eval, Phase 12 pool mini 4,353 B/eval)",
+     "bytes": 86400000000,
+     "GiB": 80.466,
+     "basis": "measured A01/Phase 12 rates x provisional ceiling",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "per-job pool datasets (.gb3ds), one per pool x door D19/D21/D23/D24 (112 x 4), 4.5 MB per book-year, mean 3.5 books",
+     "bytes": 47700000000,
+     "GiB": 44.424,
+     "basis": "Phase 12 pool datasets 66.5 MB (D19, 5 books) and 108.4 MB (D21, 4 books); job structure not yet decided",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "restore verification of the largest job into a scratch directory",
+     "bytes": 11381663334,
+     "GiB": 10.6,
+     "basis": "A01 largest job 10.54 GiB raw (streamed verification needs none)",
+     "path": "research/multi-security-d1-pool/cache"
+    },
+    {
+     "name": "records, exports, risk envelopes of shortlisted pools, logs (A01 results+assignment02 were 0.46 GiB; x4 margin)",
+     "bytes": 2147483648,
+     "GiB": 2.0,
+     "basis": "A01 measured x4",
+     "path": "research/multi-security-d1-pool/results"
+    },
+    {
+     "name": "compression at close: one .zst being written (6 % of the largest job)",
+     "bytes": 751619276,
+     "GiB": 0.7,
+     "basis": "A01 ratio 0.0593 x 10.54 GiB largest job",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

@@ -1,0 +1,60 @@
+{
+ "campaign": "MSD1-A03 (draft) \u2014 provisional 18M-evaluation ceiling, WITH the study's compress-at-close rule (PROTOCOL AD10 / \u00a713) and per-job datasets deleted after each job's records are sealed (or one shared write-once cache per pool-door)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 322276888576,
+   "availableGiB": 300.14,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 200.14,
+   "peakGiB": 83.596,
+   "projectedRemainingGiB": 216.55,
+   "availableInodes": 66412591,
+   "peakFiles": 0,
+   "items": [
+    {
+     "name": "pool datasets: shared write-once cache, one per pool x door, kept for the campaign",
+     "bytes": 47700000000,
+     "GiB": 44.424,
+     "basis": "as the worst case (upper bound; 0.6 GiB if deleted after each job)",
+     "path": "research/multi-security-d1-pool/cache"
+    },
+    {
+     "name": "job archives in flight, raw (2 concurrent jobs x A01's largest 10.54 GiB)",
+     "bytes": 22655952486,
+     "GiB": 21.1,
+     "basis": "A01 largest job; concurrency 2 (A02 GPU_READINESS: two processes give no combined gain)",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "compression temp + one restore test",
+     "bytes": 12133282611,
+     "GiB": 11.3,
+     "basis": "as the worst case",
+     "path": "research/multi-security-d1-pool/cache"
+    },
+    {
+     "name": "compressed archives retained (18,000,000 x 4,800 B x 0.0593)",
+     "bytes": 5124000000,
+     "GiB": 4.772,
+     "basis": "A01 measured ratio 0.0593",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "records, exports, logs",
+     "bytes": 2147483648,
+     "GiB": 2.0,
+     "basis": "A01 measured x4",
+     "path": "research/multi-security-d1-pool/results"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

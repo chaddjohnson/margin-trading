@@ -1,0 +1,62 @@
+{
+ "campaign": "MSD1-A03 (draft) \u2014 SENSITIVITY: the 18M worst case with every pool-door dataset exported twice (selection and confirmation in separate jobs) and nothing cleaned",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 322276839424,
+   "availableGiB": 300.14,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 200.14,
+   "peakGiB": 182.614,
+   "projectedRemainingGiB": 117.53,
+   "availableInodes": 66412587,
+   "peakFiles": 22900,
+   "items": [
+    {
+     "name": "per-job pool datasets exported twice (2 x 112 pools x 4 doors)",
+     "bytes": 95400000000,
+     "GiB": 88.848,
+     "basis": "upper sensitivity bound; job structure undecided",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "job archives, raw (18,000,000 evaluations x 4,800 B; MSD1 budget.ts archiveBytesPerFresh; measured A01 4,016 B/eval, Phase 12 pool mini 4,353 B/eval)",
+     "bytes": 86400000000,
+     "GiB": 80.466,
+     "basis": "measured A01/Phase 12 rates x provisional ceiling",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    },
+    {
+     "name": "restore verification of the largest job into a scratch directory",
+     "bytes": 11381663334,
+     "GiB": 10.6,
+     "basis": "A01 largest job 10.54 GiB raw (streamed verification needs none)",
+     "path": "research/multi-security-d1-pool/cache"
+    },
+    {
+     "name": "records, exports, risk envelopes of shortlisted pools, logs (A01 results+assignment02 were 0.46 GiB; x4 margin)",
+     "bytes": 2147483648,
+     "GiB": 2.0,
+     "basis": "A01 measured x4",
+     "path": "research/multi-security-d1-pool/results"
+    },
+    {
+     "name": "compression at close: one .zst being written (6 % of the largest job)",
+     "bytes": 751619276,
+     "GiB": 0.7,
+     "basis": "A01 ratio 0.0593 x 10.54 GiB largest job",
+     "path": "research/multi-security-d1-pool/cache/jobs"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [
+  "/: projected remaining 117.53 GiB is under the warning threshold 120.00 GiB: run `monitor` between stages"
+ ],
+ "verdict": "WARN"
+}

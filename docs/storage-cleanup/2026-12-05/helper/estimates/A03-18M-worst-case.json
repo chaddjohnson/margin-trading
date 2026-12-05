@@ -1,0 +1,12 @@
+{
+ "campaign": "MSD1-A03 (draft) — provisional 18M-evaluation ceiling, WORST CASE: nothing compressed or cleaned until the campaign ends (planning input only; A03 is not authorized)",
+ "reserveGiB": {"/": 100},
+ "warnGiB": {"/": 120},
+ "items": [
+  {"name": "job archives, raw (18,000,000 evaluations x 4,800 B; MSD1 budget.ts archiveBytesPerFresh; measured A01 4,016 B/eval, Phase 12 pool mini 4,353 B/eval)", "path": "research/multi-security-d1-pool/cache/jobs", "bytes": 86400000000, "basis": "measured A01/Phase 12 rates x provisional ceiling", "files": 2000},
+  {"name": "per-job pool datasets (.gb3ds), one per pool x door D19/D21/D23/D24 (112 x 4), 4.5 MB per book-year, mean 3.5 books", "path": "research/multi-security-d1-pool/cache/jobs", "bytes": 47700000000, "basis": "Phase 12 pool datasets 66.5 MB (D19, 5 books) and 108.4 MB (D21, 4 books); job structure not yet decided", "files": 900},
+  {"name": "records, exports, risk envelopes of shortlisted pools, logs (A01 results+assignment02 were 0.46 GiB; x4 margin)", "path": "research/multi-security-d1-pool/results", "bytes": "2GiB", "basis": "A01 measured x4", "files": 20000},
+  {"name": "compression at close: one .zst being written (6 % of the largest job)", "path": "research/multi-security-d1-pool/cache/jobs", "bytes": "0.7GiB", "basis": "A01 ratio 0.0593 x 10.54 GiB largest job"},
+  {"name": "restore verification of the largest job into a scratch directory", "path": "research/multi-security-d1-pool/cache", "bytes": "10.6GiB", "basis": "A01 largest job 10.54 GiB raw (streamed verification needs none)"}
+ ]
+}
