@@ -37,10 +37,18 @@ import { vOptions } from '../../../src/vg-l0-full-joint/nl0.ts';
 import { type Replay, replay as rc2Replay } from '../../../src/vg-l0-risk-metrics/engine.ts';
 import { auditSubjects } from '../../../src/vg-l0-risk-metrics/subjects.ts';
 import { runLife } from '../../../src/vg-lifecycle-matched-optimization/life.ts';
+import { signatureOf as d1gepSignatureOf } from '../../../src/d1-gdx-emergency-protection/analysis.ts';
+import type { RowRun } from '../../../src/d1-gdx-emergency-protection/run.ts';
+import { type OverlayReplay, overlayReplay } from '../../../src/gdx-emergency-overlay/engine.ts';
+import { emergencyLedgerOf, ledgerInWindow } from '../../../src/gdx-emergency-overlay/ledger.ts';
+import { canonicalOverlay, overlayJson } from '../../../src/gdx-emergency-overlay/overlay.ts';
+import { overlayPortfolios } from '../../../src/gdx-emergency-overlay/portfolio.ts';
 import type { LabEvent, LabValue } from '../shared/contract.ts';
 import {
   type PortfolioPeriod,
   type PortfolioWindowInfo,
+  type PortfolioEmergency,
+  type EmergencyLedgerView,
   type PortfolioWindowRequest,
   type PositionInPeriod,
   type Attribution,
@@ -106,7 +114,9 @@ export function engineInputOf(entry: CandidateEntry): { quad: Quad; options: Eva
   for (const [b, on] of Object.entries(entry.enabled))
     if (entry.components.find((c) => c.book === b)?.enabled !== on) fail(`${entry.id}: component ${b} switch differs`);
   if (quad.first !== 'D1') fail(`${entry.id}: the same-instant priority must be D1 first`);
-  if ((entry.engine.kind === 'rc2-replay') !== Boolean(entry.controls)) fail(`${entry.id}: RC 2 controls and the engine kind disagree`);
+  const rcKind = entry.engine.kind === 'rc2-replay' || entry.engine.kind === 'rc2-emergency-replay';
+  if (rcKind !== Boolean(entry.controls)) fail(`${entry.id}: RC 2 controls and the engine kind disagree`);
+  if ((entry.engine.kind === 'rc2-emergency-replay') !== (entry.overlay !== undefined)) fail(`${entry.id}: the emergency overlay and the engine kind disagree`);
   return {
     quad,
     options: { enabled: { ...(entry.enabled as Record<EngineBookId, boolean>) }, boundaries: [PORTFOLIO_BENCHMARK.boundary] },
@@ -123,6 +133,16 @@ export function engineInputOf(entry: CandidateEntry): { quad: Quad; options: Eva
  */
 export function engineRunOf(entry: CandidateEntry): (door: Door, boundaries: string[]) => Replay {
   const { quad, options, controls } = engineInputOf(entry);
+  if (entry.engine.kind === 'rc2-emergency-replay') {
+    // the base must be the sealed subject; the overlay must be the registry's (src/gdx-emergency-overlay/portfolio.ts),
+    // re-validated fail-closed; the evaluation is CPU-only under the non-official purpose strategy-lab
+    const reg = overlayPortfolios().find((x) => x.base.key === entry.engine.subject && overlayJson(x.overlay) === overlayJson(canonicalOverlay(entry.overlay)));
+    if (!reg) fail(`${entry.id}: the overlay ${JSON.stringify(entry.overlay)} on ${String(entry.engine.subject)} is not a registered overlaid portfolio`);
+    if (canonicalJson(normalize(reg!.subject.base.quad)) !== canonicalJson(quad)) fail(`${entry.id}: the catalog quad differs from the sealed subject ${reg!.base.key}`);
+    if (canonicalJson2(reg!.subject.base.controls) !== canonicalJson2(controls as never)) fail(`${entry.id}: the catalog RC 2 controls differ from the sealed subject ${reg!.base.key}`);
+    if (entry.identities.configurationId !== reg!.id) fail(`${entry.id}: configuration id ${entry.identities.configurationId} ≠ ${reg!.id}`);
+    return (door, boundaries) => overlayReplay(door, reg!.subject, { purpose: 'strategy-lab', boundaries });
+  }
   if (entry.engine.kind === 'rc2-replay') {
     const subject = auditSubjects().find((x) => x.key === entry.engine.subject) ?? fail(`${entry.id}: no sealed subject ${String(entry.engine.subject)}`);
     if (canonicalJson(normalize(subject.subject.quad)) !== canonicalJson(quad)) fail(`${entry.id}: the catalog quad differs from the sealed subject ${subject.key}`);
@@ -188,13 +208,24 @@ export function replayCandidate(
     : null;
   if (trajectory && !trajectory.identical) fail(`the run differs from the research-window run over their common span: ${trajectory.differences.join('; ')}`);
   const record = evaluation.r.rec;
+  const overlaid = entry.engine.kind === 'rc2-emergency-replay' ? (evaluation.r as OverlayReplay) : null;
+  const emergency: PortfolioEmergency | null = overlaid
+    ? (() => {
+        const ledger: EmergencyLedgerView = emergencyLedgerOf(overlaid);
+        const reporting: EmergencyLedgerView = ledgerInWindow(emergencyLedgerOf(overlaid), evaluation.effective.reporting.from, evaluation.effective.reporting.to);
+        return { status: entry.status?.text ?? fail(`${entry.id}: an overlaid candidate without its status`), ledger, reporting };
+      })()
+    : null;
   const converted = convertReplay({
     calendar: calendarOf(door),
     result: evaluation.r.result,
     record,
     entry,
     replayId,
-    context: contextOf(entry, plan, evaluation, trajectory)
+    context: contextOf(entry, plan, evaluation, trajectory),
+    ...(overlaid
+      ? { signature: d1gepSignatureOf({ result: overlaid.result, gdx: overlaid.gdx! } as RowRun), emergency }
+      : {})
   });
   return { ...converted, record, evaluation };
 }
@@ -275,6 +306,10 @@ export interface ConvertInput {
   replayId: string;
   /** The window context (absent: a synthetic research-window replay without a period table). */
   context?: ConvertContext;
+  /** The replay's signature in the target's format when it is not Priority 3's (targets.signatureFormat 'd1gep-row'). */
+  signature?: string;
+  /** An overlaid candidate's emergency ledger (metrics.emergency). */
+  emergency?: PortfolioEmergency | null;
 }
 
 const precisionOf = (cal: Calendar, symbol: string, s: number, k: number): 'minute' | 'session-close' => {
@@ -301,7 +336,8 @@ function drawdownFigure(d: { max: number; peakT: number; troughT: number; recove
   };
 }
 
-export function convertReplay({ calendar: cal, result: r, record, entry, replayId, context }: ConvertInput): ReplayArtifacts {
+export function convertReplay({ calendar: cal, result: r, record, entry, replayId, context, signature, emergency }: ConvertInput): ReplayArtifacts {
+  if ((entry.targets.signatureFormat !== undefined) !== (signature !== undefined)) fail(`${entry.id}: the signature format and the replay's signature disagree`);
   const marks = r.markChanges ?? fail('the replay recorded no minute marks');
   const endDate = cal.dates[r.endIndex]!;
   // The development / validation boundary (2024-12-31) and the research validation end, when the run spans them.
@@ -744,8 +780,9 @@ export function convertReplay({ calendar: cal, result: r, record, entry, replayI
     parity:
       context && !context.research
         ? { status: 'not applicable', checks: [] }
-        : parityOf(entry.targets, r, rec, positions.length, period?.equity ?? fail('the research window must span 2024-12-31'), devDd.maximum),
-    record: rec
+        : parityOf(entry.targets, r, rec, positions.length, period?.equity ?? fail('the research window must span 2024-12-31'), devDd.maximum, signature),
+    record: rec,
+    ...(emergency ? { emergency } : {})
   };
   if (context) crossCheck(metrics, context);
   return { events, positions, metrics, equity };
@@ -811,7 +848,8 @@ export function parityOf(
   rec: Record<string, unknown>,
   lots: number,
   boundaryEquity: number,
-  devDd: number
+  devDd: number,
+  signature?: string
 ): PortfolioMetrics['parity'] {
   const checks: ParityCheck[] = [];
   const add = (field: string, target: number | string, got: number | string) =>
@@ -825,7 +863,8 @@ export function parityOf(
   add('full-history realized', t.fullRealized, r2(r.realized));
   add('full-history unrealized', t.fullUnrealized, r2(r.unrealized));
   add('funded positions', t.lots, lots);
-  add('funded-lot ledger signature', t.signature, String(rec.signature));
+  if (t.signatureFormat === 'd1gep-row') add('D1GEP row signature (funded lots, D1·GDX virtual trades, restriction events)', t.signature, String(signature));
+  else add('funded-lot ledger signature', t.signature, String(rec.signature));
   // Every field of the archived record, including its id (the Priority 3 quad id) and the books' standalone
   // (virtual) figures, which the replay computes but never displays.
   for (const [k, want] of Object.entries(t.record)) {

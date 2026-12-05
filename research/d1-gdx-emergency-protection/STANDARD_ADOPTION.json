@@ -1,0 +1,109 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/d1-gdx-emergency-protection",
+ "scope": "diagnostic",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-02T23:35:17Z",
+ "adoptedAt": "2026-12-02T23:35:17Z",
+ "protocol": {
+  "path": "research/d1-gdx-emergency-protection/PROTOCOL.md",
+  "sha256": "0e92c95c7e07ab4590a5fbc1aabba9c0372ecbf39079589ca459cbc9d631ec87"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-30"
+  },
+  "commonCompleteEndpoint": "2026-10-30"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 53395054,
+   "sha256": "2ee06310f2fa8926220fd9629c093ba77fe5d35fd2515da7f7c54caa50b5412e",
+   "through": "2026-10-30"
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 80036100,
+   "sha256": "77dba9b21c4b684996283e7b8f17917696139f890441b1ca900d664b59ea5049",
+   "through": "2026-10-30"
+  }
+ },
+ "objective": {
+  "prioritizes": "not-applicable",
+  "primaryRule": "No primary, no roles, no selection, no adoption (brief sections 0, 7, 11): every one of the 4,239 logical rows of the brief's fixed grid is evaluated and reported; the development ordering and Pareto set of PROTOCOL.md section 8 are descriptive, frozen before validation, and never a selection, qualification gate or recommendation. N/original remains the reference.",
+  "roles": []
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 35000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget (not peak account equity)"
+ },
+ "budget": {
+  "distinctProposals": 0,
+  "backendEvaluations": 16000,
+  "notes": "No search proposals. Fresh CPU pooled evaluations: 4,239 development rows on DEV, 1,635 development stress runs (PROTOCOL.md section 9), 4,239 validation rows on VAL, 4,239 final rows on FINAL, plus the D24 baseline and engineering checks; retries are counted in the run records. No cache or archive substitutes an evaluation."
+ },
+ "evaluationBackend": {
+  "policy": "non-official-cpu",
+  "purpose": "diagnostic",
+  "justification": "A fixed prespecified grid of one new opt-in policy overlaid on one fixed incumbent (N/original); no fitness, promotion, qualification, selection, adoption or official optimization depends on it (brief sections 0, 7, 11). The accepted GPU path has no implementation of the policy and a new acceptance campaign would compete with the running multi-security study on the only GPU (brief section 1). Precedent: the D1 downside-protection Assignment 1 screening (AD3), accepted by the user as a non-official development diagnostic. Never official optimization evidence (standard 5.0.0 section 9.8)."
+ },
+ "chronologicalConsequence": "not applicable: a diagnostic with no search for selection and no chronological verdict; no row is deployment-qualified, and N/original remains the reference whatever the results (brief sections 0 and 7)",
+ "deviations": [
+  {
+   "id": "AD1",
+   "section": "§2.3",
+   "kind": "adaptation",
+   "description": "no roles and no primary; a descriptive lexicographic development ordering and a five-objective Pareto set replace the role formulas (report-only)",
+   "justification": "brief section 7 prescribes the descriptive ordering and Pareto objectives; nothing is selected",
+   "userAgreement": null
+  },
+  {
+   "id": "AD2",
+   "section": "§4, §1.8",
+   "kind": "adaptation",
+   "description": "no search and no earlier-cutoff folds: the brief's fixed exhaustive grid (4,239 logical rows) on one incumbent, evaluated on the development door, then once on validation and once on the later-data door",
+   "justification": "brief sections 5 and 6 (no genetic optimization; exact initial grid; no expansion)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§9.1",
+   "kind": "adaptation",
+   "description": "every evaluation runs on the CPU under the non-official purpose diagnostic",
+   "justification": "not an official evaluation (nothing official depends on it); the accepted GPU path cannot evaluate the new policy and an acceptance campaign would interfere with the running study (brief sections 1 and 10)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§1.13",
+   "kind": "adaptation",
+   "description": "a descriptive evaluation of every row after the validation end through the latest common complete session at pinning (manual post-validation evaluation), including the November 2026 lot-45 episode",
+   "justification": "brief sections 6 and 9: reserved later-data evaluation, informational only, never fed back",
+   "userAgreement": null
+  },
+  {
+   "id": "AD5",
+   "section": "§5.3, §5.8",
+   "kind": "adaptation",
+   "description": "no random perturbation neighbourhoods: local sensitivity is read directly from the exhaustive grid's adjacent cells (report-only)",
+   "justification": "brief section 7 (sensitivity on the exhaustive development grid)",
+   "userAgreement": null
+  }
+ ]
+}

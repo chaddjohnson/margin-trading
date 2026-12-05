@@ -1,0 +1,686 @@
+TAP version 13
+# Subtest: OFF: absent, null and an empty book set are OFF; the identity and the key are the legacy ones
+ok 1 - OFF: absent, null and an empty book set are OFF; the identity and the key are the legacy ones
+  ---
+  duration_ms: 0.495913
+  type: 'test'
+  ...
+# Subtest: canonical form: active parameters only, books in the fixed order, key order independent of the input
+ok 2 - canonical form: active parameters only, books in the fixed order, key order independent of the input
+  ---
+  duration_ms: 0.279692
+  type: 'test'
+  ...
+# Subtest: fail closed: every malformed, off-domain or inapplicable input is refused with an explanation
+ok 3 - fail closed: every malformed, off-domain or inapplicable input is refused with an explanation
+  ---
+  duration_ms: 0.663305
+  type: 'test'
+  ...
+# Subtest: the supported domain is exactly the sealed study grid (4,238 policies), every one valid and distinct
+ok 4 - the supported domain is exactly the sealed study grid (4,238 policies), every one valid and distinct
+  ---
+  duration_ms: 33.302789
+  type: 'test'
+  ...
+# Subtest: the adopted N/emergency overlay maps losslessly to the generic configuration and back (all 4,238 policies)
+ok 5 - the adopted N/emergency overlay maps losslessly to the generic configuration and back (all 4,238 policies)
+  ---
+  duration_ms: 38.594489
+  type: 'test'
+  ...
+# Subtest: genes of a full searchable book: on, family, t, n, r with the grid level counts
+ok 6 - genes of a full searchable book: on, family, t, n, r with the grid level counts
+  ---
+  duration_ms: 1.443151
+  type: 'test'
+  ...
+# Subtest: enumeration of a full book = OFF + the 4,238 sealed policies, decode ⇄ encode the identity
+ok 7 - enumeration of a full book = OFF + the 4,238 sealed policies, decode ⇄ encode the identity
+  ---
+  duration_ms: 81.991794
+  type: 'test'
+  ...
+# Subtest: inactive genes are canonical: OFF books, n outside STAB/AND/OR, r outside REC/AND/OR
+ok 8 - inactive genes are canonical: OFF books, n outside STAB/AND/OR, r outside REC/AND/OR
+  ---
+  duration_ms: 0.197822
+  type: 'test'
+  ...
+# Subtest: sampling, mutation and crossover stay canonical and inside the domain (deterministic seeds)
+ok 9 - sampling, mutation and crossover stay canonical and inside the domain (deterministic seeds)
+  ---
+  duration_ms: 143.238882
+  type: 'test'
+  ...
+# Subtest: fixed policies never mutate and are never disabled; off books carry nothing
+ok 10 - fixed policies never mutate and are never disabled; off books carry nothing
+  ---
+  duration_ms: 0.361133
+  type: 'test'
+  ...
+# Subtest: a narrowed domain (only the approved AND policy, optionally OFF) has exactly its configurations
+ok 11 - a narrowed domain (only the approved AND policy, optionally OFF) has exactly its configurations
+  ---
+  duration_ms: 0.193762
+  type: 'test'
+  ...
+# Subtest: domain validation: ranges inside the supported domain and on its grid, used parameters only
+ok 12 - domain validation: ranges inside the supported domain and on its grid, used parameters only
+  ---
+  duration_ms: 0.242902
+  type: 'test'
+  ...
+# Subtest: neighbours: ±1 step of the active ordinal parameters, alone and jointly, inside the domain
+ok 13 - neighbours: ±1 step of the active ordinal parameters, alone and jointly, inside the domain
+  ---
+  duration_ms: 0.485483
+  type: 'test'
+  ...
+# Subtest: the domain hash is canonical (family order, off books) and distinguishes different domains
+ok 14 - the domain hash is canonical (family order, off books) and distinguishes different domains
+  ---
+  duration_ms: 0.157731
+  type: 'test'
+  ...
+# Subtest: OFF: the existing functions are called — identical books, pooled replay, search and detailed records
+ok 15 - OFF: the existing functions are called — identical books, pooled replay, search and detailed records
+  ---
+  duration_ms: 124.825925
+  type: 'test'
+  ...
+# Subtest: each ON book is the sealed runD1BookEmergency; the other books are exactly the OFF run (independent state)
+ok 16 - each ON book is the sealed runD1BookEmergency; the other books are exactly the OFF run (independent state)
+  ---
+  duration_ms: 189.889101
+  type: 'test'
+  ...
+# Subtest: the generic D1·GDX assembly equals the sealed study’s own assembly (booksOfRow) and pooled replay
+ok 17 - the generic D1·GDX assembly equals the sealed study’s own assembly (booksOfRow) and pooled replay
+  ---
+  duration_ms: 58.743519
+  type: 'test'
+  ...
+# Subtest: the record: em1- identity over RC 2’s riskId2, rc = the existing counters, em per ON book only; detail adds risk
+ok 18 - the record: em1- identity over RC 2’s riskId2, rc = the existing counters, em per ON book only; detail adds risk
+  ---
+  duration_ms: 28.03596
+  type: 'test'
+  ...
+# Subtest: a virtual-only emergency exit (its trade refused by the pool) arms the restriction like a funded one
+ok 19 - a virtual-only emergency exit (its trade refused by the pool) arms the restriction like a funded one
+  ---
+  duration_ms: 16.544484
+  type: 'test'
+  ...
+# Subtest: unsupported combinations are refused before evaluation; malformed configurations too
+ok 20 - unsupported combinations are refused before evaluation; malformed configurations too
+  ---
+  duration_ms: 0.465333
+  type: 'test'
+  ...
+# Subtest: deterministic: repeated and cached evaluations are identical
+ok 21 - deterministic: repeated and cached evaluations are identical
+  ---
+  duration_ms: 1.639362
+  type: 'test'
+  ...
+# Subtest: a restricted book is never funded through any entry path: no decision, fill or funded lot inside a restriction
+ok 22 - a restricted book is never funded through any entry path: no decision, fill or funded lot inside a restriction
+  ---
+  duration_ms: 17.699143
+  type: 'test'
+  ...
+# Subtest: the diagnostics reconcile with the record counters (funded / virtual exits, episodes, releases, open at end)
+ok 23 - the diagnostics reconcile with the record counters (funded / virtual exits, episodes, releases, open at end)
+  ---
+  duration_ms: 41.827823
+  type: 'test'
+  ...
+# Subtest: protocol v6 and the capability bit: F_D1_EMERGENCY (bit 40) is supported, bits 36–39 are not
+ok 24 - protocol v6 and the capability bit: F_D1_EMERGENCY (bit 40) is supported, bits 36–39 are not
+  ---
+  duration_ms: 0.407983
+  type: 'test'
+  ...
+# Subtest: OFF encodes the legacy bytes: no emergency field set, no capability bit
+ok 25 - OFF encodes the legacy bytes: no emergency field set, no capability bit
+  ---
+  duration_ms: 8.09881
+  type: 'test'
+  ...
+# Subtest: ON encodes each book’s policy as exact integers and raises the capability bit
+ok 26 - ON encodes each book’s policy as exact integers and raises the capability bit
+  ---
+  duration_ms: 1.30296
+  type: 'test'
+  ...
+# Subtest: malformed or unsupported emergency tasks are refused by the encoder (before any batch)
+ok 27 - malformed or unsupported emergency tasks are refused by the encoder (before any batch)
+  ---
+  duration_ms: 0.357203
+  type: 'test'
+  ...
+# Subtest: the reachable domain: an emergency domain adds F_D1_EMERGENCY (derived by encoding); an OFF domain adds nothing
+ok 28 - the reachable domain: an emergency domain adds F_D1_EMERGENCY (derived by encoding); an OFF domain adds nothing
+  ---
+  duration_ms: 3090.822645
+  type: 'test'
+  ...
+# Subtest: EvalLab: a legacy item keeps its key and task; an ON item is keyed by its canonical policies; malformed refused
+ok 29 - EvalLab: a legacy item keeps its key and task; an ON item is keyed by its canonical policies; malformed refused
+  ---
+  duration_ms: 3.358066
+  type: 'test'
+  ...
+# Subtest: topology: canonical, identities, and every malformed shape refused
+ok 30 - topology: canonical, identities, and every malformed shape refused
+  ---
+  duration_ms: 1.33586
+  type: 'test'
+  ...
+# Subtest: candidate: validation, canonical form, key and the options refusals
+ok 31 - candidate: validation, canonical form, key and the options refusals
+  ---
+  duration_ms: 2.766441
+  type: 'test'
+  ...
+# Subtest: genome: decode ⇄ encode, canonical sampling / mutation / crossover, neighbours inside the domain
+ok 32 - genome: decode ⇄ encode, canonical sampling / mutation / crossover, neighbours inside the domain
+  ---
+  duration_ms: 779.089061
+  type: 'test'
+  ...
+# Subtest: genome: inactive genes canonicalize; fixed books never change; OFF books carry no emergency gene
+ok 33 - genome: inactive genes canonicalize; fixed books never change; OFF books carry no emergency gene
+  ---
+  duration_ms: 25.029877
+  type: 'test'
+  ...
+# Subtest: the Phase 11 emergency layer with an explicit book list: legacy outputs unchanged, N books supported
+ok 34 - the Phase 11 emergency layer with an explicit book list: legacy outputs unchanged, N books supported
+  ---
+  duration_ms: 6.466769
+  type: 'test'
+  ...
+# Subtest: runPoolN on the legacy topology = runPool, bit for bit (every lot, decision, mark, drawdown, series)
+ok 35 - runPoolN on the legacy topology = runPool, bit for bit (every lot, decision, mark, drawdown, series)
+  ---
+  duration_ms: 501.269422
+  type: 'test'
+  ...
+# Subtest: overlap: a GDX/VGT pool door = the legacy D1-only path (books, pooled replay, record figures, rc, em)
+ok 36 - overlap: a GDX/VGT pool door = the legacy D1-only path (books, pooled replay, record figures, rc, em)
+  ---
+  duration_ms: 2189.378437
+  type: 'test'
+  ...
+# Subtest: N = 3…5: one funded slot, virtual books independent of funding and of each other, reconciled records
+ok 37 - N = 3…5: one funded slot, virtual books independent of funding and of each other, reconciled records
+  ---
+  duration_ms: 516.639248
+  type: 'test'
+  ...
+# Subtest: a policy on one book never changes another book (and OFF books are RC 2 books)
+ok 38 - a policy on one book never changes another book (and OFF books are RC 2 books)
+  ---
+  duration_ms: 45.284819
+  type: 'test'
+  ...
+# Subtest: refusals: whole shares with a policy, a policy on a disabled book, an unknown book, a missing symbol, N > 5
+ok 39 - refusals: whole shares with a policy, a policy on a disabled book, an unknown book, a missing symbol, N > 5
+  ---
+  duration_ms: 9.699373
+  type: 'test'
+  ...
+# Subtest: identity: inactive fields and canonical inputs share one id; topology, tie order and policy distinguish
+ok 40 - identity: inactive fields and canonical inputs share one id; topology, tie order and policy distinguish
+  ---
+  duration_ms: 6.833041
+  type: 'test'
+  ...
+# Subtest: the v3 payload is the v2 per-symbol payload (GDX, VGT) behind the 128-byte header; the file is complete
+ok 41 - the v3 payload is the v2 per-symbol payload (GDX, VGT) behind the 128-byte header; the file is complete
+  ---
+  duration_ms: 6.439169
+  type: 'test'
+  ...
+# Subtest: write-once: an identical dataset is reused untouched; another under the same name is an explicit conflict; a truncated target is invalid
+ok 42 - write-once: an identical dataset is reused untouched; another under the same name is an explicit conflict; a truncated target is invalid
+  ---
+  duration_ms: 9.639822
+  type: 'test'
+  ...
+# Subtest: writers killed at arbitrary instants never leave a partial v3 target; every directory is publishable afterwards
+ok 43 - writers killed at arbitrary instants never leave a partial v3 target; every directory is publishable afterwards
+  ---
+  duration_ms: 622.942403
+  type: 'test'
+  ...
+# Subtest: concurrent writers of one v3 dataset: one creates, the rest reuse; of two datasets: one is published, the others get the conflict
+ok 44 - concurrent writers of one v3 dataset: one creates, the rest reuse; of two datasets: one is published, the others get the conflict
+  ---
+  duration_ms: 3735.47815
+  type: 'test'
+  ...
+# Subtest: the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+ok 45 - the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+  ---
+  duration_ms: 8.472303
+  type: 'test'
+  ...
+# Subtest: an identical published dataset is reused untouched (the same inode, times and sidecar)
+ok 46 - an identical published dataset is reused untouched (the same inode, times and sidecar)
+  ---
+  duration_ms: 0.776585
+  type: 'test'
+  ...
+# Subtest: another dataset under the same name is an explicit conflict; the published file is never overwritten
+ok 47 - another dataset under the same name is an explicit conflict; the published file is never overwritten
+  ---
+  duration_ms: 3.118143
+  type: 'test'
+  ...
+# Subtest: a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+ok 48 - a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+  ---
+  duration_ms: 4.151521
+  type: 'test'
+  ...
+# Subtest: a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+ok 49 - a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+  ---
+  duration_ms: 0.709985
+  type: 'test'
+  ...
+# Subtest: a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+ok 50 - a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+  ---
+  duration_ms: 12.170021
+  type: 'test'
+  ...
+# Subtest: writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+ok 51 - writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+  ---
+  duration_ms: 716.538363
+  type: 'test'
+  ...
+# Subtest: concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+ok 52 - concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+  ---
+  duration_ms: 3112.129423
+  type: 'test'
+  ...
+# Subtest: concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+ok 53 - concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+  ---
+  duration_ms: 2630.303088
+  type: 'test'
+  ...
+# Subtest: every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+ok 54 - every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+  ---
+  duration_ms: 1.529532
+  type: 'test'
+  ...
+# Subtest: the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+not ok 55 - the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+  ---
+  duration_ms: 69.606241
+  type: 'test'
+  location: '/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5/src/gpu-backend/tests/enforcement.test.ts:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    PASS kind and schema 2
+    PASS status ACCEPTED
+    FAIL cpu files (101) hash to their pins — src/d1-emergency/config.ts
+    PASS cpu group digest
+    FAIL cuda files (7) hash to their pins — src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_common.cuh, src/gpu-backend/cuda/gb_d1.cuh, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/cuda/gb_server.cu
+    PASS cuda group digest
+    FAIL host files (12) hash to their pins — src/gpu-backend/batch.ts, src/gpu-backend/client.ts, src/gpu-backend/compat.ts, src/gpu-backend/dataset.ts, src/gpu-backend/encode.ts, src/gpu-backend/hostDoor.ts, src/gpu-backend/hostPipeline.ts, src/gpu-backend/hostWorker.ts
+    PASS host group digest
+    FAIL policy files (29) hash to their pins — config/gpu-backend/entrypoints.json, src/gpu-backend/acceptance.ts, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/lab.ts, src/gpu-backend/official.ts, src/gpu-backend/tests/layout.test.ts
+    PASS policy group digest
+    PASS evaluation digest recomputed from the pins
+    PASS evidence files (48) intact and passed
+    PASS source revision 6970813de27a is an ancestor of HEAD
+    PASS pinned files committed and unmodified
+    FAIL pinned files unchanged since the source revision — config/gpu-backend/entrypoints.json
+    src/d1-emergency/config.ts
+    src/gpu-backend/acceptance.ts
+    src/gpu-backend/batch.ts
+    src/gpu-backend/client.ts
+    src/gpu-backend/compat.ts
+    src/gpu-backend/cuda/gb.h
+    src/gpu-backend/cuda/gb_common.cuh
+    src/gpu-backend/cuda/gb_d1.cuh
+    src/gpu-backend/cuda/gb_pool.cuh
+    src/g
+    PASS binary research/gpu-phase11/build/gb11 sha256
+    NOT VERIFIED (5 failure(s))
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5/src/gpu-backend/tests/enforcement.test.ts:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+ok 56 - engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+  ---
+  duration_ms: 0.353893
+  type: 'test'
+  ...
+# Subtest: engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+ok 57 - engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+  ---
+  duration_ms: 332.429509
+  type: 'test'
+  ...
+# Subtest: engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+ok 58 - engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+  ---
+  duration_ms: 645.750983
+  type: 'test'
+  ...
+# Subtest: host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+ok 59 - host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+  ---
+  duration_ms: 1409.58077
+  type: 'test'
+  ...
+# Subtest: host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+ok 60 - host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+  ---
+  duration_ms: 366.431613
+  type: 'test'
+  ...
+# Subtest: host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+ok 61 - host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+  ---
+  duration_ms: 4818.916709
+  type: 'test'
+  ...
+# Subtest: host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+ok 62 - host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+  ---
+  duration_ms: 195.051
+  type: 'test'
+  ...
+# Subtest: host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+ok 63 - host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+  ---
+  duration_ms: 167.05694
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+ok 64 - GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+  ---
+  duration_ms: 734.360947
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+ok 65 - GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+  ---
+  duration_ms: 210.937429
+  type: 'test'
+  ...
+# Subtest: protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+ok 66 - protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+  ---
+  duration_ms: 35.771558
+  type: 'test'
+  ...
+# Subtest: purpose: explicit, never defaulted; unknown refused
+ok 67 - purpose: explicit, never defaulted; unknown refused
+  ---
+  duration_ms: 0.572124
+  type: 'test'
+  ...
+# Subtest: a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+ok 68 - a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+  ---
+  duration_ms: 0.112371
+  type: 'test'
+  ...
+# Subtest: the legacy runner wrapper refuses before importing the runner
+ok 69 - the legacy runner wrapper refuses before importing the runner
+  ---
+  duration_ms: 429.340774
+  type: 'test'
+  ...
+# Subtest: every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+ok 70 - every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+  ---
+  duration_ms: 0.905147
+  type: 'test'
+  ...
+# Subtest: the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+ok 71 - the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+  ---
+  duration_ms: 630.223427
+  type: 'test'
+  ...
+# Subtest: engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+ok 72 - engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+  ---
+  duration_ms: 1.298339
+  type: 'test'
+  ...
+# Subtest: entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+ok 73 - entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+  ---
+  duration_ms: 152.25298
+  type: 'test'
+  ...
+# Subtest: acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+ok 74 - acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+  ---
+  duration_ms: 120.586823
+  type: 'test'
+  ...
+# Subtest: preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+ok 75 - preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+  ---
+  duration_ms: 0.325633
+  type: 'test'
+  ...
+# Subtest: the deferred pilot domain reaches only capabilities the evaluator implements
+ok 76 - the deferred pilot domain reaches only capabilities the evaluator implements
+  ---
+  duration_ms: 3245.16657
+  type: 'test'
+  ...
+# Subtest: MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+not ok 77 - MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+  ---
+  duration_ms: 12.351263
+  type: 'test'
+  location: '/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5/src/gpu-backend/tests/policy.test.ts:443:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the GPU acceptance no longer matches this tree — the GPU evaluator was verified against other sources; changed since acceptance: src/d1-emergency/config.ts, src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_common.cuh, src/gpu-backend/cuda/gb_d1.cuh, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/cuda/gb_server.cu, src/gpu-backend/batch.ts, src/gpu-backend/client.ts, src/gpu-backend/compat.ts, src/gpu-backend/dataset.ts, src/gpu-backend/encode.ts, src/gpu-backend/hostDoor.ts (+5). Port the change to CUDA, rerun the parity suite on Apollo and regenerate the acceptance record; the enforcement code changed since acceptance: config/gpu-backend/entrypoints.json, src/gpu-backend/acceptance.ts, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/lab.ts, src/gpu-backend/official.ts, src/gpu-backend/tests/layout.test.ts. Re-verify the enforcement (docs/gpu/PARITY_CHECKLIST.md §2a) and regenerate the acceptance record. Every change to D1, Growth, the allocator, exits/entries/risk controls or any evaluation dependency needs its CUDA counterpart and fresh Apollo parity evidence (docs/gpu/PARITY_CHECKLIST.md) before it is merged or used for official research.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/.local/share/margin-trading-worktrees/gpu-d1-pools-5/src/gpu-backend/tests/policy.test.ts:451:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a new job: its own records, state and dataset directories, identity written once; names validated
+ok 78 - a new job: its own records, state and dataset directories, identity written once; names validated
+  ---
+  duration_ms: 2.313547
+  type: 'test'
+  ...
+# Subtest: allocation: a job without a name gets a fresh unique one
+ok 79 - allocation: a job without a name gets a fresh unique one
+  ---
+  duration_ms: 0.978087
+  type: 'test'
+  ...
+# Subtest: refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+ok 80 - refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+  ---
+  duration_ms: 1.990844
+  type: 'test'
+  ...
+# Subtest: a declared shared dataset cache: recorded in the identity, the same on resume
+ok 81 - a declared shared dataset cache: recorded in the identity, the same on resume
+  ---
+  duration_ms: 0.859076
+  type: 'test'
+  ...
+# Subtest: across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+ok 82 - across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+  ---
+  duration_ms: 302.735415
+  type: 'test'
+  ...
+# Subtest: across processes: six processes creating one new job at once — exactly one owns it
+ok 83 - across processes: six processes creating one new job at once — exactly one owns it
+  ---
+  duration_ms: 3257.08485
+  type: 'test'
+  ...
+# Subtest: across processes: two different jobs at once own disjoint directories
+ok 84 - across processes: two different jobs at once own disjoint directories
+  ---
+  duration_ms: 204.103546
+  type: 'test'
+  ...
+# Subtest: the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+ok 85 - the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+  ---
+  duration_ms: 1705.097573
+  type: 'test'
+  ...
+# Subtest: the official gate refuses an official run without a held job of its study (before any server starts)
+ok 86 - the official gate refuses an official run without a held job of its study (before any server starts)
+  ---
+  duration_ms: 134.436556
+  type: 'test'
+  ...
+# Subtest: the status command lists jobs and their states
+ok 87 - the status command lists jobs and their states
+  ---
+  duration_ms: 65.223809
+  type: 'test'
+  ...
+# Subtest: D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+ok 88 - D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+  ---
+  duration_ms: 0.751116
+  type: 'test'
+  ...
+# Subtest: D2: the capped hybrid allowance and its three regimes
+ok 89 - D2: the capped hybrid allowance and its three regimes
+  ---
+  duration_ms: 0.212141
+  type: 'test'
+  ...
+# Subtest: D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+ok 90 - D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+  ---
+  duration_ms: 0.943327
+  type: 'test'
+  ...
+# Subtest: a plain item: the earlier key, task object and archived record, unchanged
+ok 91 - a plain item: the earlier key, task object and archived record, unchanged
+  ---
+  duration_ms: 2.847612
+  type: 'test'
+  ...
+# Subtest: a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+ok 92 - a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+  ---
+  duration_ms: 1.572942
+  type: 'test'
+  ...
+# Subtest: fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+ok 93 - fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+  ---
+  duration_ms: 4.724055
+  type: 'test'
+  ...
+# Subtest: checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+ok 94 - checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+  ---
+  duration_ms: 0.206381
+  type: 'test'
+  ...
+# Subtest: limits are exact whole-dollar amounts of the named denominator
+ok 95 - limits are exact whole-dollar amounts of the named denominator
+  ---
+  duration_ms: 0.557604
+  type: 'test'
+  ...
+# Subtest: the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+ok 96 - the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+  ---
+  duration_ms: 0.941397
+  type: 'test'
+  ...
+# Subtest: the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+ok 97 - the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+  ---
+  duration_ms: 11.573017
+  type: 'test'
+  ...
+# Subtest: the experimental envelope: three gates, the right denominators, the violation
+ok 98 - the experimental envelope: three gates, the right denominators, the violation
+  ---
+  duration_ms: 0.151881
+  type: 'test'
+  ...
+# Subtest: fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+ok 99 - fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+  ---
+  duration_ms: 0.317213
+  type: 'test'
+  ...
+# Subtest: scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+ok 100 - scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+  ---
+  duration_ms: 21.249969
+  type: 'test'
+  ...
+# Subtest: neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+ok 101 - neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+  ---
+  duration_ms: 0.316773
+  type: 'test'
+  ...
+1..101
+# tests 101
+# suites 0
+# pass 99
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41275.24265
+

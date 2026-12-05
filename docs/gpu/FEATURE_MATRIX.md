@@ -7,10 +7,13 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 
 - TypeScript (authoritative): the canonical evaluation path `src/vg-l0-risk-families/evaluate.ts` → `src/d1-risk-controls-rc2/`
   → `src/vg-d1-growth-joint/{books,pool,evaluate}.ts` → `src/growth-trading/` (+ `src/entry-signals/`,
-  `src/multi-etf-allocator/shadow.ts`, `src/shared-margin-portfolio/strategy.ts`); risk-envelope reference
+  `src/multi-etf-allocator/shadow.ts`, `src/shared-margin-portfolio/strategy.ts`); the per-D1-book emergency protection
+  `src/d1-emergency/evaluate.ts` over the sealed `src/d1-gdx-emergency-protection/book.ts` (GPU Phase 11; usage
+  [D1_EMERGENCY.md](D1_EMERGENCY.md)); risk-envelope reference
   `src/vg-l0-risk-metrics/{engine,metrics}.ts`. The exact file list and digests: `src/gpu-backend/compat.ts --manifest`.
 - CUDA (accelerator): `src/gpu-backend/cuda/` — `gb_d1.cuh` (D1 + RC), `gb_growth.cuh` (Growth 1.4.0), `gb_pool.cuh`
-  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v2).
+  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v6 since GPU
+  Phase 12: batch kinds legacy / D1 pool; the legacy layouts unchanged since v5).
 - Status legend: **GPU** = implemented and bit-exact in the parity suite; **refused** = an explicit capability refusal
   (the server rejects the batch; official runs reaching it are blocked); **CPU only** = outside the official domain.
 
@@ -40,6 +43,12 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 | Swing-low entry mode; gross-breakeven stop policy | strategy.ts 'swing', 'breakeven' | — | `D1_SWING`, `D1_BREAKEVEN` | refused (not reachable by the optimizer's genome) |
 | RC per-trade rows and event log (RcLog2 detail) | RcLog2 | — | — | CPU only (diagnostic detail; the records read only the counters) |
 | Trading-session hold unit | research/vg-l0-session-hold branch | — | `SESSION_HOLD_UNIT` | refused (not on this branch) |
+| Emergency principal-loss stop per D1 book (exact bit-pattern level from the liquidation-equivalent loss, active horizon ≤ H(s), effective level max(L_p, L_e) in RC 1's precedence, entry-session trigger, incumbent-label ties, slippage stress on emergency fills) — GPU Phase 11, 2026-12-03 | the sealed study engine `src/d1-gdx-emergency-protection/book.ts`, `level.ts` (unchanged) through the generic CPU reference `src/d1-emergency/evaluate.ts` | `gb_d1.cuh` `emergencyLevel`, `emergencyEvaluate`, `d1Fill` (E3), `d1Close` | `D1_EMERGENCY` (bit 40; protocol v5) | GPU, ACCEPTED 2026-12-04 (`research/gpu-phase11`, record `475b224d…`): parity A1 112 runs / 209,773 subjects (the emergency runs with per-book policies over the whole supported domain) / 0 mismatches; R4; A4-EM 5/5; Q2; EM2 one-ulp census (430 triggers at the target minute, all filled at exactly L_e; 189 lows one ulp above held; 0 bad); EM1 real-data anchors (N/emergency at 2024-12-31, 2026-10-30, 2026-12-01 = the brief's figures) |
+| Post-emergency restriction per D1 book (episode low, stability, recovery, STAB / REC / AND / OR release, next-session eligibility; virtual and funded activation; never blocks another book or Growth) | `EmergencyShadowBook` (sealed) | `d1ProcessBar`, the kernel's afterSession block, `emObserveLow` | `D1_EMERGENCY` | GPU (as above) |
+| Emergency counters of the search record (`em`: exits, gap exits, entry-session exits, ties, competing sessions, activations, refused sessions/minutes, releases, open at end) and the `em1-` identity | `src/d1-emergency/evaluate.ts` `emLite`, `recordOfRun` | `GbBookOut` em counters → `batch.ts` | `D1_EMERGENCY` | GPU (records compared bit for bit) |
+| Emergency + whole shares; a policy on a disabled or Growth book; off-grid or malformed policies | `emergencySupportErrors`, `canonicalEmergency` | — | — | refused before encoding (encoder, EvalLab) |
+| Emergency event logs (each trigger, refusal, new low, release) | `EmergencyLog` (sealed) | — | — | CPU only (diagnostic replay; the records read the counters) |
+| N/emergency's overlay object (`d1-gdx-emergency-principal-loss` v1, configuration `gep1-8776bac1b9faf51a`) | `src/gdx-emergency-overlay/` (Strategy Lab, `npm run manual-eval`; unchanged) | via `emergencyOfOverlay` (lossless) | `D1_EMERGENCY` | the overlay object stays a CPU path (`refuseGpuEvaluation`); its policy is evaluated on the GPU through the generic configuration (gate EM1: production = generic CPU = GPU at 2024-12-31, 2026-10-30, 2026-12-01) |
 
 ## Growth 1.4.0 books (both symbols)
 
@@ -83,6 +92,19 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 | Risk-envelope DELIVERY to a search (GPU Phase 7): EvalLab items `risk: true` → `{ ...record, envelope }` under the `|risk` key; validated (`checkEnvelope`); interpreted only by `src/risk-envelope/policy.ts` | CPU reference: src/gpu-phase7/envelope.ts (= Phases 2–6's envelopeOf) through src/gpu-phase7/cpuEvalWorker.ts | `pool.ts` (value + mismatch check), `lab.ts` (key, validation) | `RISK_METRICS` | GPU (research/gpu-phase7: risk-delivery parity R1–R3, Q1, sealed replay with the envelope requested) |
 | Minute-mark change recording | PoolOptions recordMarks | — | `RECORD_MARKS` | refused (charts/slices diagnostics) |
 | Funding lifecycles L1/L2, shadow-position eligibility | experimental study namespaces | — | `LIFECYCLE_L1_L2`, `SHADOW_ELIGIBILITY` | refused (outside the domain) |
+
+## D1-only shared-capital pools of 1–5 books (GPU Phase 12; usage [D1_POOLS.md](D1_POOLS.md))
+
+| Feature | TypeScript | CUDA / host | Bit | Status |
+|---|---|---|---|---|
+| Topology: 1–5 distinct symbols, explicit book order and tie order, `tp1-` identity | `src/d1-pools/topology.ts` | `GbPoolIn.nBooks/sym/tie`, server admission | `D1_POOL`, `POOL_TIE_ORDER` | GPU (sizes 1–5 accepted; 6+ refused) |
+| Per-book D1 phenotype and RC 2 controls on its own symbol (every D1 rule) | the sealed D1 books via `src/d1-pools/evaluate.ts` | the shared `d1Book` (`gb_d1.cuh`) in `d1PoolKernel` | `D1_BOOK`, `RC_CONTROLS` | GPU (the same device function as the legacy D1 books) |
+| Per-book emergency policy OFF / fixed / searchable, heterogeneous | `src/d1-emergency/` with the topology's book list | `d1Book` emergency path | `D1_EMERGENCY` | GPU |
+| One-slot allocator over N books (ties, refusals, reservation, marks, drawdowns, periods, detail, risk inputs) | `runPoolN` (`src/d1-pools/pool.ts`; = `runPool` on the legacy topology) | `poolCore<5,5>` in `poolKernelD1N` (bounded) | `POOL*`, `RISK_METRICS` | GPU |
+| Options: friction stresses, native arming, funding start, blackouts, boundaries, disabled books, whole shares (without policies) | `PoolEvalOptions` (`src/d1-pools/config.ts`) | `encodePoolTask` | the legacy option bits | GPU |
+| Candidate identity `dp1-`, archive key `D1POOL|…`, genome (conditional genes, canonicalization, operators, hashes) | `src/d1-pools/config.ts`, `genome.ts` | `lab.ts` pool items, `domain.ts` `d1PoolDomain` | — | host (identities never alias the legacy ones) |
+| Pool dataset (N symbols, one calendar) | `src/d1-pools/door.ts`, `dataset.ts` `exportPoolDataset` | dataset v3 `GB3DSET1` (v2 per-symbol payload behind a 128-byte header) | — | GPU (PD: = the v2 payload byte for byte) |
+| Acceptance | `acceptance.ts` `poolCapability` (absent = no pool accepted) | the official gate's topology check | — | record of GPU Phase 12 |
 
 ## Data and numerics
 

@@ -72,7 +72,7 @@ describe('pooled-candidate server', () => {
   it('lists the frozen candidates with their full settings; no route launches a search or batch', async () => {
     const { status, body } = await get<{ candidates: { id: string; cached: boolean; quad: unknown; components: unknown[] }[] }>('/api/portfolios');
     expect(status).toBe(200);
-    expect(body.candidates.map((c) => c.id)).toEqual(['l0-primary', 'c4-refined', 'c4', 'vgt-d1-g4', 'vgt-d1-g085', 'n-original']);
+    expect(body.candidates.map((c) => c.id)).toEqual(['l0-primary', 'c4-refined', 'c4', 'vgt-d1-g4', 'vgt-d1-g085', 'n-original', 'n-emergency']);
     expect(body.candidates.every((c) => c.quad && c.components.length === 4)).toBe(true);
     expect((await get('/api/portfolios/c4')).status).toBe(200);
     expect((await get('/api/portfolios/nope')).status).toBe(404);

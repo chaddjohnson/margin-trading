@@ -1,0 +1,46 @@
+{
+ "kind": "gpu-phase11 compute-sanitizer (requests from the host pipeline)",
+ "emergency": "mixed",
+ "emergencySubjects": 8,
+ "t": "2026-12-03T21:43:35.819Z",
+ "door": "W-CRASH",
+ "version": "NVIDIA (R) Compute Sanitizer\nCopyright (c) 2020-2026 NVIDIA Corporation\nVersion 2026.1.1.0 (build 38000597) (public-release)",
+ "binary": "/home/chad/.local/share/margin-trading-worktrees/scratch-d1em/build/gb11",
+ "binarySha256": "4ecd1e58ae203f5868a4552e86b8401839bff462c526d6a55575d9d9f49667b9",
+ "rows": [
+  {
+   "tool": "memcheck",
+   "extra": [
+    "--leak-check",
+    "full"
+   ],
+   "subjects": 13,
+   "smoke": true,
+   "identical": 13,
+   "errors": 0,
+   "warnings": null,
+   "seconds": 18,
+   "log": "research/gpu-phase11/results/pre-checks/sanitizer/memcheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+    "========= ERROR SUMMARY: 0 errors"
+   ]
+  },
+  {
+   "tool": "initcheck",
+   "extra": [],
+   "subjects": 13,
+   "smoke": true,
+   "identical": 13,
+   "errors": 0,
+   "warnings": null,
+   "seconds": 10,
+   "log": "research/gpu-phase11/results/pre-checks/sanitizer/initcheck.txt",
+   "summaryLines": [
+    "========= COMPUTE-SANITIZER",
+    "========= ERROR SUMMARY: 0 errors"
+   ]
+  }
+ ]
+}

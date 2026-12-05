@@ -7,14 +7,18 @@
 // batch codec (batch.ts), shared with the parallel host path (hostPipeline.ts); this file's prepare / complete are the
 // serial path (one shard on the calling thread).
 import { type ChildProcess, spawn } from 'node:child_process';
-import type { Door } from '../vg-d1-growth-joint/data.ts';
 import { RES_MAGIC, REQ_MAGIC, TYPE } from './layout.ts';
 import {
+  type AnyDoor,
   type BatchOptions,
   type BatchReceipt,
   type EncodedBatch,
   type Envelope,
+  type PoolTask,
+  type PoolTaskResult,
+  type ResultOf,
   type Task,
+  type TaskOf,
   type TaskResult,
   GpuError,
   decodeBatch,
@@ -23,7 +27,18 @@ import {
   uuidText
 } from './batch.ts';
 
-export type { BatchOptions, BatchReceipt, Envelope, Task, TaskResult };
+export type {
+  AnyDoor,
+  BatchOptions,
+  BatchReceipt,
+  Envelope,
+  PoolTask,
+  PoolTaskResult,
+  ResultOf,
+  Task,
+  TaskOf,
+  TaskResult
+};
 export { GpuError, outChecksumOf, uuidText };
 
 export interface ServerInfo {
@@ -118,6 +133,12 @@ export class GpuServer {
       if (this.stderr.length > 65536) this.stderr = this.stderr.slice(-32768);
     });
     child.on('error', (e) => this.die(new Error(`GPU evaluator could not start: ${e.message}`)));
+    // a write to a server that has just died (before its 'exit' event is delivered) fails asynchronously with EPIPE on
+    // the input pipe: the server is dead (the pending request fails), never an unhandled error that ends the process
+    // (the host-path race GPU Phase 10 found on research/d1-downside-protection, its amendment AM2; ported in GPU Phase 11)
+    child.stdin!.on('error', (e) =>
+      this.die(new Error(`GPU evaluator input closed (${e.message})${this.stderr ? `: ${this.stderr.trim()}` : ''}`))
+    );
     child.on('exit', (code, signal) =>
       this.die(new Error(`GPU evaluator exited (${code ?? signal})${this.stderr ? `: ${this.stderr.trim()}` : ''}`))
     );
@@ -266,7 +287,9 @@ export class GpuServer {
   }
 
   async close() {
-    if (this.dead) return;
+    // a server that is gone or was killed (GpuPool kills it when a batch fails) gets no QUIT: its pipe is closing
+    // (GPU Phase 10 AM2, ported in GPU Phase 11)
+    if (this.dead || this.child.killed || this.child.exitCode !== null || this.child.signalCode !== null) return;
     try {
       await this.request(TYPE.QUIT);
     } catch {
@@ -281,12 +304,12 @@ export class GpuServer {
 
   // ----- evaluation -----
 
-  async evaluate(
-    door: Door,
-    tasks: Task[],
+  async evaluate<D extends AnyDoor>(
+    door: D,
+    tasks: TaskOf<D>[],
     o: BatchOptions = {},
     expectUuid?: string
-  ): Promise<{ results: TaskResult[]; receipt: BatchReceipt; timing: BatchTiming }> {
+  ): Promise<{ results: ResultOf<D>[]; receipt: BatchReceipt; timing: BatchTiming }> {
     const p = this.prepare(door, tasks, o);
     const raw = await this.submit(p);
 
@@ -295,14 +318,14 @@ export class GpuServer {
 
   // the three phases of a batch, for pipelining (GpuPool submits the next batch before it decodes this one):
   // prepare (encode, main thread) → submit (the device; one request at a time) → complete (decode and verify)
-  prepare(door: Door, tasks: Task[], o: BatchOptions = {}): PreparedBatch {
+  prepare<D extends AnyDoor>(door: D, tasks: TaskOf<D>[], o: BatchOptions = {}): PreparedBatch<D> {
     const t0 = performance.now();
     const enc = encodeBatch(door, tasks, o);
 
     return { door, tasks, o, enc, encodeMs: performance.now() - t0 };
   }
 
-  async submit(p: PreparedBatch): Promise<{ payload: Buffer; roundTripMs: number }> {
+  async submit(p: { enc: EncodedBatch }): Promise<{ payload: Buffer; roundTripMs: number }> {
     const t0 = performance.now();
     const r = await this.request(TYPE.EVAL, p.enc.buffer);
 
@@ -310,13 +333,16 @@ export class GpuServer {
     return { payload: r.payload, roundTripMs: performance.now() - t0 };
   }
 
-  complete(
-    p: PreparedBatch,
+  complete<D extends AnyDoor>(
+    p: PreparedBatch<D>,
     raw: { payload: Buffer; roundTripMs: number },
     expectUuid?: string
-  ): { results: TaskResult[]; receipt: BatchReceipt; timing: BatchTiming } {
+  ): { results: ResultOf<D>[]; receipt: BatchReceipt; timing: BatchTiming } {
     const t0 = performance.now();
-    const dec = decodeBatch(p.door, p.tasks, p.enc, raw.payload, p.o);
+    const dec = decodeBatch(p.door as AnyDoor, p.tasks, p.enc, raw.payload, p.o) as {
+      results: ResultOf<D>[];
+      receipt: BatchReceipt;
+    };
 
     if (expectUuid && dec.receipt.uuid !== expectUuid)
       throw new GpuError(109, `receipt from ${dec.receipt.uuid}, expected ${expectUuid}`);
@@ -334,9 +360,9 @@ export class GpuServer {
   }
 }
 
-export interface PreparedBatch {
-  door: Door;
-  tasks: Task[];
+export interface PreparedBatch<D extends AnyDoor = AnyDoor> {
+  door: D;
+  tasks: TaskOf<D>[];
   o: BatchOptions;
   enc: EncodedBatch;
   encodeMs: number;

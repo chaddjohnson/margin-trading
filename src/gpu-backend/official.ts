@@ -17,7 +17,17 @@
 //                   worker holding the attested door (digest);
 //   8. parity       a precommitted mini-set (the reference identities and seeded genomes) evaluated on the GPU — through
 //                   the same host path the run's pool will use — equals the canonical CPU engine bit for bit (CPU replay
-//                   as independent verification, never a score);
+//                   as independent verification, never a score); a domain that reaches the per-D1-book emergency
+//                   protection (F_D1_EMERGENCY, GPU Phase 11) adds precommitted emergency subjects, compared with the
+//                   CPU reference src/d1-emergency/evaluate.ts;
+//
+// A D1-ONLY POOL run (GPU Phase 12, protocol v6): the door is a pool door (src/d1-pools/door.ts) and the domain a pool
+// domain (domain.ts d1PoolDomain of the study's PoolDomain, passed as spec.poolDomain). Step 4 adds the topology checks —
+// the domain's topology is the pool domain's, its books' symbols are the door's, its size is within the server's slots AND
+// within the acceptance record's EXPLICIT pool capability (a record without one accepts no pool: refused); step 7 exports
+// the v3 pool dataset; step 8's mini-set is precommitted seeded candidates of the pool domain itself (its whole reachable
+// structure: books, policies), compared with the CPU reference src/d1-pools/evaluate.ts. A legacy domain on a pool door,
+// a pool domain on a legacy door, or a pool door without its PoolDomain is refused.
 //   9. attestation  all of the above is written to research/<study>/results/gpu-attestations/<run>-<time>.json.
 //
 // THE JOB (GPU Phase 6, research/gpu-phase6/): an official run owns an isolated job (src/gpu-jobs/jobs.ts openJob — its
@@ -35,20 +45,37 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import type { Door } from '../vg-d1-growth-joint/data.ts';
-import { runWithControls2 } from '../d1-risk-controls-rc2/run.ts';
-import { evaluate } from '../vg-l0-risk-families/evaluate.ts';
+import { evaluateEm, runWithEmergency } from '../d1-emergency/evaluate.ts';
+import { type PoolDoor, isPoolDoor } from '../d1-pools/door.ts';
+import {
+  type PoolDomain,
+  canonicalPoolDomain,
+  decodePoolGenes,
+  poolDomainHash,
+  samplePoolGenes
+} from '../d1-pools/genome.ts';
+import { evaluatePool, evaluatePoolDetail, runPoolCandidate } from '../d1-pools/evaluate.ts';
+import { bookIdsOf, topologyId } from '../d1-pools/topology.ts';
+import { D1_BOOKS, EMERGENCY_VERSION, type EmergencyConfig } from '../d1-emergency/config.ts';
+import { decodeEmergencyGenes, fullSearchDomain, sampleEmergencyGenes } from '../d1-emergency/domain.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { incumbents } from '../vg-l0-full-joint/nl0.ts';
 import { decode, levelsOf } from '../vg-l0-full-joint/space.ts';
 import { subjectOfCfg } from '../vg-l0-risk-metrics/engine.ts';
 import { Rng, deriveSeed } from '../optimizer/rng.ts';
-import { checkAcceptance, headCommit, uncommittedPinnedFiles, type AcceptanceRecord } from './acceptance.ts';
+import {
+  checkAcceptance,
+  headCommit,
+  poolCapabilityProblem,
+  uncommittedPinnedFiles,
+  type AcceptanceRecord
+} from './acceptance.ts';
 import { compatManifest } from './compat.ts';
-import { type DomainFeatures } from './domain.ts';
-import { exportDataset } from './dataset.ts';
-import { GpuServer, type ServerInfo, type Task } from './client.ts';
+import { type DomainFeatures, type PoolDomainFeatures } from './domain.ts';
+import { exportDataset, exportPoolDataset } from './dataset.ts';
+import { GpuServer, type PoolTask, type ServerInfo, type Task } from './client.ts';
 import { DEFAULT_HOST_WORKERS, HostPipeline } from './hostPipeline.ts';
-import { SUPPORTED, featureNames } from './layout.ts';
+import { CandIn, CandOut, FEATURE, MAX_POOL_BOOKS, PoolIn, PoolOut, SUPPORTED, featureNames } from './layout.ts';
 import { PolicyError, declaredPurpose } from './purpose.ts';
 import { bookView, canonHash, poolView } from './canon.ts';
 import { ENGINE_FLAG, type EngineRuntime, engineRuntime, runtimeProblem } from './runtime.ts';
@@ -60,8 +87,9 @@ export interface OfficialRunSpec {
   job?: JobContext; // the job this process owns (src/gpu-jobs/jobs.ts openJob); REQUIRED for an official run
   runId?: string; // the job / run identifier (archive binding); default and required value with a job: its name
   purpose?: string; // must be 'official-optimization' (explicit; or GPU_POLICY_PURPOSE)
-  door: Door;
-  domain: DomainFeatures;
+  door: Door | PoolDoor; // a Priority 3 door (the legacy topology) or a D1-only pool door (GPU Phase 12)
+  domain: DomainFeatures | PoolDomainFeatures;
+  poolDomain?: PoolDomain; // a pool run: the study's PoolDomain (the parity mini-set is drawn from it; its hash is checked)
   plannedBatch: number; // candidates per GPU batch the run will submit
   binary?: string;
   acceptanceFile?: string;
@@ -90,7 +118,8 @@ export interface Attestation {
   supported: string;
   smoke: { ok: boolean; sum: number; mix: string };
   memory: { freeBytes: number; plannedBytes: number };
-  dataset: { door: string; sessions: number; sha256: string; dataSha256: { GDX: string; VGT: string } };
+  dataset: { door: string; sessions: number; sha256: string; dataSha256: Record<string, string> };
+  pool: { topology: string; books: number; symbols: string[]; domainHash: string; capability: string } | null;
   hostPath: { mode: 'parallel' | 'serial'; workers: number; doorDigest: string | null };
   job: {
     id: string;
@@ -140,7 +169,25 @@ export const smiTelemetry = () => {
 
 // approximate device bytes of one batch (gb_server.cu's own budget formula with the default capacities)
 export const plannedBytes = (n: number, sessions: number) =>
-  n * (1016 + 2 * (512 + 512) * 184 + 624 + 8 + 512 * 320 + 2048 * 56 + sessions * 8);
+  n * (CandIn.size + 2 * (512 + 512) * 184 + CandOut.size + 8 + 512 * 320 + 2048 * 56 + sessions * 8);
+// a D1-pool batch (GPU Phase 12): GB_MAX_POOL_BOOKS D1 trade slots per candidate
+export const plannedPoolBytes = (n: number, sessions: number) =>
+  n * (PoolIn.size + MAX_POOL_BOOKS * 512 * 184 + PoolOut.size + 8 + 512 * 320 + 2048 * 56 + sessions * 8);
+
+// the precommitted POOL subjects (GPU Phase 12; a pool run): seeded candidates of the run's own pool domain — every book's
+// reachable structure and policy mode — never chosen by an outcome (the seed derives from the domain's hash)
+export const poolParitySet = (d: PoolDomain, n: number): PoolTask[] => {
+  const c = canonicalPoolDomain(d);
+  const h = poolDomainHash(c);
+  const tasks: PoolTask[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const rng = new Rng(deriveSeed('gpu-backend', 'preflight-pool', h, i));
+
+    tasks.push({ k: `PP:${i}`, pool: decodePoolGenes(c, samplePoolGenes(c, rng)), options: {}, detail: i % 2 === 1 });
+  }
+  return tasks;
+};
 
 // the precommitted parity mini-set: the reference identities and seeded Assignment 3 genomes (never chosen by outcome)
 export const parityMiniSet = (n: number): Task[] => {
@@ -164,6 +211,38 @@ export const parityMiniSet = (n: number): Task[] => {
     );
 
     tasks.push({ k: `P:${i}`, quad: s.quad, controls: s.controls, options: vOptions, detail: false });
+  }
+  return tasks;
+};
+
+// the precommitted EMERGENCY subjects (GPU Phase 11; only when the domain reaches F_D1_EMERGENCY): the reference
+// identity NL0 with N/emergency's adopted policy on D1:GDX (E-T0975-AND-n01-r0100), then seeded Assignment 3 genomes,
+// each with seeded per-book policies of the whole supported domain (heterogeneous: OFF / any family on either book; at
+// least one book ON) — never chosen by outcome
+export const emergencyParitySet = (n: number): Task[] => {
+  const inc = incumbents();
+  const adopted: EmergencyConfig = {
+    version: EMERGENCY_VERSION,
+    books: { 'D1:GDX': { family: 'AND', tBps: 975, n: 1, rBps: 100 } }
+  };
+  const tasks: Task[] = [
+    { k: 'E:NL0', quad: inc.NL0.quad, controls: null, options: vOptions, detail: false, emergency: adopted }
+  ];
+  const levels = levelsOf('coarse');
+  const dom = fullSearchDomain(D1_BOOKS, true);
+
+  for (let i = 0; i < n; i++) {
+    const rng = new Rng(deriveSeed('gpu-backend', 'preflight-emergency', i));
+    const s = subjectOfCfg(
+      decode(
+        levels.map((l) => rng.int(l)),
+        'coarse'
+      )
+    );
+    let em = decodeEmergencyGenes(dom, sampleEmergencyGenes(dom, rng));
+
+    for (let j = 0; em === null && j < 16; j++) em = decodeEmergencyGenes(dom, sampleEmergencyGenes(dom, rng));
+    tasks.push({ k: `E:${i}`, quad: s.quad, controls: s.controls, options: vOptions, detail: false, emergency: em });
   }
   return tasks;
 };
@@ -324,6 +403,53 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
       `${featureNames(spec.domain.features).length} reachable features, all implemented`
     );
 
+    // 4b. the topology (GPU Phase 12): a pool door needs a pool domain (and its PoolDomain) within the server's slots and
+    // the record's explicit capability; a legacy door never takes a pool domain
+    const poolDoor = isPoolDoor(spec.door);
+    const pd = (spec.domain as PoolDomainFeatures).pool;
+    let poolInfo: Attestation['pool'] = null;
+
+    if (!poolDoor)
+      check(
+        'topology',
+        !pd && (spec.domain.features & FEATURE.D1_POOL) === 0n && !spec.poolDomain,
+        'a D1-only pool domain on a legacy door (a pool needs a pool door, src/d1-pools/door.ts)',
+        'the legacy topology'
+      );
+    else {
+      const door = spec.door as PoolDoor;
+      const cd = spec.poolDomain ? canonicalPoolDomain(spec.poolDomain) : null;
+      const books = cd ? bookIdsOf(cd.topology).length : 0;
+      const capProblem = spec.allowUnaccepted ? null : poolCapabilityProblem(acc.record, books);
+      const problem = !pd
+        ? 'a pool door needs a pool domain (domain.ts d1PoolDomain)'
+        : !cd
+          ? 'a pool run needs its PoolDomain (spec.poolDomain)'
+          : poolDomainHash(cd) !== pd.domainHash || topologyId(cd.topology) !== pd.topology
+            ? 'the pool domain features were not derived from this PoolDomain'
+            : cd.topology.books.some((b) => !door.symbols.includes(b.symbol))
+              ? `the topology's symbols [${cd.topology.books.map((b) => b.symbol).join(', ')}] are not all on the door [${door.symbols.join(', ')}]`
+              : books > Number(info.maxPoolBooks ?? 0)
+                ? `a pool of ${books} books exceeds the server's ${String(info.maxPoolBooks)} slots`
+                : capProblem;
+
+      check(
+        'topology',
+        problem === null,
+        problem ?? '',
+        `a D1-only pool of ${books} books (${pd?.topology}), accepted`
+      );
+      poolInfo = {
+        topology: pd!.topology,
+        books,
+        symbols: pd!.symbols,
+        domainHash: pd!.domainHash,
+        capability: spec.allowUnaccepted
+          ? 'SKIPPED FOR A TEST RUN'
+          : JSON.stringify((acc.record as AcceptanceRecord).poolCapability)
+      };
+    }
+
     // 5. live kernel execution
     const smoke = await server.smoke();
 
@@ -335,7 +461,7 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
     );
 
     // 6. memory
-    const planned = plannedBytes(spec.plannedBatch, spec.door.sessions);
+    const planned = (poolDoor ? plannedPoolBytes : plannedBytes)(spec.plannedBatch, spec.door.sessions);
 
     check(
       'memory',
@@ -345,7 +471,9 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
     );
 
     // 7. the host path (worker threads holding the attested door)
-    const ds = exportDataset(spec.door, cacheDir!);
+    const ds = poolDoor
+      ? exportPoolDataset(spec.door as PoolDoor, cacheDir!)
+      : exportDataset(spec.door as Door, cacheDir!);
 
     await server.load(ds.file);
 
@@ -369,35 +497,78 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
     );
 
     // 8. parity mini-set against the canonical CPU engine, through the run's host path
-    const tasks = parityMiniSet(spec.parityMiniSet ?? 14);
-    const gpu = pipeline
-      ? await (async () => {
-          const p = await pipeline!.prepare(spec.door, tasks, { returnTrades: true });
-
-          return pipeline!.complete(p, await server.submit(p), info.uuid, 'full');
-        })()
-      : await server.evaluate(spec.door, tasks, { returnTrades: true }, info.uuid);
+    const reachesEmergency = (spec.domain.features & FEATURE.D1_EMERGENCY) !== 0n;
     let identical = 0;
+    let keys: string[];
 
-    for (const [i, t] of tasks.entries()) {
-      const g = gpu.results[i]!;
-      const x = runWithControls2(spec.door, t.quad, t.controls, t.options, false, false, { cache: false });
-      const rec = evaluate(spec.door, t.quad, t.controls, t.options);
+    if (poolDoor) {
+      // the pool domain's own precommitted candidates vs the CPU reference (books, pooled replay, record)
+      const door = spec.door as PoolDoor;
+      const ptasks = poolParitySet(spec.poolDomain!, 2 * (spec.parityMiniSet ?? 14));
+      const gpu = pipeline
+        ? await (async () => {
+            const p = await pipeline!.prepare(door, ptasks, { returnTrades: true });
 
-      if (
-        g.status === 0 &&
-        canonHash(x.books.map(bookView)) === canonHash(g.books.map(bookView)) &&
-        canonHash({ ...poolView(x.result), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) ===
-          canonHash({ ...poolView(g.pool!), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) &&
-        canonHash(rec) === canonHash(g.record)
-      )
-        identical++;
+            return pipeline!.complete(p, await server.submit(p), info.uuid, 'full');
+          })()
+        : await server.evaluate(door, ptasks, { returnTrades: true }, info.uuid);
+
+      for (const [i, t] of ptasks.entries()) {
+        const g = gpu.results[i]!;
+        const x = runPoolCandidate(door, t.pool, t.options, t.detail, false, { cache: false });
+        const rec = t.detail
+          ? evaluatePoolDetail(door, t.pool, t.options, { cache: false })
+          : evaluatePool(door, t.pool, t.options, { cache: false });
+
+        if (
+          g.status === 0 &&
+          canonHash(x.books.map((b) => bookView(b as never))) === canonHash(g.books.map((b) => bookView(b as never))) &&
+          canonHash({ ...poolView(x.result as never), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) ===
+            canonHash({ ...poolView(g.pool as never), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) &&
+          canonHash(rec) === canonHash(g.record)
+        )
+          identical++;
+      }
+      keys = ptasks.map((x) => x.k);
+    } else {
+      const tasks = [
+        ...parityMiniSet(spec.parityMiniSet ?? 14),
+        ...(reachesEmergency ? emergencyParitySet(spec.parityMiniSet ?? 14) : [])
+      ];
+      const legacyDoor = spec.door as Door;
+      const gpu = pipeline
+        ? await (async () => {
+            const p = await pipeline!.prepare(legacyDoor, tasks, { returnTrades: true });
+
+            return pipeline!.complete(p, await server.submit(p), info.uuid, 'full');
+          })()
+        : await server.evaluate(legacyDoor, tasks, { returnTrades: true }, info.uuid);
+
+      for (const [i, t] of tasks.entries()) {
+        const g = gpu.results[i]!;
+        // the canonical CPU engine: RC 2's runner and record for a task without emergency policies (runWithEmergency and
+        // evaluateEm call them unchanged), the emergency CPU reference otherwise
+        const x = runWithEmergency(legacyDoor, t.quad, t.controls, t.emergency, t.options, false, false, {
+          cache: false
+        });
+        const rec = evaluateEm(legacyDoor, t.quad, t.controls, t.emergency, t.options, { cache: false });
+
+        if (
+          g.status === 0 &&
+          canonHash(x.books.map(bookView)) === canonHash(g.books.map(bookView)) &&
+          canonHash({ ...poolView(x.result), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) ===
+            canonHash({ ...poolView(g.pool!), principalAtClose: 0, valueAtClose: 0, heldAtClose: 0 }) &&
+          canonHash(rec) === canonHash(g.record)
+        )
+          identical++;
+      }
+      keys = tasks.map((x) => x.k);
     }
     check(
       'parity',
-      identical === tasks.length,
-      `${tasks.length - identical} of ${tasks.length} precommitted parity subjects differ from the canonical CPU engine`,
-      `${identical} of ${tasks.length} precommitted parity subjects identical to the canonical CPU engine`
+      identical === keys.length,
+      `${keys.length - identical} of ${keys.length} precommitted parity subjects differ from the canonical CPU engine`,
+      `${identical} of ${keys.length} precommitted parity subjects identical to the canonical CPU engine`
     );
 
     // 9. attestation
@@ -449,15 +620,16 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
       smoke: { ok: smoke.ok, sum: smoke.sum, mix: smoke.mix },
       memory: { freeBytes: info.freeBytes, plannedBytes: planned },
       dataset: { door: spec.door.name, sessions: spec.door.sessions, sha256: ds.sha256, dataSha256: ds.dataSha256 },
+      pool: poolInfo,
       hostPath: {
         mode: pipeline ? 'parallel' : 'serial',
         workers: pipeline?.size ?? 0,
         doorDigest: pipeline?.digest ?? null
       },
       parity: {
-        subjects: tasks.length,
+        subjects: keys.length,
         identical,
-        keys: tasks.map((x) => x.k),
+        keys,
         hostPath: pipeline ? 'parallel' : 'serial'
       },
       job: job

@@ -1,0 +1,160 @@
+{
+ "kind": "gpu-phase11 risk-delivery parity (R1–R4)",
+ "emergency": "mixed",
+ "emergencyItems": 96,
+ "t": "2026-12-03T21:42:24.003Z",
+ "label": "pre-em",
+ "door": "D19",
+ "doorPin": "GDX:528786451a8fa1ab40c3ba784937581d8a74d6ec088c9110f8655f64c3ac1e48,VGT:a2e4c721eee98fd0ad1f96f413c99c953b3804fdfe033c4e44e866d31dce81d1",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "build": {
+  "binary": "../scratch-d1em/build/gb11",
+  "binarySha256": "4ecd1e58ae203f5868a4552e86b8401839bff462c526d6a55575d9d9f49667b9",
+  "compatDigest": "39e0039170ffdaf153bcbc649aa2fda1d5aad1efebcf6e39323d6725c7881e8f",
+  "serverDigest": "fcf8364471296d43d1d39b7583bd4919c97e7950ae8a1283655a4316619f3159",
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4"
+ },
+ "datasetSha256": "6d821464404676e2b63b8afa9924ddc4d2bf002f5b79a4c1062b9be1e42decf7",
+ "options": [
+  "base",
+  "slip25"
+ ],
+ "hostWorkers": 8,
+ "cpuWorkers": 12,
+ "jobs": {
+  "gpu": "research/gpu-phase11/riskpar-pre-em-gpu",
+  "cpu": "research/gpu-phase11/riskpar-pre-em-cpu"
+ },
+ "subjects": {
+  "total": 24,
+  "bySet": {
+   "A": 24
+  }
+ },
+ "items": 96,
+ "r1": {
+  "compared": 96,
+  "differing": 0,
+  "examples": []
+ },
+ "r2": {
+  "compared": 96,
+  "differing": 0,
+  "examples": [],
+  "archive": {
+   "compared": 0,
+   "differing": 0,
+   "examples": []
+  }
+ },
+ "r3": {
+  "compared": 96,
+  "differing": 0,
+  "examples": [],
+  "rankings": {
+   "base/nl0-control": {
+    "qualified": 11,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "A:riskpar-D19:coarse:22|base",
+     "A:riskpar-D19:coarse:0|base",
+     "A:riskpar-D19:coarse:21|base",
+     "A:riskpar-D19:coarse:2|base",
+     "A:riskpar-D19:coarse:5|base"
+    ]
+   },
+   "base/re-40-25-25": {
+    "qualified": 14,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "A:riskpar-D19:coarse:4|base",
+     "A:riskpar-D19:coarse:22|base",
+     "A:riskpar-D19:coarse:0|base",
+     "A:riskpar-D19:coarse:18|base",
+     "A:riskpar-D19:coarse:21|base"
+    ]
+   },
+   "slip25/nl0-control": {
+    "qualified": 11,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "A:riskpar-D19:coarse:22|slip25",
+     "A:riskpar-D19:coarse:0|slip25",
+     "A:riskpar-D19:coarse:21|slip25",
+     "A:riskpar-D19:coarse:2|slip25",
+     "A:riskpar-D19:coarse:5|slip25"
+    ]
+   },
+   "slip25/re-40-25-25": {
+    "qualified": 13,
+    "sameQualifiedOrder": true,
+    "sameConstrainedOrder": true,
+    "top5": [
+     "A:riskpar-D19:coarse:4|slip25",
+     "A:riskpar-D19:coarse:22|slip25",
+     "A:riskpar-D19:coarse:18|slip25",
+     "A:riskpar-D19:coarse:0|slip25",
+     "A:riskpar-D19:coarse:21|slip25"
+    ]
+   }
+  }
+ },
+ "census": {
+  "subjects": 24,
+  "within1pct": {
+   "dd35": 0,
+   "dd40": 0,
+   "principalLossLiq25": 1,
+   "bankedDdLiq25": 1
+  },
+  "within5pct": {
+   "dd35": 1,
+   "dd40": 3,
+   "principalLossLiq25": 2,
+   "bankedDdLiq25": 1
+  },
+  "closest": {
+   "dd35": 754.9199999999983,
+   "dd40": 443.1200000000026,
+   "principalLossLiq25": 44.481465824501356,
+   "bankedDdLiq25": 84.19260761365513
+  },
+  "decisions": {
+   "controlPass": 11,
+   "experimentalPass": 14,
+   "controlOnly": 1,
+   "experimentalOnly": 4,
+   "experimentalFailBy": {
+    "markedDd": 9,
+    "principalLoss": 2,
+    "bankedDd": 10
+   }
+  },
+  "structural": {
+   "principalLossMarkedAboveDd": 0,
+   "bankedDdMarkedAboveDd": 0,
+   "liquidationEqualsMarkedAtCost0": null
+  }
+ },
+ "selected": [],
+ "timing": {
+  "gpuSeconds": 2.8,
+  "cpuSeconds": 10.5,
+  "wallSeconds": 15.6
+ },
+ "pass": true
+}

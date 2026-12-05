@@ -20,14 +20,15 @@ describe('pooled-candidate catalog', () => {
     expect(catalogText(buildCatalog(REPO))).toBe(readFileSync(join(REPO, CATALOG_FILE), 'utf8'));
   });
 
-  it('holds exactly the five candidates of the Priority 6 brief, in its order, then N/original (2026-11-27)', () => {
+  it('holds exactly the five candidates of the Priority 6 brief, in its order, then N/original (2026-11-27), then N/emergency (2026-12-03)', () => {
     expect(catalog.candidates.map((c) => [c.order, c.id, c.name])).toEqual([
       [1, 'l0-primary', 'New L0 primary'],
       [2, 'c4-refined', 'C4-refined'],
       [3, 'c4', 'Original C4'],
       [4, 'vgt-d1-g4', 'VGT-only: D1 primary + Growth #4'],
       [5, 'vgt-d1-g085', 'VGT-only: D1 primary + Growth 08500a60'],
-      [6, 'n-original', 'N/original']
+      [6, 'n-original', 'N/original'],
+      [7, 'n-emergency', 'N/emergency']
     ]);
     expect(catalog.note).toMatch(/not a safety ranking/);
     for (const c of catalog.candidates) expect(entrySha256(c)).toBe(c.entrySha256);
@@ -93,10 +94,41 @@ describe('pooled-candidate catalog', () => {
     expect([t.fullRealized, t.fullUnrealized, t.developmentMinuteDd, t.developmentLots, t.signature]).toEqual([488265.48, -5564.76, 19459.83, 32, '54d1c2e07c2dbbfd']);
     expect(t.window).toEqual({ from: '2016-01-04', to: '2026-10-30', boundary: '2024-12-31' });
     // the five Priority 6 entries carry no engine kind and no controls (their bytes are unchanged)
-    for (const c of catalog.candidates.filter((x) => x.id !== 'n-original')) {
+    for (const c of catalog.candidates.filter((x) => x.id !== 'n-original' && x.id !== 'n-emergency')) {
       expect(c.engine.kind).toBeUndefined();
       expect(c.controls).toBeUndefined();
     }
+  });
+
+  it('adds N/emergency = N/original exactly + the D1·GDX emergency overlay, with the sealed study row as its targets', () => {
+    const n = byId('n-original');
+    const e = byId('n-emergency');
+    // the base is N/original byte for byte: quad, controls, enabled books, base identities, conventions it inherits
+    expect(e.quad).toEqual(n.quad);
+    expect(e.controls).toEqual(n.controls);
+    expect(e.enabled).toEqual(n.enabled);
+    expect(e.symbols).toEqual(n.symbols);
+    for (const k of ['assignment3CfgId', 'priority3QuadId', 'cell', 'growthVgt', 'growthGdxPlaceholder', 'd1Vgt', 'd1Gdx', 'track']) expect(e.identities[k]).toBe(n.identities[k]);
+    // only D1·GDX carries the overlay; the other components are N/original's
+    for (const c of e.components) {
+      const o = n.components.find((x) => x.book === c.book)!;
+      if (c.book === 'D1:GDX') {
+        const { overlay, ...rest } = c;
+        expect(rest).toEqual(o);
+        expect(overlay).toEqual(e.overlay);
+      } else expect(c).toEqual(o);
+    }
+    expect(e.overlay).toEqual({ kind: 'd1-gdx-emergency-principal-loss', version: 1, book: 'D1:GDX', policy: { family: 'AND', tBps: 975, n: 1, rBps: 100 } });
+    expect(e.engine).toMatchObject({ kind: 'rc2-emergency-replay', subject: 'N/original' });
+    expect(e.identities).toMatchObject({ configurationId: 'gep1-8776bac1b9faf51a', studyRow: 'E-T0975-AND-n01-r0100', studyEffectiveHash: 'b0b75f91c315d1fa' });
+    expect(e.status?.kind).toBe('user-selected-capital-protection');
+    expect(e.status?.text).toMatch(/not statistically qualified.*not prospectively proven/);
+    expect(n.status).toBeUndefined();
+    expect(n.overlay).toBeUndefined();
+    const t = e.targets;
+    expect([t.fullNet, t.fullMinuteDd, t.lots, t.developmentNet, t.validationNet, t.validationResetDd]).toEqual([481378.6, 21550.66, 44, 388031.02, 93347.58, 21550.66]);
+    expect([t.fullRealized, t.fullUnrealized, t.developmentMinuteDd, t.developmentLots, t.signature, t.signatureFormat]).toEqual([486943.36, -5564.76, 19459.83, 32, 'bd88865938b2b95e', 'd1gep-row']);
+    expect(e.ledgers.map((l) => l.scope)).toEqual(['d1gep reference detail']);
   });
 
   it('holds the archived targets of the brief (not typed in: read from the validation records)', () => {

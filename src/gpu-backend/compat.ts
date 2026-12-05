@@ -41,10 +41,16 @@ export const NVCC_VERSION = '13.2.86';
 // the canonical evaluation entry points whose import closure the CUDA port mirrors
 export const cpuEntries = [
   'src/vg-l0-risk-families/evaluate.ts', // evaluate / evaluateDetail (RC 2 books, Priority 3's Growth books, pool, records)
+  'src/d1-emergency/evaluate.ts', // the per-D1-book emergency protection (the sealed runD1BookEmergency, its records)
   'src/vg-l0-risk-metrics/engine.ts', // the risk-envelope reference (toLedger)
   'src/vg-l0-risk-metrics/metrics.ts', // banked-capital drawdown, trade principal loss
   'src/vg-d1-growth-joint/data.ts', // the door loader (the exact arrays the GPU reads)
-  'src/lib/session.ts' // newYorkOffset (the drawdown gate's wall clock)
+  'src/lib/session.ts', // newYorkOffset (the drawdown gate's wall clock)
+  // GPU Phase 12: the D1-only pool — its CPU reference (books, runPoolN, records, envelope), its door builder (the exact
+  // arrays of 1…5 symbols) and its candidate / genome interface (identities, keys, canonical forms)
+  'src/d1-pools/evaluate.ts',
+  'src/d1-pools/door.ts',
+  'src/d1-pools/genome.ts'
 ];
 
 const sha = (file: string) =>

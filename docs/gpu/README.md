@@ -1,10 +1,15 @@
 # GPU evaluator — operations guide
 
 How to build, verify, run and troubleshoot the CUDA evaluator on Apollo (RTX 5090). Acceptance status: see
-`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-11-28 written by `research/gpu-phase9/` — the
-research-date-boundaries integration: the FULL door as a verified byte prefix and the loaders' bounds, a full checklist
-§2 cycle on its own binary `research/gpu-phase9/build/gb9`, kernels byte-identical to gb7, every real-data door's GPU
-dataset equal to Phase 7's; it supersedes `research/gpu-phase7/` — the risk-envelope delivery on
+`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-12-04 written by `research/gpu-phase12/` —
+D1-only shared-capital pools of up to five distinct securities as an explicit capability (`poolCapability` maxBooks 5,
+every book with its own phenotype and emergency policy OFF / fixed / searchable; protocol v6 `F_D1_POOL`, dataset v3;
+usage [D1_POOLS.md](D1_POOLS.md)), a full checklist §2 cycle on its own binary `research/gpu-phase12/build/gb12`
+`0b5828e7…`, record `16ca0f29…`, every real-data door's legacy GPU dataset equal to Phase 9's; it supersedes
+`research/gpu-phase11/` — the per-D1-book emergency principal-loss protection (protocol v5, `F_D1_EMERGENCY`; usage
+[D1_EMERGENCY.md](D1_EMERGENCY.md)) on `research/gpu-phase11/build/gb11` — which superseded
+`research/gpu-phase9/` — the research-date-boundaries integration on `research/gpu-phase9/build/gb9` — which superseded
+`research/gpu-phase7/` — the risk-envelope delivery on
 `research/gpu-phase7/build/gb7` — which superseded `research/gpu-phase6/` — the
 enforcement-only re-acceptance for the Maglev protection beyond the official path and the automatic job isolation, which
 carries the evaluation evidence of `research/gpu-phase5/`, which
@@ -20,7 +25,7 @@ acceptance was `research/gpu-phase2/`). Normative rules:
 
 | Component | Path | Role |
 |---|---|---|
-| CUDA server | `src/gpu-backend/cuda/gb_server.cu` (+ `gb_d1.cuh`, `gb_growth.cuh`, `gb_pool.cuh`, `gb_common.cuh`, `v8math.cuh`, `gb.h`) | a separate process; framed binary IPC on stdin/stdout (protocol v2); LOAD, EVAL, INFO, SMOKE, QUIT |
+| CUDA server | `src/gpu-backend/cuda/gb_server.cu` (+ `gb_d1.cuh`, `gb_growth.cuh`, `gb_pool.cuh`, `gb_common.cuh`, `v8math.cuh`, `gb.h`) | a separate process; framed binary IPC on stdin/stdout (protocol v6 since GPU Phase 12: batch kind 0 legacy, kind 1 D1-only pool; dataset v2 legacy, v3 pool); LOAD, EVAL, INFO, SMOKE, QUIT |
 | Batch codec | `src/gpu-backend/batch.ts` (+ `encode.ts`, `layout.ts`) | the one implementation of request encoding (contiguous shards, assembly) and response verification and decoding (receipt, nonce, counters, checksum, ids; the canonical records by the UNCHANGED CPU reductions) |
 | Host client (serial path) | `src/gpu-backend/client.ts`, `dataset.ts` | the server process and its IPC; `prepare` / `submit` / `complete` on the calling thread (`hostWorkers` 0) |
 | Parallel host path | `src/gpu-backend/hostPipeline.ts`, `hostWorker.ts`, `hostDoor.ts` | worker threads that encode and decode the shards of each batch (the door shared, its digest checked per worker); the receipt verified on the main thread in the serial path's order; results in candidate order; any worker failure fails closed |
@@ -33,7 +38,7 @@ acceptance was `research/gpu-phase2/`). Normative rules:
 
 ```bash
 D=$(node --experimental-transform-types --disable-warning=ExperimentalWarning src/gpu-backend/compat.ts --digest)
-tools/gpu-backend/build.sh research/gpu-phase5/build/gb5 "$D"   # prints the binary's sha256 (the accepted path)
+tools/gpu-backend/build.sh research/gpu-phase12/build/gb12 "$D"   # prints the binary's sha256 (the accepted path)
 tools/gpu-backend/verify-acceptance.sh --rebuild --device       # the record, the tree, a reproducible rebuild, the GPU
 ```
 

@@ -1,0 +1,22 @@
+const W = '/home/chad/.local/share/margin-trading-worktrees/d1-emergency-gpu';
+const { vOptions } = await import(`${W}/src/vg-l0-full-joint/nl0.ts`);
+const { runWithEmergency } = await import(`${W}/src/d1-emergency/evaluate.ts`);
+const { boundaryLabel, boundaryPlan, BOUNDARY_SUBJECTS } = await import(`${W}/src/gpu-phase11/boundary.ts`);
+const { emergencyOf, randomSubjects } = await import(`${W}/src/gpu-phase11/subjects.ts`);
+const { fixtureDoor } = await import(`${W}/src/gpu-phase5/fixtures.ts`);
+const seed = 6;
+const s: any = randomSubjects(BOUNDARY_SUBJECTS, boundaryLabel(seed)).find((x: any) => x.key === 'BOUNDARY-6:coarse:7');
+const em = emergencyOf('both', s.key, boundaryLabel(seed))!;
+const iso = (u: number) => new Date(u * 1000).toISOString().slice(0, 16);
+const show = (label: string, door: any) => {
+  const x = runWithEmergency(door, s.quad, s.controls, em, vOptions, false, false, { cache: false });
+  const vb: any = x.books.find((b: any) => b.book === 'D1:VGT');
+  const tr = vb.trades.filter((t: any) => t.eS >= 120 && t.eS <= 136);
+  console.log(label, tr.map((t: any) => `#${t.id} eS ${t.eS} eK ${t.eK} eT ${iso(t.eT)} raw ${t.eRaw} exit ${t.fills[0] ? iso(t.fills[0].t) + ' ' + t.fills[0].reason : 'open'}`).join(' | '));
+  return vb;
+};
+show('BASE    ', fixtureDoor(seed, 420));
+const plan = boundaryPlan(seed);
+show('BOUNDARY', plan.door);
+console.log('VGT targets of this subject before session 134:', JSON.stringify(plan.targets.filter((t: any) => t.subject === s.key && t.book === 'D1:VGT' && t.session <= 134).map((t: any) => [t.trade, t.session, t.bar, t.variant])));
+console.log('VGT targets of ANY subject in sessions 120–134:', JSON.stringify(plan.targets.filter((t: any) => t.book === 'D1:VGT' && t.session >= 120 && t.session <= 134).map((t: any) => [t.subject.split(':').pop(), t.session, t.bar, t.variant])));

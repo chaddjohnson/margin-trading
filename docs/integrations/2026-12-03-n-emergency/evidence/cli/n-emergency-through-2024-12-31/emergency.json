@@ -1,0 +1,337 @@
+{
+ "ledger": {
+  "format": 1,
+  "overlay": {
+   "kind": "d1-gdx-emergency-principal-loss",
+   "version": 1,
+   "book": "D1:GDX",
+   "policy": {
+    "family": "AND",
+    "tBps": 975,
+    "n": 1,
+    "rBps": 100
+   }
+  },
+  "studyRow": {
+   "logicalId": "E-T0975-AND-n01-r0100",
+   "effectiveHash": "b0b75f91c315d1fa",
+   "effective": "{\"family\":\"AND\",\"tBps\":975,\"n\":1,\"rBps\":100}"
+  },
+  "run": {
+   "from": "2016-01-04",
+   "to": "2024-12-31",
+   "sessions": 2264
+  },
+  "window": null,
+  "semantics": [
+   "Liquidation-equivalent loss of the position’s own modeled principal (entry and exit cost of 5 bps per side and accrued 11 % simple interest included), inclusive threshold in integer basis points; the resting level is the largest price whose sale meets it.",
+   "Active after the fill on the entry session (observations strictly after it) and on every session with calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7 % adaptive latch, read at the session start); outside it every incumbent exit, including the next-session 15.9 % stop, is unchanged.",
+   "Fills: gap → the opening print; a minute opening through the level → that open; a minute low reaching it → the level. Gaps can realize more than the threshold. An exit the 15.9 % stop alone would have produced identically keeps its incumbent label and arms nothing.",
+   "Any executed emergency exit of the D1·GDX book — funded or virtual only — arms the D1·GDX restriction; D1·VGT and Growth·VGT are never restricted. A virtual-only exit sells no funded position and books no portfolio P&L.",
+   "Release only at a completed session close (the exit session excluded) with no strictly new episode low in that session AND a close ≥ 1.00 % above the episode low; eligibility resumes the next session through the ordinary entry rules and the decline gate. No expiry, no time-only release, no catch-up entry."
+  ],
+  "counts": {
+   "emergencyExits": 1,
+   "funded": 0,
+   "virtualOnly": 1,
+   "gapExits": 0,
+   "entrySessionExits": 0,
+   "competingSessions": 0,
+   "incumbentLabelTies": 0,
+   "restrictionActivations": 1,
+   "fromFunded": 0,
+   "fromVirtualOnly": 1,
+   "refusedSessions": 2,
+   "refusedMinutes": 780,
+   "releases": 1,
+   "openAtEnd": false,
+   "declineGateRefusedSessions": 68,
+   "protectedTrades": 37
+  },
+  "exits": [
+   {
+    "trade": 27,
+    "scope": "virtual",
+    "lot": null,
+    "allocator": "refused: slot occupied (held by D1:VGT lot 20 ($100000.00))",
+    "setup": "deep",
+    "entryUtc": "2022-06-28T13:35:00Z",
+    "entryEt": "2022-06-28 09:35:00",
+    "entryRaw": 29.62,
+    "session": "2022-07-05",
+    "kind": "low",
+    "reason": "emergency stop",
+    "execution": "stop level",
+    "entrySession": false,
+    "triggerUtc": "2022-07-05T14:31:00Z",
+    "fillUtc": "2022-07-05T14:31:00Z",
+    "fillEt": "2022-07-05 10:31:00",
+    "fillRaw": 26.821343967394654,
+    "level": 26.821343967394654,
+    "incumbentLevel": 24.91042,
+    "lossAtLevel": 0.0975,
+    "lossAtTriggerLow": 0.09788260057719134,
+    "lossAtFill": 0.0975,
+    "ageDays": 7,
+    "holdDays": 13,
+    "virtualNet": -9750,
+    "fundedNet": null,
+    "fundedMae": null,
+    "note": "VIRTUAL ONLY: the shadow trade was not funded (refused: slot occupied (held by D1:VGT lot 20 ($100000.00))); no position was sold and no portfolio P&L arises, but the restriction is armed"
+   }
+  ],
+  "episodes": [
+   {
+    "armed": {
+     "date": "2022-07-05",
+     "utc": "2022-07-05T14:31:00Z",
+     "et": "2022-07-05 10:31:00",
+     "trade": 27,
+     "scope": "virtual",
+     "lot": null,
+     "exitRaw": 26.821343967394654,
+     "execution": "stop level",
+     "declineGateBlocked": false
+    },
+    "newLows": 31,
+    "low": 26.04,
+    "refusals": [
+     {
+      "date": "2022-07-06",
+      "firstUtc": "2022-07-06T13:31:00Z",
+      "lastUtc": "2022-07-06T20:00:00Z",
+      "setup": "deep",
+      "close": 27.0501,
+      "minutes": 390,
+      "declineGateBlocked": false
+     },
+     {
+      "date": "2022-07-07",
+      "firstUtc": "2022-07-07T13:31:00Z",
+      "lastUtc": "2022-07-07T20:00:00Z",
+      "setup": "deep",
+      "close": 27.15,
+      "minutes": 390,
+      "declineGateBlocked": false
+     }
+    ],
+    "closes": [
+     {
+      "date": "2022-07-05",
+      "close": 26.96,
+      "low": 26.46,
+      "S": 0,
+      "R": 0.01889644746787611,
+      "stable": null,
+      "recovered": null,
+      "release": false,
+      "complete": true
+     },
+     {
+      "date": "2022-07-06",
+      "close": 26.79,
+      "low": 26.04,
+      "S": 0,
+      "R": 0.02880184331797242,
+      "stable": false,
+      "recovered": true,
+      "release": false,
+      "complete": true
+     },
+     {
+      "date": "2022-07-07",
+      "close": 27.16,
+      "low": 26.04,
+      "S": 1,
+      "R": 0.043010752688172005,
+      "stable": true,
+      "recovered": true,
+      "release": true,
+      "complete": true
+     }
+    ],
+    "released": {
+     "date": "2022-07-07",
+     "utc": "2022-07-07T20:00:00Z",
+     "reason": "stability and recovery",
+     "close": 27.16,
+     "low": 26.04,
+     "S": 1,
+     "R": 0.043010752688172005,
+     "ageSessions": 2,
+     "eligibleFrom": "2022-07-08"
+    },
+    "openAtEnd": null
+   }
+  ]
+ },
+ "reporting": {
+  "format": 1,
+  "overlay": {
+   "kind": "d1-gdx-emergency-principal-loss",
+   "version": 1,
+   "book": "D1:GDX",
+   "policy": {
+    "family": "AND",
+    "tBps": 975,
+    "n": 1,
+    "rBps": 100
+   }
+  },
+  "studyRow": {
+   "logicalId": "E-T0975-AND-n01-r0100",
+   "effectiveHash": "b0b75f91c315d1fa",
+   "effective": "{\"family\":\"AND\",\"tBps\":975,\"n\":1,\"rBps\":100}"
+  },
+  "run": {
+   "from": "2016-01-04",
+   "to": "2024-12-31",
+   "sessions": 2264
+  },
+  "window": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "semantics": [
+   "Liquidation-equivalent loss of the position’s own modeled principal (entry and exit cost of 5 bps per side and accrued 11 % simple interest included), inclusive threshold in integer basis points; the resting level is the largest price whose sale meets it.",
+   "Active after the fill on the entry session (observations strictly after it) and on every session with calendar age ≤ the effective maximum losing hold (13 days, 28 after the +7 % adaptive latch, read at the session start); outside it every incumbent exit, including the next-session 15.9 % stop, is unchanged.",
+   "Fills: gap → the opening print; a minute opening through the level → that open; a minute low reaching it → the level. Gaps can realize more than the threshold. An exit the 15.9 % stop alone would have produced identically keeps its incumbent label and arms nothing.",
+   "Any executed emergency exit of the D1·GDX book — funded or virtual only — arms the D1·GDX restriction; D1·VGT and Growth·VGT are never restricted. A virtual-only exit sells no funded position and books no portfolio P&L.",
+   "Release only at a completed session close (the exit session excluded) with no strictly new episode low in that session AND a close ≥ 1.00 % above the episode low; eligibility resumes the next session through the ordinary entry rules and the decline gate. No expiry, no time-only release, no catch-up entry."
+  ],
+  "counts": {
+   "emergencyExits": 1,
+   "funded": 0,
+   "virtualOnly": 1,
+   "gapExits": 0,
+   "entrySessionExits": 0,
+   "competingSessions": 0,
+   "incumbentLabelTies": 0,
+   "restrictionActivations": 1,
+   "fromFunded": 0,
+   "fromVirtualOnly": 1,
+   "refusedSessions": 2,
+   "refusedMinutes": 780,
+   "releases": 1,
+   "openAtEnd": false,
+   "declineGateRefusedSessions": 68,
+   "protectedTrades": 37
+  },
+  "exits": [
+   {
+    "trade": 27,
+    "scope": "virtual",
+    "lot": null,
+    "allocator": "refused: slot occupied (held by D1:VGT lot 20 ($100000.00))",
+    "setup": "deep",
+    "entryUtc": "2022-06-28T13:35:00Z",
+    "entryEt": "2022-06-28 09:35:00",
+    "entryRaw": 29.62,
+    "session": "2022-07-05",
+    "kind": "low",
+    "reason": "emergency stop",
+    "execution": "stop level",
+    "entrySession": false,
+    "triggerUtc": "2022-07-05T14:31:00Z",
+    "fillUtc": "2022-07-05T14:31:00Z",
+    "fillEt": "2022-07-05 10:31:00",
+    "fillRaw": 26.821343967394654,
+    "level": 26.821343967394654,
+    "incumbentLevel": 24.91042,
+    "lossAtLevel": 0.0975,
+    "lossAtTriggerLow": 0.09788260057719134,
+    "lossAtFill": 0.0975,
+    "ageDays": 7,
+    "holdDays": 13,
+    "virtualNet": -9750,
+    "fundedNet": null,
+    "fundedMae": null,
+    "note": "VIRTUAL ONLY: the shadow trade was not funded (refused: slot occupied (held by D1:VGT lot 20 ($100000.00))); no position was sold and no portfolio P&L arises, but the restriction is armed"
+   }
+  ],
+  "episodes": [
+   {
+    "armed": {
+     "date": "2022-07-05",
+     "utc": "2022-07-05T14:31:00Z",
+     "et": "2022-07-05 10:31:00",
+     "trade": 27,
+     "scope": "virtual",
+     "lot": null,
+     "exitRaw": 26.821343967394654,
+     "execution": "stop level",
+     "declineGateBlocked": false
+    },
+    "newLows": 31,
+    "low": 26.04,
+    "refusals": [
+     {
+      "date": "2022-07-06",
+      "firstUtc": "2022-07-06T13:31:00Z",
+      "lastUtc": "2022-07-06T20:00:00Z",
+      "setup": "deep",
+      "close": 27.0501,
+      "minutes": 390,
+      "declineGateBlocked": false
+     },
+     {
+      "date": "2022-07-07",
+      "firstUtc": "2022-07-07T13:31:00Z",
+      "lastUtc": "2022-07-07T20:00:00Z",
+      "setup": "deep",
+      "close": 27.15,
+      "minutes": 390,
+      "declineGateBlocked": false
+     }
+    ],
+    "closes": [
+     {
+      "date": "2022-07-05",
+      "close": 26.96,
+      "low": 26.46,
+      "S": 0,
+      "R": 0.01889644746787611,
+      "stable": null,
+      "recovered": null,
+      "release": false,
+      "complete": true
+     },
+     {
+      "date": "2022-07-06",
+      "close": 26.79,
+      "low": 26.04,
+      "S": 0,
+      "R": 0.02880184331797242,
+      "stable": false,
+      "recovered": true,
+      "release": false,
+      "complete": true
+     },
+     {
+      "date": "2022-07-07",
+      "close": 27.16,
+      "low": 26.04,
+      "S": 1,
+      "R": 0.043010752688172005,
+      "stable": true,
+      "recovered": true,
+      "release": true,
+      "complete": true
+     }
+    ],
+    "released": {
+     "date": "2022-07-07",
+     "utc": "2022-07-07T20:00:00Z",
+     "reason": "stability and recovery",
+     "close": 27.16,
+     "low": 26.04,
+     "S": 1,
+     "R": 0.043010752688172005,
+     "ageSessions": 2,
+     "eligibleFrom": "2022-07-08"
+    },
+    "openAtEnd": null
+   }
+  ]
+ }
+}

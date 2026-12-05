@@ -22,13 +22,16 @@ const BRIEF: Record<string, [number, number, number]> = {
   'vgt-d1-g4': [271525.33, 19534.41, 66585.12],
   'vgt-d1-g085': [252359.65, 19556.63, 60551.2],
   // N/original (added 2026-11-27): Assignment 3's sealed FULL validation row (research/vg-l0-full-joint)
-  'n-original': [482700.73, 20385.99, 94669.7]
+  'n-original': [482700.73, 20385.99, 94669.7],
+  // N/emergency (added 2026-12-03): the D1·GDX emergency-protection study's sealed validation figures of its row
+  'n-emergency': [481378.6, 21550.66, 93347.58]
 };
 const DEV: Record<string, [number, number]> = {
   'l0-primary': [382721.46, 19459.83],
   'c4-refined': [360569.71, 17280.74],
   c4: [302785.91, 17332.09],
-  'n-original': [388031.02, 19459.83]
+  'n-original': [388031.02, 19459.83],
+  'n-emergency': [388031.02, 19459.83]
 };
 
 describe.skipIf(!hasData)('pooled candidates: canonical parity on real data', () => {

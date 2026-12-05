@@ -1,0 +1,196 @@
+{
+ "kind": "gpu-phase12 D1-pool parity run",
+ "t": "2026-12-04T19:01:36.483Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--max-old-space-size=14000",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning"
+  ]
+ },
+ "head": "06078fee6806d6305d61d520a3fd26a9a16fb246",
+ "binary": {
+  "path": "research/gpu-phase12/build/gb12",
+  "sha256": "0b5828e784aa68423c4c297e9255db8ecdbf66c62f7d4ae9adf73f157c766f43",
+  "compat": "0c4bb8de092a63ac3f6478ec9bd6419f23e39a8d22381fcf07f07a474b805ad6"
+ },
+ "device": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+ "door": {
+  "label": "D24:GDX+ITB+DIS",
+  "spec": {
+   "kind": "pool-market",
+   "name": "D24",
+   "symbols": [
+    "GDX",
+    "ITB",
+    "DIS"
+   ]
+  },
+  "sessions": 2264,
+  "symbols": [
+   "GDX",
+   "ITB",
+   "DIS"
+  ],
+  "dataset": "6e50b34f4bb2941e6c342ceebf509976b94b79e5c769d2e28c8d422423acfe01",
+  "dataSha256": {
+   "GDX": "f78dbe2a1f88666b0095bde886903af4453df79147bc96da7dc916011ff5094c",
+   "ITB": "28aca30e58767785788bf95d14c18aa4efc0897e890418b9de9967adc2fc432e",
+   "DIS": "aed2ec86424edd1c2329a9a7ea95a7cdb1c9a08c267dbf5e29b313aab5ac622d"
+  }
+ },
+ "topology": {
+  "id": "tp1-ddf389dfebfd6967",
+  "books": [
+   "D1:GDX",
+   "D1:ITB",
+   "D1:DIS"
+  ],
+  "tieOrder": [
+   "D1:GDX",
+   "D1:ITB",
+   "D1:DIS"
+  ],
+  "tie": "default",
+  "bookOrder": "door"
+ },
+ "subjects": {
+  "mode": "fixedN",
+  "n": 600,
+  "from": 0,
+  "label": "PR24D"
+ },
+ "detail": true,
+ "risk": true,
+ "hostWorkers": 8,
+ "batch": 8192,
+ "runs": [
+  {
+   "options": "base",
+   "n": 600,
+   "identical": 600,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 32666,
+   "gpuMs": 7204
+  },
+  {
+   "options": "slip25",
+   "n": 600,
+   "identical": 600,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 31237,
+   "gpuMs": 6641
+  }
+ ],
+ "determinism": [],
+ "coverage": {
+  "subjects": 1200,
+  "perSlot": [
+   {
+    "id": "D1:GDX",
+    "decisions": 59726,
+    "granted": 40560,
+    "refused": 19166,
+    "lots": 40560,
+    "virtualTrades": 59726,
+    "emergencyExitsVirtual": 2802,
+    "emergencyExitsFunded": 5858
+   },
+   {
+    "id": "D1:ITB",
+    "decisions": 32864,
+    "granted": 18603,
+    "refused": 14261,
+    "lots": 18603,
+    "virtualTrades": 32864,
+    "emergencyExitsVirtual": 2373,
+    "emergencyExitsFunded": 3052
+   },
+   {
+    "id": "D1:DIS",
+    "decisions": 41197,
+    "granted": 22647,
+    "refused": 18550,
+    "lots": 22647,
+    "virtualTrades": 41197,
+    "emergencyExitsVirtual": 3655,
+    "emergencyExitsFunded": 3697
+   }
+  ],
+  "refusals": {
+   "slot occupied": 51977
+  },
+  "exitReasons": {
+   "protective stop": 8723,
+   "protective stop gap": 2750,
+   "trailing stop gap": 11977,
+   "maximum hold": 47782,
+   "trailing stop": 36474,
+   "emergency stop": 16475,
+   "buffered intraday loss": 3583,
+   "emergency stop gap": 4962
+  },
+  "lotExitReasons": {
+   "protective stop": 5129,
+   "protective stop gap": 1623,
+   "trailing stop gap": 6943,
+   "maximum hold": 30642,
+   "emergency stop": 9926,
+   "trailing stop": 21915,
+   "buffered intraday loss": 2280,
+   "emergency stop gap": 2681
+  },
+  "sameInstantGroups": {
+   "two": 251,
+   "threePlus": 2,
+   "maxBooks": 3
+  },
+  "sameSessionVirtualEmergencies": 950,
+  "emergency": {
+   "AND": {
+    "exits": 21437,
+    "gapExits": 4962,
+    "entrySession": 1091,
+    "ties": 11416,
+    "competing": 4354,
+    "activations": 21437,
+    "refusedSessions": 46254,
+    "refusedMinutes": 17644444,
+    "releases": 21437,
+    "openAtEnd": 0
+   }
+  },
+  "restrictedWhileOtherFunded": 2978,
+  "openRestrictionsAtEnd": 0,
+  "partialFills": 0,
+  "lots": 81810,
+  "features": {
+   "D1_BOOK": 1200,
+   "RC_CONTROLS": 1197,
+   "POOL": 1200,
+   "POOL_DETAIL": 1200,
+   "RISK_METRICS": 1200,
+   "D1_EMERGENCY": 1200,
+   "D1_POOL": 1200,
+   "SLIPPAGE": 600
+  }
+ },
+ "totals": {
+  "identical": 1200,
+  "refusedBoth": 0,
+  "mismatches": 0,
+  "evaluations": 1200,
+  "uniqueCandidates": 1200
+ },
+ "wallSeconds": 109,
+ "pass": true
+}
