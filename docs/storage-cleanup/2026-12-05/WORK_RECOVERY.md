@@ -39,3 +39,17 @@ owner's authorization). Follow-ups need the owner's decisions (NEXT.md §4).
 - **No rerun is needed.** `zarchive.py` and `dedupe.py` are restartable and would skip everything recorded as removed.
 - **Not authorized here:** A03, adoption of the draft protocol, official GPU sessions, optimization, trading-logic
   changes, vintages, merges, pushes, validation access, deployment.
+
+## Delivery (local only; no push is authorized)
+
+- **Records commit:** `a92518bd34c8d692fbb50a45310ef86ae6ad35cf` on `cleanup/storage-2026-12-05`, parent `552e4460`.
+  It adds this directory's 130 files and nothing else. This checkpoint line is in the next commit on the same branch.
+- **Handoff ZIP:** `/home/chad/projects/margin-trading/.cache/storage-cleanup-2026-12-05/handoff/maintenance-01-storage-handoff.zip`
+  (git-ignored), built 2026-12-05T14:52:20Z from `a92518bd`.
+  - 278,849 bytes, sha256 `94200a5fc6243ffec67bf61563a5fdc116f5807b795a90ba3c59d269cd010280`.
+  - `unzip -t` clean; a fresh extraction verified 132 files against the inner `CHECKSUMS.sha256`.
+  - It contains no archive, data or dataset.
+- **Readable copy** of the committed records: `.cache/storage-cleanup-2026-12-05/records/docs/storage-cleanup/2026-12-05/`
+  (from `git archive`). The identical untracked copy was removed from the study checkout's working tree, so `git
+  status` there is as before the task and `git switch cleanup/storage-2026-12-05` is not blocked.
+- **View the records** without switching: `git show cleanup/storage-2026-12-05:docs/storage-cleanup/2026-12-05/SUMMARY.md`.
