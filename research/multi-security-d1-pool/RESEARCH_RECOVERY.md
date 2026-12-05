@@ -2,12 +2,19 @@
 
 ## Top screen (assignment 03)
 
-- **Updated:** 2026-12-05T16:04:09Z (clock, UTC). **Status: INCOMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen)
+- **Updated:** 2026-12-05T16:10:17Z (clock, UTC). **Status: INCOMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen)
   in progress. Brief `assignment03/brief/BRIEF.md` (107 lines, 25,834 bytes, sha256 `827f9c41ae67007103f70a85742bfb6d113007025a5c4db0ae95f770d6b90322`,
   read in full to §7 "Stop conditions").
-- **Current stage:** S1 — code, tests, protocol and adoption written (preflight PASS); next: commit, `freeze`, commit the freeze, then P0. Nothing official has run.
-- **Authority:** the brief; A01 `PROTOCOL.md` (frozen `57e134d6…`) and A02 records are authoritative for details; the A03
-  protocol `assignment03/PROTOCOL.md` does not exist yet.
+- **Current stage:** S3–S5 — unit `msd1a03-chain-main` runs `chains/a03.sh s3; s4; select; s5; chain` (fail-fast; log
+  `assignment03/cache/logs/chain-main.log`; per-step logs `assignment03/cache/logs/<step>.log`). If interrupted: check the unit
+  and logs, then rerun the same chain steps (idempotent; interrupted jobs resume from their archives).
+- **Pilot (S2) COMPLETE:** `results/P0/pilot-check.json` PASS (commit `db4e87d4`): P0-EQ 21/21 equal to A01's sealed C24
+  evidence on the official GPU; P0-DET 4/4 identical to P0-PL (plain; graceful stop+resume; unit SIGKILL+resume; gb12 SIGKILL →
+  failed closed, CPU-scored 0, +resume). Measured: archives 2.2–4.3 kB/evaluation, zstd 0.07–0.12, D24 datasets 18–42 MB per
+  book. Full storage plan PASS (`storage/plan-full.json`: peak 76.3 GiB, 223 GiB would remain).
+- **Authority:** `assignment03/PROTOCOL.md` (MSD1-A03 1.0.0, sha256 `c7212ad6…`), FROZEN 2026-12-05T16:04:26Z:
+  `assignment03/results/protocol-freeze.json` sha256 `e46c06f9192f07c3c85cdd0643b91e210a119b38a09cdbe5cfc82ec673e8e712`
+  (commit `241c1524`; code digest `4ddef046fda31ad0…`, 582 jobs, upper bound 6,012,454 of 18,000,000). Amendments: none.
 - **Start state (S0.1, `assignment03/evidence/state/start/`):** HEAD `552e4460` = origin; `origin/main` = `main` = `b047017c`;
   local `cleanup/storage-2026-12-05` = `0a495763` (not on origin); acceptance `16ca0f29…` = pin; gb12 `0b5828e7…`; `/` avail
   322,273,247,232 B (300.14 GiB); GPU idle (763 MiB used); A01 seals 242/242 (0444); checksums 1,253 + 35 + 120 OK; data pins OK.
@@ -38,9 +45,9 @@
 | S0.4 vintages for COPX/DE/DIS/ITB/IYT on `main` | complete | `a0954345` → main `09629c17`; `assignment03/evidence/main-integration/` |
 | S0.5 permission repair of 12 sealed files | complete | `assignment03/evidence/seal-repair/` |
 | S0.6 merge `main` into the study branch | complete | `1779cb6c`; `assignment03/evidence/state/after-merge/`, `evidence/phase12/` |
-| S1 protocol, adoption, preflight, freeze | running | `assignment03/PROTOCOL.md`, `STANDARD_ADOPTION.json` |
-| S2 pilot | not started | — |
-| S3 primary-only screen (112) | not started | — |
+| S1 protocol, adoption, preflight, freeze | complete | freeze `e46c06f9…` (commit `241c1524`) |
+| S2 pilot (P0-EQ, P0-PL, P0-DET, pilot-check) | complete (PASS) | `assignment03/results/{P0-EQ,P0-PL,P0-DET,P0}/`; commits `99f83389`…`db4e87d4` |
+| S3 primary-only screen (112) + S3-REF | running | `assignment03/results/{S3,S3-REF}/` |
 | S4 full screen (8,960 more) | not started | — |
 | S5 chronology, tie-order, removal, COPX cost | not started | — |
 | S6 exports, reports, tests, commit/push, ZIP | not started | — |

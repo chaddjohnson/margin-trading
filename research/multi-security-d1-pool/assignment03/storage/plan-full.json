@@ -1,0 +1,81 @@
+{
+ "campaign": "MSD1-A03 stages S3, S3-REF, S4, S5 (after the pilot; measured sizes): ~6.0 M requested evaluations upper bound",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 321521184768,
+   "availableGiB": 299.44,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 199.44,
+   "peakGiB": 76.3,
+   "projectedRemainingGiB": 223.14,
+   "availableInodes": 66411757,
+   "peakFiles": 7526,
+   "items": [
+    {
+     "name": "shared pool datasets, every pool door kept (D24 + D23 + D21)",
+     "bytes": 45097156608,
+     "GiB": 42.0,
+     "basis": "392 symbol-appearances per door x 42.5 MB (pilot measured 17.9 MB COPX, 41.5-42.5 MB DE/DIS/GDX on D24) x (9 + 8 + 6)/9 door-years, +10 %",
+     "path": "research/multi-security-d1-pool/assignment03/cache/datasets"
+    },
+    {
+     "name": "S4 job archives raw (worst case: nothing compressed until the stage ends)",
+     "bytes": 27702539059,
+     "GiB": 25.8,
+     "basis": "5,752,320 evaluations x 4,800 B (pilot measured 2,212-2,246 B/eval for 1-2 books and 4,319-4,326 B/eval for 3-5 books; 4,800 B = +11 % margin over the measured maximum)",
+     "path": "research/multi-security-d1-pool/assignment03/cache/jobs"
+    },
+    {
+     "name": "compressed archives retained (.zst)",
+     "bytes": 3221225472,
+     "GiB": 3.0,
+     "basis": "6.0 M evaluations x 4,800 B x 0.11 (pilot measured zstd ratios 0.07-0.12 on 15 archives)",
+     "path": "research/multi-security-d1-pool/assignment03/cache/jobs"
+    },
+    {
+     "name": "compression temporary (.zst.partial) and one full restore test",
+     "bytes": 1610612736,
+     "GiB": 1.5,
+     "basis": "the largest job archive (243 x 642 = 156,006 evaluations x 4,800 B = 0.70 GiB) twice",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-a03-restore"
+    },
+    {
+     "name": "S3, S3-REF and S5 job archives raw (worst case)",
+     "bytes": 1073741824,
+     "GiB": 1.0,
+     "basis": "(71,904 + 13,482 + 95,648 + 41,400) evaluations x 4,800 B",
+     "path": "research/multi-security-d1-pool/assignment03/cache/jobs"
+    },
+    {
+     "name": "sealed records, job records, receipts, telemetry, ledger",
+     "bytes": 1073741824,
+     "GiB": 1.0,
+     "basis": "pilot: ~10-60 KB per job record plus receipts; S4 records ~8 KB per configuration (9,072) and 582 jobs",
+     "path": "research/multi-security-d1-pool/assignment03/results"
+    },
+    {
+     "name": "logs",
+     "bytes": 1073741824,
+     "GiB": 1.0,
+     "basis": "pilot job logs about 10-50 KB each; generous bound for 582 jobs",
+     "path": "research/multi-security-d1-pool/assignment03/results/jobs"
+    },
+    {
+     "name": "SQLite WAL/SHM sidecars and analysis/exports",
+     "bytes": 1073741824,
+     "GiB": 1.0,
+     "basis": "one open archive at a time; analysis CSVs and CPU exports",
+     "path": "research/multi-security-d1-pool/assignment03"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

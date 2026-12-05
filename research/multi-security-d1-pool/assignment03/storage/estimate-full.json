@@ -1,0 +1,15 @@
+{
+ "campaign": "MSD1-A03 stages S3, S3-REF, S4, S5 (after the pilot; measured sizes): ~6.0 M requested evaluations upper bound",
+ "reserveGiB": {"/": 100},
+ "warnGiB": {"/": 120},
+ "items": [
+  {"name": "S4 job archives raw (worst case: nothing compressed until the stage ends)", "path": "research/multi-security-d1-pool/assignment03/cache/jobs", "bytes": "25.8GiB", "basis": "5,752,320 evaluations x 4,800 B (pilot measured 2,212-2,246 B/eval for 1-2 books and 4,319-4,326 B/eval for 3-5 books; 4,800 B = +11 % margin over the measured maximum)", "files": 224},
+  {"name": "S3, S3-REF and S5 job archives raw (worst case)", "path": "research/multi-security-d1-pool/assignment03/cache/jobs", "bytes": "1.0GiB", "basis": "(71,904 + 13,482 + 95,648 + 41,400) evaluations x 4,800 B", "files": 1100},
+  {"name": "compressed archives retained (.zst)", "path": "research/multi-security-d1-pool/assignment03/cache/jobs", "bytes": "3.0GiB", "basis": "6.0 M evaluations x 4,800 B x 0.11 (pilot measured zstd ratios 0.07-0.12 on 15 archives)", "files": 600},
+  {"name": "shared pool datasets, every pool door kept (D24 + D23 + D21)", "path": "research/multi-security-d1-pool/assignment03/cache/datasets", "bytes": "42GiB", "basis": "392 symbol-appearances per door x 42.5 MB (pilot measured 17.9 MB COPX, 41.5-42.5 MB DE/DIS/GDX on D24) x (9 + 8 + 6)/9 door-years, +10 %", "files": 700},
+  {"name": "sealed records, job records, receipts, telemetry, ledger", "path": "research/multi-security-d1-pool/assignment03/results", "bytes": "1.0GiB", "basis": "pilot: ~10-60 KB per job record plus receipts; S4 records ~8 KB per configuration (9,072) and 582 jobs", "files": 4000},
+  {"name": "logs", "path": "research/multi-security-d1-pool/assignment03/results/jobs", "bytes": "1.0GiB", "basis": "pilot job logs about 10-50 KB each; generous bound for 582 jobs", "files": 600},
+  {"name": "compression temporary (.zst.partial) and one full restore test", "path": "/home/chad/projects/margin-trading/.cache/msd1-a03-restore", "bytes": "1.5GiB", "basis": "the largest job archive (243 x 642 = 156,006 evaluations x 4,800 B = 0.70 GiB) twice", "files": 2},
+  {"name": "SQLite WAL/SHM sidecars and analysis/exports", "path": "research/multi-security-d1-pool/assignment03", "bytes": "1.0GiB", "basis": "one open archive at a time; analysis CSVs and CPU exports", "files": 300}
+ ]
+}
