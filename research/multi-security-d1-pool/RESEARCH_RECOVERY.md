@@ -2,7 +2,7 @@
 
 ## Top screen (assignment 03)
 
-- **Updated:** 2026-12-05T20:13:00Z (clock, UTC). **Status: COMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen of the
+- **Updated:** 2026-12-05T20:16:11Z (clock, UTC). **Status: COMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen of the
   112 supported pools). Brief `assignment03/brief/BRIEF.md` (sha256 `827f9c41…`). Nothing is running.
 - **Authority:** `assignment03/PROTOCOL.md` (MSD1-A03 1.0.0, `c7212ad6…`), FROZEN 2026-12-05T16:04:26Z
   (`assignment03/results/protocol-freeze.json` `e46c06f9192f07c3c85cdd0643b91e210a119b38a09cdbe5cfc82ec673e8e712`, commit
@@ -19,6 +19,21 @@
   tools `tools/multi-security-d1-pool/a03/`, chain `chains/a03.sh`; on `main`: `tools/storage/`, `docs/research/STORAGE_POLICY.md`,
   vintages (`09629c17`, pushed). Commit/push/ZIP: see "A03 delivery" below.
 - **Next authorised step:** none. A04 needs the owner's brief; decisions in `assignment03/NEXT.md` §2. Do NOT start A04.
+
+### A03 delivery
+
+- **Deliverables commit:** `3e6e49f6a94972bf4a528869983145f019fa6c9b`, pushed fast-forward `552e4460..3e6e49f6`; bundle-script
+  commits `daea8646`, `3a8f15e2` (pushed; `git ls-remote` = `3a8f15e2` at the time); bundle commit `23d91f9a` (the ZIP)
+  and this checkpoint's commit follow (see `git log`; push verified below).
+- **main:** `09629c17` (storage policy/helper + vintages), pushed fast-forward `b047017c..09629c17`; maintenance records
+  branch `cleanup/storage-2026-12-05` pushed (`0a495763`).
+- **Handoff ZIP** (built from `3a8f15e2` by `tools/multi-security-d1-pool/a03/bundle.sh`; `unzip -t` clean; a fresh
+  extraction passes the ZIP's `CHECKSUMS.sha256` (298 files) and `assignment03/CHECKSUMS.sha256` for every included file, the
+  missing ones being exactly the 3,930 raw sealed per-job records kept in Git and listed with sha256 in `EXCLUSIONS.txt`):
+  - path `/home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment03/bundle/multi-security-d1-pool-assignment03-handoff.zip`
+  - 2,766,518 bytes; sha256 `8778b12a7f8492bbb603fdc269db29c5d0800ac4a887077acd4aa53d79bdc1f6`
+  - excluded (with sizes, hashes, recovery): licensed canonical data, A01 door files, A03 job archives (655 `.zst`,
+    2,479,913,684 bytes; restore manifest `storage/JOB_ACTIONS.jsonl`), 343 pool datasets (35,147,271,328 bytes), gb12, run logs.
 
 ### Guards (assignment 03)
 
@@ -52,12 +67,6 @@
 | S5 chronology, tie-order, removal, COPX cost | complete (S5-CH 336, S5-RM 36, S5-TIE 24, S5-SENS 13; chronology commit `71857c75`) | `assignment03/results/S5-*/`, `results/chronology/` |
 | Report-only exports (CPU, non-official) | complete: 37/37 reconciled with the sealed GPU centres | `assignment03/results/exports/` |
 | S6 analysis, reports, tests, commit/push, ZIP | complete (see A03 delivery) | `assignment03/results/analysis/`, reports, `assignment03/bundle/` |
-
-### Guards (assignment 03)
-
-- Never open a door after 2024-12-31; validation 2025-01-01 → 2026-10-23 stays sealed. At most five books per pool in
-  everything (CPU included). No official evaluation before the A03 protocol is frozen and its preflight passes.
-- Do not rerun A01/A02 stages. Never force-push or rewrite history. Do not merge the study branch into `main`.
 
 ---
 
