@@ -16,7 +16,7 @@ import { canonHash } from '../gpu-backend/canon.ts';
 import { booksOfPool, evaluatePoolDetail, runPoolCandidate } from '../d1-pools/evaluate.ts';
 import { d1PoolSpec } from '../d1-pools/pool.ts';
 import type { VBookN } from '../d1-pools/pool.ts';
-import { referenceRows } from '../multi-security-d1-pool-a04/population.ts';
+import { armsOf, referenceRows, startRows } from '../multi-security-d1-pool-a04/population.ts';
 import { repoRoot } from '../multi-security-d1-pool/context.ts';
 import {
   BUDGET,
@@ -583,6 +583,18 @@ const liquidity = async () => {
 
 // ----- audit (§8.3): funded entries of A03 originals and A04 cap-added/moved lots; reproduction of A03/A04 figures -----
 
+// the OFF candidate of a starting row (A04 population: the row's first arm is OFF, identical to the configuration)
+const offCandidateOf = (row: string) => {
+  const r = [...startRows(), ...referenceRows()].find((x) => x.row === row);
+
+  if (!r) throw new Error(`no starting row ${row}`);
+
+  const off = armsOf(r)[0]!;
+
+  if (off.arm !== 'OFF' || off.id !== r.id) throw new Error(`${row}: the first arm is not the OFF configuration`);
+  return off.candidate;
+};
+
 const audit = async () => {
   requireFreeze();
 
@@ -598,11 +610,13 @@ const audit = async () => {
 
     for (const s of subs) {
       const x = runPoolCandidate(door, s.candidate, {}, false, false, { cache: false });
-      const offRow = S.find((y) => y.row === s.row && y.arm === 'OFF');
+      // AM1: the uncapped comparator is the row's own OFF arm (A04's matched-lot convention), whether or not that OFF arm
+      // is itself a reference subject (e.g. GDX+VGT|primary@single:D1:VGT:15 has no OFF reference subject)
+      const offCandidate = s.arm === 'OFF' ? null : offCandidateOf(s.row);
       const offKeys =
-        s.arm === 'OFF' || !offRow
+        offCandidate === null
           ? null
-          : new Set(runPoolCandidate(door, offRow.candidate, {}, false, false, { cache: false }).result.lots.map((l) => `${l.book}|${l.entryS}|${l.entryRaw}`));
+          : new Set(runPoolCandidate(door, offCandidate, {}, false, false, { cache: false }).result.lots.map((l) => `${l.book}|${l.entryS}|${l.entryRaw}`));
 
       for (const l of x.result.lots) {
         const ds = door.sym[l.symbol]!.ds;

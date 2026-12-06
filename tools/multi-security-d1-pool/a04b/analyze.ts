@@ -289,7 +289,7 @@ fs.writeFileSync(path.join(OUT, 'rubric.json'), `${JSON.stringify(rubric, null, 
 h('Fillability by symbol (one-book references P+A1+A2, role orders; central CORE-S100k-P10-L0 and conservative CORE-S100k-P5-L5)');
 table(
   ['symbol', 'orders', 'FR central', 'FULL central', 'NONE central', 'CARRY central', 'min to full (median / p90)', 'exit delay min (median / p90)', 'FULL conservative', 'CARRY conservative', 'label at $100k'],
-  SYMS.map((sym) => {
+  SYMS.filter((sym) => capacity[sym]!['CORE-S100k-P10-L0'] && rubric[sym]!['100k']).map((sym) => {
     const c = (capacity[sym]!['CORE-S100k-P10-L0'] as { roleOrders: ReturnType<typeof fillStats> }).roleOrders;
     const k = (capacity[sym]!['CORE-S100k-P5-L5'] as { roleOrders: ReturnType<typeof fillStats> }).roleOrders;
 
@@ -304,6 +304,9 @@ for (const size of ['25k', '50k', '75k', '100k'])
   for (const p of [5, 10, 20])
     for (const L of [0, 5]) {
       const id = `CORE-S${size}-P${p}-L${L}`;
+
+      if (!capacity.COPX![id]) continue;
+
       const c = (capacity.COPX![id] as { roleOrders: ReturnType<typeof fillStats> }).roleOrders;
       const nets = oneBook.filter((s) => s.symbols[0] === 'COPX').map((s) => s.scenarios[id]!.net);
 
@@ -395,7 +398,7 @@ table(
   Object.entries(versus).map(([id, v0]) => {
     const v = v0 as { copxShortlistMedian: number; copxShortlistBest: { sid: string; net: number }; copxShortlistQualified: number; copxShortlistN: number; copxFreeMedian: number; copxFreeBest: { sid: string; net: number }; copxFreeQualified: number; copxFreeN: number };
 
-    return [id, fmt(v.copxShortlistMedian), `${fmt(v.copxShortlistBest.net)} (${v.copxShortlistBest.sid})`, `${v.copxShortlistQualified}/${v.copxShortlistN}`, fmt(v.copxFreeMedian), `${fmt(v.copxFreeBest.net)} (${v.copxFreeBest.sid})`, `${v.copxFreeQualified}/${v.copxFreeN}`];
+    return [id, fmt(v.copxShortlistMedian), `${fmt(v.copxShortlistBest.net)} (${v.copxShortlistBest.sid})`, `${v.copxShortlistQualified}/${v.copxShortlistN}`, fmt(v.copxFreeMedian), (v.copxFreeBest ? `${fmt(v.copxFreeBest.net)} (${v.copxFreeBest.sid})` : '—'), `${v.copxFreeQualified}/${v.copxFreeN}`];
   })
 );
 
@@ -568,6 +571,76 @@ if (liq.length) {
     ])
   );
 }
+
+// ----- 7b. size response, contribution, utilization, displacement, terminal exposure (the COPX shortlist and named rows) -----
+const sizeRows = main
+  .filter((s) => s.copx && s.symbols.length > 1)
+  .map((s) => {
+    const g = (id: string) => s.scenarios[id];
+    const row: Record<string, unknown> = { sid: s.sid, groups: s.groups.join(' ') };
+
+    for (const id of ['CANON', 'LEG-c10-S100k', 'UNB-S100k', ...['25k', '50k', '75k', '100k'].flatMap((z) => [`CORE-S${z}-P10-L0`, `CORE-S${z}-P5-L5`])]) {
+      const x = g(id);
+
+      if (!x) continue;
+
+      const c = x.perBook['D1:COPX']!;
+
+      row[`${id} net`] = x.net;
+      row[`${id} COPX net`] = c.net;
+      row[`${id} COPX filled share`] = c.targetPrincipal > 0 ? r4(c.filledPrincipal / c.targetPrincipal) : null;
+      row[`${id} within caps`] = x.riskQualified;
+      row[`${id} net per $1M principal-day`] = x.netPerMillionPrincipalDays;
+      row[`${id} displaced lost/new`] = x.displacement ? `${x.displacement.lost}/${x.displacement.new}` : '';
+      row[`${id} open at end`] = x.openLot ? `${x.openLot.book}${x.openLot.liquidating ? ' liquidating' : ''}` : '';
+    }
+    return row;
+  });
+
+fs.writeFileSync(path.join(OUT, 'size-response.csv'), csv(sizeRows));
+h('COPX size response in the pooled COPX subjects (net; COPX contribution; COPX filled share) — central P10 L0 and conservative P5 L5');
+table(
+  ['subject', 'CANON (COPX)', 'S25k P10 / P5L5', 'S50k P10 / P5L5', 'S75k P10 / P5L5', 'S100k P10 / P5L5', 'COPX filled share S100k P10 / S25k P10'],
+  sizeRows
+    .filter((r) => String(r.groups).match(/G2|G3|G6/))
+    .map((r) => [
+      String(r.sid),
+      `${fmt(r['CANON net'] as number)} (${fmt(r['CANON COPX net'] as number)})`,
+      ...['25k', '50k', '75k', '100k'].map((z) => `${fmt(r[`CORE-S${z}-P10-L0 net`] as number)} / ${fmt(r[`CORE-S${z}-P5-L5 net`] as number)}`),
+      `${pct(r['CORE-S100k-P10-L0 COPX filled share'] as number)} / ${pct(r['CORE-S25k-P10-L0 COPX filled share'] as number)}`
+    ])
+);
+
+// annual marked P&L of the named rows and the COPX-free reference under canonical and causal scenarios
+h('Annual marked P&L (calendar years; Σ of close-to-close changes) — named rows, CANON vs causal scenarios');
+for (const sid of ['COPX+DE+GDX+ITB|selected@OFF', 'COPX|reference:P@OFF', 'DE+GDX+ITB+VGT|selected@single:D1:GDX:15', 'DE+DIS+GDX+ITB|selected@OFF']) {
+  const s = main.find((x) => x.sid === sid);
+
+  if (!s) continue;
+
+  const ids = ['CANON', 'UNB-S100k', 'CORE-S100k-P10-L0', 'CORE-S100k-P5-L5', 'CORE-S50k-P10-L0', 'CORE-S25k-P10-L0'].filter((id) => s.scenarios[id]);
+  const years = Object.keys(s.scenarios.CANON!.annualMarked).sort();
+
+  md.push(`**${sid}**\n`);
+  table(['scenario', ...years, 'total'], ids.map((id) => [id, ...years.map((y) => fmt(s.scenarios[id]!.annualMarked[y] ?? 0)), fmt(s.scenarios[id]!.net)]));
+}
+
+// representative order timelines (exports): per export case of CORE-S100k-P10-L0 — the median full fill, the worst fill
+// rate (a failed or partial order), the longest exit delay
+const exportDir = path.join(a04bResults, 'exports');
+const timelines: Record<string, unknown> = {};
+
+if (fs.existsSync(exportDir))
+  for (const f of fs.readdirSync(exportDir).filter((x) => x.endsWith('__CORE-S100k-P10-L0.json')).sort()) {
+    const e = readSealedA04B<{ sid: string; orders: { book: string; fillRate: number; end: string; firstFill: string | null; lastFill: string | null; decision: string; exitComplete: string | null; virtualExit: string | null; [k: string]: unknown }[] }>(path.join(exportDir, f));
+    const os = e.orders;
+    const full = os.filter((o) => o.end === 'filled').map((o) => ({ o, m: (Date.parse(`${o.lastFill}Z`) - Date.parse(`${o.decision}Z`)) / 60000 })).sort((a, b) => a.m - b.m);
+    const worst = [...os].sort((a, b) => a.fillRate - b.fillRate)[0];
+    const exitLong = os.filter((o) => o.exitComplete && o.virtualExit).map((o) => ({ o, m: (Date.parse(`${o.exitComplete}Z`) - Date.parse(`${o.virtualExit}Z`)) / 60000 })).sort((a, b) => b.m - a.m)[0];
+
+    timelines[e.sid] = { medianFull: full[Math.floor(full.length / 2)]?.o ?? null, worstFill: worst ?? null, longestExit: exitLong?.o ?? null, orders: os.length, ends: os.reduce((a: Record<string, number>, o) => ((a[o.end] = (a[o.end] ?? 0) + 1), a), {}) };
+  }
+fs.writeFileSync(path.join(OUT, 'timelines.json'), `${JSON.stringify(timelines, null, 1)}\n`);
 
 // ----- 8. funded-entry audit and the reproduction of A03's and A04's liquidity figures -----
 const auditFile = path.join(a04bResults, 'audit', 'funded-entries.json');
