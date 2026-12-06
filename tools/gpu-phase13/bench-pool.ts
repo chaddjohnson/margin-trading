@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { exportPoolDataset } from '../../src/gpu-backend/dataset.ts';
 import { GpuServer, type PoolTask } from '../../src/gpu-backend/client.ts';
 import { HostPipeline } from '../../src/gpu-backend/hostPipeline.ts';
+import { CAPACITY_STATUSES } from '../../src/gpu-backend/layout.ts';
 import { serverBinary, toolkitLib } from '../../src/gpu-backend/toolchain.ts';
 import { engineRuntime } from '../../src/gpu-backend/runtime.ts';
 import { cacheDir, repoRoot, writeJson } from '../../src/gpu-phase13/context.ts';
@@ -66,6 +67,10 @@ for (const N of sizes) {
   const taskSets = Object.fromEntries(
     modes.map((m) => [m, randomCappedPoolSubjects(t, n, 'BENCH-POOL', m, capMode).map((s): PoolTask => ({ k: s.key, pool: s.cand, options: {}, detail: false }))])
   ) as Record<string, PoolTask[]>;
+  // amendment A3: a capacity status (CAPACITY_STATUSES: trade, lot, fill or funding-log capacity) is not a failure. As the
+  // official path does (GpuPool, src/gpu-backend/pool.ts: capacity 512 · 2^level, at most four escalations), such a candidate
+  // is re-evaluated ON THE GPU at the next capacity level, inside the timed window; `failed` counts only a candidate whose
+  // status is still non-zero afterwards, and `capacityRetries` the re-evaluations.
   const runOnce = async (tasks: PoolTask[]) => {
     const t0 = performance.now();
     const p = await pipe.prepare(door, tasks, { returnTrades: false });
@@ -73,9 +78,25 @@ for (const N of sizes) {
     const raw = await server.submit(p);
     const t2 = performance.now();
     const r = await pipe.complete(p, raw, info.uuid, 'lean');
+    let capacityRetries = 0;
+    let pending = r.results.flatMap((x, i) => (CAPACITY_STATUSES.has(x.status) ? [i] : []));
+
+    for (let level = 1; pending.length > 0 && level <= 4; level++) {
+      const caps = 512 * 2 ** level;
+      const q = await pipe.prepare(
+        door,
+        pending.map((i) => tasks[i]!),
+        { returnTrades: false, tradeCapD1: caps, tradeCapG: caps, lotCap: caps, fundCap: caps * 4 }
+      );
+      const rr = await pipe.complete(q, await server.submit(q), info.uuid, 'lean');
+
+      capacityRetries += pending.length;
+      pending.forEach((i, j) => (r.results[i] = rr.results[j]!));
+      pending = pending.filter((i) => CAPACITY_STATUSES.has(r.results[i]!.status));
+    }
     const t3 = performance.now();
 
-    return { r, t0, t1, t2, t3 };
+    return { r, t0, t1, t2, t3, capacityRetries };
   };
 
   await runOnce(taskSets[modes[0]!]!); // warm-up (device buffers, JIT)
@@ -83,7 +104,7 @@ for (const N of sizes) {
     for (const m of modes) {
       const tasks = taskSets[m]!;
       const before = smi();
-      const { r, t0, t1, t2, t3 } = await runOnce(tasks);
+      const { r, t0, t1, t2, t3, capacityRetries } = await runOnce(tasks);
       const after = smi();
       const wall = (t3 - t0) / 1000;
 
@@ -93,6 +114,7 @@ for (const N of sizes) {
         rep,
         n: tasks.length,
         failed: r.results.filter((x) => x.status !== 0).length,
+        capacityRetries,
         emergencyBooks: r.results.reduce((a, x) => a + Object.keys(x.em).length, 0),
         wallSeconds: Math.round(wall * 1000) / 1000,
         encodeSeconds: Math.round(t1 - t0) / 1000,
