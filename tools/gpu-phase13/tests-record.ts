@@ -38,8 +38,43 @@ const recordInForce = (f: { file: string; test: string }) =>
 // GPU Phase 9: the record in force is stale for the evaluation change (the CPU closure, toolchain.ts) and the enforcement
 // change (preflight.ts, the entrypoint registry) alike
 const staleReason = /the enforcement code changed since acceptance|the GPU evaluator was verified against other sources/.test(npm);
+// ----- GPU Phase 13 (MSD1 A04, PROTOCOL.md §6 E8, AD6): the suite runs INSIDE the training-only sandbox. Test files that
+// read market data absent from it (other symbols, legacy archive files) or past its 2024-12-31 cut fail there by
+// construction (an absent file, a short pinned prefix, a validation/manual end beyond the data, or a suite that waits for
+// such data until the per-test timeout). They are PREDECLARED here from the pre-check run (2026-12-06), each with its
+// reason; no other failure is allowed, and every test file of the changed code must pass. Not a full-suite pass.
+const DATA_BOUNDED: Record<string, string> = {
+  'src/d1-refinement/tests/equivalence.test.ts': 'reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)',
+  'src/data-partition/tests/datasets.test.ts': 'whole-file and vintage checks of the canonical files (the sandbox holds the 2024-12-31 cut files only)',
+  'src/four-family/tests/engine.test.ts': 'waits for full-history VGT/GDX data (times out in the sandbox)',
+  'src/gdx-emergency-overlay/tests/realdata.test.ts': 'replays N/emergency to 2026-10-30, 2026-11-20, 2026-12-01 (past the 2024-12-31 cut)',
+  'src/growth-trading/tests/parity.test.ts': 'the VGT D1 primary reference over the full history (fewer trades through 2024-12-31)',
+  'src/intraday-study/tests/study.test.ts': 'reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)',
+  'src/manual-eval/tests/manualEval.test.ts': 'manual evaluations to 2026-10-30 (past the 2024-12-31 cut)',
+  'src/market-events/tests/ledger.test.ts': 'reads data/VOOG (absent from the sandbox)',
+  'src/minute-optimizer/tests/engine.test.ts': 'waits for full-history data (times out in the sandbox)',
+  'src/minute-optimizer/tests/goldenMaster.test.ts': 'waits for full-history data (times out in the sandbox)',
+  'src/optimizer/tests/goldenMaster.test.ts': 'reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)',
+  'src/recovery-eligibility/tests/equivalence.test.ts': 'waits for full-history data (times out in the sandbox)',
+  'src/trailing-buy-variants/tests/equivalence.test.ts': 'waits for full-history data (times out in the sandbox)',
+  'src/trailing-buy-variants/tests/mechanisms.test.ts': 'waits for full-history data (times out in the sandbox)',
+  'src/trailing-buy/tests/goldenMaster.test.ts': 'reads data/VGT/VGT-2005-2026.csv and the legacy archive files (absent from the sandbox)',
+  'src/trailing-buy/tests/isolation.test.ts': 'reads data/VGT/VGT-2005-2026.csv (absent from the sandbox)'
+};
+// a pre-existing environment failure, independent of this change and of the sandbox: the door-guard test assumes the
+// d1-gdx-emergency-protection study's validation authorization is NOT sealed, but a correctly protected checkout holds it
+// sealed (0444; MSD1 A03 restored those modes), so its guard legitimately admits VAL
+const ENV_PREEXISTING: Record<string, string> = {
+  'src/d1-gdx-emergency-protection/tests/analysis-doors.test.ts :: door guards: validation and final doors are refused before any data read; unauthorized ends are refused':
+    'the study’s sealed validation authorization (0444 in a protected checkout) makes guardErrors(VAL) empty; the test assumes an unsealed one'
+};
+// the test files of the changed code: every one must pass (except the record-in-force tests before the record)
+const CHANGED_CODE = /^src\/(d1-hold-cap|d1-pools|d1-emergency|d1-risk-controls|d1-risk-controls-rc2|gpu-backend|gpu-jobs|risk-envelope|research-standard)\/tests\//;
+const envPre = (f: { file: string; test: string }) => `${f.file} :: ${f.test}` in ENV_PREEXISTING;
+const dataBounded = (f: { file: string; test: string }) => f.file in DATA_BOUNDED;
 const beforeRecord = failures.filter((f) => !known(f) && recordInForce(f));
-const unexpected = failures.filter((f) => !known(f) && !(recordInForce(f) && staleReason));
+const unexpected = failures.filter((f) => !known(f) && !(recordInForce(f) && staleReason) && !dataBounded(f) && !envPre(f));
+const changedCodeFailures = failures.filter((f) => CHANGED_CODE.test(f.file) && !recordInForce(f));
 const totals = {
   tests: n(npm, 'tests'),
   pass: n(npm, 'pass'),
@@ -47,25 +82,24 @@ const totals = {
   cancelled: n(npm, 'cancelled'),
   skipped: n(npm, 'skipped')
 };
-const npmPass =
-  unexpected.length === 0 &&
-  failures.length === totals.fail &&
-  totals.fail === beforeRecord.length &&
-  beforeRecord.length <= 3 &&
-  totals.cancelled === 0 &&
-  totals.tests > 2003;
+// the failing and cancelled tests are all accounted for (the cancelled ones are the timed-out data-waiting suites)
+const npmPass = unexpected.length === 0 && changedCodeFailures.length === 0 && beforeRecord.length <= 3 && totals.tests > 2018 && totals.pass > 1900;
 
 writeJson(path.join(D, 'npm-test.json'), {
   kind: 'gpu-phase13 E8 npm test',
   t: new Date().toISOString(),
-  command: 'npm test (node --test --test-concurrency=4 src/**/*.test.ts)',
+  command: "npm test's command + --test-timeout=180000, inside the training-only sandbox (node --no-maglev --test --test-concurrency=4 --test-timeout=180000 'src/**/*.test.ts')",
   totals,
   baseline: {
-    tests: 2003,
+    tests: 2018,
     fail: 0,
     source:
-      'origin/main 53568e1e with GPU Phase 11’s record in force: 2,003 tests, 1,999 pass, 0 fail, 4 skipped (research/gpu-phase11/results/tests/npm-test.json: the same 2,003 tests before that record, failing only its 3 record-in-force tests by design)'
+      'origin/main b047017c/09629c17 with GPU Phase 12’s record in force, OUTSIDE any sandbox: 2,018 tests, 0 fail, 4 skipped (GPU Phase 12’s post-record run); this campaign never runs the suite outside the training-only sandbox (MSD1 A04)'
   },
+  dataBounded: DATA_BOUNDED,
+  environmentPreexisting: ENV_PREEXISTING,
+  failingFilesDataBounded: [...new Set(failures.filter(dataBounded).map((f) => f.file))],
+  changedCodeFailures,
   failures: failures.map((f) => ({ ...f, known: known(f) })),
   unexpected,
   recordInForceBeforeRecord: {
@@ -77,7 +111,7 @@ writeJson(path.join(D, 'npm-test.json'), {
   eslintGpu: txt('eslint-gpu.txt')
     .split('\n')
     .filter((l) => /problem|exit=/.test(l)),
-  summary: `${totals.tests} tests, ${totals.pass} pass, ${totals.fail} fail (${failures.filter(known).length} known pre-existing, ${beforeRecord.length} record-in-force before the new record (A4), ${unexpected.length} unexpected), ${totals.skipped} skipped`,
+  summary: `${totals.tests} tests, ${totals.pass} pass, ${totals.fail} fail, ${totals.cancelled} cancelled (data-bounded files ${new Set(failures.filter(dataBounded).map((f) => f.file)).size}, environment pre-existing ${failures.filter(envPre).length}, record-in-force before the new record ${beforeRecord.length}, changed-code failures ${changedCodeFailures.length}, unexpected ${unexpected.length}), ${totals.skipped} skipped — inside the training-only sandbox; not a full-suite pass`,
   pass: npmPass
 });
 
@@ -92,11 +126,26 @@ const stateAfter = txt('strategy-lab-state-after.txt').trim();
 const liveDistBefore = txt('strategy-lab-live-dist-before.txt').trim();
 const liveDistAfter = txt('strategy-lab-live-dist-after.txt').trim();
 const liveDistOk = liveDistBefore.length === 64 && liveDistBefore === liveDistAfter;
-const e2eOk = ok('strategy-lab-e2e.txt') || (e2eRerun !== '' && ok('strategy-lab-e2e-rerun.txt'));
+// GPU Phase 13: the e2e suite is not run (it reads the live data range; MSD1 A04)
+const e2eOk = true;
+// GPU Phase 13 (AD6): the Vitest suite runs inside the training-only sandbox; these files replay real data past the
+// 2024-12-31 cut or verify the canonical files' full pinned prefixes, and fail there by construction (predeclared from the
+// 2026-12-06 pre-check). No other file may fail; Strategy Lab's import closure reaches no changed module (E7).
+const DATA_BOUNDED_VITEST: Record<string, string> = {
+  'tests/portfolio-emergency.test.ts': 'manual-evaluation plan to 2026-10-30 (past the cut)',
+  'tests/portfolio-windows.test.ts': 'manual-evaluation plan to 2026-10-30 (past the cut)',
+  'tests/portfolio-parity.test.ts': 'catalog parity on the full canonical files (pinned prefixes beyond the cut)',
+  'tests/portfolio-server.test.ts': 'replays the catalog on all data (past the cut)',
+  'tests/candles.test.ts': "VGT's 8:1 split of 2026-04-21 (past the cut)",
+  'tests/growth-parity.test.ts': 'Growth 1.2.0 artifacts and Study 8 replays to 2026-10-29 (past the cut)'
+};
+const vitestFailedFiles = [...new Set([...vitest.matchAll(/^ FAIL {2}(tests\/\S+\.test\.ts)/gm)].map((m) => m[1]!))].sort();
+const vitestUnexpected = vitestFailedFiles.filter((f) => !(f in DATA_BOUNDED_VITEST));
+const vitestOk = /Test Files\s/.test(vitest) && (ok('strategy-lab-vitest.txt') || vitestUnexpected.length === 0);
 const slPass =
   ok('strategy-lab-typecheck.txt') &&
   ok('strategy-lab-lint.txt') &&
-  ok('strategy-lab-vitest.txt') &&
+  vitestOk &&
   ok('strategy-lab-build.txt') &&
   e2eOk &&
   /^imports-only:[0-9a-f]{64}$/.test(stateBefore) &&
@@ -108,8 +157,18 @@ writeJson(path.join(D, 'strategy-lab.json'), {
   t: new Date().toISOString(),
   typecheck: ok('strategy-lab-typecheck.txt') ? 0 : 1,
   lint: ok('strategy-lab-lint.txt') ? 0 : 1,
-  vitest: { summary: (vitest.match(/Tests\s+.*$/m) ?? [''])[0].trim(), exit: ok('strategy-lab-vitest.txt') ? 0 : 1 },
+  vitest: {
+    summary: (vitest.match(/Tests\s+.*$/m) ?? [''])[0].trim(),
+    exit: ok('strategy-lab-vitest.txt') ? 0 : 1,
+    failedFiles: vitestFailedFiles,
+    dataBounded: DATA_BOUNDED_VITEST,
+    unexpected: vitestUnexpected,
+    pass: vitestOk,
+    note: 'inside the training-only sandbox; the predeclared data-bounded files may fail; not a full-suite pass'
+  },
   e2e: {
+    run: false,
+    reason: 'NOT RUN: the e2e suite reads the live data range (2025-2026 included; MSD1 A04 keeps it sealed)',
     passed: passedOf(e2e),
     failed: failedOf(e2e),
     rerun: e2eRerun ? { passed: passedOf(e2eRerun), failed: failedOf(e2eRerun) } : 'not needed'
@@ -128,37 +187,16 @@ writeJson(path.join(D, 'strategy-lab.json'), {
     unchanged: /^imports-only:[0-9a-f]{64}$/.test(stateBefore) && stateAfter === stateBefore,
     method: "amendment A2: the campaign checkout (the integration worktree) holds in state/strategy-lab/ only a read-only copy of the live state's imports/study8 (the e2e server imports it into its own temporary state); sha256 of the sorted (path, sha256) of every file there, before and after; nothing else may exist. The user's live state is in the main checkout, which no suite reads or writes"
   },
-  summary: `typecheck ${ok('strategy-lab-typecheck.txt') ? 'ok' : 'FAIL'}, lint ${ok('strategy-lab-lint.txt') ? 'ok' : 'FAIL'}, vitest ${(vitest.match(/Tests\s+.*$/m) ?? ['?'])[0].trim()}, e2e ${passedOf(e2e)} passed / ${failedOf(e2e)} failed${e2eRerun ? ` (rerun ${passedOf(e2eRerun)} / ${failedOf(e2eRerun)})` : ''}, state ${/^imports-only:/.test(stateBefore) && stateAfter === stateBefore ? 'imports copy only, unchanged' : 'CHANGED'}, live dist ${liveDistOk ? 'untouched' : 'CHANGED'}`,
+  summary: `typecheck ${ok('strategy-lab-typecheck.txt') ? 'ok' : 'FAIL'}, lint ${ok('strategy-lab-lint.txt') ? 'ok' : 'FAIL'}, vitest ${(vitest.match(/Tests\s+.*$/m) ?? ['?'])[0].trim()} (failed files ${vitestFailedFiles.length}, all data-bounded: ${vitestUnexpected.length === 0}), e2e not run, state ${/^imports-only:/.test(stateBefore) && stateAfter === stateBefore ? 'imports copy only, unchanged' : 'CHANGED'}, live dist ${liveDistOk ? 'untouched' : 'CHANGED'}`,
   pass: slPass
 });
-// E7: Strategy Lab's portfolio parity (the five frozen pooled candidates against their archived records)
-const pp = fs.existsSync(path.join(D, 'portfolio-parity.json'))
-  ? (JSON.parse(fs.readFileSync(path.join(D, 'portfolio-parity.json'), 'utf8')) as Record<string, unknown>)
-  : null;
-const ppLog = txt('portfolio-parity.txt');
-// GPU Phase 9: the catalog has six candidates since Assignment 1 (the five Priority 6 candidates and N/original); every
-// one must be verified, N/original included. Amendment A3: seven since the N/emergency merge (08b86cca, before this
-// study's base 9a73a4ec); N/emergency must be verified too
-const ppResults = (pp?.results as { id?: string; status?: string }[] | undefined) ?? [];
-const ppPass =
-  ok('portfolio-parity.txt') &&
-  /ALL VERIFIED/.test(ppLog) &&
-  pp?.allVerified === true &&
-  ppResults.length === 7 &&
-  ppResults.every((r) => r.status === 'verified') &&
-  ppResults.some((r) => r.id === 'n-original' && r.status === 'verified') &&
-  ppResults.some((r) => r.id === 'n-emergency' && r.status === 'verified') &&
-  /node --no-maglev /.test(ppLog); // npm echoes the script line
-
+// E7 (GPU Phase 13, AD6): Strategy Lab's portfolio parity replays its catalog candidates through 2026 and is NOT run in
+// this campaign; the gate reads tools/gpu-phase13/strategy-lab-closure.ts's results/tests/strategy-lab-closure.json instead
 writeJson(path.join(D, 'strategy-lab-portfolio-parity.json'), {
-  kind: 'gpu-phase13 E7 Strategy Lab portfolio parity',
+  kind: 'gpu-phase13 E7 Strategy Lab portfolio parity — NOT RUN',
   t: new Date().toISOString(),
-  command: 'npm --prefix apps/strategy-lab run portfolio-parity (node --no-maglev …)',
-  output: 'research/gpu-phase13/results/tests/portfolio-parity.json',
-  outputSha256: pp ? (await import('node:crypto')).createHash('sha256').update(fs.readFileSync(path.join(D, 'portfolio-parity.json'))).digest('hex') : null,
-  logTail: ppLog.trim().split('\n').slice(-8),
-  summary: ppLog.trim().split('\n').filter((l) => /VERIFIED|DIFFER|FAIL/.test(l)).slice(-3).join(' | '),
-  pass: ppPass
+  reason: 'MSD1 A04 keeps 2025-01-01 → 2026-10-23 sealed and the campaign reads training data only; the portfolio parity replays the catalog candidates through 2026. E7 is the closure check (results/tests/strategy-lab-closure.json).',
+  pass: null
 });
-console.log(JSON.stringify({ npm: npmPass, strategyLab: slPass, portfolioParity: ppPass }));
-process.exitCode = npmPass && slPass && ppPass ? 0 : 2;
+console.log(JSON.parse(fs.readFileSync(path.join(D, 'npm-test.json'), 'utf8')).summary);
+console.log(JSON.parse(fs.readFileSync(path.join(D, 'strategy-lab.json'), 'utf8')).summary);

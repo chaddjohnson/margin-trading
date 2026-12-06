@@ -434,14 +434,14 @@ for (const [name, file, min] of [
     s ? `minutes ${minutes.toFixed(1)}, failures ${s.failures.length}, parity ${s.parity.samples}/${s.parity.mismatches}, repeat ${s.repeat.checks}/${s.repeat.mismatches}` : 'missing'
   );
   const g = R('sustained/p1/summary.json');
-  const t = read<{ pass: boolean; finished: string | null; started: string; binarySha256: string; failures: unknown[]; parity: { samples: number; mismatches: number }; repeat: { checks: number; mismatches: number }; evaluations: number; byDoor: Record<string, unknown> }>(g);
+  const t = read<{ pass: boolean; finished: string | null; started: string; binarySha256: string; failures: unknown[]; parity: { samples: number; mismatches: number }; repeat: { checks: number; mismatches: number }; evaluations: number; byDoor: Record<string, unknown>; cap?: { roundsMixed: number; roundsOff: number; cappedTasks: number } }>(g);
   const tm = t?.finished ? (Date.parse(t.finished) - Date.parse(t.started)) / 60000 : 0;
 
   gate(
     'A6 bounded reliability run (p1, the FIVE-BOOK POOL process of Mode A: real D19–D24 doors, every mix, every second door cycle with per-book caps; no failure, CPU parity samples, repeatability)',
     g,
-    !!t && t.pass && tm >= 30 && tm <= 75 && t.binarySha256 === binarySha && t.failures.length === 0 && t.parity.samples > 0 && t.parity.mismatches === 0 && t.repeat.checks > 0 && t.repeat.mismatches === 0 && Object.keys(t.byDoor).length === 4,
-    t ? `minutes ${tm.toFixed(1)}, evaluations ${t.evaluations}, parity ${t.parity.samples}/${t.parity.mismatches}, repeat ${t.repeat.checks}/${t.repeat.mismatches}` : 'missing'
+    !!t && t.pass && tm >= 30 && tm <= 75 && t.binarySha256 === binarySha && t.failures.length === 0 && t.parity.samples > 0 && t.parity.mismatches === 0 && t.repeat.checks > 0 && t.repeat.mismatches === 0 && Object.keys(t.byDoor).length === 4 && (t.cap?.roundsMixed ?? 0) > 0 && (t.cap?.roundsOff ?? 0) > 0 && (t.cap?.cappedTasks ?? 0) > 0,
+    t ? `minutes ${tm.toFixed(1)}, evaluations ${t.evaluations}, parity ${t.parity.samples}/${t.parity.mismatches}, repeat ${t.repeat.checks}/${t.repeat.mismatches}, cap rounds mixed/off ${t.cap?.roundsMixed}/${t.cap?.roundsOff}, capped subjects ${t.cap?.cappedTasks}` : 'missing'
   );
 }
 

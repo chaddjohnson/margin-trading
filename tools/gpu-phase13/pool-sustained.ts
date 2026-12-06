@@ -90,6 +90,8 @@ const S = {
   evaluations: 0,
   parity: { samples: 0, mismatches: 0, cpuRefused: 0, gpuRefused: 0, examples: [] as unknown[] },
   repeat: { checks: 0, tasks: 0, mismatches: 0 },
+  // gpu-phase13: the cap mode of the rounds (alternating by door cycle) and the capped subjects evaluated
+  cap: { roundsMixed: 0, roundsOff: 0, cappedTasks: 0 },
   failures: [] as { t: string; round: number; error: string }[],
   screen: { rounds: 0, tasks: 0 },
   engineRefusals: [] as { t: string; round: number; door: string; mix: string; k: string; gpu: string; cpu: string }[],
@@ -259,14 +261,17 @@ while (Date.now() < deadline) {
 
     S.rounds++;
     S.evaluations += tasks.length;
+    if (capMode === 'mixed') S.cap.roundsMixed++;
+    else S.cap.roundsOff++;
+    S.cap.cappedTasks += tasks.filter((x) => !!x.pool.cap).length;
 
     const b = (S.byDoor[spec.name] ??= { rounds: 0, evaluations: 0, seconds: 0 });
 
     b.rounds++;
     b.evaluations += tasks.length;
     b.seconds = Math.round((b.seconds + secs) * 10) / 10;
-    fs.appendFileSync(roundsFile, `${JSON.stringify({ t: new Date().toISOString(), round, door: spec.name, symbols: spec.symbols, tie: t.tieOrder, mix: mixName, tasks: tasks.length, seconds: Math.round(secs * 10) / 10, evPerS: Math.round(tasks.length / secs) })}\n`);
-    log(`round ${round} ${spec.name} ${mixName}: ${tasks.length} in ${secs.toFixed(1)} s; parity ${S.parity.samples}/${S.parity.mismatches} mismatches; repeat ${S.repeat.tasks}/${S.repeat.mismatches}`);
+    fs.appendFileSync(roundsFile, `${JSON.stringify({ t: new Date().toISOString(), round, door: spec.name, symbols: spec.symbols, tie: t.tieOrder, mix: mixName, capMode, tasks: tasks.length, seconds: Math.round(secs * 10) / 10, evPerS: Math.round(tasks.length / secs) })}\n`);
+    log(`round ${round} ${spec.name} ${mixName} cap ${capMode}: ${tasks.length} in ${secs.toFixed(1)} s; parity ${S.parity.samples}/${S.parity.mismatches} mismatches; repeat ${S.repeat.tasks}/${S.repeat.mismatches}`);
     save();
   }
   await ref.close();
@@ -276,7 +281,7 @@ while (Date.now() < deadline) {
 clearInterval(tele);
 await server.close();
 S.finished = new Date().toISOString();
-S.pass = S.failures.length === 0 && S.parity.mismatches === 0 && S.repeat.mismatches === 0 && S.rounds > 0 && S.repeat.checks > 0;
+S.pass = S.failures.length === 0 && S.parity.mismatches === 0 && S.repeat.mismatches === 0 && S.rounds > 0 && S.repeat.checks > 0 && S.cap.roundsMixed > 0 && S.cap.cappedTasks > 0;
 save();
 log(`${S.pass ? 'PASS' : 'FAIL'}: ${S.rounds} rounds, ${S.evaluations} evaluations, parity ${S.parity.samples} samples (${S.parity.mismatches} mismatches), repeat ${S.repeat.tasks} (${S.repeat.mismatches})`);
 process.exitCode = S.pass ? 0 : 2;
