@@ -81,11 +81,14 @@ const extra = rows
   .filter((r) => r.phase7Dataset === null)
   .map((r) => ({ ...r, acceptedForDoor: [...(accepted.get(r.door) ?? [])], identical: accepted.get(r.door)?.size === 1 && accepted.get(r.door)!.has(r.dataset) }));
 const binaries = [...new Set([...rows, ...syntheticRuns].map((r) => r.binarySha256))];
+// gpu-phase13 amendment A2: PROTOCOL.md §6 gate D1's counts — 31 named legacy real-data runs and 29 emergency real-data
+// runs, no FULL (AD3: Phase 12's 38 and 34 included FULL-* and E-2025*, which this study does not run); = accept.ts's D1 gate
 const pass =
-  named.length === 38 &&
+  named.length === 31 &&
   named.every((r) => r.identical) &&
-  extra.length > 0 &&
+  extra.length === 29 &&
   extra.every((r) => r.identical) &&
+  !rows.some((r) => r.door === 'FULL') &&
   binaries.length === 1 &&
   engineRuntime().maglev === 'disabled';
 
