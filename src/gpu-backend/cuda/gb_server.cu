@@ -359,6 +359,9 @@ static std::string admitLegacy(const GbCandIn& c, const GbBatchHeader& h, uint32
     return std::string("U") + m;
   }
   if (c.features & F_D1_POOL) return "Ua legacy candidate carries the D1-pool capability bit";
+  if (c.features & F_D1_HOLD_CAP) return "Ua legacy candidate carries the unconditional-maximum-hold bit (D1-only pools only)";
+  for (int b = 0; b < 2; b++)
+    if (c.d1[b].capDays != 0) return "Fthe legacy topology has no unconditional maximum hold";
   if (c.first != 0 && c.first != 1) return "Fbad tie order";
   for (int b = 0; b < 4; b++) if (c.tie[b] < 0 || c.tie[b] > 3) return "Fbad tie order entry";
   if (c.blackoutN < 0 || c.periodN < 0 || c.periodN > GB_MAX_PERIODS || c.blackoutOff < 0 || c.periodOff < 0 ||
@@ -394,8 +397,11 @@ static std::string admitPool(const GbPoolIn& c, const GbBatchHeader& h, uint32_t
       if (c.tie[b] < 0 || c.tie[b] >= (int)c.nBooks || tied[c.tie[b]]) return "Fthe tie order is not a permutation of the books";
       tied[c.tie[b]] = true;
       if ((c.present[b] != 0 && c.present[b] != 1) || (c.present[b] != 0) != (c.d1[b].enabled != 0)) return "Fpresent books differ from enabled books";
+      if (c.d1[b].capDays < 0 || c.d1[b].capDays > GB_CAP_MAX_DAYS) return "Fa book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS";
+      if (c.d1[b].capDays != 0 && !(c.features & F_D1_HOLD_CAP)) return "Ua capped book without the unconditional-maximum-hold capability bit";
+      if (c.d1[b].capDays != 0 && !c.present[b]) return "Fa cap on a disabled book";
       if (c.present[b]) { nPresent++; expectD1++; }
-    } else if (c.sym[b] != -1 || c.tie[b] != -1 || c.present[b] != 0 || c.d1[b].enabled != 0)
+    } else if (c.sym[b] != -1 || c.tie[b] != -1 || c.present[b] != 0 || c.d1[b].enabled != 0 || c.d1[b].capDays != 0)
       return "Fa slot beyond the candidate's books is not empty";
   }
   if (nPresent < 1) return "Fa D1 pool candidate without an enabled book";

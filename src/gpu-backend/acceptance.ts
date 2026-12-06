@@ -84,10 +84,23 @@ export interface PoolCapability {
   candidateVersion: number;
   protocolVersion: number;
   datasetVersion: number;
+  // the optional unconditional maximum hold per book (GPU Phase 13, protocol v7): the EXPLICIT accepted capability.
+  // Absent (every earlier record): the record accepts no cap, and the gate refuses every pool domain that reaches one
+  holdCap?: HoldCapCapability;
 }
 
-// Why the record does not accept a D1-only pool of `books` books (null = accepted)
-export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number): string | null => {
+export interface HoldCapCapability {
+  kind: 'unconditional maximum hold';
+  version: number; // the cap configuration's version (src/d1-hold-cap/config.ts CAP_VERSION)
+  minDays: number;
+  maxDays: number;
+  modes: ('off' | 'fixed' | 'search')[];
+  topologies: 'd1-only pools';
+}
+
+// Why the record does not accept a D1-only pool of `books` books (null = accepted); `reachesCap`: the pool domain can
+// reach the unconditional maximum hold (its features carry F_D1_HOLD_CAP)
+export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number, reachesCap = false): string | null => {
   const c = r?.poolCapability;
 
   if (!c)
@@ -96,6 +109,19 @@ export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number)
     return 'the acceptance record carries a malformed pool capability';
   if (!c.sizes.includes(books) || books > c.maxBooks)
     return `a D1-only pool of ${books} book(s) is outside the accepted capability (sizes ${c.sizes.join(', ')}, maximum ${c.maxBooks})`;
+  if (reachesCap) {
+    const h = c.holdCap;
+
+    if (!h)
+      return 'the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)';
+    if (
+      h.kind !== 'unconditional maximum hold' ||
+      !Number.isInteger(h.minDays) ||
+      !Number.isInteger(h.maxDays) ||
+      !Array.isArray(h.modes)
+    )
+      return 'the acceptance record carries a malformed unconditional-maximum-hold capability';
+  }
   return null;
 };
 

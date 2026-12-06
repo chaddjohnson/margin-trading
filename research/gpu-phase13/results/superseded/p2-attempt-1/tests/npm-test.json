@@ -1,0 +1,245 @@
+{
+ "kind": "gpu-phase13 E8 npm test",
+ "t": "2026-12-06T13:38:01.546Z",
+ "command": "npm test's command + --test-timeout=180000, inside the training-only sandbox (node --no-maglev --test --test-concurrency=4 --test-timeout=180000 'src/**/*.test.ts')",
+ "totals": {
+  "tests": 2037,
+  "pass": 1945,
+  "fail": 18,
+  "cancelled": 28,
+  "skipped": 46
+ },
+ "baseline": {
+  "tests": 2018,
+  "fail": 0,
+  "source": "origin/main b047017c/09629c17 with GPU Phase 12’s record in force, OUTSIDE any sandbox: 2,018 tests, 0 fail, 4 skipped (GPU Phase 12’s post-record run); this campaign never runs the suite outside the training-only sandbox (MSD1 A04)"
+ },
+ "dataBounded": {
+  "src/d1-refinement/tests/equivalence.test.ts": "reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)",
+  "src/data-partition/tests/datasets.test.ts": "whole-file and vintage checks of the canonical files (the sandbox holds the 2024-12-31 cut files only)",
+  "src/four-family/tests/engine.test.ts": "waits for full-history VGT/GDX data (times out in the sandbox)",
+  "src/gdx-emergency-overlay/tests/realdata.test.ts": "replays N/emergency to 2026-10-30, 2026-11-20, 2026-12-01 (past the 2024-12-31 cut)",
+  "src/growth-trading/tests/parity.test.ts": "the VGT D1 primary reference over the full history (fewer trades through 2024-12-31)",
+  "src/intraday-study/tests/study.test.ts": "reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)",
+  "src/manual-eval/tests/manualEval.test.ts": "manual evaluations to 2026-10-30 (past the 2024-12-31 cut)",
+  "src/market-events/tests/ledger.test.ts": "reads data/VOOG (absent from the sandbox)",
+  "src/minute-optimizer/tests/engine.test.ts": "waits for full-history data (times out in the sandbox)",
+  "src/minute-optimizer/tests/goldenMaster.test.ts": "waits for full-history data (times out in the sandbox)",
+  "src/optimizer/tests/goldenMaster.test.ts": "reads data/archive/legacy-research-inputs/VGT (absent from the sandbox)",
+  "src/recovery-eligibility/tests/equivalence.test.ts": "waits for full-history data (times out in the sandbox)",
+  "src/trailing-buy-variants/tests/equivalence.test.ts": "waits for full-history data (times out in the sandbox)",
+  "src/trailing-buy-variants/tests/mechanisms.test.ts": "waits for full-history data (times out in the sandbox)",
+  "src/trailing-buy/tests/goldenMaster.test.ts": "reads data/VGT/VGT-2005-2026.csv and the legacy archive files (absent from the sandbox)",
+  "src/trailing-buy/tests/isolation.test.ts": "reads data/VGT/VGT-2005-2026.csv (absent from the sandbox)"
+ },
+ "environmentPreexisting": {
+  "src/d1-gdx-emergency-protection/tests/analysis-doors.test.ts :: door guards: validation and final doors are refused before any data read; unauthorized ends are refused": "the study’s sealed validation authorization (0444 in a protected checkout) makes guardErrors(VAL) empty; the test assumes an unsealed one"
+ },
+ "failingFilesDataBounded": [
+  "src/d1-refinement/tests/equivalence.test.ts",
+  "src/data-partition/tests/datasets.test.ts",
+  "src/four-family/tests/engine.test.ts",
+  "src/gdx-emergency-overlay/tests/realdata.test.ts",
+  "src/growth-trading/tests/parity.test.ts",
+  "src/intraday-study/tests/study.test.ts",
+  "src/manual-eval/tests/manualEval.test.ts",
+  "src/market-events/tests/ledger.test.ts",
+  "src/minute-optimizer/tests/engine.test.ts",
+  "src/minute-optimizer/tests/goldenMaster.test.ts",
+  "src/optimizer/tests/goldenMaster.test.ts",
+  "src/recovery-eligibility/tests/equivalence.test.ts",
+  "src/trailing-buy-variants/tests/equivalence.test.ts",
+  "src/trailing-buy-variants/tests/mechanisms.test.ts",
+  "src/trailing-buy/tests/goldenMaster.test.ts",
+  "src/trailing-buy/tests/isolation.test.ts"
+ ],
+ "changedCodeFailures": [],
+ "failures": [
+  {
+   "file": "src/d1-gdx-emergency-protection/tests/analysis-doors.test.ts",
+   "test": "door guards: validation and final doors are refused before any data read; unauthorized ends are refused",
+   "known": false
+  },
+  {
+   "file": "src/d1-refinement/tests/equivalence.test.ts",
+   "test": "equivalence with the recovery-eligibility engine",
+   "known": false
+  },
+  {
+   "file": "src/data-partition/tests/datasets.test.ts",
+   "test": "every recorded vintage of a present canonical file is a verified byte prefix of it (the latest is the whole file)",
+   "known": false
+  },
+  {
+   "file": "src/four-family/tests/engine.test.ts",
+   "test": "no lookahead through the data",
+   "known": false
+  },
+  {
+   "file": "src/four-family/tests/engine.test.ts",
+   "test": "worker threads",
+   "known": false
+  },
+  {
+   "file": "src/four-family/tests/engine.test.ts",
+   "test": "quantization",
+   "known": false
+  },
+  {
+   "file": "src/gdx-emergency-overlay/tests/realdata.test.ts",
+   "test": "research window: N/emergency = the sealed study row, N/original (OFF) = its sealed figures; sealed-form detail hashes",
+   "known": false
+  },
+  {
+   "file": "src/gdx-emergency-overlay/tests/realdata.test.ts",
+   "test": "custom endpoint inside the November episode: the restriction is open at the end; the shorter run is a causal prefix",
+   "known": false
+  },
+  {
+   "file": "src/gdx-emergency-overlay/tests/realdata.test.ts",
+   "test": "an isolated (cold-start) window runs flat from its first session with the overlay",
+   "known": false
+  },
+  {
+   "file": "src/gpu-backend/tests/enforcement.test.ts",
+   "test": "the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not",
+   "known": false
+  },
+  {
+   "file": "src/gpu-backend/tests/policy.test.ts",
+   "test": "MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)",
+   "known": false
+  },
+  {
+   "file": "src/growth-trading/tests/parity.test.ts",
+   "test": "B1 (VGT D1 primary alone): every trade and both drawdowns identical",
+   "known": false
+  },
+  {
+   "file": "src/intraday-study/tests/study.test.ts",
+   "test": "match the hashes recorded when the study started, except the recorded post-study changes",
+   "known": false
+  },
+  {
+   "file": "src/manual-eval/tests/manualEval.test.ts",
+   "test": "FULL is the recorded historical input; N/original replays to its sealed figures on it",
+   "known": false
+  },
+  {
+   "file": "src/manual-eval/tests/manualEval.test.ts",
+   "test": "all available data: the run equals FULL decision for decision through 2026-10-30; the newer sessions only follow",
+   "known": false
+  },
+  {
+   "file": "src/market-events/tests/ledger.test.ts",
+   "test": "the shipped ledger is rebuilt byte for byte from its stored issuer snapshot",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "the decision price is the 15:58 minute close",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "no look-ahead",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "cutoffs and boundaries",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "extra execution costs",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "quantization and identity",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/engine.test.ts",
+   "test": "determinism",
+   "known": false
+  },
+  {
+   "file": "src/minute-optimizer/tests/goldenMaster.test.ts",
+   "test": "golden master",
+   "known": false
+  },
+  {
+   "file": "src/optimizer/tests/goldenMaster.test.ts",
+   "test": "is identical on the repository VGT file through 2023 at the defaults",
+   "known": false
+  },
+  {
+   "file": "src/recovery-eligibility/tests/equivalence.test.ts",
+   "test": "equivalence with the trailing-buy-variants engine (every mechanism off)",
+   "known": false
+  },
+  {
+   "file": "src/research-standard/tests/preflight.test.ts",
+   "test": "every study that declares an adoption passes the preflight",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy-variants/tests/equivalence.test.ts",
+   "test": "mechanisms off: the variants engine is the four-family engine",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy-variants/tests/mechanisms.test.ts",
+   "test": "degenerate mechanism settings equal the base on the real research data",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy/tests/goldenMaster.test.ts",
+   "test": "checked-in settings",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy/tests/goldenMaster.test.ts",
+   "test": "brief settings",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy/tests/goldenMaster.test.ts",
+   "test": "warm start from 2014 (history before it available) trades exactly as the cold start",
+   "known": false
+  },
+  {
+   "file": "src/trailing-buy/tests/isolation.test.ts",
+   "test": "development studies hold no bar after the development end, and cannot score the holdout",
+   "known": false
+  }
+ ],
+ "unexpected": [],
+ "recordInForceBeforeRecord": {
+  "tests": [
+   {
+    "file": "src/gpu-backend/tests/enforcement.test.ts",
+    "test": "the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not"
+   },
+   {
+    "file": "src/gpu-backend/tests/policy.test.ts",
+    "test": "MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)"
+   },
+   {
+    "file": "src/research-standard/tests/preflight.test.ts",
+    "test": "every study that declares an adoption passes the preflight"
+   }
+  ],
+  "staleReason": true,
+  "rule": "amendment A4: accepted only with the stale-enforcement reason; rerun after the new record must pass (results/tests/record-in-force-after.txt)"
+ },
+ "rootTsc": "exit 0",
+ "eslintGpu": [
+  "✖ 10 problems (0 errors, 10 warnings)",
+  "exit=0"
+ ],
+ "summary": "2037 tests, 1945 pass, 18 fail, 28 cancelled (data-bounded files 16, environment pre-existing 1, record-in-force before the new record 3, changed-code failures 0, unexpected 0), 46 skipped — inside the training-only sandbox; not a full-suite pass",
+ "pass": true
+}

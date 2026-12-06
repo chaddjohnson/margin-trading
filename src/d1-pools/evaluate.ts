@@ -3,13 +3,16 @@
 // poolKernelD1N) mirrors and the parity suites compare with. Nothing here implements a trading rule:
 //   - each enabled book is RC 2's virtual D1 book on its own symbol (src/d1-risk-controls-rc2/book.ts runD1BookRc2) or,
 //     with an emergency policy, the sealed study's runD1BookEmergency (src/d1-gdx-emergency-protection/book.ts,
-//     byte-identical) — exactly the substitution src/d1-emergency/evaluate.ts makes for the two engine slots; the
+//     byte-identical) — exactly the substitution src/d1-emergency/evaluate.ts makes for the two engine slots; a book
+//     whose unconditional maximum hold is ON (MSD1 A04, GPU Phase 13) is run by src/d1-hold-cap/book.ts runD1BookCap
+//     (those same books, extended by the cap's precedence at the open; an OFF book never reaches it); the
 //     symbol is only a label inside the D1 engine; books never see funding (refusals never feed back), so each book's
 //     state (setups, continuation, gate, restriction, episode low, counters) is its own;
 //   - the pool is runPoolN (src/d1-pools/pool.ts: runPool's policy, generalized) on the door's common calendar;
 //   - the records are Priority 3's compact record (src/vg-d1-growth-joint/evaluate.ts recordOf) and the detailed inputs
 //     (src/vg-l0-risk-families/evaluate.ts riskInputsOf) generalized from the four fixed books to the topology's books,
-//     plus RC 2's per-book counters (rc) and the emergency counters of each ON book (em) built by Phase 11's constructors;
+//     plus RC 2's per-book counters (rc) and the emergency counters of each ON book (em) built by Phase 11's constructors,
+//     and — only for a candidate with a cap — the cap counters of each capped book (cap, src/d1-hold-cap/evaluate.ts);
 //   - the risk envelope is the unchanged src/vg-l0-risk-metrics functions (toLedger, portfolioPath, bankedDrawdown,
 //     tradeRisk) on the pool's lots.
 // Unsupported combinations are refused before any data are read (config.ts poolSupportErrors; a book whose symbol the
@@ -24,6 +27,9 @@ import { indexOnOrAfter } from '../vg-d1-growth-joint/data.ts';
 import { type RcLog2, runD1BookRc2 } from '../d1-risk-controls-rc2/book.ts';
 import { type EmergencyLog, runD1BookEmergency } from '../d1-gdx-emergency-protection/book.ts';
 import { type EmLite, emLite, rcLite } from '../d1-emergency/evaluate.ts';
+import { capDaysOf } from '../d1-hold-cap/config.ts';
+import { runD1BookCap } from '../d1-hold-cap/book.ts';
+import { type CapLite, capOfRun } from '../d1-hold-cap/evaluate.ts';
 import type { LotRow, OpenLot, RcLite, RiskInputs } from '../vg-l0-risk-families/evaluate.ts';
 import { toLedger } from '../vg-l0-risk-metrics/engine.ts';
 import { bankedDrawdown, portfolioPath, tradeRisk } from '../vg-l0-risk-metrics/metrics.ts';
@@ -114,13 +120,16 @@ export const booksOfPool = (
     const armStart = o.d1Arm === 'native' ? indexOnOrAfter(door, '2017-06-15') : 0;
     const controls = c.controls?.[b];
     const policy = c.emergency?.books[b] ?? null;
+    const capDays = capDaysOf(c.cap, b);
     const grid = c.d1[b]!;
     const opts = { armStart, accountingStart: 0, endIndex: end, friction: fr };
     const make = (): VBookN =>
-      (policy === null
-        ? runD1BookRc2(sd.ds, s as never, grid, controls, opts)
-        : runD1BookEmergency(sd.ds, s as never, grid, controls, policy, opts)) as unknown as VBookN;
-    const key = `${fr.costBps}|${fr.rate}|${fr.stopFill}|${fr.stopSlippageBps}|${armStart}|${JSON.stringify(grid)}|${JSON.stringify(controls ?? null)}|${JSON.stringify(policy)}`;
+      (capDays !== null
+        ? runD1BookCap(sd.ds, s as never, grid, controls, policy, capDays, opts)
+        : policy === null
+          ? runD1BookRc2(sd.ds, s as never, grid, controls, opts)
+          : runD1BookEmergency(sd.ds, s as never, grid, controls, policy, opts)) as unknown as VBookN;
+    const key = `${fr.costBps}|${fr.rate}|${fr.stopFill}|${fr.stopSlippageBps}|${armStart}|${JSON.stringify(grid)}|${JSON.stringify(controls ?? null)}|${JSON.stringify(policy)}${capDays !== null ? `|cap:${capDays}` : ''}`;
 
     out.push(ro.cache === false ? make() : cached(sd, key, make));
   }
@@ -204,6 +213,7 @@ export interface PoolRec {
   sessions: number;
   rc: Record<string, RcLite>; // RC 2's counters of each enabled book
   em: Record<string, EmLite>; // the emergency counters of each book with a policy
+  cap?: Record<string, CapLite>; // the cap counters of each book with a cap (present only when the candidate has one)
 }
 
 export type PoolDRec = PoolRec & { risk: RiskInputs };
@@ -349,7 +359,8 @@ export const recordOfPool = (
     virtual,
     sessions: door.sessions,
     rc,
-    em
+    em,
+    ...(c.cap ? { cap: capOfRun(c.cap, r.lots) } : {})
   };
 };
 

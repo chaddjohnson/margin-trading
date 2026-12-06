@@ -1,12 +1,15 @@
 # GPU evaluator — operations guide
 
 How to build, verify, run and troubleshoot the CUDA evaluator on Apollo (RTX 5090). Acceptance status: see
-`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-12-04 written by `research/gpu-phase12/` —
-D1-only shared-capital pools of up to five distinct securities as an explicit capability (`poolCapability` maxBooks 5,
-every book with its own phenotype and emergency policy OFF / fixed / searchable; protocol v6 `F_D1_POOL`, dataset v3;
-usage [D1_POOLS.md](D1_POOLS.md)), a full checklist §2 cycle on its own binary `research/gpu-phase12/build/gb12`
-`0b5828e7…`, record `16ca0f29…`, every real-data door's legacy GPU dataset equal to Phase 9's; it supersedes
-`research/gpu-phase11/` — the per-D1-book emergency principal-loss protection (protocol v5, `F_D1_EMERGENCY`; usage
+`config/gpu-backend/acceptance.json` (schema 2; on `main` since 2026-12-06 written by `research/gpu-phase13/` —
+the optional unconditional maximum hold per D1-pool book as an explicit capability (`poolCapability.holdCap`: per book
+OFF / fixed / searchable, 1–3,650 calendar days, D1-only pools only; protocol v7 `F_D1_HOLD_CAP`; usage
+[D1_POOLS.md](D1_POOLS.md) §8), a full checklist §2 cycle on development data only (MSD1 A04's training-only sandbox)
+on its own binary `research/gpu-phase13/build/gb13` `376a4dc5…`, record `50f66897…`, every development door's legacy
+GPU dataset equal to Phase 9's; it supersedes `research/gpu-phase12/` — D1-only shared-capital pools of up to five
+distinct securities as an explicit capability (`poolCapability` maxBooks 5, every book with its own phenotype and
+emergency policy OFF / fixed / searchable; protocol v6 `F_D1_POOL`, dataset v3) on `research/gpu-phase12/build/gb12`
+`0b5828e7…`, record `16ca0f29…` — which superseded `research/gpu-phase11/` — the per-D1-book emergency principal-loss protection (protocol v5, `F_D1_EMERGENCY`; usage
 [D1_EMERGENCY.md](D1_EMERGENCY.md)) on `research/gpu-phase11/build/gb11` — which superseded
 `research/gpu-phase9/` — the research-date-boundaries integration on `research/gpu-phase9/build/gb9` — which superseded
 `research/gpu-phase7/` — the risk-envelope delivery on
@@ -38,7 +41,7 @@ acceptance was `research/gpu-phase2/`). Normative rules:
 
 ```bash
 D=$(node --experimental-transform-types --disable-warning=ExperimentalWarning src/gpu-backend/compat.ts --digest)
-tools/gpu-backend/build.sh research/gpu-phase12/build/gb12 "$D"   # prints the binary's sha256 (the accepted path)
+tools/gpu-backend/build.sh research/gpu-phase13/build/gb13 "$D"   # prints the binary's sha256 (the accepted path)
 tools/gpu-backend/verify-acceptance.sh --rebuild --device       # the record, the tree, a reproducible rebuild, the GPU
 ```
 

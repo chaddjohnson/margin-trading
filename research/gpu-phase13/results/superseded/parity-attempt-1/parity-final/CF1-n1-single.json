@@ -1,0 +1,220 @@
+{
+ "kind": "gpu-phase13 D1-pool parity run",
+ "t": "2026-12-06T05:14:14.791Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--max-old-space-size=14000",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning"
+  ]
+ },
+ "head": "baa1a56d7390a3b93afad7ea73c64f1bb012eb30",
+ "binary": {
+  "path": "research/gpu-phase13/build/gb13",
+  "sha256": "376a4dc559b86f922d11bff3fe26d83a554eba2cd6ad019c3c4dbaf48dcca7ce",
+  "compat": "7805c72885f43495e5298962f7d1a3aae68696973815dcf04ef53f7c5d2a8552"
+ },
+ "device": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+ "door": {
+  "label": "PF1x1",
+  "spec": {
+   "kind": "pool-fixture",
+   "seed": 1,
+   "n": 1,
+   "sessions": 420,
+   "sparse": false
+  },
+  "sessions": 420,
+  "symbols": [
+   "AAA"
+  ],
+  "dataset": "8cbf56ec72d234ba6177f7f4ecd5edee8be7b549ce0331085c40f9dc2809af1b",
+  "dataSha256": {
+   "AAA": "fixture"
+  }
+ },
+ "topology": {
+  "id": "tp1-7fbafcee1e19728d",
+  "books": [
+   "D1:AAA"
+  ],
+  "tieOrder": [
+   "D1:AAA"
+  ],
+  "tie": "default",
+  "bookOrder": "reverse"
+ },
+ "subjects": {
+  "mode": "fixedN",
+  "capMode": "single",
+  "n": 100,
+  "from": 0,
+  "label": "CFS-1-1"
+ },
+ "detail": true,
+ "risk": true,
+ "hostWorkers": 8,
+ "batch": 8192,
+ "runs": [
+  {
+   "options": "base",
+   "n": 100,
+   "identical": 100,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 192,
+   "gpuMs": 272
+  },
+  {
+   "options": "nextopen",
+   "n": 100,
+   "identical": 100,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 147,
+   "gpuMs": 33
+  }
+ ],
+ "determinism": [],
+ "coverage": {
+  "subjects": 200,
+  "perSlot": [
+   {
+    "id": "D1:AAA",
+    "decisions": 443,
+    "granted": 443,
+    "refused": 0,
+    "lots": 443,
+    "virtualTrades": 443,
+    "emergencyExitsVirtual": 0,
+    "emergencyExitsFunded": 85
+   }
+  ],
+  "refusals": {},
+  "exitReasons": {
+   "protective stop gap": 85,
+   "maximum hold": 122,
+   "trailing stop gap": 20,
+   "emergency stop gap": 57,
+   "protective stop": 44,
+   "unconditional maximum hold": 87,
+   "emergency stop": 28
+  },
+  "lotExitReasons": {
+   "protective stop gap": 85,
+   "maximum hold": 122,
+   "trailing stop gap": 20,
+   "emergency stop gap": 57,
+   "protective stop": 44,
+   "unconditional maximum hold": 87,
+   "emergency stop": 28
+  },
+  "sameInstantGroups": {
+   "two": 0,
+   "threePlus": 0,
+   "maxBooks": 1
+  },
+  "sameSessionVirtualEmergencies": 0,
+  "emergency": {
+   "AND": {
+    "exits": 85,
+    "gapExits": 57,
+    "entrySession": 2,
+    "ties": 125,
+    "competing": 71,
+    "activations": 85,
+    "refusedSessions": 4589,
+    "refusedMinutes": 66754,
+    "releases": 66,
+    "openAtEnd": 19
+   }
+  },
+  "restrictedWhileOtherFunded": 0,
+  "openRestrictionsAtEnd": 19,
+  "partialFills": 0,
+  "lots": 443,
+  "features": {
+   "D1_BOOK": 200,
+   "RC_CONTROLS": 178,
+   "POOL": 200,
+   "POOL_DETAIL": 200,
+   "RISK_METRICS": 200,
+   "D1_EMERGENCY": 200,
+   "D1_POOL": 200,
+   "D1_HOLD_CAP": 200,
+   "NEXT_OPEN": 100
+  },
+  "cap": {
+   "subjects": 200,
+   "books": 200,
+   "perSlot": [
+    {
+     "id": "D1:AAA",
+     "exitsVirtual": 0,
+     "exitsFunded": 87
+    }
+   ],
+   "bySize": {
+    "1": 87
+   },
+   "ageOffset": {
+    "0": 40,
+    "1": 31,
+    "2": 16
+   },
+   "preempted": {
+    "trailing stop gap": 3,
+    "emergency stop gap": 2,
+    "maximum hold": 7,
+    "protective stop gap": 2
+   },
+   "violations": 0,
+   "violationExamples": [],
+   "profitable": 1,
+   "losing": 86,
+   "zeroNet": 0,
+   "reentry": {
+    "within1": 4,
+    "within5": 2,
+    "within10": 0,
+    "never": 81
+   },
+   "sameInstantDecisions": 0,
+   "sameInstantRefused": 0,
+   "withEmergency": 87,
+   "byHoldMode": {
+    "disabled": 31,
+    "legacy": 33,
+    "adaptive": 23
+   },
+   "days": {
+    "5": 22,
+    "10": 25,
+    "15": 16,
+    "20": 15,
+    "30": 24,
+    "45": 23,
+    "60": 19,
+    "90": 17,
+    "120": 20,
+    "180": 19
+   }
+  }
+ },
+ "totals": {
+  "identical": 200,
+  "refusedBoth": 0,
+  "mismatches": 0,
+  "evaluations": 200,
+  "uniqueCandidates": 200
+ },
+ "wallSeconds": 2,
+ "pass": true
+}
