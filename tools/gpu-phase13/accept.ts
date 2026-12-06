@@ -121,7 +121,7 @@ const DECLARED = {
 {
   const prevPins = new Map([...prev.compat.cpu.files, ...prev.compat.cuda.files, ...prev.compat.host.files, ...prev.policy.files].map((f) => [f.path, f.sha256]));
   const unchanged = (files: string[]) => files.every((f) => fs.existsSync(path.join(repoRoot, f)) && prevPins.get(f) === sha(path.join(repoRoot, f)));
-  // NOT carried: Phase 5's A10 (dataset.ts changed: the v3 export) — fresh in P5 (the dataset tests, v2 and v3)
+  // the dataset export's evidence (Phase 5's A10) is fresh in P5 (the dataset tests, v2 and v3), as in Phase 12
   const groups: { re: RegExp; files: string[]; why: string }[] = [
     { re: /\] E2 job isolation/, files: ['src/gpu-jobs/jobs.ts', 'src/gpu-jobs/lock.ts', 'src/gpu-jobs/cli.ts'], why: 'the job module unchanged' }
   ];
@@ -139,7 +139,7 @@ const DECLARED = {
       gate(name, f, ok, ok ? '' : `${e.path} changed or missing, or ${g.why} does not hold`);
     }
   }
-  gate('S2 the carried set: Phase 6 E2 (1 entry, the job module unchanged); A10 is not carried (dataset.ts changed) and is fresh in P5', null, n === 1, `${n} entries`);
+  gate('S2 the carried set: Phase 6 E2 (1 entry, the job module unchanged); the dataset export’s tests are fresh in P5 (dataset.ts unchanged since Phase 12)', null, n === 1, `${n} entries`);
 }
 
 // ----- A0 the engine runtime of this study's evidence -----
@@ -457,7 +457,7 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const t = read<{ pass: boolean; cases: number; passed: number; baselineOk: boolean; head?: string; mainHead?: string; rows: { id: string }[] }>(g);
   const th = t?.head ?? t?.mainHead;
 
-  gate('E4 source-tamper tests in a sandbox clone (T1-T31: the emergency cases T24-T27 and the D1-pool cases T28-T31 included; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 31 && ['T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'T30', 'T31'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
+  gate('E4 source-tamper tests in a sandbox clone (T1-T33: the emergency cases T24-T27, the D1-pool cases T28-T31 and the cap cases T32-T33 included; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 33 && ['T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'T30', 'T31', 'T32', 'T33'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
 }
 
 // ----- P2 the throughput of the OFF and ON paths (report-only: measured, never a pass/fail threshold) -----

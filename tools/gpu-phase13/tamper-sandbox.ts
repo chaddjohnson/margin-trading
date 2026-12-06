@@ -1,4 +1,6 @@
-// gpu-phase13: tools/gpu-phase11/tamper-sandbox.ts plus T28–T31 for the D1-only pools (the official gate's pool-capability
+// gpu-phase13: Phase 12's cases with T28 and T31 adapted to the cap (the gate's call; the nested holdCap), plus T32 (the gate's
+// cap-capability check removed) and T33 (the cap step removed from the CUDA d1Book).
+// gpu-phase12: tools/gpu-phase11/tamper-sandbox.ts plus T28–T31 for the D1-only pools (the official gate's pool-capability
 // check, the CPU topology limit, the server's pool admission, the record's explicit capability) and the probe gate-pool
 // (a five-book pool fixture door through the official gate) in the baseline and in every case; the provisional fixture
 // record carries the explicit pool capability (sizes 1–5) like the record this study writes.
@@ -374,7 +376,7 @@ const cases: Case[] = [
     id: 'T28',
     name: "the official gate's pool-capability check removed (a pool size the record does not accept would open)",
     file: 'src/gpu-backend/official.ts',
-    find: 'const capProblem = spec.allowUnaccepted ? null : poolCapabilityProblem(acc.record, books);',
+    find: 'const capProblem = spec.allowUnaccepted\n        ? null\n        : poolCapabilityProblem(acc.record, books, (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n);',
     replace: 'const capProblem = null as string | null;',
     expect: { ...R, gatePool: 'refused' }
   },
@@ -398,9 +400,26 @@ const cases: Case[] = [
     id: 'T31',
     name: "the record's explicit pool capability removed (an edited record): the legacy gate still opens, the pool gate refuses, the out-of-band pin detects the edit",
     file: 'config/gpu-backend/acceptance.json',
-    find: /,\n "poolCapability": \{[^}]*\}/,
+    // gpu-phase13: the capability nests holdCap; the record is printed with a one-space indent, so the object ends at "\n }"
+    find: /,\n "poolCapability": \{[\s\S]*?\n \}/,
     replace: '',
     expect: { static: 'ACCEPTED', gate: 'opened', gatePool: 'refused', runner: 'ran', verify: true, mergeGate: true }
+  },
+  {
+    id: 'T32',
+    name: "the official gate's cap-capability check removed (a cap-reaching pool domain would open under a record without holdCap)",
+    file: 'src/gpu-backend/official.ts',
+    find: 'poolCapabilityProblem(acc.record, books, (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n)',
+    replace: 'poolCapabilityProblem(acc.record, books)',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T33',
+    name: 'the unconditional-maximum-hold step removed from the shared CUDA d1Book (the cap would never exit on the GPU)',
+    file: 'src/gpu-backend/cuda/gb_d1.cuh',
+    find: 'if (p.capDays > 0 && st.status == C_OK && (sTimeS - st.lotHoldTs) / SPD >= (double)p.capDays) {',
+    replace: 'if (false && p.capDays > 0) {',
+    expect: { ...R, gatePool: 'refused' }
   },
   {
     id: 'T14',
