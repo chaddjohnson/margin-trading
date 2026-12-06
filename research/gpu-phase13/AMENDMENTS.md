@@ -79,3 +79,41 @@ attempt's outputs are preserved under `results/superseded/`.
     (`043a88ca…`).
   - **Effect:** the chain resumes with `START=5` on the amended, committed tree (GPU Phase 11's A1 precedent for the same
     gate), which reruns D1 and continues. Steps 1–4 (B1 and attempt 2's parity campaign and summaries) are kept, not rerun.
+- **A3 (2026-12-06T13:58:54Z, gate P2 "pool throughput WITH a cap on every book", after the campaign; a defect of the benchmark tool's
+  failure count, not of the CPU engine, the CUDA port, the host path, the enforcement or the data).**
+  - **What happened:** attempt 3 (`START=5` on `593e4d82`) passed every step 5–73 ("chain final complete" at
+    2026-12-06T13:38:06Z; E3 164/164, E4 33/33, A6, the tests). The generator (`tools/gpu-phase13/accept.ts`, 13:39:54Z)
+    passed 79 of 80 gates and wrote `results/acceptance-not-accepted.json` with one blocker: P2's capped throughput run
+    (`throughput/pool-cap.json`, `bench-pool.ts --cap all`, report-only) requires every row's `failed` to be 0, and 24 of
+    its 45 rows counted 1 or 2 "failed" candidates of 8,192 (30 in all: one subject set per size/mode, repeated 3 times).
+    The uncapped run (`throughput/pool.json`) had none.
+  - **Cause:** `bench-pool.ts` (copied from Phase 12) submits each batch straight to the server at the default
+    capacities and counts every non-zero candidate status as a failure. All 10 statuses are 1, "trade capacity": a
+    capped book with a short cap re-enters often and some candidates exceed 512 virtual trades on the 2016–2024 door. A
+    capacity status is not a refusal: the official path (`GpuPool`, `src/gpu-backend/pool.ts`) re-evaluates such a
+    candidate ON THE GPU at capacity 512 · 2^level (at most four escalations), and the negative suite's positive control
+    checks that the retry gives the normal records (E3). None of the campaign's parity runs or jobs hit a capacity status
+    (0 capacity retries recorded anywhere), so the retry of CAPPED candidates had no direct evidence.
+  - **Diagnosis** (`tools/gpu-phase13/cap-bench-status.ts`, purpose parity-test, inside the training-only sandbox, run from
+    the committed tree `20d095de` at 13:58Z; output `results/superseded/p2-attempt-1/capacity-diagnostic.json` sha256
+    `c061bfd95c1d8419…`): the benchmark's subjects rebuilt (D24, the first N of GDX, VGT, COPX, ITB, IYT, label BENCH-POOL,
+    cap mode all) give exactly the 10 "trade capacity" statuses (sizes 1: 2; 2: 2; 3: 1; 4: 1; 5: 4); the CPU reference
+    evaluates all 10 (it has no capacity limit; no refusal); evaluated through `GpuPool` with the risk envelope, beside 18
+    ordinary subjects of each mode, every overflowing candidate is re-evaluated once on the GPU (10 capacity retries) and
+    all 280 records and risk envelopes equal the CPU reference's (`poolReference`, the parity campaign's worker function).
+  - **The change:** `bench-pool.ts` re-evaluates a candidate with a capacity status on the GPU at the next level, as
+    `GpuPool` does, inside the timed window (the wall time and the decode time include the retry), records
+    `capacityRetries` per row, and counts as `failed` only a status still non-zero afterwards. sha256 `35a48422…` →
+    `f24fb3aa…`. The gate, its criterion and every other tool, seed, subject and chain script are unchanged; the tool is
+    study tooling outside the evaluation manifest and the pinned groups (E3/E4 are unaffected).
+  - **Pre-check (outside `results/`):** the amended tool at five books, modes off and all, cap all, one repetition:
+    failed 0, capacity retries 2 and 2; wall 9.97 s and 11.17 s (attempt 3's medians without the retry: 6.72 s and 7.13
+    s). Each escalation is an extra device dispatch at the larger capacity; `GpuPool` batches its retries, so a long job
+    amortizes it. Output `results/superseded/p2-attempt-1/precheck-bench-5-amended.json` (`a10f2862…`).
+  - **Results that existed:** steps 1–69 are kept (B1; attempt 2's steps 2–4; attempt 3's steps 5–69). Preserved in
+    `results/superseded/p2-attempt-1/`: the nine `bench-pool.ts` outputs of steps 70–72 (`pool-cap.json` `df77c3a7…`),
+    step 73's `tests/` and `integrity/integrity.json`, their logs, the chain log through step 73 (`86a942de…`), the
+    generator's `acceptance-not-accepted.json` (`855ef8cf…`), its log (`63c495bc…`) and P5's `policy-tests.txt`.
+  - **Effect:** the chain resumes with `START=70` (every `bench-pool.ts` output, the capped one included, from the
+    amended tool; then step 73, the tests) on the amended, committed tree; then the generator runs again. Step 69
+    (`bench-legacy.ts`, unchanged) is kept.
