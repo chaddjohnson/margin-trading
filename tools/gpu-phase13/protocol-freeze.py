@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# gpu-phase13: as gpu-phase11's, plus the design, the capacity decision, the amendment log and the pool door pins.
+# gpu-phase13: as gpu-phase12's without the design and capacity documents (the protocol holds the design), with the amendment
+# log and the pool door pins.
 # gpu-phase9: writes the PROTOCOL FREEZE once, on the committed tree, before the campaign (PROTOCOL.md §5; as GPU Phase 7's
 # results/protocol-freeze.json): the sha256 of the protocol, the adoption, the brief, the chains, the generator, the
 # campaign tools, the edge subjects and the baseline, with the commit and the record in force. Sealed (0444) and appended
@@ -25,8 +26,6 @@ rec = {
     'protocol': {'path': 'research/gpu-phase13/PROTOCOL.md', 'sha256': sha('research/gpu-phase13/PROTOCOL.md')},
     'adoption': {'path': 'research/gpu-phase13/STANDARD_ADOPTION.json', 'sha256': sha('research/gpu-phase13/STANDARD_ADOPTION.json')},
     'brief': {'path': 'research/gpu-phase13/brief/BRIEF.md', 'sha256': sha('research/gpu-phase13/brief/BRIEF.md')},
-    'design': {'path': 'research/gpu-phase13/DESIGN.md', 'sha256': sha('research/gpu-phase13/DESIGN.md')},
-    'capacityDecision': {'path': 'research/gpu-phase13/CAPACITY_DECISION.md', 'sha256': sha('research/gpu-phase13/CAPACITY_DECISION.md')},
     'amendments': {'path': 'research/gpu-phase13/AMENDMENTS.md', 'sha256': sha('research/gpu-phase13/AMENDMENTS.md')},
     'poolDoorPins': {'path': 'research/gpu-phase13/data/POOL_DOOR_PINS.json', 'sha256': sha('research/gpu-phase13/data/POOL_DOOR_PINS.json')},
     'chains': files('research/gpu-phase13/chains/*'),

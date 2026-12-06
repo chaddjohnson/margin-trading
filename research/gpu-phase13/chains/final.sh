@@ -1,14 +1,18 @@
 #!/bin/bash
-# gpu-phase13 (PROTOCOL.md §5–§6): the FULL acceptance campaign for the D1-only shared-capital pools of up to five books
-# (docs/gpu/PARITY_CHECKLIST.md §2: the CPU closure, the CUDA sources, the host path and the enforcement group changed;
-# adapted from research/gpu-phase11/chains/final.sh, whose legacy steps it keeps unchanged), ONCE, on the committed final
-# tree and the final binary research/gpu-phase13/build/gb13. NON-OFFICIAL (purposes parity-test / benchmark): nothing here
-# is official optimization evidence; the only optimizations are the fixed-seed engineering mini schedules on development
-# doors (gates A4, A4-EM, PM); the real-data anchors read the pinned N/emergency endpoints through 2026-12-01 under the
-# engineering purpose parity-test (EM1). Every Node process runs as `node --no-maglev …` inside gpup13.slice (MemoryHigh
-# 44G, MemoryMax 48G, swap 0) and inside the read-only data sandbox (tools/gpu-phase13/launch-slice.sh). Strictly
-# sequential except the declared concurrency pairs and the two-process reliability run; fail-fast; START=<n> resumes from
-# step n (each step's jobs refuse to be recreated: JOB_EXISTS). Never edit this file while it runs.
+# gpu-phase13 (PROTOCOL.md §5–§6): the FULL acceptance campaign for the OPTIONAL UNCONDITIONAL MAXIMUM HOLD per D1-pool book
+# (MSD1 A04; docs/gpu/PARITY_CHECKLIST.md §2: the CPU closure, the CUDA sources, the host path and the enforcement group
+# changed; adapted from research/gpu-phase12/chains/final.sh, whose legacy and pool steps it keeps — on DEVELOPMENT data
+# only: no FULL door, no 2025 episode, the anchors at their DEV endpoint only — and to which it adds the cap gates CA
+# (in the parity chain), CM (the capped pool mini-optimization), Q4, CB (the cap census), MO (the multi-security OFF
+# identity) and the capped throughput), ONCE, on the committed final tree and the final binary
+# research/gpu-phase13/build/gb13. NON-OFFICIAL (purposes parity-test / benchmark): nothing here is official optimization
+# evidence; the only optimizations are the fixed-seed engineering mini schedules on development doors (gates A4, A4-EM, PM,
+# CM). Every Node process runs as `node --no-maglev …` inside gpup13.slice (MemoryHigh 44G, MemoryMax 48G, swap 0) and inside
+# the TRAINING-ONLY data sandbox (tools/gpu-phase13/launch-slice.sh → tools/d1-hold-cap/sandbox.sh: nothing after 2024-12-31
+# is readable). Storage (docs/research/STORAGE_POLICY.md): ≥ 160 GiB free to start, every step refused under 110 GiB (the
+# 100 GiB reserve). Strictly sequential except the declared concurrency pairs and the two-process reliability run;
+# fail-fast; START=<n> resumes from step n (each step's jobs refuse to be recreated: JOB_EXISTS). Never edit this file while
+# it runs.
 #   tools/gpu-phase13/launch-slice.sh p13chain-final <abs log> -- /usr/bin/env START=1 /bin/bash research/gpu-phase13/chains/final.sh
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$ROOT" || exit 1
@@ -18,11 +22,11 @@ R=research/gpu-phase13/results
 LOG=$ROOT/$R/logs/final
 START=${START:-1}
 HW=8
-mkdir -p "$LOG" "$R/compare" "$R/parity" "$R/policy" "$R/risk-parity" "$R/qualify" "$R/sustained" "$R/anchors" "$R/boundary" "$R/throughput" "$R/overlap"
+mkdir -p "$LOG" "$R/compare" "$R/parity" "$R/policy" "$R/risk-parity" "$R/qualify" "$R/sustained" "$R/anchors" "$R/boundary" "$R/throughput" "$R/overlap" "$R/msd1"
 say() { echo "$(date -u +%FT%TZ) $*"; }
 fail() { say "FAILED: $*"; exit 1; }
 k=0
-S() { k=$((k+1)); if [ $k -lt "$START" ]; then say "skip $k"; return 1; fi; say "step $k"; return 0; }
+S() { k=$((k+1)); if [ $k -lt "$START" ]; then say "skip $k"; return 1; fi; [ "$(df --output=avail -B1G "$ROOT" | tail -1 | tr -d ' ')" -ge 110 ] || fail "step $k: less than 110 GiB free (the storage policy's 100 GiB reserve)"; say "step $k"; return 0; }
 run() { # run <name> <expected rc> <unit> -- <command...>   (a contained sub-unit in the data sandbox; waits)
   local name=$1 want=$2 unit=$3; shift 4
   say "start [$name] unit $unit"
@@ -39,11 +43,11 @@ BENCH() { echo /usr/bin/env GPU_POLICY_PURPOSE=benchmark "$NODE" $TS --max-old-s
 units_active() { systemctl --user is-active "$@" 2>/dev/null | grep -c '^active$'; }
 
 [ -z "$(git status --porcelain -- src tools config research/gpu-phase13/PROTOCOL.md research/gpu-phase13/chains)" ] || fail "the source is not committed"
-[ "$(df --output=avail -B1G "$ROOT" | tail -1 | tr -d ' ')" -ge 60 ] || fail "less than 60 GiB free before the campaign (40 GiB must remain)"
+[ "$(df --output=avail -B1G "$ROOT" | tail -1 | tr -d ' ')" -ge 160 ] || fail "less than 160 GiB free before the campaign (the 100 GiB reserve + the campaign's peak)"
 
-# 1 B1 the final binary (reproducible; the CUDA sources changed: the kernels differ from gb11 by design)
+# 1 B1 the final binary (reproducible; the CUDA sources changed: the kernels differ from gb12 by design)
 S && { tools/gpu-phase13/build-final.sh > "$LOG/build-final.txt" 2>&1 || fail build-final; say "build-final $(tail -1 "$LOG/build-final.txt")"; }
-# 2 A1 + PA the parity campaign (Phase 11's legacy runs + the D1-pool runs; zero tolerance)
+# 2 A1 + PA + CA the parity campaign (Phase 12's legacy runs on development doors + the D1-pool runs + the capped pool runs; zero tolerance)
 S && { /usr/bin/env HW=$HW PARITY_OUT=$R/parity/final PARITY_LOG=$LOG/parity /bin/bash research/gpu-phase13/chains/parity.sh > "$LOG/parity-chain.txt" 2>&1 || fail parity-campaign; say "parity campaign complete"; }
 # 3 A1 summary (the legacy runs); 4 PA summary (the pool runs, the predeclared coverage checks)
 S && { N tools/gpu-phase13/parity-summary.ts $R/parity/final > "$LOG/parity-summary.txt" 2>&1 || fail parity-summary; say "parity-summary $(tail -1 "$LOG/parity-summary.txt" | cut -c1-200)"; }
@@ -178,15 +182,48 @@ if S; then
   CMP pm-concurrent-4-vs-ref arms pm4-gpu pm-conc4
   CMP pm-fixed-gpu-vs-cpu arms pm-fixed-gpu pm-fixed-cpu
 fi
+# CM the fixed-seed CAPPED pool mini-optimization (poolmini.ts --pm-domain capmixed: per-book cap genes; capfixed: fixed caps)
+CM="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain capmixed --population 48 --generations 8"
+S && run cm-gpu-w8 0 gpup13-cm-w8 -- $(JOB $CM --job-name cm-gpu-w8 --host-workers 8 --batch 8192)
+S && run cm-cpu 0 gpup13-cm-cpu -- $(JOB $CM --job-name cm-cpu --backend cpu --workers 12)
+S && run cm-gpu-w0 0 gpup13-cm-w0 -- $(JOB $CM --job-name cm-gpu-w0 --batch 8192)
+if S; then
+  run cm-stop 75 gpup13-cm-stop -- $(JOB $CM --job-name cm-stop --host-workers 8 --batch 8192 --stop-after 150)
+  run cm-stop-resume 0 gpup13-cm-stop-r -- $(JOB $CM --job-name cm-stop --resume --host-workers 8 --batch 8192)
+fi
+if S; then
+  tools/gpu-phase13/launch-slice.sh gpup13-cm-kill "$LOG/cm-kill.txt" -- $(JOB $CM --job-name cm-kill --host-workers 8 --batch 8192) || fail "cm kill launch"
+  K=$R/jobs/cm-kill/receipts.jsonl
+  for i in $(seq 1 600); do [ -f "$K" ] && [ "$(grep -c nonce "$K")" -ge 3 ] && break; sleep 0.2; done
+  [ "$(grep -c nonce "$K")" -ge 3 ] || fail "cm kill: no progress"
+  systemctl --user kill --signal=SIGKILL gpup13-cm-kill; sleep 3
+  say "cm-kill: SIGKILLed after $(grep -c nonce "$K") batches"
+  run cm-kill-resume 0 gpup13-cm-kill-r -- $(JOB $CM --job-name cm-kill --resume --host-workers 8 --batch 8192)
+fi
+CMF="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain capfixed --population 24 --generations 4"
+S && run cm-fixed-gpu 0 gpup13-cm-fixed-gpu -- $(JOB $CMF --job-name cm-fixed-gpu --host-workers 8 --batch 8192)
+S && run cm-fixed-cpu 0 gpup13-cm-fixed-cpu -- $(JOB $CMF --job-name cm-fixed-cpu --backend cpu --workers 12)
+if S; then
+  CMP cm-gpu-vs-cpu arms cm-gpu-w8 cm-cpu
+  CMP cm-w0-vs-w8 arms cm-gpu-w8 cm-gpu-w0
+  CMP cm-stopped-resumed-vs-ref arms cm-gpu-w8 cm-stop
+  CMP cm-killed-resumed-vs-ref arms cm-gpu-w8 cm-kill
+  CMP cm-fixed-gpu-vs-cpu arms cm-fixed-gpu cm-fixed-cpu
+fi
 # 48–50 Q1 / Q2 / Q3 qualification and ranking parity on the risk, emergency and pool mini archives (CPU = GPU)
 S && { N tools/gpu-phase13/qualify-archives.ts mini-risk-cpu mini-risk-gpu --out $R/qualify/mini-risk.json > "$LOG/qualify.txt" 2>&1 || fail qualify; say "qualify $(tail -1 "$LOG/qualify.txt" | cut -c1-200)"; }
 S && { N tools/gpu-phase13/qualify-archives.ts emmini-cpu emmini-gpu-w8 --out $R/qualify/emmini.json > "$LOG/qualify-emmini.txt" 2>&1 || fail qualify-emmini; say "qualify-emmini $(tail -1 "$LOG/qualify-emmini.txt" | cut -c1-200)"; }
 S && { N tools/gpu-phase13/qualify-archives.ts pm-cpu pm-gpu-w8 --out $R/qualify/poolmini.json > "$LOG/qualify-poolmini.txt" 2>&1 || fail qualify-poolmini; say "qualify-poolmini $(tail -1 "$LOG/qualify-poolmini.txt" | cut -c1-200)"; }
-# 51 EM1 the mandatory real-data anchors (production CPU = generic CPU = GPU; generic = the sealed study details)
+# Q4 the capped pool mini archives
+S && { N tools/gpu-phase13/qualify-archives.ts cm-cpu cm-gpu-w8 --out $R/qualify/capmini.json > "$LOG/qualify-capmini.txt" 2>&1 || fail qualify-capmini; say "qualify-capmini $(tail -1 "$LOG/qualify-capmini.txt" | cut -c1-200)"; }
+# EM1 the real-data anchors at the DEVELOPMENT endpoint only (production CPU = generic CPU = GPU; generic = the sealed study details)
 S && run anchors 0 gpup13-anchors -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase13/anchors.ts --out "$R/anchors/anchors.json"
 # 52 EM2 the legacy one-ulp boundary census; 53 PB the pool one-ulp boundary census (CPU reference)
 S && run boundary-census 0 gpup13-boundary -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase13/boundary-census.ts --seeds 0,1,2,3,4,5,6,7 --out "$R/boundary/census.json"
 S && run pool-boundary-census 0 gpup13-pool-boundary -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase13/pool-boundary-census.ts --seeds 0,1,2,3 --sizes 3,4,5 --out "$R/boundary/pool-census.json"
+# CB the cap census (planted scenarios CPU = GPU; the CPU census); MO the multi-security study's sealed OFF configurations
+S && run cap-census 0 gpup13-cap-census -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase13/cap-census.ts --out "$R/boundary/cap-census.json"
+S && run msd1-off-identity 0 gpup13-msd1-off -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase13/msd1-off-identity.ts --out "$R/msd1/off-identity.json"
 # 54 A5 compute-sanitizer on the final binary (risk mode, emergency policies and a five-book pool batch included)
 S && run sanitizer 0 gpup13-sanitizer -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/gpu-phase13/sanitize.ts --door W-CRASH --per 1 --random 64 --emergency mixed --pool 32 --out-dir sanitizer-final --host-workers 4
 # 55 E3 negative suite (final binaries); 56 E4 tamper suite (sandbox clone)
@@ -205,6 +242,8 @@ fi
 # 58 P2 the legacy path (the before-change tool and seeds); 59 the pool path by size with the CPU reference
 S && run bench-legacy 0 gpup13-bench-legacy -- $(BENCH tools/gpu-phase13/bench-legacy.ts --door D24 --n 8192 --reps 3 --out "$R/throughput/legacy.json")
 S && run bench-pool 0 gpup13-bench-pool -- $(BENCH tools/gpu-phase13/bench-pool.ts --door D24 --sizes 1,2,3,4,5 --modes off,all,mixed --n 8192 --reps 3 --cpu --out "$R/throughput/pool.json")
+# P2 the pool path by size with a cap on EVERY book (cap mode all; report-only)
+S && run bench-pool-cap 0 gpup13-bench-pool-cap -- $(BENCH tools/gpu-phase13/bench-pool.ts --door D24 --sizes 1,2,3,4,5 --modes off,all,mixed --n 8192 --reps 3 --cap all --out "$R/throughput/pool-cap.json")
 # 60 P2 sensitivity (five books, D24, mixed): batch sizes, host-worker counts, two concurrent processes (report-only)
 if S; then
   run bench-batch-2048 0 gpup13-bench-b2048 -- $(BENCH tools/gpu-phase13/bench-pool.ts --door D24 --sizes 5 --modes mixed --n 2048 --reps 3 --out "$R/throughput/pool-batch-2048.json")

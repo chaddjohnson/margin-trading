@@ -13,6 +13,7 @@
 import hashlib, json, os, sqlite3, subprocess, sys, datetime, shutil
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+LIVE = '/home/chad/projects/margin-trading'
 os.chdir(REPO)
 MANIFEST = 'docs/storage-cleanup/2026-11-21/ARCHIVE_MANIFEST.json'
 SCRATCH = 'research/gpu-phase13/cache/restore'
@@ -38,7 +39,7 @@ manifest_sha = sha(MANIFEST)
 entries = {os.path.basename(e['job']): e for e in manifest['compressedArchives'] if '/vg-l0-full-joint/jobs/' in e['job']}
 os.makedirs(SCRATCH, exist_ok=True)
 record = json.load(open(OUT)) if os.path.exists(OUT) else {
-    'kind': 'gpu-phase11 restoration of compressed Assignment 3 archives (read-only scratch copies)',
+    'kind': 'gpu-phase13 restoration of compressed Assignment 3 archives (read-only scratch copies; the originals in the main checkout)',
     'manifest': {'path': MANIFEST, 'sha256': manifest_sha},
     'scratch': SCRATCH,
     'restores': []
@@ -46,8 +47,10 @@ record = json.load(open(OUT)) if os.path.exists(OUT) else {
 ok_all = True
 for job in sys.argv[1:]:
     e = entries[job]
-    src = e['compressed']
-    orig = e['original']
+    # gpu-phase13: the compressed originals live in the MAIN checkout's .cache (the campaign worktree has none): read there,
+    # read-only (this step runs outside the training-only sandbox; the archives hold training-door evaluations only)
+    src = os.path.join(LIVE, e['compressed'])
+    orig = os.path.join(LIVE, e['original'])
     dst = os.path.join(SCRATCH, f'{job}.sqlite')
     r = {'job': job, 't0': now(), 'compressed': src, 'restored': dst, 'checks': []}
     chk = lambda name, ok, detail=None: r['checks'].append({'name': name, 'pass': bool(ok), 'detail': detail})

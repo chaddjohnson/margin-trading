@@ -34,7 +34,9 @@ dist() { (cd "$MAIN/apps/strategy-lab/dist" && find . -type f -print0 | sort -z 
 fp > "$OUT/strategy-lab-state-before.txt"
 dist > "$OUT/strategy-lab-live-dist-before.txt"
 r() { local name=$1; shift; echo "$(date -u +%FT%TZ) start [$name]"; "$@" > "$OUT/$name.txt" 2>&1; local rc=$?; echo "exit=$rc" >> "$OUT/$name.txt"; echo "$(date -u +%FT%TZ) end [$name] rc=$rc"; return 0; }
-r npm-test npm test
+# the repository suite = `npm test`'s exact command plus a per-test timeout: inside the training-only sandbox a suite that
+# waits for market data absent there never finishes otherwise (it then fails by timeout and is classified as data-bounded)
+r npm-test "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test --test-concurrency=4 --test-timeout=180000 'src/**/*.test.ts'
 r root-tsc npx tsc --noEmit -p tsconfig.json
 r eslint-gpu npx eslint src/gpu-backend src/gpu-jobs src/gpu-phase13 src/d1-emergency src/d1-pools src/d1-hold-cap src/risk-envelope tools/gpu-phase13 tools/gpu-backend/official-preflight.ts
 r strategy-lab-closure "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/gpu-phase13/strategy-lab-closure.ts --out research/gpu-phase13/results/tests/strategy-lab-closure.json
