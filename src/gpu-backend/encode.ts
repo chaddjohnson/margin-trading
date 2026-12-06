@@ -51,6 +51,7 @@ import {
   families as emergencyFamilies
 } from '../d1-emergency/config.ts';
 import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
+import { capDaysErrors, capDaysOf } from '../d1-hold-cap/config.ts';
 
 // the percentage → fraction expression of continuation.ts and drawdownGate.ts (module-private there; identical text)
 const fraction = (percent: number) => {
@@ -264,15 +265,20 @@ export const encodeD1 = (
 
 // ONE D1 book's GbD1In (GPU Phase 12: every topology's D1 slots are encoded here — the legacy engine slots through
 // encodeD1, a D1-only pool's books through encodePoolTask): the CPU's own StrategyParams (d1StrategyParams; the symbol
-// is only its label), RC 2's canonical controls of the book, the run's friction and arming, the canonical policy
+// is only its label), RC 2's canonical controls of the book, the run's friction and arming, the canonical policy, and
+// (GPU Phase 13; pool books only) the unconditional maximum hold in calendar days (null = OFF)
 export const encodeD1Book = (
   door: Pick<Door, 'dates'>,
   s: string,
   grid: Quad['d1']['GDX'],
   ctl: D1RiskControls2 | undefined | null,
   o: Pick<EvalOptions, 'friction' | 'd1Arm'>,
-  policy: EmergencyPolicy | null = null
+  policy: EmergencyPolicy | null = null,
+  capDays: number | null = null
 ): D1Encoding => {
+  if (capDays !== null && capDaysErrors('cap', capDays).length)
+    throw new Error(capDaysErrors('cap', capDays).join('; '));
+
   const fr = frictionOf(o as EvalOptions);
   const p = d1StrategyParams(s as 'GDX', grid);
   const ps = ctl?.protectiveStop;
@@ -287,6 +293,7 @@ export const encodeD1Book = (
   if (fr.stopSlippageBps !== 0) features |= FEATURE.SLIPPAGE;
   if (o.d1Arm === 'native') features |= FEATURE.ARM_START;
   if (policy) features |= FEATURE.D1_EMERGENCY;
+  if (capDays !== null) features |= FEATURE.D1_HOLD_CAP;
 
   return {
     values: {
@@ -318,7 +325,9 @@ export const encodeD1Book = (
       emT: policy ? policy.tBps : 0,
       emFamily: policy ? emergencyFamilies.indexOf(policy.family) : 0,
       emN: policy?.n ?? 0,
-      emR: policy?.rBps ?? 0
+      emR: policy?.rBps ?? 0,
+      // the unconditional maximum hold (v7): 0 = OFF
+      capDays: capDays ?? 0
     },
     features
   };
@@ -497,7 +506,8 @@ export const encodePoolTask = (
       c.d1[b]!,
       c.controls?.[b],
       o,
-      c.emergency?.books[b] ?? null
+      c.emergency?.books[b] ?? null,
+      capDaysOf(c.cap, b)
     );
 
     writeStruct(buf, off.d1! + j * D1In.size, D1In, e.values);

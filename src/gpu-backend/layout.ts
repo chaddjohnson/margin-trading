@@ -114,7 +114,8 @@ export const D1In = layout('GbD1In', [
   i('emFamily'),
   i('emN'),
   i('emR'),
-  i('emPad')
+  // the unconditional maximum hold (v7; gb.h): 0 = OFF, else calendar days (the former padding int)
+  i('capDays')
 ]);
 export const GrowthIn = layout('GbGrowthIn', [
   f('riseFactor'),
@@ -428,7 +429,8 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 6; // v6: batch kinds, the D1-only pool (GPU Phase 12); v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
+export const PROTOCOL_VERSION = 7; // v7: the unconditional maximum hold (GPU Phase 13, MSD1 A04); v6: batch kinds, the D1-only pool (GPU Phase 12); v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
+export const CAP_MAX_DAYS = 3650; // gb.h GB_CAP_MAX_DAYS (= src/d1-hold-cap/config.ts CAP_MAX_DAYS)
 export const DATASET_VERSION = 2; // the legacy two-symbol dataset
 export const DATASET_VERSION_POOL = 3; // the D1-pool dataset (GbDatasetHeader3)
 export const KIND = { LEGACY: 0, D1_POOL: 1 } as const;
@@ -478,6 +480,7 @@ export const FEATURE = {
   RISK_METRICS: bit(35),
   D1_EMERGENCY: bit(40), // bits 36–39: unmerged branches (staged stop, RC 3), unused here
   D1_POOL: bit(41), // a D1-only shared-capital pool candidate (v6, GPU Phase 12)
+  D1_HOLD_CAP: bit(42), // the unconditional maximum hold of a D1-pool book (v7, GPU Phase 13; never on the legacy topology)
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -487,7 +490,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n) | (1n << 41n); // GB_SUPPORTED
+export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n) | (1n << 41n) | (1n << 42n); // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -566,7 +569,8 @@ export const REASONS = [
   undefined,
   undefined,
   'emergency stop',
-  'emergency stop gap'
+  'emergency stop gap',
+  'unconditional maximum hold' // RS_CAP (v7)
 ] as (string | undefined)[];
 // trade kinds (gb.h GbKind)
 export const KINDS = ['deep', 'continuation', 'rise', 'trend_breakout', 'breakout', 'shallow_pullback', 'ma_cross'];

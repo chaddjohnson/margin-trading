@@ -4,7 +4,8 @@
 // existing ones (nothing here implements a rule).
 //
 //   PoolCandidate = { topology, d1: { 'D1:<SYM>': D1Grid, … }, controls: { 'D1:<SYM>': D1RiskControls2, … } | null,
-//                     emergency: { version: 1, books: { 'D1:<SYM>': EmergencyPolicy, … } } | null }
+//                     emergency: { version: 1, books: { 'D1:<SYM>': EmergencyPolicy, … } } | null,
+//                     cap?: { version: 1, books: { 'D1:<SYM>': { mode: 'on', days }, … } } | null }
 //
 // - `d1` names every topology book (an enabled or a disabled one: a book's phenotype is part of the candidate).
 // - `controls` uses RC 2's per-book schema and validation (controlErrors2, the adaptive-hold margin of
@@ -12,6 +13,10 @@
 // - `emergency` is Phase 11's versioned per-book configuration addressed to the topology's books
 //   (src/d1-emergency/config.ts with an explicit book list): an absent book is OFF; the sealed policy validation and the
 //   supported domain apply to each ON book.
+// - `cap` (MSD1 A04, GPU Phase 13) is the optional per-book UNCONDITIONAL MAXIMUM HOLD (src/d1-hold-cap/config.ts): an
+//   absent or { mode: 'off' } book is OFF; ON carries an integer number of calendar days. OFF is never serialized: the
+//   canonical candidate has a `cap` key only when some book is ON, and a book's identity entry has a `cap` field only when
+//   its cap is ON — every OFF candidate keeps its identity, evaluation key and record byte for byte.
 // Canonical form (identity, keys): the topology canonical, D1 grids in d1Keys order, RC 2's canonical controls (defaults
 // omitted, next-session activation omitted), the sealed canonical policies; INACTIVE fields are masked in the identity
 // exactly as RC 1 masks them (a book whose hold is disabled has an inert maximum hold and loss buffer: they never enter
@@ -26,6 +31,7 @@ import {
   canonicalEmergency,
   emergencyErrors
 } from '../d1-emergency/config.ts';
+import { type CapConfigOf, CapConfigError, canonicalCap, capErrors } from '../d1-hold-cap/config.ts';
 import { type PoolTopology, PoolTopologyError, bookIdsOf, canonicalTopology, topologyId } from './topology.ts';
 
 export const POOL_CANDIDATE_VERSION = 1;
@@ -36,6 +42,7 @@ export interface PoolCandidate {
   d1: Record<string, D1Grid>;
   controls: Record<string, D1RiskControls2> | null;
   emergency: EmergencyConfigOf | null;
+  cap?: CapConfigOf | null; // absent / null = every book OFF (never serialized when OFF)
 }
 
 export interface PoolEvalOptions {
@@ -87,12 +94,12 @@ export const d1GridErrors = (book: string, g: unknown): string[] => {
 };
 
 export const candidateErrors = (x: unknown): string[] => {
-  if (!isObject(x)) return ['the candidate must be an object { topology, d1, controls, emergency }'];
+  if (!isObject(x)) return ['the candidate must be an object { topology, d1, controls, emergency, cap? }'];
 
   const e: string[] = [];
 
   for (const k of Object.keys(x))
-    if (!['topology', 'd1', 'controls', 'emergency'].includes(k)) e.push(`unknown key "${k}"`);
+    if (!['topology', 'd1', 'controls', 'emergency', 'cap'].includes(k)) e.push(`unknown key "${k}"`);
 
   let t: PoolTopology;
 
@@ -139,6 +146,7 @@ export const candidateErrors = (x: unknown): string[] => {
   }
 
   if (x.emergency !== null && x.emergency !== undefined) e.push(...emergencyErrors(x.emergency, ids));
+  if (x.cap !== null && x.cap !== undefined) e.push(...capErrors(x.cap, ids));
   return e;
 };
 
@@ -162,18 +170,25 @@ export const canonicalCandidate = (x: unknown): PoolCandidate => {
   }
 
   let emergency: EmergencyConfigOf | null;
+  let cap: CapConfigOf | null;
 
   try {
     emergency = canonicalEmergency(c.emergency ?? null, ids);
   } catch (err) {
     throw new PoolConfigError(err instanceof EmergencyConfigError ? err.errors : [(err as Error).message]);
   }
+  try {
+    cap = canonicalCap(c.cap ?? null, ids);
+  } catch (err) {
+    throw new PoolConfigError(err instanceof CapConfigError ? err.errors : [(err as Error).message]);
+  }
 
   return {
     topology,
     d1: Object.fromEntries(ids.map((b) => [b, gridOf(c.d1[b]!)])),
     controls: Object.keys(controls).length ? controls : null,
-    emergency
+    emergency,
+    ...(cap ? { cap } : {})
   };
 };
 
@@ -190,11 +205,14 @@ export const candidateCanonical = (x: unknown) => {
       const inertHold = ctl?.hold?.mode === 'disabled';
       const g = c.d1[b]!;
 
+      const cap = c.cap?.books[b];
+
       return {
         id: b,
         d1: d1Keys.map((k) => (inertHold && (k === 'maximumHoldDays' || k === 'intradayLossBuffer') ? null : g[k])),
         controls: ctl,
-        emergency: c.emergency?.books[b] ?? null
+        emergency: c.emergency?.books[b] ?? null,
+        ...(cap?.mode === 'on' ? { cap: cap.days } : {}) // OFF: no field (the existing identity)
       };
     })
   };
@@ -210,6 +228,7 @@ export const candidateId = (x: unknown) =>
     .slice(0, 16)}`;
 
 export const isPoolEmergencyOn = (c: PoolCandidate) => c.emergency !== null;
+export const isPoolCapOn = (c: PoolCandidate) => Boolean(c.cap);
 
 // ----- evaluation options -----
 
@@ -278,6 +297,9 @@ export const poolSupportErrors = (c: PoolCandidate, o: PoolEvalOptions = {}): st
   for (const b of Object.keys(c.emergency?.books ?? {}))
     if (!isBookEnabled(o, b))
       e.push(`${b} carries an emergency policy but is disabled in this evaluation (a policy needs its book)`);
+  for (const b of Object.keys(c.cap?.books ?? {}))
+    if (!isBookEnabled(o, b))
+      e.push(`${b} carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book)`);
   if (o.wholeShares && c.emergency)
     e.push(
       'whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 position whose principal loss the policy measures'
