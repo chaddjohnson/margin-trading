@@ -197,8 +197,10 @@ const cov = {
     losing: 0,
     zeroNet: 0,
     reentry: { within1: 0, within5: 0, within10: 0, never: 0 },
-    sameInstantDecisions: 0, // another book's decision at the cap exit's instant
+    sameInstantDecisions: 0, // another book's decision at the instant of a FUNDED cap exit (amendment A1)
     sameInstantRefused: 0, // … refused (decisions precede same-instant exits)
+    sameInstantVirtualDecisions: 0, // another book's decision at the instant of a VIRTUAL cap exit (informational, A1)
+    sameInstantVirtualGranted: 0, // … granted (the capped book held no slot)
     withEmergency: 0, // cap exits of books with an emergency policy
     byHoldMode: {} as Record<string, number>,
     days: {} as Record<string, number>
@@ -270,12 +272,23 @@ const capCensus = (t: PoolTask, r: PoolTaskResult) => {
         else if (gap <= 5) cov.cap.reentry.within5++;
         else if (gap <= 10) cov.cap.reentry.within10++;
         else cov.cap.reentry.never++;
+        // amendment A1: decisions precede same-instant exits — another book's decision at the instant the capped LOT
+        // leaves the slot (a FUNDED cap exit) still sees the slot occupied and is refused. At a VIRTUAL cap exit the
+        // capped book holds no slot: the decision is granted or refused by whoever holds the slot then (counted apart,
+        // informational; the attempt-1 census counted both kinds under one check)
         for (const o of r.books) {
           if (o.book === b.book) continue;
           for (const x of o.trades)
             if (x.dT === f.t) {
-              cov.cap.sameInstantDecisions++;
-              if (!lotOf.has(`${o.book}#${x.id}`)) cov.cap.sameInstantRefused++;
+              const granted = lotOf.has(`${o.book}#${x.id}`);
+
+              if (funded) {
+                cov.cap.sameInstantDecisions++;
+                if (!granted) cov.cap.sameInstantRefused++;
+              } else {
+                cov.cap.sameInstantVirtualDecisions++;
+                if (granted) cov.cap.sameInstantVirtualGranted++;
+              }
             }
         }
       } else if (f.s === due) {

@@ -49,6 +49,8 @@ type Run = {
       reentry: { within1: number; within5: number; within10: number; never: number };
       sameInstantDecisions: number;
       sameInstantRefused: number;
+      sameInstantVirtualDecisions?: number;
+      sameInstantVirtualGranted?: number;
       withEmergency: number;
       byHoldMode: Record<string, number>;
       days: Record<string, number>;
@@ -150,7 +152,7 @@ const pass0 = runs.length > 0 && Object.values(checks).every(Boolean);
 
 // ----- GPU Phase 13 (gate CA): the unconditional maximum hold, over the runs with --cap other than off -----
 const capRuns = runs.filter((x) => (x.r.subjects.capMode ?? 'off') !== 'off');
-const C = { evaluations: 0, unique: 0, mismatches: 0, determinism: 0, determinismIdentical: 0, cappedSubjects: 0, cappedBooks: 0, violations: 0, profitable: 0, losing: 0, zeroNet: 0, sameInstantDecisions: 0, sameInstantRefused: 0, withEmergency: 0 };
+const C = { evaluations: 0, unique: 0, mismatches: 0, determinism: 0, determinismIdentical: 0, cappedSubjects: 0, cappedBooks: 0, violations: 0, profitable: 0, losing: 0, zeroNet: 0, sameInstantDecisions: 0, sameInstantRefused: 0, sameInstantVirtualDecisions: 0, sameInstantVirtualGranted: 0, withEmergency: 0 };
 const cAdd = (m: Record<string, number>, k: string, v: number) => (m[k] = (m[k] ?? 0) + v);
 const cBySize: Record<string, number> = {};
 const cSlots5 = new Map<number, { virtual: number; funded: number }>();
@@ -185,6 +187,8 @@ for (const { r } of capRuns) {
   C.zeroNet += c.zeroNet;
   C.sameInstantDecisions += c.sameInstantDecisions;
   C.sameInstantRefused += c.sameInstantRefused;
+  C.sameInstantVirtualDecisions += c.sameInstantVirtualDecisions ?? 0;
+  C.sameInstantVirtualGranted += c.sameInstantVirtualGranted ?? 0;
   C.withEmergency += c.withEmergency;
   for (const [k, v] of Object.entries(c.bySize)) cAdd(cBySize, k, v);
   if (n === 5)
@@ -221,7 +225,9 @@ const capChecks: Record<string, boolean> = {
   'cap exits under the legacy, disabled and adaptive holds': ['legacy', 'disabled', 'adaptive'].every((k) => (cHold[k] ?? 0) > 0),
   'cap exits of books with an emergency policy': C.withEmergency > 0,
   'rapid re-entries (within one session) and later ones after cap exits': (cReentry.within1 ?? 0) > 0 && (cReentry.within5 ?? 0) + (cReentry.within10 ?? 0) > 0,
-  'decisions at a cap exit instant, refused (decisions precede same-instant exits)': C.sameInstantDecisions > 0 && C.sameInstantRefused === C.sameInstantDecisions,
+  // amendment A1: the check covers decisions at a FUNDED cap exit's instant (the capped lot holds the slot); decisions at
+  // a VIRTUAL cap exit's instant are reported apart (informational: the capped book held no slot)
+  'decisions at a funded cap exit instant, all refused (decisions precede same-instant exits)': C.sameInstantDecisions > 0 && C.sameInstantRefused === C.sameInstantDecisions,
   'every A04 grid value used as a cap': [5, 10, 15, 20, 30, 45, 60, 90, 120, 180].every((d) => (cDays[String(d)] ?? 0) > 0),
   'cap modes mixed, all, first, common, single': ['mixed', 'all', 'first', 'common', 'single'].every((m) => cModes.has(m)),
   'every pool option set with caps': OPTIONS.every((o) => cOptions.has(o)),
