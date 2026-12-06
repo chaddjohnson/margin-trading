@@ -34,11 +34,15 @@ commit() {
     local paths=("$A04/results" "$A04/storage" "$A04/diagnostics")
     mkdir -p "${paths[@]}"
     git add -- "${paths[@]}" || exit 1
-    if git diff --cached --quiet -- "${paths[@]}"; then echo "=== nothing to commit for: $1"; exit 0; fi
+    # amendment AM1: a path with no tracked or staged file (e.g. the still empty diagnostics/) is not a valid commit pathspec
+    local use=() q
+    for q in "${paths[@]}"; do [ -n "$(git ls-files -- "$q" | head -1)" ] && use+=("$q"); done
+    [ ${#use[@]} -gt 0 ] || { echo "=== nothing to commit for: $1"; exit 0; }
+    if git diff --cached --quiet -- "${use[@]}"; then echo "=== nothing to commit for: $1"; exit 0; fi
     git commit -q -m "msd1 A04: $1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01DuunkQ9uCNArWaqq8YsFua" -- "${paths[@]}" || exit 1
+Claude-Session: https://claude.ai/code/session_01DuunkQ9uCNArWaqq8YsFua" -- "${use[@]}" || exit 1
     echo "=== $(date -u +%FT%TZ) committed $(git rev-parse --short HEAD): $1"
   ) 9>"$LOCK" || { echo "FAILED: git commit ($1)"; exit 1; }
 }
