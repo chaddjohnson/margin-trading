@@ -1,11 +1,18 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B deliverables committed, handoff ZIP pending; A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B COMPLETE; A04, A03, A02, A01 records below
 
 ## Top screen (assignment 04B)
 
-- **Updated:** 2026-12-06T23:52:11Z (clock, UTC). **Status: INCOMPLETE — only the handoff ZIP and this checkpoint's final commit remain.**
-  Assignment 04B (COPX execution feasibility and comparative capacity; NON-OFFICIAL CPU diagnostic; research-only causal
-  execution adapter, unaccepted). Brief `assignment04b/brief/BRIEF.md` (sha256
-  `d5df24b7730c55a44086518399b11a2ec9720b6a320a6b2b641e29bd28fe5bff`, 156 lines, read in full).
+- **Updated:** 2026-12-06T23:53:11Z (clock, UTC). **Status: COMPLETE** — assignment 04B (COPX execution feasibility and comparative
+  capacity; NON-OFFICIAL CPU diagnostic; research-only causal execution adapter, unaccepted). Brief
+  `assignment04b/brief/BRIEF.md` (sha256 `d5df24b7730c55a44086518399b11a2ec9720b6a320a6b2b641e29bd28fe5bff`, 156 lines, read
+  in full). **Nothing is running** (`msd1a04b-*` units inactive). **Stop here:** A04C, A04D, SD01–SD05, A05 and later need
+  the owner's separate briefs; decisions D1–D5 in `assignment04b/NEXT.md` §2.
+- **Handoff:** `assignment04b/bundle/multi-security-d1-pool-assignment04b-handoff.zip` (absolute path
+  `/home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment04b/bundle/multi-security-d1-pool-assignment04b-handoff.zip`),
+  6,916,070 bytes, sha256 `894a0717a02a815d0ab4a6ca881c6483a8c4d9edd756c2cafa3ab9fdb9de0748`, built 2026-12-06T23:52:45Z from
+  `fa4411ed` (pushed; `git ls-remote` equal) by `tools/multi-security-d1-pool/a04b/bundle.sh`: IDENTITY.txt, CHECKSUMS.sha256
+  (342 files), EXCLUSIONS.txt (canonical data, door files with bytes/sha256, gb13, run logs); `unzip -t` clean; both checksum
+  lists verified on two fresh extractions.
 - **Authority:** `assignment04b/PROTOCOL.md` `69da67e24b886609732fdf9916b48fbc41ea1a13b7425cec2787685ecf7a7ffb`,
   `MANIFEST.json` `2ef4ce46df58b6fa24aa289fbabbfc78e27354a3aa9c17a1ad5019c1ce893530`; FROZEN 2026-12-06T23:10:27Z
   (`results/protocol-freeze.json` `2c3d9c4afda705d314f0e3ab21bddc5166337342ea2938e7ef8bae02a04eb46f`, commit `00d4d324`);
@@ -23,9 +30,11 @@
   (2017–2020 unexecutable at $100k). Recommendation (owner decides): no COPX-dependent official A05 search on canonical
   fills; COPX research-eligible but segregated; COPX-free/liquid track leads; canonical execution integration + fresh
   acceptance if COPX is to be optimized (`assignment04b/NEXT.md` §2).
-- **Next command:** `tools/multi-security-d1-pool/a04b/bundle.sh <empty scratch dir> $(git rev-parse HEAD)` on the pushed
-  deliverables commit, copy the ZIP to `assignment04b/bundle/`, set this checkpoint to COMPLETE, commit, push, verify
-  `git ls-remote`.
+- **Next command:** none (complete). Re-verify: `python3 -I tools/multi-security-d1-pool/a04b/final_checks.py $PWD`,
+  `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types src/multi-security-d1-pool-a04b/main.ts verify`.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed; ≤ 5 books everywhere; never rerun or modify sealed A01–A04B
+  records (the A04B runner refuses sealed subjects); keep A03's 35.1 GB datasets; never merge the study branch or the
+  research-only adapter into `main`.
 - **Code:** `src/multi-security-d1-pool-a04b/` (clock, exec, identity, metrics, liquidity, subjects, scenarios, doors,
   records, context, main, tests); tools `tools/multi-security-d1-pool/a04b/` (analyze.ts, final_checks.py, bundle.sh,
   write_adoption.py). Commands: `assignment04b/RUN_COMMANDS.md`.
