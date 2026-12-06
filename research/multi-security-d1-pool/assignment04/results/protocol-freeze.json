@@ -1,0 +1,151 @@
+{
+ "kind": "MSD1-A04 protocol freeze",
+ "protocolId": "MSD1-A04 1.0.0",
+ "frozenAt": "2026-12-06T14:55:34.721Z",
+ "head": "2dfad6c62c22c803646d030456ca5682437ad695",
+ "protocol": {
+  "file": "research/multi-security-d1-pool/assignment04/PROTOCOL.md",
+  "sha256": "e490e8cd3471dbacc9982f9a724c2317b417f8f70bb174787d047eb34b78c6fe"
+ },
+ "adoption": {
+  "file": "research/multi-security-d1-pool/assignment04/STANDARD_ADOPTION.json",
+  "sha256": "a303aa49eb5ae89d44497ead39f019963fbd1374896ce9393c9e6294a58b1dd1"
+ },
+ "brief": {
+  "file": "research/multi-security-d1-pool/assignment04/brief/BRIEF.md",
+  "sha256": "880864827ef2b0eb7866e1b0adef83669b5b83e176d07c191d6d7e3991cdfac7"
+ },
+ "codeDigest": "c9c062dfc0e2af22d67fa67ee8010cf1e661d7cb7ca2f988a7efc58b66527f8d",
+ "codeFiles": 191,
+ "inputs": {
+  "frozenCandidates": "1ada4ff84b65f359a4288cda1eaa196482d570f86014c235a6a5c27c911dee0e",
+  "doorPins": "8ef0ccdbeb03922f85035fccdfc12d1b1e81fda2b78350d648ce1f0c7e4c52b8",
+  "a01Freeze": "57e134d6a2154ea8830aa64ba0040998659924582016a2f9b4eaef9a91d3dbb4",
+  "a03Freeze": "e46c06f9192f07c3c85cdd0643b91e210a119b38a09cdbe5cfc82ec673e8e712",
+  "a03Selection": "07a9c50aee39daeecc462efb4890ca3fa945fa789cfe7ecf8625c6d6929d3ac0",
+  "a03Records": "d85d492e9d13b71544142b4ac2a96d9a1f6269d9e1e6fa1955d2ff057bb33c7e",
+  "a03RecordCount": 603,
+  "acceptance": "50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361"
+ },
+ "seeds": {
+  "units": {
+   "source": "A03 (deriveSeed(\"multi-security-d1-pool\", \"a03\", \"nbhd\", role, rep)): the matched rows of every arm",
+   "columns": 98,
+   "rows": 128,
+   "families": [
+    "select1",
+    "select2",
+    "confirm1",
+    "confirm2",
+    "confirm3"
+   ],
+   "sha256": "e534e0800d9cca2196710d1dc52086bbaed83ff5a9121148ac2c5f6dbc9741f4"
+  },
+  "own": "none (the parity subjects are the gate’s, derived from each job identity)"
+ },
+ "grid": [
+  5,
+  10,
+  15,
+  20,
+  30,
+  45,
+  60,
+  90,
+  120,
+  180
+ ],
+ "execution": {
+  "batchSize": 8192,
+  "lingerMs": 30,
+  "hostWorkers": 8
+ },
+ "storage": {
+  "reserveGiB": 100,
+  "warnGiB": 120
+ },
+ "pilot": {
+  "pools": [
+   "GDX+VGT",
+   "COPX+DE+GDX",
+   "COPX+DE+GDX+ITB",
+   "DE+DIS+GDX+ITB+VGT"
+  ],
+  "foldPool": "GDX+VGT",
+  "determinism": [
+   {
+    "id": "stop",
+    "pool": "GDX+VGT",
+    "batch": 256,
+    "stopAfterFresh": 2048,
+    "interruption": "graceful: EvalLab stopAfterFresh 2048, then --resume"
+   },
+   {
+    "id": "unitkill",
+    "pool": "GDX+VGT",
+    "batch": 256,
+    "stopAfterFresh": 0,
+    "interruption": "abrupt: SIGKILL of the job unit after ≥ 2 batch receipts, then --resume"
+   },
+   {
+    "id": "serverkill",
+    "pool": "GDX+VGT",
+    "batch": 256,
+    "stopAfterFresh": 0,
+    "interruption": "abrupt: SIGKILL of the job GPU server (gb13) after ≥ 2 batch receipts (the job must fail closed), then --resume"
+   }
+  ]
+ },
+ "armManifest": {
+  "sha256": "21605d6941e82727910b09b3b4aff3165683239d2c5c5a771c67448de64f4ff4",
+  "counts": {
+   "startingRows": 208,
+   "primaryRows": 112,
+   "selectedRows": 96,
+   "uniqueStartingConfigurations": 208,
+   "references": 21,
+   "labelledArms": 9478,
+   "referenceArms": 231,
+   "uniqueArms": 9709,
+   "upperBoundOfTheBrief": 12688
+  }
+ },
+ "jobMap": {
+  "sha256": "6700e918a77940354d10466c4b45a9f43055806f9fed3b0348e9133ba8d19b12",
+  "jobs": 494
+ },
+ "budget": {
+  "ceiling": 4000000,
+  "byStage": {
+   "S1": {
+    "jobs": 112,
+    "planned": 1939972,
+    "parity": 3248
+   },
+   "P0-DET": {
+    "jobs": 3,
+    "planned": 50262,
+    "parity": 87
+   },
+   "S1-REF": {
+    "jobs": 7,
+    "planned": 148533,
+    "parity": 203
+   },
+   "S2-CH": {
+    "jobs": 336,
+    "planned": 1052128,
+    "parity": 9744
+   },
+   "S2-RM": {
+    "jobs": 36,
+    "planned": 112728,
+    "parity": 1044
+   }
+  },
+  "resumeReserve": 841,
+  "plannedUpperBound": 3318790,
+  "headroom": 681210,
+  "fits": true
+ }
+}

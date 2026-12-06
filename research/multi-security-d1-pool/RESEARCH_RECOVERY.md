@@ -2,11 +2,11 @@
 
 ## Top screen (assignment 04)
 
-- **Updated:** 2026-12-06T14:54:02Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
+- **Updated:** 2026-12-06T14:55:58Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
   implementation, fresh GPU acceptance, `main` integration, matched fixed-phenotype pilot over all 112 pools). Brief
   `assignment04/brief/BRIEF.md` (sha256 `880864827ef2b0eb7866e1b0adef83669b5b83e176d07c191d6d7e3991cdfac7`, 124 lines + final
   line without newline, 31,456 bytes, read in full including "Stop conditions"). Nothing is running.
-- **Current stage:** R1 (freeze) in progress. Engineering COMPLETE: GPU Phase 13 record `config/gpu-backend/acceptance.json`
+- **Current stage:** R1 COMPLETE (FROZEN 2026-12-06T14:55:34Z: `assignment04/results/protocol-freeze.json` sha256 `ecce1ed01f275cf48c1d7eb7dd10343a63f813371ed8c79fc7b7a7cce66361cf`, head `2dfad6c6`, code digest `c9c062dfc0e2af22…` (191 files), adoption `a303aa49…`, inputs.acceptance `50f66897…`, arm manifest `21605d69…` (9,709 unique arms), job map `6700e918…` (494 jobs), upper bound 3,318,790 ≤ 4,000,000). R2 (the pilot) next. Engineering COMPLETE: GPU Phase 13 record `config/gpu-backend/acceptance.json`
   sha256 `50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361` ACCEPTED 2026-12-06T14:28:19Z (80 gates; amendments
   A1–A3, tools only), pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`, gb13
   `376a4dc5…` (copied to `research/gpu-phase13/build/gb13` here, ignored; preserved in `~/.local/share/margin-trading-gpu/evidence/gpu-phase13/`);
@@ -21,9 +21,9 @@
   freeze record), adoption `STANDARD_ADOPTION.json` (adoptedAt 2026-12-06T14:54:02Z; preflight PASS, `evidence/freeze/preflight-a04.txt`);
   storage plans PASS (`storage/plan-full.json`: peak 29.6 GiB, 232 GiB projected remaining; `plan-pilot.json`). A04 tests
   8/8 (`src/multi-security-d1-pool-a04/tests/a04.test.ts`); root tsc 0 errors; ESLint clean.
-- **Next command:** commit the A04 code, tests, protocol, adoption, storage plans and evidence; then
-  `GPU_POLICY_PURPOSE=official-optimization $OFF freeze` (`assignment04/RUN_COMMANDS.md`) and commit the freeze; then R2
-  (`chains/a04.sh p0` through `tools/multi-security-d1-pool/launch.sh`).
+- **Next command (R2, the pilot; `assignment04/RUN_COMMANDS.md`):** `tools/multi-security-d1-pool/launch.sh msd1a04-chain-p0
+  $PWD/research/multi-security-d1-pool/assignment04/cache/logs/chain-p0.log --wait -- /bin/bash research/multi-security-d1-pool/chains/a04.sh p0`
+  (pilot jobs, P0-DET, pilot check; sealed). No later stage before a PASSING, committed pilot check.
 
 ### A04 staged plan (each stage updates this checkpoint)
 
@@ -36,7 +36,7 @@
 | E4 | GPU Phase 13 acceptance `research/gpu-phase13/` (full checklist §2 cycle on development doors only; generator; record) | complete: record `50f66897…` ACCEPTED 2026-12-06T14:28:19Z (80 gates; attempts 1–3 under amendments A1 CA census, A2 D1 count, A3 P2 capacity statuses; post-record checks VERIFIED) |
 | E5 | merge into `main`, push; post-record verification | complete: `293be719` (`--no-ff`) fast-forward `09629c17..293be719`, then `385caca9`, `808c4690` (evidence, docs); final-main checks VERIFIED |
 | R0 | merge `main` into the study branch; seal-protect; record/pin; OFF reproducibility (A01 21 candidates, A03 centres) | complete: `fb6ec410`, `ddb1261a`; seals 1,670 protected (3 restored); VERIFIED; tests 16/16; OFF = MO + the pilot check |
-| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | in progress: protocol `e490e8cd…` final, adoption filled, preflight PASS, storage plans PASS, tests 8/8; commit + freeze next (the plan: 494 jobs, upper bound 3,318,790, 9,709 unique arms) |
+| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | complete: FROZEN `ecce1ed0…` (2026-12-06T14:55:34Z, head `2dfad6c6`); protocol `e490e8cd…`; 494 jobs; upper bound 3,318,790; 9,709 unique arms |
 | R2 | pilot + pilot-check | not started |
 | R3–R5 | centres (all arms), robustness instrument (OFF + common; two-stage single-book), chronology (centre chains) | not started |
 | R6 | analysis, reports, exports, VERIFY, NEXT, checksums, commit/push, handoff ZIP | not started |
