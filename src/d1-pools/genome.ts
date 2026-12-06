@@ -2,7 +2,8 @@
 // protocol declares for each book of its topology, and the genome machinery a search uses — the per-book D1 structure
 // and parameters (Assignment 3's per-book genes) next to Phase 11's per-book emergency genes, both conditional.
 //
-//   PoolDomain = { version: 1, topology, books: { 'D1:<SYM>': BookD1Mode, … }, emergency: EmergencyDomainOf | null }
+//   PoolDomain = { version: 1, topology, books: { 'D1:<SYM>': BookD1Mode, … }, emergency: EmergencyDomainOf | null,
+//                  cap?: CapDomainOf | null }    (the unconditional maximum hold per book, MSD1 A04; omitted when OFF)
 //   BookD1Mode = { mode: 'fixed', d1, controls }                       a frozen D1 phenotype (never mutated)
 //              | { mode: 'search', families?, gates?, activations? }   the structure (A–D × decline gate × activation) and
 //                                                                       the D1 + control parameters on their boxes
@@ -12,8 +13,10 @@
 // copied. A searchable book's genes: [family] [gate] [activation] (each only with more than one level), the 8 D1 genes,
 // the 6 control genes. A gene is ACTIVE iff the book's structure uses it (Assignment 3's rule); inactive genes are
 // CANONICALIZED to level 0, so two genomes differing only in inactive genes are one genome (one identity, one key, one
-// evaluation). The emergency genes follow (src/d1-emergency/domain.ts with the topology's book list). OFF and fixed books
-// carry no gene. Sampling, mutation and crossover return canonical genomes; decode → encode is the identity on them.
+// evaluation). The emergency genes follow (src/d1-emergency/domain.ts with the topology's book list), then the cap genes
+// (src/d1-hold-cap/domain.ts). OFF and fixed books carry no gene. Sampling, mutation and crossover return canonical
+// genomes; decode → encode is the identity on them. A domain without a cap canonicalizes, hashes and decodes exactly as
+// before (no `cap` key).
 import { createHash } from 'node:crypto';
 import type { D1Grid } from '../vg-d1-growth-joint/books.ts';
 import { d1Box } from '../vg-d1-growth-joint/space.ts';
@@ -38,6 +41,16 @@ import {
   emergencyGenes,
   encodeEmergencyGenes
 } from '../d1-emergency/domain.ts';
+import {
+  type CapDomainOf,
+  canonicalCapDomain,
+  canonicalCapGenes,
+  capDomainCount,
+  capDomainErrors,
+  capGenes,
+  decodeCapGenes,
+  encodeCapGenes
+} from '../d1-hold-cap/domain.ts';
 import { type PoolCandidate, canonicalCandidate, candidateErrors } from './config.ts';
 import { type PoolTopology, bookIdsOf, canonicalTopology, topologyErrors } from './topology.ts';
 
@@ -52,6 +65,7 @@ export interface PoolDomain {
   topology: PoolTopology;
   books: Record<string, BookD1Mode>;
   emergency: EmergencyDomainOf | null;
+  cap?: CapDomainOf | null; // absent / null = every book's cap OFF
 }
 
 export class PoolDomainError extends Error {
@@ -69,12 +83,12 @@ const ctlValue = (k: ControlKey, idx: number) => controlBox[k].min + idx * contr
 const ACTS = ['next-session', 'entry-day'] as const;
 
 export const poolDomainErrors = (x: unknown): string[] => {
-  if (!isObject(x)) return ['the pool domain must be an object { version, topology, books, emergency }'];
+  if (!isObject(x)) return ['the pool domain must be an object { version, topology, books, emergency, cap? }'];
 
   const e: string[] = [];
 
   for (const k of Object.keys(x))
-    if (!['version', 'topology', 'books', 'emergency'].includes(k)) e.push(`unknown key "${k}"`);
+    if (!['version', 'topology', 'books', 'emergency', 'cap'].includes(k)) e.push(`unknown key "${k}"`);
   if (x.version !== POOL_DOMAIN_VERSION) e.push(`version ${JSON.stringify(x.version)} is not supported`);
 
   const te = topologyErrors(x.topology);
@@ -139,6 +153,7 @@ export const poolDomainErrors = (x: unknown): string[] => {
   }
   if (x.emergency !== null && x.emergency !== undefined)
     e.push(...emergencyDomainErrors(x.emergency, ids).map((y) => `emergency: ${y}`));
+  if (x.cap !== null && x.cap !== undefined) e.push(...capDomainErrors(x.cap, ids).map((y) => `cap: ${y}`));
   return e;
 };
 
@@ -177,12 +192,14 @@ export const canonicalPoolDomain = (x: unknown): PoolDomain => {
   }
 
   const em = d.emergency ? canonicalEmergencyDomain(d.emergency, ids) : null;
+  const cap = d.cap ? canonicalCapDomain(d.cap, ids) : null;
 
   return {
     version: POOL_DOMAIN_VERSION,
     topology: t,
     books,
-    emergency: em && Object.keys(em.books).length ? em : null
+    emergency: em && Object.keys(em.books).length ? em : null,
+    ...(cap ? { cap } : {})
   };
 };
 
@@ -240,7 +257,12 @@ const plansOf = (d: PoolDomain) => {
   const em = c.emergency ? emergencyGenes(c.emergency, ids) : [];
 
   for (const x of em) genes.push({ book: x.book, name: `em.${x.name}`, levels: x.levels, kind: x.kind });
-  return { c, ids, genes, plans, emAt, nEm: em.length };
+
+  const capAt = genes.length;
+  const cg = capGenes(c.cap ?? null, ids);
+
+  for (const x of cg) genes.push({ book: x.book, name: `cap.${x.name}`, levels: x.levels, kind: x.kind });
+  return { c, ids, genes, plans, emAt, nEm: em.length, capAt, nCap: cg.length };
 };
 
 export const poolGenes = (d: PoolDomain): PoolGene[] => plansOf(d).genes;
@@ -272,7 +294,7 @@ const activeOf = (p: Plan, family: Family, gate: boolean) => {
 };
 
 export const canonicalPoolGenes = (d: PoolDomain, g: readonly number[]): number[] => {
-  const { c, ids, genes, plans, emAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
 
   checkGenome(genes, g);
 
@@ -294,16 +316,17 @@ export const canonicalPoolGenes = (d: PoolDomain, g: readonly number[]): number[
     }
   }
   if (c.emergency) {
-    const em = canonicalEmergencyGenes(c.emergency, g.slice(emAt), ids);
+    const em = canonicalEmergencyGenes(c.emergency, g.slice(emAt, capAt), ids);
 
     em.forEach((v, i) => (out[emAt + i] = v));
   }
+  if (c.cap) canonicalCapGenes(c.cap, g.slice(capAt), ids).forEach((v, i) => (out[capAt + i] = v));
   return out;
 };
 
 // genome → canonical candidate
 export const decodePoolGenes = (d: PoolDomain, g: readonly number[]): PoolCandidate => {
-  const { c, ids, genes, plans, emAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
 
   checkGenome(genes, g);
 
@@ -347,17 +370,20 @@ export const decodePoolGenes = (d: PoolDomain, g: readonly number[]): PoolCandid
     if (Object.keys(k).length) controls[p.book] = k;
   }
 
+  const cap = c.cap ? decodeCapGenes(c.cap, g.slice(capAt), ids) : null;
+
   return canonicalCandidate({
     topology: c.topology,
     d1,
     controls: Object.keys(controls).length ? controls : null,
-    emergency: c.emergency ? decodeEmergencyGenes(c.emergency, g.slice(emAt), ids) : null
+    emergency: c.emergency ? decodeEmergencyGenes(c.emergency, g.slice(emAt, capAt), ids) : null,
+    ...(cap ? { cap } : {})
   });
 };
 
 // candidate → canonical genome (throws if the candidate is not in the domain)
 export const encodePoolGenes = (d: PoolDomain, x: unknown): number[] => {
-  const { c, ids, genes, plans, emAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
   const cand = canonicalCandidate(x);
   const g = new Array<number>(genes.length).fill(0);
   const fail = (m: string) => {
@@ -424,6 +450,13 @@ export const encodePoolGenes = (d: PoolDomain, x: unknown): number[] => {
   }
   if (c.emergency) encodeEmergencyGenes(c.emergency, cand.emergency, ids).forEach((v, i) => (g[emAt + i] = v));
   else if (cand.emergency) fail('the domain has no emergency policy');
+  if (c.cap) {
+    try {
+      encodeCapGenes(c.cap, cand.cap ?? null, ids).forEach((v, i) => (g[capAt + i] = v));
+    } catch (err) {
+      fail((err as Error).message);
+    }
+  } else if (cand.cap) fail('the domain has no unconditional maximum hold');
 
   const out = canonicalPoolGenes(d, g);
 
@@ -490,7 +523,7 @@ export const crossoverPoolGenes = (
 
 // ±1 step of each ACTIVE ordinal gene, one at a time (the single-step neighbourhood of a candidate)
 export const poolNeighbours = (d: PoolDomain, x: unknown): PoolCandidate[] => {
-  const { genes, plans, emAt, nEm, c, ids } = plansOf(d);
+  const { genes, plans, emAt, nEm, c, ids, capAt, nCap } = plansOf(d);
   const g = encodePoolGenes(d, x);
   const out: PoolCandidate[] = [];
   const seen = new Set<string>([JSON.stringify(decodePoolGenes(d, g))]);
@@ -502,10 +535,20 @@ export const poolNeighbours = (d: PoolDomain, x: unknown): PoolCandidate[] => {
     dims.push(...[...activeOf(p, s.family, s.gate)].sort((u, v) => u - v));
   }
   if (c.emergency && nEm) {
-    const probe = canonicalEmergencyGenes(c.emergency, g.slice(emAt), ids);
+    const probe = canonicalEmergencyGenes(c.emergency, g.slice(emAt, capAt), ids);
 
     for (let i = 0; i < nEm; i++)
       if (genes[emAt + i]!.kind === 'ordinal' && probe[i] === g[emAt + i]) dims.push(emAt + i);
+  }
+  // the cap's days gene of a book whose cap is ON (an OFF book's days gene is inactive)
+  for (let i = 0; i < nCap; i++) {
+    const x = genes[capAt + i]!;
+
+    if (x.kind !== 'ordinal') continue;
+
+    const on = genes.findIndex((y, j) => j >= capAt && y.book === x.book && y.name === 'cap.on');
+
+    if (on < 0 || g[on] === 1) dims.push(capAt + i);
   }
   for (const at of dims)
     for (const k of [-1, 1]) {
@@ -550,11 +593,16 @@ export const poolDomainCount = (d: PoolDomain) => {
     total *= perBook;
   }
   if (c.emergency) total *= emergencyDomainCount(c.emergency, ids);
+  if (c.cap) total *= capDomainCount(c.cap, ids);
   return total;
 };
 
-// A domain of fixed books (every book's phenotype frozen) with an emergency domain (or none)
-export const fixedPoolDomain = (cand: PoolCandidate, emergency: EmergencyDomainOf | null = null): PoolDomain => {
+// A domain of fixed books (every book's phenotype frozen) with an emergency domain (or none) and a cap domain (or none)
+export const fixedPoolDomain = (
+  cand: PoolCandidate,
+  emergency: EmergencyDomainOf | null = null,
+  cap: CapDomainOf | null = null
+): PoolDomain => {
   const c = canonicalCandidate(cand);
 
   return canonicalPoolDomain({
@@ -563,6 +611,7 @@ export const fixedPoolDomain = (cand: PoolCandidate, emergency: EmergencyDomainO
     books: Object.fromEntries(
       bookIdsOf(c.topology).map((b) => [b, { mode: 'fixed', d1: c.d1[b]!, controls: c.controls?.[b] ?? null }])
     ),
-    emergency
+    emergency,
+    ...(cap ? { cap } : {})
   });
 };
