@@ -3,12 +3,15 @@
 // symbols (development door, this study's verified pins), a PoolDomain with every book searchable over Assignment 3's
 // structures and, per book, the emergency policy searchable over the whole supported domain with OFF (--policies search),
 // N/emergency's adopted policy FIXED on the first book and OFF elsewhere (--policies fixed), or OFF everywhere
-// (--policies off); the reachable features derived by encoding (domain.ts d1PoolDomain, risk envelope included). The gate
+// (--policies off); with --caps (after the record, GPU Phase 13 post-record): every book's unconditional maximum hold
+// searchable over the A04 grid with OFF (search), fixed at 30 days on every book (fixed: A04's common-cap arm shape), fixed at
+// 30 days on the first book only (single: A04's single-book arm shape), or OFF (off, the default: the domain is Phase 12's); the reachable features derived by encoding (domain.ts
+// d1PoolDomain, risk envelope included). The gate
 // checks the record's explicit pool capability, the server's slots, the v3 dataset and the precommitted pool parity
 // subjects. It evaluates no search candidate; a study job of the preflight kind. Exit 0: open; 3: refused.
 //   GPU_POLICY_PURPOSE=official-optimization node --no-maglev --experimental-transform-types \
 //     tools/gpu-phase13/live-gate-pool.ts --study research/gpu-phase13 --door D24 --symbols GDX,VGT,COPX,ITB,IYT \
-//     --policies search|fixed|off [--batch 8192]
+//     --policies search|fixed|off [--caps off|fixed|search|single] [--batch 8192]
 import path from 'node:path';
 import { openOfficialGpuSession } from '../../src/gpu-backend/official.ts';
 import { PolicyError } from '../../src/gpu-backend/purpose.ts';
@@ -19,15 +22,17 @@ import { JobError, openJob } from '../../src/gpu-jobs/jobs.ts';
 import { fullSearchDomain } from '../../src/d1-emergency/domain.ts';
 import { canonicalPoolDomain, poolDomainCount, poolDomainHash } from '../../src/d1-pools/genome.ts';
 import { topologyOf } from '../../src/d1-pools/topology.ts';
+import { A04_CAP_GRID } from '../../src/d1-hold-cap/domain.ts';
 import { type PoolDoorName, openPoolDoor } from '../../src/gpu-phase13/poolDoors.ts';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1]! : d);
 const study = opt('study', '');
 const policies = opt('policies', 'search');
+const caps = opt('caps', 'off');
 
-if (!study || !['search', 'fixed', 'off'].includes(policies)) {
-  console.error('usage: GPU_POLICY_PURPOSE=official-optimization live-gate-pool.ts --study research/<study> --door D24 --symbols A,B,C[,D[,E]] --policies search|fixed|off [--batch 8192]');
+if (!study || !['search', 'fixed', 'off'].includes(policies) || !['off', 'fixed', 'search', 'single'].includes(caps)) {
+  console.error('usage: GPU_POLICY_PURPOSE=official-optimization live-gate-pool.ts --study research/<study> --door D24 --symbols A,B,C[,D[,E]] --policies search|fixed|off [--caps off|fixed|search|single] [--batch 8192]');
   process.exit(2);
 }
 const symbols = opt('symbols', 'GDX,VGT,COPX,ITB,IYT').split(',');
@@ -44,13 +49,27 @@ const pd = canonicalPoolDomain({
       ? fullSearchDomain(ids, true)
       : policies === 'fixed'
         ? { version: 1, books: { [ids[0]!]: { mode: 'fixed', policy: { family: 'AND', tBps: 975, n: 1, rBps: 100 } } } }
-        : null
+        : null,
+  ...(caps === 'off'
+    ? {}
+    : {
+        cap: {
+          version: 1,
+          books: Object.fromEntries(
+            (caps === 'single' ? ids.slice(0, 1) : ids).map((b) => [
+              b,
+              caps === 'search' ? { mode: 'search', allowOff: true, days: [...A04_CAP_GRID] } : { mode: 'fixed', days: 30 }
+            ])
+          )
+        }
+      })
 });
 const domain = d1PoolDomain(pd, { risk: true });
 
 if ((domain.features & FEATURE.D1_POOL) === 0n) throw new Error('the pool domain reaches no D1-pool feature');
 if (policies !== 'off' && (domain.features & FEATURE.D1_EMERGENCY) === 0n) throw new Error('the pool domain reaches no emergency feature');
-console.log(`pool domain: ${ids.length} books [${ids.join(', ')}] on ${doorName}, policies ${policies}, hash ${poolDomainHash(pd)}, ${poolDomainCount(pd)} candidates`);
+if ((caps !== 'off') !== ((domain.features & FEATURE.D1_HOLD_CAP) !== 0n)) throw new Error(`the pool domain's cap reach disagrees with --caps ${caps}`);
+console.log(`pool domain: ${ids.length} books [${ids.join(', ')}] on ${doorName}, policies ${policies}, caps ${caps}, hash ${poolDomainHash(pd)}, ${poolDomainCount(pd)} candidates`);
 
 let job: ReturnType<typeof openJob> | null = null;
 
