@@ -37,7 +37,9 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 
 export const capDaysErrors = (where: string, days: unknown): string[] =>
   typeof days !== 'number' || !Number.isInteger(days) || days < CAP_MIN_DAYS || days > CAP_MAX_DAYS
-    ? [`${where}.days must be an integer number of calendar days in ${CAP_MIN_DAYS}…${CAP_MAX_DAYS} (got ${JSON.stringify(days)})`]
+    ? [
+        `${where}.days must be an integer number of calendar days in ${CAP_MIN_DAYS}…${CAP_MAX_DAYS} (got ${JSON.stringify(days)})`
+      ]
     : [];
 
 export const bookCapErrors = (book: string, c: unknown): string[] => {
@@ -101,4 +103,8 @@ export const capDaysOf = (c: CapConfigOf | null | undefined, book: string): numb
 
 // A compact label (reports, job names): "OFF" or "D1:COPX=30,D1:DE=30"
 export const capLabel = (c: CapConfigOf | null) =>
-  c ? Object.entries(c.books).map(([b, v]) => `${b}=${(v as { days: number }).days}`).join(',') : 'OFF';
+  c
+    ? Object.entries(c.books)
+        .map(([b, v]) => `${b}=${(v as { days: number }).days}`)
+        .join(',')
+    : 'OFF';

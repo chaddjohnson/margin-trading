@@ -33,6 +33,8 @@ while read -r p; do
 done < "$W/.git-ignored-inputs.txt"
 rm -f "$W/.git-ignored-inputs.txt"
 mkdir -p research/gpu-phase12/build && cp -a "$M/research/gpu-phase12/build/gb12" research/gpu-phase12/build/gb12
+# Phase 9's binary gb9 (the negative suite's stale-protocol server)
+mkdir -p research/gpu-phase9/build && cp -a "$M/research/gpu-phase9/build/gb9" research/gpu-phase9/build/gb9
 python3 -I - "$M" "$W" <<'PY'
 import os, subprocess, filecmp, stat, sys
 M, W = sys.argv[1:]

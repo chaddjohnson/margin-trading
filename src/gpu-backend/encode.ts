@@ -276,7 +276,8 @@ export const encodeD1Book = (
   policy: EmergencyPolicy | null = null,
   capDays: number | null = null
 ): D1Encoding => {
-  if (capDays !== null && capDaysErrors('cap', capDays).length) throw new Error(capDaysErrors('cap', capDays).join('; '));
+  if (capDays !== null && capDaysErrors('cap', capDays).length)
+    throw new Error(capDaysErrors('cap', capDays).join('; '));
 
   const fr = frictionOf(o as EvalOptions);
   const p = d1StrategyParams(s as 'GDX', grid);

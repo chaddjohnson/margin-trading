@@ -360,7 +360,7 @@ export const recordOfPool = (
     sessions: door.sessions,
     rc,
     em,
-    ...(c.cap ? { cap: capOfRun(c.cap, books, r.lots) } : {})
+    ...(c.cap ? { cap: capOfRun(c.cap, r.lots) } : {})
   };
 };
 

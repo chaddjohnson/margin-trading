@@ -3,7 +3,7 @@
 // identities; per-book isolation (a capped book equals its standalone run; caps and emergency policies mixed, each book
 // independent); funded lots inheriting the virtual cap exit; the record's cap counters; the same-instant rule (a decision
 // at the instant of another book's cap exit is refused: decisions precede same-instant exits); a refused book's virtual
-// cap exits; tie orders; refusals before evaluation (invalid days, unknown books, a cap on a disabled book, six books).
+// cap exits (the record counts the funded ones); tie orders; refusals before evaluation (invalid days, unknown books, a cap on a disabled book, six books).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { MarketSession } from '#types';
@@ -40,7 +40,13 @@ describe('configuration', () => {
     assert.equal(canonicalCap({ version: 1, books: {} }, ids3), null);
     assert.equal(canonicalCap({ version: 1, books: { 'D1:AAA': { mode: 'off' } } }, ids3), null);
     assert.deepEqual(
-      canonicalCap({ version: 1, books: { 'D1:CCC': { mode: 'on', days: 30 }, 'D1:BBB': { mode: 'off' }, 'D1:AAA': { mode: 'on', days: 5 } } }, ids3),
+      canonicalCap(
+        {
+          version: 1,
+          books: { 'D1:CCC': { mode: 'on', days: 30 }, 'D1:BBB': { mode: 'off' }, 'D1:AAA': { mode: 'on', days: 5 } }
+        },
+        ids3
+      ),
       { version: 1, books: { 'D1:AAA': { mode: 'on', days: 5 }, 'D1:CCC': { mode: 'on', days: 30 } } }
     );
   });
@@ -79,7 +85,12 @@ describe('identity: OFF never serialized; ON distinct', () => {
       const ref = canonicalCandidate(c);
 
       assert.ok(!('cap' in ref));
-      for (const off of [null, undefined, { version: 1, books: {} }, { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'off' }])) }]) {
+      for (const off of [
+        null,
+        undefined,
+        { version: 1, books: {} },
+        { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'off' }])) }
+      ]) {
         const x = canonicalCandidate({ ...c, cap: off });
 
         assert.equal(JSON.stringify(x), JSON.stringify(ref));
@@ -96,7 +107,12 @@ describe('identity: OFF never serialized; ON distinct', () => {
           assert.ok(!seen.has(id), `${b} ${days}`);
           seen.add(id);
         }
-      assert.ok(candidateId({ ...c, cap: { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'on', days: 30 }])) } }).startsWith('dp1-'));
+      assert.ok(
+        candidateId({
+          ...c,
+          cap: { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'on', days: 30 }])) }
+        }).startsWith('dp1-')
+      );
     }
   });
 
@@ -106,10 +122,15 @@ describe('identity: OFF never serialized; ON distinct', () => {
     const ids = bookIdsOf(c.topology);
 
     assert.ok(candidateErrors({ ...c, cap: { version: 1, books: { 'D1:ZZZ': { mode: 'on', days: 5 } } } }).length > 0);
-    assert.throws(() => canonicalCandidate({ ...c, cap: { version: 1, books: { [ids[0]!]: { mode: 'on', days: 0 } } } }), PoolConfigError);
+    assert.throws(
+      () => canonicalCandidate({ ...c, cap: { version: 1, books: { [ids[0]!]: { mode: 'on', days: 0 } } } }),
+      PoolConfigError
+    );
     const on = canonicalCandidate({ ...c, cap: { version: 1, books: { [ids[0]!]: { mode: 'on', days: 10 } } } });
 
-    assert.ok(poolSupportErrors(on, { enabled: { [ids[0]!]: false } }).some((e) => e.includes('unconditional maximum hold')));
+    assert.ok(
+      poolSupportErrors(on, { enabled: { [ids[0]!]: false } }).some((e) => e.includes('unconditional maximum hold'))
+    );
     assert.deepEqual(poolSupportErrors(on, { enabled: { [ids[1]!]: false } }), []);
     assert.throws(() => topologyOf(['AAA', 'BBB', 'CCC', 'DDD', 'EEE', 'FFF']));
   });
@@ -125,8 +146,18 @@ describe('evaluation: isolation, funded lots, records', () => {
 
       for (const c of subjects(door, 6, `A04-CAP-ISO-${seed}`)) {
         const ids = bookIdsOf(c.topology);
-        const caps = { version: 1 as const, books: { [ids[0]!]: { mode: 'on' as const, days: 5 }, [ids[2]!]: { mode: 'on' as const, days: 20 }, ...(ids[4] ? { [ids[4]]: { mode: 'on' as const, days: 1 } } : {}) } };
-        const emergency = { version: 1 as const, books: { [ids[0]!]: ADOPTED, [ids[1]!]: { family: 'STAB', tBps: 900, n: 2 } as EmergencyPolicy } };
+        const caps = {
+          version: 1 as const,
+          books: {
+            [ids[0]!]: { mode: 'on' as const, days: 5 },
+            [ids[2]!]: { mode: 'on' as const, days: 20 },
+            ...(ids[4] ? { [ids[4]]: { mode: 'on' as const, days: 1 } } : {})
+          }
+        };
+        const emergency = {
+          version: 1 as const,
+          books: { [ids[0]!]: ADOPTED, [ids[1]!]: { family: 'STAB', tBps: 900, n: 2 } as EmergencyPolicy }
+        };
         const off = canonicalCandidate({ ...c, emergency });
         const on = canonicalCandidate({ ...c, emergency, cap: caps });
         const books = booksOfPool(door, on, {}, ro);
@@ -163,16 +194,21 @@ describe('evaluation: isolation, funded lots, records', () => {
         for (const [b, v] of Object.entries(rec.cap!)) {
           const vb = x.books.find((y) => y.book === b);
 
-          assert.equal(v.exits, vb ? vb.trades.filter((t) => t.fills.at(-1)?.reason === CAP_REASON).length : 0);
-          assert.equal(v.funded, x.result.lots.filter((l) => l.book === b && !l.open && l.fills.at(-1)!.reason === CAP_REASON).length);
-          capped += v.exits;
+          assert.deepEqual(Object.keys(v), ['days', 'funded']);
+          assert.equal(
+            v.funded,
+            x.result.lots.filter((l) => l.book === b && !l.open && l.fills.at(-1)!.reason === CAP_REASON).length
+          );
+          capped += vb ? vb.trades.filter((t) => t.fills.at(-1)?.reason === CAP_REASON).length : 0;
           fundedCap += v.funded;
         }
         // a funded lot's exit is its virtual trade's exit (instant, raw price, reason)
         for (const l of x.result.lots) {
           if (l.open) continue;
 
-          const t = x.books.find((y) => y.book === l.book)!.trades.find((tt) => tt.id === (l as unknown as { trade: { id: number } }).trade.id)!;
+          const t = x.books
+            .find((y) => y.book === l.book)!
+            .trades.find((tt) => tt.id === (l as unknown as { trade: { id: number } }).trade.id)!;
           const vf = t.fills.at(-1)!;
           const lf = l.fills.at(-1)!;
 
@@ -184,7 +220,10 @@ describe('evaluation: isolation, funded lots, records', () => {
         const d = evaluatePoolDetail(door, on, {}, ro);
 
         assert.equal(d.net, rec.net);
-        assert.ok(d.risk.rows.filter((r) => r.reason === CAP_REASON).length === Object.values(rec.cap!).reduce((a, v) => a + v.funded, 0));
+        assert.ok(
+          d.risk.rows.filter((r) => r.reason === CAP_REASON).length ===
+            Object.values(rec.cap!).reduce((a, v) => a + v.funded, 0)
+        );
       }
     }
     assert.ok(capped > 50, `${capped} virtual cap exits`);
@@ -194,8 +233,18 @@ describe('evaluation: isolation, funded lots, records', () => {
 
 // ----- hand-built two-symbol doors: the same-instant rule and a refused book's virtual cap exits -----
 
-const flat3 = (p: number): Bar[] => [{ o: p, c: p }, { o: p, c: p }, { o: p, c: p }];
-const DIP: Bar[] = [{ o: 95, c: 95 }, { o: 95, c: 89.5 }, { o: 89.5, c: 89 }, { o: 89, c: 90 }, { o: 90, c: 90.5 }];
+const flat3 = (p: number): Bar[] => [
+  { o: p, c: p },
+  { o: p, c: p },
+  { o: p, c: p }
+];
+const DIP: Bar[] = [
+  { o: 95, c: 95 },
+  { o: 95, c: 89.5 },
+  { o: 89.5, c: 89 },
+  { o: 89, c: 90 },
+  { o: 90, c: 90.5 }
+];
 const days = (spec: Bar[][]): MarketSession[] => {
   const dates = weekdays(spec.length);
 
@@ -206,19 +255,59 @@ describe('the allocator around a cap exit (two symbols)', () => {
   // AAA: dip-buy Fri 03-05 (index 4), funded; its cap (N = 4) exits at Tue 03-09's first trade.
   // BBB: armed Mon 03-08 (a 10 % dip below its 3-session high), rebounds in Tue's first minute (09:30–09:31): its decision
   // is at 09:31.
-  const bbb = days([flat3(100), flat3(100), flat3(100), flat3(100), flat3(100), [{ o: 100, c: 95 }, { o: 95, c: 89.5 }, { o: 89.5, c: 89 }, { o: 89, c: 89.2 }], [{ o: 89, c: 90, slot: 0 }, { o: 90, c: 90.5, slot: 1 }, { o: 90.5, c: 91, slot: 2 }], flat3(92), flat3(93), flat3(94), flat3(95)]);
+  const bbb = days([
+    flat3(100),
+    flat3(100),
+    flat3(100),
+    flat3(100),
+    flat3(100),
+    [
+      { o: 100, c: 95 },
+      { o: 95, c: 89.5 },
+      { o: 89.5, c: 89 },
+      { o: 89, c: 89.2 }
+    ],
+    [
+      { o: 89, c: 90, slot: 0 },
+      { o: 90, c: 90.5, slot: 1 },
+      { o: 90.5, c: 91, slot: 2 }
+    ],
+    flat3(92),
+    flat3(93),
+    flat3(94),
+    flat3(95)
+  ]);
   const aaa = (firstSlot: number) =>
-    days([flat3(100), flat3(100), flat3(100), flat3(100), DIP, flat3(92), [{ o: 94, c: 94, slot: firstSlot }, { o: 94, c: 94, slot: firstSlot + 1 }, { o: 94, c: 94, slot: firstSlot + 2 }], flat3(94), flat3(95), flat3(95), flat3(96)]);
+    days([
+      flat3(100),
+      flat3(100),
+      flat3(100),
+      flat3(100),
+      DIP,
+      flat3(92),
+      [
+        { o: 94, c: 94, slot: firstSlot },
+        { o: 94, c: 94, slot: firstSlot + 1 },
+        { o: 94, c: 94, slot: firstSlot + 2 }
+      ],
+      flat3(94),
+      flat3(95),
+      flat3(95),
+      flat3(96)
+    ]);
   const cand = (capB: number | null = null, tie: string[] = ['AAA', 'BBB']) =>
     canonicalCandidate({
       topology: topologyOf(['AAA', 'BBB'], tie),
       d1: { 'D1:AAA': grid(), 'D1:BBB': grid() },
       controls: null,
       emergency: null,
-      cap: { version: 1, books: { 'D1:AAA': { mode: 'on', days: 4 }, ...(capB ? { 'D1:BBB': { mode: 'on', days: capB } } : {}) } }
+      cap: {
+        version: 1,
+        books: { 'D1:AAA': { mode: 'on', days: 4 }, ...(capB ? { 'D1:BBB': { mode: 'on', days: capB } } : {}) }
+      }
     });
 
-  it('a decision at the instant of another book\'s cap exit is refused (decisions precede same-instant exits); one minute later it is granted', () => {
+  it("a decision at the instant of another book's cap exit is refused (decisions precede same-instant exits); one minute later it is granted", () => {
     // AAA's Tue opening minute at 09:31: its cap exit instant = BBB's decision instant → refused
     const same = fixturePoolDoorOf('a04-same-instant', { AAA: aaa(1), BBB: bbb }, ['AAA', 'BBB']);
     const x1 = runPoolCandidate(same, cand(), {}, true, false, ro);
@@ -234,14 +323,17 @@ describe('the allocator around a cap exit (two symbols)', () => {
     const before = fixturePoolDoorOf('a04-before', { AAA: aaa(0), BBB: bbb }, ['AAA', 'BBB']);
     const x2 = runPoolCandidate(before, cand(), {}, true, false, ro);
 
-    assert.ok(x2.result.lots.some((l) => l.book === 'D1:BBB'), 'BBB granted after the exit');
+    assert.ok(
+      x2.result.lots.some((l) => l.book === 'D1:BBB'),
+      'BBB granted after the exit'
+    );
     // the tie order does not matter here (different instants, one slot)
     const x3 = runPoolCandidate(before, cand(null, ['BBB', 'AAA']), {}, true, false, ro);
 
     assert.equal(x3.result.lots.length, x2.result.lots.length);
   });
 
-  it('a refused book\'s virtual trade is capped too (virtual exit, no funded lot); the record counts virtual and funded exits apart', () => {
+  it("a refused book's virtual trade is capped too (virtual exit, no funded lot); the record counts virtual and funded exits apart", () => {
     const same = fixturePoolDoorOf('a04-same-instant-2', { AAA: aaa(1), BBB: bbb }, ['AAA', 'BBB']);
     const c = cand(2);
     const x = runPoolCandidate(same, c, {}, true, false, ro);
@@ -252,6 +344,6 @@ describe('the allocator around a cap exit (two symbols)', () => {
 
     const rec = evaluatePool(same, c, {}, ro);
 
-    assert.deepEqual(rec.cap, { 'D1:AAA': { days: 4, exits: 1, funded: 1 }, 'D1:BBB': { days: 2, exits: 1, funded: 0 } });
+    assert.deepEqual(rec.cap, { 'D1:AAA': { days: 4, funded: 1 }, 'D1:BBB': { days: 2, funded: 0 } });
   });
 });

@@ -21,9 +21,7 @@ export const CAP_DOMAIN_VERSION = 1 as const;
 export const A04_CAP_GRID = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180] as const;
 
 export type BookCapMode =
-  | { mode: 'off' }
-  | { mode: 'fixed'; days: number }
-  | { mode: 'search'; allowOff: boolean; days: number[] };
+  { mode: 'off' } | { mode: 'fixed'; days: number } | { mode: 'search'; allowOff: boolean; days: number[] };
 
 export interface CapDomainOf {
   version: typeof CAP_DOMAIN_VERSION;
@@ -51,7 +49,8 @@ export const capDomainErrors = (x: unknown, ids: readonly string[]): string[] =>
   const e: string[] = [];
 
   for (const k of Object.keys(x)) if (k !== 'version' && k !== 'books') e.push(`unknown key "${k}"`);
-  if (x.version !== CAP_DOMAIN_VERSION) e.push(`version must be ${CAP_DOMAIN_VERSION} (got ${JSON.stringify(x.version)})`);
+  if (x.version !== CAP_DOMAIN_VERSION)
+    e.push(`version must be ${CAP_DOMAIN_VERSION} (got ${JSON.stringify(x.version)})`);
   if (!isObject(x.books)) return [...e, 'books must be an object keyed by book id'];
   for (const [b, m] of Object.entries(x.books)) {
     if (!ids.includes(b)) {
@@ -74,7 +73,8 @@ export const capDomainErrors = (x: unknown, ids: readonly string[]): string[] =>
       else {
         m.days.forEach((d, i) => e.push(...capDaysErrors(`${b}.days[${i}]`, d)));
         if (new Set(m.days).size !== m.days.length) e.push(`${b}.days must be distinct`);
-        if (m.days.length === 1 && m.allowOff === false) e.push(`${b}: a search over one day count without OFF is a fixed cap`);
+        if (m.days.length === 1 && m.allowOff === false)
+          e.push(`${b}: a search over one day count without OFF is a fixed cap`);
       }
     } else e.push(`${b}: unknown mode ${JSON.stringify(m.mode)} (off, fixed, search)`);
   }
@@ -136,7 +136,8 @@ export const capGenes = (d: CapDomainOf | null, ids: readonly string[]): CapGene
 };
 
 const check = (genes: CapGene[], g: readonly number[]) => {
-  if (g.length !== genes.length) throw new CapDomainError([`the cap genome has ${g.length} genes, the domain ${genes.length}`]);
+  if (g.length !== genes.length)
+    throw new CapDomainError([`the cap genome has ${g.length} genes, the domain ${genes.length}`]);
   g.forEach((v, i) => {
     if (!Number.isInteger(v) || v < 0 || v >= genes[i]!.levels)
       throw new CapDomainError([`gene ${genes[i]!.book}.${genes[i]!.name} = ${v} outside [0, ${genes[i]!.levels})`]);
@@ -161,7 +162,11 @@ export const canonicalCapGenes = (d: CapDomainOf | null, g: readonly number[], i
   return out;
 };
 
-export const decodeCapGenes = (d: CapDomainOf | null, g: readonly number[], ids: readonly string[]): CapConfigOf | null => {
+export const decodeCapGenes = (
+  d: CapDomainOf | null,
+  g: readonly number[],
+  ids: readonly string[]
+): CapConfigOf | null => {
   const c = canonicalCapDomain(d, ids);
   const genes = capGenes(c, ids);
 

@@ -36,7 +36,9 @@ export const nonOfficial: Record<string, string> = {
   'gpu-phase11':
     'GPU Phase 11 acceptance study (the per-D1-book emergency principal-loss protection, protocol v5): CPU parity references of records, envelopes and emergency counters, and the non-official CPU arms of the parity-only mini-optimizations (Assignment 3 genome; the emergency genome)',
   'gpu-phase12':
-    'GPU Phase 12 acceptance study (the D1-only shared-capital pools of up to five books, protocol v6): CPU parity references of pool records, envelopes and per-book counters, and the non-official CPU arms of the parity-only mini-optimizations (Assignment 3 genome; the emergency genome; the pool genome)'
+    'GPU Phase 12 acceptance study (the D1-only shared-capital pools of up to five books, protocol v6): CPU parity references of pool records, envelopes and per-book counters, and the non-official CPU arms of the parity-only mini-optimizations (Assignment 3 genome; the emergency genome; the pool genome)',
+  'gpu-phase13':
+    'GPU Phase 13 acceptance study (the unconditional maximum hold per D1-pool book, protocol v7; MSD1 A04): CPU parity references of pool records, envelopes and cap counters, the cap census, and the non-official CPU arms of the parity-only mini-optimizations (Assignment 3 genome; the emergency genome; the pool genome; the pool genome with per-book cap genes)'
 };
 
 const tsFiles = (dir: string) =>

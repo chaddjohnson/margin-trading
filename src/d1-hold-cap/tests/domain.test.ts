@@ -51,7 +51,10 @@ describe('cap domains', () => {
       { version: 1, books: { 'D1:AAA': { mode: 'other' } } }
     ])
       assert.ok(capDomainErrors(bad, ids).length > 0, JSON.stringify(bad));
-    assert.throws(() => canonicalCapDomain({ version: 1, books: { 'D1:AAA': { mode: 'fixed', days: 0 } } }, ids), CapDomainError);
+    assert.throws(
+      () => canonicalCapDomain({ version: 1, books: { 'D1:AAA': { mode: 'fixed', days: 0 } } }, ids),
+      CapDomainError
+    );
   });
 
   it('canonical form, genes, decode ↔ encode over every configuration of a mixed domain', () => {
@@ -88,7 +91,13 @@ describe('cap domains', () => {
         seen.add(JSON.stringify(cap));
       }
     assert.equal(seen.size, 4);
-    assert.throws(() => encodeCapGenes(d, { version: 1, books: { 'D1:AAA': { mode: 'on', days: 45 }, 'D1:CCC': { mode: 'on', days: 7 } } }, ids));
+    assert.throws(() =>
+      encodeCapGenes(
+        d,
+        { version: 1, books: { 'D1:AAA': { mode: 'on', days: 45 }, 'D1:CCC': { mode: 'on', days: 7 } } },
+        ids
+      )
+    );
     assert.throws(() => encodeCapGenes(d, { version: 1, books: { 'D1:CCC': { mode: 'on', days: 5 } } }, ids)); // AAA must be fixed
     assert.equal(canonicalCapDomain({ version: 1, books: { 'D1:AAA': { mode: 'off' } } }, ids), null);
   });
@@ -103,7 +112,12 @@ describe('pool domains with a cap', () => {
     const ref = poolDomainHash(plain);
 
     assert.ok(!('cap' in canonicalPoolDomain(plain)));
-    for (const cap of [null, undefined, { version: 1, books: {} }, { version: 1, books: { [tids[0]!]: { mode: 'off' } } }])
+    for (const cap of [
+      null,
+      undefined,
+      { version: 1, books: {} },
+      { version: 1, books: { [tids[0]!]: { mode: 'off' } } }
+    ])
       assert.equal(poolDomainHash({ ...plain, cap } as never), ref);
   });
 
@@ -123,10 +137,13 @@ describe('pool domains with a cap', () => {
     const firstCap = genes.findIndex((g) => g.name.startsWith('cap.'));
 
     assert.ok(genes.slice(0, firstCap).every((g) => !g.name.startsWith('cap.')));
-    assert.deepEqual(genes.slice(firstCap).map((g) => `${g.book}.${g.name}`), [`${tids[0]}.cap.on`, `${tids[0]}.cap.days`, `${tids[1]}.cap.days`]);
+    assert.deepEqual(
+      genes.slice(firstCap).map((g) => `${g.book}.${g.name}`),
+      [`${tids[0]}.cap.on`, `${tids[0]}.cap.days`, `${tids[1]}.cap.days`]
+    );
     assert.equal(poolDomainCount(d), poolDomainCount(plain) * 11 * 10);
 
-    const rng = Rng.from("a04-cap-domain-test", 1);
+    const rng = Rng.from('a04-cap-domain-test', 1);
     const ids2 = new Set<string>();
 
     for (let i = 0; i < 300; i++) {
@@ -149,7 +166,7 @@ describe('pool domains with a cap', () => {
     assert.ok(ids2.size > 290);
 
     // the neighbours of a candidate whose first book's cap is ON include ±1 grid step of its days
-    const g = samplePoolGenes(d, Rng.from("a04-cap-domain-test", 5));
+    const g = samplePoolGenes(d, Rng.from('a04-cap-domain-test', 5));
     const at = genes.findIndex((x) => x.name === 'cap.on');
 
     g[at] = 1;
@@ -163,10 +180,13 @@ describe('pool domains with a cap', () => {
 
   it('fixed cap domains (A04 arms) carry no gene and decode to their candidate', () => {
     const d0 = searchPoolDomain(t, 'off');
-    const base = decodePoolGenes(d0, samplePoolGenes(d0, Rng.from("a04-cap-domain-test", 11)));
+    const base = decodePoolGenes(d0, samplePoolGenes(d0, Rng.from('a04-cap-domain-test', 11)));
 
     for (const days of A04_CAP_GRID) {
-      const cap = { version: 1 as const, books: Object.fromEntries(tids.map((b) => [b, { mode: 'on' as const, days }])) };
+      const cap = {
+        version: 1 as const,
+        books: Object.fromEntries(tids.map((b) => [b, { mode: 'on' as const, days }]))
+      };
       const cand = canonicalCandidate({ ...base, cap });
       const d = fixedPoolDomain(cand, null, fixedCapDomain(cand.cap!));
 

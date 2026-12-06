@@ -114,7 +114,12 @@ export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number,
 
     if (!h)
       return 'the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)';
-    if (h.kind !== 'unconditional maximum hold' || !Number.isInteger(h.minDays) || !Number.isInteger(h.maxDays) || !Array.isArray(h.modes))
+    if (
+      h.kind !== 'unconditional maximum hold' ||
+      !Number.isInteger(h.minDays) ||
+      !Number.isInteger(h.maxDays) ||
+      !Array.isArray(h.modes)
+    )
       return 'the acceptance record carries a malformed unconditional-maximum-hold capability';
   }
   return null;

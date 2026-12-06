@@ -50,7 +50,12 @@ import {
 } from '../vg-d1-growth-joint/books.ts';
 import { economics } from '../vg-d1-growth-joint/context.ts';
 import type { RiskExitManager } from '../d1-risk-controls/exit.ts';
-import { type D1RiskControls2, canonicalControls2, controlErrors2, isEntryDay } from '../d1-risk-controls-rc2/config.ts';
+import {
+  type D1RiskControls2,
+  canonicalControls2,
+  controlErrors2,
+  isEntryDay
+} from '../d1-risk-controls-rc2/config.ts';
 import { type RcLog2, RiskShadowBook2 } from '../d1-risk-controls-rc2/book.ts';
 import { type EmergencyLog, EmergencyShadowBook } from '../d1-gdx-emergency-protection/book.ts';
 import { type EmergencyPolicy, canonicalPolicy } from '../d1-gdx-emergency-protection/policy.ts';
@@ -59,7 +64,12 @@ import { CAP_REASON, capDaysErrors } from './config.ts';
 // ----- the precedence classes at the open -----
 
 // the existing decisions dictated AT THE OPEN (they keep their label and fill; the cap never relabels them)
-export const atOpenReasons = ['trailing stop gap', 'protective stop gap', 'emergency stop gap', 'maximum hold'] as const;
+export const atOpenReasons = [
+  'trailing stop gap',
+  'protective stop gap',
+  'emergency stop gap',
+  'maximum hold'
+] as const;
 
 export const dictatedAtOpen = (ds: Dataset, s: number, d: ExitDecision) =>
   (atOpenReasons as readonly string[]).includes(d.reason) ||
@@ -86,11 +96,17 @@ export interface CapLog {
   trades: CapExitLog[];
 }
 
-export const newCapLog = (days: number): CapLog => ({ days, exits: 0, dueSessions: 0, preempted: {}, replaced: {}, trades: [] });
+export const newCapLog = (days: number): CapLog => ({
+  days,
+  exits: 0,
+  dueSessions: 0,
+  preempted: {},
+  replaced: {},
+  trades: []
+});
 
 // ----- the book layer -----
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TypeScript's mixin rule requires a rest parameter of type any[]
 type BookCtor = new (...args: any[]) => RiskShadowBook2;
 
 const capped = <B extends BookCtor>(Base: B) =>
@@ -198,7 +214,9 @@ export const runD1BookCap = (
   const h = canonical?.hold;
 
   if (h?.mode === 'adaptive' && !(h.extendedHoldDays > grid.maximumHoldDays))
-    throw new Error(`${id}: extendedHoldDays ${h.extendedHoldDays} must exceed maximumHoldDays ${grid.maximumHoldDays}`);
+    throw new Error(
+      `${id}: extendedHoldDays ${h.extendedHoldDays} must exceed maximumHoldDays ${grid.maximumHoldDays}`
+    );
 
   const fr = opts.friction ?? baseFriction;
   const params: StrategyParams = d1StrategyParams(s0, grid);

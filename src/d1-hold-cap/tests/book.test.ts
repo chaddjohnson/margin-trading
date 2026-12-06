@@ -21,15 +21,27 @@ import { secondsPerYear } from '../../shared-margin-portfolio/strategy.ts';
 import { type CapVBook, runD1BookCap } from '../book.ts';
 import { CAP_REASON } from '../config.ts';
 
-const opts = (ds: Dataset, friction?: Friction) => ({ armStart: 0, accountingStart: 0, endIndex: ds.sessionCount - 1, friction });
-const flat3 = (p: number): Bar[] => [{ o: p, c: p }, { o: p, c: p }, { o: p, c: p }];
+const opts = (ds: Dataset, friction?: Friction) => ({
+  armStart: 0,
+  accountingStart: 0,
+  endIndex: ds.sessionCount - 1,
+  friction
+});
+const flat3 = (p: number): Bar[] => [
+  { o: p, c: p },
+  { o: p, c: p },
+  { o: p, c: p }
+];
 const ADOPTED: EmergencyPolicy = { family: 'AND', tBps: 975, n: 1, rBps: 100 };
 const C = (o: D1RiskControls2) => o;
 const STOP = (d: number) => C({ protectiveStop: { mode: 'on', stopDistanceTenths: d } });
 const DISABLED = C({ protectiveStop: { mode: 'on', stopDistanceTenths: 300 }, hold: { mode: 'disabled' } });
 
 // sessions on consecutive weekdays from Mon 2021-03-01, or on explicit dates
-const sessions = (spec: (Bar[] | { bars: Bar[]; early?: boolean; closingPrint?: number | null })[], dates = weekdays(spec.length)) =>
+const sessions = (
+  spec: (Bar[] | { bars: Bar[]; early?: boolean; closingPrint?: number | null })[],
+  dates = weekdays(spec.length)
+) =>
   spec.map((x, i) =>
     Array.isArray(x)
       ? sessionOf(dates[i]!, x)
@@ -39,17 +51,35 @@ const sessions = (spec: (Bar[] | { bars: Bar[]; early?: boolean; closingPrint?: 
         })
   );
 // the dip-buy of RC 1's scenarios: armed at 89.5, rebound at 90, filled at the next minute's open 90 on Fri 2021-03-05 (index 4)
-const DIP: Bar[] = [{ o: 95, c: 95 }, { o: 95, c: 89.5 }, { o: 89.5, c: 89 }, { o: 89, c: 90 }, { o: 90, c: 90.5 }];
+const DIP: Bar[] = [
+  { o: 95, c: 95 },
+  { o: 95, c: 89.5 },
+  { o: 89.5, c: 89 },
+  { o: 89, c: 90 },
+  { o: 90, c: 90.5 }
+];
 const dipThen = (next: (Bar[] | { bars: Bar[]; early?: boolean; closingPrint?: number | null })[], dates?: string[]) =>
   sessions([flat3(100), flat3(100), flat3(100), flat3(100), DIP, ...next], dates);
 
-const cap = (ss: MarketSession[], c: D1RiskControls2 | null, days: number, policy: EmergencyPolicy | null = null, g: D1Grid = grid(), fr?: Friction) => {
+const cap = (
+  ss: MarketSession[],
+  c: D1RiskControls2 | null,
+  days: number,
+  policy: EmergencyPolicy | null = null,
+  g: D1Grid = grid(),
+  fr?: Friction
+) => {
   const ds = datasetOf(ss);
 
   return { ds, b: runD1BookCap(ds, 'VGT', g, c, policy, days, opts(ds, fr)) };
 };
-const base = (ds: Dataset, c: D1RiskControls2 | null, policy: EmergencyPolicy | null = null, g: D1Grid = grid(), fr?: Friction) =>
-  policy ? runD1BookEmergency(ds, 'VGT', g, c, policy, opts(ds, fr)) : runD1BookRc2(ds, 'VGT', g, c, opts(ds, fr));
+const base = (
+  ds: Dataset,
+  c: D1RiskControls2 | null,
+  policy: EmergencyPolicy | null = null,
+  g: D1Grid = grid(),
+  fr?: Friction
+) => (policy ? runD1BookEmergency(ds, 'VGT', g, c, policy, opts(ds, fr)) : runD1BookRc2(ds, 'VGT', g, c, opts(ds, fr)));
 const behaviour = (b: object) => {
   const { key: _k, cap: _c, ...rest } = b as CapVBook;
 
@@ -59,7 +89,19 @@ const exitOf = (ds: Dataset, b: CapVBook, i = 0) => {
   const t = b.trades[i]!;
   const f = t.fills.at(-1)!;
 
-  return { date: ds.dates[f.s]!, k: f.k, raw: f.raw, price: f.price, reason: f.reason, t: f.t, s: f.s, net: t.vNet, entry: t.eS, eRaw: t.eRaw, ePrice: t.ePrice };
+  return {
+    date: ds.dates[f.s]!,
+    k: f.k,
+    raw: f.raw,
+    price: f.price,
+    reason: f.reason,
+    t: f.t,
+    s: f.s,
+    net: t.vNet,
+    entry: t.eS,
+    eRaw: t.eRaw,
+    ePrice: t.ePrice
+  };
 };
 // the engine's own arithmetic (ShadowBook.open / close, interestOn): the expected net of an exit at `raw` on session s
 const netOf = (ds: Dataset, eS: number, eRaw: number, s: number, raw: number, fr: Friction = baseFriction) => {
@@ -77,10 +119,17 @@ describe('OFF / never due: the cap book is the existing book', () => {
     STOP(80),
     C({ protectiveStop: { mode: 'on', stopDistanceTenths: 80, activation: 'entry-day' } }),
     DISABLED,
-    C({ protectiveStop: { mode: 'on', stopDistanceTenths: 120 }, hold: { mode: 'adaptive', extendedHoldDays: 20, progressTenths: 30 } }),
+    C({
+      protectiveStop: { mode: 'on', stopDistanceTenths: 120 },
+      hold: { mode: 'adaptive', extendedHoldDays: 20, progressTenths: 30 }
+    }),
     C({ declineGate: { mode: 'on', losses: 2, recoveryTenths: 500, maxBlockSessions: 10 } })
   ];
-  const frictions: (Friction | undefined)[] = [undefined, { ...baseFriction, stopFill: 'next-open', stopSlippageBps: 25 }, { ...baseFriction, costBps: 10, rate: 0.14 }];
+  const frictions: (Friction | undefined)[] = [
+    undefined,
+    { ...baseFriction, stopFill: 'next-open', stopSlippageBps: 25 },
+    { ...baseFriction, costBps: 10, rate: 0.14 }
+  ];
 
   for (const [name, days] of Object.entries({ crash, recovery, whipsaw }))
     it(`${name}: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction`, () => {
@@ -93,9 +142,20 @@ describe('OFF / never due: the cap book is the existing book', () => {
             const ref = base(ds, c, policy, grid(), fr);
             const got = runD1BookCap(ds, 'VGT', grid(), c, policy, 3650, opts(ds, fr));
 
-            assert.deepEqual(behaviour(got), behaviour(ref), `${name} ${JSON.stringify(c)} ${JSON.stringify(fr)} ${JSON.stringify(policy)}`);
+            assert.deepEqual(
+              behaviour(got),
+              behaviour(ref),
+              `${name} ${JSON.stringify(c)} ${JSON.stringify(fr)} ${JSON.stringify(policy)}`
+            );
             assert.equal(got.key, `${ref.key}|cap:3650`);
-            assert.deepEqual(got.cap, { days: 3650, exits: 0, dueSessions: 0, preempted: {}, replaced: {}, trades: [] });
+            assert.deepEqual(got.cap, {
+              days: 3650,
+              exits: 0,
+              dueSessions: 0,
+              preempted: {},
+              replaced: {},
+              trades: []
+            });
           }
     });
 });
@@ -162,7 +222,14 @@ describe('timing: the first regular session with calendar age ≥ N, at its open
   });
 
   it('a missing opening minute: the opening trade is the first regular minute with trades', () => {
-    const ss = dipThen([flat3(92), [{ o: 94.5, c: 95, slot: 15 }, { o: 95, c: 95, slot: 16 }], flat3(95)]);
+    const ss = dipThen([
+      flat3(92),
+      [
+        { o: 94.5, c: 95, slot: 15 },
+        { o: 95, c: 95, slot: 16 }
+      ],
+      flat3(95)
+    ]);
     const { ds, b } = cap(ss, DISABLED, 4);
     const x = exitOf(ds, b);
 
@@ -178,11 +245,17 @@ describe('after the exit: the ordinary close → onExit path', () => {
 
     assert.equal(exitOf(ds, b).reason, CAP_REASON);
     assert.ok(exitOf(ds, b).net > 0);
-    assert.ok(b.trades.slice(1).some((t) => t.kind === 'continuation'), 'a continuation re-entry after the cap exit');
+    assert.ok(
+      b.trades.slice(1).some((t) => t.kind === 'continuation'),
+      'a continuation re-entry after the cap exit'
+    );
   });
 
   it('a losing cap exit is a failed attempt of the decline gate (episode, block)', () => {
-    const gate = C({ protectiveStop: { mode: 'on', stopDistanceTenths: 300 }, declineGate: { mode: 'on', losses: 1, recoveryTenths: 900, maxBlockSessions: 30 } });
+    const gate = C({
+      protectiveStop: { mode: 'on', stopDistanceTenths: 300 },
+      declineGate: { mode: 'on', losses: 1, recoveryTenths: 900, maxBlockSessions: 30 }
+    });
     const ss = dipThen([flat3(86), flat3(85), flat3(84), DIP.map((x) => ({ o: x.o - 20, c: x.c - 20 })), flat3(70)]);
     const { ds, b } = cap(ss, gate, 3);
     const x = exitOf(ds, b);
@@ -199,16 +272,30 @@ describe('after the exit: the ordinary close → onExit path', () => {
 
   it('a zero-net cap exit (no cost, no interest, exit at the entry price) is a failed attempt and opens no continuation', () => {
     const fr: Friction = { ...baseFriction, costBps: 0, rate: 0 };
-    const gate = C({ protectiveStop: { mode: 'on', stopDistanceTenths: 300 }, declineGate: { mode: 'on', losses: 1, recoveryTenths: 900, maxBlockSessions: 30 } });
+    const gate = C({
+      protectiveStop: { mode: 'on', stopDistanceTenths: 300 },
+      declineGate: { mode: 'on', losses: 1, recoveryTenths: 900, maxBlockSessions: 30 }
+    });
     const ss = sessions([
       flat3(112.5),
       flat3(112.5),
       flat3(112.5),
       flat3(112.5),
-      [{ o: 112.5, c: 112.5 }, { o: 112.5, c: 100.8 }, { o: 100.8, c: 99.5 }, { o: 99.5, c: 100.5 }, { o: 100, c: 100 }],
+      [
+        { o: 112.5, c: 112.5 },
+        { o: 112.5, c: 100.8 },
+        { o: 100.8, c: 99.5 },
+        { o: 99.5, c: 100.5 },
+        { o: 100, c: 100 }
+      ],
       flat3(100),
       // a 5 % pullback from 100 would arm a continuation (P 5 %) if one were open
-      [{ o: 100, c: 96 }, { o: 96, c: 94.5 }, { o: 94.5, c: 96 }, { o: 96, c: 96 }],
+      [
+        { o: 100, c: 96 },
+        { o: 96, c: 94.5 },
+        { o: 94.5, c: 96 },
+        { o: 96, c: 96 }
+      ],
       flat3(96)
     ]);
     const { ds, b } = cap(ss, gate, 1, null, grid(), fr);
@@ -226,7 +313,18 @@ describe('after the exit: the ordinary close → onExit path', () => {
 describe('precedence at the open: the existing at-open exits keep their label and fill', () => {
   it('(a) a trailing stop gapped through at the open', () => {
     // Mon's high 100 raises the stop to 95 (active: profitable); Tue (age 4 = N) opens at 94, below it
-    const ss = dipThen([[{ o: 92, c: 96 }, { o: 96, c: 100 }, { o: 100, c: 99 }], [{ o: 94, c: 94 }, { o: 94, c: 95 }], flat3(95)]);
+    const ss = dipThen([
+      [
+        { o: 92, c: 96 },
+        { o: 96, c: 100 },
+        { o: 100, c: 99 }
+      ],
+      [
+        { o: 94, c: 94 },
+        { o: 94, c: 95 }
+      ],
+      flat3(95)
+    ]);
     const { ds, b } = cap(ss, null, 4);
     const x = exitOf(ds, b);
 
@@ -239,7 +337,14 @@ describe('precedence at the open: the existing at-open exits keep their label an
   });
 
   it('(a) a protective stop gapped through at the open (and its slippage stress unchanged)', () => {
-    const ss = dipThen([flat3(88), [{ o: 80, c: 80 }, { o: 80, c: 81 }], flat3(81)]);
+    const ss = dipThen([
+      flat3(88),
+      [
+        { o: 80, c: 80 },
+        { o: 80, c: 81 }
+      ],
+      flat3(81)
+    ]);
 
     for (const fr of [undefined, { ...baseFriction, stopSlippageBps: 25 }]) {
       const { ds, b } = cap(ss, STOP(80), 4, null, grid(), fr);
@@ -253,7 +358,15 @@ describe('precedence at the open: the existing at-open exits keep their label an
   });
 
   it('(a) an emergency stop gapped through at the open (hold disabled: H = ∞), the restriction armed; E4 ties keep the incumbent label', () => {
-    const ss = dipThen([flat3(88), [{ o: 79, c: 79 }, { o: 79, c: 80 }], flat3(80), flat3(81)]);
+    const ss = dipThen([
+      flat3(88),
+      [
+        { o: 79, c: 79 },
+        { o: 79, c: 80 }
+      ],
+      flat3(80),
+      flat3(81)
+    ]);
     const { ds, b } = cap(ss, DISABLED, 4, ADOPTED);
     const x = exitOf(ds, b);
 
@@ -275,7 +388,16 @@ describe('precedence at the open: the existing at-open exits keep their label an
 
   it('(b) a due conditional maximum hold below break-even keeps its label and its own fill just after the open', () => {
     // legacy hold 5 days = N: Wed 03-10 (age 5) opens at a loss
-    const ss = dipThen([flat3(88), flat3(87), [{ o: 86, c: 86 }, { o: 86, c: 85.5 }, { o: 85.5, c: 86 }], flat3(86)]);
+    const ss = dipThen([
+      flat3(88),
+      flat3(87),
+      [
+        { o: 86, c: 86 },
+        { o: 86, c: 85.5 },
+        { o: 85.5, c: 86 }
+      ],
+      flat3(86)
+    ]);
     const { ds, b } = cap(ss, null, 5);
     const x = exitOf(ds, b);
 
@@ -294,7 +416,16 @@ describe('precedence at the open: the existing at-open exits keep their label an
   it('(a) a buffered sale carried from the previous session fills at the same opening trade and keeps its label', () => {
     // legacy hold 3: Tue's last regular minute (15:59) closes beyond the 2 % buffer → carried; Wed is age 5 = N
     const g = grid({ maximumHoldDays: 3 });
-    const ss = dipThen([flat3(91), [{ o: 91, c: 91, slot: 0 }, { o: 91, c: 91, slot: 1 }, { o: 91, c: 88, slot: 389 }], flat3(87.5), flat3(87)]);
+    const ss = dipThen([
+      flat3(91),
+      [
+        { o: 91, c: 91, slot: 0 },
+        { o: 91, c: 91, slot: 1 },
+        { o: 91, c: 88, slot: 389 }
+      ],
+      flat3(87.5),
+      flat3(87)
+    ]);
     const { ds, b } = cap(ss, null, 5, null, g);
     const x = exitOf(ds, b);
 
@@ -308,7 +439,18 @@ describe('precedence at the open: the existing at-open exits keep their label an
 
 describe('precedence at the open: later decisions of the session are pre-empted by the cap', () => {
   it('a trailing stop reached inside the opening minute (no gap)', () => {
-    const ss = dipThen([[{ o: 92, c: 96 }, { o: 96, c: 100 }, { o: 100, c: 99 }], [{ o: 97, c: 96, l: 94 }, { o: 96, c: 96 }], flat3(96)]);
+    const ss = dipThen([
+      [
+        { o: 92, c: 96 },
+        { o: 96, c: 100 },
+        { o: 100, c: 99 }
+      ],
+      [
+        { o: 97, c: 96, l: 94 },
+        { o: 96, c: 96 }
+      ],
+      flat3(96)
+    ]);
     const ref = base(datasetOf(ss), null);
     const { ds, b } = cap(ss, null, 4);
 
@@ -320,7 +462,14 @@ describe('precedence at the open: later decisions of the session are pre-empted 
 
   it('a protective stop and an emergency stop reached inside the session', () => {
     // L_p = 82.8 (8 %); L_e ≈ 81.4 (a 9.75 % liquidation-equivalent loss on age 4): the opening minute's low 81 reaches both
-    const ss = dipThen([flat3(88), [{ o: 85, c: 84, l: 81 }, { o: 84, c: 84 }], flat3(84)]);
+    const ss = dipThen([
+      flat3(88),
+      [
+        { o: 85, c: 84, l: 81 },
+        { o: 84, c: 84 }
+      ],
+      flat3(84)
+    ]);
 
     for (const [c, policy, reason] of [
       [STOP(80), null, 'protective stop'],
@@ -341,7 +490,16 @@ describe('precedence at the open: later decisions of the session are pre-empted 
   it('a buffered loss signalled in the session (fill after its signal minute)', () => {
     const g = grid({ maximumHoldDays: 3 });
     // Wed (age 5 = N, hold 3) opens profitable at 91 (no conditional hold); its first minute closes beyond the 2 % buffer
-    const ss = dipThen([flat3(91), flat3(91), [{ o: 91, c: 87.5 }, { o: 87.5, c: 87 }, { o: 87, c: 87 }], flat3(87)]);
+    const ss = dipThen([
+      flat3(91),
+      flat3(91),
+      [
+        { o: 91, c: 87.5 },
+        { o: 87.5, c: 87 },
+        { o: 87, c: 87 }
+      ],
+      flat3(87)
+    ]);
     const ds = datasetOf(ss);
     const ref = base(ds, null, null, g);
     const { b } = cap(ss, null, 5, null, g);
@@ -355,7 +513,10 @@ describe('precedence at the open: later decisions of the session are pre-empted 
 
 describe('hold policies and the emergency window', () => {
   it('adaptive hold: the cap acts on its own clock whatever the extension; the extension is still recorded', () => {
-    const ad = C({ protectiveStop: { mode: 'on', stopDistanceTenths: 300 }, hold: { mode: 'adaptive', extendedHoldDays: 30, progressTenths: 30 } });
+    const ad = C({
+      protectiveStop: { mode: 'on', stopDistanceTenths: 300 },
+      hold: { mode: 'adaptive', extendedHoldDays: 30, progressTenths: 30 }
+    });
     const ss = dipThen([flat3(93), flat3(95), flat3(96), flat3(97), flat3(98), flat3(99), flat3(100), flat3(101)]);
     const { ds, b } = cap(ss, ad, 7);
     const x = exitOf(ds, b);
@@ -371,7 +532,20 @@ describe('hold policies and the emergency window', () => {
     const g = grid({ maximumHoldDays: 3, intradayLossBuffer: 200 });
     const pol: EmergencyPolicy = ADOPTED;
     // profitable at the opens (no conditional hold), a deep intraday drop on Wed (age 5 > H = 3): no emergency stop
-    const ss = dipThen([flat3(92), flat3(92), [{ o: 92, c: 92 }, { o: 92, c: 80, l: 79 }, { o: 80, c: 91 }], flat3(91), flat3(91), flat3(92), flat3(92), flat3(93)]);
+    const ss = dipThen([
+      flat3(92),
+      flat3(92),
+      [
+        { o: 92, c: 92 },
+        { o: 92, c: 80, l: 79 },
+        { o: 80, c: 91 }
+      ],
+      flat3(91),
+      flat3(91),
+      flat3(92),
+      flat3(92),
+      flat3(93)
+    ]);
     const ds = datasetOf(ss);
     const ref = base(ds, null, pol, g);
     const { b } = cap(ss, null, 10, pol, g);
@@ -418,7 +592,9 @@ const rng = (seed: number) => () => {
 const tick = (x: number) => Math.max(1, Math.round(x * 4) / 4);
 const randomPath = (seed: number, n = 160): MarketSession[] => {
   const r = rng(seed);
-  const dates = weekdays(Math.round(n * 1.25)).filter(() => r() > 0.15).slice(0, n);
+  const dates = weekdays(Math.round(n * 1.25))
+    .filter(() => r() > 0.15)
+    .slice(0, n);
   let p = 100;
 
   return dates.map((d) => {
@@ -430,11 +606,20 @@ const randomPath = (seed: number, n = 160): MarketSession[] => {
     for (let k = 0, m = 1 + Math.floor(r() * 8); k < m; k++) {
       const c = tick(p * (1 + (r() - 0.52) * 0.05));
 
-      bars.push({ o: p, c, l: tick(Math.min(p, c) * (1 - r() * 0.02)), h: tick(Math.max(p, c) * (1 + r() * 0.02)), slot });
+      bars.push({
+        o: p,
+        c,
+        l: tick(Math.min(p, c) * (1 - r() * 0.02)),
+        h: tick(Math.max(p, c) * (1 + r() * 0.02)),
+        slot
+      });
       slot += 1 + (r() < 0.2 ? Math.floor(r() * 10) : 0);
       p = c;
     }
-    return sessionOf(d, bars, { ...(r() < 0.05 ? { early: true } : {}), ...(r() < 0.05 ? { closingPrint: null } : {}) });
+    return sessionOf(d, bars, {
+      ...(r() < 0.05 ? { early: true } : {}),
+      ...(r() < 0.05 ? { closingPrint: null } : {})
+    });
   });
 };
 
@@ -443,7 +628,12 @@ describe('invariants on random paths', () => {
     let exits = 0;
     let preempted = 0;
     const r = rng(7);
-    const controls: (D1RiskControls2 | null)[] = [null, STOP(60), DISABLED, C({ declineGate: { mode: 'on', losses: 2, recoveryTenths: 400, maxBlockSessions: 8 } })];
+    const controls: (D1RiskControls2 | null)[] = [
+      null,
+      STOP(60),
+      DISABLED,
+      C({ declineGate: { mode: 'on', losses: 2, recoveryTenths: 400, maxBlockSessions: 8 } })
+    ];
 
     for (let seed = 1; seed <= 60; seed++) {
       const ss = randomPath(seed);
@@ -452,7 +642,11 @@ describe('invariants on random paths', () => {
       for (const days of [1, 2, 3, 5, 8, 13, 21]) {
         const c = controls[Math.floor(r() * controls.length)]!;
         const policy = r() < 0.4 ? ADOPTED : null;
-        const g = grid({ targetPercentChange: 40 + Math.floor(r() * 60), maximumHoldDays: 2 + Math.floor(r() * 12), tickWindowSize: 2 + Math.floor(r() * 5) });
+        const g = grid({
+          targetPercentChange: 40 + Math.floor(r() * 60),
+          maximumHoldDays: 2 + Math.floor(r() * 12),
+          tickWindowSize: 2 + Math.floor(r() * 5)
+        });
         let b: CapVBook;
 
         try {
@@ -468,7 +662,8 @@ describe('invariants on random paths', () => {
           if (t.eS < 0) continue;
 
           const due = (() => {
-            for (let s = t.eS + 1; s < ds.sessionCount; s++) if ((ds.sTime[s]! - ds.sTime[t.eS]!) / 86400 >= days) return s;
+            for (let s = t.eS + 1; s < ds.sessionCount; s++)
+              if ((ds.sTime[s]! - ds.sTime[t.eS]!) / 86400 >= days) return s;
             return Infinity;
           })();
           const f = t.fills.at(-1);
