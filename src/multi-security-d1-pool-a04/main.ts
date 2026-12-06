@@ -341,7 +341,15 @@ const run = async (stage: string) => {
     for (const m of roleMatched()) {
       if (!want(m.key, poolOf(m.key).size)) continue;
       if (m.available) {
-        await foldJob('S2-RM', m.key, m.cut, m.roles, m.configuration, m.a03Job);
+        // A03's label of a role-matched fold row (its main.ts S5-RM): each member under its fold role, e.g.
+        // COPX:balanced+DE:robust-profit+ITB:actual-profit (amendment AM3: the selection key COPX:A2+DE:P+ITB:A1 made the
+        // OFF row's label differ from A03's sealed row)
+        const label = m.configuration
+          .split('+')
+          .map((x) => `${x.split(':')[0]}:${m.roles[x.split(':')[0]!]}`)
+          .join('+');
+
+        await foldJob('S2-RM', m.key, m.cut, m.roles, label, m.a03Job);
         continue;
       }
 

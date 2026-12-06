@@ -30,3 +30,34 @@ arm, rule, threshold, seed, budget or subject is changed by any entry below; cri
     code (`stages.ts`) reads `lab.evalMs`, which the Lab does not report. The evaluation time IS recorded in every sealed job
     record (`compute.lab.workerSeconds` and the per-tally `ms`) and is reported from there. No code amendment: the field
     enters no result, rule or budget count (the budget counts requested evaluations, parity subjects and smoke items).
+- **AM3 (2026-12-06T19:20:37Z, a sealed code amendment of the frozen closure: one file, the label of the role-matched fold rows; sealed
+  record `results/amendments/AM3.json`; no grid, arm, rule, threshold, seed, budget or subject change; the gate is not
+  loosened).**
+  - **What happened:** the chain `msd1a04-chain-main` (15:12:33Z → 19:16:15Z) completed S1 (sizes 2–5), S1-REF and S2-CH
+    (sizes 2–5): every record sealed and committed (`abcc72da` … `71c1c641`), 0 CPU-scored, 0 failed. The first S2-RM job,
+    `a04-S2RM-COPX.DE.ITB-D21-C19` (19:15:49Z → 19:16:15Z; 3,190 GPU evaluations, 0 CPU-scored, 0 failed), then stopped at
+    its OFF-identity gate: `{"row":false,"wholeRun":true,"sliceLots":true,"neighbourhood":true}`. No record was sealed and
+    no ledger line written; the chain stopped (fail-fast) before the chronology and the diagnostic.
+  - **Diagnosis:** the OFF row's `label`. A03 (`src/multi-security-d1-pool-a03/main.ts`, S5-RM) labels a role-matched
+    fold row with each member's fold role (`C19:COPX:balanced+DE:robust-profit+ITB:actual-profit`); A04's `main.ts` passed
+    the selection key (`COPX:A2+DE:P+ITB:A1`). The pilot's fold-OFF gate covered S2-CH only, whose label
+    (`fold primaries`) is the same in both. Every numeric block of the OFF arm (whole run, slice lots, neighbourhood) was
+    identical to A03's sealed record.
+  - **The change:** `main.ts`'s S2-RM call builds the label with A03's own expression (sha256 `93289551…` → `763f2824…`);
+    code digest `c9c062df…` → `acc8bd6b51191452948c681b62a226a5b21728dd912c939bdb74327b97f927fc` (191 closure files, one
+    changed). Checked before the rerun, reading only sealed A03 records: the amended label equals A03's `configuration` and
+    row label for all 36 role-matched jobs (36/36). The gate is unchanged: every S2-RM job must still match A03's sealed
+    OFF row in full (label, id, boundary equity, slice net and DD, every close, every lot), whole run, slice lots and
+    neighbourhood, or the chain stops.
+  - **Results that existed:** the pilot (P0, P0-DET, pilot check), S1 (112 pools' jobs), S1-REF (21) and S2-CH (336), all
+    sealed and committed; ledger 3,154,743 requested evaluations. None is rerun or changed.
+  - **The failed attempt, preserved:** `results/superseded/S2RM-attempt-1/` (job identity, events, receipts, telemetry,
+    progress, runs, the job log and the step log as `.log.txt`); its archive
+    `cache/superseded/S2RM-attempt-1/a04-S2RM-COPX.DE.ITB-D21-C19/archive.sqlite` (13,864,960 B, sha256 `12f279fc…`,
+    git-ignored). Its job identity carries the old label, so it cannot be resumed under the amended definition; the rerun
+    opens a new job of the same name. Its 3,190 evaluations are outside the ledger (written at seal) and are added to the
+    budget statement: 3,154,743 + 3,190 + the S2-RM upper bound 112,728 = 3,270,661 ≤ 4,000,000.
+  - **Operational (not code):** the chain's commit step names only `assignment04/{results,storage,diagnostics}`, so the GPU
+    attestation files every sealed record names (`research/multi-security-d1-pool/results/gpu-attestations/a04-*`) were not
+    committed (A03's are). They are committed with this amendment and again at the close.
+  - **Effect:** `chains/a04.sh s2` (the sealed S2-CH jobs are skipped), `chain` and `diag` are relaunched.
