@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-06T13:59:14Z (clock, UTC). **Status: INCOMPLETE.** Engineering part of MSD1 assignment 04 (brief
+- **Updated:** 2026-12-06T14:42:35Z (clock, UTC). **Status: INCOMPLETE.** Engineering part of MSD1 assignment 04 (brief
   `BRIEF.md` here = `research/multi-security-d1-pool/assignment04/brief/BRIEF.md`, sha256 `880864827ef2b0eb…`; §2, §3, §3.1).
   The study's own checkpoint is `research/multi-security-d1-pool/RESEARCH_RECOVERY.md` on `research/multi-security-d1-pool`.
 - **Where:** branch `feature/d1-unconditional-max-hold` from `main` `09629c17`, TEMPORARY worktree
@@ -11,7 +11,7 @@
 - **Data:** every data-reading command runs inside `tools/d1-hold-cap/sandbox.sh` — the live checkout read-only with its
   `data/` and `.cache/` hidden; only the seven MSD1 symbols' verified D24 byte-prefix cut files (through 2024-12-31) and
   Priority 3's D19–D24 GDX/VGT cut files are visible. Nothing after 2024-12-31 is readable inside.
-- **Current stage:** E4 — campaign ATTEMPT 4 = resume from step 70 (`START=70`, systemd user unit `p13chain-final.service`, log `research/gpu-phase13/results/logs/final/chain.txt` from the LAST line "skip 1"), then the generator again (`tools/d1-hold-cap/sandbox.sh $NODE --no-maglev --experimental-transform-types tools/gpu-phase13/accept.ts > results/logs/record/accept.txt`). Amendment A3 (`research/gpu-phase13/AMENDMENTS.md`): attempt 3 passed steps 5–73; the generator passed 79/80 gates; the blocker was P2's capped benchmark counting 10 GPU 'trade capacity' statuses (which GpuPool re-evaluates on the GPU) as failures; diagnosis: the 10 re-evaluated through GpuPool = CPU (280/280 records and envelopes); `bench-pool.ts` now escalates capacity like GpuPool; evidence in `results/superseded/p2-attempt-1/`. Earlier: A1 (attempt 1, step 4, CA census), A2 (attempt 2, step 5, the identity tool's copied count). Kept: step 1 (gb13 `376a4dc5…`), attempt 2's steps 2–4 (on `ba1234c0`), attempt 3's steps 5–69 (on `593e4d82`). History: the campaign `chains/final.sh` RAN since 2026-12-06T01:49:36Z (systemd user unit
+- **Current stage:** E5 — `main` integration. E4 COMPLETE: record `config/gpu-backend/acceptance.json` sha256 `50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361` ACCEPTED 2026-12-06T14:28:19Z (80 gates, 75 evidence files; source `351def41`, record commit `8530a48b`); out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`; post-record checks (`research/gpu-phase13/results/post-record/`, tooling `99aae0f6`): VERIFIED --rebuild --device, record-in-force tests 96/96, 10 live gates open (4 with caps), 2 refusals, the sandboxed suite 0 unexpected. Docs: REPORT.md, VERIFICATION.md, RUN_COMMANDS.md here; CLAUDE.md, docs/gpu/README.md, D1_POOLS.md, FEATURE_MATRIX.md. Next: push this branch; `--no-ff` merge into `main` (origin/main `09629c17`) in this worktree; final-main checks (`research/gpu-phase13/results/final-main/`); fast-forward push; then R0 on the research branch. Amendments A1–A3 (AMENDMENTS.md). History: the campaign `chains/final.sh` RAN since 2026-12-06T01:49:36Z (systemd user unit
   `p13chain-final.service`, log `research/gpu-phase13/results/logs/final/chain.txt`, step numbers in the log) on the frozen
   protocol (`results/protocol-freeze.json` sha256 `34428b15cbb9c219ee755c04f6c31621ec17077b0b2e7d59833e62ce928707b7`, commit
   `baa1a56d`; tree `45f54d4e`). Pre-checks before the freeze: negative 164/164, tamper 32/33 (T31's merge-gate miss = the known

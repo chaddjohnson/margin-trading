@@ -7,6 +7,12 @@ acceptance record carries this as an **explicit capability** (`poolCapability`);
 legacy topology (D1·GDX + D1·VGT + Growth·GDX + Growth·VGT, Priority 3's pool) is unchanged and stays accepted. Nothing is
 enabled by default: no existing study, phenotype, genome or protocol changes by merging `main`.
 
+Since GPU Phase 13 (`research/gpu-phase13/`, integration report `docs/integrations/2026-12-06-d1-hold-cap/REPORT.md`)
+every book of such a pool can also carry an optional **unconditional maximum hold** (OFF, a fixed cap or a searchable
+grid of calendar days), accepted as the explicit capability `poolCapability.holdCap` (§8). OFF is the default and is
+byte-identical to the Phase 12 behaviour: identities, keys, records and evaluations of every OFF book and candidate are
+unchanged.
+
 ## 1. Execution model (semantics are the CPU reference's)
 
 - **A book** is one D1 virtual book run standalone on its own symbol (`runD1BookRc2`, or the sealed
@@ -50,14 +56,16 @@ evaluation-dependency change: CUDA counterpart + parity evidence + a new accepta
 | Per book: a fixed phenotype or Assignment 3's searchable structures (families A–D, decline gate, activation) on their boxes; RC 2 controls | **supported** |
 | Per book: emergency OFF / fixed policy / searchable (T 700…1000 bps step 25; NONE, STAB, REC, AND, OR; n 1…10; r 100…800 bps step 50), heterogeneous across books | **supported** |
 | Options: costs, interest, next-open stops, stop slippage, native arming, funding start, blackouts, period boundaries, disabled books, detail records, the risk envelope | **supported** |
+| Per book: the unconditional maximum hold OFF / fixed N / searchable over a listed grid of calendar days (1…3,650), heterogeneous across books, with or without an emergency policy (§8) | **supported** (GPU Phase 13) |
 | Whole shares | supported without policies; **refused** with any emergency policy (as Phase 11) |
-| Six or more books; a duplicated or malformed symbol; a book not on the door; a tie order that is not a permutation; a policy on a disabled book; unknown keys or versions | **refused** before evaluation (CPU validators, encoder, server admission, official gate) |
+| Six or more books; a duplicated or malformed symbol; a book not on the door; a tie order that is not a permutation; a policy or a cap on a disabled book; a non-integer, zero, negative or out-of-domain cap; unknown keys or versions | **refused** before evaluation (CPU validators, encoder, server admission, official gate) |
+| A cap on the legacy topology (D1 + Growth) or in a legacy batch | **refused** (the server refuses a legacy batch carrying a cap; the cap is a D1-pool capability only) |
 | Growth books inside a D1-only pool; mixing the legacy topology and a pool in one batch | not available (use the legacy topology for D1 + Growth) |
 
 ## 4. Adopting it in a study (verified example)
 
 1. **Merge `main`** into the research branch (`git merge --no-ff main`); verify the record
-   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d --binary research/gpu-phase12/build/gb12 --rebuild --device`)
+   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361 --binary research/gpu-phase13/build/gb13 --rebuild --device`, the record in force since GPU Phase 13)
    and run `npm run research-preflight -- --study research/<study>`. Merging changes nothing in a frozen study.
 2. **Protocol:** fix the topology (symbols, book order, tie order), each book's mode (fixed phenotype or searchable
    structures), each book's emergency choice, the options, the door pins and the budget; record `poolDomainHash(domain)`
@@ -76,7 +84,9 @@ The example below is `docs/gpu/examples/d1-pool-adoption.example.ts` (run:
 `GPU_POLICY_PURPOSE=cpu-reference node --no-maglev --experimental-transform-types docs/gpu/examples/d1-pool-adoption.example.ts`;
 its output is in `docs/integrations/2026-12-04-gpu-d1-pools/evidence/docs-example/`), and domains of the same kinds (five
 books searchable, five books with N/emergency's policy fixed on one book, four books searchable, three books OFF) opened
-the official gate on pinned D24 doors after the record (`tools/gpu-phase12/live-gate-pool.ts`, `research/gpu-phase12/results/post-record/`).
+the official gate on pinned D24 doors after the record (`tools/gpu-phase12/live-gate-pool.ts`, `research/gpu-phase12/results/post-record/`;
+again after GPU Phase 13's record, with cap domains too: `tools/gpu-phase13/live-gate-pool.ts --caps search|fixed|single`,
+`research/gpu-phase13/results/post-record/`).
 
 ```ts
 import { fullSearchDomain } from '../d1-emergency/domain.ts';
@@ -132,7 +142,8 @@ genes; the fixed books and OFF policies add none), domain B 88; both reach `D1_P
 
 A pool record has the legacy record's fields (net, realized, unrealized, the minute drawdown with its instants, daily
 DD, lots, wins/losses, interest, costs, peaks, periods, episodes, signature, virtual) plus per-book `books` (compact
-stats), `rc` (per-book RC 2 counters) and `em` (per-book emergency counters for books with a policy). The detailed record
+stats), `rc` (per-book RC 2 counters) and `em` (per-book emergency counters for books with a policy). A candidate with a cap
+adds `cap` (per capped book: its `days` and the pool's `funded` lots closed by the cap; absent for an OFF candidate). The detailed record
 adds the pooled replay's funding log and series; the risk envelope (`risk: true`) carries the D1 principal-loss and
 banked-capital metrics. Event-level emergency logs come from the CPU reference's diagnostic replay.
 
@@ -164,3 +175,51 @@ GPU_POLICY_PURPOSE=benchmark node --no-maglev --experimental-transform-types too
 
 An official optimization with this capability still needs the user's authorization of the study, its own protocol and
 the preflight; nothing here starts one.
+
+## 8. The optional unconditional maximum hold per book (GPU Phase 13)
+
+**Rule** (CPU reference `src/d1-hold-cap/book.ts`, CUDA `d1Book` in `gb_d1.cuh`; contract frozen in
+`research/multi-security-d1-pool/assignment04/PROTOCOL.md` §2):
+
+- **Age** = calendar days from the VIRTUAL lot's entry-fill session (the existing maximum hold's own calculation; weekends
+  and holidays count; the entry session has age 0).
+- **When:** only at a regular session's open. At the first session whose age is ≥ N the lot exits at that session's
+  OPENING TRADE (bar 0), regardless of P&L, with the per-side cost and no stop slippage. Reason `'unconditional maximum
+  hold'` (GPU reason code `RS_CAP` 14). No intraday cap exit; an early close is an ordinary session.
+- **Precedence at that open:** the existing rules decide first and keep their label and fill when they act AT the open —
+  a resting stop gapped through (`trailing stop gap`, `protective stop gap`, `emergency stop gap`), a sale carried from
+  an earlier session (`buffered intraday loss`), a due conditional maximum hold below break-even (`maximum hold`). Every
+  other decision of the existing rules acts later in the session and is pre-empted by the cap.
+- **After the exit:** the ordinary close path (continuation window after a profitable exit, decline gate after a losing
+  one); no cooldown, no re-entry suppression. A cap exit is not an emergency exit: it never arms or clears a restriction,
+  and the emergency stop's active window is unchanged.
+- **Pool:** a book rule — a funded lot exits exactly when its virtual trade does; the allocator is unchanged. As for
+  every exit, a decision taken by another book at the instant a FUNDED lot leaves the slot still sees the slot occupied
+  (decisions precede same-instant exits); at a VIRTUAL cap exit the capped book holds no slot.
+
+**Configuration** (`src/d1-hold-cap/config.ts`): `cap: { version: 1, books: { 'D1:<SYM>': { mode: 'on', days: N } |
+{ mode: 'off' } } }` on the `PoolCandidate`. Canonical form keeps only ON books; a candidate without an ON book has no
+`cap` key, so OFF never changes an identity (`dp1-…`), an archive key or a record.
+
+**Search domain** (`src/d1-hold-cap/domain.ts`): the pool domain's optional `cap: { version: 1, books: { 'D1:<SYM>':
+{ mode: 'off' } | { mode: 'fixed', days } | { mode: 'search', allowOff, days: [N1 < … < Nk] } } }`. Fixed and OFF books carry
+no gene; a searchable book carries an `on` gene (only with `allowOff`) and an ordinal `days` gene over its grid (only with
+more than one value), appended after the emergency genes. `A04_CAP_GRID` = 5, 10, 15, 20, 30, 45, 60, 90, 120, 180 is the
+grid MSD1 A04 is authorized to use; a different grid is a study's own protocol decision.
+
+**Wire and capability:** protocol v7 (`GB_PROTOCOL_VERSION`), `GbD1In.capDays` (in the former padding: every struct size is
+unchanged), feature bit `D1_HOLD_CAP` (42). `d1PoolDomain` derives the bit by encoding OFF, the fixed cap and the grid's
+extremes for every capped book. The official gate (`official.ts`) refuses a pool domain that reaches the bit unless the
+record in force carries `poolCapability.holdCap = { kind: 'unconditional maximum hold', version: 1, minDays: 1, maxDays:
+3650, modes: ['off', 'fixed', 'search'], topologies: 'd1-only pools' }`; every earlier record lacks it.
+
+**Capacity:** a short cap re-enters often, so a capped book can exceed the first device capacity (512 virtual trades per
+book over 2016–2024: 10 of 122,880 seeded benchmark candidates with a cap on every book, half from the A04 grid and half
+1–400 days, sizes 1–5). The official path
+re-evaluates such a candidate ON THE GPU at the next capacity (`GpuPool`: 512 · 2^level, at most four escalations; never on
+the CPU); the records after the retry equal the CPU reference (GPU Phase 13 amendment A3: 10 of 10 overflowing capped
+candidates, 280 of 280 records and envelopes). Each escalation costs an extra device dispatch, which `GpuPool` batches.
+
+**Adopting it:** as §4, with the cap in the candidate or domain and the Phase 13 record verified after merging `main`.
+A cap is a strategy change: a study adopts it only through its own protocol (which books, which days, OFF as the matched
+baseline) and the user's authorization; nothing in an existing study changes by merging `main`.

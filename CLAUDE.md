@@ -17,13 +17,15 @@
   path: 8 worker threads by default) → `EvalLab` (src/gpu-backend/); an official study's npm script starts its runner
   through `src/gpu-backend/officialRunner.ts`. The preflight (`npm run research-preflight`) refuses an official study
   until `config/gpu-backend/acceptance.json` (schema 2) is ACCEPTED and matches the tree. Status: **ACCEPTED
-  2026-12-04 by research/gpu-phase12/** (D1-only shared-capital pools of up to five distinct securities as an explicit
-  official capability, `poolCapability` maxBooks 5, every book with its own phenotype and Phase 11 emergency policy
-  OFF / fixed / searchable; protocol v6 `F_D1_POOL`, dataset v3, docs/gpu/D1_POOLS.md; the legacy D1/Growth
-  topology unchanged in behaviour; a full §2 cycle; binary `research/gpu-phase12/build/gb12` `0b5828e7…`,
-  git-ignored, rebuilt reproducibly by `verify-acceptance.sh --rebuild`; RTX 5090 `GPU-ae5f222c…`; record sha256
-  `16ca0f294b1c3d83…`, out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase12-16ca0f29.json`),
-  merged into `main`; it supersedes Phase 11's `475b224d…`; the unmerged staged-stop and D1 downside-protection
+  2026-12-06 by research/gpu-phase13/** (the optional unconditional maximum hold per D1-pool book as an explicit
+  capability, `poolCapability.holdCap`: per book OFF / fixed / searchable, 1–3,650 calendar days, D1-only pools only;
+  protocol v7 `F_D1_HOLD_CAP`, docs/gpu/D1_POOLS.md §8; beside Phase 12's D1-only shared-capital pools of up to five
+  distinct securities, `poolCapability` maxBooks 5, every book with its own phenotype and Phase 11 emergency policy
+  OFF / fixed / searchable, dataset v3; the legacy D1/Growth topology unchanged in behaviour; a full §2 cycle on
+  development data only; binary `research/gpu-phase13/build/gb13` `376a4dc5…`, git-ignored, rebuilt reproducibly by
+  `verify-acceptance.sh --rebuild`; RTX 5090 `GPU-ae5f222c…`; record sha256 `50f66897c7be1b88…`, out-of-band pin
+  `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`), merged into `main`; it
+  supersedes Phase 12's `16ca0f29…` (which superseded Phase 11's `475b224d…`); the unmerged staged-stop and D1 downside-protection
   branches keep their own Phase 8 and Phase 10 records; every Node process that evaluates — official
   runs, legacy CPU runners, Strategy Lab's server and runners, every npm script — starts as `node --no-maglev …` and
   refuses otherwise, docs/gpu/README.md §3a; every official run owns an isolated job, `src/gpu-jobs/jobs.ts` `openJob`,
