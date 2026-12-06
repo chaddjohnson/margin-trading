@@ -26,7 +26,7 @@
   (pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`; gb13 `376a4dc5…`, git-ignored
   copy in `research/gpu-phase13/build/`, preserved in `~/.local/share/margin-trading-gpu/evidence/gpu-phase13/`); `main` =
   `808c4690`; engineering checkpoint `docs/integrations/2026-12-06-d1-hold-cap/WORK_RECOVERY.md` (COMPLETE).
-- **Handoff:** (filled after the ZIP is built and verified)
+- **Handoff:** `assignment04/bundle/multi-security-d1-pool-assignment04-handoff.zip` (absolute path `/home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment04/bundle/multi-security-d1-pool-assignment04-handoff.zip`), 7,780,016 bytes, sha256 `e081fb2a9cd222ccd82d82f529e91b91993ccdebdce7d6a3811b098c8f9b349a`, built 2026-12-06T20:18:25Z from `c445e9e9` (pushed; `git ls-remote` equal) by `tools/multi-security-d1-pool/a04/bundle.sh`: IDENTITY.txt, top-level CHECKSUMS.sha256 (913 files), EXCLUSIONS.txt (archives, datasets, door files, canonical data, gb13, run logs, the raw sealed per-job records with path/bytes/sha256); `unzip -t` clean and every checksum verified on extraction. Checkpoint closed 2026-12-06T20:18:49Z.
 - **Next command:** none (complete). To re-verify: `GPU_POLICY_PURPOSE=official-optimization $OFF verify` and
   `python3 -I tools/multi-security-d1-pool/a04/final_checks.py $PWD` (`assignment04/RUN_COMMANDS.md`).
 
@@ -40,7 +40,7 @@
 | R1 | protocol, adoption, manifest, budget, storage plan, freeze | complete: FROZEN `ecce1ed0…` (14:55:34Z, `bb3106f5`) |
 | R2 | pilot + pilot check | complete: PASS `0b99af26…` (`71d32e0f`); AM1, AM2 |
 | R3–R5 | S1, S1-REF, S2-CH, S2-RM, chronology | complete: S1 `abcc72da` `287b4ca6` `cd805b17` `ede9096e`; S1-REF `6d877393`; S2-CH `86919e5b` `13a27dab` `c751f98d` `71c1c641`; AM3 `26587375`; S2-RM `52a08919`; chronology `9b8145e8` |
-| R6 | diagnostic, COPX liquidity, exports, analysis, reports, final checks, checksums, push, ZIP | complete: diagnostic `4eae049f`; reports and evidence committed at the close (see Handoff) |
+| R6 | diagnostic, COPX liquidity, exports, analysis, reports, final checks, checksums, push, ZIP | complete: diagnostic `4eae049f`; close `c445e9e9` (pushed); ZIP `e081fb2a…` (see Handoff) |
 
 ### Guards (assignment 04)
 
