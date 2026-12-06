@@ -38,10 +38,13 @@ const taskOf = (i: number, extra: Partial<Task> = {}): Task => ({
 });
 const d1At = (b: 0 | 1) => CandIn.offsets.d1! + b * D1In.size;
 
-// GPU Phase 12: protocol v6 (batch kinds: legacy / D1 pool; the legacy layouts below are unchanged)
-test('protocol v6 and the capability bit: F_D1_EMERGENCY (bit 40) is supported, bits 36–39 are not', () => {
-  assert.equal(PROTOCOL_VERSION, 6);
+// GPU Phase 12: protocol v6 (batch kinds: legacy / D1 pool; the legacy layouts below are unchanged); GPU Phase 13: protocol
+// v7 (the unconditional maximum hold, bit 42, in the former padding int of GbD1In: every layout size unchanged)
+test('protocol v7 and the capability bits: F_D1_EMERGENCY (bit 40) and F_D1_HOLD_CAP (bit 42) are supported, bits 36–39 are not', () => {
+  assert.equal(PROTOCOL_VERSION, 7);
   assert.equal(FEATURE.D1_EMERGENCY, 1n << 40n);
+  assert.equal(FEATURE.D1_HOLD_CAP, 1n << 42n);
+  assert.ok((SUPPORTED & FEATURE.D1_HOLD_CAP) !== 0n);
   assert.ok((SUPPORTED & FEATURE.D1_EMERGENCY) !== 0n);
   for (const b of [36n, 37n, 38n, 39n]) assert.equal(SUPPORTED & (1n << b), 0n);
   assert.equal(D1In.size, 152);
@@ -60,7 +63,7 @@ test('OFF encodes the legacy bytes: no emergency field set, no capability bit', 
     }
     assert.equal(legacy.features & FEATURE.D1_EMERGENCY, 0n);
     for (const b of [0, 1] as const)
-      for (const f of ['emOn', 'emT', 'emFamily', 'emN', 'emR', 'emPad'])
+      for (const f of ['emOn', 'emT', 'emFamily', 'emN', 'emR', 'capDays'])
         assert.equal(legacy.bytes.readInt32LE(d1At(b) + D1In.offsets[f]!), 0);
   }
 });

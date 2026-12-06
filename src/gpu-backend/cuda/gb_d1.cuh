@@ -10,6 +10,8 @@ struct D1Params {  // the CPU's StrategyParams doubles + the book settings + res
   int L, W, stopTenths, entryDay, holdMode, extHold, progTenths, gateOn, gateK, gateR, gateC, armStart, stopFill;
   // the emergency policy (v5): emOn, threshold bps, family (0 NONE, 1 STAB, 2 REC, 3 AND, 4 OR), n sessions, r bps
   int emOn, emT, emFamily, emN, emR;
+  // the unconditional maximum hold (v7): 0 = OFF, else calendar days
+  int capDays;
 };
 
 struct D1State {
@@ -640,6 +642,7 @@ __device__ __forceinline__ void d1Book(const DevSym& d, const GbD1In& inRef, GbT
   p.entryDay = in.entryDay; p.holdMode = in.holdMode; p.extHold = in.extHold; p.progTenths = in.progTenths; p.gateOn = in.gateOn;
   p.gateK = in.gateK; p.gateR = in.gateR; p.gateC = in.gateC; p.armStart = in.armStart; p.stopFill = in.stopFill;
   p.emOn = in.emOn; p.emT = in.emT; p.emFamily = in.emFamily; p.emN = in.emN; p.emR = in.emR;
+  p.capDays = in.capDays;
 
   D1State st;
   memset(&st, 0, sizeof(st));
@@ -661,6 +664,8 @@ __device__ __forceinline__ void d1Book(const DevSym& d, const GbD1In& inRef, GbT
         (useR ? p.emR < 1 : p.emR != 0))
       fail(st, C_INVALID, 1001);
   }
+  // the cap (v7): 0 = OFF, else 1 … GB_CAP_MAX_DAYS (the host encodes only validated canonical configurations)
+  if (p.capDays < 0 || p.capDays > GB_CAP_MAX_DAYS) fail(st, C_INVALID, 1002);
 
   D1Out o;
   o.trades = bookTrades;
@@ -688,6 +693,21 @@ __device__ __forceinline__ void d1Book(const DevSym& d, const GbD1In& inRef, GbT
       st.posDecision = p.emOn ? emergencyEvaluate(d, st, p, s) : riskEvaluate(d, st, p, s);
       st.entryDayDecisionLive = false;
       st.emEntryLive = false;
+      // the UNCONDITIONAL MAXIMUM HOLD (v7; src/d1-hold-cap/book.ts beginSession): at a session whose calendar age (the
+      // existing hold's calculation, from the virtual lot's entry-fill session) is ≥ capDays, the lot exits at the
+      // session's opening trade (bar 0's opening print) unless the existing rules dictate an exit AT THE OPEN — a gapped
+      // trailing / protective / emergency stop, a due conditional maximum hold, or a buffered sale carried from an earlier
+      // session — which keeps its label and fill. Later decisions of the session are pre-empted; a carried sale is void.
+      if (p.capDays > 0 && st.status == C_OK && (sTimeS - st.lotHoldTs) / SPD >= (double)p.capDays) {
+        const Decision x = st.posDecision;
+        const bool atOpen = x.valid && (x.reason == RS_TSTOP_GAP || x.reason == RS_PROT_GAP || x.reason == RS_EM_GAP ||
+                                        x.reason == RS_MAXHOLD || (x.reason == RS_BUFFER && x.signalTime < LD(d.bTime + start)));
+        if (!atOpen) {
+          st.pendingSignalTime = NAN;
+          st.pendingSignalPrice = NAN;
+          st.posDecision = mkDecision(RS_CAP, 0, priceAt(d, s, 0), timeAt(d, s, 0));
+        }
+      }
     }
 
     for (int k = 0; k < count; k++) {

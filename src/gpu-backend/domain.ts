@@ -298,12 +298,22 @@ export const d1PoolDomain = (pd: PoolDomain, o: { risk?: boolean } = {}): PoolDo
               )
             ];
 
+    // the unconditional maximum hold (GPU Phase 13): OFF, the fixed cap or the searchable grid's extremes
+    const cm = c.cap?.books[b];
+    const caps: (number | null)[] =
+      !cm || cm.mode === 'off'
+        ? [null]
+        : cm.mode === 'fixed'
+          ? [cm.days]
+          : [...(cm.allowOff ? [null] : []), cm.days[0]!, cm.days.at(-1)!];
+
     for (const s of structures)
       for (const p of policies)
-        for (const os of optionSets) {
-          f |= encodeD1Book({ dates: [] }, sym, s.grid, s.controls as never, os, p).features;
-          n++;
-        }
+        for (const k of caps)
+          for (const os of optionSets) {
+            f |= encodeD1Book({ dates: [] }, sym, s.grid, s.controls as never, os, p, k).features;
+            n++;
+          }
   }
 
   const h = poolDomainHash(c);

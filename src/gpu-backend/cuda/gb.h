@@ -2,6 +2,10 @@
 // evaluator server (gb_server.cu). Little-endian, natural alignment, every struct size asserted on both sides
 // (src/gpu-backend/layout.ts mirrors these definitions).
 //
+// v7 (GPU Phase 13, MSD1 A04, research/gpu-phase13/): the OPTIONAL UNCONDITIONAL MAXIMUM HOLD per D1 book of a D1-only
+// pool (F_D1_HOLD_CAP, exit reason RS_CAP; GbD1In.capDays in the former padding int: every struct size is unchanged).
+// The legacy topology (kind 0) never carries a cap (refused at admission).
+//
 // v6 (GPU Phase 12, research/gpu-phase12/DESIGN.md §3.2): a batch has a KIND (GbBatchHeader.kind). Kind 0 is the
 // legacy topology (GbCandIn / GbCandOut, byte-identical in layout to v5) on a v2 dataset (GDX, VGT). Kind 1 is a D1-only
 // shared-capital pool of 1…GB_MAX_POOL_BOOKS books (GbPoolIn / GbPoolOut) on a v3 dataset (1…5 symbols, GbDatasetHeader3).
@@ -17,7 +21,8 @@
 #pragma once
 #include <stdint.h>
 
-#define GB_PROTOCOL_VERSION 6u  // v6: batch kinds; the D1-only pool of up to five books (F_D1_POOL); v5 added F_D1_EMERGENCY
+#define GB_PROTOCOL_VERSION 7u  // v7: the unconditional maximum hold (F_D1_HOLD_CAP); v6: batch kinds, D1-only pools (F_D1_POOL); v5: F_D1_EMERGENCY
+#define GB_CAP_MAX_DAYS 3650    // the cap's supported domain: 1 … GB_CAP_MAX_DAYS calendar days (src/d1-hold-cap/config.ts)
 #define GB_REQ_MAGIC 0x51324247u
 #define GB_RES_MAGIC 0x52324247u
 #define GB_DATASET_VERSION 2u       // the legacy two-symbol dataset (GDX, VGT)
@@ -134,7 +139,8 @@ enum GbFeature : uint64_t {
   // bits 36–39 are taken by unmerged branches (staged stop v3, RC 3 v4) and stay unused here
   F_D1_EMERGENCY = 1ull << 40,  // the per-D1-book emergency principal-loss stop and post-emergency restriction (v5)
   F_D1_POOL = 1ull << 41,       // a D1-only shared-capital pool candidate (batch kind 1, v6)
-  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY | F_D1_POOL,
+  F_D1_HOLD_CAP = 1ull << 42,   // the unconditional maximum hold of a D1-pool book (v7; never on the legacy topology)
+  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY | F_D1_POOL | F_D1_HOLD_CAP,
   // never supported by this evaluator (explicit refusal; outside the official optimization domain)
   F_RECORD_MARKS = 1ull << 48,
   F_D1_SWING = 1ull << 49,
@@ -161,7 +167,8 @@ enum GbReason : int32_t {
   RS_TREND = 8,       // Growth 'trend exit'
   // 9–11 are RC 3's on research/d1-downside-protection (unused here)
   RS_EM = 12,         // 'emergency stop'
-  RS_EM_GAP = 13      // 'emergency stop gap'
+  RS_EM_GAP = 13,     // 'emergency stop gap'
+  RS_CAP = 14         // 'unconditional maximum hold' (v7)
 };
 
 // trade kinds
@@ -209,7 +216,10 @@ struct GbD1In {  // 152 bytes: one D1 book (the CPU's exact doubles for every fr
   // the emergency principal-loss protection (v5; src/d1-emergency/config.ts, exact integers): emOn 0 = OFF (every other
   // field 0); emT the threshold in bps; emFamily 0 NONE / 1 STAB / 2 REC / 3 AND / 4 OR; emN the stability sessions
   // (STAB, AND, OR; else 0); emR the recovery in bps (REC, AND, OR; else 0)
-  int32_t emOn, emT, emFamily, emN, emR, emPad;
+  int32_t emOn, emT, emFamily, emN, emR;
+  // the unconditional maximum hold (v7; src/d1-hold-cap/config.ts): 0 = OFF, else 1 … GB_CAP_MAX_DAYS calendar days
+  // (the former padding int: 0 in every v5/v6 request)
+  int32_t capDays;
 };
 
 struct GbGrowthIn {  // 328 bytes: one Growth 1.4.0 book (host-computed doubles by the CPU's own expressions)
