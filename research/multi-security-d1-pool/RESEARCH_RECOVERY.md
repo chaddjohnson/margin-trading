@@ -1,6 +1,45 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 03 COMPLETE; A02 and A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04 INCOMPLETE (in progress); A03, A02 and A01 records below
 
-## Top screen (assignment 03)
+## Top screen (assignment 04)
+
+- **Updated:** 2026-12-06T00:22:10Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
+  implementation, fresh GPU acceptance, `main` integration, matched fixed-phenotype pilot over all 112 pools). Brief
+  `assignment04/brief/BRIEF.md` (sha256 `880864827ef2b0eb7866e1b0adef83669b5b83e176d07c191d6d7e3991cdfac7`, 124 lines + final
+  line without newline, 31,456 bytes, read in full including "Stop conditions"). Nothing is running.
+- **Current stage:** S0 complete (start snapshot `assignment04/evidence/state/start/`); next E1 (engineering branch).
+- **Authority:** the brief; standard 5.0.0 (`68487de7…`); GPU Phase 12 record `16ca0f29…` in force (it does NOT cover the cap:
+  a fresh acceptance is required before any official cap evaluation). A04 protocol: not yet written (frozen before any
+  real-data cap outcome).
+- **Next command:** create the engineering worktree (E1, below).
+
+### A04 staged plan (each stage updates this checkpoint)
+
+| Stage | Content | Status |
+|---|---|---|
+| S0 | recovery, preflight, start snapshot (Git, disk, GPU, record/pin, data pins hash-only, A01 seals 242/242, A03 seals 659/659, checksums, A03 counts = brief) | complete (2026-12-06T00:22:10Z) |
+| E1 | branch `feature/d1-unconditional-max-hold` from `main` `09629c17` in a TEMPORARY worktree `~/.local/share/margin-trading-worktrees/d1-hold-cap` (the Phase 11/12 precedent; removed at the end); training-only data sandbox | not started |
+| E2 | CPU reference (cap config, cap book layer over RC 2 / sealed emergency books, pool candidate field, records), synthetic fixtures | not started |
+| E3 | CUDA port (`gb_d1.cuh` `d1Book`), protocol v7, capability bit, reason code, encoder/decoder/layout/domain/gate/acceptance/compat | not started |
+| E4 | GPU Phase 13 acceptance `research/gpu-phase13/` (full checklist §2 cycle on development doors only; generator; record) | not started |
+| E5 | merge into `main`, push; post-record verification | not started |
+| R0 | merge `main` into the study branch; seal-protect; record/pin; OFF reproducibility (A01 21 candidates, A03 centres) | not started |
+| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | not started |
+| R2 | pilot + pilot-check | not started |
+| R3–R5 | centres (all arms), robustness instrument (OFF + common; two-stage single-book), chronology (centre chains) | not started |
+| R6 | analysis, reports, exports, VERIFY, NEXT, checksums, commit/push, handoff ZIP | not started |
+
+### Guards (assignment 04)
+
+- Validation 2025-01-01 → 2026-10-23 stays sealed: no FULL door, no validation-price parsing, no date-tail parsing, training-only
+  fixtures even for acceptance/tests/vintage checks (A03's disclosed vintage-check access must not recur). At most five books in
+  everything. Never rerun sealed A01–A03 jobs; never delete their `.zst` archives or the 35 GB A03 datasets. No official
+  evaluation of a cap before the new acceptance record is ACCEPTED and merged. Never force-push; never merge the study branch
+  into `main`. Do not start A04B, A04C or A05.
+
+
+## Assignment 03 record (COMPLETE)
+
+### Top screen (assignment 03)
 
 - **Updated:** 2026-12-05T20:16:11Z (clock, UTC). **Status: COMPLETE** — assignment 03 (official frozen-phenotype shared-capital screen of the
   112 supported pools). Brief `assignment03/brief/BRIEF.md` (sha256 `827f9c41…`). Nothing is running.
