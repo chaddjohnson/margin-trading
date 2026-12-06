@@ -628,3 +628,29 @@
 | CORE-S100k-P10-L0 | -1,899 | 6,925 | 10,704 | 6,855 | 183,502 | 58,126 | 80,086 | 57,891 | 53,963 | 456,153 |
 | CORE-S100k-P5-L5 | -1,747 | 7,257 | 10,821 | 6,934 | 187,421 | 58,324 | 78,434 | 57,825 | 55,399 | 460,667 |
 
+
+## Funded COPX entries: reproduction of A03/A04 and the origin of each lot ($100,000 ÷ the canonical fill minute’s dollar volume)
+
+A03 copx-liquidity.csv rows matched to A04B's audit: 469 equal of 469 compared; A04 entries-reference-rows.csv: 237 equal of 237 compared.
+
+| A03 shortlisted configuration (OFF) | funded COPX entries | median ratio | share > 1× |
+|---|---|---|---|
+| COPX+DE+DIS+GDX+ITB|selected@OFF | 44 | 7.37 | 86.4 % |
+| COPX+DE+DIS+ITB|selected@OFF | 32 | 5.53 | 84.4 % |
+| COPX+DE+DIS|selected@OFF | 57 | 7.10 | 87.7 % |
+| COPX+DE+GDX+ITB|selected@OFF | 62 | 9.93 | 85.5 % |
+| COPX+DE+GDX+VGT|selected@OFF | 49 | 11.03 | 89.8 % |
+| COPX+DE+GDX|selected@OFF | 49 | 7.64 | 85.7 % |
+| COPX+DE+ITB+IYT+VGT|selected@OFF | 18 | 3.34 | 66.7 % |
+| COPX+DE+ITB|selected@OFF | 35 | 4.22 | 80.0 % |
+| COPX+GDX+ITB+IYT+VGT|selected@OFF | 17 | 3.64 | 70.6 % |
+| COPX+GDX+VGT|selected@OFF | 52 | 11.15 | 88.5 % |
+| COPX+ITB+IYT+VGT|selected@OFF | 22 | 7.24 | 77.3 % |
+| COPX+IYT+VGT|selected@OFF | 32 | 6.91 | 87.5 % |
+
+| origin | funded COPX lots | median entry ratio | share > 1× | median exit ratio |
+|---|---|---|---|---|
+| A03 original (uncapped) | 1111 | 6.84 | 84.0 % | 1.19 |
+| capped arm, also funded uncapped | 676 | 7.64 | 84.9 % | 1.29 |
+| A04 cap-added or moved | 237 | 4.23 | 83.1 % | 0.64 |
+

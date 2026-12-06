@@ -5,7 +5,34 @@ new optimization or later assignment was started. Every pool stays at five books
 principal, one funded slot and re-40-25-25@1.0.0 are unchanged; the retrospective validation (2025-01-01 → 2026-10-23)
 stays sealed. COPX is **not** excluded and the $100,000 policy is **not** changed: both need the owner's decision.
 
-__DECISIONS__
+## 1. What A04B establishes for the next assignments
+
+- COPX's canonical results rest on fills the minute bars cannot support at $100,000 (central: 47.5 % of COPX orders filled
+  completely, 58 % of the target filled on average; conservative: 36.4 % / 50 %); the other five books except IYT fill in
+  1–2 minutes; IYT is borderline (`REPORT.md` §5–§6).
+- The best COPX-free pool matches the best COPX pool once execution is realistic (central +$1.8k for COPX, conservative
+  −$0.7k), against a canonical COPX lead of $68.7k (§7.2). Smaller COPX targets lower pool net (§7.3).
+- COPX's liquidity regime changed inside the development window (2017–2020 essentially unexecutable at $100k; 2021–2024
+  mostly executable; §5, §7.4).
+- Execution timing is a pool-wide risk: the banked-capital DD binds; exit latency and the one-slot rule cost liquid books;
+  allocation is path dependent (§7.5–§7.6, §8).
+
+## 2. Decisions needed from the owner before A05 (A04B recommends; it decides nothing)
+
+| # | Decision | Options (brief §4) | A04B recommendation and evidence |
+|---|---|---|---|
+| D1 | COPX in A05 | (a) retain at reference size under a sufficiently conservative **accepted** model; (b) retain only at a separately approved lower size; (c) retain in research, segregated from the execution-qualified shortlist until a model is accepted; (d) prioritize liquid alternatives / COPX-free pools | **(c) + (d) now**; (a) only after D2. (b) is not supported: pool net falls monotonically with the COPX target in all 39 pooled COPX subjects and no size is "supported" by the minute bars. COPX stays research-eligible; deployment eligibility would additionally need an accepted execution model and post-2024 (prospective) liquidity evidence. COPX is not excluded permanently and the $100,000 policy is unchanged. |
+| D2 | Canonical execution realism before any COPX-dependent official search | commission a bounded integration of A04B's semantics (participation-limited fills, partial positions, bar-end accounting, slot reserved until flat, causal exit timing) into the CPU reference **and** CUDA, with CPU/GPU parity and a fresh acceptance record (a new GPU phase); or keep canonical fills and treat every COPX result as an optimistic upper bound | **Integrate before A05 if COPX is to be optimized**: the model changes the pool's state transitions (reservation, liquidation, self-refusal) and therefore the objective; optimizing on canonical fills and qualifying on another model would be inconsistent (brief §4). Proposed frozen defaults: target $100k, participation 10 %, entry window 60 minutes (rest of the session as a sensitivity), cost 10 bps, OHLC4, exits from the minute after the trigger until flat, conservative stress 5 % / 5-minute latency. |
+| D3 | Execution-timing stress in A05 qualification | report-only or a gate | At least report the causal-timing comparator (UNB) and the exit-latency stress for every finalist: 9 subjects left the caps in UNB (COPX) and a 15-minute exit delay pushed GDX one-book P out of them. Whether it gates is the owner's call. |
+| D4 | Discovery liquidity gate (SD01/SD02, Gate D1) | thresholds set by the owner | A separate minute-bar gate beside the recovery ranking: coverage, minutes to fill $100k at 5 % and 10 % by development slice, full-fill share under the conservative rule, exit carryover; flag IYT-like names (partially supported) and COPX-like regime changes. |
+| D5 | Storage | keep or remove A03's 35.1 GB pool datasets | Keep (A04B did not use or change them; A05 may reuse them); any deletion needs the owner's separate approval. |
+
+## 2a. A04B code status
+
+`src/multi-security-d1-pool-a04b/` is research code on the study branch only (not merged into `main`, not an accepted
+capability). A canonical integration (D2) would be new engineering under its own brief, protocol and acceptance, reusing
+A04B's semantics, tests and identity checks as a starting point — not this code as-is.
+
 
 ## 3. A04C — chronological diagnosis and causal selection design (requirements; not started)
 
@@ -15,7 +42,7 @@ __DECISIONS__
   §9, gives the execution-adjusted slice figures of the 24 reference chains as the starting point).
 - Design a causally restricted selection that uses only information before each cutoff (the cutoff's own training door);
   keep development-fold comparisons apart from the sealed retrospective validation (never opened in A04C).
-- Carry A04B's execution assumption decision (§2 below) into every A04C fold evaluation so a chronology verdict is not
+- Carry A04B's execution assumption decision (§2 D1–D2) into every A04C fold evaluation so a chronology verdict is not
   computed under fills that A04B found unattainable for a book.
 
 ## 4. A04D — optional per-book post-cap cooldown (requirements; not started)
@@ -29,7 +56,7 @@ __DECISIONS__
 - Matched pilot arms cap OFF / cap ON cooldown OFF / cap ON cooldown ON on fixed phenotypes; CPU reference, CUDA
   counterpart, fresh CPU/GPU parity and an official acceptance record before any official use; then decide whether it
   enters the A05 search domain. No mandatory cap or cooldown.
-- If A04B's causal execution model is adopted for A05 (§2, option 3/4 below), A04D's acceptance should be planned
+- If a canonical execution model is commissioned (§2 D2), A04D's acceptance should be planned
   together with it (both change the pool's state transitions).
 
 ## 5. Updated roadmap and mandatory owner review gates (brief §9; nothing below is authorized or started)

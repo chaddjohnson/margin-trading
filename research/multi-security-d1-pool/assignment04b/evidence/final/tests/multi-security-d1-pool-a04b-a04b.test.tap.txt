@@ -1,0 +1,23 @@
+✔ clock: scheduled regular-session minutes, early closes, the close instant, holidays (0.988497ms)
+✔ topology guard: 1–5 distinct known books; 0, 6, 7, duplicates and unknown books are refused (0.814666ms)
+✔ legacy fill model = the canonical engine exactly (random pools, 1–5 books, emergency and cap modes, sparse doors) (290.868631ms)
+✔ partial entry fills at the bars after the decision, accounted at bar ends; partial exits across bars; conservation (0.724835ms)
+✔ zero volume never fills; an unfilled order expires at its deadline and frees the slot; a competing decision is blocked until then (0.320532ms)
+✔ a stop while the entry is pending cancels the remainder; the bar of the trigger still fills; liquidation starts after it (0.208511ms)
+✔ an order spanning sessions and a holiday; the gap price is charged; interest by session dates (0.990946ms)
+✔ adverse liquidation: a falling market during the exit realizes below the virtual exit price (0.234602ms)
+✔ minimum fill: a partial position below the threshold at the deadline is liquidated; above it is kept (0.237072ms)
+✔ a book deciding while its own position is still liquidating is refused (one slot), never an error (0.270082ms)
+✔ latency and window boundaries; the unbounded comparator fills everything in the first eligible bar (0.239132ms)
+✔ causal invariants on random pools: one slot, causal fills, conservation, deterministic replay (158.062956ms)
+✔ no look-ahead: mutating every bar after an instant changes nothing before it (fills, decisions, marks) (21.948449ms)
+✔ the scenario matrix: unique ids, the core grid, COPX-only axes void for COPX-free subjects (0.237782ms)
+✔ liquidity: coverage, zero-volume minutes, minutes to fill (scheduled), censoring and infinite ratios (4.108008ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 764.423987

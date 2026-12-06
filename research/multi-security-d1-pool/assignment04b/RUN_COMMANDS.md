@@ -50,3 +50,34 @@ GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types --di
 python3 -I tools/multi-security-d1-pool/a04b/final_checks.py $PWD
 tools/multi-security-d1-pool/a04b/bundle.sh <empty scratch dir> $(git rev-parse HEAD)
 ```
+
+## As actually run (2026-12-06, UTC)
+
+```bash
+# B0 (22:55Z → 23:09:51Z; sealed results/baseline/reference.json)
+tools/multi-security-d1-pool/launch.sh msd1a04b-b0 $L/b0.log.txt -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic $R baseline
+# plan, adoption (readAt = the first clock reading after the full read of the standard), preflight PASS; commit 7a63d0e6
+GPU_POLICY_PURPOSE=diagnostic $R plan
+python3 -I tools/multi-security-d1-pool/a04b/write_adoption.py $PWD 2026-12-06T22:21:53Z "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types src/research-standard/main.ts --study research/multi-security-d1-pool/assignment04b
+# freeze 23:10:27Z; commit 00d4d324
+GPU_POLICY_PURPOSE=diagnostic $R freeze
+# pilot 23:10:31Z → 23:11:23Z
+tools/multi-security-d1-pool/launch.sh msd1a04b-pilot $L/pilot.log.txt -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic $R run --stage main --pilot
+# the chain (assignment04b/run_chain.sh: main → stress → fold → liquidity → audit, fail fast, storage monitor between
+# stages) 23:11:49Z → 23:35:36Z; the audit failed (code defect) → AM1
+tools/multi-security-d1-pool/launch.sh msd1a04b-chain $L/chain.log.txt -- /bin/bash $PWD/research/multi-security-d1-pool/assignment04b/run_chain.sh
+# AM1: AMENDMENTS.md entry + code fix committed (4ef9cee7), then the sealed amendment record (652ad6a4)
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04b/seal_amendment.ts AM1 "<summary>"
+# the audit rerun 23:36:44Z → 23:42:11Z
+tools/multi-security-d1-pool/launch.sh msd1a04b-audit $L/audit.log.txt -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic $R audit
+# post-run (report aids; counted in the ledger): explanatory replay, B0 re-run on the committed code, deterministic replay
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04b/explain_divergence.ts 'DE+DIS+GDX+ITB+VGT|selected@single:D1:DIS:5' UNB-S100k
+GPU_POLICY_PURPOSE=diagnostic $R baseline --only 'COPX+DE+GDX+ITB|selected@OFF'
+GPU_POLICY_PURPOSE=diagnostic $R baseline --only 'COPX+DE+ITB@C19'
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04b/reproduce.ts main 'COPX+DE+GDX+ITB|selected@OFF'
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04b/reproduce.ts stress 'COPX|reference:P@OFF'
+# analysis, final checks (evidence/final/), checksums, commit/push, ZIP
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04b/analyze.ts
+python3 -I tools/multi-security-d1-pool/a04b/final_checks.py $PWD > research/multi-security-d1-pool/assignment04b/evidence/final/final-checks.json
+```

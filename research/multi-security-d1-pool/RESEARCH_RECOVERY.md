@@ -1,18 +1,31 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B INCOMPLETE (in progress); A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B deliverables committed, handoff ZIP pending; A04, A03, A02, A01 records below
 
 ## Top screen (assignment 04B)
 
-- **Updated:** 2026-12-06T23:06:07Z (clock, UTC). **Status: INCOMPLETE** — assignment 04B (COPX execution feasibility and comparative
-  capacity; NON-OFFICIAL CPU diagnostic only; research-only causal execution adapter, unaccepted). Brief
-  `assignment04b/brief/BRIEF.md` (sha256 `d5df24b7730c55a44086518399b11a2ec9720b6a320a6b2b641e29bd28fe5bff`, 156 lines,
-  36,219 bytes, read in full including §9.2 and "Stop after the A04B handoff").
-- **Stage:** S0 preflight complete; implementation + unit tests (15/15) complete; **B0 baseline RUNNING** (unit
-  `msd1a04b-b0`, log `assignment04b/cache/logs/b0.log.txt`; 100/100 reference subjects reconciled to A04 detail hashes and
-  legacy-identical; fold subjects in progress, 0 mismatches so far). Protocol `assignment04b/PROTOCOL.md` drafted (not yet
-  committed/frozen). **No scored scenario exists** (the causal model has not been run on market data).
-- **Next:** after B0 seals `results/baseline/reference.json` (exit 0): `main.ts plan` (MANIFEST.json) →
-  `write_adoption.py` → A04B preflight → commit code/protocol/manifest/adoption/B0 → `main.ts freeze` → commit → pilot
-  (`run --stage main --pilot`) → storage/runtime projection → main, stress, fold, liquidity, audit → analysis → reports.
+- **Updated:** 2026-12-06T23:52:11Z (clock, UTC). **Status: INCOMPLETE — only the handoff ZIP and this checkpoint's final commit remain.**
+  Assignment 04B (COPX execution feasibility and comparative capacity; NON-OFFICIAL CPU diagnostic; research-only causal
+  execution adapter, unaccepted). Brief `assignment04b/brief/BRIEF.md` (sha256
+  `d5df24b7730c55a44086518399b11a2ec9720b6a320a6b2b641e29bd28fe5bff`, 156 lines, read in full).
+- **Authority:** `assignment04b/PROTOCOL.md` `69da67e24b886609732fdf9916b48fbc41ea1a13b7425cec2787685ecf7a7ffb`,
+  `MANIFEST.json` `2ef4ce46df58b6fa24aa289fbabbfc78e27354a3aa9c17a1ad5019c1ce893530`; FROZEN 2026-12-06T23:10:27Z
+  (`results/protocol-freeze.json` `2c3d9c4afda705d314f0e3ab21bddc5166337342ea2938e7ef8bae02a04eb46f`, commit `00d4d324`);
+  AM1 sealed code amendment (`results/amendments/AM1.json`, digest `43d8f9ab…`, commits `4ef9cee7`, `652ad6a4`).
+- **Stages (all complete, sealed):** B0 100/100 + 72/72; pilot + main 100 subjects (1,908 replays); stress 9 (273); fold 72
+  (252); liquidity 7 symbols; audit 4,887 lots (after AM1; attempt 1 failed, preserved); explanatory 2 and reproduction 74
+  replays (74/74 identical); total 2,509 replays, 364.3 s; 0 official evaluations. 251 A04B seals OK; A01/A03/A04 seals and
+  checksums unchanged; Phase 13 VERIFIED; seal-protect clean; free 260.6 GiB.
+- **Deliverables (assignment04b/):** SUMMARY, REPORT, PROTOCOL, MANIFEST, AMENDMENTS (AM1), STANDARD_ADOPTION,
+  RUN_COMMANDS, VERIFY, NEXT, run_chain.sh, analysis/, results/, evidence/, storage/, CHECKSUMS.sha256. Code
+  `src/multi-security-d1-pool-a04b/` (15 tests), tools `tools/multi-security-d1-pool/a04b/`.
+- **Headline:** COPX fills ≈ half of a $100k order within an hour at 5–10 % participation (no size "supported"); the five
+  liquid books fill in 1–2 minutes, IYT borderline; the best COPX pool's canonical $68.7k lead over the best COPX-free pool
+  shrinks to $1.8k (central) / −$0.7k (conservative); smaller COPX sizes lower net; COPX liquidity changed in 2021
+  (2017–2020 unexecutable at $100k). Recommendation (owner decides): no COPX-dependent official A05 search on canonical
+  fills; COPX research-eligible but segregated; COPX-free/liquid track leads; canonical execution integration + fresh
+  acceptance if COPX is to be optimized (`assignment04b/NEXT.md` §2).
+- **Next command:** `tools/multi-security-d1-pool/a04b/bundle.sh <empty scratch dir> $(git rev-parse HEAD)` on the pushed
+  deliverables commit, copy the ZIP to `assignment04b/bundle/`, set this checkpoint to COMPLETE, commit, push, verify
+  `git ls-remote`.
 - **Code:** `src/multi-security-d1-pool-a04b/` (clock, exec, identity, metrics, liquidity, subjects, scenarios, doors,
   records, context, main, tests); tools `tools/multi-security-d1-pool/a04b/` (analyze.ts, final_checks.py, bundle.sh,
   write_adoption.py). Commands: `assignment04b/RUN_COMMANDS.md`.
