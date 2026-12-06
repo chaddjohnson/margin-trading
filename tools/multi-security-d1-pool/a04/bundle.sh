@@ -1,7 +1,8 @@
 #!/bin/bash
 # MSD1-A04 handoff ZIP (brief §7; a copy of tools/multi-security-d1-pool/a03/bundle.sh with A04's paths): assignment 04's reports, protocol, adoption, freeze, sealed records, ledger, analysis
 # tables, exports, evidence, storage ledgers, checksums, the official and report-only code with its tests (as committed at
-# COMMIT), the stage chain, the study checkpoint and the A01 inputs it reads (frozen_candidates.json, data/DOOR_PINS.json).
+# COMMIT), the stage chain, the study checkpoint, the A04 GPU attestations and the A01 inputs it reads (frozen_candidates.json,
+# data/DOOR_PINS.json).
 # EXCLUDED (listed with paths, sizes and sha256 in EXCLUSIONS.txt, with recovery instructions): licensed canonical market
 # data (cited by its recorded pins, never read or hashed here), door files, A04's job archives (.zst), A03's pool datasets
 # (reused read-only), the git-ignored gb13 binary and run logs.
@@ -21,11 +22,11 @@ git diff --quiet HEAD -- "$A" src/multi-security-d1-pool-a04 tools/multi-securit
 git archive --format=tar "$COMMIT" "$A" src/multi-security-d1-pool-a04 src/d1-hold-cap tools/multi-security-d1-pool/a04 "$S/chains/a04.sh" \
   "$S/RESEARCH_RECOVERY.md" "$S/frozen_candidates.json" "$S/data/DOOR_PINS.json" docs/research/STORAGE_POLICY.md tools/storage \
   docs/integrations/2026-12-06-d1-hold-cap docs/gpu/D1_POOLS.md docs/gpu/FEATURE_MATRIX.md research/gpu-phase13/PROTOCOL.md research/gpu-phase13/AMENDMENTS.md \
-  research/gpu-phase13/RUN_COMMANDS.md config/gpu-backend/acceptance.json | tar -x -C "$OUT/$NAME"
+  research/gpu-phase13/RUN_COMMANDS.md config/gpu-backend/acceptance.json "$S/results/gpu-attestations/a04-*" | tar -x -C "$OUT/$NAME"
 D="$OUT/$NAME"
 rm -rf "$D/$A/bundle"
 # A01's precedent: the raw sealed per-job records (results/<stage>/<job>.json, results/jobs/) stay in Git at COMMIT and are
-# listed per file in EXCLUSIONS.txt; their configuration-level content is in results/analysis/ (included)
+# listed per file in EXCLUSIONS.txt; their arm-level content is in $A/analysis/ and $A/diagnostics/ (included)
 EXCL_DIRS="S1 S1-REF P0-DET S2-CH S2-RM jobs"
 ( cd "$D/$A/results" && for x in $EXCL_DIRS; do find "$x" -type f; done ) | sed "s#^#$A/results/#" | sort > "$OUT/excluded.txt"
 for x in $EXCL_DIRS; do rm -rf "$D/$A/results/$x"; done

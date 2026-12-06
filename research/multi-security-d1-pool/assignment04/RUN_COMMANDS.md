@@ -40,10 +40,37 @@ tools/multi-security-d1-pool/launch.sh msd1a04-chain-p0 $PWD/research/multi-secu
 The chain is idempotent: a sealed job is skipped; a job that exists without a record resumes (`--resume`; the gate runs
 again, the archive is read back). A single job: `GPU_POLICY_PURPOSE=official-optimization $OFF run S1 --only <pool>`.
 
+As actually run (2026-12-06, UTC): the pilot `msd1a04-chain-p0` (14:56:30Z; relaunched after AM1), the main chain
+`msd1a04-chain-main` (15:12:33Z → 19:16:15Z: s1, s1ref, s2 until the first S2-RM job failed at its OFF-identity gate),
+then after amendment AM3 (sealed code amendment, below):
+
+```bash
+tools/multi-security-d1-pool/launch.sh msd1a04-chain-main2 $PWD/research/multi-security-d1-pool/assignment04/cache/logs/chain-main-2.log --wait -- \
+  /bin/bash -c 'cd /home/chad/projects/margin-trading && bash research/multi-security-d1-pool/chains/a04.sh s2 && \
+  bash research/multi-security-d1-pool/chains/a04.sh chain && bash research/multi-security-d1-pool/chains/a04.sh diag'
+```
+
+## A sealed code amendment (PROTOCOL.md §13; AM3)
+
+```bash
+# after the AMENDMENTS.md entry: seals results/amendments/AM<n>.json (frozen and amended code digest, changed closure files)
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04/seal-amendment.ts \
+  --id AM3 --summary "<one line>" --evidence <path> ...
+```
+
+## The COPX liquidity diagnostic (NON-OFFICIAL; PROTOCOL.md §7; D24 training minutes only)
+
+```bash
+tools/multi-security-d1-pool/launch.sh msd1a04-copx-liquidity $PWD/research/multi-security-d1-pool/assignment04/cache/logs/copx-liquidity.log -- \
+  /usr/bin/env GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --expose-gc --experimental-transform-types \
+  --disable-warning=ExperimentalWarning --max-old-space-size=8192 tools/multi-security-d1-pool/a04/copx_liquidity.ts
+# output: diagnostics/copx-liquidity/{summary.json, entries-reference-rows.csv}; --only <pool> writes a test run to cache/
+```
+
 ## Analysis (no evaluation, sealed records only)
 
 ```bash
-$N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04/analyze.ts
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04/analyze.ts
 GPU_POLICY_PURPOSE=official-optimization $OFF status
 GPU_POLICY_PURPOSE=official-optimization $OFF verify    # every seal of results/seals.jsonl
 ```

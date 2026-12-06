@@ -1,46 +1,46 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04 INCOMPLETE (in progress); A03, A02 and A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04 COMPLETE; A03, A02 and A01 records below
 
 ## Top screen (assignment 04)
 
-- **Updated:** 2026-12-06T19:21:16Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
+- **Updated:** 2026-12-06T20:16:23Z (clock, UTC). **Status: COMPLETE** — assignment 04 (optional unconditional maximum hold per book:
   implementation, fresh GPU acceptance, `main` integration, matched fixed-phenotype pilot over all 112 pools). Brief
   `assignment04/brief/BRIEF.md` (sha256 `880864827ef2b0eb7866e1b0adef83669b5b83e176d07c191d6d7e3991cdfac7`, 124 lines + final
-  line without newline, 31,456 bytes, read in full including "Stop conditions"). RUNNING since 2026-12-06T19:20:58Z: systemd user unit `msd1a04-chain-main2.service` (slice msd1.slice) = `a04.sh s2` (sealed S2-CH skipped; S2-RM) → `chain` → `diag`; log `assignment04/cache/logs/chain-main-2.log` (steps: `cache/logs/<step>.log`, appended); session watcher task `b7atz59k5`. The first chain `msd1a04-chain-main` (15:12:33Z → 19:16:15Z) completed S1, S1-REF and S2-CH, then FAILED at the first S2-RM job (OFF-identity gate: the row label only) → amendment AM3 (sealed code amendment `results/amendments/AM3.json` sha256 `5fe7dd170964ada6ce31c8e4c3199fa4c23af779b3e68f99a2a38edc4a0f2adc`, code digest `acc8bd6b…`, commit `26587375`). If the session is lost: `systemctl --user is-active msd1a04-chain-main2.service` and the log; never start a second chain while it is active; after a failure inspect the step log, then rerun the same command (idempotent).
-- **Current stage:** R3 S1 COMPLETE (112 pools, commits `abcc72da` `287b4ca6` `cd805b17` `ede9096e`), S1-REF COMPLETE (21 references, `6d877393`), S2-CH COMPLETE (336 fold jobs, `86919e5b` `13a27dab` `c751f98d` `71c1c641`); ledger 3,154,743; S2-RM RUNNING after AM3, then the chronology and the diagnostic. R2 COMPLETE: pilot check PASS (`assignment04/results/P0/pilot-check.json` sha256 `0b99af260d5585b9761e91b203fe9aac36efeca0679de264162df20a98be64ff`, commit `71d32e0f`; 10 gates true, 278 capped arms with cap exits, ledger 131,576 of 4,000,000); pilot jobs `708f7e3f`, P0-DET `b51c73ea`; amendments AM1 (the chain's commit pathspec) and AM2 (storage re-plan PASS: peak 16.15 GiB; ledger evalSeconds disclosure). R3–R5 next. R1 COMPLETE (FROZEN 2026-12-06T14:55:34Z: `assignment04/results/protocol-freeze.json` sha256 `ecce1ed01f275cf48c1d7eb7dd10343a63f813371ed8c79fc7b7a7cce66361cf`, head `2dfad6c6`, code digest `c9c062dfc0e2af22…` (191 files), adoption `a303aa49…`, inputs.acceptance `50f66897…`, arm manifest `21605d69…` (9,709 unique arms), job map `6700e918…` (494 jobs), upper bound 3,318,790 ≤ 4,000,000). R2 (the pilot) next. Engineering COMPLETE: GPU Phase 13 record `config/gpu-backend/acceptance.json`
-  sha256 `50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361` ACCEPTED 2026-12-06T14:28:19Z (80 gates; amendments
-  A1–A3, tools only), pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`, gb13
-  `376a4dc5…` (copied to `research/gpu-phase13/build/gb13` here, ignored; preserved in `~/.local/share/margin-trading-gpu/evidence/gpu-phase13/`);
-  `main` = `808c4690` (merge `293be719`, fast-forward from `09629c17`); feature branch `5ff3358f` pushed; engineering checkpoint
-  `docs/integrations/2026-12-06-d1-hold-cap/WORK_RECOVERY.md` (COMPLETE). R0 COMPLETE: this branch merged `main` (`fb6ec410`,
-  `ddb1261a`; no study file changed); seal-protect: 3 merged Phase 13 seals restored to 0444, 1,670 protected, 0 content
-  differences; VERIFIED with `--rebuild --device` here; policy + enforcement tests 16/16 (`assignment04/evidence/integration/`);
-  OFF reproducibility: GPU Phase 13 gate MO on the identical pinned closure (21 A01 + 62 A03 configurations) and, officially,
-  the pilot check's "OFF = A03" (§8). The temporary worktree was removed 2026-12-06T14:50:19Z (free 281,271,881,728 B = 261.95 GiB).
-- **Authority:** the brief; standard 5.0.0 (`68487de7…`); the Phase 13 record above (holdCap). A04 protocol
-  `assignment04/PROTOCOL.md` sha256 `e490e8cd3471dbacc9982f9a724c2317b417f8f70bb174787d047eb34b78c6fe` (final; frozen by the
-  freeze record), adoption `STANDARD_ADOPTION.json` (adoptedAt 2026-12-06T14:54:02Z; preflight PASS, `evidence/freeze/preflight-a04.txt`);
-  storage plans PASS (`storage/plan-full.json`: peak 29.6 GiB, 232 GiB projected remaining; `plan-pilot.json`). A04 tests
-  8/8 (`src/multi-security-d1-pool-a04/tests/a04.test.ts`); root tsc 0 errors; ESLint clean.
-- **Next command (only if `msd1a04-chain-main2` is inactive and not COMPLETE):** `tools/multi-security-d1-pool/launch.sh msd1a04-chain-main2
-  /home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment04/cache/logs/chain-main-2.log --wait -- /bin/bash -c 'cd /home/chad/projects/margin-trading &&
-  bash research/multi-security-d1-pool/chains/a04.sh s2 && bash research/multi-security-d1-pool/chains/a04.sh chain && bash
-  research/multi-security-d1-pool/chains/a04.sh diag'` (idempotent: sealed jobs skipped; an interrupted job resumes). After "A04 CHAIN STEP COMPLETE: diag": `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04/analyze.ts`, status/verify, then SUMMARY/REPORT/VERIFY/NEXT, CHECKSUMS, commit, push, handoff ZIP (`tools/multi-security-d1-pool/a04/bundle.sh`).
+  line without newline, 31,456 bytes, read in full including "Stop conditions"). **Nothing is running** (`msd1a04-*` units
+  inactive). **Stop here: A04B, A04C, A05 and later need the owner's separate brief** (`assignment04/NEXT.md`).
+- **Deliverables (assignment04/):** `SUMMARY.md`, `REPORT.md`, `VERIFY.md`, `NEXT.md`, `RUN_COMMANDS.md`, `PROTOCOL.md`
+  (`e490e8cd…`), `STANDARD_ADOPTION.json`, `AMENDMENTS.md` (AM1–AM3), `CHECKSUMS.sha256`, `analysis/` (tables and
+  machine-readable results), `diagnostics/` (non-official, reconciled), `results/` (sealed), `storage/`, `evidence/`
+  (integration, freeze, final checks, state snapshots, logs). Handoff ZIP: see "Handoff" below.
+- **Results (sealed, committed):** freeze `results/protocol-freeze.json` `ecce1ed0…` (`bb3106f5`); pilot check PASS
+  `0b99af26…` (`71d32e0f`); S1 112, S1-REF 7, S2-CH 336, S2-RM 36, P0-DET 3 job records; AM3 `results/amendments/AM3.json`
+  `5fe7dd17…` (`26587375`); chronology `results/chronology/chronology.json` (`9b8145e8`); 119 diagnostic records (`4eae049f`);
+  617 A04 seals OK. Ledger 3,268,515 + the failed S2-RM attempt 3,219 = 3,271,734 of 4,000,000; CPU-scored 0.
+- **Headline:** a common cap is rarely better than OFF (median Δ centre net negative at every N; least damaging 60 days);
+  single-book caps are book-specific (VGT 5–90 d, GDX 60 d, COPX 30 d, IYT 5 d positive medians); 25 primary rows qualify only
+  when capped (mostly by losing net); chronology under fixed caps 9–19 of 112 supported (OFF 0), VGT pools only at N ≥ 30 d.
+- **Final checks (`assignment04/evidence/final/`):** status all sealed; seals 617/617; code digest `acc8bd6b…` (= AM3);
+  A04 tests 8/8; `verify-acceptance.sh --rebuild --device` VERIFIED 19/19; seal-protect exit 0 (1,670 protected, 0
+  differences); A01 242/242 and A03 659/659 seals and A01–A03 checksums OK (`evidence/state/final/`); 9,709/9,709 arms
+  reconciled by the CPU diagnostic; no FULL/validation door (latest row read 2024-12-31 19:56 New York).
+- **Authority:** the brief; standard 5.0.0 (`68487de7…`); GPU Phase 13 record `50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361`
+  (pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`; gb13 `376a4dc5…`, git-ignored
+  copy in `research/gpu-phase13/build/`, preserved in `~/.local/share/margin-trading-gpu/evidence/gpu-phase13/`); `main` =
+  `808c4690`; engineering checkpoint `docs/integrations/2026-12-06-d1-hold-cap/WORK_RECOVERY.md` (COMPLETE).
+- **Handoff:** (filled after the ZIP is built and verified)
+- **Next command:** none (complete). To re-verify: `GPU_POLICY_PURPOSE=official-optimization $OFF verify` and
+  `python3 -I tools/multi-security-d1-pool/a04/final_checks.py $PWD` (`assignment04/RUN_COMMANDS.md`).
 
-### A04 staged plan (each stage updates this checkpoint)
+### A04 staged plan (final)
 
 | Stage | Content | Status |
 |---|---|---|
-| S0 | recovery, preflight, start snapshot (Git, disk, GPU, record/pin, data pins hash-only, A01 seals 242/242, A03 seals 659/659, checksums, A03 counts = brief) | complete (2026-12-06T00:22:10Z) |
-| E1 | branch `feature/d1-unconditional-max-hold` from `main` `09629c17` in a TEMPORARY worktree `~/.local/share/margin-trading-worktrees/d1-hold-cap` (the Phase 11/12 precedent; removed at the end); training-only data sandbox `tools/d1-hold-cap/sandbox.sh` | complete |
-| E2 | CPU reference (cap config, cap book layer over RC 2 / sealed emergency books, pool candidate field, records), synthetic fixtures (36 tests) | complete (`41e43192`) |
-| E3 | CUDA port (`gb_d1.cuh` `d1Book`), protocol v7, capability bit, reason code, encoder/decoder/layout/domain/gate/acceptance/compat | complete (`1018c7bf`) |
-| E4 | GPU Phase 13 acceptance `research/gpu-phase13/` (full checklist §2 cycle on development doors only; generator; record) | complete: record `50f66897…` ACCEPTED 2026-12-06T14:28:19Z (80 gates; attempts 1–3 under amendments A1 CA census, A2 D1 count, A3 P2 capacity statuses; post-record checks VERIFIED) |
-| E5 | merge into `main`, push; post-record verification | complete: `293be719` (`--no-ff`) fast-forward `09629c17..293be719`, then `385caca9`, `808c4690` (evidence, docs); final-main checks VERIFIED |
-| R0 | merge `main` into the study branch; seal-protect; record/pin; OFF reproducibility (A01 21 candidates, A03 centres) | complete: `fb6ec410`, `ddb1261a`; seals 1,670 protected (3 restored); VERIFIED; tests 16/16; OFF = MO + the pilot check |
-| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | complete: FROZEN `ecce1ed0…` (2026-12-06T14:55:34Z, head `2dfad6c6`); protocol `e490e8cd…`; 494 jobs; upper bound 3,318,790; 9,709 unique arms |
-| R2 | pilot + pilot-check | complete: PASS `0b99af26…` (commit `71d32e0f`); 7 pilot jobs + 3 P0-DET; AM1, AM2 |
-| R3–R5 | centres (all arms), robustness instrument (OFF + common; two-stage single-book), chronology (centre chains) | running: S1, S1-REF, S2-CH complete and committed; S2-RM failed at its OFF-identity gate (label only) → AM3 sealed code amendment (`26587375`), attempt 1 preserved in `results/superseded/S2RM-attempt-1/`; relaunched 19:20:58Z (`msd1a04-chain-main2`) |
-| R6 | analysis, reports, exports, VERIFY, NEXT, checksums, commit/push, handoff ZIP | not started |
+| S0 | recovery, preflight, start snapshot | complete (2026-12-06T00:22:10Z; `assignment04/evidence/state/start/`) |
+| E1–E5 | the cap (CPU, CUDA, enforcement), GPU Phase 13 acceptance, merge into `main` | complete: record `50f66897…` ACCEPTED 14:28:19Z; `main` `293be719` → `808c4690`; feature branch `5ff3358f` pushed; temporary worktree removed |
+| R0 | merge `main` into the study; seal-protect; re-verify | complete: `fb6ec410`, `ddb1261a`; VERIFIED; tests 16/16 |
+| R1 | protocol, adoption, manifest, budget, storage plan, freeze | complete: FROZEN `ecce1ed0…` (14:55:34Z, `bb3106f5`) |
+| R2 | pilot + pilot check | complete: PASS `0b99af26…` (`71d32e0f`); AM1, AM2 |
+| R3–R5 | S1, S1-REF, S2-CH, S2-RM, chronology | complete: S1 `abcc72da` `287b4ca6` `cd805b17` `ede9096e`; S1-REF `6d877393`; S2-CH `86919e5b` `13a27dab` `c751f98d` `71c1c641`; AM3 `26587375`; S2-RM `52a08919`; chronology `9b8145e8` |
+| R6 | diagnostic, COPX liquidity, exports, analysis, reports, final checks, checksums, push, ZIP | complete: diagnostic `4eae049f`; reports and evidence committed at the close (see Handoff) |
 
 ### Guards (assignment 04)
 

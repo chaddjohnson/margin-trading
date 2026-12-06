@@ -30,10 +30,19 @@ df -B1 --output=avail / | tail -1 >"$out/root-avail-bytes.txt"
 nvidia-smi --query-gpu=name,uuid,driver_version,memory.used,memory.total,utilization.gpu --format=csv >"$out/nvidia-smi.txt" 2>&1
 nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv >"$out/nvidia-apps.txt" 2>&1
 {
+  # the record in force and its out-of-band pin (Phase 12 at the start of A04, Phase 13 after the integration)
+  rec=$(sha256sum config/gpu-backend/acceptance.json | cut -c1-64)
   sha256sum config/gpu-backend/acceptance.json
-  sha256sum ~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase12-16ca0f29.json
-  cmp config/gpu-backend/acceptance.json ~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase12-16ca0f29.json && echo "record = out-of-band pin"
-  sha256sum research/gpu-phase12/build/gb12 ~/.local/share/margin-trading-gpu/evidence/gpu-phase12/gb12
+  pin=""
+  for p in ~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase1[23]-*.json; do
+    sha256sum "$p"
+    [ "$(sha256sum "$p" | cut -c1-64)" = "$rec" ] && pin=$p
+  done
+  if [ -n "$pin" ] && cmp -s config/gpu-backend/acceptance.json "$pin"; then echo "record = out-of-band pin $(basename "$pin")"; else echo "record has NO matching out-of-band pin"; fi
+  for b in research/gpu-phase12/build/gb12 ~/.local/share/margin-trading-gpu/evidence/gpu-phase12/gb12 \
+    research/gpu-phase13/build/gb13 ~/.local/share/margin-trading-gpu/evidence/gpu-phase13/gb13; do
+    [ -e "$b" ] && sha256sum "$b"
+  done
 } >"$out/acceptance-identity.txt" 2>&1
 python3 -I tools/multi-security-d1-pool/a02/data_check.py "$PWD" >"$out/data-pin-check.json" 2>&1
 python3 -I - "$S" >"$out/seals.txt" 2>&1 <<'PY'

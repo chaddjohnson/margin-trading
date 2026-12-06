@@ -1,0 +1,277 @@
+{
+ "kind": "MSD1-A04 supplementary report-arm exports (NON-OFFICIAL, purpose diagnostic; CPU replays reconciled to the official detail hashes)",
+ "generated": "2026-12-06T20:09:52.942Z",
+ "purpose": "diagnostic",
+ "definitions": {
+  "trades": "one row per funded lot of the detailed record (risk.rows): book, entry and exit session, exit reason, calendar days held, net, MAE and its time",
+  "annual": "marked = the record's change of the marked net inside each calendar year (CPU detailed record); realized = Σ net of the lots closed in the year (the official record's annualRealized)"
+ },
+ "exports": [
+  {
+   "row": "DE+DIS+ITB|primary",
+   "arm": "OFF",
+   "why": "neither: the OFF of the smallest-Δ row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_DIS_ITB_primary__OFF.csv"
+  },
+  {
+   "row": "DE+DIS+VGT|selected",
+   "arm": "OFF",
+   "why": "VGT only: the OFF of the smallest-Δ row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_DIS_VGT_selected__OFF.csv"
+  },
+  {
+   "row": "DE+GDX|primary",
+   "arm": "single:D1:GDX:15",
+   "why": "GDX only: largest Δ selection robust vs OFF (66640.50)",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_primary__single_D1_GDX_15.csv"
+  },
+  {
+   "row": "DE+GDX|primary",
+   "arm": "OFF",
+   "why": "GDX only: the OFF of the largest-Δ row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_primary__OFF.csv"
+  },
+  {
+   "row": "COPX+DE+DIS+GDX+ITB|selected",
+   "arm": "OFF",
+   "why": "GDX only: the OFF of the smallest-Δ row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "COPX_DE_DIS_GDX_ITB_selected__OFF.csv"
+  },
+  {
+   "row": "DE+DIS+GDX+VGT|selected",
+   "arm": "OFF",
+   "why": "both: the OFF of the smallest-Δ row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_DIS_GDX_VGT_selected__OFF.csv"
+  },
+  {
+   "row": "COPX+DE+GDX+ITB|primary",
+   "arm": "common:10",
+   "why": "cited in REPORT.md",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "COPX_DE_GDX_ITB_primary__common_10.csv"
+  },
+  {
+   "row": "COPX+DE+GDX+ITB|primary",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "COPX_DE_GDX_ITB_primary__OFF.csv"
+  },
+  {
+   "row": "COPX+DE+GDX+ITB|selected",
+   "arm": "single:D1:COPX:45",
+   "why": "cited in REPORT.md",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "COPX_DE_GDX_ITB_selected__single_D1_COPX_45.csv"
+  },
+  {
+   "row": "COPX+DE+GDX+ITB|selected",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "COPX_DE_GDX_ITB_selected__OFF.csv"
+  },
+  {
+   "row": "DE+GDX+ITB+VGT|selected",
+   "arm": "single:D1:GDX:15",
+   "why": "cited in REPORT.md",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_ITB_VGT_selected__single_D1_GDX_15.csv"
+  },
+  {
+   "row": "DE+GDX+ITB+VGT|selected",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_ITB_VGT_selected__OFF.csv"
+  },
+  {
+   "row": "DE+ITB+IYT+VGT|primary",
+   "arm": "single:D1:VGT:60",
+   "why": "cited in REPORT.md",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_ITB_IYT_VGT_primary__single_D1_VGT_60.csv"
+  },
+  {
+   "row": "DE+ITB+IYT+VGT|primary",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_ITB_IYT_VGT_primary__OFF.csv"
+  },
+  {
+   "row": "DE+GDX+ITB+VGT|primary",
+   "arm": "single:D1:VGT:10",
+   "why": "cited in REPORT.md",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_ITB_VGT_primary__single_D1_VGT_10.csv"
+  },
+  {
+   "row": "DE+GDX+ITB+VGT|primary",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "exportedBy": "diagnostic.ts (diagnostics/exports/trades/)",
+   "file": "DE_GDX_ITB_VGT_primary__OFF.csv"
+  },
+  {
+   "row": "COPX+DE+ITB+IYT|selected",
+   "arm": "single:D1:IYT:10",
+   "why": "neither: largest Δ selection robust vs OFF (34838.40)",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_ITB_IYT_selected__single_D1_IYT_10-trades.csv",
+    "COPX_DE_ITB_IYT_selected__single_D1_IYT_10-annual.csv"
+   ],
+   "lots": 67
+  },
+  {
+   "row": "COPX+DE+ITB+IYT|selected",
+   "arm": "OFF",
+   "why": "neither: the OFF of the largest-Δ row",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_ITB_IYT_selected__OFF-trades.csv",
+    "COPX_DE_ITB_IYT_selected__OFF-annual.csv"
+   ],
+   "lots": 70
+  },
+  {
+   "row": "DE+DIS+ITB|primary",
+   "arm": "common:5",
+   "why": "neither: smallest Δ selection robust vs OFF (-217563.58)",
+   "reconciled": true,
+   "files": [
+    "DE_DIS_ITB_primary__common_5-trades.csv",
+    "DE_DIS_ITB_primary__common_5-annual.csv"
+   ],
+   "lots": 59
+  },
+  {
+   "row": "COPX+DE+VGT|primary",
+   "arm": "single:D1:VGT:15",
+   "why": "VGT only: largest Δ selection robust vs OFF (126096.33)",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_VGT_primary__single_D1_VGT_15-trades.csv",
+    "COPX_DE_VGT_primary__single_D1_VGT_15-annual.csv"
+   ],
+   "lots": 69
+  },
+  {
+   "row": "COPX+DE+VGT|primary",
+   "arm": "OFF",
+   "why": "VGT only: the OFF of the largest-Δ row",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_VGT_primary__OFF-trades.csv",
+    "COPX_DE_VGT_primary__OFF-annual.csv"
+   ],
+   "lots": 56
+  },
+  {
+   "row": "DE+DIS+VGT|selected",
+   "arm": "common:5",
+   "why": "VGT only: smallest Δ selection robust vs OFF (-196659.90)",
+   "reconciled": true,
+   "files": [
+    "DE_DIS_VGT_selected__common_5-trades.csv",
+    "DE_DIS_VGT_selected__common_5-annual.csv"
+   ],
+   "lots": 36
+  },
+  {
+   "row": "COPX+DE+DIS+GDX+ITB|selected",
+   "arm": "common:5",
+   "why": "GDX only: smallest Δ selection robust vs OFF (-267376.46)",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_DIS_GDX_ITB_selected__common_5-trades.csv",
+    "COPX_DE_DIS_GDX_ITB_selected__common_5-annual.csv"
+   ],
+   "lots": 132
+  },
+  {
+   "row": "COPX+DE+GDX+IYT+VGT|primary",
+   "arm": "common:60",
+   "why": "both: largest Δ selection robust vs OFF (74764.21)",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_GDX_IYT_VGT_primary__common_60-trades.csv",
+    "COPX_DE_GDX_IYT_VGT_primary__common_60-annual.csv"
+   ],
+   "lots": 86
+  },
+  {
+   "row": "COPX+DE+GDX+IYT+VGT|primary",
+   "arm": "OFF",
+   "why": "both: the OFF of the largest-Δ row",
+   "reconciled": true,
+   "files": [
+    "COPX_DE_GDX_IYT_VGT_primary__OFF-trades.csv",
+    "COPX_DE_GDX_IYT_VGT_primary__OFF-annual.csv"
+   ],
+   "lots": 64
+  },
+  {
+   "row": "DE+DIS+GDX+VGT|selected",
+   "arm": "common:10",
+   "why": "both: smallest Δ selection robust vs OFF (-214417.35)",
+   "reconciled": true,
+   "files": [
+    "DE_DIS_GDX_VGT_selected__common_10-trades.csv",
+    "DE_DIS_GDX_VGT_selected__common_10-annual.csv"
+   ],
+   "lots": 40
+  },
+  {
+   "row": "ITB+VGT|primary",
+   "arm": "single:D1:VGT:60",
+   "why": "cited in REPORT.md",
+   "reconciled": true,
+   "files": [
+    "ITB_VGT_primary__single_D1_VGT_60-trades.csv",
+    "ITB_VGT_primary__single_D1_VGT_60-annual.csv"
+   ],
+   "lots": 28
+  },
+  {
+   "row": "ITB+VGT|primary",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "reconciled": true,
+   "files": [
+    "ITB_VGT_primary__OFF-trades.csv",
+    "ITB_VGT_primary__OFF-annual.csv"
+   ],
+   "lots": 21
+  },
+  {
+   "row": "DE+DIS+GDX|primary",
+   "arm": "single:D1:DIS:5",
+   "why": "cited in REPORT.md",
+   "reconciled": true,
+   "files": [
+    "DE_DIS_GDX_primary__single_D1_DIS_5-trades.csv",
+    "DE_DIS_GDX_primary__single_D1_DIS_5-annual.csv"
+   ],
+   "lots": 56
+  },
+  {
+   "row": "DE+DIS+GDX|primary",
+   "arm": "OFF",
+   "why": "the OFF of a cited row",
+   "reconciled": true,
+   "files": [
+    "DE_DIS_GDX_primary__OFF-trades.csv",
+    "DE_DIS_GDX_primary__OFF-annual.csv"
+   ],
+   "lots": 48
+  }
+ ]
+}
