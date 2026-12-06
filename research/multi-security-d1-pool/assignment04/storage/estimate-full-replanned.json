@@ -1,0 +1,60 @@
+{
+ "campaign": "MSD1-A04 full plan RE-PLANNED from the pilot (brief \u00a76): 494 jobs; 3,318,790 requested evaluations upper bound incl. gate items; measured raw archive 3,137 B per archived evaluation (10 pilot archives: 411,803,648 B for 131,286 points; zstd 315 B per point)",
+ "reserveGiB": {
+  "/": 100
+ },
+ "warnGiB": {
+  "/": 120
+ },
+ "items": [
+  {
+   "name": "job archives raw, the WHOLE campaign uncompressed (worst case: compress-at-close never runs)",
+   "path": "research/multi-security-d1-pool/assignment04/cache/jobs",
+   "bytes": "14.5GiB",
+   "basis": "3,318,790 evaluations x 3,137 B (measured in the pilot: 10 archives, 411,803,648 B / 131,286 points) x 1.5 safety; worst case: compress-at-close never runs (it runs after every batch: zstd 315 B per point measured)",
+   "files": 1000
+  },
+  {
+   "name": "sealed records, job records, receipts, telemetry, ledger, attestations",
+   "path": "research/multi-security-d1-pool/assignment04/results",
+   "bytes": "0.6GiB",
+   "basis": "A03 results 131 MiB for 655 jobs; A04 ~9,700 centre arms x ~6 KB + 3,238 instrumented x ~8 KB + 372 fold jobs x ~0.2 MB, x 2",
+   "files": 3000
+  },
+  {
+   "name": "non-official CPU diagnostic records and exports",
+   "path": "research/multi-security-d1-pool/assignment04/diagnostics",
+   "bytes": "0.2GiB",
+   "basis": "9,709 arms x ~2 KB + <= 300 trade CSVs x 30 KB, x 2",
+   "files": 500
+  },
+  {
+   "name": "logs",
+   "path": "research/multi-security-d1-pool/assignment04/cache/logs",
+   "bytes": "0.3GiB",
+   "basis": "A03 run logs (a few MB per job)",
+   "files": 500
+  },
+  {
+   "name": "compression temporary (.zst.partial) and one full restore test",
+   "path": "/home/chad/projects/margin-trading/.cache/msd1-a04-restore",
+   "bytes": "0.5GiB",
+   "basis": "the largest job archive (a 5-book S1 job: 20,700 evaluations x 6,000 B x 1.5 = 0.17 GiB) twice, x 1.5",
+   "files": 2
+  },
+  {
+   "name": "SQLite WAL/SHM sidecars",
+   "path": "research/multi-security-d1-pool/assignment04/cache/jobs",
+   "bytes": "0.05GiB",
+   "basis": "per open archive (one job at a time)",
+   "files": 2
+  },
+  {
+   "name": "pool datasets",
+   "path": "research/multi-security-d1-pool/assignment03/cache/datasets",
+   "bytes": "0GiB",
+   "basis": "none written: every A04 door was exported by A03 (343 exports, 33 GiB, retained); a missing export refuses the job (jobs.ts assertExported)",
+   "files": 0
+  }
+ ]
+}
