@@ -29,7 +29,7 @@ gb13 `376a4dc559b86f922d11bff3fe26d83a554eba2cd6ad019c3c4dbaf48dcca7ce`.
 | §3 Acceptance record with pin, binary / device / code-closure digest, capability, verification commands; prior records, binaries and pins retained | the record; the out-of-band pin; `verify-acceptance.sh --rebuild --device` VERIFIED (§2); Phase 12's record copied to `results/superseded/acceptance-gpu-phase12.json` and its pin and binary kept | pass |
 | §3 No retroactive change to A03's Phase 12 record or adoption | nothing under `research/multi-security-d1-pool/` changed by this branch (E10; the branch touches no file of that study) | pass |
 | §3.1 Generic infrastructure isolated on a branch from `main`; no study outcomes in `main` | `feature/d1-unconditional-max-hold` from `09629c17`: the engine, CUDA, host path, enforcement, the acceptance study and docs; no MSD1 file | pass |
-| §3.1 Verify acceptance and tests there; merge / push by normal policy; no force push | §2 (post-record) and §3 (final `main`) | see §3 |
+| §3.1 Verify acceptance and tests there; merge / push by normal policy; no force push | §2 (post-record) and §3 (final `main`) | merged `293be719` (`--no-ff`), fast-forward push, VERIFIED on the merged commit |
 
 ## 2. Post-record checks (feature branch, record in force; `research/gpu-phase13/results/post-record/`)
 
@@ -61,4 +61,20 @@ the precommitted parity subjects, never a search candidate.
 
 ## 3. Final `main`
 
-⟨MERGE⟩
+- `origin/main` before the merge: `09629c172b9b926c1302818b883831890d150c39` (= local `main`, checked with `git ls-remote`
+  before the merge and again immediately before the push); no other worktree had `main` checked out; no unit of this task
+  was running.
+- Feature branch pushed first: `feature/d1-unconditional-max-hold` = `5ff3358fccea3d8dd1dce56fa3a3e0b027557471` (ls-remote equal).
+- Merge: `293be719961ff30c7e4749c06f6128fa3fb71e8d`, `--no-ff` (parents `09629c17`, `5ff3358f`), tree identical to the
+  verified feature tree. Pushed as a fast-forward `09629c17..293be719`; `git ls-remote origin refs/heads/main` = `293be719…`.
+  No force push.
+- Independent acceptance on the merged commit (`research/gpu-phase13/results/final-main/`, every step in the training-only
+  sandbox): `verify-acceptance.sh --expect-record-sha256 50f66897… --binary research/gpu-phase13/build/gb13 --rebuild
+  --device` **VERIFIED** (CPU 112, CUDA 7, host 12, policy 29 pinned files; 75 evidence files); record-in-force tests 96/96;
+  the live official gate open for the legacy pilot domain (18/18), five books with every cap searchable over the A04 grid
+  (28/28) and five books with N/emergency's policy fixed, caps OFF (28/28); `research-preflight` of `research/gpu-phase13`
+  PASS.
+- Trial merge into `research/multi-security-d1-pool` (`git merge-tree --write-tree`, isolated): clean, 0 conflicts, no file
+  of that study changed (`trial-merge-research-branch.txt`). The merge into the research branch itself is part of the A04
+  brief (§3.1) and is recorded on that branch.
+- Later commits on `main` (this evidence and documentation) touch no pinned file.
