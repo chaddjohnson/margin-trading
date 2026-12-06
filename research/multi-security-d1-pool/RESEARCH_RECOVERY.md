@@ -2,28 +2,41 @@
 
 ## Top screen (assignment 04)
 
-- **Updated:** 2026-12-06T00:22:10Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
+- **Updated:** 2026-12-06T14:54:02Z (clock, UTC). **Status: INCOMPLETE** — assignment 04 (optional unconditional maximum hold per book:
   implementation, fresh GPU acceptance, `main` integration, matched fixed-phenotype pilot over all 112 pools). Brief
   `assignment04/brief/BRIEF.md` (sha256 `880864827ef2b0eb7866e1b0adef83669b5b83e176d07c191d6d7e3991cdfac7`, 124 lines + final
   line without newline, 31,456 bytes, read in full including "Stop conditions"). Nothing is running.
-- **Current stage:** S0 complete (start snapshot `assignment04/evidence/state/start/`); next E1 (engineering branch).
-- **Authority:** the brief; standard 5.0.0 (`68487de7…`); GPU Phase 12 record `16ca0f29…` in force (it does NOT cover the cap:
-  a fresh acceptance is required before any official cap evaluation). A04 protocol: not yet written (frozen before any
-  real-data cap outcome).
-- **Next command:** create the engineering worktree (E1, below).
+- **Current stage:** R1 (freeze) in progress. Engineering COMPLETE: GPU Phase 13 record `config/gpu-backend/acceptance.json`
+  sha256 `50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361` ACCEPTED 2026-12-06T14:28:19Z (80 gates; amendments
+  A1–A3, tools only), pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`, gb13
+  `376a4dc5…` (copied to `research/gpu-phase13/build/gb13` here, ignored; preserved in `~/.local/share/margin-trading-gpu/evidence/gpu-phase13/`);
+  `main` = `808c4690` (merge `293be719`, fast-forward from `09629c17`); feature branch `5ff3358f` pushed; engineering checkpoint
+  `docs/integrations/2026-12-06-d1-hold-cap/WORK_RECOVERY.md` (COMPLETE). R0 COMPLETE: this branch merged `main` (`fb6ec410`,
+  `ddb1261a`; no study file changed); seal-protect: 3 merged Phase 13 seals restored to 0444, 1,670 protected, 0 content
+  differences; VERIFIED with `--rebuild --device` here; policy + enforcement tests 16/16 (`assignment04/evidence/integration/`);
+  OFF reproducibility: GPU Phase 13 gate MO on the identical pinned closure (21 A01 + 62 A03 configurations) and, officially,
+  the pilot check's "OFF = A03" (§8). The temporary worktree was removed 2026-12-06T14:50:19Z (free 281,271,881,728 B = 261.95 GiB).
+- **Authority:** the brief; standard 5.0.0 (`68487de7…`); the Phase 13 record above (holdCap). A04 protocol
+  `assignment04/PROTOCOL.md` sha256 `e490e8cd3471dbacc9982f9a724c2317b417f8f70bb174787d047eb34b78c6fe` (final; frozen by the
+  freeze record), adoption `STANDARD_ADOPTION.json` (adoptedAt 2026-12-06T14:54:02Z; preflight PASS, `evidence/freeze/preflight-a04.txt`);
+  storage plans PASS (`storage/plan-full.json`: peak 29.6 GiB, 232 GiB projected remaining; `plan-pilot.json`). A04 tests
+  8/8 (`src/multi-security-d1-pool-a04/tests/a04.test.ts`); root tsc 0 errors; ESLint clean.
+- **Next command:** commit the A04 code, tests, protocol, adoption, storage plans and evidence; then
+  `GPU_POLICY_PURPOSE=official-optimization $OFF freeze` (`assignment04/RUN_COMMANDS.md`) and commit the freeze; then R2
+  (`chains/a04.sh p0` through `tools/multi-security-d1-pool/launch.sh`).
 
 ### A04 staged plan (each stage updates this checkpoint)
 
 | Stage | Content | Status |
 |---|---|---|
 | S0 | recovery, preflight, start snapshot (Git, disk, GPU, record/pin, data pins hash-only, A01 seals 242/242, A03 seals 659/659, checksums, A03 counts = brief) | complete (2026-12-06T00:22:10Z) |
-| E1 | branch `feature/d1-unconditional-max-hold` from `main` `09629c17` in a TEMPORARY worktree `~/.local/share/margin-trading-worktrees/d1-hold-cap` (the Phase 11/12 precedent; removed at the end); training-only data sandbox | not started |
-| E2 | CPU reference (cap config, cap book layer over RC 2 / sealed emergency books, pool candidate field, records), synthetic fixtures | not started |
-| E3 | CUDA port (`gb_d1.cuh` `d1Book`), protocol v7, capability bit, reason code, encoder/decoder/layout/domain/gate/acceptance/compat | not started |
-| E4 | GPU Phase 13 acceptance `research/gpu-phase13/` (full checklist §2 cycle on development doors only; generator; record) | not started |
-| E5 | merge into `main`, push; post-record verification | not started |
-| R0 | merge `main` into the study branch; seal-protect; record/pin; OFF reproducibility (A01 21 candidates, A03 centres) | not started |
-| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | not started |
+| E1 | branch `feature/d1-unconditional-max-hold` from `main` `09629c17` in a TEMPORARY worktree `~/.local/share/margin-trading-worktrees/d1-hold-cap` (the Phase 11/12 precedent; removed at the end); training-only data sandbox `tools/d1-hold-cap/sandbox.sh` | complete |
+| E2 | CPU reference (cap config, cap book layer over RC 2 / sealed emergency books, pool candidate field, records), synthetic fixtures (36 tests) | complete (`41e43192`) |
+| E3 | CUDA port (`gb_d1.cuh` `d1Book`), protocol v7, capability bit, reason code, encoder/decoder/layout/domain/gate/acceptance/compat | complete (`1018c7bf`) |
+| E4 | GPU Phase 13 acceptance `research/gpu-phase13/` (full checklist §2 cycle on development doors only; generator; record) | complete: record `50f66897…` ACCEPTED 2026-12-06T14:28:19Z (80 gates; attempts 1–3 under amendments A1 CA census, A2 D1 count, A3 P2 capacity statuses; post-record checks VERIFIED) |
+| E5 | merge into `main`, push; post-record verification | complete: `293be719` (`--no-ff`) fast-forward `09629c17..293be719`, then `385caca9`, `808c4690` (evidence, docs); final-main checks VERIFIED |
+| R0 | merge `main` into the study branch; seal-protect; record/pin; OFF reproducibility (A01 21 candidates, A03 centres) | complete: `fb6ec410`, `ddb1261a`; seals 1,670 protected (3 restored); VERIFIED; tests 16/16; OFF = MO + the pilot check |
+| R1 | A04 protocol, adoption, manifest (208 rows), budget (≤ 4,000,000), storage plan, freeze | in progress: protocol `e490e8cd…` final, adoption filled, preflight PASS, storage plans PASS, tests 8/8; commit + freeze next (the plan: 494 jobs, upper bound 3,318,790, 9,709 unique arms) |
 | R2 | pilot + pilot-check | not started |
 | R3–R5 | centres (all arms), robustness instrument (OFF + common; two-stage single-book), chronology (centre chains) | not started |
 | R6 | analysis, reports, exports, VERIFY, NEXT, checksums, commit/push, handoff ZIP | not started |

@@ -1,0 +1,173 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment04",
+ "scope": "continuation",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-06T02:12:06Z",
+ "adoptedAt": "2026-12-06T14:53:17Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment04/PROTOCOL.md",
+  "sha256": "e490e8cd3471dbacc9982f9a724c2317b417f8f70bb174787d047eb34b78c6fe"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "COPX": {
+   "file": "research/multi-security-d1-pool/cache/doors/COPX-D24.csv",
+   "bytes": 19852335,
+   "sha256": "46e85aa29294e3364168408e84ccd1ee7d8bd15db1f27d3ba9cf09977e9f0800",
+   "through": "2024-12-31"
+  },
+  "DE": {
+   "file": "research/multi-security-d1-pool/cache/doors/DE-D24.csv",
+   "bytes": 49472387,
+   "sha256": "989b370f966c8bfd5ef1150d3194b6141fd3301553fc4e7e69ff8f0f08f657ba",
+   "through": "2024-12-31"
+  },
+  "DIS": {
+   "file": "research/multi-security-d1-pool/cache/doors/DIS-D24.csv",
+   "bytes": 60265766,
+   "sha256": "aed2ec86424edd1c2329a9a7ea95a7cdb1c9a08c267dbf5e29b313aab5ac622d",
+   "through": "2024-12-31"
+  },
+  "GDX": {
+   "file": "research/multi-security-d1-pool/cache/doors/GDX-D24.csv",
+   "bytes": 63940594,
+   "sha256": "f78dbe2a1f88666b0095bde886903af4453df79147bc96da7dc916011ff5094c",
+   "through": "2024-12-31"
+  },
+  "ITB": {
+   "file": "research/multi-security-d1-pool/cache/doors/ITB-D24.csv",
+   "bytes": 46279252,
+   "sha256": "28aca30e58767785788bf95d14c18aa4efc0897e890418b9de9967adc2fc432e",
+   "through": "2024-12-31"
+  },
+  "IYT": {
+   "file": "research/multi-security-d1-pool/cache/doors/IYT-D24.csv",
+   "bytes": 28244026,
+   "sha256": "8ed6f12dc5600fbc2c2a34079ad5a416e218434620691b66049d6810c968afaf",
+   "through": "2024-12-31"
+  },
+  "VGT": {
+   "file": "research/multi-security-d1-pool/cache/doors/VGT-D24.csv",
+   "bytes": 42469694,
+   "sha256": "c144619f0104403710098911b31cb1e84982ca6b724e29003a4ab40770bf9ecb",
+   "through": "2024-12-31"
+  }
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "No selection and no search: a matched fixed-grid comparison of the optional per-book unconditional maximum hold (OFF, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180 calendar days) on the 208 provenance-labelled A03 starting rows (112 primary-only, 96 A03-selected) and 21 one-book references: arms OFF, common:N (every book) and single:<book>:N (one book). The A03 instrument (2 x 128 selection rows ranking-only, 3 x 128 confirmation rows qualification-only, the same rows as A03, the cap fixed within an arm; Q1-Q6; robust = 1/2 P50 + 1/2 P10 of the selection draws) on the OFF and common arms of every row and, per row and book, on the single-book arm chosen by the frozen two-stage rule (centre-risk-qualified; max centre net, then lower centre marked DD, then shorter duration, then identity; none = shortfall, no backfill). Report-only roles per row: actual-profit (highest centre net arm), robust-profit (highest selection robust among the qualified instrumented arms), balanced (selection robust / selection p90 DD), lower-drawdown. Chronology is a governance label (PROTOCOL.md section 9). Nothing is selected for deployment.",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD ≤ 40 % of it; every funded trade's principal loss ≤ 25 % of its funded entry principal ($25,000); banked-capital DD ≤ 25 % of it ($25,000); both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": 9709,
+  "backendEvaluations": 4000000,
+  "notes": "Brief 4.4: 4,000,000 requested official backend evaluations, inclusive of the pilot (its jobs are official stage records), determinism reruns, the instrument, references, fold and role-matched chains, resumed attempts and the gates' parity subjects and smoke kernels; the engineering acceptance campaign (research/gpu-phase13) is accounted separately. Planned conservative upper bound 3,318,790 (results/protocol-freeze.json; results/job-map.json): S1 1,939,972; P0-DET 50,262; S1-REF 148,533; S2-CH 1,052,128; S2-RM 112,728; gate 14,326; resume reserve 841."
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "GPU Phase 13 record 50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361 (= out-of-band pin ~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json; ACCEPTED 2026-12-06T14:28:19Z, 80 gates; poolCapability maxBooks 5, sizes 1-5, emergency off/fixed/search, holdCap {kind 'unconditional maximum hold', version 1, days 1-3650, modes off/fixed/search, topologies 'd1-only pools'}, protocol v7, dataset v3), gb13 376a4dc559b86f92..., device GPU-ae5f222c...; merged into main (293be719, main 808c4690) and into this branch (fb6ec410, ddb1261a), VERIFIED here with --rebuild --device; openOfficialGpuSession with d1PoolDomain(pd, { risk: true }) and poolDomain pd (cap-reaching); GpuPool; EvalLab; openJob; node --no-maglev; no CPU fallback. Adopted by this continuation (A03 keeps its Phase 12 record for its own completed runs)."
+ },
+ "chronologicalConsequence": "Standard 1.8 default: a pool whose topology-level fold-primary chain under a policy is unsupported or incomplete carries 'no chronological support: not deployment-qualified without an explicit user decision'. In A04 no configuration is authorized for deployment regardless of the label (brief 0, 7). Governance only: never a fitness term, rank, qualification gate or advancement input; no cap is chosen on a slice; 11 fixed policies x 112 pools reported with their multiplicity.",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "§2.1",
+   "kind": "departure",
+   "description": "The risk budget is A01's three caps (policy re-40-25-25@1.0.0, liquidation basis: marked DD <= $40,000; trade principal loss <= $25,000; banked-capital DD <= $25,000) in qualification (Q2, Q3, Q5) and the chronological verdict, instead of the single $35,000 marked-DD ceiling, which is reported as a secondary diagnostic only.",
+   "justification": "The A01/A03/A04 research screen; the existing tested policy object implements it exactly.",
+   "userAgreement": "assignment03/brief/BRIEF.md §1; assignment04/brief/BRIEF.md §1 (risk caps unchanged)"
+  },
+  {
+   "id": "DP2",
+   "section": "§1.3 [M][S]",
+   "kind": "departure",
+   "description": "dataPins are the seven D24 door files (A01's verified physical byte prefixes through 2024-12-31; DOOR_PINS.json), the only market data A04 reads, instead of the canonical files through the validation end 2026-10-23. The preflight's verifyBytePin parses the timestamp of the row AFTER a pinned prefix (the mechanism of A03's disclosed held-out timestamp accesses); a door file ends at its pin, so no row after it exists. The canonical prefixes through 2026-10-23 stay recorded, unchanged and unopened, in A01's data/DOOR_PINS.json (its sha256 sealed in A04's freeze) and A03's adoption; A04 neither re-verifies nor reads them. The all-studies preflight is not run in A04.",
+   "justification": "prevents the recurrence of A03’s held-out timestamp access; A04 reads no data after 2024-12-31",
+   "userAgreement": "assignment04/brief/BRIEF.md §1: 'Use bounded readers and training-only fixtures even for acceptance, rebuild, tests and vintage checks. A03 documented two held-out timestamp accesses during vintage verification; preserve the disclosure, prevent recurrence, distinguish byte-prefix integrity hashing from parsing.'"
+  },
+  {
+   "id": "AD1",
+   "section": "§0.3, §1.3",
+   "kind": "adaptation",
+   "description": "Validation end 2026-10-23 (A01 AD7) inside R1; sealed, never opened, parsed or plotted in A04.",
+   "justification": "brief §1",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§4.1",
+   "kind": "adaptation",
+   "description": "No search: a fixed-grid matched experiment; only the per-book cap varies (OFF and ten grid values); 9,709 arms (9,478 labelled starting-row arms + 231 reference arms).",
+   "justification": "brief §0, §4",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§5.3",
+   "kind": "adaptation",
+   "description": "A03's instrument unchanged with the arm's cap fixed on every draw (robustness conditional on the cap), on the OFF and common arms of every row and the single-book arm per row and book chosen by the frozen two-stage rule.",
+   "justification": "brief §4.3 (owner-facing design decision in the brief)",
+   "userAgreement": null
+  },
+  {
+   "id": "AD5",
+   "section": "§1.8",
+   "kind": "adaptation",
+   "description": "Chronology = A03's topology-level fold-primary chains (and A03's role-matched set) under OFF and each fixed common cap; diagnostic comparison of fixed policies; never validation or selection.",
+   "justification": "brief §4.3",
+   "userAgreement": null
+  },
+  {
+   "id": "AD6",
+   "section": "§5.1, §6.3",
+   "kind": "adaptation",
+   "description": "Engineering gates = the GPU Phase 13 acceptance (full checklist §2 cycle on development doors, training-only sandbox), the per-job official gate and A04's pilot (OFF = A03 sealed evidence, cap exit detail, determinism, graceful/unit-kill/server-kill resume); no tuning benchmark (accepted host path: batch 8,192, 8 workers, linger 30 ms).",
+   "justification": "brief §3, §4.4",
+   "userAgreement": null
+  },
+  {
+   "id": "AD7",
+   "section": "§6.2",
+   "kind": "adaptation",
+   "description": "One official job at a time inside msd1.slice (MemoryHigh 44G, MemoryMax 48G, MemorySwapMax 0).",
+   "justification": "one GPU; Phase 4/12 measurements",
+   "userAgreement": null
+  }
+ ]
+}

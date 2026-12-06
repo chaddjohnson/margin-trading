@@ -1,0 +1,46 @@
+{
+ "campaign": "MSD1-A04 stage P0 (4 S1 pilot pools, 3 S2-CH pilot fold jobs, 3 P0-DET reruns; 134,786 requested evaluations upper bound incl. gate items)",
+ "reserveGiB": {
+  "/": 100
+ },
+ "warnGiB": {
+  "/": 120
+ },
+ "items": [
+  {
+   "name": "job archives raw (all pilot jobs, nothing compressed)",
+   "path": "research/multi-security-d1-pool/assignment04/cache/jobs",
+   "bytes": "1.3GiB",
+   "basis": "134,786 evaluations x 6,000 B x 1.5",
+   "files": 40
+  },
+  {
+   "name": "sealed records, job records, receipts, telemetry, ledger",
+   "path": "research/multi-security-d1-pool/assignment04/results",
+   "bytes": "0.1GiB",
+   "basis": "10 jobs",
+   "files": 200
+  },
+  {
+   "name": "logs",
+   "path": "research/multi-security-d1-pool/assignment04/cache/logs",
+   "bytes": "0.05GiB",
+   "basis": "10 jobs",
+   "files": 20
+  },
+  {
+   "name": "compression temporary and one full restore test",
+   "path": "/home/chad/projects/margin-trading/.cache/msd1-a04-restore",
+   "bytes": "0.4GiB",
+   "basis": "the largest pilot archive twice x 1.5",
+   "files": 2
+  },
+  {
+   "name": "SQLite WAL/SHM sidecars",
+   "path": "research/multi-security-d1-pool/assignment04/cache/jobs",
+   "bytes": "0.05GiB",
+   "basis": "per open archive",
+   "files": 2
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+ "campaign": "MSD1-A04 full plan (494 jobs; 3,318,790 requested evaluations upper bound incl. gate items; no dataset export: A03's are reused read-only)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 281271504896,
+   "availableGiB": 261.95,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 161.95,
+   "peakGiB": 29.55,
+   "projectedRemainingGiB": 232.4,
+   "availableInodes": 66397703,
+   "peakFiles": 5004,
+   "items": [
+    {
+     "name": "job archives raw, the WHOLE campaign uncompressed (worst case: compress-at-close never runs)",
+     "bytes": 29957396889,
+     "GiB": 27.9,
+     "basis": "3,318,790 evaluations x 6,000 B x 1.5 (measured: A03 4,223 B per fresh evaluation = 23.57 GiB / 5,992,366; A01 4,016; +42 % margin for detail centres with lot rows, x 1.5 safety)",
+     "path": "research/multi-security-d1-pool/assignment04/cache/jobs"
+    },
+    {
+     "name": "sealed records, job records, receipts, telemetry, ledger, attestations",
+     "bytes": 644245094,
+     "GiB": 0.6,
+     "basis": "A03 results 131 MiB for 655 jobs; A04 ~9,700 centre arms x ~6 KB + 3,238 instrumented x ~8 KB + 372 fold jobs x ~0.2 MB, x 2",
+     "path": "research/multi-security-d1-pool/assignment04/results"
+    },
+    {
+     "name": "compression temporary (.zst.partial) and one full restore test",
+     "bytes": 536870912,
+     "GiB": 0.5,
+     "basis": "the largest job archive (a 5-book S1 job: 20,700 evaluations x 6,000 B x 1.5 = 0.17 GiB) twice, x 1.5",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-a04-restore"
+    },
+    {
+     "name": "logs",
+     "bytes": 322122547,
+     "GiB": 0.3,
+     "basis": "A03 run logs (a few MB per job)",
+     "path": "research/multi-security-d1-pool/assignment04/cache/logs"
+    },
+    {
+     "name": "non-official CPU diagnostic records and exports",
+     "bytes": 214748364,
+     "GiB": 0.2,
+     "basis": "9,709 arms x ~2 KB + <= 300 trade CSVs x 30 KB, x 2",
+     "path": "research/multi-security-d1-pool/assignment04/diagnostics"
+    },
+    {
+     "name": "SQLite WAL/SHM sidecars",
+     "bytes": 53687091,
+     "GiB": 0.05,
+     "basis": "per open archive (one job at a time)",
+     "path": "research/multi-security-d1-pool/assignment04/cache/jobs"
+    },
+    {
+     "name": "pool datasets",
+     "bytes": 0,
+     "GiB": 0.0,
+     "basis": "none written: every A04 door was exported by A03 (343 exports, 33 GiB, retained); a missing export refuses the job (jobs.ts assertExported)",
+     "path": "research/multi-security-d1-pool/assignment03/cache/datasets"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}
