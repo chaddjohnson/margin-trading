@@ -1,4 +1,30 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04 COMPLETE; A03, A02 and A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B INCOMPLETE (in progress); A04, A03, A02, A01 records below
+
+## Top screen (assignment 04B)
+
+- **Updated:** 2026-12-06T23:06:07Z (clock, UTC). **Status: INCOMPLETE** — assignment 04B (COPX execution feasibility and comparative
+  capacity; NON-OFFICIAL CPU diagnostic only; research-only causal execution adapter, unaccepted). Brief
+  `assignment04b/brief/BRIEF.md` (sha256 `d5df24b7730c55a44086518399b11a2ec9720b6a320a6b2b641e29bd28fe5bff`, 156 lines,
+  36,219 bytes, read in full including §9.2 and "Stop after the A04B handoff").
+- **Stage:** S0 preflight complete; implementation + unit tests (15/15) complete; **B0 baseline RUNNING** (unit
+  `msd1a04b-b0`, log `assignment04b/cache/logs/b0.log.txt`; 100/100 reference subjects reconciled to A04 detail hashes and
+  legacy-identical; fold subjects in progress, 0 mismatches so far). Protocol `assignment04b/PROTOCOL.md` drafted (not yet
+  committed/frozen). **No scored scenario exists** (the causal model has not been run on market data).
+- **Next:** after B0 seals `results/baseline/reference.json` (exit 0): `main.ts plan` (MANIFEST.json) →
+  `write_adoption.py` → A04B preflight → commit code/protocol/manifest/adoption/B0 → `main.ts freeze` → commit → pilot
+  (`run --stage main --pilot`) → storage/runtime projection → main, stress, fold, liquidity, audit → analysis → reports.
+- **Code:** `src/multi-security-d1-pool-a04b/` (clock, exec, identity, metrics, liquidity, subjects, scenarios, doors,
+  records, context, main, tests); tools `tools/multi-security-d1-pool/a04b/` (analyze.ts, final_checks.py, bundle.sh,
+  write_adoption.py). Commands: `assignment04b/RUN_COMMANDS.md`.
+- **S0 evidence** (`assignment04b/evidence/start/`): verify-acceptance VERIFIED with binary + device (record = pin
+  `50f66897…`); seal-protect exit 0 (1,670 protected, 0 content differences); A04 final checks: 617/617 seals OK and 0444,
+  ledger 3,268,515 + 3,219 = 3,271,734; arms.csv 9,709 rows (208 starting rows, 9,478 pooled + 231 references), 9,709
+  reconciled; 119 diagnostic files, 0 mismatches; Phase 13 "80 gates" per docs/integrations REPORT, 75 evidence files verified.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed (D21/D23/D24 door files only; never `data/<SYM>/data.csv` rows or
+  `dataset-report.json`); ≤ 5 books everywhere; never rerun or modify A01–A04 sealed jobs; keep A03's 35.1 GB datasets;
+  never merge the study branch into `main`; no GPU process; stop after the A04B handoff (no A04C/A04D/SD/A05).
+
+## Assignment 04 record (COMPLETE)
 
 ## Top screen (assignment 04)
 
