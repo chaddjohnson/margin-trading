@@ -1,4 +1,21 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C COMPLETE; A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04D IN PROGRESS (INCOMPLETE); A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (assignment 04D)
+
+- **Updated:** 2026-12-07T16:51:24Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
+  CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched fixed-phenotype pilot). Brief
+  `assignment04d/brief/BRIEF.md` (sha256 `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final
+  line without newline, 26,127 bytes, read in full to "**Stop after A04D handoff.**"). COPX excluded; A04E cancelled.
+- **Stage:** S0 done (start state `assignment04d/evidence/start/`: Phase 13 record `50f66897…` VERIFIED with device; seal-protect
+  exit 0, 1,670 protected, 0 differences; `main` = `origin/main` = `808c4690`; branch `51248a0e`; 261.6 GiB free). Standard
+  5.0.0 (`68487de7…`) read in full 16:4xZ. **Feature contract frozen:** `assignment04d/FEATURE_CONTRACT.md` sha256 `b07dbc5ce9d9a0c6744a34db9263aabd134668edfd67a4eaf9277a38c60212b7`
+  (committed before any implementation). Next: E1 CPU reference on `feature/d1-post-cap-cooldown` (temporary worktree
+  `/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown`, removed at the end), E2 CUDA/host/enforcement, E3
+  campaign tooling (GPU Phase 14), E4 freeze + campaign + record, E5 merge into `main`; then R0–R6 (study merge, protocol,
+  pilot, matrix, chronology, robustness, reports, ZIP).
+- **Nothing is running.** Guards: validation 2025-01-01 → 2026-10-23 sealed (training-only sandbox for every data-reading
+  engineering step; doors D19–D24 only); ≤ 5 books; COPX never in a new run; no official cooldown evaluation before the new
+  record is ACCEPTED and merged; never force-push; stop after the A04D handoff (no SD01+, A05).
 
 ## Top screen (assignment 04C)
 
