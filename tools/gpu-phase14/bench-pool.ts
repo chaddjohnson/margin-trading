@@ -19,7 +19,7 @@ import { serverBinary, toolkitLib } from '../../src/gpu-backend/toolchain.ts';
 import { engineRuntime } from '../../src/gpu-backend/runtime.ts';
 import { cacheDir, repoRoot, writeJson } from '../../src/gpu-phase14/context.ts';
 import { type PoolDoorName, openPoolDoor } from '../../src/gpu-phase14/poolDoors.ts';
-import { type PoolCapMode, type PoolEmMode, randomCappedPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
+import { type PoolCapMode, type PoolCooldownMode, type PoolEmMode, randomCooledPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
 import { PoolRefPool } from '../../src/gpu-phase14/poolRefPool.ts';
 import { evaluatePool } from '../../src/d1-pools/evaluate.ts';
 import { topologyOf } from '../../src/d1-pools/topology.ts';
@@ -33,6 +33,8 @@ const sizes = opt('sizes', '1,2,3,4,5').split(',').map(Number);
 const modes = opt('modes', 'off,all,mixed').split(',') as PoolEmMode[];
 // GPU Phase 13: --cap off|mixed|all|common gives every subject that cap mode (src/gpu-phase14/poolSubjects.ts capOfMode)
 const capMode = opt('cap', 'off') as PoolCapMode;
+// GPU Phase 14: --cooldown off|mixed|all|common gives every capped book that cooldown mode (poolSubjects.ts cooldownOfMode)
+const cdMode = opt('cooldown', 'off') as PoolCooldownMode;
 const n = Number(opt('n', '8192'));
 const reps = Number(opt('reps', '3'));
 const workers = Number(opt('host-workers', '8'));
@@ -65,7 +67,7 @@ for (const N of sizes) {
 
   const pipe = await HostPipeline.start({ door, workers });
   const taskSets = Object.fromEntries(
-    modes.map((m) => [m, randomCappedPoolSubjects(t, n, 'BENCH-POOL', m, capMode).map((s): PoolTask => ({ k: s.key, pool: s.cand, options: {}, detail: false }))])
+    modes.map((m) => [m, randomCooledPoolSubjects(t, n, 'BENCH-POOL', m, capMode, cdMode).map((s): PoolTask => ({ k: s.key, pool: s.cand, options: {}, detail: false }))])
   ) as Record<string, PoolTask[]>;
   // amendment A3: a capacity status (CAPACITY_STATUSES: trade, lot, fill or funding-log capacity) is not a failure. As the
   // official path does (GpuPool, src/gpu-backend/pool.ts: capacity 512 · 2^level, at most four escalations), such a candidate
@@ -195,6 +197,7 @@ const summary = Object.fromEntries(
 writeJson(path.resolve(repoRoot, out), {
   kind: 'gpu-phase14 D1-pool benchmark (report-only, non-official)',
   capMode,
+  cdMode,
   t: new Date().toISOString(),
   runtime: engineRuntime(),
   head: execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),

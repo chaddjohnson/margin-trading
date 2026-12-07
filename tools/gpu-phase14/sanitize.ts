@@ -24,7 +24,7 @@ import { exportPoolDataset } from '../../src/gpu-backend/dataset.ts';
 import { bookView, canonHash, poolView } from '../../src/gpu-backend/canon.ts';
 import type { PoolTask } from '../../src/gpu-backend/client.ts';
 import { poolFixtureDoor } from '../../src/gpu-phase14/fixtures.ts';
-import { randomCappedPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
+import { randomCappedPoolSubjects, randomCooledPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
 import { topologyOf } from '../../src/d1-pools/topology.ts';
 import { canonicalCandidate } from '../../src/d1-pools/config.ts';
 import { evaluatePoolDetail, runPoolCandidate } from '../../src/d1-pools/evaluate.ts';
@@ -62,19 +62,27 @@ const poolN = Number(opt('pool', '0'));
 const pdoor = poolFixtureDoor(3, { n: 5, sessions: Number(opt('pool-sessions', '240')) });
 const pds = exportPoolDataset(pdoor, cacheDir);
 const pt = topologyOf(pdoor.symbols, [...pdoor.symbols].reverse());
-// GPU Phase 13: the even subjects carry per-book unconditional maximum holds (cap mode mixed), the odd ones none
+// GPU Phase 13: per-book unconditional maximum holds; GPU Phase 14: post-cap reentry cooldowns — subjects i % 4 = 0 and 3
+// capped on every book with cooldowns (mode mixed), 1 neither, 2 capped only (mode mixed)
+const cooled = randomCooledPoolSubjects(pt, poolN, 'SAN-POOL', 'mixed', 'all', 'mixed');
 const capped = randomCappedPoolSubjects(pt, poolN, 'SAN-POOL', 'mixed', 'mixed');
 const uncapped = randomCappedPoolSubjects(pt, poolN, 'SAN-POOL', 'mixed', 'off');
-const poolTasks: PoolTask[] = capped.map((c0, i) => (i % 2 === 0 ? c0 : uncapped[i]!)).map((x, i) => {
-  // every fourth subject with its last book disabled (the policy and the cap dropped with it), half with blackouts and periods
+const only = (m: Record<string, unknown> | undefined, drop: string) => {
+  const books = Object.fromEntries(Object.entries(m ?? {}).filter(([b]) => b !== drop));
+
+  return Object.keys(books).length ? { version: 1 as const, books } : null;
+};
+const poolTasks: PoolTask[] = cooled.map((c0, i) => (i % 4 === 1 ? uncapped[i]! : i % 4 === 2 ? capped[i]! : c0)).map((x, i) => {
+  // every fourth subject with its last book disabled (its policy, cap and cooldown dropped with it), half with blackouts and periods
   const disabled = i % 4 === 3 ? pt.books.at(-1)!.id : null;
   const dropEm = disabled && x.cand.emergency?.books[disabled];
   const dropCap = disabled && x.cand.cap?.books[disabled];
   const cand = dropEm || dropCap
     ? canonicalCandidate({
         ...x.cand,
-        emergency: dropEm ? (Object.keys(x.cand.emergency!.books).length > 1 ? { version: 1, books: Object.fromEntries(Object.entries(x.cand.emergency!.books).filter(([b]) => b !== disabled)) } : null) : x.cand.emergency,
-        cap: dropCap ? (Object.keys(x.cand.cap!.books).length > 1 ? { version: 1, books: Object.fromEntries(Object.entries(x.cand.cap!.books).filter(([b]) => b !== disabled)) } : null) : (x.cand.cap ?? null)
+        emergency: dropEm ? only(x.cand.emergency!.books, disabled) : x.cand.emergency,
+        cap: dropCap ? only(x.cand.cap!.books, disabled) : (x.cand.cap ?? null),
+        cooldown: x.cand.cooldown ? only(x.cand.cooldown.books, disabled) : null
       })
     : x.cand;
 
@@ -189,6 +197,7 @@ for (const tool of tools) {
     identical,
     poolSubjects: poolTasks.length,
     poolCapSubjects: poolTasks.filter((t) => t.pool.cap).length,
+    poolCooldownSubjects: poolTasks.filter((t) => t.pool.cooldown).length,
     poolIdentical,
     errors: summary ? Number(summary[1]) : null,
     warnings: warnings ? Number(warnings[1]) : null,

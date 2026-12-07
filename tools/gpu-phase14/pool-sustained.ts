@@ -15,7 +15,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { cacheDir, writeJson } from '../../src/gpu-phase14/context.ts';
 import { type PoolDoorName, openPoolDoor } from '../../src/gpu-phase14/poolDoors.ts';
-import { randomCappedPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
+import { randomCooledPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
 import { PoolRefPool } from '../../src/gpu-phase14/poolRefPool.ts';
 import { canonHash } from '../../src/gpu-backend/canon.ts';
 import { exportPoolDataset } from '../../src/gpu-backend/dataset.ts';
@@ -92,6 +92,8 @@ const S = {
   repeat: { checks: 0, tasks: 0, mismatches: 0 },
   // gpu-phase14: the cap mode of the rounds (alternating by door cycle) and the capped subjects evaluated
   cap: { roundsMixed: 0, roundsOff: 0, cappedTasks: 0 },
+  // GPU Phase 14: the rounds whose subjects carry post-cap reentry cooldowns (caps on every book, cooldown mode mixed)
+  cooldown: { rounds: 0, cooledTasks: 0 },
   failures: [] as { t: string; round: number; error: string }[],
   screen: { rounds: 0, tasks: 0 },
   engineRefusals: [] as { t: string; round: number; door: string; mix: string; k: string; gpu: string; cpu: string }[],
@@ -142,9 +144,12 @@ while (Date.now() < deadline) {
   for (let m = 0; m < mixNames.length && Date.now() < deadline; m++, round++) {
     const mixName = mixNames[round % mixNames.length]!;
     const mix = mixOf(door, mixName);
-    // GPU Phase 13: every second round's subjects carry per-book unconditional maximum holds (cap mode mixed)
-    const capMode = Math.floor(round / mixNames.length) % 2 === 0 ? 'mixed' : 'off';
-    const generated: PoolTask[] = randomCappedPoolSubjects(t, roundTasks, `POOL-STRESS-${round}`, mix.mode, capMode).map((x) => {
+    // GPU Phase 13: rounds with per-book unconditional maximum holds; GPU Phase 14: rounds with caps on every book and
+    // post-cap reentry cooldowns (mode mixed) — by door cycle: cooled, capped (mode mixed), uncapped
+    const cyc = Math.floor(round / mixNames.length) % 3;
+    const capMode = cyc === 0 ? 'all' : cyc === 1 ? 'mixed' : 'off';
+    const cdMode = cyc === 0 ? 'mixed' : 'off';
+    const generated: PoolTask[] = randomCooledPoolSubjects(t, roundTasks, `POOL-STRESS-${round}`, mix.mode, capMode, cdMode).map((x) => {
       let cand = x.cand;
       const dis = mix.options.enabled ? Object.keys(mix.options.enabled)[0]! : null;
 
@@ -156,7 +161,13 @@ while (Date.now() < deadline) {
       if (dis && cand.cap?.books[dis]) {
         const books = Object.fromEntries(Object.entries(cand.cap.books).filter(([b]) => b !== dis));
 
-        cand = canonicalCandidate({ ...cand, cap: Object.keys(books).length ? { version: 1, books } : null });
+        const cdBooks = Object.fromEntries(Object.entries(cand.cooldown?.books ?? {}).filter(([b]) => b !== dis));
+
+        cand = canonicalCandidate({
+          ...cand,
+          cap: Object.keys(books).length ? { version: 1, books } : null,
+          cooldown: Object.keys(cdBooks).length ? { version: 1, books: cdBooks } : null
+        });
       }
       return { k: x.key, pool: cand, options: mix.options, detail: mix.detail, ...(mix.risk ? { risk: true } : {}) };
     });
@@ -261,17 +272,19 @@ while (Date.now() < deadline) {
 
     S.rounds++;
     S.evaluations += tasks.length;
-    if (capMode === 'mixed') S.cap.roundsMixed++;
+    if (capMode !== 'off') S.cap.roundsMixed++;
     else S.cap.roundsOff++;
     S.cap.cappedTasks += tasks.filter((x) => !!x.pool.cap).length;
+    if (cdMode !== 'off') S.cooldown.rounds++;
+    S.cooldown.cooledTasks += tasks.filter((x) => !!x.pool.cooldown).length;
 
     const b = (S.byDoor[spec.name] ??= { rounds: 0, evaluations: 0, seconds: 0 });
 
     b.rounds++;
     b.evaluations += tasks.length;
     b.seconds = Math.round((b.seconds + secs) * 10) / 10;
-    fs.appendFileSync(roundsFile, `${JSON.stringify({ t: new Date().toISOString(), round, door: spec.name, symbols: spec.symbols, tie: t.tieOrder, mix: mixName, capMode, tasks: tasks.length, seconds: Math.round(secs * 10) / 10, evPerS: Math.round(tasks.length / secs) })}\n`);
-    log(`round ${round} ${spec.name} ${mixName} cap ${capMode}: ${tasks.length} in ${secs.toFixed(1)} s; parity ${S.parity.samples}/${S.parity.mismatches} mismatches; repeat ${S.repeat.tasks}/${S.repeat.mismatches}`);
+    fs.appendFileSync(roundsFile, `${JSON.stringify({ t: new Date().toISOString(), round, door: spec.name, symbols: spec.symbols, tie: t.tieOrder, mix: mixName, capMode, cdMode, tasks: tasks.length, seconds: Math.round(secs * 10) / 10, evPerS: Math.round(tasks.length / secs) })}\n`);
+    log(`round ${round} ${spec.name} ${mixName} cap ${capMode} cooldown ${cdMode}: ${tasks.length} in ${secs.toFixed(1)} s; parity ${S.parity.samples}/${S.parity.mismatches} mismatches; repeat ${S.repeat.tasks}/${S.repeat.mismatches}`);
     save();
   }
   await ref.close();
@@ -281,7 +294,7 @@ while (Date.now() < deadline) {
 clearInterval(tele);
 await server.close();
 S.finished = new Date().toISOString();
-S.pass = S.failures.length === 0 && S.parity.mismatches === 0 && S.repeat.mismatches === 0 && S.rounds > 0 && S.repeat.checks > 0 && S.cap.roundsMixed > 0 && S.cap.cappedTasks > 0;
+S.pass = S.failures.length === 0 && S.parity.mismatches === 0 && S.repeat.mismatches === 0 && S.rounds > 0 && S.repeat.checks > 0 && S.cap.roundsMixed > 0 && S.cap.cappedTasks > 0 && S.cooldown.rounds > 0 && S.cooldown.cooledTasks > 0;
 save();
 log(`${S.pass ? 'PASS' : 'FAIL'}: ${S.rounds} rounds, ${S.evaluations} evaluations, parity ${S.parity.samples} samples (${S.parity.mismatches} mismatches), repeat ${S.repeat.tasks} (${S.repeat.mismatches})`);
 process.exitCode = S.pass ? 0 : 2;

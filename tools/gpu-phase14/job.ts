@@ -115,7 +115,7 @@ const poolDoorSpec: PoolDoorSpec | null =
           symbols: opt('pool-door', 'D19:GDX,VGT,DE,ITB,IYT').split(':')[1]!.split(',')
         };
 
-if (family === 'poolmini' && !['mixed', 'fixed', 'capmixed', 'capfixed'].includes(pmSettings.domain)) throw new Error('--pm-domain: mixed, fixed, capmixed or capfixed');
+if (family === 'poolmini' && !['mixed', 'fixed', 'capmixed', 'capfixed', 'cdmixed', 'cdfixed'].includes(pmSettings.domain)) throw new Error('--pm-domain: mixed, fixed, capmixed, capfixed, cdmixed or cdfixed');
 const emSettings: EmSettings = {
   domain: opt('em-domain', 'mixed') as EmSettings['domain'],
   bases: Number(opt('bases', '6')),

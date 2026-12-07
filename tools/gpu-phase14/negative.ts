@@ -1187,12 +1187,15 @@ let G = 'pool';
   await rawPool('the server refuses a tie order that is not a permutation', /not a permutation/, (b, at) => b.writeInt32LE(b.readInt32LE(at + off.tie!), at + off.tie! + 4));
   await rawPool('the server refuses a present flag that differs from the enabled book', /present books differ/, (b, at) => b.writeInt32LE(0, at + off.present!));
   await rawPool('the server refuses a pool candidate without the pool capability bit', /without the D1-pool capability bit/, (b, at) => b.writeBigUInt64LE(b.readBigUInt64LE(at + off.features!) & ~FEATURE.D1_POOL, at + off.features!));
-  // GPU Phase 13: bit 42 is now the cap's (F_D1_HOLD_CAP); bit 43 is the unknown one
-  await rawPool('the server refuses an unknown capability bit on a pool candidate (bit 43)', /unsupported features/, (b, at) => b.writeBigUInt64LE(b.readBigUInt64LE(at + off.features!) | (1n << 43n), at + off.features!));
+  // GPU Phase 13: bit 42 is the cap's (F_D1_HOLD_CAP); GPU Phase 14: bit 43 is the cooldown's (F_D1_CAP_COOLDOWN): bit 44 is
+  // the unknown one
+  await rawPool('the server refuses an unknown capability bit on a pool candidate (bit 44)', /unsupported features/, (b, at) => b.writeBigUInt64LE(b.readBigUInt64LE(at + off.features!) | (1n << 44n), at + off.features!));
   await rawPool('the server refuses an unknown batch kind (2)', /unknown batch kind 2/, () => undefined, { kind: 2 });
   await rawPool('the server refuses a pool batch on a legacy (v2) dataset', /a D1-pool batch needs a v3/, () => undefined, { dataset: ds.file });
-  // GPU Phase 13: the server of the record in force before this study (GPU Phase 12's gb12, protocol v6) refuses a v7 batch
-  await rawPool('the accepted Phase 12 server (protocol v6) refuses a v7 pool batch', /bad dataset magic|unsupported batch version|version/i, () => undefined, { binary: path.join(repoRoot, 'research', 'gpu-phase12', 'build', 'gb12') });
+  // GPU Phase 14: the servers of the records before this study (GPU Phase 13's gb13, protocol v7; Phase 12's gb12, v6)
+  // refuse a v8 batch
+  await rawPool('the accepted Phase 13 server (protocol v7) refuses a v8 pool batch', /bad dataset magic|unsupported batch version|version/i, () => undefined, { binary: path.join(repoRoot, 'research', 'gpu-phase13', 'build', 'gb13') });
+  await rawPool('the accepted Phase 12 server (protocol v6) refuses a v8 pool batch', /bad dataset magic|unsupported batch version|version/i, () => undefined, { binary: path.join(repoRoot, 'research', 'gpu-phase12', 'build', 'gb12') });
   {
     const server = GpuServer.start({ binary: dev, libDir: toolkitLib });
     let observed = 'evaluated';
@@ -1368,16 +1371,16 @@ let G = 'pool';
       await server.close().catch(() => server.kill());
       record(G, name, expect, observed);
     }
-    // the previous protocol's binary (GPU Phase 12's gb12, protocol v6) is refused by the v7 client
+    // the previous protocol's binary (GPU Phase 13's gb13, protocol v7) is refused by the v8 client
     {
-      const gb12 = path.join(repoRoot, 'research', 'gpu-phase12', 'build', 'gb12');
-      const ctasks0 = randomCappedPoolSubjects(pt, 4, 'NEG-CAP-V6', 'off', 'all').map((x) => ({ k: `NEG-CAP-V6|${x.key}`, pool: x.cand, options: {}, detail: false }));
+      const gb13 = path.join(repoRoot, 'research', 'gpu-phase13', 'build', 'gb13');
+      const ctasks0 = randomCappedPoolSubjects(pt, 4, 'NEG-CAP-V7', 'off', 'all').map((x) => ({ k: `NEG-CAP-V7|${x.key}`, pool: x.cand, options: {}, detail: false }));
 
-      await poolRun('GPU Phase 12\'s binary (protocol v6) is refused for capped pool tasks (a stale server never evaluates a cap)', /protocol|version/i, ctasks0, { binary: gb12 });
+      await poolRun('GPU Phase 13\'s binary (protocol v7) is refused for capped pool tasks by the v8 client (a stale server)', /protocol|version/i, ctasks0, { binary: gb13 });
     }
     // the official gate: a record without the explicit cap capability refuses every pool domain that reaches the cap
     const cdom = canonicalPoolDomain({ ...pdom, cap: { version: 1, books: { [cids[0]!]: { mode: 'search', allowOff: true, days: [5, 30, 180] }, [cids[2]!]: { mode: 'fixed', days: 45 } } } });
-    const pc = { kind: 'd1-only shared-capital pool', maxBooks: 5, sizes: [1, 2, 3, 4, 5], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: 7, datasetVersion: 3 };
+    const pc = { kind: 'd1-only shared-capital pool', maxBooks: 5, sizes: [1, 2, 3, 4, 5], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: 8, datasetVersion: 3 };
     const holdCap = { kind: 'unconditional maximum hold', version: 1, minDays: 1, maxDays: 3650, modes: ['off', 'fixed', 'search'], topologies: 'd1-only pools' };
 
     await poolGate('a record WITHOUT the cap capability (the Phase 12 record shape) refuses a pool domain that reaches the cap', /preflight-topology.*accepts no unconditional maximum hold/, {
@@ -1408,6 +1411,148 @@ let G = 'pool';
     await poolRun('capped five-book pools through the GPU pool: records = the CPU reference (positive control)', /completed 24\/24/, ctasks, {
       positive: (v) => ctasks.every((t) => canonHash(v.get(t.k)) === canonHash(evaluatePool(pdoor, t.pool, {}, { cache: false })))
     });
+
+    // ----- GPU Phase 14: the post-cap reentry cooldown (group 'cooldown') -----
+    G = 'cooldown';
+    {
+      const { canonicalCooldownDomain } = await import('../../src/d1-cap-cooldown/domain.ts');
+      const { poolCooldownFeature } = await import('../../src/gpu-backend/encode.ts');
+      const { randomCooledPoolSubjects } = await import('../../src/gpu-phase14/poolSubjects.ts');
+      const capAll = { version: 1, books: Object.fromEntries(cids.map((b) => [b, { mode: 'on', days: 10 }])) };
+      const cooled = (sessions: unknown, book = cids[0]!, cap: unknown = capAll) => ({ ...base0, cap, cooldown: { version: 1, books: { [book]: { mode: 'on', sessions } } } });
+
+      for (const [label, n] of [['zero', 0], ['negative', -2], ['fractional', 1.5], ['NaN', NaN], ['infinite', Infinity], ['a string', '2'], ['beyond the supported domain (253)', 253]] as const)
+        refusedP(`a cooldown of ${label} sessions is refused before evaluation`, /PoolConfigError.*sessions must be an integer/, () => canonicalCandidate(cooled(n)));
+      refusedP("a cooldown without its book's cap (no cap at all) is refused", /PoolConfigError.*needs the book's unconditional maximum hold/, () => canonicalCandidate(cooled(2, cids[0]!, null)));
+      refusedP("a cooldown on a book whose cap is OFF (the cap on another book) is refused", /PoolConfigError.*needs the book's unconditional maximum hold/, () =>
+        canonicalCandidate(cooled(2, cids[0]!, { version: 1, books: { [cids[1]!]: { mode: 'on', days: 10 } } }))
+      );
+      refusedP('a cooldown with an unknown key is refused', /PoolConfigError.*unknown key/, () => canonicalCandidate({ ...base0, cap: capAll, cooldown: { version: 1, books: { [cids[0]!]: { mode: 'on', sessions: 2, days: 5 } } } }));
+      refusedP('a cooldown on a book outside the topology is refused', /PoolConfigError.*not a book of the topology/, () => canonicalCandidate({ ...base0, cap: capAll, cooldown: { version: 1, books: { 'D1:ZZZ': { mode: 'on', sessions: 2 } } } }));
+      refusedP('a cooldown configuration of another version is refused', /PoolConfigError.*cooldown.version/, () => canonicalCandidate({ ...base0, cap: capAll, cooldown: { version: 2, books: {} } }));
+      refusedP('a cooldown on a disabled book is refused before any data are read (a cooldown needs its book)', /a cooldown needs its book/, () =>
+        evaluatePool(pdoor, canonicalCandidate({ ...cooled(2), cap: { version: 1, books: { [cids[0]!]: { mode: 'on', days: 10 } } } }), { enabled: { [cids[0]!]: false } }, { cache: false })
+      );
+      refusedP("the encoder refuses a cooldown without the book's cap", /without the book's unconditional maximum hold/, () => poolCooldownFeature(2, null));
+      refusedP('the encoder refuses a cooldown of 0 sessions', /sessions must be an integer/, () => poolCooldownFeature(0, 10));
+      refusedP('an invalid cooldown domain is refused (a one-value search without OFF)', /CooldownDomainError/, () =>
+        canonicalCooldownDomain({ version: 1, books: { [cids[0]!]: { mode: 'search', allowOff: false, sessions: [3] } } }, cids)
+      );
+      refusedP("a pool domain with a cooldown on a book whose cap domain is OFF is refused", /PoolDomainError.*needs the book's unconditional maximum hold/, () =>
+        canonicalPoolDomain({ ...pdom, cap: { version: 1, books: { [cids[1]!]: { mode: 'fixed', days: 30 } } }, cooldown: { version: 1, books: { [cids[0]!]: { mode: 'fixed', sessions: 2 } } } })
+      );
+      // the server's own admission (raw pool batches: the third candidate's first book; its cap set where needed)
+      const cdAt = (at: number) => at + off.cooldown!;
+      const capOn = (buf: Buffer, at: number) => {
+        buf.writeInt32LE(10, capAt(at));
+        buf.writeBigUInt64LE(buf.readBigUInt64LE(at + off.features!) | FEATURE.D1_HOLD_CAP | FEATURE.D1_CAP_COOLDOWN, at + off.features!);
+      };
+
+      await rawPool('a raw pool batch with a cooldown beyond 252 sessions is refused by the server', /post-cap cooldown is outside/, (buf, at) => { capOn(buf, at); buf.writeInt32LE(253, cdAt(at)); });
+      await rawPool('a raw pool batch with a negative cooldown is refused by the server', /post-cap cooldown is outside/, (buf, at) => { capOn(buf, at); buf.writeInt32LE(-1, cdAt(at)); });
+      await rawPool('a raw pool batch with a cooldown but without the cooldown capability bit is refused by the server', /without the post-cap-cooldown capability bit/, (buf, at) => {
+        buf.writeInt32LE(10, capAt(at));
+        buf.writeBigUInt64LE(buf.readBigUInt64LE(at + off.features!) | FEATURE.D1_HOLD_CAP, at + off.features!);
+        buf.writeInt32LE(2, cdAt(at));
+      });
+      await rawPool('a raw pool batch with a cooldown on a book without the unconditional maximum hold is refused by the server', /post-cap cooldown on a book without the unconditional maximum hold/, (buf, at) => {
+        buf.writeBigUInt64LE(buf.readBigUInt64LE(at + off.features!) | FEATURE.D1_CAP_COOLDOWN, at + off.features!);
+        buf.writeInt32LE(0, capAt(at));
+        buf.writeInt32LE(2, cdAt(at));
+      });
+      await rawPool('a raw pool batch with a cooldown on a disabled book is refused by the server', /post-cap cooldown on a disabled book/, (buf, at) => {
+        buf.writeBigUInt64LE(buf.readBigUInt64LE(at + off.features!) | FEATURE.D1_CAP_COOLDOWN | FEATURE.POOL_ENABLED, at + off.features!);
+        buf.writeInt32LE(0, at + off.present!);
+        buf.writeInt32LE(0, at + off.d1! + D1In.offsets.enabled!);
+        buf.writeInt32LE(0, capAt(at));
+        buf.writeInt32LE(2, cdAt(at));
+      });
+      await rawPool('a raw pool batch with nonzero padding after the cooldowns is refused by the server', /nonzero padding/, (buf, at) => buf.writeInt32LE(1, at + off.pad2!));
+      {
+        const server = GpuServer.start({ binary: dev, libDir: toolkitLib });
+        let observed = 'evaluated';
+
+        try {
+          await server.info();
+          await server.load(ds.file);
+
+          const enc = encodeBatch(door, tasksOf(4, 'NEG-CD-L') as never, { returnTrades: false });
+          const at = 64 + 2 * CandIn.size;
+
+          enc.buffer.writeBigUInt64LE(enc.buffer.readBigUInt64LE(at + CandIn.offsets.features!) | FEATURE.D1_CAP_COOLDOWN, at + CandIn.offsets.features!);
+          await server.submit({ enc } as never);
+        } catch (e) {
+          observed = (e as Error).message;
+        }
+        await server.close().catch(() => server.kill());
+        record(G, 'a raw LEGACY batch carrying the cooldown capability bit is refused by the server', /legacy candidate carries the post-cap-cooldown bit/, observed);
+      }
+      // the previous protocol's binary (gb13, protocol v7) is refused for cooled pool tasks by the v8 client
+      const dtasks0 = randomCooledPoolSubjects(pt, 4, 'NEG-CD-V7', 'off', 'all', 'all').map((x) => ({ k: `NEG-CD-V7|${x.key}`, pool: x.cand, options: {}, detail: false }));
+
+      await poolRun("GPU Phase 13's binary (protocol v7) is refused for cooled pool tasks by the v8 client (a stale server never evaluates a cooldown)", /protocol|version/i, dtasks0, { binary: path.join(repoRoot, 'research', 'gpu-phase13', 'build', 'gb13') });
+      // the Lab refuses a cooldown on a disabled book before the pool (nothing evaluated)
+      {
+        let evaluated = 0;
+        const fake = { start: async () => undefined, run: async () => void evaluated++, requestStop: () => undefined, stopping: null, close: async () => undefined };
+        const lab = new EvalLab({ study: 'research/gpu-phase14', job: `neg-cd-lab-${jobN++}`, door: pdoor.name, doorPin: 'negative', purpose: 'parity-test: negative', pool: fake as never, backend: 'gpu:negative', codeDigest: 'negative', cacheRoot: path.join(tmp, 'pool-labs') });
+        let observed = 'evaluated';
+
+        await lab.open();
+        try {
+          await lab.evalMany([{ pool: canonicalCandidate({ ...base0, cap: { version: 1, books: { [cids[1]!]: { mode: 'on', days: 10 } } }, cooldown: { version: 1, books: { [cids[1]!]: { mode: 'on', sessions: 2 } } } }), options: { enabled: { [cids[1]!]: false } } } as never]);
+        } catch (e) {
+          observed = (e as Error).message;
+        }
+        await lab.close().catch(() => undefined);
+        record(G, 'the Lab refuses a cooldown on a disabled pool book before the pool (nothing evaluated)', /a cooldown needs its book/, observed, 0, evaluated, evaluated === 0);
+      }
+      // the official gate: the explicit cooldown capability (and its requirement of the cap capability)
+      const ddom = canonicalPoolDomain({
+        ...pdom,
+        cap: { version: 1, books: { [cids[0]!]: { mode: 'search', allowOff: true, days: [5, 30, 180] }, [cids[2]!]: { mode: 'fixed', days: 45 } } },
+        cooldown: { version: 1, books: { [cids[0]!]: { mode: 'search', allowOff: true, sessions: [1, 2, 3, 5, 10] }, [cids[2]!]: { mode: 'fixed', sessions: 2 } } }
+      });
+      const capCooldown = { kind: 'post-cap reentry cooldown', version: 1, minSessions: 1, maxSessions: 252, unit: 'exchange trading sessions', trigger: 'funded unconditional maximum hold exit', modes: ['off', 'fixed', 'search'], requires: 'holdCap', topologies: 'd1-only pools' };
+
+      await poolGate('a record WITHOUT the cooldown capability (the Phase 13 record shape) refuses a pool domain that reaches the cooldown', /preflight-topology.*accepts no post-cap reentry cooldown/, {
+        allowUnaccepted: false,
+        poolDomain: ddom,
+        domain: d1PoolDomain(ddom),
+        acceptanceFile: forged({ poolCapability: { ...pc, holdCap } })
+      });
+      await poolGate('a record WITH the cooldown capability opens the same domain; its pool parity subjects (with cooldowns) are identical (positive control)', /OPENED pool .*parity (\d+)\/\1/, {
+        allowUnaccepted: false,
+        poolDomain: ddom,
+        domain: d1PoolDomain(ddom),
+        acceptanceFile: forged({ poolCapability: { ...pc, holdCap, capCooldown } })
+      });
+      await poolGate('a record WITHOUT the cooldown capability still opens a capped domain without a cooldown (positive control)', /OPENED pool/, {
+        allowUnaccepted: false,
+        poolDomain: cdom,
+        domain: d1PoolDomain(cdom),
+        acceptanceFile: forged({ poolCapability: { ...pc, holdCap } })
+      });
+      await poolGate('a record with a MALFORMED cooldown capability refuses a pool domain that reaches the cooldown', /preflight-topology.*malformed post-cap-reentry-cooldown capability/, {
+        allowUnaccepted: false,
+        poolDomain: ddom,
+        domain: d1PoolDomain(ddom),
+        acceptanceFile: forged({ poolCapability: { ...pc, holdCap, capCooldown: { ...capCooldown, unit: 'calendar days' } } })
+      });
+      await poolGate('a record with the cooldown capability but WITHOUT the cap capability refuses a pool domain that reaches the cooldown', /preflight-topology.*(accepts no unconditional maximum hold|without the unconditional maximum hold)/, {
+        allowUnaccepted: false,
+        poolDomain: ddom,
+        domain: d1PoolDomain(ddom),
+        acceptanceFile: forged({ poolCapability: { ...pc, capCooldown } })
+      });
+      // positive control: cooled five-book pools (detail: the funding log) through the attested GPU pool = the CPU reference
+      const dtasks = randomCooledPoolSubjects(pt, 24, 'NEG-CD', 'mixed', 'all', 'mixed').map((x) => ({ k: `NEG-CD|${x.key}`, pool: x.cand, options: {}, detail: true }));
+      const { evaluatePoolDetail } = await import('../../src/d1-pools/evaluate.ts');
+
+      await poolRun('cooled five-book pools through the GPU pool: detail records = the CPU reference (positive control)', /completed 24\/24/, dtasks, {
+        positive: (v) => dtasks.every((t) => canonHash(v.get(t.k)) === canonHash(evaluatePoolDetail(pdoor, t.pool, {}, { cache: false })))
+      });
+    }
   }
   void PoolConfigError;
 }

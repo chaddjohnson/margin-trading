@@ -1,4 +1,7 @@
-// gpu-phase14: Phase 12's cases with T28 and T31 adapted to the cap (the gate's call; the nested holdCap), plus T32 (the gate's
+// gpu-phase14: Phase 13's cases with T28 and T32 adapted to the gate's four-argument capability call, plus T34 (the gate's
+// cooldown-capability check removed), T35 (the cooldown refusal removed from the CUDA poolCore) and T36 (the cooldown
+// refusal removed from the CPU allocator runPoolN).
+// gpu-phase13: Phase 12's cases with T28 and T31 adapted to the cap (the gate's call; the nested holdCap), plus T32 (the gate's
 // cap-capability check removed) and T33 (the cap step removed from the CUDA d1Book).
 // gpu-phase12: tools/gpu-phase11/tamper-sandbox.ts plus T28–T31 for the D1-only pools (the official gate's pool-capability
 // check, the CPU topology limit, the server's pool admission, the record's explicit capability) and the probe gate-pool
@@ -376,7 +379,7 @@ const cases: Case[] = [
     id: 'T28',
     name: "the official gate's pool-capability check removed (a pool size the record does not accept would open)",
     file: 'src/gpu-backend/official.ts',
-    find: 'const capProblem = spec.allowUnaccepted\n        ? null\n        : poolCapabilityProblem(acc.record, books, (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n);',
+    find: 'const capProblem = spec.allowUnaccepted\n        ? null\n        : poolCapabilityProblem(\n            acc.record,\n            books,\n            (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n,\n            (spec.domain.features & FEATURE.D1_CAP_COOLDOWN) !== 0n\n          );',
     replace: 'const capProblem = null as string | null;',
     expect: { ...R, gatePool: 'refused' }
   },
@@ -409,8 +412,8 @@ const cases: Case[] = [
     id: 'T32',
     name: "the official gate's cap-capability check removed (a cap-reaching pool domain would open under a record without holdCap)",
     file: 'src/gpu-backend/official.ts',
-    find: 'poolCapabilityProblem(acc.record, books, (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n)',
-    replace: 'poolCapabilityProblem(acc.record, books)',
+    find: '            (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n,\n',
+    replace: '            false,\n',
     expect: { ...R, gatePool: 'refused' }
   },
   {
@@ -419,6 +422,30 @@ const cases: Case[] = [
     file: 'src/gpu-backend/cuda/gb_d1.cuh',
     find: 'if (p.capDays > 0 && st.status == C_OK && (sTimeS - st.lotHoldTs) / SPD >= (double)p.capDays) {',
     replace: 'if (false && p.capDays > 0) {',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T34',
+    name: "the official gate's cooldown-capability check removed (a cooldown-reaching pool domain would open under a record without capCooldown)",
+    file: 'src/gpu-backend/official.ts',
+    find: '            (spec.domain.features & FEATURE.D1_CAP_COOLDOWN) !== 0n\n',
+    replace: '            false\n',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T35',
+    name: 'the post-cap cooldown refusal removed from the shared CUDA poolCore (a cooled book would be funded inside its window on the GPU)',
+    file: 'src/gpu-backend/cuda/gb_pool.cuh',
+    find: '    else if (cooldown[b] > 0 && tr.dS < blockedUntil[b]) reason = R_COOLDOWN;\n',
+    replace: '',
+    expect: { ...R, gatePool: 'refused' }
+  },
+  {
+    id: 'T36',
+    name: "the post-cap cooldown refusal removed from the CPU reference's allocator runPoolN (the CPU closure)",
+    file: 'src/d1-pools/pool.ts',
+    find: '    else if (blockedUntil.has(b) && trade.dS < blockedUntil.get(b)!) {',
+    replace: '    else if (false) {',
     expect: { ...R, gatePool: 'refused' }
   },
   {

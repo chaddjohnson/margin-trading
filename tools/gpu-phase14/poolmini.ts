@@ -16,6 +16,13 @@
 //          searchable over the A04 grid with OFF; book 1 searchable over {10, 30, 90} without OFF; book 2 FIXED at 45 days;
 //          book 3 OFF; book 4 searchable over {5, 180} with OFF
 //   capfixed  (GPU Phase 13) `fixed` plus a FIXED cap of 30 days on every book except book 0 (searchable over the grid with OFF)
+//   cdmixed  (GPU Phase 14, gate CDM) `capmixed` plus per-book POST-CAP REENTRY COOLDOWN genes, conditional on each book's
+//          cap: book 0 (cap searchable with OFF) cooldown searchable over the A04D grid {1, 2, 3, 5, 10} with OFF; book 1
+//          (cap searchable without OFF) cooldown searchable over {1, 3} without OFF; book 2 (cap FIXED at 45 days) cooldown
+//          FIXED at 2 sessions; book 3 (cap OFF) no cooldown; book 4 (cap searchable {5, 180} with OFF) cooldown searchable
+//          over {2, 5, 10} with OFF
+//   cdfixed  (GPU Phase 14) `capfixed` plus a FIXED cooldown of 3 sessions on every book except book 0 (searchable over
+//          the A04D grid with OFF, conditional on its searchable cap)
 // Ranking: the experimental risk policy re-40-25-25 (src/risk-envelope/policy.ts assess on the delivered envelope):
 // qualified first, the smaller violation, the higher net, then the record identity (a stable total order). Per
 // generation: elitism, binary tournaments, crossover by book, mutation at rate 0.12, canonical dedupe; at the end the top
@@ -43,15 +50,20 @@ import {
 } from '../../src/d1-pools/genome.ts';
 import { randomPoolSubjects } from '../../src/gpu-phase14/poolSubjects.ts';
 import { A04_CAP_GRID } from '../../src/d1-hold-cap/domain.ts';
+import { A04D_COOLDOWN_GRID } from '../../src/d1-cap-cooldown/domain.ts';
 
 export const ADOPTED = { family: 'AND', tBps: 975, n: 1, rBps: 100 } as const;
 
-export type PoolMiniKind = 'mixed' | 'fixed' | 'capmixed' | 'capfixed';
+export type PoolMiniKind = 'mixed' | 'fixed' | 'capmixed' | 'capfixed' | 'cdmixed' | 'cdfixed';
 
-export const poolMiniDomain = (door: PoolDoor, kind0: PoolMiniKind, seed: string): PoolDomain => {
+export const poolMiniDomain = (door: PoolDoor, kindIn: PoolMiniKind, seed: string): PoolDomain => {
+  // GPU Phase 14: the cooled domains are the capped ones plus per-book cooldowns
+  const cooled = kindIn === 'cdmixed' || kindIn === 'cdfixed';
+  const kind0 = kindIn === 'cdmixed' ? 'capmixed' : kindIn === 'cdfixed' ? 'capfixed' : kindIn;
   const capped = kind0 === 'capmixed' || kind0 === 'capfixed';
   const kind = kind0 === 'capmixed' ? 'mixed' : kind0 === 'capfixed' ? 'fixed' : kind0;
   const cap: Record<string, unknown> = {};
+  const cooldown: Record<string, unknown> = {};
   const t = topologyOf(door.symbols);
   const ids = t.books.map((b) => b.id);
   const seeded = randomPoolSubjects(t, 1, `POOLMINI-FIXED-${seed}`, 'off')[0]!.cand; // the fixed phenotypes (seeded)
@@ -72,6 +84,19 @@ export const poolMiniDomain = (door: PoolDoor, kind0: PoolMiniKind, seed: string
               { mode: 'fixed', days: 45 },
               { mode: 'off' },
               { mode: 'search', allowOff: true, days: [5, 180] }
+            ][j % 5];
+    if (cooled)
+      cooldown[b] =
+        kindIn === 'cdfixed'
+          ? j === 0
+            ? { mode: 'search', allowOff: true, sessions: [...A04D_COOLDOWN_GRID] }
+            : { mode: 'fixed', sessions: 3 }
+          : [
+              { mode: 'search', allowOff: true, sessions: [...A04D_COOLDOWN_GRID] },
+              { mode: 'search', allowOff: false, sessions: [1, 3] },
+              { mode: 'fixed', sessions: 2 },
+              { mode: 'off' },
+              { mode: 'search', allowOff: true, sessions: [2, 5, 10] }
             ][j % 5];
     if (kind === 'fixed') {
       books[b] = j === 0 ? { mode: 'search', families: ['B', 'D'] } : fixed(b);
@@ -104,7 +129,8 @@ export const poolMiniDomain = (door: PoolDoor, kind0: PoolMiniKind, seed: string
     topology: t,
     books,
     emergency: Object.keys(em).length ? { version: 1, books: em } : null,
-    ...(capped ? { cap: { version: 1, books: cap } } : {})
+    ...(capped ? { cap: { version: 1, books: cap } } : {}),
+    ...(cooled ? { cooldown: { version: 1, books: cooldown } } : {})
   });
 };
 
