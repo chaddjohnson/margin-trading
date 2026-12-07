@@ -1234,6 +1234,20 @@ const decodePoolRange = (
       if (x > 0) refusals[REFUSALS[j]!] = x;
     }
 
+    // the post-cap reentry cooldown (v8): the per-book device counters of the cooled books (book order), only for a
+    // candidate with a cooldown (as runPoolN reports them); the total joins the per-reason refusals
+    let cooldownRefused: Record<string, number> | null = null;
+
+    if (cand.cooldown) {
+      cooldownRefused = {};
+      for (const [j, b] of ids.entries()) if (cand.cooldown.books[b]) cooldownRefused[b] = i32(a + CO.cdRefused! + j * 4);
+
+      const total = Object.values(cooldownRefused).reduce((u, x) => u + x, 0);
+
+      if (total > 0) refusals[REFUSALS[5]!] = total;
+    } else if (ids.some((_, j) => i32(a + CO.cdRefused! + j * 4) !== 0))
+      throw new Error(`task ${t.k}: no post-cap cooldown but the device reports cooldown refusals`);
+
     const series = (k: number) =>
       new Float64Array(copyBytes(v.ab, L.seriesAt + (k * n + c) * S * 8, L.seriesAt + (k * n + c + 1) * S * 8));
     const pool: PoolResultN = {
@@ -1269,7 +1283,8 @@ const decodePoolRange = (
       decisions,
       refusals,
       marks: Number(v.dv.getBigInt64(a + CO.marks!, true)),
-      markChanges: null
+      markChanges: null,
+      ...(cooldownRefused ? { cooldownRefused } : {})
     };
 
     res.pool = pool;
