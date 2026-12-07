@@ -2,7 +2,7 @@
 
 ## Top screen (assignment 04D)
 
-- **Updated:** 2026-12-07T18:09:38Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
+- **Updated:** 2026-12-07T18:34:01Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
   CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched fixed-phenotype pilot). Brief
   `assignment04d/brief/BRIEF.md` (sha256 `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final
   line without newline, 26,127 bytes, read in full to "**Stop after A04D handoff.**"). COPX excluded; A04E cancelled.
@@ -11,13 +11,17 @@
   sha256 `b07dbc5ce9d9a0c6744a34db9263aabd134668edfd67a4eaf9277a38c60212b7` (`d59c8e34`, pushed). **Engineering** (branch
   `feature/d1-post-cap-cooldown`, temporary worktree `/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown`, its own
   checkpoint `docs/integrations/2026-12-07-d1-cap-cooldown/WORK_RECOVERY.md` — authoritative for E1–E5): E1–E3 committed
-  (`358cb5ae` … `b3958639`, not yet pushed); pre-checks negative 197/197, tamper 36/36; the sandboxed test pre-check is
-  running (unit `p14pre-tests`). Next there: freeze → campaign (≈ 9 h) → record → merge into `main`.
-- **Study side (this branch, uncommitted → committed as a draft):** A04D code `src/multi-security-d1-pool-a04d/` (context,
+  (`358cb5ae` … `a22ce843`, not yet pushed); pre-checks passed (negative 197/197, tamper 36/36, sandboxed tests 0 unexpected,
+  integrity 5/5 after a copied-count fix, PD, sanitizer smoke). **Phase 14 protocol FROZEN** 18:17:26Z
+  (`research/gpu-phase14/results/protocol-freeze.json` `e8908830…`, commit `05330f03`). **RUNNING:** the campaign chain, unit
+  `p14chain-final` (since 18:17:32Z; log in the worktree `research/gpu-phase14/results/logs/chain-final.log`; ≈ 8–9 h). Next
+  there: `accept.ts` → record → post-record checks → push feature → merge into `main`.
+- **Study side (this branch; drafts committed `c842d140`, `31772aab`, `ae969713`, not pushed):** A04D code `src/multi-security-d1-pool-a04d/` (context,
   population, doors, records, jobs, metrics, stages, plan, main, tests) — compiles only after `main` (with the cooldown) is
   merged here; tools `tools/multi-security-d1-pool/a04d/` (diagnostic, jobzstd, archive digest); chain
-  `research/multi-security-d1-pool/chains/a04d.sh`; protocol DRAFT `assignment04d/PROTOCOL.md` (⟨…⟩ placeholders: numbers
-  from `main.ts plan` after the merge). Design: 56 COPX-free pools, 112 rows, 11,440 arms (A/B/C), subset 1,120 instruments,
+  `research/multi-security-d1-pool/chains/a04d.sh`; protocol DRAFT `assignment04d/PROTOCOL.md` (plan numbers filled: 283 jobs, upper bound 1,543,940;
+  ⟨…⟩ only for the Phase 14 record and merge), AMENDMENTS (pre-freeze notes), RUN_COMMANDS, storage estimate (PASS),
+  adoption writer, analysis tool. Type-checked on a trial merge (`git merge-tree`, clean): tsc 0, tests 11/11. Design: 56 COPX-free pools, 112 rows, 11,440 arms (A/B/C), subset 1,120 instruments,
   chronology = the full S1 cap × cooldown matrix (fits the 2 M ceiling), flat start for A + common arms, plain-D1 reference,
   training gates on D19/D21/D23, CPU diagnostic ≤ 5,000 (traces 392 + chains ≤ 3,500).
 - **Nothing official has run for A04D.** Guards: validation 2025-01-01 → 2026-10-23 sealed (training-only sandbox for every
