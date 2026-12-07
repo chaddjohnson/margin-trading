@@ -1,5 +1,6 @@
 #!/bin/bash
-# gpu-phase14: research/gpu-phase12/chains/tests.sh adapted to MSD1 A04's data rule (2025-01-01 → 2026-10-23 sealed; every
+# gpu-phase14: research/gpu-phase13/chains/tests.sh with the ESLint step adding src/d1-cap-cooldown (MSD1 A04D: the same data
+# rule, COPX excluded from the sandbox). gpu-phase13: research/gpu-phase12/chains/tests.sh adapted to MSD1 A04's data rule (2025-01-01 → 2026-10-23 sealed; every
 # step runs inside the TRAINING-ONLY sandbox): npm test runs and its failures are classified (tools/gpu-phase14/
 # tests-record.ts: only the record-in-force tests before the record and the predeclared data-bounded test files may fail;
 # every test file of the changed code must pass); Strategy Lab's portfolio parity (catalog replays through 2026) and its e2e
@@ -38,7 +39,7 @@ r() { local name=$1; shift; echo "$(date -u +%FT%TZ) start [$name]"; "$@" > "$OU
 # waits for market data absent there never finishes otherwise (it then fails by timeout and is classified as data-bounded)
 r npm-test "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test --test-concurrency=4 --test-timeout=180000 'src/**/*.test.ts'
 r root-tsc npx tsc --noEmit -p tsconfig.json
-r eslint-gpu npx eslint src/gpu-backend src/gpu-jobs src/gpu-phase14 src/d1-emergency src/d1-pools src/d1-hold-cap src/risk-envelope tools/gpu-phase14 tools/gpu-backend/official-preflight.ts
+r eslint-gpu npx eslint src/gpu-backend src/gpu-jobs src/gpu-phase14 src/d1-emergency src/d1-pools src/d1-hold-cap src/d1-cap-cooldown src/risk-envelope tools/gpu-phase14 tools/gpu-backend/official-preflight.ts
 r strategy-lab-closure "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/gpu-phase14/strategy-lab-closure.ts --out research/gpu-phase14/results/tests/strategy-lab-closure.json
 cd apps/strategy-lab
 r() { local name=$1; shift; echo "$(date -u +%FT%TZ) start [$name]"; "$@" > "../../$OUT/strategy-lab-$name.txt" 2>&1; local rc=$?; echo "exit=$rc" >> "../../$OUT/strategy-lab-$name.txt"; echo "$(date -u +%FT%TZ) end [$name] rc=$rc"; return $rc; }

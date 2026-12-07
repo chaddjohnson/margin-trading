@@ -1,7 +1,8 @@
 // gpu-phase14: tools/gpu-phase13/integrity.ts with this study's base commit 808c4690 (origin/main before this integration),
 // its study preflights (every study declaring an adoption at the base commit) and its declared evaluation change (the
-// unconditional maximum hold: CPU closure src/d1-pools/{config,evaluate,genome}.ts changed, src/d1-hold-cap/{book,config,
-// domain,evaluate}.ts new; CUDA gb.h, gb_d1.cuh, gb_server.cu; host encode, layout, toolchain). Every check runs INSIDE the
+// post-cap reentry cooldown: CPU closure src/d1-pools/{config,evaluate,genome,pool}.ts changed, src/d1-cap-cooldown/{config,
+// domain,evaluate}.ts new; CUDA gb.h, gb_pool.cuh, gb_server.cu; host batch, encode, layout, toolchain). GPU Phase 13's
+// header follows (its change: the unconditional maximum hold). Every check runs INSIDE the
 // training-only sandbox (MSD1 A04: nothing after 2024-12-31 is readable): a study preflight may therefore also fail on a
 // data pin that reaches past the training cut files ("… bytes, fewer than the pinned prefix" on data/<SYM>/data.csv of a
 // sandboxed symbol: the pin cannot be verified against training-only data by design; its bytes are never read past the
@@ -227,21 +228,21 @@ const check = (name: string, pass: boolean, detail: unknown) => {
       .sort();
   const want = {
     cpu: [
-      'src/d1-hold-cap/book.ts',
-      'src/d1-hold-cap/config.ts',
-      'src/d1-hold-cap/domain.ts',
-      'src/d1-hold-cap/evaluate.ts',
+      'src/d1-cap-cooldown/config.ts',
+      'src/d1-cap-cooldown/domain.ts',
+      'src/d1-cap-cooldown/evaluate.ts',
       'src/d1-pools/config.ts',
       'src/d1-pools/evaluate.ts',
-      'src/d1-pools/genome.ts'
+      'src/d1-pools/genome.ts',
+      'src/d1-pools/pool.ts'
     ],
-    cuda: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh', 'src/gpu-backend/cuda/gb_server.cu'],
-    host: ['src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/toolchain.ts']
+    cuda: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_pool.cuh', 'src/gpu-backend/cuda/gb_server.cu'],
+    host: ['src/gpu-backend/batch.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/toolchain.ts']
   };
   const got = { cpu: changed('cpu'), cuda: changed('cuda'), host: changed('host') };
 
   check(
-    'GPU evaluation: against the base commit, exactly the declared change (CPU closure: src/d1-pools config, evaluate, genome changed, the four src/d1-hold-cap modules new; CUDA: gb.h, gb_d1.cuh, gb_server.cu; host: encode, layout, toolchain)',
+    'GPU evaluation: against the base commit, exactly the declared change (CPU closure: src/d1-pools config, evaluate, genome, pool changed, the three src/d1-cap-cooldown modules new; CUDA: gb.h, gb_pool.cuh, gb_server.cu; host: batch, encode, layout, toolchain)',
     (['cpu', 'cuda', 'host'] as const).every((g) => JSON.stringify(got[g]) === JSON.stringify(want[g])),
     { digest: m.digest, changed: got, declared: want }
   );

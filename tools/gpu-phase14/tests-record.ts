@@ -69,7 +69,7 @@ const ENV_PREEXISTING: Record<string, string> = {
     'the study’s sealed validation authorization (0444 in a protected checkout) makes guardErrors(VAL) empty; the test assumes an unsealed one'
 };
 // the test files of the changed code: every one must pass (except the record-in-force tests before the record)
-const CHANGED_CODE = /^src\/(d1-hold-cap|d1-pools|d1-emergency|d1-risk-controls|d1-risk-controls-rc2|gpu-backend|gpu-jobs|risk-envelope|research-standard)\/tests\//;
+const CHANGED_CODE = /^src\/(d1-cap-cooldown|d1-hold-cap|d1-pools|d1-emergency|d1-risk-controls|d1-risk-controls-rc2|gpu-backend|gpu-jobs|risk-envelope|research-standard)\/tests\//;
 const envPre = (f: { file: string; test: string }) => `${f.file} :: ${f.test}` in ENV_PREEXISTING;
 const dataBounded = (f: { file: string; test: string }) => f.file in DATA_BOUNDED;
 const beforeRecord = failures.filter((f) => !known(f) && recordInForce(f));
@@ -94,7 +94,7 @@ writeJson(path.join(D, 'npm-test.json'), {
     tests: 2018,
     fail: 0,
     source:
-      'origin/main b047017c/09629c17 with GPU Phase 12’s record in force, OUTSIDE any sandbox: 2,018 tests, 0 fail, 4 skipped (GPU Phase 12’s post-record run); this campaign never runs the suite outside the training-only sandbox (MSD1 A04)'
+      'origin/main b047017c/09629c17 with GPU Phase 12’s record in force, OUTSIDE any sandbox: 2,018 tests, 0 fail, 4 skipped (GPU Phase 12’s post-record run); GPU Phase 13 and this campaign never run the suite outside the training-only sandbox (MSD1 A04, A04D)'
   },
   dataBounded: DATA_BOUNDED,
   environmentPreexisting: ENV_PREEXISTING,

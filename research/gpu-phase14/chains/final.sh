@@ -1,18 +1,19 @@
 #!/bin/bash
-# gpu-phase14 (PROTOCOL.md §5–§6): the FULL acceptance campaign for the OPTIONAL UNCONDITIONAL MAXIMUM HOLD per D1-pool book
-# (MSD1 A04; docs/gpu/PARITY_CHECKLIST.md §2: the CPU closure, the CUDA sources, the host path and the enforcement group
-# changed; adapted from research/gpu-phase12/chains/final.sh, whose legacy and pool steps it keeps — on DEVELOPMENT data
-# only: no FULL door, no 2025 episode, the anchors at their DEV endpoint only — and to which it adds the cap gates CA
-# (in the parity chain), CM (the capped pool mini-optimization), Q4, CB (the cap census), MO (the multi-security OFF
-# identity) and the capped throughput), ONCE, on the committed final tree and the final binary
-# research/gpu-phase14/build/gb14. NON-OFFICIAL (purposes parity-test / benchmark): nothing here is official optimization
-# evidence; the only optimizations are the fixed-seed engineering mini schedules on development doors (gates A4, A4-EM, PM,
-# CM). Every Node process runs as `node --no-maglev …` inside gpup14.slice (MemoryHigh 44G, MemoryMax 48G, swap 0) and inside
-# the TRAINING-ONLY data sandbox (tools/gpu-phase14/launch-slice.sh → tools/d1-cap-cooldown/sandbox.sh: nothing after 2024-12-31
-# is readable). Storage (docs/research/STORAGE_POLICY.md): ≥ 160 GiB free to start, every step refused under 110 GiB (the
-# 100 GiB reserve). Strictly sequential except the declared concurrency pairs and the two-process reliability run;
-# fail-fast; START=<n> resumes from step n (each step's jobs refuse to be recreated: JOB_EXISTS). Never edit this file while
-# it runs.
+# gpu-phase14 (PROTOCOL.md §5–§6): the FULL acceptance campaign for the OPTIONAL POST-CAP REENTRY COOLDOWN per D1-pool
+# book (MSD1 A04D; docs/gpu/PARITY_CHECKLIST.md §2: the CPU closure, the CUDA sources, the host path and the enforcement
+# group changed; adapted from research/gpu-phase13/chains/final.sh, whose legacy, pool and cap steps it keeps fresh on the
+# final binary — the allocator poolCore is shared by every topology — on DEVELOPMENT data only: no FULL door, no 2025
+# episode, the anchors at their DEV endpoint only; every real pool door COPX-free — and to which it adds the cooldown gates
+# CDA (in the parity chain), CDM (the cooled pool mini-optimization), Q5, CDB (the cooldown census) and the cooled
+# throughput), ONCE, on the committed final tree and the final binary research/gpu-phase14/build/gb14. NON-OFFICIAL
+# (purposes parity-test / benchmark): nothing here is official optimization evidence; the only optimizations are the
+# fixed-seed engineering mini schedules on development doors (gates A4, A4-EM, PM, CM, CDM). Every Node process runs as
+# `node --no-maglev …` inside gpup14.slice (MemoryHigh 44G, MemoryMax 48G, swap 0) and inside the TRAINING-ONLY data
+# sandbox (tools/gpu-phase14/launch-slice.sh → tools/d1-cap-cooldown/sandbox.sh: the six eligible symbols only, nothing
+# after 2024-12-31 is readable). Storage (docs/research/STORAGE_POLICY.md): ≥ 160 GiB free to start, every step refused
+# under 110 GiB (the 100 GiB reserve). Strictly sequential except the declared concurrency pairs and the two-process
+# reliability run; fail-fast; START=<n> resumes from step n (each step's jobs refuse to be recreated: JOB_EXISTS). Never
+# edit this file while it runs.
 #   tools/gpu-phase14/launch-slice.sh p14chain-final <abs log> -- /usr/bin/env START=1 /bin/bash research/gpu-phase14/chains/final.sh
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 cd "$ROOT" || exit 1
@@ -144,7 +145,7 @@ if S; then
   CMP emmini-fixed-gpu-vs-cpu arms emmini-fixed-gpu emmini-fixed-cpu
 fi
 # 38–47 PM the fixed-seed D1-pool mini-optimization (tools/gpu-phase14/poolmini.ts): five books on D19, the mixed domain
-PM="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain mixed --population 48 --generations 8"
+PM="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain mixed --population 48 --generations 8"
 PM4="--job poolmini --pool-door D21:VGT,DE,GDX,DIS --pm-domain mixed --population 48 --generations 8"
 S && run pm-gpu-w8 0 gpup14-pm-w8 -- $(JOB $PM --job-name pm-gpu-w8 --host-workers 8 --batch 8192)
 S && run pm-cpu 0 gpup14-pm-cpu -- $(JOB $PM --job-name pm-cpu --backend cpu --workers 12)
@@ -170,7 +171,7 @@ if S; then
   while [ "$(units_active gpup14-pm-conc5 gpup14-pm-conc4)" -gt 0 ]; do sleep 5; done
   for j in pm-conc5 pm-conc4; do [ -f "$R/jobs/$j/complete.json" ] || fail "$j did not complete"; done
 fi
-PMF="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain fixed --population 24 --generations 4"
+PMF="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain fixed --population 24 --generations 4"
 S && run pm-fixed-gpu 0 gpup14-pm-fixed-gpu -- $(JOB $PMF --job-name pm-fixed-gpu --host-workers 8 --batch 8192)
 S && run pm-fixed-cpu 0 gpup14-pm-fixed-cpu -- $(JOB $PMF --job-name pm-fixed-cpu --backend cpu --workers 12)
 if S; then
@@ -183,7 +184,7 @@ if S; then
   CMP pm-fixed-gpu-vs-cpu arms pm-fixed-gpu pm-fixed-cpu
 fi
 # CM the fixed-seed CAPPED pool mini-optimization (poolmini.ts --pm-domain capmixed: per-book cap genes; capfixed: fixed caps)
-CM="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain capmixed --population 48 --generations 8"
+CM="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain capmixed --population 48 --generations 8"
 S && run cm-gpu-w8 0 gpup14-cm-w8 -- $(JOB $CM --job-name cm-gpu-w8 --host-workers 8 --batch 8192)
 S && run cm-cpu 0 gpup14-cm-cpu -- $(JOB $CM --job-name cm-cpu --backend cpu --workers 12)
 S && run cm-gpu-w0 0 gpup14-cm-w0 -- $(JOB $CM --job-name cm-gpu-w0 --batch 8192)
@@ -200,7 +201,7 @@ if S; then
   say "cm-kill: SIGKILLed after $(grep -c nonce "$K") batches"
   run cm-kill-resume 0 gpup14-cm-kill-r -- $(JOB $CM --job-name cm-kill --resume --host-workers 8 --batch 8192)
 fi
-CMF="--job poolmini --pool-door D19:GDX,VGT,COPX,ITB,IYT --pm-domain capfixed --population 24 --generations 4"
+CMF="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain capfixed --population 24 --generations 4"
 S && run cm-fixed-gpu 0 gpup14-cm-fixed-gpu -- $(JOB $CMF --job-name cm-fixed-gpu --host-workers 8 --batch 8192)
 S && run cm-fixed-cpu 0 gpup14-cm-fixed-cpu -- $(JOB $CMF --job-name cm-fixed-cpu --backend cpu --workers 12)
 if S; then
@@ -210,12 +211,43 @@ if S; then
   CMP cm-killed-resumed-vs-ref arms cm-gpu-w8 cm-kill
   CMP cm-fixed-gpu-vs-cpu arms cm-fixed-gpu cm-fixed-cpu
 fi
+# CDM the fixed-seed COOLED pool mini-optimization (poolmini.ts --pm-domain cdmixed: per-book cooldown genes conditional on
+# the per-book cap genes; cdfixed: fixed cooldowns)
+CDM="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain cdmixed --population 48 --generations 8"
+S && run cdm-gpu-w8 0 gpup14-cdm-w8 -- $(JOB $CDM --job-name cdm-gpu-w8 --host-workers 8 --batch 8192)
+S && run cdm-cpu 0 gpup14-cdm-cpu -- $(JOB $CDM --job-name cdm-cpu --backend cpu --workers 12)
+S && run cdm-gpu-w0 0 gpup14-cdm-w0 -- $(JOB $CDM --job-name cdm-gpu-w0 --batch 8192)
+if S; then
+  run cdm-stop 75 gpup14-cdm-stop -- $(JOB $CDM --job-name cdm-stop --host-workers 8 --batch 8192 --stop-after 150)
+  run cdm-stop-resume 0 gpup14-cdm-stop-r -- $(JOB $CDM --job-name cdm-stop --resume --host-workers 8 --batch 8192)
+fi
+if S; then
+  tools/gpu-phase14/launch-slice.sh gpup14-cdm-kill "$LOG/cdm-kill.txt" -- $(JOB $CDM --job-name cdm-kill --host-workers 8 --batch 8192) || fail "cdm kill launch"
+  K=$R/jobs/cdm-kill/receipts.jsonl
+  for i in $(seq 1 600); do [ -f "$K" ] && [ "$(grep -c nonce "$K")" -ge 3 ] && break; sleep 0.2; done
+  [ "$(grep -c nonce "$K")" -ge 3 ] || fail "cdm kill: no progress"
+  systemctl --user kill --signal=SIGKILL gpup14-cdm-kill; sleep 3
+  say "cdm-kill: SIGKILLed after $(grep -c nonce "$K") batches"
+  run cdm-kill-resume 0 gpup14-cdm-kill-r -- $(JOB $CDM --job-name cdm-kill --resume --host-workers 8 --batch 8192)
+fi
+CDMF="--job poolmini --pool-door D19:GDX,VGT,DE,ITB,IYT --pm-domain cdfixed --population 24 --generations 4"
+S && run cdm-fixed-gpu 0 gpup14-cdm-fixed-gpu -- $(JOB $CDMF --job-name cdm-fixed-gpu --host-workers 8 --batch 8192)
+S && run cdm-fixed-cpu 0 gpup14-cdm-fixed-cpu -- $(JOB $CDMF --job-name cdm-fixed-cpu --backend cpu --workers 12)
+if S; then
+  CMP cdm-gpu-vs-cpu arms cdm-gpu-w8 cdm-cpu
+  CMP cdm-w0-vs-w8 arms cdm-gpu-w8 cdm-gpu-w0
+  CMP cdm-stopped-resumed-vs-ref arms cdm-gpu-w8 cdm-stop
+  CMP cdm-killed-resumed-vs-ref arms cdm-gpu-w8 cdm-kill
+  CMP cdm-fixed-gpu-vs-cpu arms cdm-fixed-gpu cdm-fixed-cpu
+fi
 # 48–50 Q1 / Q2 / Q3 qualification and ranking parity on the risk, emergency and pool mini archives (CPU = GPU)
 S && { N tools/gpu-phase14/qualify-archives.ts mini-risk-cpu mini-risk-gpu --out $R/qualify/mini-risk.json > "$LOG/qualify.txt" 2>&1 || fail qualify; say "qualify $(tail -1 "$LOG/qualify.txt" | cut -c1-200)"; }
 S && { N tools/gpu-phase14/qualify-archives.ts emmini-cpu emmini-gpu-w8 --out $R/qualify/emmini.json > "$LOG/qualify-emmini.txt" 2>&1 || fail qualify-emmini; say "qualify-emmini $(tail -1 "$LOG/qualify-emmini.txt" | cut -c1-200)"; }
 S && { N tools/gpu-phase14/qualify-archives.ts pm-cpu pm-gpu-w8 --out $R/qualify/poolmini.json > "$LOG/qualify-poolmini.txt" 2>&1 || fail qualify-poolmini; say "qualify-poolmini $(tail -1 "$LOG/qualify-poolmini.txt" | cut -c1-200)"; }
 # Q4 the capped pool mini archives
 S && { N tools/gpu-phase14/qualify-archives.ts cm-cpu cm-gpu-w8 --out $R/qualify/capmini.json > "$LOG/qualify-capmini.txt" 2>&1 || fail qualify-capmini; say "qualify-capmini $(tail -1 "$LOG/qualify-capmini.txt" | cut -c1-200)"; }
+# Q5 the cooled pool mini archives
+S && { N tools/gpu-phase14/qualify-archives.ts cdm-cpu cdm-gpu-w8 --out $R/qualify/cdmini.json > "$LOG/qualify-cdmini.txt" 2>&1 || fail qualify-cdmini; say "qualify-cdmini $(tail -1 "$LOG/qualify-cdmini.txt" | cut -c1-200)"; }
 # EM1 the real-data anchors at the DEVELOPMENT endpoint only (production CPU = generic CPU = GPU; generic = the sealed study details)
 S && run anchors 0 gpup14-anchors -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase14/anchors.ts --out "$R/anchors/anchors.json"
 # 52 EM2 the legacy one-ulp boundary census; 53 PB the pool one-ulp boundary census (CPU reference)
@@ -223,6 +255,8 @@ S && run boundary-census 0 gpup14-boundary -- /usr/bin/env GPU_POLICY_PURPOSE=pa
 S && run pool-boundary-census 0 gpup14-pool-boundary -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase14/pool-boundary-census.ts --seeds 0,1,2,3 --sizes 3,4,5 --out "$R/boundary/pool-census.json"
 # CB the cap census (planted scenarios CPU = GPU; the CPU census); MO the multi-security study's sealed OFF configurations
 S && run cap-census 0 gpup14-cap-census -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase14/cap-census.ts --out "$R/boundary/cap-census.json"
+# CDB the cooldown census (the planted cooldown scenarios CPU = GPU with their expiry twin; the CPU census and removal oracle)
+S && run cooldown-census 0 gpup14-cooldown-census -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase14/cooldown-census.ts --out "$R/boundary/cooldown-census.json"
 S && run msd1-off-identity 0 gpup14-msd1-off -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" $TS --max-old-space-size=14000 tools/gpu-phase14/msd1-off-identity.ts --out "$R/msd1/off-identity.json"
 # 54 A5 compute-sanitizer on the final binary (risk mode, emergency policies and a five-book pool batch included)
 S && run sanitizer 0 gpup14-sanitizer -- /usr/bin/env GPU_POLICY_PURPOSE=parity-test "$NODE" --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/gpu-phase14/sanitize.ts --door W-CRASH --per 1 --random 64 --emergency mixed --pool 32 --out-dir sanitizer-final --host-workers 4
@@ -244,6 +278,8 @@ S && run bench-legacy 0 gpup14-bench-legacy -- $(BENCH tools/gpu-phase14/bench-l
 S && run bench-pool 0 gpup14-bench-pool -- $(BENCH tools/gpu-phase14/bench-pool.ts --door D24 --sizes 1,2,3,4,5 --modes off,all,mixed --n 8192 --reps 3 --cpu --out "$R/throughput/pool.json")
 # P2 the pool path by size with a cap on EVERY book (cap mode all; report-only)
 S && run bench-pool-cap 0 gpup14-bench-pool-cap -- $(BENCH tools/gpu-phase14/bench-pool.ts --door D24 --sizes 1,2,3,4,5 --modes off,all,mixed --n 8192 --reps 3 --cap all --out "$R/throughput/pool-cap.json")
+# P2 the pool path by size with a cap AND a post-cap cooldown on every book (report-only)
+S && run bench-pool-cooldown 0 gpup14-bench-pool-cd -- $(BENCH tools/gpu-phase14/bench-pool.ts --door D24 --sizes 1,2,3,4,5 --modes off,all,mixed --n 8192 --reps 3 --cap all --cooldown all --out "$R/throughput/pool-cooldown.json")
 # 60 P2 sensitivity (five books, D24, mixed): batch sizes, host-worker counts, two concurrent processes (report-only)
 if S; then
   run bench-batch-2048 0 gpup14-bench-b2048 -- $(BENCH tools/gpu-phase14/bench-pool.ts --door D24 --sizes 5 --modes mixed --n 2048 --reps 3 --out "$R/throughput/pool-batch-2048.json")

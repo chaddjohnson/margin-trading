@@ -1,22 +1,25 @@
-// gpu-phase14: the ACCEPTANCE GENERATOR for the OPTIONAL UNCONDITIONAL MAXIMUM HOLD per D1-pool book (MSD1 A04;
-// PROTOCOL.md §6; docs/gpu/PARITY_CHECKLIST.md §2 — a FULL cycle: the CUDA sources changed (gb.h protocol v7, the cap step
-// in the shared d1Book, the server's cap admission); the CPU closure changed (src/d1-pools/{config,evaluate,genome}.ts: the
-// optional `cap`, OFF never serialized) and gained src/d1-hold-cap/{book,config,domain,evaluate}.ts; the host group changed
-// (encode, layout, toolchain); the enforcement group changed (acceptance: the explicit holdCap capability; official: its
-// check; domain: the cap's capability derivation; entrypoints and its registry; this generator); adapted from
-// tools/gpu-phase12/accept.ts).
+// gpu-phase14: the ACCEPTANCE GENERATOR for the OPTIONAL POST-CAP REENTRY COOLDOWN per D1-pool book (MSD1 A04D;
+// PROTOCOL.md §6; docs/gpu/PARITY_CHECKLIST.md §2 — a FULL cycle: the CUDA sources changed (gb.h protocol v8: the pool
+// structs and the bit; gb_pool.cuh: the cooldown rule in the shared poolCore allocator; gb_server.cu: its admission); the CPU
+// closure changed (src/d1-pools/{config,evaluate,genome,pool}.ts: the optional `cooldown`, OFF never serialized; runPoolN's
+// rule) and gained src/d1-cap-cooldown/{config,domain,evaluate}.ts; the host group changed (batch, encode, layout,
+// toolchain); the enforcement group changed (acceptance: the explicit capCooldown capability; official: its check; domain:
+// the cooldown's capability derivation; entrypoints and its registry; this generator); adapted from
+// tools/gpu-phase13/accept.ts).
 //
 // FRESH evidence on this study's final binary research/gpu-phase14/build/gb14 for every execution path — the LEGACY
-// topology (Phase 12's gates re-run on DEVELOPMENT doors only: MSD1 A04 keeps 2025-01-01 → 2026-10-23 sealed, so the FULL
-// door, the 2025 episode, the VAL/FINAL anchors, Strategy Lab's portfolio parity and e2e and every data read past
-// 2024-12-31 are excluded; the campaign runs inside the training-only sandbox), the D1-ONLY POOL path (PA, PB, PD, PO, PM,
-// Q3) and the CAP (CA the capped pool parity campaign ≥ 100,000 candidates with its GPU-side invariant checks; CB the
-// planted scenarios CPU = GPU and the CPU census; CM the capped pool mini-optimization; Q4 its qualification parity; MO the
-// multi-security study's sealed OFF configurations reproduced exactly; the cap cases of A5, A6, E3, P2).
+// topology (its allocator is the same poolCore; development doors only: MSD1 A04D keeps 2025-01-01 → 2026-10-23 sealed),
+// the D1-ONLY POOL path (PA, PB, PD, PO, PM, Q3; COPX-free real doors), the CAP (CA, CB, CM, Q4) and the COOLDOWN (CDA the
+// cooled pool parity campaign ≥ 100,000 candidates with the window check on the GPU's own funding logs; CDB the planted
+// scenarios CPU = GPU and the CPU census with the removal oracle; CDM the cooled pool mini-optimization; Q5 its
+// qualification parity; MO the multi-security study's sealed COPX-free configurations and every A04 arm reproduced
+// exactly; the cooldown cases of A5, A6, E3, E4, P2).
 // CARRIED: Phase 6's job-isolation campaign (E2, the job module unchanged).
 // It writes config/gpu-backend/acceptance.json in schema 2 — ACCEPTED only if every gate passed — with the EXPLICIT pool
-// capability (maximum five books; emergency off / fixed / search per book) and the EXPLICIT cap capability (holdCap: off /
-// fixed / search per book, 1 … 3,650 calendar days, D1-only pools), and names the superseded Phase 12 record (16ca0f29...).
+// capability (maximum five books; emergency off / fixed / search per book), the EXPLICIT cap capability (holdCap) and the
+// EXPLICIT cooldown capability (capCooldown: off / fixed / search per book, 1 … 252 exchange trading sessions, triggered by
+// a funded unconditional-maximum-hold exit, requires holdCap, D1-only pools), and names the superseded Phase 13 record
+// (50f66897...).
 //   node --no-maglev --experimental-transform-types tools/gpu-phase14/accept.ts [--dry-run]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +38,8 @@ import {
 import { riskEnvelopePilotDomain, assignment3Domain, withEmergencyDomain } from '../../src/gpu-backend/domain.ts';
 import { A04_CAP_GRID } from '../../src/d1-hold-cap/domain.ts';
 import { CAP_MAX_DAYS, CAP_MIN_DAYS, CAP_VERSION } from '../../src/d1-hold-cap/config.ts';
+import { A04D_COOLDOWN_GRID } from '../../src/d1-cap-cooldown/domain.ts';
+import { COOLDOWN_MAX_SESSIONS, COOLDOWN_MIN_SESSIONS, COOLDOWN_VERSION } from '../../src/d1-cap-cooldown/config.ts';
 import { fullSearchDomain } from '../../src/d1-emergency/domain.ts';
 import { DEFAULT_HOST_WORKERS } from '../../src/gpu-backend/hostPipeline.ts';
 import { DATASET_VERSION_POOL, PROTOCOL_VERSION, SUPPORTED, featureNames } from '../../src/gpu-backend/layout.ts';
@@ -66,27 +71,27 @@ const gate = (name: string, file: string | null, pass: boolean, why: string) => 
 const m = compatManifest();
 const policy = policySources([...ENFORCEMENT_EXTRAS, generator]);
 
-// ----- the superseded record (Phase 12's, in force at baseline; a copy kept in this study before it is replaced) -----
-const supersededFile = R('superseded/acceptance-gpu-phase12.json');
+// ----- the superseded record (Phase 13's, in force at baseline; a copy kept in this study before it is replaced) -----
+const supersededFile = R('superseded/acceptance-gpu-phase13.json');
 
 if (!fs.existsSync(supersededFile)) {
   const cur = read<AcceptanceRecord>(acceptanceFile);
 
-  if (cur?.study !== 'research/gpu-phase12') throw new Error(`the record in force is not Phase 12's (${cur?.study})`);
+  if (cur?.study !== 'research/gpu-phase13') throw new Error(`the record in force is not Phase 13's (${cur?.study})`);
   fs.mkdirSync(path.dirname(supersededFile), { recursive: true });
   fs.copyFileSync(acceptanceFile, supersededFile);
 }
 const prev = read<AcceptanceRecord>(supersededFile)!;
-const PREV_SHA = '16ca0f294b1c3d83cf12826d144770485a9536cade67d878a31e569b96daba1d';
+const PREV_SHA = '50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361';
 
-gate('S0 the superseded record is the accepted Phase 12 record (out-of-repository sha256)', null, sha(supersededFile) === PREV_SHA && prev.status === 'ACCEPTED', sha(supersededFile).slice(0, 16));
+gate('S0 the superseded record is the accepted Phase 13 record (out-of-repository sha256)', null, sha(supersededFile) === PREV_SHA && prev.status === 'ACCEPTED', sha(supersededFile).slice(0, 16));
 
 // ----- S1 the change is exactly the declared one -----
 const DECLARED = {
-  cudaChanged: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_d1.cuh', 'src/gpu-backend/cuda/gb_server.cu'],
-  cpuChanged: ['src/d1-pools/config.ts', 'src/d1-pools/evaluate.ts', 'src/d1-pools/genome.ts'],
-  cpuAdded: ['src/d1-hold-cap/book.ts', 'src/d1-hold-cap/config.ts', 'src/d1-hold-cap/domain.ts', 'src/d1-hold-cap/evaluate.ts'],
-  hostChanged: ['src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/toolchain.ts']
+  cudaChanged: ['src/gpu-backend/cuda/gb.h', 'src/gpu-backend/cuda/gb_pool.cuh', 'src/gpu-backend/cuda/gb_server.cu'],
+  cpuChanged: ['src/d1-pools/config.ts', 'src/d1-pools/evaluate.ts', 'src/d1-pools/genome.ts', 'src/d1-pools/pool.ts'],
+  cpuAdded: ['src/d1-cap-cooldown/config.ts', 'src/d1-cap-cooldown/domain.ts', 'src/d1-cap-cooldown/evaluate.ts'],
+  hostChanged: ['src/gpu-backend/batch.ts', 'src/gpu-backend/encode.ts', 'src/gpu-backend/layout.ts', 'src/gpu-backend/toolchain.ts']
 };
 {
   const pinOf = (g: { files: { path: string; sha256: string }[] }) => new Map(g.files.map((f) => [f.path, f.sha256]));
@@ -106,14 +111,18 @@ const DECLARED = {
       spawnSync('git', ['diff', '--quiet', 'd6d4a7cc157fa620191b82fc241619a22021c29f', 'HEAD', '--', `src/d1-gdx-emergency-protection/${f}`], { cwd: repoRoot }).status === 0
   );
   const legacyPoolSame = pinOf(prev.compat.cpu).get('src/vg-d1-growth-joint/pool.ts') === sha(path.join(repoRoot, 'src/vg-d1-growth-joint/pool.ts'));
+  // the cap's modules and the shared CUDA D1 book are unchanged (the cooldown is an allocator rule)
+  const capSame = ['src/d1-hold-cap/book.ts', 'src/d1-hold-cap/config.ts', 'src/d1-hold-cap/domain.ts', 'src/d1-hold-cap/evaluate.ts', 'src/gpu-backend/cuda/gb_d1.cuh'].every(
+    (f) => [...prev.compat.cpu.files, ...prev.compat.cuda.files].some((x) => x.path === f && x.sha256 === sha(path.join(repoRoot, f)))
+  );
 
   gate(
-    'S1 the evaluation change is exactly the declared one (CUDA: gb.h, gb_d1.cuh, gb_server.cu; CPU closure: src/d1-pools config, evaluate, genome changed, the four src/d1-hold-cap modules added, every RC 1/RC 2 and emergency file, the sealed emergency study files and the legacy runPool unchanged; host: encode, layout, toolchain)',
+    'S1 the evaluation change is exactly the declared one (CUDA: gb.h, gb_pool.cuh, gb_server.cu; CPU closure: src/d1-pools config, evaluate, genome, pool changed, the three src/d1-cap-cooldown modules added; every RC 1/RC 2, emergency and cap file, the shared CUDA d1Book, the sealed emergency study files and the legacy runPool unchanged; host: batch, encode, layout, toolchain)',
     null,
     same(cuda.changed, DECLARED.cudaChanged) && cuda.added.length === 0 && cuda.removed.length === 0 &&
-      same(cpu.changed, DECLARED.cpuChanged) && same(cpu.added, DECLARED.cpuAdded) && cpu.removed.length === 0 && sealedSame && legacyPoolSame &&
+      same(cpu.changed, DECLARED.cpuChanged) && same(cpu.added, DECLARED.cpuAdded) && cpu.removed.length === 0 && sealedSame && legacyPoolSame && capSame &&
       same(host.changed, DECLARED.hostChanged) && host.added.length === 0 && host.removed.length === 0,
-    `cuda ${JSON.stringify(cuda)}, cpu ${JSON.stringify(cpu)}, sealed study files unchanged ${sealedSame}, legacy runPool unchanged ${legacyPoolSame}, host ${JSON.stringify(host)}`
+    `cuda ${JSON.stringify(cuda)}, cpu ${JSON.stringify(cpu)}, sealed study files unchanged ${sealedSame}, legacy runPool unchanged ${legacyPoolSame}, cap files and d1Book unchanged ${capSame}, host ${JSON.stringify(host)}`
   );
 }
 
@@ -133,7 +142,7 @@ const DECLARED = {
     for (const e of prev.evidence.filter((x) => g.re.test(x.name))) {
       const f = path.join(repoRoot, e.path);
       const ok = e.pass && cond && fs.existsSync(f) && sha(f) === e.sha256;
-      const name = e.name.replace('[carried from research/gpu-phase6 via gpu-phase7, gpu-phase9 and gpu-phase11]', '[carried from research/gpu-phase6 via gpu-phase7, gpu-phase9, gpu-phase11 and gpu-phase12]');
+      const name = e.name.replace('[carried from research/gpu-phase6 via gpu-phase7, gpu-phase9, gpu-phase11 and gpu-phase12]', '[carried from research/gpu-phase6 via gpu-phase7, gpu-phase9, gpu-phase11, gpu-phase12 and gpu-phase13]');
 
       n++;
       gate(name, f, ok, ok ? '' : `${e.path} changed or missing, or ${g.why} does not hold`);
@@ -155,21 +164,21 @@ const DECLARED = {
   const pdir = R('parity/final');
 
   for (const x of fs.existsSync(pdir) ? fs.readdirSync(pdir).filter((x) => x.endsWith('.json') && x !== 'SUMMARY.json' && x !== 'POOL-SUMMARY.json' && x !== 'CAP-SUMMARY.json' && x !== 'COOLDOWN-SUMMARY.json') : []) check(path.join(pdir, x));
-  for (const j of fs.existsSync(R('jobs')) ? fs.readdirSync(R('jobs')).filter((j) => /^(a3|a2|mini|emmini|pm|pm4|cm)-/.test(j)) : [])
+  for (const j of fs.existsSync(R('jobs')) ? fs.readdirSync(R('jobs')).filter((j) => /^(a3|a2|mini|emmini|pm|pm4|cm|cdm)-/.test(j)) : [])
     if (fs.existsSync(R(`jobs/${j}/profile.json`))) check(R(`jobs/${j}/profile.json`));
-  for (const f of ['parity/finalists.json', 'policy/negative-final.json', 'qualify/mini-risk.json', 'qualify/emmini.json', 'qualify/poolmini.json', 'risk-parity/edge-D21.json', 'risk-parity/edge-D24.json', 'risk-parity/finalists-D24.json', 'risk-parity/random-D19.json', 'risk-parity/em-random-D19.json', 'risk-parity/em-finalists-D24.json', 'anchors/anchors.json', 'boundary/census.json', 'boundary/pool-census.json', 'boundary/cap-census.json', 'msd1/off-identity.json', 'qualify/capmini.json', 'pool-dataset-identity.json', 'overlap/overlap-D19.json', 'overlap/overlap-D24.json', 'throughput/legacy.json', 'throughput/pool.json', 'throughput/pool-cap.json']) check(R(f));
-  gate(`A0 engine runtime: every parity run (legacy, pool and cap), job, the finalists, the risk parity, Q1–Q4, the anchors, the censuses (CB included), MO, PD, PO, the throughput and the negative suite ran under ${ENGINE_FLAG}; this generator too`, null, n >= 420 && bad.length === 0 && engineRuntime().maglev === 'disabled', `${n} records; not disabled: ${bad.slice(0, 6).join(', ') || 'none'}`);
+  for (const f of ['parity/finalists.json', 'policy/negative-final.json', 'qualify/mini-risk.json', 'qualify/emmini.json', 'qualify/poolmini.json', 'risk-parity/edge-D21.json', 'risk-parity/edge-D24.json', 'risk-parity/finalists-D24.json', 'risk-parity/random-D19.json', 'risk-parity/em-random-D19.json', 'risk-parity/em-finalists-D24.json', 'anchors/anchors.json', 'boundary/census.json', 'boundary/pool-census.json', 'boundary/cap-census.json', 'boundary/cooldown-census.json', 'msd1/off-identity.json', 'qualify/capmini.json', 'qualify/cdmini.json', 'pool-dataset-identity.json', 'overlap/overlap-D19.json', 'overlap/overlap-D24.json', 'throughput/legacy.json', 'throughput/pool.json', 'throughput/pool-cap.json', 'throughput/pool-cooldown.json']) check(R(f));
+  gate(`A0 engine runtime: every parity run (legacy, pool, cap and cooldown), job, the finalists, the risk parity, Q1–Q5, the anchors, the censuses (CB and CDB included), MO, PD, PO, the throughput and the negative suite ran under ${ENGINE_FLAG}; this generator too`, null, n >= 560 && bad.length === 0 && engineRuntime().maglev === 'disabled', `${n} records; not disabled: ${bad.slice(0, 6).join(', ') || 'none'}`);
 }
 
 // ----- B1 the final binary -----
 {
   const f = R('final-binary.json');
-  const s = read<{ binary: { sha256: string }; compat: { digest: string }; reproducible: boolean; testBinaries: { dev: string; perturbed: string; stale: string }; kernels: { phase12Binary: { sha256: string }; differFromPhase12: boolean; resources: { gb14: Record<string, { local: number }> } } }>(f);
+  const s = read<{ binary: { sha256: string }; compat: { digest: string }; reproducible: boolean; testBinaries: { dev: string; perturbed: string; stale: string }; kernels: { phase13Binary: { sha256: string }; differFromPhase13: boolean; resources: { gb14: Record<string, { local: number }> } } }>(f);
 
   gate(
-    'B1 final binary gb14 (reproducible; built from this tree; its test builds; the device code differs from the accepted gb12 by design: the CUDA sources changed; no kernel uses local memory)',
+    'B1 final binary gb14 (reproducible; built from this tree; its test builds; the device code differs from the accepted gb13 by design: the CUDA sources changed; no kernel uses local memory)',
     f,
-    !!s && s.binary.sha256 === binarySha && s.compat.digest === m.digest && s.reproducible && s.testBinaries.dev === binarySha && s.testBinaries.perturbed !== binarySha && s.testBinaries.stale !== binarySha && s.kernels.phase12Binary.sha256 === prev.binary.sha256 && s.kernels.differFromPhase12 && Object.values(s.kernels.resources.gb14).every((r) => r.local === 0),
+    !!s && s.binary.sha256 === binarySha && s.compat.digest === m.digest && s.reproducible && s.testBinaries.dev === binarySha && s.testBinaries.perturbed !== binarySha && s.testBinaries.stale !== binarySha && s.kernels.phase13Binary.sha256 === prev.binary.sha256 && s.kernels.differFromPhase13 && Object.values(s.kernels.resources.gb14).every((r) => r.local === 0),
     s ? `binary ${s.binary.sha256.slice(0, 12)} vs server ${binarySha.slice(0, 12)}, digest ${s.compat.digest.slice(0, 12)} vs ${m.digest.slice(0, 12)}, reproducible ${s.reproducible}` : 'missing'
   );
 }
@@ -252,13 +261,35 @@ const DECLARED = {
     c ? `planted ${c.planted.filter((x) => x.pass).length}/${c.planted.length}, census exits ${c.census.exits}, violations ${c.census.violations}` : 'missing'
   );
   const o = R('msd1/off-identity.json');
-  const y = read<{ pass: boolean; binary: { sha256: string }; counts: { a03: number; a01: number }; checks: Record<string, boolean> }>(o);
+  const y = read<{ pass: boolean; binary: { sha256: string }; counts: { a03: number; a01: number; pools: number; a04Arms: number; a04CpuChecked: number }; checks: Record<string, boolean> }>(o);
 
   gate(
-    'MO OFF identity of the multi-security study: the 21 frozen A01 candidates (one-book pools: centre net, drawdown, lots exactly, the envelope within A03 P0-EQ’s relative 1e-9) and A03’s shortlisted, COPX-free and per-size/category configurations (identity, every sealed centre field, the envelope bit for bit) on the final binary AND the CPU reference; omitted = explicit OFF',
+    'MO OFF identity of the multi-security study, COPX-free (COPX excluded by the owner): the 18 COPX-free A01 frozen candidates (one-book pools: centre net, drawdown, lots exactly, the envelope within A03 P0-EQ’s relative 1e-9), both rows of all 56 COPX-free A03 pools (identity, every sealed centre field, the envelope bit for bit; GPU = CPU) and every A04 S1 arm of those pools (OFF and every common and single cap: A04’s sealed bit-exact detail-record hash and envelope; the CPU reference for the A04D grid’s common caps of every primary row) on the final binary; omitted = explicit OFF for the cap and the cooldown',
     o,
-    !!y && y.pass && y.binary.sha256 === binarySha && y.counts.a01 === 21 && y.counts.a03 >= 60 && Object.values(y.checks).every(Boolean),
+    !!y && y.pass && y.binary.sha256 === binarySha && y.counts.a01 === 18 && y.counts.a03 >= 100 && y.counts.pools === 56 && y.counts.a04Arms >= 3000 && y.counts.a04CpuChecked === 224 && Object.values(y.checks).every(Boolean),
     y ? JSON.stringify(y.counts) : 'missing'
+  );
+}
+
+// ----- CDA the cooled pool parity campaign; CDB the planted cooldown scenarios and the CPU census -----
+{
+  const f = R('parity/final/COOLDOWN-SUMMARY.json');
+  const s = read<{ pass: boolean; checks: Record<string, boolean>; binaries: string[]; totals: { evaluations: number; unique: number; mismatches: number; violations: number; capViolations: number; refused: number; armed: number } }>(f);
+
+  gate(
+    'CDA cooled pool parity campaign through the final host path: >= 100,000 unique seeded cooled pool candidates (cooldown modes mixed, all, first, common, single over capped books; sizes 1-5; synthetic dense and sparse, boundary and real COPX-free D19-D24 doors; every pool option set; emergency policies mixed in; book and tie orders; determinism), zero mismatches (records, books, pooled replays with their funding logs, envelopes), zero window violations on the GPU’s own funding logs, record counters = funding logs, every five-book slot armed and refusing, binding and occupied refusals, several refusals per window, the expiry open, a blackout inside a window, windows past the door end, emergency books, other books granted inside a window, virtual cap exits never arming, the A04D grid',
+    f,
+    !!s && s.pass && Object.values(s.checks).every(Boolean) && s.binaries.length === 1 && s.binaries[0] === binarySha && s.totals.mismatches === 0 && s.totals.violations === 0 && s.totals.capViolations === 0 && s.totals.unique >= 100_000,
+    s ? `evaluations ${s.totals.evaluations}, unique ${s.totals.unique}, mismatches ${s.totals.mismatches}, violations ${s.totals.violations}, refused ${s.totals.refused}, armed ${s.totals.armed}, failing ${Object.entries(s.checks).filter(([, v]) => !v).map(([k]) => k).join(',') || 'none'}` : 'missing'
+  );
+  const b = R('boundary/cooldown-census.json');
+  const c = read<{ pass: boolean; binary: { sha256: string }; search: { missing: string[] }; planted: { name: string; optional: boolean; pass: boolean }[]; census: { windows: number; refusals: number; violations: number; oracleMismatches: number }; checks: Record<string, boolean> }>(b);
+
+  gate(
+    'CDB the cooldown census: every required planted class (profitable and losing funded cap exits arming, several refusals in one window, the expiry open with its N + 1 twin refused, the last window session, a holiday, an early close and a one-minute session inside a window, a window past the door end, another book granted inside a window, a refusal while another book holds the slot, virtual-only and non-cap exits never arming, a cooled emergency book, a blackout inside a window, a decision at a funded cap-exit instant) CPU = GPU with the class and the window rule on the GPU outputs and the books unchanged; the CPU census (synthetic and real D24) without violation, counter mismatch, book change or removal-oracle difference',
+    b,
+    !!c && c.pass && c.binary.sha256 === binarySha && c.planted.filter((x) => !x.optional).length >= 16 && c.planted.filter((x) => !x.optional).every((x) => x.pass) && c.census.windows >= 2000 && c.census.refusals >= 1000 && c.census.violations === 0 && c.census.oracleMismatches === 0 && Object.values(c.checks).every(Boolean),
+    c ? `planted ${c.planted.filter((x) => x.pass).length}/${c.planted.length} (missing ${c.search.missing.join(',') || 'none'}), census windows ${c.census.windows}, refusals ${c.census.refusals}, violations ${c.census.violations}` : 'missing'
   );
 }
 
@@ -382,11 +413,26 @@ for (const [name, file, min] of [
 
   gate(name, f, !!s && s.identical && gpuSide.includes(final16) && s.envelopesStripped === null && (s?.archivedEvaluations.a ?? 0) >= min, s ? `identical ${s.identical}, evaluations ${s.archivedEvaluations.a}, backends ${gpuSide}` : 'missing');
 }
+// ----- CDM the fixed-seed COOLED pool mini-optimization (tools/gpu-phase14/poolmini.ts --pm-domain cdmixed / cdfixed) -----
+for (const [name, file, min] of [
+  ['CDM cooled pool mini-optimization CPU = GPU (five books: per-book cooldown genes searchable with and without OFF, fixed and OFF, conditional on the per-book cap genes, beside searchable phenotypes and emergency policies; ranking; neighbourhoods incl. the sessions steps)', 'compare/cdm-gpu-vs-cpu.json', 300],
+  ['CDM cooled pool mini-optimization serial path (host workers 0) = 8', 'compare/cdm-w0-vs-w8.json', 300],
+  ['CDM cooled pool mini-optimization stopped (exit 75) + resumed = uninterrupted', 'compare/cdm-stopped-resumed-vs-ref.json', 300],
+  ['CDM cooled pool mini-optimization SIGKILLed + resumed = uninterrupted', 'compare/cdm-killed-resumed-vs-ref.json', 300],
+  ['CDM cooled pool mini-optimization with fixed phenotypes and FIXED cooldowns: CPU = GPU', 'compare/cdm-fixed-gpu-vs-cpu.json', 40]
+] as const) {
+  const f = R(file);
+  const s = read<{ identical: boolean; envelopesStripped: number | null; a: { backend: string }; b: { backend: string }; archivedEvaluations: { a: number } }>(f);
+  const gpuSide = `${s?.a.backend ?? ''} ${s?.b.backend ?? ''}`;
+
+  gate(name, f, !!s && s.identical && gpuSide.includes(final16) && s.envelopesStripped === null && (s?.archivedEvaluations.a ?? 0) >= min, s ? `identical ${s.identical}, evaluations ${s.archivedEvaluations.a}, backends ${gpuSide}` : 'missing');
+}
 for (const [name, file, min] of [
   ['Q1 qualification and ranking parity on the risk mini archives (both policies, every evaluation; CPU = GPU)', 'qualify/mini-risk.json', 20_000],
   ['Q2 qualification and ranking parity on the emergency mini archives (both policies, every evaluation with policies; CPU = GPU)', 'qualify/emmini.json', 300],
   ['Q3 qualification and ranking parity on the pool mini archives (both policies, every pool evaluation; CPU = GPU)', 'qualify/poolmini.json', 300],
-  ['Q4 qualification and ranking parity on the capped pool mini archives (both policies, every capped pool evaluation; CPU = GPU)', 'qualify/capmini.json', 300]
+  ['Q4 qualification and ranking parity on the capped pool mini archives (both policies, every capped pool evaluation; CPU = GPU)', 'qualify/capmini.json', 300],
+  ['Q5 qualification and ranking parity on the cooled pool mini archives (both policies, every cooled pool evaluation; CPU = GPU)', 'qualify/cdmini.json', 300]
 ] as const) {
   const f = R(file);
   const q = read<{ pass: boolean; assessmentsCompared: number; assessmentsDiffering: number; evaluationsWithoutRisk: number }>(f);
@@ -417,10 +463,10 @@ for (const [name, file, min] of [
 // ----- A5 sanitizer; A6 bounded reliability -----
 {
   const f = R('sanitizer-final/sanitizer.json');
-  const s = read<{ binarySha256?: string; emergencySubjects?: number; rows: { tool: string; errors: number | null; subjects: number; identical: number; smoke: boolean; poolSubjects: number; poolCapSubjects?: number; poolIdentical: number }[] }>(f);
-  const ok = !!s && s.binarySha256 === binarySha && (s.emergencySubjects ?? 0) > 0 && ['memcheck', 'racecheck', 'initcheck', 'synccheck'].every((t) => s.rows.some((r) => r.tool === t)) && s.rows.every((r) => r.errors === 0 && r.smoke && r.identical === r.subjects && r.poolSubjects >= 32 && (r.poolCapSubjects ?? 0) >= 16 && r.poolIdentical === r.poolSubjects);
+  const s = read<{ binarySha256?: string; emergencySubjects?: number; rows: { tool: string; errors: number | null; subjects: number; identical: number; smoke: boolean; poolSubjects: number; poolCapSubjects?: number; poolCooldownSubjects?: number; poolIdentical: number }[] }>(f);
+  const ok = !!s && s.binarySha256 === binarySha && (s.emergencySubjects ?? 0) > 0 && ['memcheck', 'racecheck', 'initcheck', 'synccheck'].every((t) => s.rows.some((r) => r.tool === t)) && s.rows.every((r) => r.errors === 0 && r.smoke && r.identical === r.subjects && r.poolSubjects >= 32 && (r.poolCapSubjects ?? 0) >= 16 && (r.poolCooldownSubjects ?? 0) >= 12 && r.poolIdentical === r.poolSubjects);
 
-  gate('A5 compute-sanitizer (memcheck with leak check, racecheck, initcheck, synccheck) on the final binary, requests from the host path: the legacy batch (risk mode, emergency policies) and a five-book D1-pool batch (mixed policies, half the subjects with per-book caps, detail, risk, a disabled book, blackouts, periods) in one process', f, ok, s ? JSON.stringify(s.rows.map((r) => [r.tool, r.errors, r.identical, r.subjects, r.poolIdentical, r.poolSubjects])) : 'missing');
+  gate('A5 compute-sanitizer (memcheck with leak check, racecheck, initcheck, synccheck) on the final binary, requests from the host path: the legacy batch (risk mode, emergency policies) and a five-book D1-pool batch (mixed policies, per-book caps, post-cap cooldowns on half the subjects, detail, risk, a disabled book, blackouts, periods) in one process', f, ok, s ? JSON.stringify(s.rows.map((r) => [r.tool, r.errors, r.identical, r.subjects, r.poolIdentical, r.poolSubjects, r.poolCooldownSubjects])) : 'missing');
 }
 {
   const f = R('sustained/p0/summary.json');
@@ -434,14 +480,14 @@ for (const [name, file, min] of [
     s ? `minutes ${minutes.toFixed(1)}, failures ${s.failures.length}, parity ${s.parity.samples}/${s.parity.mismatches}, repeat ${s.repeat.checks}/${s.repeat.mismatches}` : 'missing'
   );
   const g = R('sustained/p1/summary.json');
-  const t = read<{ pass: boolean; finished: string | null; started: string; binarySha256: string; failures: unknown[]; parity: { samples: number; mismatches: number }; repeat: { checks: number; mismatches: number }; evaluations: number; byDoor: Record<string, unknown>; cap?: { roundsMixed: number; roundsOff: number; cappedTasks: number } }>(g);
+  const t = read<{ pass: boolean; finished: string | null; started: string; binarySha256: string; failures: unknown[]; parity: { samples: number; mismatches: number }; repeat: { checks: number; mismatches: number }; evaluations: number; byDoor: Record<string, unknown>; cap?: { roundsMixed: number; roundsOff: number; cappedTasks: number }; cooldown?: { rounds: number; cooledTasks: number } }>(g);
   const tm = t?.finished ? (Date.parse(t.finished) - Date.parse(t.started)) / 60000 : 0;
 
   gate(
-    'A6 bounded reliability run (p1, the FIVE-BOOK POOL process of Mode A: real D19–D24 doors, every mix, every second door cycle with per-book caps; no failure, CPU parity samples, repeatability)',
+    'A6 bounded reliability run (p1, the FIVE-BOOK POOL process of Mode A: real COPX-free D19–D24 doors, every mix, door cycles with caps and post-cap cooldowns, caps only, and neither; no failure, CPU parity samples, repeatability)',
     g,
-    !!t && t.pass && tm >= 30 && tm <= 75 && t.binarySha256 === binarySha && t.failures.length === 0 && t.parity.samples > 0 && t.parity.mismatches === 0 && t.repeat.checks > 0 && t.repeat.mismatches === 0 && Object.keys(t.byDoor).length === 4 && (t.cap?.roundsMixed ?? 0) > 0 && (t.cap?.roundsOff ?? 0) > 0 && (t.cap?.cappedTasks ?? 0) > 0,
-    t ? `minutes ${tm.toFixed(1)}, evaluations ${t.evaluations}, parity ${t.parity.samples}/${t.parity.mismatches}, repeat ${t.repeat.checks}/${t.repeat.mismatches}, cap rounds mixed/off ${t.cap?.roundsMixed}/${t.cap?.roundsOff}, capped subjects ${t.cap?.cappedTasks}` : 'missing'
+    !!t && t.pass && tm >= 30 && tm <= 75 && t.binarySha256 === binarySha && t.failures.length === 0 && t.parity.samples > 0 && t.parity.mismatches === 0 && t.repeat.checks > 0 && t.repeat.mismatches === 0 && Object.keys(t.byDoor).length === 4 && (t.cap?.roundsMixed ?? 0) > 0 && (t.cap?.roundsOff ?? 0) > 0 && (t.cap?.cappedTasks ?? 0) > 0 && (t.cooldown?.rounds ?? 0) > 0 && (t.cooldown?.cooledTasks ?? 0) > 0,
+    t ? `minutes ${tm.toFixed(1)}, evaluations ${t.evaluations}, parity ${t.parity.samples}/${t.parity.mismatches}, repeat ${t.repeat.checks}/${t.repeat.mismatches}, cap rounds capped/off ${t.cap?.roundsMixed}/${t.cap?.roundsOff}, capped subjects ${t.cap?.cappedTasks}, cooled rounds ${t.cooldown?.rounds}, cooled subjects ${t.cooldown?.cooledTasks}` : 'missing'
   );
 }
 
@@ -452,12 +498,12 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const f = R('policy/negative-final.json');
   const s = read<{ pass: boolean; total: number; passed: number; head: string; binaries: { dev: string }; rows: { group: string }[] }>(f);
 
-  gate('E3 negative tests on the final pinned files (final binary; job, runtime, risk-delivery, emergency, D1-pool and CAP cases included: invalid days refused before evaluation, raw pool and legacy batches with caps refused by the server, the v6 server, records without or with a malformed cap capability, the perturbed kernel, capped positive controls)', f, !!s && s.pass && s.binaries.dev === binarySha && samePins(s.head) && s.rows.filter((r) => r.group === 'job').length >= 10 && s.rows.filter((r) => r.group === 'risk').length >= 6 && s.rows.filter((r) => r.group === 'emergency').length >= 18 && s.rows.filter((r) => r.group === 'pool').length >= 40 && s.rows.filter((r) => r.group === 'cap').length >= 20, s ? `${s.passed}/${s.total} at ${s.head.slice(0, 12)}, pins equal ${samePins(s.head)}, emergency ${s.rows.filter((r) => r.group === 'emergency').length}, pool ${s.rows.filter((r) => r.group === 'pool').length}, cap ${s.rows.filter((r) => r.group === 'cap').length}` : 'missing');
+  gate('E3 negative tests on the final pinned files (final binary; job, runtime, risk-delivery, emergency, D1-pool, CAP and COOLDOWN cases included: invalid sessions and a cooldown without its cap refused before evaluation, raw pool and legacy batches with cooldowns refused by the server, the v7 and v6 servers, records without, with a malformed or with a cap-less cooldown capability, cooled positive controls)', f, !!s && s.pass && s.binaries.dev === binarySha && samePins(s.head) && s.rows.filter((r) => r.group === 'job').length >= 10 && s.rows.filter((r) => r.group === 'risk').length >= 6 && s.rows.filter((r) => r.group === 'emergency').length >= 18 && s.rows.filter((r) => r.group === 'pool').length >= 40 && s.rows.filter((r) => r.group === 'cap').length >= 20 && s.rows.filter((r) => r.group === 'cooldown').length >= 25, s ? `${s.passed}/${s.total} at ${s.head.slice(0, 12)}, pins equal ${samePins(s.head)}, emergency ${s.rows.filter((r) => r.group === 'emergency').length}, pool ${s.rows.filter((r) => r.group === 'pool').length}, cap ${s.rows.filter((r) => r.group === 'cap').length}, cooldown ${s.rows.filter((r) => r.group === 'cooldown').length}` : 'missing');
   const g = R('policy/tamper-final.json');
   const t = read<{ pass: boolean; cases: number; passed: number; baselineOk: boolean; head?: string; mainHead?: string; rows: { id: string }[] }>(g);
   const th = t?.head ?? t?.mainHead;
 
-  gate('E4 source-tamper tests in a sandbox clone (T1-T33: the emergency cases T24-T27, the D1-pool cases T28-T31 and the cap cases T32-T33 included; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 33 && ['T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'T30', 'T31', 'T32', 'T33'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
+  gate('E4 source-tamper tests in a sandbox clone (T1-T36: the emergency cases T24-T27, the D1-pool cases T28-T31, the cap cases T32-T33 and the cooldown cases T34-T36 included; out-of-band pin)', g, !!t && t.pass && t.baselineOk && samePins(th) && t.cases >= 36 && ['T21', 'T22', 'T23', 'T24', 'T25', 'T26', 'T27', 'T28', 'T29', 'T30', 'T31', 'T32', 'T33', 'T34', 'T35', 'T36'].every((id) => t.rows.some((r) => r.id === id)), t ? `${t.passed}/${t.cases} at ${th?.slice(0, 12)}` : 'missing');
 }
 
 // ----- P2 the throughput of the OFF and ON paths (report-only: measured, never a pass/fail threshold) -----
@@ -474,6 +520,18 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
   const uc = read<{ binary: { sha256: string }; capMode: string; rows: { failed: number }[]; summary: Record<string, unknown> }>(gc);
 
   gate('P2 D1-pool throughput by size WITH a cap on every book measured on the final binary (real D24 doors of 1–5 books; emergency OFF / all ON / mixed; report-only)', gc, !!uc && uc.binary.sha256 === binarySha && uc.capMode === 'all' && uc.rows.length >= 45 && uc.rows.every((r) => r.failed === 0), uc ? JSON.stringify(uc.summary).slice(0, 200) : 'missing');
+  // GPU Phase 14: a cap AND a post-cap cooldown on every book; the before-change baseline (gb13 with Phase 13's own host
+  // path and tools on the same COPX-free symbols, measured before the freeze from the base commit; report-only)
+  const gd = R('throughput/pool-cooldown.json');
+  const ud = read<{ binary: { sha256: string }; capMode: string; cdMode: string; rows: { failed: number }[]; summary: Record<string, unknown> }>(gd);
+
+  gate('P2 D1-pool throughput by size WITH a cap and a post-cap cooldown on every book measured on the final binary (real COPX-free D24 doors of 1–5 books; emergency OFF / all ON / mixed; report-only)', gd, !!ud && ud.binary.sha256 === binarySha && ud.capMode === 'all' && ud.cdMode === 'all' && ud.rows.length >= 45 && ud.rows.every((r) => r.failed === 0), ud ? JSON.stringify(ud.summary).slice(0, 200) : 'missing');
+  for (const x of ['legacy', 'pool', 'pool-cap']) {
+    const h = R(`baseline/bench-gb13-${x}.json`);
+    const v = read<{ binary: { sha256: string }; rows: { failed: number }[] }>(h);
+
+    gate(`P2 the before-change baseline ${x} on gb13 (Phase 13's host path and tools at the base commit, the same COPX-free symbols; report-only)`, h, !!v && v.binary.sha256 === prev.binary.sha256 && v.rows.length >= 24 && v.rows.every((r) => r.failed === 0), v ? `${v.rows.length} rows` : 'missing');
+  }
   // the sensitivity runs (five books, D24, mixed policies): batch sizes, host-worker counts, two concurrent processes
   for (const x of ['pool-batch-2048', 'pool-batch-32768', 'pool-hw-1', 'pool-hw-4', 'pool-hw-12', 'pool-conc-a', 'pool-conc-b']) {
     const h = R(`throughput/${x}.json`);
@@ -543,7 +601,10 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
       'src/d1-pools/tests/poolDataset.test.ts',
       'src/d1-hold-cap/tests/book.test.ts',
       'src/d1-hold-cap/tests/pool.test.ts',
-      'src/d1-hold-cap/tests/domain.test.ts'
+      'src/d1-hold-cap/tests/domain.test.ts',
+      'src/d1-cap-cooldown/tests/pool.test.ts',
+      'src/d1-cap-cooldown/tests/domain.test.ts',
+      'src/d1-cap-cooldown/tests/gpu-interface.test.ts'
     ],
     { cwd: repoRoot, encoding: 'utf8', timeout: 900_000 }
   );
@@ -556,7 +617,7 @@ const samePins = (commit: string | undefined) => !!commit && spawnSync('git', ['
     fs.mkdirSync(path.dirname(f), { recursive: true });
     fs.writeFileSync(f, `${r.stdout}\n${r.stderr}`);
   }
-  gate('P5 policy, enforcement, layout, host-pipeline, dataset (v2 and v3: golden bytes, write-once, conflicts, invalid caches, killed writers, concurrent writers and readers), jobs, risk-envelope, emergency, D1-pool and CAP tests (before the record: only the record-in-force tests may fail)', dry ? null : f, /# pass [1-9]/.test(r.stdout) && expectedStale && failing.length <= 2, failing.join(' | ') || 'all pass');
+  gate('P5 policy, enforcement, layout, host-pipeline, dataset (v2 and v3: golden bytes, write-once, conflicts, invalid caches, killed writers, concurrent writers and readers), jobs, risk-envelope, emergency, D1-pool, CAP and COOLDOWN tests (before the record: only the record-in-force tests may fail)', dry ? null : f, /# pass [1-9]/.test(r.stdout) && expectedStale && failing.length <= 2, failing.join(' | ') || 'all pass');
 }
 
 const draft = { compat: { cpu: m.cpu, cuda: m.cuda, host: m.host }, policy } as unknown as AcceptanceRecord;
@@ -577,7 +638,9 @@ const pool5 = d1PoolDomain(
     books: Object.fromEntries(['AAA', 'BBB', 'CCC', 'DDD', 'EEE'].map((x) => [`D1:${x}`, { mode: 'search' }])),
     emergency: fullSearchDomain(['D1:AAA', 'D1:BBB', 'D1:CCC', 'D1:DDD', 'D1:EEE'], true),
     // GPU Phase 13: every book's unconditional maximum hold searchable over the A04 grid with OFF
-    cap: { version: 1, books: Object.fromEntries(['AAA', 'BBB', 'CCC', 'DDD', 'EEE'].map((x) => [`D1:${x}`, { mode: 'search', allowOff: true, days: [...A04_CAP_GRID] }])) }
+    cap: { version: 1, books: Object.fromEntries(['AAA', 'BBB', 'CCC', 'DDD', 'EEE'].map((x) => [`D1:${x}`, { mode: 'search', allowOff: true, days: [...A04_CAP_GRID] }])) },
+    // GPU Phase 14: every book's post-cap reentry cooldown searchable over the A04D grid with OFF
+    cooldown: { version: 1, books: Object.fromEntries(['AAA', 'BBB', 'CCC', 'DDD', 'EEE'].map((x) => [`D1:${x}`, { mode: 'search', allowOff: true, sessions: [...A04D_COOLDOWN_GRID] }])) }
   }),
   { risk: true }
 );
@@ -613,7 +676,7 @@ const record: AcceptanceRecord = {
   device: prev.device,
   capabilities: SUPPORTED.toString(16),
   domain: {
-    name: 'Assignment 3 genome ∪ risk-envelope pilot domain (NL0 controls grid) ∪ the per-D1-book emergency protection over its whole supported domain (both D1 books, every family, T 700…1000 bps step 25, n 1…10, r 100…800 bps step 50; GPU Phase 11); the risk-envelope inputs delivered through EvalLab items with risk: true (GPU Phase 7); ∪ the D1-only shared-capital pool of 1–5 books (GPU Phase 12): every book searchable over Assignment 3’s structures and boxes or fixed, each with its own emergency policy OFF / fixed / searchable over the whole supported domain, every pool option, explicit book and tie orders; ∪ the unconditional maximum hold per D1-pool book (GPU Phase 13, MSD1 A04): OFF / fixed / searchable per book, 1 … 3,650 calendar days',
+    name: 'Assignment 3 genome ∪ risk-envelope pilot domain (NL0 controls grid) ∪ the per-D1-book emergency protection over its whole supported domain (both D1 books, every family, T 700…1000 bps step 25, n 1…10, r 100…800 bps step 50; GPU Phase 11); the risk-envelope inputs delivered through EvalLab items with risk: true (GPU Phase 7); ∪ the D1-only shared-capital pool of 1–5 books (GPU Phase 12): every book searchable over Assignment 3’s structures and boxes or fixed, each with its own emergency policy OFF / fixed / searchable over the whole supported domain, every pool option, explicit book and tie orders; ∪ the unconditional maximum hold per D1-pool book (GPU Phase 13, MSD1 A04): OFF / fixed / searchable per book, 1 … 3,650 calendar days; ∪ the post-cap reentry cooldown per D1-pool book (GPU Phase 14, MSD1 A04D): OFF / fixed / searchable per book, conditional on the book’s cap, 1 … 252 exchange trading sessions, triggered by a funded unconditional-maximum-hold exit',
     features: (domain.features | a3.features | pool5.features).toString(16)
   },
   poolCapability: {
@@ -631,6 +694,17 @@ const record: AcceptanceRecord = {
       minDays: CAP_MIN_DAYS,
       maxDays: CAP_MAX_DAYS,
       modes: ['off', 'fixed', 'search'],
+      topologies: 'd1-only pools'
+    },
+    capCooldown: {
+      kind: 'post-cap reentry cooldown',
+      version: COOLDOWN_VERSION,
+      minSessions: COOLDOWN_MIN_SESSIONS,
+      maxSessions: COOLDOWN_MAX_SESSIONS,
+      unit: 'exchange trading sessions',
+      trigger: 'funded unconditional maximum hold exit',
+      modes: ['off', 'fixed', 'search'],
+      requires: 'holdCap',
       topologies: 'd1-only pools'
     }
   },
