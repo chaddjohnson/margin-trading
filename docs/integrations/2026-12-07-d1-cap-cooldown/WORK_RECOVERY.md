@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-07T17:06:47Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
+- **Updated:** 2026-12-07T18:17:21Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
   `research/multi-security-d1-pool/assignment04d/brief/BRIEF.md` on the study branch, sha256 `b82dc63e…`, §3; contract
   `research/multi-security-d1-pool/assignment04d/FEATURE_CONTRACT.md` sha256 `b07dbc5c…`, frozen and pushed at `d59c8e34`
   before any implementation). The study's own checkpoint is `research/multi-security-d1-pool/RESEARCH_RECOVERY.md` on
@@ -23,6 +23,16 @@
   13's), Phase 14 preflight PASS. The before-change gb13 throughput baseline is RUNNING (background) from the temporary sparse
   checkout `/home/chad/.local/share/margin-trading-worktrees/p13-baseline` (detached `808c4690`; removed after), outputs in the
   session scratchpad `baseline-gb13/`, to be copied to `research/gpu-phase14/results/baseline/bench-gb13-*.json`.
-- **Next:** copy the baseline benches; pre-checks (scratch final build; negative; tamper; sandboxed npm test + classification;
-  Strategy Lab typecheck/lint/vitest/build; sustained smoke; sanitizer smoke; accept --dry-run; integrity); fix; commit; freeze
-  (`protocol-freeze.py`); the campaign chain; the record; post-record checks; merge into `main`.
+- **Pre-checks (as of 2026-12-07T18:06:28Z; scratch build `/tmp/claude-1000/-home-chad-projects-margin-trading/59832925-9f8c-4852-903b-8653d988ab3e/scratchpad/pre/build/gb14` `3bdfc8bd…` from b3958639, reproducible, kernels differ from
+  Phase 13; outputs in the session scratchpad `pre/`, by-products moved out of `results/`):** baseline gb13 benches copied
+  (`3b856408`); negative 197/197; tamper 36/36 + baseline ok (a first tamper attempt against an older scratch build failed
+  T31's baseline as STALE — compat digest `9caa103e` ≠ tree `21bd4272` — preserved in `pre/attempt1/`; the rebuild fixed it,
+  no code change). Sandboxed `chains/tests.sh`: npm test 2,063 tests, 0 unexpected (only the predeclared classes), tsc 0,
+  ESLint 0, Strategy Lab typecheck/lint/build OK, vitest data-bounded only; integrity 4/5 because `EXPECTED_STUDIES` was
+  Phase 13's copied 35 (base `808c4690` has 36) → fixed to 36, re-run 5/5 PASS (pre-freeze note in AMENDMENTS.md). PD pool
+  dataset identity PASS; sanitizer memcheck smoke 0 errors (33 + 32 pool subjects, 16 cooled, identical). Every pre-check
+  output is in the session scratchpad (`pre/`, `precheck-byproducts/`), none in `results/`.
+- **Next:** commit; freeze (`python3 -I tools/gpu-phase14/protocol-freeze.py`) and commit it; the campaign chain
+  (`tools/gpu-phase14/launch-slice.sh p14chain-final <abs log> -- /usr/bin/env START=1 /bin/bash
+  research/gpu-phase14/chains/final.sh`, ≈ 9 h, ≥ 160 GiB free; resumable with START=<step>); the record; post-record
+  checks; merge into `main`.

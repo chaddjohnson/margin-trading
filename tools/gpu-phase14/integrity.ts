@@ -39,7 +39,7 @@ import { compatManifest } from '../../src/gpu-backend/compat.ts';
 
 const out = process.argv[process.argv.indexOf('--out') + 1]!;
 // the studies declaring an adoption at the base commit 808c4690 (tools/gpu-phase14/baseline.ts; PROTOCOL.md §6 E10)
-const EXPECTED_STUDIES = 35;
+const EXPECTED_STUDIES = 36; // the base commit 808c4690 (Phase 13 added research/gpu-phase13; Phase 13 copied 35 from 09629c17)
 const B = path.join(resultsDir, 'baseline');
 const node = process.execPath;
 const ts = ['--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning'];
