@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-07T18:17:21Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
+- **Updated:** 2026-12-07T18:17:47Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
   `research/multi-security-d1-pool/assignment04d/brief/BRIEF.md` on the study branch, sha256 `b82dc63e…`, §3; contract
   `research/multi-security-d1-pool/assignment04d/FEATURE_CONTRACT.md` sha256 `b07dbc5c…`, frozen and pushed at `d59c8e34`
   before any implementation). The study's own checkpoint is `research/multi-security-d1-pool/RESEARCH_RECOVERY.md` on
@@ -32,7 +32,13 @@
   Phase 13's copied 35 (base `808c4690` has 36) → fixed to 36, re-run 5/5 PASS (pre-freeze note in AMENDMENTS.md). PD pool
   dataset identity PASS; sanitizer memcheck smoke 0 errors (33 + 32 pool subjects, 16 cooled, identical). Every pre-check
   output is in the session scratchpad (`pre/`, `precheck-byproducts/`), none in `results/`.
-- **Next:** commit; freeze (`python3 -I tools/gpu-phase14/protocol-freeze.py`) and commit it; the campaign chain
-  (`tools/gpu-phase14/launch-slice.sh p14chain-final <abs log> -- /usr/bin/env START=1 /bin/bash
-  research/gpu-phase14/chains/final.sh`, ≈ 9 h, ≥ 160 GiB free; resumable with START=<step>); the record; post-record
-  checks; merge into `main`.
+- **FROZEN** 2026-12-07T18:17:26Z: `research/gpu-phase14/results/protocol-freeze.json` sha256
+  `e89088309f9d33707c59efee6cef4c9ac01aec80fe8c2c6568becc9c7c869899` (source commit `13311eea`; freeze commit `05330f03`).
+- **RUNNING (since 2026-12-07T18:17:32Z):** the campaign chain, systemd user unit `p14chain-final` (gpup14.slice, training-only
+  sandbox), command `tools/gpu-phase14/launch-slice.sh p14chain-final <log> -- /usr/bin/env START=1 /bin/bash
+  research/gpu-phase14/chains/final.sh`, log `research/gpu-phase14/results/logs/chain-final.log` (git-ignored; per-step logs
+  `results/logs/final/`). Finished cleanly when the log ends with the chain's completion line and the unit is inactive;
+  a failed step prints `FAILED: <step>` (resume after a fix with `START=<step number>`; a step's jobs refuse recreation).
+  Never edit `chains/*.sh` while it runs (bash reads scripts incrementally).
+- **Next:** after the chain: `accept.ts` (writes the record), commit; post-record checks (verify-acceptance --rebuild
+  --device; live gates); docs; out-of-band pin; archives; merge into `main`.
