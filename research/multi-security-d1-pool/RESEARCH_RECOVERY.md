@@ -1,9 +1,9 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C IN PROGRESS (INCOMPLETE: delivery); A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C COMPLETE; A04B, A04, A03, A02, A01 records below
 
 ## Top screen (assignment 04C)
 
-- **Updated:** 2026-12-07T12:45:53Z (clock, UTC). **Status: INCOMPLETE — every stage complete and sealed; deliverables written;
-  commit/push/ZIP in progress.** Brief `assignment04c/brief/BRIEF.md` (sha256
+- **Updated:** 2026-12-07T12:46:52Z (clock, UTC). **Status: COMPLETE** — assignment 04C (chronological failure diagnosis and causal
+  pooled selection). Brief `assignment04c/brief/BRIEF.md` (sha256
   `3c7b75afcf7ead319cd9d677b83087f76f7735c97f548cc58334d4d6a891ce6a`, 178 lines + final line, read in full to "Complete A04C
   only, hand off the verified evidence, and stop."). NON-OFFICIAL CPU diagnostic; 0 official evaluations; COPX denylisted;
   A04E cancelled; no search. **Nothing is running** (`msd1a04c-*` units inactive).
@@ -22,7 +22,16 @@
   Code `src/multi-security-d1-pool-a04c/` (7 tests), tools `tools/multi-security-d1-pool/a04c/`.
 - **Final checks:** `final_checks.py` all OK; tests 7/7; policy 11/11; tsc 0; eslint 0; preflight PASS; seal-protect exit 0
   (1,670 protected, 0 differences); Phase 13 VERIFIED (binary, device; record = pin `50f66897…`); 260.5 GiB free.
-- **Next command:** commit, push, `bash tools/multi-security-d1-pool/a04c/bundle.sh <empty dir> <commit>`, verify, record.
+- **Delivery:** deliverables commit `6fa2b5e218e91785e5a2946967775bb3c2899545`, pushed fast-forward `0606b694..6fa2b5e2`
+  (`git ls-remote` equal). **Handoff ZIP** `assignment04c/bundle/multi-security-d1-pool-assignment04c-handoff.zip` (absolute
+  path `/home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment04c/bundle/multi-security-d1-pool-assignment04c-handoff.zip`),
+  9,313,411 bytes, sha256 `3c890736b313a84e963a3165a3da8f63feb8469f96025d5cf0b8d609618f7f63`, built 2026-12-07T12:46:29Z from
+  `6fa2b5e2` by `tools/multi-security-d1-pool/a04c/bundle.sh`: IDENTITY.txt, CHECKSUMS.sha256 (113 files), EXCLUSIONS.txt (the
+  411 read-only inputs (DOOR_PINS.json is included) and 24 door files with bytes and sha256; licensed data; gb13; run logs); `unzip -t` clean; both
+  checksum lists verified on two fresh extractions. The bundle commit (ZIP + this checkpoint) follows `6fa2b5e2`.
+- **Next command:** none (complete). Re-verify: `python3 -I tools/multi-security-d1-pool/a04c/final_checks.py $PWD`;
+  `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types src/multi-security-d1-pool-a04c/main.ts verify`.
+  **Stop here:** A04D, SD01–SD05, A05 and later need the owner's briefs; decisions D1–D7 in `assignment04c/NEXT.md` §2.
 - **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19/D21/D23/D24 only); ≤ 5 books; COPX refused before any
   data access; never rerun or modify sealed A01–A04C records; never merge into `main`; stop after the A04C handoff (no
   A04D/SD/A05).
