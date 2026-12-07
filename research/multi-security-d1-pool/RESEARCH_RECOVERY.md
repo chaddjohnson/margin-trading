@@ -1,4 +1,27 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04B COMPLETE; A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C IN PROGRESS (INCOMPLETE); A04B, A04, A03, A02, A01 records below
+
+## Top screen (assignment 04C)
+
+- **Updated:** 2026-12-07T12:19:34Z (clock, UTC). **Status: INCOMPLETE — pre-freeze** (protocol, manifest, adoption, code and tests
+  written; preflight PASS; pilot done; freeze next). Brief `assignment04c/brief/BRIEF.md` (sha256
+  `3c7b75afcf7ead319cd9d677b83087f76f7735c97f548cc58334d4d6a891ce6a`, 178 lines + final line, read in full to "Complete A04C
+  only, hand off the verified evidence, and stop."). NON-OFFICIAL CPU diagnostic (GPU_POLICY_PURPOSE=diagnostic); 0 official
+  evaluations; COPX denylisted (owner decision); A04E cancelled; no search.
+- **Start state (2026-12-07T11:54:25Z):** branch `research/multi-security-d1-pool` at `0606b694` = origin; `main` `808c4690`
+  already an ancestor (no merge needed); 260.6 GiB free; nothing running (strategy-lab service only). Evidence
+  `assignment04c/evidence/start/`. Standard 5.0.0 `68487de7…` re-read in full 11:54:33Z → 11:54:46Z.
+- **Authority:** `assignment04c/PROTOCOL.md` (MSD1-A04C 1.0.0; sha256 in the freeze), `MANIFEST.json`, `STANDARD_ADOPTION.json`
+  (scope diagnostic; DP1 risk caps, DP2 door-file pins), `AMENDMENTS.md` (none; pre-freeze corrections disclosed).
+- **Stages:** P pilot complete (18 replays: identity with A03/A04 sealed fold records bit-exact, 0.08–0.43 s per replay);
+  freeze → B0 (198) → T (2,686, per cutoff) → select (sealed, committed) → O (≤ 675) → F (168) → N10 (180) → R (30) → chain
+  → audit → analysis → reports → ZIP. Budget ≤ 5,000 replays / 8 h (ledger `assignment04c/results/ledger.jsonl`).
+- **Commands:** `assignment04c/RUN_COMMANDS.md`. Code `src/multi-security-d1-pool-a04c/` (7 tests), tools
+  `tools/multi-security-d1-pool/a04c/`.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19/D21/D23/D24 only); ≤ 5 books; COPX refused before any
+  data access; never rerun or modify sealed A01–A04B records; sealed A04C records refuse reruns; never merge into `main`;
+  stop after the A04C handoff (no A04D/SD/A05).
+
+## Assignment 04B record (COMPLETE)
 
 ## Top screen (assignment 04B)
 
