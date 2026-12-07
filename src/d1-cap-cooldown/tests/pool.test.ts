@@ -200,50 +200,50 @@ interface T {
 
 // A two-symbol door (AAA, BBB) on the given dates; books built from T specs
 const harness = (dates: string[]) => {
-  const door = fixturePoolDoorOf(`a04d-${dates[0]}-${dates.length}`, { AAA: sessionsOf(dates), BBB: sessionsOf(dates) }, [
-    'AAA',
-    'BBB'
-  ]);
+  const door = fixturePoolDoorOf(
+    `a04d-${dates[0]}-${dates.length}`,
+    { AAA: sessionsOf(dates), BBB: sessionsOf(dates) },
+    ['AAA', 'BBB']
+  );
   const ds = door.sym.AAA!.ds;
-  const timeAt = (s: number, k: number) => (k >= ds.sBarCount[s]! ? ds.sCloseTime[s]! : ds.bTime[ds.sBarStart[s]! + k]!);
+  const timeAt = (s: number, k: number) =>
+    k >= ds.sBarCount[s]! ? ds.sCloseTime[s]! : ds.bTime[ds.sBarStart[s]! + k]!;
   const book = (b: string, ts: T[]): VBookN => ({
     book: b,
     key: b,
-    trades: ts.map(
-      (x): VTradeN => ({
-        book: b,
-        id: x.id,
-        kind: 'deep',
-        dS: x.dS,
-        dT: timeAt(x.dS, x.dK),
-        dPrice: 100,
-        eS: x.dS,
-        eK: x.dK + 1,
-        eT: timeAt(x.dS, x.dK + 1),
-        eRaw: 100,
-        ePrice: 100.05,
-        fills: [
-          ...(x.partial
-            ? [
-                {
-                  s: x.partial.s,
-                  k: x.partial.k,
-                  t: timeAt(x.partial.s, x.partial.k),
-                  raw: 100,
-                  price: 99.95,
-                  partial: true,
-                  f: x.partial.f,
-                  reason: 'trailing stop'
-                }
-              ]
-            : []),
-          { s: x.xS, k: x.xK, t: timeAt(x.xS, x.xK), raw: 100, price: 99.95, partial: false, f: 1, reason: x.reason }
-        ],
-        open: false,
-        vNet: 0,
-        vInterest: 0
-      })
-    ),
+    trades: ts.map((x): VTradeN => ({
+      book: b,
+      id: x.id,
+      kind: 'deep',
+      dS: x.dS,
+      dT: timeAt(x.dS, x.dK),
+      dPrice: 100,
+      eS: x.dS,
+      eK: x.dK + 1,
+      eT: timeAt(x.dS, x.dK + 1),
+      eRaw: 100,
+      ePrice: 100.05,
+      fills: [
+        ...(x.partial
+          ? [
+              {
+                s: x.partial.s,
+                k: x.partial.k,
+                t: timeAt(x.partial.s, x.partial.k),
+                raw: 100,
+                price: 99.95,
+                partial: true,
+                f: x.partial.f,
+                reason: 'trailing stop'
+              }
+            ]
+          : []),
+        { s: x.xS, k: x.xK, t: timeAt(x.xS, x.xK), raw: 100, price: 99.95, partial: false, f: 1, reason: x.reason }
+      ],
+      open: false,
+      vNet: 0,
+      vInterest: 0
+    })),
     signals: ts.length,
     firstDecision: null,
     endIndex: dates.length - 1,
@@ -502,7 +502,9 @@ describe('real D1 books on synthetic pool doors', () => {
         const ids = bookIdsOf(c.topology);
         const days = [3, 5, 10, 20][i % 4]!;
         const cap = capAll(ids, days);
-        const cd = Object.fromEntries(ids.filter((_, j) => (i + j) % 3 !== 2).map((b, j) => [b, [1, 2, 3, 5, 10][(i + j) % 5]!]));
+        const cd = Object.fromEntries(
+          ids.filter((_, j) => (i + j) % 3 !== 2).map((b, j) => [b, [1, 2, 3, 5, 10][(i + j) % 5]!])
+        );
         const capOnly = canonicalCandidate({ ...c, cap });
         const on = canonicalCandidate({ ...c, cap, cooldown: cdOf(cd) });
 
@@ -514,7 +516,9 @@ describe('real D1 books on synthetic pool doors', () => {
 
         refusedTotal += w.refused;
         // removal oracle: the same books without the cooldown-refused trades, replayed cap-only (no cooldown)
-        const blocked = new Set(x.result.funding.filter((f) => f.reason === COOLDOWN_REASON).map((f) => `${f.book}#${f.trade}`));
+        const blocked = new Set(
+          x.result.funding.filter((f) => f.reason === COOLDOWN_REASON).map((f) => `${f.book}#${f.trade}`)
+        );
         const books = x.books.map((b) => ({ ...b, trades: b.trades.filter((t) => !blocked.has(`${b.book}#${t.id}`)) }));
         const y = runPoolN(datasetsOfPool(door), books, d1PoolSpec(on.topology), {
           detail: true,

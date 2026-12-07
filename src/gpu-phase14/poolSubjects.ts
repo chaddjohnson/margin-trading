@@ -151,7 +151,8 @@ export const cooldownOfMode = (
     for (const b of capped) books[b] = { mode: 'on', sessions: n };
   } else if (mode === 'single') books[capped[rng.int(capped.length)]!] = { mode: 'on', sessions: grid() };
   else if (mode === 'first') books[capped[0]!] = { mode: 'on', sessions: sessions() };
-  else for (const b of capped) if (mode === 'all' || rng.next() >= 0.35) books[b] = { mode: 'on', sessions: sessions() };
+  else
+    for (const b of capped) if (mode === 'all' || rng.next() >= 0.35) books[b] = { mode: 'on', sessions: sessions() };
   return Object.keys(books).length ? { version: 1, books } : null;
 };
 

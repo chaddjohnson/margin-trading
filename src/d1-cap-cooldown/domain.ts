@@ -29,9 +29,7 @@ export const COOLDOWN_DOMAIN_VERSION = 1 as const;
 export const A04D_COOLDOWN_GRID = [1, 2, 3, 5, 10] as const;
 
 export type BookCooldownMode =
-  | { mode: 'off' }
-  | { mode: 'fixed'; sessions: number }
-  | { mode: 'search'; allowOff: boolean; sessions: number[] };
+  { mode: 'off' } | { mode: 'fixed'; sessions: number } | { mode: 'search'; allowOff: boolean; sessions: number[] };
 
 export interface CooldownDomainOf {
   version: typeof COOLDOWN_DOMAIN_VERSION;
@@ -143,7 +141,10 @@ export const fixedCooldownDomain = (cd: CooldownConfigOf | null): CooldownDomain
     ? {
         version: COOLDOWN_DOMAIN_VERSION,
         books: Object.fromEntries(
-          Object.entries(cd.books).map(([b, v]) => [b, { mode: 'fixed', sessions: (v as { sessions: number }).sessions }])
+          Object.entries(cd.books).map(([b, v]) => [
+            b,
+            { mode: 'fixed', sessions: (v as { sessions: number }).sessions }
+          ])
         )
       }
     : null;
@@ -300,8 +301,7 @@ export const capCooldownDomainCount = (
     const capOff = m.mode === 'search' && m.allowOff ? 1 : 0;
     const capOnValues = m.mode === 'fixed' ? 1 : m.days.length;
     const x = c?.books[b];
-    const cdChoices =
-      !x || x.mode === 'off' ? 1 : x.mode === 'fixed' ? 1 : x.sessions.length + (x.allowOff ? 1 : 0);
+    const cdChoices = !x || x.mode === 'off' ? 1 : x.mode === 'fixed' ? 1 : x.sessions.length + (x.allowOff ? 1 : 0);
 
     n *= capOff + capOnValues * cdChoices;
   }

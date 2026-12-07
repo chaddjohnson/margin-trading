@@ -52,7 +52,13 @@ export interface Window {
 export const windowsOf = (x: CdRun, cooldown: Record<string, number>): Window[] =>
   x.result.lots
     .filter((l) => !l.open && l.fills.at(-1)!.reason === CAP_REASON && cooldown[l.book] !== undefined)
-    .map((l) => ({ book: l.book, s: l.fills.at(-1)!.s, t: l.fills.at(-1)!.t, until: l.fills.at(-1)!.s + cooldown[l.book]!, lotNet: l.net }));
+    .map((l) => ({
+      book: l.book,
+      s: l.fills.at(-1)!.s,
+      t: l.fills.at(-1)!.t,
+      until: l.fills.at(-1)!.s + cooldown[l.book]!,
+      lotNet: l.net
+    }));
 
 // the window of a decision: the latest window of the same book armed strictly before the decision instant (decisions
 // precede same-instant exits)
@@ -77,7 +83,9 @@ export const windowViolations = (x: CdRun, cooldown: Record<string, number>): st
 };
 
 const cdOf = (c: PoolCandidate) =>
-  Object.fromEntries(Object.entries(c.cooldown?.books ?? {}).map(([b, v]) => [b, (v as { sessions: number }).sessions]));
+  Object.fromEntries(
+    Object.entries(c.cooldown?.books ?? {}).map(([b, v]) => [b, (v as { sessions: number }).sessions])
+  );
 
 // ----- the class predicates (true = the run shows the event) -----
 type Pred = (x: CdRun, door: PoolDoor, c: PoolCandidate) => boolean;
@@ -130,16 +138,26 @@ export const CLASSES: Record<string, { pred: Pred; optional?: boolean }> = {
   },
   'early-close-inside-window': {
     pred: (x, d, c) =>
-      W(x, c).some((w) => refusalsIn(x, w).some((f) => Array.from({ length: f.s - w.s + 1 }, (_, i) => w.s + i).some((s) => earlyClose(d, s))))
+      W(x, c).some((w) =>
+        refusalsIn(x, w).some((f) =>
+          Array.from({ length: f.s - w.s + 1 }, (_, i) => w.s + i).some((s) => earlyClose(d, s))
+        )
+      )
   },
   'one-minute-session-inside-window': {
     pred: (x, d, c) =>
-      W(x, c).some((w) => refusalsIn(x, w).some((f) => Array.from({ length: f.s - w.s + 1 }, (_, i) => w.s + i).some((s) => oneMinute(d, s))))
+      W(x, c).some((w) =>
+        refusalsIn(x, w).some((f) =>
+          Array.from({ length: f.s - w.s + 1 }, (_, i) => w.s + i).some((s) => oneMinute(d, s))
+        )
+      )
   },
   'window-past-door-end': { pred: (x, d, c) => W(x, c).some((w) => w.until - 1 > d.sessions - 1) },
   'other-book-granted-inside-window': {
     pred: (x, _d, c) =>
-      W(x, c).some((w) => x.result.funding.some((f) => f.book !== w.book && f.outcome === 'granted' && f.t > w.t && f.s < w.until))
+      W(x, c).some((w) =>
+        x.result.funding.some((f) => f.book !== w.book && f.outcome === 'granted' && f.t > w.t && f.s < w.until)
+      )
   },
   'refusal-while-slot-occupied': {
     pred: (x, _d, c) => W(x, c).some((w) => refusalsIn(x, w).some((f) => f.occupantBook !== null))
@@ -149,17 +167,22 @@ export const CLASSES: Record<string, { pred: Pred; optional?: boolean }> = {
       const cd = cdOf(c);
       const fu = funded(x);
 
-      return x.books.some((b) =>
-        cd[b.book] !== undefined &&
-        b.trades.some((t, i) => {
-          const f = t.fills.at(-1);
-          const next = b.trades[i + 1];
+      return x.books.some(
+        (b) =>
+          cd[b.book] !== undefined &&
+          b.trades.some((t, i) => {
+            const f = t.fills.at(-1);
+            const next = b.trades[i + 1];
 
-          return (
-            !!f && f.reason === CAP_REASON && !fu.has(`${b.book}#${t.id}`) && !!next && next.dS < f.s + cd[b.book]! &&
-            x.result.funding.some((r) => r.book === b.book && r.trade === next.id && r.reason !== COOLDOWN_REASON)
-          );
-        })
+            return (
+              !!f &&
+              f.reason === CAP_REASON &&
+              !fu.has(`${b.book}#${t.id}`) &&
+              !!next &&
+              next.dS < f.s + cd[b.book]! &&
+              x.result.funding.some((r) => r.book === b.book && r.trade === next.id && r.reason !== COOLDOWN_REASON)
+            );
+          })
       );
     }
   },
@@ -174,7 +197,12 @@ export const CLASSES: Record<string, { pred: Pred; optional?: boolean }> = {
         const next = b.trades[b.trades.findIndex((t) => t.id === l.trade.id) + 1];
 
         return (
-          !l.open && n !== undefined && !!f && f.reason !== CAP_REASON && !!next && next.dS < f.s + n &&
+          !l.open &&
+          n !== undefined &&
+          !!f &&
+          f.reason !== CAP_REASON &&
+          !!next &&
+          next.dS < f.s + n &&
           x.result.funding.some((r) => r.book === l.book && r.trade === next.id && r.outcome === 'granted')
         );
       });
@@ -185,13 +213,20 @@ export const CLASSES: Record<string, { pred: Pred; optional?: boolean }> = {
   },
   'blackout-inside-window': {
     pred: (x, _d, c) =>
-      W(x, c).some((w) => x.result.funding.some((f) => f.book === w.book && f.reason === 'blackout' && f.t > w.t && f.s < w.until))
+      W(x, c).some((w) =>
+        x.result.funding.some((f) => f.book === w.book && f.reason === 'blackout' && f.t > w.t && f.s < w.until)
+      )
   },
   'decision-at-funded-cap-exit-instant': {
     pred: (x, _d, c) =>
-      W(x, c).some((w) => x.result.funding.some((f) => f.book !== w.book && f.t === w.t && f.reason === 'slot occupied'))
+      W(x, c).some((w) =>
+        x.result.funding.some((f) => f.book !== w.book && f.t === w.t && f.reason === 'slot occupied')
+      )
   },
-  'refusal-in-cap-exit-session': { pred: (x, _d, c) => W(x, c).some((w) => refusalsIn(x, w).some((f) => f.s === w.s)), optional: true }
+  'refusal-in-cap-exit-session': {
+    pred: (x, _d, c) => W(x, c).some((w) => refusalsIn(x, w).some((f) => f.s === w.s)),
+    optional: true
+  }
 };
 
 // The deterministic enumeration: seeds 0 … 47 of the fixture family (sizes 2 and 3, 160 sessions), 16 subjects per door
@@ -212,7 +247,12 @@ export const cooldownScenarios = (): { scenarios: CdScenario[]; missing: string[
       const at = (q: number) => door.dates[Math.floor(q * (door.sessions - 1))]!;
       const optionSets: Record<string, PoolEvalOptions> = {
         base: {},
-        blackout: { blackouts: [{ first: at(0.3), last: at(0.36) }, { first: at(0.6), last: at(0.66) }] }
+        blackout: {
+          blackouts: [
+            { first: at(0.3), last: at(0.36) },
+            { first: at(0.6), last: at(0.66) }
+          ]
+        }
       };
 
       for (const [i, s] of randomPoolSubjects(t, 16, `CDB-${seed}-${n}`, 'mixed').entries())
@@ -249,7 +289,10 @@ export const cooldownScenarios = (): { scenarios: CdScenario[]; missing: string[
   // the instant of AAA's funded cap exit, Tue 09:31) with a cooldown on AAA: a decision at a funded cap-exit instant is
   // rare in seeded data (GPU Phase 13 counted 3 in 105,612 capped evaluations), so it is planted by hand
   for (const base of capScenarios().filter((x) => x.name === 'same-instant-refused')) {
-    const cand = canonicalCandidate({ ...base.cand, cooldown: { version: 1, books: { 'D1:AAA': { mode: 'on', sessions: 2 } } } });
+    const cand = canonicalCandidate({
+      ...base.cand,
+      cooldown: { version: 1, books: { 'D1:AAA': { mode: 'on', sessions: 2 } } }
+    });
     const name = 'decision-at-funded-cap-exit-instant';
 
     try {
@@ -259,7 +302,8 @@ export const cooldownScenarios = (): { scenarios: CdScenario[]; missing: string[
       if (!found.has(name) && CLASSES[name]!.pred(x, base.door, cand))
         found.set(name, {
           name,
-          source: "the cap census's hand-built two-symbol door 'same-instant-refused' (AAA capped at 4 days, BBB deciding at AAA's cap-exit instant) with a 2-session cooldown on AAA",
+          source:
+            "the cap census's hand-built two-symbol door 'same-instant-refused' (AAA capped at 4 days, BBB deciding at AAA's cap-exit instant) with a 2-session cooldown on AAA",
           door: base.door,
           cand,
           options: base.options
@@ -269,7 +313,9 @@ export const cooldownScenarios = (): { scenarios: CdScenario[]; missing: string[
     }
   }
   return {
-    scenarios: Object.keys(CLASSES).filter((k) => found.has(k)).map((k) => found.get(k)!),
+    scenarios: Object.keys(CLASSES)
+      .filter((k) => found.has(k))
+      .map((k) => found.get(k)!),
     missing: Object.keys(CLASSES).filter((k) => !found.has(k)),
     searched
   };
@@ -292,7 +338,11 @@ export const expiryTwin = (sc: CdScenario, x: CdRun): { twin: CdScenario; book: 
     const books = { ...sc.cand.cooldown!.books, [w.book]: { mode: 'on' as const, sessions: cd[w.book]! + 1 } };
 
     return {
-      twin: { ...sc, name: `${sc.name}-twin-N+1`, cand: canonicalCandidate({ ...sc.cand, cooldown: { version: 1, books } }) },
+      twin: {
+        ...sc,
+        name: `${sc.name}-twin-N+1`,
+        cand: canonicalCandidate({ ...sc.cand, cooldown: { version: 1, books } })
+      },
       book: w.book,
       trade: f.trade
     };

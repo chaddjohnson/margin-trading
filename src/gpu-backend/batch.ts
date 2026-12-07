@@ -1240,7 +1240,8 @@ const decodePoolRange = (
 
     if (cand.cooldown) {
       cooldownRefused = {};
-      for (const [j, b] of ids.entries()) if (cand.cooldown.books[b]) cooldownRefused[b] = i32(a + CO.cdRefused! + j * 4);
+      for (const [j, b] of ids.entries())
+        if (cand.cooldown.books[b]) cooldownRefused[b] = i32(a + CO.cdRefused! + j * 4);
 
       const total = Object.values(cooldownRefused).reduce((u, x) => u + x, 0);
 

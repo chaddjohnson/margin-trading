@@ -106,7 +106,9 @@ describe('genes: conditional on the cap; decode → encode identity', () => {
   it('cooldown genes follow the cap genes; fixed books carry none', () => {
     const d = withCd(CAP, CD);
     const g = poolGenes(d);
-    const names = g.filter((x) => x.name.startsWith('cap.') || x.name.startsWith('cd.')).map((x) => `${x.book}.${x.name}`);
+    const names = g
+      .filter((x) => x.name.startsWith('cap.') || x.name.startsWith('cd.'))
+      .map((x) => `${x.book}.${x.name}`);
 
     assert.deepEqual(names, [
       'D1:AAA.cap.on',
@@ -197,7 +199,10 @@ describe('genes: conditional on the cap; decode → encode identity', () => {
       () =>
         encodePoolGenes(d, {
           ...capped,
-          cooldown: { version: 1, books: { 'D1:AAA': { mode: 'on', sessions: 1 }, 'D1:BBB': { mode: 'on', sessions: 1 } } }
+          cooldown: {
+            version: 1,
+            books: { 'D1:AAA': { mode: 'on', sessions: 1 }, 'D1:BBB': { mode: 'on', sessions: 1 } }
+          }
         }),
       /fixed cooldown/
     );
@@ -207,7 +212,12 @@ describe('genes: conditional on the cap; decode → encode identity', () => {
   });
 
   it('the joint (cap, cooldown) count equals an enumeration of the distinct candidates', () => {
-    const fixed = fixedPoolDomain(decodePoolGenes(base(), samplePoolGenes(base(), Rng.from('a04d-cooldown-domain-test', 11))), null, CAP, CD);
+    const fixed = fixedPoolDomain(
+      decodePoolGenes(base(), samplePoolGenes(base(), Rng.from('a04d-cooldown-domain-test', 11))),
+      null,
+      CAP,
+      CD
+    );
     const genes = poolGenes(fixed);
     const n = genes.reduce((a, x) => a * x.levels, 1);
     const distinct = new Set<string>();
@@ -229,7 +239,12 @@ describe('genes: conditional on the cap; decode → encode identity', () => {
   });
 
   it("neighbours: the sessions gene moves only while the book's cap and cooldown are ON", () => {
-    const fixed = fixedPoolDomain(decodePoolGenes(base(), samplePoolGenes(base(), Rng.from('a04d-cooldown-domain-test', 12))), null, CAP, CD);
+    const fixed = fixedPoolDomain(
+      decodePoolGenes(base(), samplePoolGenes(base(), Rng.from('a04d-cooldown-domain-test', 12))),
+      null,
+      CAP,
+      CD
+    );
     const genes = poolGenes(fixed);
     const at = (book: string, name: string) => genes.findIndex((x) => x.book === book && x.name === name);
     const g = samplePoolGenes(fixed, Rng.from('a04d-cooldown-domain-test', 5));

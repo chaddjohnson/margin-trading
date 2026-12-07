@@ -58,7 +58,8 @@ export const bookCooldownErrors = (book: string, c: unknown): string[] => {
   const e: string[] = [];
 
   if (c.mode === 'off') {
-    for (const k of Object.keys(c)) if (k !== 'mode') e.push(`${at}: unknown key "${k}" (an OFF cooldown has no parameter)`);
+    for (const k of Object.keys(c))
+      if (k !== 'mode') e.push(`${at}: unknown key "${k}" (an OFF cooldown has no parameter)`);
   } else if (c.mode === 'on') {
     for (const k of Object.keys(c)) if (k !== 'mode' && k !== 'sessions') e.push(`${at}: unknown key "${k}"`);
     e.push(...cooldownSessionsErrors(at, c.sessions));
@@ -108,8 +109,7 @@ export const cooldownCapErrors = (cd: CooldownConfigOf | null, cap: CapConfigOf 
   Object.keys(cd?.books ?? {})
     .filter((b) => cap?.books[b]?.mode !== 'on')
     .map(
-      (b) =>
-        `cooldown.books["${b}"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)`
+      (b) => `cooldown.books["${b}"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)`
     );
 
 // The book's cooldown in sessions, or null (OFF); `c` must be canonical

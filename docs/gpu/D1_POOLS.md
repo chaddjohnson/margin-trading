@@ -223,3 +223,49 @@ candidates, 280 of 280 records and envelopes). Each escalation costs an extra de
 **Adopting it:** as §4, with the cap in the candidate or domain and the Phase 13 record verified after merging `main`.
 A cap is a strategy change: a study adopts it only through its own protocol (which books, which days, OFF as the matched
 baseline) and the user's authorization; nothing in an existing study changes by merging `main`.
+
+## 9. The optional post-cap reentry cooldown per book (GPU Phase 14)
+
+**Rule** (CPU reference: the allocator `runPoolN`'s `cooldown` option, `src/d1-pools/pool.ts`, configured by
+`src/d1-cap-cooldown/`; CUDA: the one `poolCore` in `gb_pool.cuh`; contract frozen in
+`research/multi-security-d1-pool/assignment04d/FEATURE_CONTRACT.md` and copied to `research/gpu-phase14/FEATURE_CONTRACT.md`):
+
+- **An allocator rule, not a book rule.** The virtual books, their cache keys and every exit are unchanged; only funding
+  eligibility changes.
+- **Trigger:** a FUNDED exit fill of book b whose canonical reason is `'unconditional maximum hold'` (the §8 cap exit; GPU
+  reason `RS_CAP`), profitable or losing. A virtual-only cap exit and every other reason (trailing, protective, emergency,
+  gap variants, buffered loss, the conditional `maximum hold`) never arm it; an at-open decision that takes precedence over
+  a due cap keeps its reason and arms nothing.
+- **Window:** a cap exit on session index S with N sessions refuses every later decision of b with decision session < S + N
+  (S counts as session 1; eligibility resumes at the open of S + N). Sessions are the pool door's common calendar: weekends
+  and holidays are not sessions; an early close is one.
+- **Refusal:** reason `'post-cap cooldown'` (GPU funding refusal code `R_COOLDOWN` 5), tested after the blackout and before
+  the occupied slot; never queued or resurrected; the slot is free for other books at once; decisions precede same-instant
+  exits (unchanged). The emergency restriction (a book rule) and the cooldown (an allocator rule) are independent.
+- **Requires the cap:** a cooldown on a book whose cap is OFF is refused (configuration, domain, encoder, server).
+
+**Configuration:** `cooldown: { version: 1, books: { 'D1:<SYM>': { mode: 'on', sessions: N } | { mode: 'off' } } }` on the
+`PoolCandidate`, N an integer in 1 … 252. OFF is never serialized: a candidate without an ON book has no `cooldown` key, and a
+book's identity entry gains `cooldown: N` (after `cap`) only when ON, so OFF never changes an identity, key or record.
+
+**Record:** a cooled candidate's compact record adds `cooldown: { 'D1:<SYM>': { sessions, refused } }` (the book's decisions
+refused by the cooldown; the arming count equals `cap[book].funded`); the pooled result's per-reason `refusals` gains
+`'post-cap cooldown'`; the detail funding log carries the reason with its occupant (so binding and non-binding refusals are
+distinguishable).
+
+**Search domain** (`src/d1-cap-cooldown/domain.ts`): the pool domain's optional `cooldown: { version: 1, books: { 'D1:<SYM>':
+{ mode: 'off' } | { mode: 'fixed', sessions } | { mode: 'search', allowOff, sessions: [N1 < … < Nk] } } }`, appended after the
+cap genes; a non-OFF cooldown mode needs the book's cap domain non-OFF. The genes are CONDITIONAL on the book's decoded cap
+(inactive, level 0, while it is OFF; the `sessions` gene inactive while the cooldown's own `on` gene is 0); a fixed cooldown
+applies whenever the cap is ON. `A04D_COOLDOWN_GRID` = 1, 2, 3, 5, 10 is MSD1 A04D's research domain.
+
+**Wire and capability:** protocol v8; `GbPoolIn` and `GbPoolOut` grow from 896 to 928 bytes (`cooldown[5]` and
+`cdRefused[5]` with padding appended; every legacy struct unchanged); feature bit `D1_CAP_COOLDOWN` (43). `d1PoolDomain`
+derives the bit with the encoder's `poolCooldownFeature`. The official gate refuses a pool domain that reaches the bit unless
+the record in force carries `poolCapability.capCooldown = { kind: 'post-cap reentry cooldown', version: 1, minSessions: 1,
+maxSessions: 252, unit: 'exchange trading sessions', trigger: 'funded unconditional maximum hold exit', modes: ['off',
+'fixed', 'search'], requires: 'holdCap', topologies: 'd1-only pools' }` together with `holdCap`; every earlier record lacks it.
+
+**Adopting it:** as §4 and §8, with the cooldown in the candidate or domain and the Phase 14 record verified after merging
+`main`. A cooldown is a strategy change: a study adopts it only through its own protocol (which books, which sessions, the
+cap-only arm as the matched baseline) and the user's authorization; nothing in an existing study changes by merging `main`.

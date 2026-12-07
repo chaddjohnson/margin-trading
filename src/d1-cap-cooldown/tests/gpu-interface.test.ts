@@ -21,7 +21,10 @@ const door = poolFixtureDoor(5, { n: 4, sessions: 120 });
 const t = topologyOf(door.symbols);
 const ids = bookIdsOf(t);
 const subjects = randomPoolSubjects(t, 6, 'A04D-GPU-IF', 'mixed');
-const capAll = { version: 1 as const, books: Object.fromEntries(ids.map((b) => [b, { mode: 'on' as const, days: 10 }])) };
+const capAll = {
+  version: 1 as const,
+  books: Object.fromEntries(ids.map((b) => [b, { mode: 'on' as const, days: 10 }]))
+};
 const task = (pool: unknown) => ({ k: 'x', pool: pool as never, options: {}, detail: false });
 const cdAt = (j: number) => PoolIn.offsets.cooldown! + 4 * j;
 
@@ -42,7 +45,11 @@ test('an OFF candidate encodes the same bytes whatever the OFF form (absent, nul
 
       assert.equal(ref.features & FEATURE.D1_CAP_COOLDOWN, 0n);
       for (let j = 0; j < 5; j++) assert.equal(ref.bytes.readInt32LE(cdAt(j)), 0);
-      for (const cooldown of [null, { version: 1, books: {} }, { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'off' }])) }]) {
+      for (const cooldown of [
+        null,
+        { version: 1, books: {} },
+        { version: 1, books: Object.fromEntries(ids.map((b) => [b, { mode: 'off' }])) }
+      ]) {
         const e = encodePoolTask(door, task({ ...s.cand, cap, cooldown }), 0, 0);
 
         assert.ok(e.bytes.equals(ref.bytes));
@@ -53,7 +60,11 @@ test('an OFF candidate encodes the same bytes whatever the OFF form (absent, nul
 
 test("a cooled book's sessions land in its slot with the capability bit; the other slots stay 0", () => {
   for (const [j, b] of ids.entries()) {
-    const c = canonicalCandidate({ ...subjects[0]!.cand, cap: capAll, cooldown: { version: 1, books: { [b]: { mode: 'on', sessions: j + 2 } } } });
+    const c = canonicalCandidate({
+      ...subjects[0]!.cand,
+      cap: capAll,
+      cooldown: { version: 1, books: { [b]: { mode: 'on', sessions: j + 2 } } }
+    });
     const e = encodePoolTask(door, task(c), 0, 0);
 
     assert.ok((e.features & FEATURE.D1_CAP_COOLDOWN) !== 0n);
@@ -67,10 +78,25 @@ test("a cooled book's sessions land in its slot with the capability bit; the oth
 
 test('the domain capability is derived by encoding: the cooldown bit only when a cooldown is reachable', () => {
   const base = searchPoolDomain(t, 'mixed');
-  const cap = { version: 1, books: { [ids[0]!]: { mode: 'search', allowOff: true, days: [5, 30] }, [ids[1]!]: { mode: 'fixed', days: 30 } } };
+  const cap = {
+    version: 1,
+    books: { [ids[0]!]: { mode: 'search', allowOff: true, days: [5, 30] }, [ids[1]!]: { mode: 'fixed', days: 30 } }
+  };
   const none = d1PoolDomain(canonicalPoolDomain({ ...base, cap }));
-  const fixed = d1PoolDomain(canonicalPoolDomain({ ...base, cap, cooldown: { version: 1, books: { [ids[1]!]: { mode: 'fixed', sessions: 2 } } } }));
-  const search = d1PoolDomain(canonicalPoolDomain({ ...base, cap, cooldown: { version: 1, books: { [ids[0]!]: { mode: 'search', allowOff: true, sessions: [1, 10] } } } }));
+  const fixed = d1PoolDomain(
+    canonicalPoolDomain({
+      ...base,
+      cap,
+      cooldown: { version: 1, books: { [ids[1]!]: { mode: 'fixed', sessions: 2 } } }
+    })
+  );
+  const search = d1PoolDomain(
+    canonicalPoolDomain({
+      ...base,
+      cap,
+      cooldown: { version: 1, books: { [ids[0]!]: { mode: 'search', allowOff: true, sessions: [1, 10] } } }
+    })
+  );
 
   assert.equal(none.features & FEATURE.D1_CAP_COOLDOWN, 0n);
   assert.ok((fixed.features & FEATURE.D1_CAP_COOLDOWN) !== 0n);
@@ -79,15 +105,44 @@ test('the domain capability is derived by encoding: the cooldown bit only when a
 });
 
 test("the record's explicit capCooldown decides a cooldown-reaching domain; it requires holdCap", () => {
-  const pc = { kind: 'd1-only shared-capital pool', maxBooks: 5, sizes: [1, 2, 3, 4, 5], emergency: ['off', 'fixed', 'search'], topologyVersion: 1, candidateVersion: 1, protocolVersion: 8, datasetVersion: 3 };
-  const holdCap = { kind: 'unconditional maximum hold', version: 1, minDays: 1, maxDays: 3650, modes: ['off', 'fixed', 'search'], topologies: 'd1-only pools' };
-  const capCooldown = { kind: 'post-cap reentry cooldown', version: 1, minSessions: 1, maxSessions: 252, unit: 'exchange trading sessions', trigger: 'funded unconditional maximum hold exit', modes: ['off', 'fixed', 'search'], requires: 'holdCap', topologies: 'd1-only pools' };
+  const pc = {
+    kind: 'd1-only shared-capital pool',
+    maxBooks: 5,
+    sizes: [1, 2, 3, 4, 5],
+    emergency: ['off', 'fixed', 'search'],
+    topologyVersion: 1,
+    candidateVersion: 1,
+    protocolVersion: 8,
+    datasetVersion: 3
+  };
+  const holdCap = {
+    kind: 'unconditional maximum hold',
+    version: 1,
+    minDays: 1,
+    maxDays: 3650,
+    modes: ['off', 'fixed', 'search'],
+    topologies: 'd1-only pools'
+  };
+  const capCooldown = {
+    kind: 'post-cap reentry cooldown',
+    version: 1,
+    minSessions: 1,
+    maxSessions: 252,
+    unit: 'exchange trading sessions',
+    trigger: 'funded unconditional maximum hold exit',
+    modes: ['off', 'fixed', 'search'],
+    requires: 'holdCap',
+    topologies: 'd1-only pools'
+  };
   const rec = (x: Record<string, unknown>) => ({ poolCapability: { ...pc, ...x } }) as unknown as AcceptanceRecord;
 
   assert.match(poolCapabilityProblem(rec({ holdCap }), 4, true, true)!, /accepts no post-cap reentry cooldown/);
   assert.equal(poolCapabilityProblem(rec({ holdCap, capCooldown }), 4, true, true), null);
   assert.equal(poolCapabilityProblem(rec({ holdCap }), 4, true, false), null);
-  assert.match(poolCapabilityProblem(rec({ holdCap, capCooldown: { ...capCooldown, trigger: 'any exit' } }), 4, true, true)!, /malformed post-cap-reentry-cooldown/);
+  assert.match(
+    poolCapabilityProblem(rec({ holdCap, capCooldown: { ...capCooldown, trigger: 'any exit' } }), 4, true, true)!,
+    /malformed post-cap-reentry-cooldown/
+  );
   assert.match(poolCapabilityProblem(rec({ capCooldown }), 4, true, true)!, /unconditional maximum hold/);
   assert.match(poolCapabilityProblem(rec({ capCooldown }), 4, false, true)!, /without the unconditional maximum hold/);
 });

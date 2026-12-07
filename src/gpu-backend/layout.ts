@@ -582,5 +582,12 @@ export const REASONS = [
 export const KINDS = ['deep', 'continuation', 'rise', 'trend_breakout', 'breakout', 'shallow_pullback', 'ma_cross'];
 // funding refusal reasons (gb.h GbRefusal) → runPool's strings
 // (R_COOLDOWN = 5, v8: 'post-cap cooldown' — the detail funding log's reason; counted per book in GbPoolOut.cdRefused)
-export const REFUSALS = ['', 'slot occupied', 'component disabled', 'before the funding start', 'blackout', 'post-cap cooldown'];
+export const REFUSALS = [
+  '',
+  'slot occupied',
+  'component disabled',
+  'before the funding start',
+  'blackout',
+  'post-cap cooldown'
+];
 export const BOOKS = ['D1:GDX', 'D1:VGT', 'G:GDX', 'G:VGT'] as const;

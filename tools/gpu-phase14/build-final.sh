@@ -76,6 +76,6 @@ os.chmod(out, 0o444)
 seals = os.path.join(os.path.dirname(out), 'seals.jsonl')
 with open(seals, 'a') as f:
     f.write(json.dumps({'t': rec['t'], 'file': out, 'sha256': sha(out)}) + '\n')
-print(json.dumps({x: rec[x] for x in ('binary', 'reproducible')} | {'kernelsDifferFromPhase12': rec['kernels']['differFromPhase13']}))
+print(json.dumps({x: rec[x] for x in ('binary', 'reproducible')} | {'kernelsDifferFromPhase13': rec['kernels']['differFromPhase13']}))
 PY
 rm -rf "$S" "$B/gb14-rebuild"
