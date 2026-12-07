@@ -50,7 +50,7 @@ for (const sym of SYMS)
     out.push({
       symbol: sym,
       role: name,
-      cuts: xs.map(({ cfg: _c, ...x }) => x),
+      cuts: xs.map((x) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'cfg'))),
       distance: xs.slice(1).map((x, i) => ({ from: xs[i]!.cut, to: x.cut, cfgDistance: r4(S.cfgDistance(xs[i]!.cfg, x.cfg)), sameCell: xs[i]!.cell === x.cell, sameLabel: xs[i]!.label === x.label })),
       d1MaxNormChange: xs.slice(1).map((x, i) => r4(Math.max(...d1Box.map((b) => Math.abs((x.d1Norm[b.key] as number) - (xs[i]!.d1Norm[b.key] as number))))))
     });

@@ -45,3 +45,25 @@ GPU_POLICY_PURPOSE=diagnostic $R audit             # no evaluation (historical b
 GPU_POLICY_PURPOSE=diagnostic $R status
 GPU_POLICY_PURPOSE=diagnostic $R verify            # every A04C seal
 ```
+
+## After the stages (report aids and verification; tools are outside the frozen code digest)
+
+```bash
+# exact drawdown attribution of the S0 slices (168 replays, counted as stage "attribution"; sealed results/attribution/)
+tools/multi-security-d1-pool/launch.sh msd1a04c-attr $L/attribution.log.txt --wait -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=16384 tools/multi-security-d1-pool/a04c/attribution.ts
+# phenotypes of the role holders across cutoffs (no evaluation) and every analysis table (no evaluation)
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/multi-security-d1-pool/a04c/params.ts
+python3 -I tools/multi-security-d1-pool/a04c/analyze.py $PWD
+# final checks (seals A01–A04C, checksum lists, freeze, door log, budget, provenance, identity, COPX, baselines)
+python3 -I tools/multi-security-d1-pool/a04c/final_checks.py $PWD
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test src/multi-security-d1-pool-a04c/tests/a04c.test.ts
+$N --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test src/gpu-backend/tests/policy.test.ts
+npm run research-preflight -- --study research/multi-security-d1-pool/assignment04c
+$N --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/gpu-phase5/seal-protect.ts --check
+tools/gpu-backend/verify-acceptance.sh --binary research/gpu-phase13/build/gb13 --device --expect-record-sha256 50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361
+# checksum list of the assignment (before the deliverables commit)
+find research/multi-security-d1-pool/assignment04c -type f -not -path '*/bundle/*' -not -path '*/cache/*' -not -name CHECKSUMS.sha256 -print0 | sort -z | xargs -0 sha256sum > research/multi-security-d1-pool/assignment04c/CHECKSUMS.sha256
+# push (outside the sandbox) and verify; then the ZIP from the pushed commit, verified on a fresh extraction
+git push origin research/multi-security-d1-pool && git ls-remote origin research/multi-security-d1-pool
+bash tools/multi-security-d1-pool/a04c/bundle.sh <empty scratch dir> $(git rev-parse HEAD)
+```

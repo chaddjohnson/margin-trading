@@ -1,25 +1,31 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C IN PROGRESS (INCOMPLETE); A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04C IN PROGRESS (INCOMPLETE: delivery); A04B, A04, A03, A02, A01 records below
 
 ## Top screen (assignment 04C)
 
-- **Updated:** 2026-12-07T12:19:34Z (clock, UTC). **Status: INCOMPLETE — pre-freeze** (protocol, manifest, adoption, code and tests
-  written; preflight PASS; pilot done; freeze next). Brief `assignment04c/brief/BRIEF.md` (sha256
+- **Updated:** 2026-12-07T12:45:53Z (clock, UTC). **Status: INCOMPLETE — every stage complete and sealed; deliverables written;
+  commit/push/ZIP in progress.** Brief `assignment04c/brief/BRIEF.md` (sha256
   `3c7b75afcf7ead319cd9d677b83087f76f7735c97f548cc58334d4d6a891ce6a`, 178 lines + final line, read in full to "Complete A04C
-  only, hand off the verified evidence, and stop."). NON-OFFICIAL CPU diagnostic (GPU_POLICY_PURPOSE=diagnostic); 0 official
-  evaluations; COPX denylisted (owner decision); A04E cancelled; no search.
-- **Start state (2026-12-07T11:54:25Z):** branch `research/multi-security-d1-pool` at `0606b694` = origin; `main` `808c4690`
-  already an ancestor (no merge needed); 260.6 GiB free; nothing running (strategy-lab service only). Evidence
-  `assignment04c/evidence/start/`. Standard 5.0.0 `68487de7…` re-read in full 11:54:33Z → 11:54:46Z.
-- **Authority:** `assignment04c/PROTOCOL.md` (MSD1-A04C 1.0.0; sha256 in the freeze), `MANIFEST.json`, `STANDARD_ADOPTION.json`
-  (scope diagnostic; DP1 risk caps, DP2 door-file pins), `AMENDMENTS.md` (none; pre-freeze corrections disclosed).
-- **Stages:** P pilot complete (18 replays: identity with A03/A04 sealed fold records bit-exact, 0.08–0.43 s per replay);
-  freeze → B0 (198) → T (2,686, per cutoff) → select (sealed, committed) → O (≤ 675) → F (168) → N10 (180) → R (30) → chain
-  → audit → analysis → reports → ZIP. Budget ≤ 5,000 replays / 8 h (ledger `assignment04c/results/ledger.jsonl`).
-- **Commands:** `assignment04c/RUN_COMMANDS.md`. Code `src/multi-security-d1-pool-a04c/` (7 tests), tools
-  `tools/multi-security-d1-pool/a04c/`.
+  only, hand off the verified evidence, and stop."). NON-OFFICIAL CPU diagnostic; 0 official evaluations; COPX denylisted;
+  A04E cancelled; no search. **Nothing is running** (`msd1a04c-*` units inactive).
+- **Authority:** `assignment04c/PROTOCOL.md` `fb5342c65e6999e23c53d73ebbb1eac92192f499170fc3e657f4ca34e830fd46`, `MANIFEST.json`
+  `475382a122829a458172fbda3a08cf7322fdba98456e40395d241abfe4559391`; FROZEN 2026-12-07T12:20:19Z (`results/protocol-freeze.json`
+  `deb157229100e87c04dfeefd43d4d95f2b4dab81e2b94ff135102a002a0b18d2`, commit `e6eaa200`; code digest `62cad34d…`); adoption
+  standard 5.0.0 scope diagnostic (preflight PASS); amendments none.
+- **Stages (complete, sealed, committed):** pilot 18; B0 198 (0 mismatches vs A03/A04; `72bb4627`); T 2,686 (`c777a34b`);
+  selections (`4cafa470`); O 560, F 168, N10 180, R 30 (30/30 identical), chains, audit (`643d1103`); attribution 224 incl.
+  one failed attempt counted (`18713958`). Total **4,064 replays, 522 s** of 5,000 / 8 h. 29 A04C seals OK.
+- **Headline:** 56 COPX-free chains: S0 0, S0G 0, S1 1, S2 3, S3 0, S4 4, U 0 supported (legacy label); 1 chain meets the
+  proposed three-cap criterion; failures = the 2020 crash through one slot (56/56) and 2022 long holds (48/56); selection
+  noise among near-equivalents; plain D1 lowers the chained DD in 55/56 pools.
+- **Deliverables (assignment04c/):** SUMMARY, REPORT, CAUSAL_SELECTION_DESIGN, VERIFY, NEXT, RUN_COMMANDS, PROTOCOL,
+  MANIFEST, STANDARD_ADOPTION, AMENDMENTS, analysis/, results/, evidence/, CHECKSUMS.sha256; study `ROADMAP.md` (new).
+  Code `src/multi-security-d1-pool-a04c/` (7 tests), tools `tools/multi-security-d1-pool/a04c/`.
+- **Final checks:** `final_checks.py` all OK; tests 7/7; policy 11/11; tsc 0; eslint 0; preflight PASS; seal-protect exit 0
+  (1,670 protected, 0 differences); Phase 13 VERIFIED (binary, device; record = pin `50f66897…`); 260.5 GiB free.
+- **Next command:** commit, push, `bash tools/multi-security-d1-pool/a04c/bundle.sh <empty dir> <commit>`, verify, record.
 - **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19/D21/D23/D24 only); ≤ 5 books; COPX refused before any
-  data access; never rerun or modify sealed A01–A04B records; sealed A04C records refuse reruns; never merge into `main`;
-  stop after the A04C handoff (no A04D/SD/A05).
+  data access; never rerun or modify sealed A01–A04C records; never merge into `main`; stop after the A04C handoff (no
+  A04D/SD/A05).
 
 ## Assignment 04B record (COMPLETE)
 
