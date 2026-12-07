@@ -30,7 +30,7 @@ machine-readable results only (standard §7.7; no visuals).
 
 | Item | Value |
 |---|---|
-| Standard | `docs/research/OPTIMIZATION_STANDARD.md` **5.0.0**, sha256 `68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf` (current; the version A01–A04C pinned; no migration), read in full ⟨readAt⟩ |
+| Standard | `docs/research/OPTIMIZATION_STANDARD.md` **5.0.0**, sha256 `68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf` (current; the version A01–A04C pinned; no migration), read in full 2026-12-07 (completed 16:45:25Z, clock; the A04D and GPU Phase 14 reading) |
 | Adoption manifest | `STANDARD_ADOPTION.json` (this directory), scope `continuation`; `research-preflight --study research/multi-security-d1-pool/assignment04d` only (never the all-studies preflight: §5); every official job calls `requireStandardAdoption` (jobs.ts) |
 | Research date range | **R1** development 2016-01-04 → 2024-12-31; this study's validation window 2025-01-01 → **2026-10-23** (A01 AD7): **sealed** until A10, never opened, parsed or plotted in A04D |
 | Data pins (§1.3) | the six COPX-free **D24 door files** (`research/multi-security-d1-pool/cache/doors/<SYM>-D24.csv`, A01's verified physical byte prefixes through 2024-12-31; bytes and sha256 = `data/DOOR_PINS.json`); the D19/D21/D23 door files are verified against the same `DOOR_PINS.json` entries before any parse (§5) |
@@ -114,8 +114,8 @@ criterion).
   A04's frozen starting-row manifest (verified against the sealed A03 selection). 112 unique configurations (no canonical
   duplicate; nothing deduplicated). No COPX row; no synthetic A03 winner. Labels kept per row (category, size, A03
   qualification, robust, centre net, references) — labels, never filters.
-- **Counts:** pools 15 / 20 / 15 / 6 (2 / 3 / 4 / 5 books); Σ(1 + 6(4 + 4k)) over the 112 rows = ⟨11,440⟩ arms (112 A,
-  ⟨1,888⟩ B, ⟨9,440⟩ C), every identity unique.
+- **Counts:** pools 15 / 20 / 15 / 6 (2 / 3 / 4 / 5 books); Σ(1 + 6(4 + 4k)) over the 112 rows = **11,440** arms (112 A,
+  1,888 B, 9,440 C), every identity unique (`results/arm-manifest.json`).
 
 ## 5. Doors and data access
 
@@ -218,16 +218,16 @@ retries. The A arm's slice risks are A04C's sealed B0-S0 replays (S0), reused.
 
 | Stage | Jobs | Content | Planned (upper bound) |
 |---|---|---|---|
-| S1 | 56 | one job per pool on D24: both starting rows, every arm's centre (detail + risk), the instrument on the §6.2 subset | ⟨⟩ |
-| P0-DET | 3 | the GDX+VGT S1 job rerun under new names: graceful stop (stopAfterFresh 2,048), unit SIGKILL, GPU-server SIGKILL (gb14), each then resumed; batch 256 | ⟨⟩ |
-| F19 | 56 | C19's training gates on D19: every fold-primary arm and plain-D1 common arm | ⟨⟩ |
-| F21 | 56 | C21's training gates on D21; the C19 slice on D21 (fold primaries: every arm legacy + the A and common arms flat start; plain-D1: A and common arms legacy) | ⟨⟩ |
-| F23 | 56 | C23's training gates on D23; the C21 slice on D23 (as F21) | ⟨⟩ |
-| F24 | 56 | the C23 slice on D24 (as F21) | ⟨⟩ |
-| S1-SEL | ≤ 8 | the §6.3 extension (reserved) | ⟨⟩ |
-| gate | ⟨⟩ | 28 parity subjects + 1 smoke per evaluating job | ⟨⟩ |
-| resume reserve | — | the gate of 3 pilot resumes + 1 per 20 jobs | ⟨⟩ |
-| **Total** | | | **⟨⟩** ≤ ceiling **2,000,000** |
+| S1 | 56 | one job per pool on D24: both starting rows, every arm's centre (detail + risk; 11,440), the instrument on the §6.2 subset (1,120 × 642) | 730,480 |
+| P0-DET | 3 | the GDX+VGT S1 job rerun under new names: graceful stop (stopAfterFresh 2,048), unit SIGKILL, GPU-server SIGKILL (gb14), each then resumed; batch 256 | 38,958 |
+| F19 | 56 | C19's training gates on D19: every fold-primary arm and plain-D1 common arm | 7,120 |
+| F21 | 56 | C21's training gates on D21; the C19 slice on D21 (fold primaries: every arm legacy + the A and common arms flat start; plain-D1: A and common arms legacy) | 296,800 |
+| F23 | 56 | C23's training gates on D23; the C21 slice on D23 (as F21) | 296,800 |
+| F24 | 56 | the C23 slice on D24 (as F21) | 153,360 |
+| S1-SEL | ≤ 8 | the §6.3 extension (reserved: 16 × 642 + 8 gates + 8 × 145 centres) | 11,664 |
+| gate | 283 | 28 parity subjects + 1 smoke per evaluating job | 8,207 |
+| resume reserve | — | the gate of 3 pilot resumes + 1 per 20 jobs | 551 |
+| **Total** | | | **1,543,940** ≤ ceiling **2,000,000** (headroom 456,060) |
 
 Upper bounds: each instrumented arm 642 items; a training gate 1 item per arm; a slice 2 + ⌈slice sessions / 16⌉ items
 per arm and convention (the close series in 16-boundary chunks; no slice neighbourhood). A job refuses to start when the
@@ -267,7 +267,8 @@ later stage starts without a passing, committed pilot check.
   banked DD (liq.) ≤ $25,000, every member book funded; nominal); chained net > 0; chained marked DD ≤ $40,000; every
   slice principal loss (liq.) and reset banked DD (liq.) ≤ $25,000 (from the CPU diagnostic §7(a)); a missing gate or slice
   risk = **not established**, never passed. Continuous banked DD across boundaries reported where replayed.
-- **Multiplicity and interpretation:** ⟨arms⟩ fixed policies × 56 pools × 2 banks; pools share books, lots and one market
+- **Multiplicity and interpretation:** 1 + 6(4 + 4k) fixed fold-primary policies per pool (21,360 fold-primary and plain-D1
+  policy × cutoff configurations in all: `results/arm-manifest.json` `fold`) × 56 pools × 2 banks; pools share books, lots and one market
   path; counts of supported chains per policy are reported with denominators, never a selection or a significance claim.
   Fixed-policy chronology is not a causally selected procedure; no retrospectively chosen policy is presented as selectable
   in advance. Repeated development folds and the C24 full-development outcomes are descriptive, never validation

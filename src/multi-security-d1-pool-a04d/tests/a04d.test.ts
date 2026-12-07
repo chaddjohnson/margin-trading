@@ -4,7 +4,7 @@
 // Run: GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --test src/multi-security-d1-pool-a04d/tests/*.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { candidateId, canonicalCandidate, poolCandidateErrors } from '../../d1-pools/config.ts';
+import { candidateErrors, candidateId, canonicalCandidate } from '../../d1-pools/config.ts';
 import { A04D_COOLDOWN_GRID } from '../../d1-cap-cooldown/domain.ts';
 import { armsOf } from '../../multi-security-d1-pool-a04/population.ts';
 import { CAP_GRID, CD_GRID, CEILING_EVALUATIONS, CHRONO_CAPS, DENYLIST, FOLD_DOORS, POOL_COUNTS } from '../context.ts';
@@ -102,7 +102,7 @@ test('A is A03’s candidate byte-identically; every B arm is A04’s arm of the
       assert.deepEqual(x.cap, b.cap);
       assert.deepEqual(Object.keys(x.cd!.books).sort(), Object.keys(x.cap!.books).sort());
       assert.ok(Object.values(x.cd!.books).every((v) => v.mode === 'on' && v.sessions === x.cooldown));
-      assert.deepEqual(poolCandidateErrors(x.candidate), []);
+      assert.deepEqual(candidateErrors(x.candidate), []);
       assert.equal(candidateId(x.candidate), x.id);
     }
   }
@@ -110,12 +110,13 @@ test('A is A03’s candidate byte-identically; every B arm is A04’s arm of the
 
 test('a cooldown without a cap on its book is refused (the contract: the cooldown requires the cap)', () => {
   const r = rows.find((x) => x.size === 2)!;
-  const c = canonicalCandidate({
+  const e = candidateErrors({
     ...r.candidate,
     cooldown: { version: 1, books: { [r.bookIds[0]!]: { mode: 'on', sessions: 3 } } }
-  } as never);
+  });
 
-  assert.ok(poolCandidateErrors(c).length > 0);
+  assert.ok(e.some((x) => /cap/.test(x)), e.join('; '));
+  assert.throws(() => canonicalCandidate({ ...r.candidate, cooldown: { version: 1, books: { [r.bookIds[0]!]: { mode: 'on', sessions: 3 } } } } as never));
 });
 
 test('the instrumented subset is by construction (stratum rotation), 642 items per arm, 1,120 instruments', () => {
