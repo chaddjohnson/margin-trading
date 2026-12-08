@@ -13,6 +13,12 @@ grid of calendar days), accepted as the explicit capability `poolCapability.hold
 byte-identical to the Phase 12 behaviour: identities, keys, records and evaluations of every OFF book and candidate are
 unchanged.
 
+Since GPU Phase 14 (`research/gpu-phase14/`, integration report `docs/integrations/2026-12-07-d1-cap-cooldown/REPORT.md`)
+every capped book can also carry an optional **post-cap reentry cooldown** (OFF, a fixed number or a searchable grid of
+exchange sessions, 1…252): an allocator rule that refuses the book's funding for N sessions after a FUNDED
+unconditional-maximum-hold exit, accepted as the explicit capability `poolCapability.capCooldown` (§9). OFF is the default,
+never serialized and byte-identical to the Phase 13 behaviour.
+
 ## 1. Execution model (semantics are the CPU reference's)
 
 - **A book** is one D1 virtual book run standalone on its own symbol (`runD1BookRc2`, or the sealed
@@ -57,6 +63,8 @@ evaluation-dependency change: CUDA counterpart + parity evidence + a new accepta
 | Per book: emergency OFF / fixed policy / searchable (T 700…1000 bps step 25; NONE, STAB, REC, AND, OR; n 1…10; r 100…800 bps step 50), heterogeneous across books | **supported** |
 | Options: costs, interest, next-open stops, stop slippage, native arming, funding start, blackouts, period boundaries, disabled books, detail records, the risk envelope | **supported** |
 | Per book: the unconditional maximum hold OFF / fixed N / searchable over a listed grid of calendar days (1…3,650), heterogeneous across books, with or without an emergency policy (§8) | **supported** (GPU Phase 13) |
+| Per capped book: the post-cap reentry cooldown OFF / fixed N / searchable over a listed grid of exchange sessions (1…252), heterogeneous across books, conditional on the book's cap (§9) | **supported** (GPU Phase 14) |
+| A cooldown on a book whose cap is OFF (candidate) or whose cap domain is OFF (domain); a non-integer, zero, negative or out-of-domain number of sessions; a cooldown on the legacy topology or in a legacy batch | **refused** before evaluation (CPU validators, encoder, server admission, official gate) |
 | Whole shares | supported without policies; **refused** with any emergency policy (as Phase 11) |
 | Six or more books; a duplicated or malformed symbol; a book not on the door; a tie order that is not a permutation; a policy or a cap on a disabled book; a non-integer, zero, negative or out-of-domain cap; unknown keys or versions | **refused** before evaluation (CPU validators, encoder, server admission, official gate) |
 | A cap on the legacy topology (D1 + Growth) or in a legacy batch | **refused** (the server refuses a legacy batch carrying a cap; the cap is a D1-pool capability only) |
@@ -65,7 +73,7 @@ evaluation-dependency change: CUDA counterpart + parity evidence + a new accepta
 ## 4. Adopting it in a study (verified example)
 
 1. **Merge `main`** into the research branch (`git merge --no-ff main`); verify the record
-   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361 --binary research/gpu-phase13/build/gb13 --rebuild --device`, the record in force since GPU Phase 13)
+   (`tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87 --binary research/gpu-phase14/build/gb14 --rebuild --device`, the record in force since GPU Phase 14)
    and run `npm run research-preflight -- --study research/<study>`. Merging changes nothing in a frozen study.
 2. **Protocol:** fix the topology (symbols, book order, tie order), each book's mode (fixed phenotype or searchable
    structures), each book's emergency choice, the options, the door pins and the budget; record `poolDomainHash(domain)`
@@ -86,7 +94,8 @@ its output is in `docs/integrations/2026-12-04-gpu-d1-pools/evidence/docs-exampl
 books searchable, five books with N/emergency's policy fixed on one book, four books searchable, three books OFF) opened
 the official gate on pinned D24 doors after the record (`tools/gpu-phase12/live-gate-pool.ts`, `research/gpu-phase12/results/post-record/`;
 again after GPU Phase 13's record, with cap domains too: `tools/gpu-phase13/live-gate-pool.ts --caps search|fixed|single`,
-`research/gpu-phase13/results/post-record/`).
+`research/gpu-phase13/results/post-record/`; and after GPU Phase 14's record, with cooldown domains on COPX-free symbols:
+`tools/gpu-phase14/live-gate-pool.ts --caps … --cooldown search|fixed|single`, `research/gpu-phase14/results/post-record/`).
 
 ```ts
 import { fullSearchDomain } from '../d1-emergency/domain.ts';
@@ -265,6 +274,10 @@ derives the bit with the encoder's `poolCooldownFeature`. The official gate refu
 the record in force carries `poolCapability.capCooldown = { kind: 'post-cap reentry cooldown', version: 1, minSessions: 1,
 maxSessions: 252, unit: 'exchange trading sessions', trigger: 'funded unconditional maximum hold exit', modes: ['off',
 'fixed', 'search'], requires: 'holdCap', topologies: 'd1-only pools' }` together with `holdCap`; every earlier record lacks it.
+
+**Accepted:** GPU Phase 14, record `76ff80fd…` (92 gates; CDA cooled pool parity, CDB planted classes and the CPU census,
+CDM the cooled mini-optimizations, Q5, MO the multi-security study's COPX-free configurations and every A04 arm exactly;
+`docs/integrations/2026-12-07-d1-cap-cooldown/REPORT.md`).
 
 **Adopting it:** as §4 and §8, with the cooldown in the candidate or domain and the Phase 14 record verified after merging
 `main`. A cooldown is a strategy change: a study adopts it only through its own protocol (which books, which sessions, the

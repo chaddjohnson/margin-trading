@@ -45,7 +45,7 @@ partial outputs moved to `results/superseded/` under an amendment (`AMENDMENTS.m
 ```bash
 tools/d1-cap-cooldown/sandbox.sh $NODE --no-maglev --experimental-transform-types tools/gpu-phase14/accept.ts
 # commit the record; then the post-record checks (results/post-record/), never into the evidence paths
-tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <sha256> --binary research/gpu-phase14/build/gb13 --rebuild --device
+tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <sha256> --binary research/gpu-phase14/build/gb14 --rebuild --device
 ```
 
 ## Single gates (development reruns write OUTSIDE results/)

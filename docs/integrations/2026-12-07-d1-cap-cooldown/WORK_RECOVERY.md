@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-07T18:17:47Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
+- **Updated:** 2026-12-08T02:47:05Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
   `research/multi-security-d1-pool/assignment04d/brief/BRIEF.md` on the study branch, sha256 `b82dc63e…`, §3; contract
   `research/multi-security-d1-pool/assignment04d/FEATURE_CONTRACT.md` sha256 `b07dbc5c…`, frozen and pushed at `d59c8e34`
   before any implementation). The study's own checkpoint is `research/multi-security-d1-pool/RESEARCH_RECOVERY.md` on
@@ -34,11 +34,19 @@
   output is in the session scratchpad (`pre/`, `precheck-byproducts/`), none in `results/`.
 - **FROZEN** 2026-12-07T18:17:26Z: `research/gpu-phase14/results/protocol-freeze.json` sha256
   `e89088309f9d33707c59efee6cef4c9ac01aec80fe8c2c6568becc9c7c869899` (source commit `13311eea`; freeze commit `05330f03`).
-- **RUNNING (since 2026-12-07T18:17:32Z):** the campaign chain, systemd user unit `p14chain-final` (gpup14.slice, training-only
-  sandbox), command `tools/gpu-phase14/launch-slice.sh p14chain-final <log> -- /usr/bin/env START=1 /bin/bash
-  research/gpu-phase14/chains/final.sh`, log `research/gpu-phase14/results/logs/chain-final.log` (git-ignored; per-step logs
-  `results/logs/final/`). Finished cleanly when the log ends with the chain's completion line and the unit is inactive;
-  a failed step prints `FAILED: <step>` (resume after a fix with `START=<step number>`; a step's jobs refuse recreation).
-  Never edit `chains/*.sh` while it runs (bash reads scripts incrementally).
-- **Next:** after the chain: `accept.ts` (writes the record), commit; post-record checks (verify-acceptance --rebuild
-  --device; live gates); docs; out-of-band pin; archives; merge into `main`.
+- **Campaign COMPLETE** 2026-12-08T02:36:56Z (unit `p14chain-final`, 84 steps, one attempt, no amendment after the freeze;
+  log copied to `research/gpu-phase14/results/logs/final/chain.txt`).
+- **RECORD ACCEPTED** 2026-12-08T02:39:11Z: `tools/gpu-phase14/accept.ts` (inside the sandbox) 92/92 gates PASS, 87 evidence
+  files; `config/gpu-backend/acceptance.json` sha256 `76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87`
+  (source commit `7f2e5649`, record commit `e3f2cdfc`); out-of-band pin
+  `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json` (0444, pins.jsonl entry
+  2026-12-08T02:40:28Z). Post-record tooling `68c7c6e5` (live gate `--cooldown`).
+- **Post-record checks** (`docs/integrations/2026-12-07-d1-cap-cooldown/scripts/post-record.sh <sha> research/gpu-phase14/results/post-record`,
+  started 02:40Z): record-in-force tests 122/122; verify-acceptance --rebuild --device VERIFIED; 13 live gates OPEN (5 with
+  cooldown domains); 2 refusals exit 3; the sandboxed npm suite RUNNING at the time of this update (unit
+  `gpup14-npm-test-post-*`). Docs drafted (uncommitted at this update): REPORT, VERIFICATION, RUN_COMMANDS, bench-tables.py,
+  CLAUDE.md, docs/gpu README / D1_POOLS / FEATURE_MATRIX.
+- **Next:** finish the post-record suite; commit docs and evidence; preserve archives
+  (`scripts/preserve-archives.sh ~/.local/share/margin-trading-gpu/evidence/gpu-phase14`); push the feature branch; `--no-ff`
+  merge into `main`, verify there (`results/final-main/`), fast-forward push; merge `main` into the study branch; remove the
+  worktree.

@@ -17,15 +17,17 @@
   path: 8 worker threads by default) → `EvalLab` (src/gpu-backend/); an official study's npm script starts its runner
   through `src/gpu-backend/officialRunner.ts`. The preflight (`npm run research-preflight`) refuses an official study
   until `config/gpu-backend/acceptance.json` (schema 2) is ACCEPTED and matches the tree. Status: **ACCEPTED
-  2026-12-06 by research/gpu-phase13/** (the optional unconditional maximum hold per D1-pool book as an explicit
-  capability, `poolCapability.holdCap`: per book OFF / fixed / searchable, 1–3,650 calendar days, D1-only pools only;
-  protocol v7 `F_D1_HOLD_CAP`, docs/gpu/D1_POOLS.md §8; beside Phase 12's D1-only shared-capital pools of up to five
+  2026-12-08 by research/gpu-phase14/** (the optional post-cap reentry cooldown per D1-pool book as an explicit
+  capability, `poolCapability.capCooldown`: per book OFF / fixed / searchable, 1–252 exchange trading sessions, armed by a
+  funded unconditional-maximum-hold exit, an allocator rule that requires the book's cap, D1-only pools only; protocol v8
+  `F_D1_CAP_COOLDOWN`, docs/gpu/D1_POOLS.md §9; beside Phase 13's per-book unconditional maximum hold
+  (`poolCapability.holdCap`, 1–3,650 calendar days, §8) and Phase 12's D1-only shared-capital pools of up to five
   distinct securities, `poolCapability` maxBooks 5, every book with its own phenotype and Phase 11 emergency policy
   OFF / fixed / searchable, dataset v3; the legacy D1/Growth topology unchanged in behaviour; a full §2 cycle on
-  development data only; binary `research/gpu-phase13/build/gb13` `376a4dc5…`, git-ignored, rebuilt reproducibly by
-  `verify-acceptance.sh --rebuild`; RTX 5090 `GPU-ae5f222c…`; record sha256 `50f66897c7be1b88…`, out-of-band pin
-  `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase13-50f66897.json`), merged into `main`; it
-  supersedes Phase 12's `16ca0f29…` (which superseded Phase 11's `475b224d…`); the unmerged staged-stop and D1 downside-protection
+  development data only; binary `research/gpu-phase14/build/gb14` `3bdfc8bd…`, git-ignored, rebuilt reproducibly by
+  `verify-acceptance.sh --rebuild`; RTX 5090 `GPU-ae5f222c…`; record sha256 `76ff80fddfc83c39…`, out-of-band pin
+  `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json`), merged into `main`; it
+  supersedes Phase 13's `50f66897…` (which superseded Phase 12's `16ca0f29…`, which superseded Phase 11's `475b224d…`); the unmerged staged-stop and D1 downside-protection
   branches keep their own Phase 8 and Phase 10 records; every Node process that evaluates — official
   runs, legacy CPU runners, Strategy Lab's server and runners, every npm script — starts as `node --no-maglev …` and
   refuses otherwise, docs/gpu/README.md §3a; every official run owns an isolated job, `src/gpu-jobs/jobs.ts` `openJob`,
