@@ -2,7 +2,7 @@
 
 ## Top screen (assignment 04D)
 
-- **Updated:** 2026-12-08T03:01:50Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
+- **Updated:** 2026-12-08T04:06:24Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
   CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched fixed-phenotype pilot). Brief
   `assignment04d/brief/BRIEF.md` (sha256 `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final
   line without newline, 26,127 bytes, read in full to "**Stop after A04D handoff.**"). COPX excluded; A04E cancelled.
@@ -16,14 +16,26 @@
   branch `d607926e` (clean; seal-protect: 3 modes restored, 0 differences); VERIFIED here; worktree removed 02:58:43Z;
   archives preserved `~/.local/share/margin-trading-gpu/evidence/gpu-phase14/` (restore-checked). Evidence
   `assignment04d/evidence/integration/`.
-- **Pre-freeze (this branch):** protocol `assignment04d/PROTOCOL.md` complete (no placeholders); tsc 0 (src and the A04D
-  tools), tests 11/11, `plan` = 283 jobs, upper bound 1,543,940 (headroom 456,060); adoption rewritten (roles fixed: a
-  pre-freeze note in AMENDMENTS.md) and study preflight PASS; storage plan PASS (peak 19.05 GiB, 259.8 GiB available).
-- **Next:** commit; `GPU_POLICY_PURPOSE=official-optimization $OFF freeze` (RUN_COMMANDS.md), commit the freeze; then the
-  chain `research/multi-security-d1-pool/chains/a04d.sh p0` (pilot, determinism, pilot check) in unit `msd1a04d-chain-p0`;
-  only after a PASSING committed pilot check: `s1`, `folds`, `sel`, `chain`, `diag`; then analysis, reports, ZIP, push, stop.
-- **Nothing official has run for A04D.** Guards: validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books;
-  COPX never in a new run; never force-push; stop after the A04D handoff (no SD01+, A05).
+- **Frozen:** `results/protocol-freeze.json` `03fbcd51…` (commit `31b8ac59`; protocol `acbadda2…`, code digest `a6656b46…`,
+  283 jobs, upper bound 1,543,940). **AM1** (sealed code amendment `results/amendments/AM1.json` `8ebd547d…`, commit
+  `a249e71c`): the pilot check's fold-anchor count (frozen constant 3; every fold job carries 1 + 4 = 5 anchors, all
+  identical) → code digest `e3c9b70b…`; the first pilot check `results/P0/pilot-check.json` `408b7a5c…` (FAIL, 13/14) is
+  preserved (`1324b0f7`).
+- **Pilot COMPLETE:** chain `msd1a04d-chain-p0` 03:02:43Z → 04:00:23Z: S1 + F19/F21/F23/F24 of the 4 pilot pools (`a633a82f`),
+  P0-DET stop/unitkill/serverkill + resume (`b15add15`); **pilot check AM1 PASS 14/14** `results/P0/pilot-check-AM1.json`
+  `42e86524…` (`5957b469`, pushed). Ledger 148,161 of 2,000,000. Storage re-planned from the pilot (§10):
+  `storage/plan-full-replanned.json` PASS, peak 16.45 GiB, 3,917 B per archived evaluation raw (zstd 200 B).
+  Throughput: S1 jobs 11–18 s; F21/F23 128–378 s; F24 118–282 s → the remaining chain ≈ 10 h.
+- **Running (2026-12-08T04:06:24Z):** unit `msd1a04d-chain-main` = `chains/a04d.sh s1 && folds && sel && chain && diag` (fail-fast;
+  idempotent: sealed jobs skipped, an existing unsealed job resumed); log `assignment04d/cache/logs/chain-main.log`, per-step
+  logs `cache/logs/<step>.log`; each official step its own unit `msd1a04d-<step>`. Check: `systemctl --user is-active
+  msd1a04d-chain-main`; `grep -E 'FAILED|STORAGE STOP|CHAIN STEP COMPLETE' <log>`. Never edit `chains/a04d.sh` while it runs.
+- **Next after the chain:** analysis (`tools/multi-security-d1-pool/a04d/analyze.ts`, sealed records only), reports
+  (SUMMARY, REPORT, VERIFY via `final_checks.py`, NEXT, owner table), ROADMAP, compress at close, ZIP (`a04d/bundle.sh`),
+  commit, push, stop. If the chain fails: inspect the step log; amend (AMENDMENTS.md; sealed code amendment if code
+  changes); relaunch the failed stage onward.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books; COPX never in a new run;
+  never force-push; stop after the A04D handoff (no SD01+, A05).
 
 ## Top screen (assignment 04C)
 

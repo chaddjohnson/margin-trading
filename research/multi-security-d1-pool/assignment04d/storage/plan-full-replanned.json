@@ -1,0 +1,74 @@
+{
+ "campaign": "MSD1-A04D full plan RE-PLANNED from the pilot (PROTOCOL.md \u00a78, \u00a710: the pilot refines storage estimates only): 283 jobs; 1,543,940 requested evaluations upper bound; measured raw archive 3,917 B per archived evaluation (23 pilot archives: 577,728,512 B for 147,494 points; zstd 200 B per point)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 278470561792,
+   "availableGiB": 259.35,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 159.35,
+   "peakGiB": 16.45,
+   "projectedRemainingGiB": 242.9,
+   "availableInodes": 66386361,
+   "peakFiles": 3316,
+   "items": [
+    {
+     "name": "job archives raw, the WHOLE campaign uncompressed (worst case: compress-at-close never runs)",
+     "bytes": 9126805504,
+     "GiB": 8.5,
+     "basis": "1,543,940 evaluations x 3,917 B (measured in the pilot: 23 archives, 577,728,512 B / 147,494 points) x 1.5 safety; worst case: compress-at-close never runs (it runs after every batch: zstd 200 B per point measured)",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/jobs"
+    },
+    {
+     "name": "D19 pool dataset exports (56 doors, write-once)",
+     "bytes": 4831838208,
+     "GiB": 4.5,
+     "basis": "measured pilot D19 exports 34.2 / 55.9 / 71.2 / 90.1 MB for 2 / 3 / 4 / 5 books; 15 / 20 / 15 / 6 pools = 3.02 GiB, x 1.5",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/datasets"
+    },
+    {
+     "name": "sealed records, job records, receipts, telemetry, ledger, attestations",
+     "bytes": 2791728742,
+     "GiB": 2.6,
+     "basis": "measured pilot sealed records per pool size (S1 2.0-4.0 MB, fold F21 7.7-16.1 MB per job): 56 pools S1 0.15 + F19 0.07 + F21 0.60 + F23 0.52 + F24 0.27 = 1.61 GiB, plus job directories, S1-SEL and the chronology, x 1.5 (committed JSON compresses about 7.7x in git: gzip of the largest fold record 16,054,686 -> 2,087,317 B)",
+     "path": "research/multi-security-d1-pool/assignment04d/results"
+    },
+    {
+     "name": "logs",
+     "bytes": 322122547,
+     "GiB": 0.3,
+     "basis": "A04 run logs (a few MB per job)",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/logs"
+    },
+    {
+     "name": "compression temporary (.zst.partial) and one full restore test",
+     "bytes": 322122547,
+     "GiB": 0.3,
+     "basis": "the largest pilot archive (an S1 five-book job: 58,429,440 B) twice, x 1.5, plus the zstd output",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-a04d-restore"
+    },
+    {
+     "name": "non-official CPU diagnostic records and exports",
+     "bytes": 214748364,
+     "GiB": 0.2,
+     "basis": "<= 5,000 replays x ~4 KB + 56 trade CSVs x 60 KB, x 2",
+     "path": "research/multi-security-d1-pool/assignment04d/diagnostics"
+    },
+    {
+     "name": "SQLite WAL/SHM sidecars",
+     "bytes": 53687091,
+     "GiB": 0.05,
+     "basis": "per open archive (one job at a time)",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/jobs"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}
