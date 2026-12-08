@@ -52,6 +52,7 @@ import {
 } from '../d1-emergency/config.ts';
 import { requireEmergencySupport } from '../d1-emergency/evaluate.ts';
 import { capDaysErrors, capDaysOf } from '../d1-hold-cap/config.ts';
+import { cooldownSessionsErrors, cooldownSessionsOf } from '../d1-cap-cooldown/config.ts';
 
 // the percentage → fraction expression of continuation.ts and drawdownGate.ts (module-private there; identical text)
 const fraction = (percent: number) => {
@@ -451,9 +452,22 @@ export interface EncodedPool {
   books: string[]; // the books given to the pool (book order)
 }
 
+// One pool book's post-cap reentry cooldown capability (v8): the bit for a cooled book (validated: the supported domain and
+// the book's cap ON), nothing for an OFF one. The pool encoder and the domain derivation (domain.ts d1PoolDomain) both
+// use it, so a domain's reachable bit is derived by the encoder's own function.
+export const poolCooldownFeature = (sessions: number | null, capDays: number | null): bigint => {
+  if (sessions === null) return 0n;
+  if (cooldownSessionsErrors('cooldown', sessions).length)
+    throw new Error(cooldownSessionsErrors('cooldown', sessions).join('; '));
+  if (capDays === null) throw new Error("a post-cap cooldown without the book's unconditional maximum hold");
+  return FEATURE.D1_CAP_COOLDOWN;
+};
+
 // one pool task → GbPoolIn (id = its index in the batch; range offsets relative to the batch's range block). Book j of
 // the topology is slot j; its symbol is the door's symbol slot (door.symbols order); the tie order is written as book
-// indices; slots beyond the topology are empty (symbol −1, tie −1, absent, disabled).
+// indices; slots beyond the topology are empty (symbol −1, tie −1, absent, disabled, no cooldown). The post-cap reentry
+// cooldown (v8, GPU Phase 14) of an enabled book is written in its slot (0 = OFF; the canonical candidate never carries
+// one without the book's cap) with the capability bit D1_CAP_COOLDOWN.
 export const encodePoolTask = (
   door: PoolDoor,
   t: PoolTask,
@@ -512,6 +526,11 @@ export const encodePoolTask = (
 
     writeStruct(buf, off.d1! + j * D1In.size, D1In, e.values);
     features |= e.features;
+
+    const cd = cooldownSessionsOf(c.cooldown, b);
+
+    features |= poolCooldownFeature(cd, capDaysOf(c.cap, b));
+    if (cd !== null) buf.writeInt32LE(cd, off.cooldown! + j * 4);
   }
 
   if (c.topology.tieOrder.some((b, j) => b !== ids[j])) features |= FEATURE.POOL_TIE_ORDER;

@@ -1,0 +1,1198 @@
+TAP version 13
+# Subtest: domain validation and canonical form
+    # Subtest: a non-OFF cooldown needs a non-OFF cap domain; invalid grids refused
+    ok 1 - a non-OFF cooldown needs a non-OFF cap domain; invalid grids refused
+      ---
+      duration_ms: 2.018736
+      type: 'test'
+      ...
+    # Subtest: a domain without a cooldown is unchanged: canonical form, hash, genes and count
+    ok 2 - a domain without a cooldown is unchanged: canonical form, hash, genes and count
+      ---
+      duration_ms: 0.919407
+      type: 'test'
+      ...
+    1..2
+ok 1 - domain validation and canonical form
+  ---
+  duration_ms: 3.408767
+  type: 'suite'
+  ...
+# Subtest: genes: conditional on the cap; decode → encode identity
+    # Subtest: cooldown genes follow the cap genes; fixed books carry none
+    ok 1 - cooldown genes follow the cap genes; fixed books carry none
+      ---
+      duration_ms: 0.254872
+      type: 'test'
+      ...
+    # Subtest: sampled, mutated and crossed genomes: canonical, valid, decode → encode identity; a cap-OFF book never carries a cooldown and its cooldown genes are 0
+    ok 2 - sampled, mutated and crossed genomes: canonical, valid, decode → encode identity; a cap-OFF book never carries a cooldown and its cooldown genes are 0
+      ---
+      duration_ms: 260.479237
+      type: 'test'
+      ...
+    # Subtest: encode refuses a candidate outside the domain: a cooldown on a book whose domain is OFF, a value off the grid, a missing fixed cooldown
+    ok 3 - encode refuses a candidate outside the domain: a cooldown on a book whose domain is OFF, a value off the grid, a missing fixed cooldown
+      ---
+      duration_ms: 0.585545
+      type: 'test'
+      ...
+    # Subtest: the joint (cap, cooldown) count equals an enumeration of the distinct candidates
+    ok 4 - the joint (cap, cooldown) count equals an enumeration of the distinct candidates
+      ---
+      duration_ms: 58.306643
+      type: 'test'
+      ...
+    # Subtest: neighbours: the sessions gene moves only while the book's cap and cooldown are ON
+    ok 5 - neighbours: the sessions gene moves only while the book's cap and cooldown are ON
+      ---
+      duration_ms: 1.812954
+      type: 'test'
+      ...
+    1..5
+ok 2 - genes: conditional on the cap; decode → encode identity
+  ---
+  duration_ms: 321.743833
+  type: 'suite'
+  ...
+# Subtest: protocol v8: the cooldown bit 43 is supported; the pool structs are 928 bytes; R_COOLDOWN is the refusal reason 5
+ok 3 - protocol v8: the cooldown bit 43 is supported; the pool structs are 928 bytes; R_COOLDOWN is the refusal reason 5
+  ---
+  duration_ms: 0.371683
+  type: 'test'
+  ...
+# Subtest: an OFF candidate encodes the same bytes whatever the OFF form (absent, null, empty, every book off): every cooldown 0, no bit
+ok 4 - an OFF candidate encodes the same bytes whatever the OFF form (absent, null, empty, every book off): every cooldown 0, no bit
+  ---
+  duration_ms: 3.712779
+  type: 'test'
+  ...
+# Subtest: a cooled book's sessions land in its slot with the capability bit; the other slots stay 0
+ok 5 - a cooled book's sessions land in its slot with the capability bit; the other slots stay 0
+  ---
+  duration_ms: 0.734105
+  type: 'test'
+  ...
+# Subtest: the domain capability is derived by encoding: the cooldown bit only when a cooldown is reachable
+ok 6 - the domain capability is derived by encoding: the cooldown bit only when a cooldown is reachable
+  ---
+  duration_ms: 12.149514
+  type: 'test'
+  ...
+# Subtest: the record's explicit capCooldown decides a cooldown-reaching domain; it requires holdCap
+ok 7 - the record's explicit capCooldown decides a cooldown-reaching domain; it requires holdCap
+  ---
+  duration_ms: 0.226282
+  type: 'test'
+  ...
+# Subtest: configuration
+    # Subtest: canonical form: OFF is null (absent, null, every book off); ON books only, in book order
+    ok 1 - canonical form: OFF is null (absent, null, every book off); ON books only, in book order
+      ---
+      duration_ms: 0.954617
+      type: 'test'
+      ...
+    # Subtest: refuses invalid values before any evaluation: zero, negative, fractional, non-finite, strings, out of domain, unknown keys/books/versions
+    ok 2 - refuses invalid values before any evaluation: zero, negative, fractional, non-finite, strings, out of domain, unknown keys/books/versions
+      ---
+      duration_ms: 0.394974
+      type: 'test'
+      ...
+    1..2
+ok 8 - configuration
+  ---
+  duration_ms: 1.815304
+  type: 'suite'
+  ...
+# Subtest: identity: OFF never serialized; ON distinct; refusals
+    # Subtest: absent, null and all-OFF cooldowns give the existing candidate, identity, evaluation key and record, byte for byte
+    ok 1 - absent, null and all-OFF cooldowns give the existing candidate, identity, evaluation key and record, byte for byte
+      ---
+      duration_ms: 90.669916
+      type: 'test'
+      ...
+    # Subtest: refusals: a cooldown without its book cap, on a book outside the topology, invalid sessions, on a disabled book; six books are refused by the topology
+    ok 2 - refusals: a cooldown without its book cap, on a book outside the topology, invalid sessions, on a disabled book; six books are refused by the topology
+      ---
+      duration_ms: 6.736443
+      type: 'test'
+      ...
+    1..2
+ok 9 - identity: OFF never serialized; ON distinct; refusals
+  ---
+  duration_ms: 97.531469
+  type: 'suite'
+  ...
+# Subtest: the allocator rule (hand-built virtual trades)
+    # Subtest: S counts as session 1; eligibility resumes at the open of S + N; refused, never queued
+    ok 1 - S counts as session 1; eligibility resumes at the open of S + N; refused, never queued
+      ---
+      duration_ms: 0.654445
+      type: 'test'
+      ...
+    # Subtest: OFF: no option, null, {} and a cooldown on a never-capped book are the existing replay (the counter only when ON)
+    ok 2 - OFF: no option, null, {} and a cooldown on a never-capped book are the existing replay (the counter only when ON)
+      ---
+      duration_ms: 0.521234
+      type: 'test'
+      ...
+    # Subtest: holidays are not sessions: the window counts the door calendar
+    ok 3 - holidays are not sessions: the window counts the door calendar
+      ---
+      duration_ms: 0.270002
+      type: 'test'
+      ...
+    # Subtest: a virtual-only cap exit and every non-cap exit reason never arm
+    ok 4 - a virtual-only cap exit and every non-cap exit reason never arm
+      ---
+      duration_ms: 0.329343
+      type: 'test'
+      ...
+    # Subtest: several opportunities in one window: all refused, counted, none queued; re-armed after expiry by the next funded cap exit
+    ok 5 - several opportunities in one window: all refused, counted, none queued; re-armed after expiry by the next funded cap exit
+      ---
+      duration_ms: 0.129531
+      type: 'test'
+      ...
+    # Subtest: other books are unaffected; the slot is free at once; a cooldown refusal while another book holds the slot keeps the occupant
+    ok 6 - other books are unaffected; the slot is free at once; a cooldown refusal while another book holds the slot keeps the occupant
+      ---
+      duration_ms: 0.212262
+      type: 'test'
+      ...
+    # Subtest: the same-instant rule is unchanged: a decision at the instant of a funded cap exit sees the slot occupied; the capped book cannot decide at its own exit instant
+    ok 7 - the same-instant rule is unchanged: a decision at the instant of a funded cap exit sees the slot occupied; the capped book cannot decide at its own exit instant
+      ---
+      duration_ms: 0.188421
+      type: 'test'
+      ...
+    # Subtest: precedence: the funding start and a blackout are reported before the cooldown, the cooldown before the occupied slot
+    ok 8 - precedence: the funding start and a blackout are reported before the cooldown, the cooldown before the occupied slot
+      ---
+      duration_ms: 0.11831
+      type: 'test'
+      ...
+    # Subtest: the door's end: a window past the last session; a partial exit before the cap; a cap exit on the last session
+    ok 9 - the door's end: a window past the last session; a partial exit before the cap; a cap exit on the last session
+      ---
+      duration_ms: 0.191671
+      type: 'test'
+      ...
+    1..9
+ok 10 - the allocator rule (hand-built virtual trades)
+  ---
+  duration_ms: 2.858102
+  type: 'suite'
+  ...
+# Subtest: real D1 books on synthetic pool doors
+    # Subtest: books unchanged; refusals exactly in the armed windows; removing the refused trades and replaying cap-only gives the same pooled replay; the record counters
+    ok 1 - books unchanged; refusals exactly in the armed windows; removing the refused trades and replaying cap-only gives the same pooled replay; the record counters
+      ---
+      duration_ms: 451.394281
+      type: 'test'
+      ...
+    1..1
+ok 11 - real D1 books on synthetic pool doors
+  ---
+  duration_ms: 451.479111
+  type: 'suite'
+  ...
+# Subtest: OFF: absent, null and an empty book set are OFF; the identity and the key are the legacy ones
+ok 12 - OFF: absent, null and an empty book set are OFF; the identity and the key are the legacy ones
+  ---
+  duration_ms: 0.501084
+  type: 'test'
+  ...
+# Subtest: canonical form: active parameters only, books in the fixed order, key order independent of the input
+ok 13 - canonical form: active parameters only, books in the fixed order, key order independent of the input
+  ---
+  duration_ms: 0.277673
+  type: 'test'
+  ...
+# Subtest: fail closed: every malformed, off-domain or inapplicable input is refused with an explanation
+ok 14 - fail closed: every malformed, off-domain or inapplicable input is refused with an explanation
+  ---
+  duration_ms: 0.667925
+  type: 'test'
+  ...
+# Subtest: the supported domain is exactly the sealed study grid (4,238 policies), every one valid and distinct
+ok 15 - the supported domain is exactly the sealed study grid (4,238 policies), every one valid and distinct
+  ---
+  duration_ms: 33.616502
+  type: 'test'
+  ...
+# Subtest: the adopted N/emergency overlay maps losslessly to the generic configuration and back (all 4,238 policies)
+ok 16 - the adopted N/emergency overlay maps losslessly to the generic configuration and back (all 4,238 policies)
+  ---
+  duration_ms: 39.91375
+  type: 'test'
+  ...
+# Subtest: genes of a full searchable book: on, family, t, n, r with the grid level counts
+ok 17 - genes of a full searchable book: on, family, t, n, r with the grid level counts
+  ---
+  duration_ms: 1.434441
+  type: 'test'
+  ...
+# Subtest: enumeration of a full book = OFF + the 4,238 sealed policies, decode ⇄ encode the identity
+ok 18 - enumeration of a full book = OFF + the 4,238 sealed policies, decode ⇄ encode the identity
+  ---
+  duration_ms: 81.369303
+  type: 'test'
+  ...
+# Subtest: inactive genes are canonical: OFF books, n outside STAB/AND/OR, r outside REC/AND/OR
+ok 19 - inactive genes are canonical: OFF books, n outside STAB/AND/OR, r outside REC/AND/OR
+  ---
+  duration_ms: 0.193942
+  type: 'test'
+  ...
+# Subtest: sampling, mutation and crossover stay canonical and inside the domain (deterministic seeds)
+ok 20 - sampling, mutation and crossover stay canonical and inside the domain (deterministic seeds)
+  ---
+  duration_ms: 144.304212
+  type: 'test'
+  ...
+# Subtest: fixed policies never mutate and are never disabled; off books carry nothing
+ok 21 - fixed policies never mutate and are never disabled; off books carry nothing
+  ---
+  duration_ms: 0.363943
+  type: 'test'
+  ...
+# Subtest: a narrowed domain (only the approved AND policy, optionally OFF) has exactly its configurations
+ok 22 - a narrowed domain (only the approved AND policy, optionally OFF) has exactly its configurations
+  ---
+  duration_ms: 0.188111
+  type: 'test'
+  ...
+# Subtest: domain validation: ranges inside the supported domain and on its grid, used parameters only
+ok 23 - domain validation: ranges inside the supported domain and on its grid, used parameters only
+  ---
+  duration_ms: 0.242882
+  type: 'test'
+  ...
+# Subtest: neighbours: ±1 step of the active ordinal parameters, alone and jointly, inside the domain
+ok 24 - neighbours: ±1 step of the active ordinal parameters, alone and jointly, inside the domain
+  ---
+  duration_ms: 0.464054
+  type: 'test'
+  ...
+# Subtest: the domain hash is canonical (family order, off books) and distinguishes different domains
+ok 25 - the domain hash is canonical (family order, off books) and distinguishes different domains
+  ---
+  duration_ms: 0.172532
+  type: 'test'
+  ...
+# Subtest: OFF: the existing functions are called — identical books, pooled replay, search and detailed records
+ok 26 - OFF: the existing functions are called — identical books, pooled replay, search and detailed records
+  ---
+  duration_ms: 119.751321
+  type: 'test'
+  ...
+# Subtest: each ON book is the sealed runD1BookEmergency; the other books are exactly the OFF run (independent state)
+ok 27 - each ON book is the sealed runD1BookEmergency; the other books are exactly the OFF run (independent state)
+  ---
+  duration_ms: 188.826598
+  type: 'test'
+  ...
+# Subtest: the generic D1·GDX assembly equals the sealed study’s own assembly (booksOfRow) and pooled replay
+ok 28 - the generic D1·GDX assembly equals the sealed study’s own assembly (booksOfRow) and pooled replay
+  ---
+  duration_ms: 60.915893
+  type: 'test'
+  ...
+# Subtest: the record: em1- identity over RC 2’s riskId2, rc = the existing counters, em per ON book only; detail adds risk
+ok 29 - the record: em1- identity over RC 2’s riskId2, rc = the existing counters, em per ON book only; detail adds risk
+  ---
+  duration_ms: 27.448723
+  type: 'test'
+  ...
+# Subtest: a virtual-only emergency exit (its trade refused by the pool) arms the restriction like a funded one
+ok 30 - a virtual-only emergency exit (its trade refused by the pool) arms the restriction like a funded one
+  ---
+  duration_ms: 16.363028
+  type: 'test'
+  ...
+# Subtest: unsupported combinations are refused before evaluation; malformed configurations too
+ok 31 - unsupported combinations are refused before evaluation; malformed configurations too
+  ---
+  duration_ms: 0.464394
+  type: 'test'
+  ...
+# Subtest: deterministic: repeated and cached evaluations are identical
+ok 32 - deterministic: repeated and cached evaluations are identical
+  ---
+  duration_ms: 1.618613
+  type: 'test'
+  ...
+# Subtest: a restricted book is never funded through any entry path: no decision, fill or funded lot inside a restriction
+ok 33 - a restricted book is never funded through any entry path: no decision, fill or funded lot inside a restriction
+  ---
+  duration_ms: 17.449405
+  type: 'test'
+  ...
+# Subtest: the diagnostics reconcile with the record counters (funded / virtual exits, episodes, releases, open at end)
+ok 34 - the diagnostics reconcile with the record counters (funded / virtual exits, episodes, releases, open at end)
+  ---
+  duration_ms: 41.403732
+  type: 'test'
+  ...
+# Subtest: protocol v8 and the capability bits: F_D1_EMERGENCY (bit 40), F_D1_HOLD_CAP (bit 42) and F_D1_CAP_COOLDOWN (bit 43) are supported, bits 36–39 are not
+ok 35 - protocol v8 and the capability bits: F_D1_EMERGENCY (bit 40), F_D1_HOLD_CAP (bit 42) and F_D1_CAP_COOLDOWN (bit 43) are supported, bits 36–39 are not
+  ---
+  duration_ms: 0.408743
+  type: 'test'
+  ...
+# Subtest: OFF encodes the legacy bytes: no emergency field set, no capability bit
+ok 36 - OFF encodes the legacy bytes: no emergency field set, no capability bit
+  ---
+  duration_ms: 8.302905
+  type: 'test'
+  ...
+# Subtest: ON encodes each book’s policy as exact integers and raises the capability bit
+ok 37 - ON encodes each book’s policy as exact integers and raises the capability bit
+  ---
+  duration_ms: 1.313321
+  type: 'test'
+  ...
+# Subtest: malformed or unsupported emergency tasks are refused by the encoder (before any batch)
+ok 38 - malformed or unsupported emergency tasks are refused by the encoder (before any batch)
+  ---
+  duration_ms: 0.374193
+  type: 'test'
+  ...
+# Subtest: the reachable domain: an emergency domain adds F_D1_EMERGENCY (derived by encoding); an OFF domain adds nothing
+ok 39 - the reachable domain: an emergency domain adds F_D1_EMERGENCY (derived by encoding); an OFF domain adds nothing
+  ---
+  duration_ms: 3074.899196
+  type: 'test'
+  ...
+# Subtest: EvalLab: a legacy item keeps its key and task; an ON item is keyed by its canonical policies; malformed refused
+ok 40 - EvalLab: a legacy item keeps its key and task; an ON item is keyed by its canonical policies; malformed refused
+  ---
+  duration_ms: 3.343706
+  type: 'test'
+  ...
+# Subtest: OFF / never due: the cap book is the existing book
+    # Subtest: crash: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+    ok 1 - crash: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+      ---
+      duration_ms: 15.273019
+      type: 'test'
+      ...
+    # Subtest: recovery: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+    ok 2 - recovery: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+      ---
+      duration_ms: 5.328982
+      type: 'test'
+      ...
+    # Subtest: whipsaw: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+    ok 3 - whipsaw: cap 3650 days = RC 2 and = the sealed emergency book, for every control family and friction
+      ---
+      duration_ms: 3.734799
+      type: 'test'
+      ...
+    1..3
+ok 41 - OFF / never due: the cap book is the existing book
+  ---
+  duration_ms: 24.868234
+  type: 'suite'
+  ...
+# Subtest: timing: the first regular session with calendar age ≥ N, at its opening trade
+    # Subtest: day N versus N − 1 (weekend counted; entry Fri 2021-03-05)
+    ok 1 - day N versus N − 1 (weekend counted; entry Fri 2021-03-05)
+      ---
+      duration_ms: 0.645025
+      type: 'test'
+      ...
+    # Subtest: a holiday on the day the cap becomes due moves the exit to the next session (age counted in calendar days)
+    ok 2 - a holiday on the day the cap becomes due moves the exit to the next session (age counted in calendar days)
+      ---
+      duration_ms: 0.225742
+      type: 'test'
+      ...
+    # Subtest: the entry session never exits by the cap (age 0), even at N = 1
+    ok 3 - the entry session never exits by the cap (age 0), even at N = 1
+      ---
+      duration_ms: 0.344232
+      type: 'test'
+      ...
+    # Subtest: an early-close session is an ordinary session: the cap exits at its opening trade
+    ok 4 - an early-close session is an ordinary session: the cap exits at its opening trade
+      ---
+      duration_ms: 0.183141
+      type: 'test'
+      ...
+    # Subtest: a missing opening minute: the opening trade is the first regular minute with trades
+    ok 5 - a missing opening minute: the opening trade is the first regular minute with trades
+      ---
+      duration_ms: 0.203962
+      type: 'test'
+      ...
+    1..5
+ok 42 - timing: the first regular session with calendar age ≥ N, at its opening trade
+  ---
+  duration_ms: 1.803124
+  type: 'suite'
+  ...
+# Subtest: after the exit: the ordinary close → onExit path
+    # Subtest: a profitable cap exit opens the continuation window (a rapid re-entry follows); the record is the same machine
+    ok 1 - a profitable cap exit opens the continuation window (a rapid re-entry follows); the record is the same machine
+      ---
+      duration_ms: 0.202861
+      type: 'test'
+      ...
+    # Subtest: a losing cap exit is a failed attempt of the decline gate (episode, block)
+    ok 2 - a losing cap exit is a failed attempt of the decline gate (episode, block)
+      ---
+      duration_ms: 0.231482
+      type: 'test'
+      ...
+    # Subtest: a zero-net cap exit (no cost, no interest, exit at the entry price) is a failed attempt and opens no continuation
+    ok 3 - a zero-net cap exit (no cost, no interest, exit at the entry price) is a failed attempt and opens no continuation
+      ---
+      duration_ms: 0.183941
+      type: 'test'
+      ...
+    1..3
+ok 43 - after the exit: the ordinary close → onExit path
+  ---
+  duration_ms: 0.729735
+  type: 'suite'
+  ...
+# Subtest: precedence at the open: the existing at-open exits keep their label and fill
+    # Subtest: (a) a trailing stop gapped through at the open
+    ok 1 - (a) a trailing stop gapped through at the open
+      ---
+      duration_ms: 0.213521
+      type: 'test'
+      ...
+    # Subtest: (a) a protective stop gapped through at the open (and its slippage stress unchanged)
+    ok 2 - (a) a protective stop gapped through at the open (and its slippage stress unchanged)
+      ---
+      duration_ms: 0.239102
+      type: 'test'
+      ...
+    # Subtest: (a) an emergency stop gapped through at the open (hold disabled: H = ∞), the restriction armed; E4 ties keep the incumbent label
+    ok 3 - (a) an emergency stop gapped through at the open (hold disabled: H = ∞), the restriction armed; E4 ties keep the incumbent label
+      ---
+      duration_ms: 0.287383
+      type: 'test'
+      ...
+    # Subtest: (b) a due conditional maximum hold below break-even keeps its label and its own fill just after the open
+    ok 4 - (b) a due conditional maximum hold below break-even keeps its label and its own fill just after the open
+      ---
+      duration_ms: 0.209571
+      type: 'test'
+      ...
+    # Subtest: (a) a buffered sale carried from the previous session fills at the same opening trade and keeps its label
+    ok 5 - (a) a buffered sale carried from the previous session fills at the same opening trade and keeps its label
+      ---
+      duration_ms: 0.151062
+      type: 'test'
+      ...
+    1..5
+ok 44 - precedence at the open: the existing at-open exits keep their label and fill
+  ---
+  duration_ms: 1.20595
+  type: 'suite'
+  ...
+# Subtest: precedence at the open: later decisions of the session are pre-empted by the cap
+    # Subtest: a trailing stop reached inside the opening minute (no gap)
+    ok 1 - a trailing stop reached inside the opening minute (no gap)
+      ---
+      duration_ms: 0.179072
+      type: 'test'
+      ...
+    # Subtest: a protective stop and an emergency stop reached inside the session
+    ok 2 - a protective stop and an emergency stop reached inside the session
+      ---
+      duration_ms: 0.306122
+      type: 'test'
+      ...
+    # Subtest: a buffered loss signalled in the session (fill after its signal minute)
+    ok 3 - a buffered loss signalled in the session (fill after its signal minute)
+      ---
+      duration_ms: 0.164462
+      type: 'test'
+      ...
+    1..3
+ok 45 - precedence at the open: later decisions of the session are pre-empted by the cap
+  ---
+  duration_ms: 0.726176
+  type: 'suite'
+  ...
+# Subtest: hold policies and the emergency window
+    # Subtest: adaptive hold: the cap acts on its own clock whatever the extension; the extension is still recorded
+    ok 1 - adaptive hold: the cap acts on its own clock whatever the extension; the extension is still recorded
+      ---
+      duration_ms: 0.162611
+      type: 'test'
+      ...
+    # Subtest: the emergency stop stays active through H(s), not the cap: legacy hold 3 with a cap of 10 — no emergency exit after age 3
+    ok 2 - the emergency stop stays active through H(s), not the cap: legacy hold 3 with a cap of 10 — no emergency exit after age 3
+      ---
+      duration_ms: 0.203182
+      type: 'test'
+      ...
+    # Subtest: the cap never changes a book while it is not due (logs, restriction, counters equal the uncapped book up to the exit)
+    ok 3 - the cap never changes a book while it is not due (logs, restriction, counters equal the uncapped book up to the exit)
+      ---
+      duration_ms: 0.293462
+      type: 'test'
+      ...
+    1..3
+ok 46 - hold policies and the emergency window
+  ---
+  duration_ms: 0.730076
+  type: 'suite'
+  ...
+# Subtest: the stop-slippage stress does not touch a cap exit
+    # Subtest: cap exit price = raw × (1 − cost) under next-open stops and 25 bps slippage
+    ok 1 - cap exit price = raw × (1 − cost) under next-open stops and 25 bps slippage
+      ---
+      duration_ms: 0.180491
+      type: 'test'
+      ...
+    1..1
+ok 47 - the stop-slippage stress does not touch a cap exit
+  ---
+  duration_ms: 0.219941
+  type: 'suite'
+  ...
+# Subtest: invariants on random paths
+    # Subtest: every capped lot exits no later than its first due session; cap exits at bar 0 at the open; dueSessions = exits + pre-empted; deterministic
+    ok 1 - every capped lot exits no later than its first due session; cap exits at bar 0 at the open; dueSessions = exits + pre-empted; deterministic
+      ---
+      duration_ms: 165.93923
+      type: 'test'
+      ...
+    1..1
+ok 48 - invariants on random paths
+  ---
+  duration_ms: 165.989941
+  type: 'suite'
+  ...
+# Subtest: cap domains
+    # Subtest: validation refuses malformed domains
+    ok 1 - validation refuses malformed domains
+      ---
+      duration_ms: 0.652765
+      type: 'test'
+      ...
+    # Subtest: canonical form, genes, decode ↔ encode over every configuration of a mixed domain
+    ok 2 - canonical form, genes, decode ↔ encode over every configuration of a mixed domain
+      ---
+      duration_ms: 1.39757
+      type: 'test'
+      ...
+    1..2
+ok 49 - cap domains
+  ---
+  duration_ms: 2.52073
+  type: 'suite'
+  ...
+# Subtest: pool domains with a cap
+    # Subtest: a domain without a cap (absent, null, all OFF) keeps its canonical form and hash
+    ok 1 - a domain without a cap (absent, null, all OFF) keeps its canonical form and hash
+      ---
+      duration_ms: 0.525604
+      type: 'test'
+      ...
+    # Subtest: cap genes follow the emergency genes; sampling, mutation, crossover, neighbours stay canonical; decode → encode is the identity
+    ok 2 - cap genes follow the emergency genes; sampling, mutation, crossover, neighbours stay canonical; decode → encode is the identity
+      ---
+      duration_ms: 191.480909
+      type: 'test'
+      ...
+    # Subtest: fixed cap domains (A04 arms) carry no gene and decode to their candidate
+    ok 3 - fixed cap domains (A04 arms) carry no gene and decode to their candidate
+      ---
+      duration_ms: 3.128055
+      type: 'test'
+      ...
+    1..3
+ok 50 - pool domains with a cap
+  ---
+  duration_ms: 195.289839
+  type: 'suite'
+  ...
+# Subtest: configuration
+    # Subtest: canonical form: OFF is null (absent, null, every book off); ON books only, in book order
+    ok 1 - canonical form: OFF is null (absent, null, every book off); ON books only, in book order
+      ---
+      duration_ms: 0.966397
+      type: 'test'
+      ...
+    # Subtest: refuses invalid values before any evaluation: zero, negative, fractional, non-finite, strings, out of domain, unknown keys/books/versions
+    ok 2 - refuses invalid values before any evaluation: zero, negative, fractional, non-finite, strings, out of domain, unknown keys/books/versions
+      ---
+      duration_ms: 0.399313
+      type: 'test'
+      ...
+    1..2
+ok 51 - configuration
+  ---
+  duration_ms: 1.829834
+  type: 'suite'
+  ...
+# Subtest: identity: OFF never serialized; ON distinct
+    # Subtest: absent, null and all-OFF caps give the existing canonical candidate, identity and evaluation key, byte for byte
+    ok 1 - absent, null and all-OFF caps give the existing canonical candidate, identity and evaluation key, byte for byte
+      ---
+      duration_ms: 37.401531
+      type: 'test'
+      ...
+    # Subtest: refusals: a cap on a book outside the topology, invalid days, a cap on a disabled book; six books are refused by the topology
+    ok 2 - refusals: a cap on a book outside the topology, invalid days, a cap on a disabled book; six books are refused by the topology
+      ---
+      duration_ms: 6.522001
+      type: 'test'
+      ...
+    1..2
+ok 52 - identity: OFF never serialized; ON distinct
+  ---
+  duration_ms: 44.075232
+  type: 'suite'
+  ...
+# Subtest: evaluation: isolation, funded lots, records
+    # Subtest: each book of a capped pool = its standalone run (caps and emergency policies mixed); funded lots inherit the virtual exits; OFF records unchanged
+    ok 1 - each book of a capped pool = its standalone run (caps and emergency policies mixed); funded lots inherit the virtual exits; OFF records unchanged
+      ---
+      duration_ms: 548.285514
+      type: 'test'
+      ...
+    1..1
+ok 53 - evaluation: isolation, funded lots, records
+  ---
+  duration_ms: 548.395545
+  type: 'suite'
+  ...
+# Subtest: the allocator around a cap exit (two symbols)
+    # Subtest: a decision at the instant of another book's cap exit is refused (decisions precede same-instant exits); one minute later it is granted
+    ok 1 - a decision at the instant of another book's cap exit is refused (decisions precede same-instant exits); one minute later it is granted
+      ---
+      duration_ms: 0.889057
+      type: 'test'
+      ...
+    # Subtest: a refused book's virtual trade is capped too (virtual exit, no funded lot); the record counts virtual and funded exits apart
+    ok 2 - a refused book's virtual trade is capped too (virtual exit, no funded lot); the record counts virtual and funded exits apart
+      ---
+      duration_ms: 0.437064
+      type: 'test'
+      ...
+    1..2
+ok 54 - the allocator around a cap exit (two symbols)
+  ---
+  duration_ms: 1.476872
+  type: 'suite'
+  ...
+# Subtest: topology: canonical, identities, and every malformed shape refused
+ok 55 - topology: canonical, identities, and every malformed shape refused
+  ---
+  duration_ms: 1.3382
+  type: 'test'
+  ...
+# Subtest: candidate: validation, canonical form, key and the options refusals
+ok 56 - candidate: validation, canonical form, key and the options refusals
+  ---
+  duration_ms: 3.004284
+  type: 'test'
+  ...
+# Subtest: genome: decode ⇄ encode, canonical sampling / mutation / crossover, neighbours inside the domain
+ok 57 - genome: decode ⇄ encode, canonical sampling / mutation / crossover, neighbours inside the domain
+  ---
+  duration_ms: 784.383991
+  type: 'test'
+  ...
+# Subtest: genome: inactive genes canonicalize; fixed books never change; OFF books carry no emergency gene
+ok 58 - genome: inactive genes canonicalize; fixed books never change; OFF books carry no emergency gene
+  ---
+  duration_ms: 25.293067
+  type: 'test'
+  ...
+# Subtest: the Phase 11 emergency layer with an explicit book list: legacy outputs unchanged, N books supported
+ok 59 - the Phase 11 emergency layer with an explicit book list: legacy outputs unchanged, N books supported
+  ---
+  duration_ms: 6.670142
+  type: 'test'
+  ...
+# Subtest: runPoolN on the legacy topology = runPool, bit for bit (every lot, decision, mark, drawdown, series)
+ok 60 - runPoolN on the legacy topology = runPool, bit for bit (every lot, decision, mark, drawdown, series)
+  ---
+  duration_ms: 502.977272
+  type: 'test'
+  ...
+# Subtest: overlap: a GDX/VGT pool door = the legacy D1-only path (books, pooled replay, record figures, rc, em)
+ok 61 - overlap: a GDX/VGT pool door = the legacy D1-only path (books, pooled replay, record figures, rc, em)
+  ---
+  duration_ms: 2163.677689
+  type: 'test'
+  ...
+# Subtest: N = 3…5: one funded slot, virtual books independent of funding and of each other, reconciled records
+ok 62 - N = 3…5: one funded slot, virtual books independent of funding and of each other, reconciled records
+  ---
+  duration_ms: 529.026485
+  type: 'test'
+  ...
+# Subtest: a policy on one book never changes another book (and OFF books are RC 2 books)
+ok 63 - a policy on one book never changes another book (and OFF books are RC 2 books)
+  ---
+  duration_ms: 43.807761
+  type: 'test'
+  ...
+# Subtest: refusals: whole shares with a policy, a policy on a disabled book, an unknown book, a missing symbol, N > 5
+ok 64 - refusals: whole shares with a policy, a policy on a disabled book, an unknown book, a missing symbol, N > 5
+  ---
+  duration_ms: 7.109586
+  type: 'test'
+  ...
+# Subtest: identity: inactive fields and canonical inputs share one id; topology, tie order and policy distinguish
+ok 65 - identity: inactive fields and canonical inputs share one id; topology, tie order and policy distinguish
+  ---
+  duration_ms: 5.564513
+  type: 'test'
+  ...
+# Subtest: the v3 payload is the v2 per-symbol payload (GDX, VGT) behind the 128-byte header; the file is complete
+ok 66 - the v3 payload is the v2 per-symbol payload (GDX, VGT) behind the 128-byte header; the file is complete
+  ---
+  duration_ms: 6.44183
+  type: 'test'
+  ...
+# Subtest: write-once: an identical dataset is reused untouched; another under the same name is an explicit conflict; a truncated target is invalid
+ok 67 - write-once: an identical dataset is reused untouched; another under the same name is an explicit conflict; a truncated target is invalid
+  ---
+  duration_ms: 9.747976
+  type: 'test'
+  ...
+# Subtest: writers killed at arbitrary instants never leave a partial v3 target; every directory is publishable afterwards
+ok 68 - writers killed at arbitrary instants never leave a partial v3 target; every directory is publishable afterwards
+  ---
+  duration_ms: 619.234406
+  type: 'test'
+  ...
+# Subtest: concurrent writers of one v3 dataset: one creates, the rest reuse; of two datasets: one is published, the others get the conflict
+ok 69 - concurrent writers of one v3 dataset: one creates, the rest reuse; of two datasets: one is published, the others get the conflict
+  ---
+  duration_ms: 3737.325728
+  type: 'test'
+  ...
+# Subtest: the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+ok 70 - the exported bytes are the previous exporter's (golden sha256); the file is published once with its sidecar
+  ---
+  duration_ms: 8.419675
+  type: 'test'
+  ...
+# Subtest: an identical published dataset is reused untouched (the same inode, times and sidecar)
+ok 71 - an identical published dataset is reused untouched (the same inode, times and sidecar)
+  ---
+  duration_ms: 0.792766
+  type: 'test'
+  ...
+# Subtest: another dataset under the same name is an explicit conflict; the published file is never overwritten
+ok 72 - another dataset under the same name is an explicit conflict; the published file is never overwritten
+  ---
+  duration_ms: 3.141905
+  type: 'test'
+  ...
+# Subtest: a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+ok 73 - a truncated, empty or foreign target is an explicit invalid-cache error and is left as it is
+  ---
+  duration_ms: 4.135802
+  type: 'test'
+  ...
+# Subtest: a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+ok 74 - a symbolic link or directory at the target is never followed or replaced; exclusive creation never opens an existing path
+  ---
+  duration_ms: 0.710406
+  type: 'test'
+  ...
+# Subtest: a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+ok 75 - a writer that died before publication leaves only a temporary file: a restart publishes; stale temporaries of dead writers are removed, recent or live ones kept
+  ---
+  duration_ms: 13.190453
+  type: 'test'
+  ...
+# Subtest: writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+ok 76 - writers killed at arbitrary instants never leave a partial target; every directory is publishable afterwards
+  ---
+  duration_ms: 717.941344
+  type: 'test'
+  ...
+# Subtest: concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+ok 77 - concurrent writers and readers of one directory: every export succeeds, one creates and the rest reuse, no reader ever sees a partial file
+  ---
+  duration_ms: 3110.786175
+  type: 'test'
+  ...
+# Subtest: concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+ok 78 - concurrent writers of two different datasets under one name: one dataset is published, the others get the explicit conflict
+  ---
+  duration_ms: 2629.797054
+  type: 'test'
+  ...
+# Subtest: every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+ok 79 - every GPU-backend file is classified: evaluation (in the binary digest) or enforcement (pinned by the acceptance)
+  ---
+  duration_ms: 1.555162
+  type: 'test'
+  ...
+# Subtest: the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+not ok 80 - the recorded acceptance re-verifies independently; a tampered pin, digest or evidence file does not
+  ---
+  duration_ms: 77.510853
+  type: 'test'
+  location: '/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/tests/enforcement.test.ts:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    PASS kind and schema 2
+    PASS status ACCEPTED
+    FAIL cpu files (112) hash to their pins — src/d1-pools/config.ts, src/d1-pools/evaluate.ts, src/d1-pools/genome.ts, src/d1-pools/pool.ts
+    PASS cpu group digest
+    FAIL cuda files (7) hash to their pins — src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/cuda/gb_server.cu
+    PASS cuda group digest
+    FAIL host files (12) hash to their pins — src/gpu-backend/batch.ts, src/gpu-backend/encode.ts, src/gpu-backend/layout.ts, src/gpu-backend/toolchain.ts
+    PASS host group digest
+    FAIL policy files (29) hash to their pins — config/gpu-backend/entrypoints.json, src/gpu-backend/acceptance.ts, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/official.ts
+    PASS policy group digest
+    PASS evaluation digest recomputed from the pins
+    PASS evidence files (75) intact and passed
+    PASS source revision 351def4104e7 is an ancestor of HEAD
+    PASS pinned files committed and unmodified
+    FAIL pinned files unchanged since the source revision — config/gpu-backend/entrypoints.json
+    src/d1-pools/config.ts
+    src/d1-pools/evaluate.ts
+    src/d1-pools/genome.ts
+    src/d1-pools/pool.ts
+    src/gpu-backend/acceptance.ts
+    src/gpu-backend/batch.ts
+    src/gpu-backend/cuda/gb.h
+    src/gpu-backend/cuda/gb_pool.cuh
+    src/gpu-backend/cuda/gb_server.cu
+    src/gpu-backend/domain.t
+    PASS binary research/gpu-phase13/build/gb13 sha256
+    NOT VERIFIED (5 failure(s))
+    
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/tests/enforcement.test.ts:67:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+ok 81 - engine runtime helpers: the flag first and once, script arguments untouched, another Maglev option refused
+  ---
+  duration_ms: 0.358603
+  type: 'test'
+  ...
+# Subtest: engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+ok 82 - engine runtime (regression): behind the legacy runner gate, no thread or child process runs Maglev code
+  ---
+  duration_ms: 334.588052
+  type: 'test'
+  ...
+# Subtest: engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+ok 83 - engine runtime (controls): the probe detects Maglev; without the guard an explicitly forked child runs it
+  ---
+  duration_ms: 649.166859
+  type: 'test'
+  ...
+# Subtest: host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+ok 84 - host pipeline: the request bytes and every result equal the serial codec, in candidate order, for 1–4 workers
+  ---
+  duration_ms: 1415.480839
+  type: 'test'
+  ...
+# Subtest: host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+ok 85 - host pipeline: a corrupted response, a stale nonce, another device and a missing candidate are refused; nothing is returned
+  ---
+  duration_ms: 357.209088
+  type: 'test'
+  ...
+# Subtest: host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+ok 86 - host pipeline: a worker that throws, exits or hangs fails closed; every later call is refused
+  ---
+  duration_ms: 4829.676564
+  type: 'test'
+  ...
+# Subtest: host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+ok 87 - host pipeline: a prepare or complete after close is refused at once, not after the operation timeout
+  ---
+  duration_ms: 202.638356
+  type: 'test'
+  ...
+# Subtest: host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+ok 88 - host pipeline: an encoding error is the serial path's error; the worker door equals the main door
+  ---
+  duration_ms: 172.735103
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+ok 89 - GpuPool on the host pipeline: callers that run while the pool starts, every worker count, the same records as the serial path
+  ---
+  duration_ms: 737.816128
+  type: 'test'
+  ...
+# Subtest: GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+ok 90 - GpuPool on the host pipeline: a worker that fails mid-job fails every caller; nothing of that batch is released
+  ---
+  duration_ms: 219.123574
+  type: 'test'
+  ...
+# Subtest: protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+ok 91 - protocol v2 layout: TypeScript offsets equal the C++ offsetof of gb.h
+  ---
+  duration_ms: 36.820877
+  type: 'test'
+  ...
+# Subtest: purpose: explicit, never defaulted; unknown refused
+ok 92 - purpose: explicit, never defaulted; unknown refused
+  ---
+  duration_ms: 0.581675
+  type: 'test'
+  ...
+# Subtest: a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+ok 93 - a CPU runner refuses a missing purpose and official optimization; accepts a declared non-official purpose
+  ---
+  duration_ms: 0.106501
+  type: 'test'
+  ...
+# Subtest: the legacy runner wrapper refuses before importing the runner
+ok 94 - the legacy runner wrapper refuses before importing the runner
+  ---
+  duration_ms: 428.297801
+  type: 'test'
+  ...
+# Subtest: every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+ok 95 - every npm script that can start a CPU research runner or optimizer goes through the purpose gate
+  ---
+  duration_ms: 0.927107
+  type: 'test'
+  ...
+# Subtest: the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+ok 96 - the official runner wrapper refuses a missing or non-official purpose, a non-optimization study and a module without the gate
+  ---
+  duration_ms: 635.738445
+  type: 'test'
+  ...
+# Subtest: engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+ok 97 - engine runtime: Maglev is off only with --no-maglev and no other Maglev option; the gate and the reference pools use it
+  ---
+  duration_ms: 1.23397
+  type: 'test'
+  ...
+# Subtest: entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+ok 98 - entrypoint audit: no search machinery outside the official GPU gate, legacy runners unchanged
+  ---
+  duration_ms: 153.01046
+  type: 'test'
+  ...
+# Subtest: acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+ok 99 - acceptance record: missing, forged, stale, changed evidence and wrong binary/device all fail closed
+  ---
+  duration_ms: 125.546676
+  type: 'test'
+  ...
+# Subtest: preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+ok 100 - preflight §9: an official study needs the GPU backend and an accepted evaluator; no evasion by an old pin
+  ---
+  duration_ms: 0.351813
+  type: 'test'
+  ...
+# Subtest: the deferred pilot domain reaches only capabilities the evaluator implements
+ok 101 - the deferred pilot domain reaches only capabilities the evaluator implements
+  ---
+  duration_ms: 3250.454962
+  type: 'test'
+  ...
+# Subtest: MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+not ok 102 - MERGE GATE: a recorded GPU acceptance still matches the working tree (mirrored CPU sources, CUDA, host path)
+  ---
+  duration_ms: 13.797967
+  type: 'test'
+  location: '/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/tests/policy.test.ts:443:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the GPU acceptance no longer matches this tree — the GPU evaluator was verified against other sources; changed since acceptance: src/d1-pools/config.ts, src/d1-pools/evaluate.ts, src/d1-pools/genome.ts, src/d1-pools/pool.ts, src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/cuda/gb_server.cu, src/gpu-backend/batch.ts, src/gpu-backend/encode.ts, src/gpu-backend/layout.ts, src/gpu-backend/toolchain.ts. Port the change to CUDA, rerun the parity suite on Apollo and regenerate the acceptance record; the enforcement code changed since acceptance: config/gpu-backend/entrypoints.json, src/gpu-backend/acceptance.ts, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/official.ts. Re-verify the enforcement (docs/gpu/PARITY_CHECKLIST.md §2a) and regenerate the acceptance record. Every change to D1, Growth, the allocator, exits/entries/risk controls or any evaluation dependency needs its CUDA counterpart and fresh Apollo parity evidence (docs/gpu/PARITY_CHECKLIST.md) before it is merged or used for official research.
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/tests/policy.test.ts:451:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: a new job: its own records, state and dataset directories, identity written once; names validated
+ok 103 - a new job: its own records, state and dataset directories, identity written once; names validated
+  ---
+  duration_ms: 2.323668
+  type: 'test'
+  ...
+# Subtest: allocation: a job without a name gets a fresh unique one
+ok 104 - allocation: a job without a name gets a fresh unique one
+  ---
+  duration_ms: 0.967227
+  type: 'test'
+  ...
+# Subtest: refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+ok 105 - refusals: active, existing, identity conflict, not found, foreign state; resume reads its own job
+  ---
+  duration_ms: 1.981916
+  type: 'test'
+  ...
+# Subtest: a declared shared dataset cache: recorded in the identity, the same on resume
+ok 106 - a declared shared dataset cache: recorded in the identity, the same on resume
+  ---
+  duration_ms: 0.854507
+  type: 'test'
+  ...
+# Subtest: across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+ok 107 - across processes: a live owner refuses another; a SIGKILLed owner frees the job, which resumes
+  ---
+  duration_ms: 303.136118
+  type: 'test'
+  ...
+# Subtest: across processes: six processes creating one new job at once — exactly one owns it
+ok 108 - across processes: six processes creating one new job at once — exactly one owns it
+  ---
+  duration_ms: 3262.683696
+  type: 'test'
+  ...
+# Subtest: across processes: two different jobs at once own disjoint directories
+ok 109 - across processes: two different jobs at once own disjoint directories
+  ---
+  duration_ms: 204.236018
+  type: 'test'
+  ...
+# Subtest: the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+ok 110 - the EvalLab: its own lock without a job, the job owner with one; a second writer is refused
+  ---
+  duration_ms: 1707.828823
+  type: 'test'
+  ...
+# Subtest: the official gate refuses an official run without a held job of its study (before any server starts)
+ok 111 - the official gate refuses an official run without a held job of its study (before any server starts)
+  ---
+  duration_ms: 151.7737
+  type: 'test'
+  ...
+# Subtest: the status command lists jobs and their states
+ok 112 - the status command lists jobs and their states
+  ---
+  duration_ms: 61.469119
+  type: 'test'
+  ...
+# Subtest: D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+ok 113 - D1: the largest decline as a share of the equity peak it fell from (a maximum of ratios)
+  ---
+  duration_ms: 0.747285
+  type: 'test'
+  ...
+# Subtest: D2: the capped hybrid allowance and its three regimes
+ok 114 - D2: the capped hybrid allowance and its three regimes
+  ---
+  duration_ms: 0.210811
+  type: 'test'
+  ...
+# Subtest: D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+ok 115 - D3: the account-level interval partition adds up to the drawdown exactly and never double counts
+  ---
+  duration_ms: 0.951477
+  type: 'test'
+  ...
+# Subtest: a plain item: the earlier key, task object and archived record, unchanged
+ok 116 - a plain item: the earlier key, task object and archived record, unchanged
+  ---
+  duration_ms: 2.863842
+  type: 'test'
+  ...
+# Subtest: a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+ok 117 - a risk item: its own |risk key, a risk task, the envelope delivered and validated; plain and risk never mix
+  ---
+  duration_ms: 1.621962
+  type: 'test'
+  ...
+# Subtest: fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+ok 118 - fail closed: a risk record without (or with an invalid) envelope, a plain record with one, a tampered archive
+  ---
+  duration_ms: 4.743647
+  type: 'test'
+  ...
+# Subtest: checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+ok 119 - checkEnvelope: exactly four finite non-negative fields, liquidation ≥ marked
+  ---
+  duration_ms: 0.215852
+  type: 'test'
+  ...
+# Subtest: limits are exact whole-dollar amounts of the named denominator
+ok 120 - limits are exact whole-dollar amounts of the named denominator
+  ---
+  duration_ms: 0.560075
+  type: 'test'
+  ...
+# Subtest: the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+ok 121 - the boundary: equal to the limit passes, one ulp above fails (dollars, unrounded)
+  ---
+  duration_ms: 0.940087
+  type: 'test'
+  ...
+# Subtest: the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+ok 122 - the control policy reproduces the original $35,000 rule exactly (plausibility DD term and violation DD term)
+  ---
+  duration_ms: 12.007213
+  type: 'test'
+  ...
+# Subtest: the experimental envelope: three gates, the right denominators, the violation
+ok 123 - the experimental envelope: three gates, the right denominators, the violation
+  ---
+  duration_ms: 0.162791
+  type: 'test'
+  ...
+# Subtest: fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+ok 124 - fail closed: a gate without an envelope, invalid envelopes, an invalid DD, whole shares
+  ---
+  duration_ms: 0.317932
+  type: 'test'
+  ...
+# Subtest: scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+ok 125 - scaling: the same path at $250,000 and $500,000 gives the same decisions and ratios (limits scale exactly)
+  ---
+  duration_ms: 21.383196
+  type: 'test'
+  ...
+# Subtest: neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+ok 126 - neighbourhood statistics of the envelope (the neighbourhood DD quantile)
+  ---
+  duration_ms: 0.324353
+  type: 'test'
+  ...
+1..126
+# tests 163
+# suites 20
+# pass 161
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44625.122065
+

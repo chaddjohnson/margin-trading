@@ -1,4 +1,4 @@
-// gpu-backend: the binary layout of protocol v2–v6 (src/gpu-backend/cuda/gb.h), declared once as ordered field lists with
+// gpu-backend: the binary layout of protocol v2–v8 (src/gpu-backend/cuda/gb.h), declared once as ordered field lists with
 // natural alignment (#pragma pack(8)). Every offset is checked against the C++ compiler's own offsetof by
 // src/gpu-backend/tests/layout.test.ts (tools/gpu-backend/layout-dump.cpp), so the two sides cannot drift silently.
 export type FieldType = 'f64' | 'i32' | 'u32' | 'i64' | 'u64' | 'u8' | 'i8';
@@ -214,7 +214,9 @@ export const PoolIn = layout('GbPoolIn', [
   f('budget'),
   f('poolRate'),
   f('riskCostBps'),
-  s('d1', D1In, MAX_POOL_BOOKS)
+  s('d1', D1In, MAX_POOL_BOOKS),
+  i('cooldown', MAX_POOL_BOOKS), // v8: the post-cap reentry cooldown per book (0 = OFF)
+  i('pad2', 3)
 ]);
 export const Fill = layout('GbFill', [f('t'), f('raw'), f('price'), f('f'), i('s'), i('k'), i('partial'), i('reason')]);
 export const Trade = layout('GbTrade', [
@@ -315,7 +317,9 @@ export const PoolOut = layout('GbPoolOut', [
   f('bdMarked'),
   f('bdLiq'),
   f('plMarked'),
-  f('plLiq')
+  f('plLiq'),
+  i('cdRefused', MAX_POOL_BOOKS), // v8: decisions refused by the post-cap cooldown, per book
+  i('pad2', 3)
 ]);
 export const LotFill = layout('GbLotFill', [
   f('t'),
@@ -429,8 +433,9 @@ export const LAYOUTS = [
   ResultHeader
 ];
 
-export const PROTOCOL_VERSION = 7; // v7: the unconditional maximum hold (GPU Phase 13, MSD1 A04); v6: batch kinds, the D1-only pool (GPU Phase 12); v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
+export const PROTOCOL_VERSION = 8; // v8: the post-cap reentry cooldown (GPU Phase 14, MSD1 A04D); v7: the unconditional maximum hold (GPU Phase 13, MSD1 A04); v6: batch kinds, the D1-only pool (GPU Phase 12); v5: the per-D1-book emergency protection (v3, v4: unmerged branches)
 export const CAP_MAX_DAYS = 3650; // gb.h GB_CAP_MAX_DAYS (= src/d1-hold-cap/config.ts CAP_MAX_DAYS)
+export const COOLDOWN_MAX_SESSIONS = 252; // gb.h GB_COOLDOWN_MAX_SESSIONS (= src/d1-cap-cooldown/config.ts COOLDOWN_MAX_SESSIONS)
 export const DATASET_VERSION = 2; // the legacy two-symbol dataset
 export const DATASET_VERSION_POOL = 3; // the D1-pool dataset (GbDatasetHeader3)
 export const KIND = { LEGACY: 0, D1_POOL: 1 } as const;
@@ -481,6 +486,7 @@ export const FEATURE = {
   D1_EMERGENCY: bit(40), // bits 36–39: unmerged branches (staged stop, RC 3), unused here
   D1_POOL: bit(41), // a D1-only shared-capital pool candidate (v6, GPU Phase 12)
   D1_HOLD_CAP: bit(42), // the unconditional maximum hold of a D1-pool book (v7, GPU Phase 13; never on the legacy topology)
+  D1_CAP_COOLDOWN: bit(43), // the post-cap reentry cooldown of a D1-pool book (v8, GPU Phase 14; an allocator rule; needs the cap)
   RECORD_MARKS: bit(48),
   D1_SWING: bit(49),
   D1_BREAKEVEN: bit(50),
@@ -490,7 +496,7 @@ export const FEATURE = {
   SESSION_HOLD_UNIT: bit(54)
 } as const;
 export type FeatureName = keyof typeof FEATURE;
-export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n) | (1n << 41n) | (1n << 42n); // GB_SUPPORTED
+export const SUPPORTED = ((1n << 36n) - 1n) | (1n << 40n) | (1n << 41n) | (1n << 42n) | (1n << 43n); // GB_SUPPORTED
 export const featureNames = (mask: bigint): FeatureName[] =>
   (Object.keys(FEATURE) as FeatureName[]).filter((k) => (mask & FEATURE[k]) !== 0n);
 
@@ -575,5 +581,13 @@ export const REASONS = [
 // trade kinds (gb.h GbKind)
 export const KINDS = ['deep', 'continuation', 'rise', 'trend_breakout', 'breakout', 'shallow_pullback', 'ma_cross'];
 // funding refusal reasons (gb.h GbRefusal) → runPool's strings
-export const REFUSALS = ['', 'slot occupied', 'component disabled', 'before the funding start', 'blackout'];
+// (R_COOLDOWN = 5, v8: 'post-cap cooldown' — the detail funding log's reason; counted per book in GbPoolOut.cdRefused)
+export const REFUSALS = [
+  '',
+  'slot occupied',
+  'component disabled',
+  'before the funding start',
+  'blackout',
+  'post-cap cooldown'
+];
 export const BOOKS = ['D1:GDX', 'D1:VGT', 'G:GDX', 'G:VGT'] as const;

@@ -12,6 +12,11 @@
 // proven equal to runPool on the legacy topology). The legacy poolKernel instantiates it at NB = 4, NS = 2 (D1·GDX,
 // D1·VGT, G·GDX, G·VGT on GDX, VGT; exits VGT then GDX); poolKernelD1N at NB = NS = GB_MAX_POOL_BOOKS (the D1-only pool,
 // book b on its own symbol slot; exits in book order). An allocator rule changes here only.
+//
+// The POST-CAP REENTRY COOLDOWN (v8, GPU Phase 14; runPoolN's `cooldown` option): cooldown[b] sessions (0 = OFF; the
+// legacy instantiation passes zeros). A FUNDED exit fill of book b with reason RS_CAP on session S sets
+// blockedUntil[b] = S + cooldown[b]; a later decision of b with tr.dS < blockedUntil[b] is refused (R_COOLDOWN, after the
+// blackout and before the occupied slot), counted in cdRefused[b] (nullptr: not counted — the legacy kernel has no field).
 #pragma once
 #include "gb_common.cuh"
 
@@ -30,7 +35,8 @@ __device__ __forceinline__ void poolCore(const DD& data, const CIn& cin, COut& o
                                          double costBps, const GbRange* __restrict__ ranges, GbLot* lots, int lotCap,
                                          GbFunding* funding, int fundCap, GbPeriod* periods, double* daily,
                                          double* principalAtClose, double* valueAtClose, int8_t* heldAtClose,
-                                         int writeSeries, int writeDaily, int endIndexIn, unsigned* executed) {
+                                         int writeSeries, int writeDaily, int endIndexIn, unsigned* executed,
+                                         const int (&cooldown)[NB], int* cdRefused) {
   // a book failed: the candidate is void (the first failing book in book order; legacy: D1:GDX, D1:VGT, G:GDX, G:VGT)
   for (int b = 0; b < NB; b++)
     if (out.book[b].status != C_OK) { out.status = out.book[b].status; out.errInfo = (b << 24) | (out.book[b].errInfo & 0xFFFFFF); atomicAdd(executed, 1u); out.executed = 1; return; }
@@ -62,6 +68,10 @@ __device__ __forceinline__ void poolCore(const DD& data, const CIn& cin, COut& o
 
   int cursor[NB];
   for (int b = 0; b < NB; b++) cursor[b] = 0;
+  // the post-cap reentry cooldown: the first eligible decision session of each book (INT_MIN: never armed)
+  int blockedUntil[NB];
+  for (int b = 0; b < NB; b++) blockedUntil[b] = -2147483647 - 1;
+  if (cdRefused) for (int b = 0; b < NB; b++) cdRefused[b] = 0;
   for (int i = 0; i < NB; i++) for (int j = 0; j < 3; j++) out.decisions[i][j] = 0;
   for (int i = 0; i < 5; i++) out.refusals[i] = 0;
   int nLots = 0, nFunding = 0;
@@ -93,8 +103,10 @@ __device__ __forceinline__ void poolCore(const DD& data, const CIn& cin, COut& o
     if (tr.dS < fundFrom) reason = R_BEFORE_FUNDING;
     else if (blackedOut(tr.dS)) reason = R_BLACKOUT;
     else if ((openLot >= 0 && lots[openLot].book == b) || resBook == b) { if (status == C_OK) { status = C_POOL_DECIDE_HOLDING; errInfo = b; } return; }
+    else if (cooldown[b] > 0 && tr.dS < blockedUntil[b]) reason = R_COOLDOWN;
     else if (openLot >= 0 || resBook >= 0) reason = R_SLOT;
     if (reason == R_GRANTED) out.decisions[b][1]++;
+    else if (reason == R_COOLDOWN) { out.decisions[b][2]++; if (cdRefused) cdRefused[b]++; }
     else { out.decisions[b][2]++; out.refusals[reason]++; }
     if (detail) {
       if (nFunding >= fundCap) { if (status == C_OK) { status = C_FUNDING_CAPACITY; errInfo = nFunding; } }
@@ -169,6 +181,8 @@ __device__ __forceinline__ void poolCore(const DD& data, const CIn& cin, COut& o
     L.interest += interest;
     L.costs += sold * (f.raw - f.price);
     realized += net;
+    // a FUNDED unconditional-maximum-hold exit arms the book's cooldown (S counts as session 1)
+    if (f.reason == RS_CAP && cooldown[L.book] > 0) blockedUntil[L.book] = f.s + cooldown[L.book];
     if (f.partial) { L.shares = L.shares - sold; L.principal = L.principal - repaid; }
     else {
       L.shares = 0; L.principal = 0; L.open = 0; L.net = L.realized; openLot = -1;
@@ -410,11 +424,12 @@ __global__ void poolKernel(DevData data, const GbCandIn* __restrict__ cands, int
   const int symOrder[2] = {0, 1};   // GDX, VGT (Priority 3's `symbols`)
   const int exitOrder[2] = {1, 0};  // VGT, then GDX
   const int S = data.sym[0].S;
+  const int noCooldown[4] = {0, 0, 0, 0};  // the legacy topology has no post-cap cooldown
   poolCore<4, 2>(data, cin, out, bk, present, symOrder, exitOrder, 1, cin.d1[1].costBps, ranges, lotsAll + (size_t)c * lotCap, lotCap,
                  fundAll + (size_t)c * fundCap, fundCap, periodsAll + (size_t)cin.periodOff,
                  writeDaily ? dailyAll + (size_t)c * S : nullptr, writeSeries ? principalAll + (size_t)c * S : nullptr,
                  writeSeries ? valueAll + (size_t)c * S : nullptr, writeSeries ? heldAll + (size_t)c * S : nullptr,
-                 writeSeries, writeDaily, endIndexIn, executed);
+                 writeSeries, writeDaily, endIndexIn, executed, noCooldown, nullptr);
 }
 
 // The D1-only pool (v3 dataset, GbPoolIn): book b on its own symbol slot cin.sym[b] (distinct slots); the timeline's
@@ -444,9 +459,11 @@ __global__ void poolKernelD1N(DevDataN data, const GbPoolIn* __restrict__ cands,
   int symOrder[GB_MAX_DATA_SYMS];
   for (int b = 0; b < GB_MAX_DATA_SYMS; b++) symOrder[b] = b < (int)cin.nBooks ? cin.sym[b] : -1;
   const int S = data.S;
+  int cooldown[GB_MAX_POOL_BOOKS];  // the admitted cooldowns of the present books (0 = OFF)
+  for (int b = 0; b < GB_MAX_POOL_BOOKS; b++) cooldown[b] = present[b] ? cin.cooldown[b] : 0;
   poolCore<GB_MAX_POOL_BOOKS, GB_MAX_DATA_SYMS>(
       data, cin, out, bk, present, symOrder, symOrder, cin.sym[0], cin.riskCostBps, ranges, lotsAll + (size_t)c * lotCap, lotCap,
       fundAll + (size_t)c * fundCap, fundCap, periodsAll + (size_t)cin.periodOff, writeDaily ? dailyAll + (size_t)c * S : nullptr,
       writeSeries ? principalAll + (size_t)c * S : nullptr, writeSeries ? valueAll + (size_t)c * S : nullptr,
-      writeSeries ? heldAll + (size_t)c * S : nullptr, writeSeries, writeDaily, endIndexIn, executed);
+      writeSeries ? heldAll + (size_t)c * S : nullptr, writeSeries, writeDaily, endIndexIn, executed, cooldown, out.cdRefused);
 }

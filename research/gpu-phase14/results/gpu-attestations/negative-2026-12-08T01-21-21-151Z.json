@@ -1,0 +1,202 @@
+{
+ "kind": "gpu-backend official attestation",
+ "study": "research/gpu-phase14",
+ "runId": "negative",
+ "purpose": "official-optimization",
+ "t": "2026-12-08T01:21:21.151Z",
+ "host": "",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "device": {
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+  "name": "NVIDIA GeForce RTX 5090",
+  "driver": 13020,
+  "runtime": 13020,
+  "cc": "12.0",
+  "smiUuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4"
+ },
+ "binary": {
+  "path": "research/gpu-phase14/build/gb14-dev",
+  "sha256": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c"
+ },
+ "compat": {
+  "digest": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86",
+  "serverDigest": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86"
+ },
+ "source": {
+  "head": "a22ce843d9783c63423084fb1efd19f3b3d29cbf",
+  "acceptedRevision": "351def4104e731a994a90bbbf6fef0fbba4e1408",
+  "pinnedFiles": 160,
+  "clean": true
+ },
+ "acceptance": {
+  "status": "STALE",
+  "file": "config/gpu-backend/acceptance.json",
+  "sha256": "50f66897c7be1b88af5e08e79b632d0dec89058e02863803902509a708f43361",
+  "skippedForTest": true
+ },
+ "domain": {
+  "name": "assignment-3 (src/vg-l0-full-joint): D1·GDX + D1·VGT with RC 2 families A–D × gate × activation, Growth·VGT 1.4.0 (8 + 50 genes), L0 pool",
+  "features": [
+   "D1_BOOK",
+   "RC_CONTROLS",
+   "NEXT_OPEN",
+   "SLIPPAGE",
+   "ARM_START",
+   "G_RISE",
+   "G_BREAKOUT",
+   "G_TREND_PRICE_CHANGE",
+   "G_TREND_REGRESSION",
+   "G_TREND_RISING_SMA",
+   "G_TREND_HHL",
+   "G_TREND_MOMENTUM",
+   "G_ELIG_TIME_LIMITED",
+   "G_ELIG_MIN_STRENGTH",
+   "G_ELIG_MAX_EXTENSION",
+   "G_ELIG_DETERIORATION",
+   "G_ELIG_RESET_RENEW",
+   "G_DRAWDOWN_GATE",
+   "G_MAX_HOLD",
+   "G_BUFFER",
+   "G_INITIAL_STOP",
+   "G_RETENTION",
+   "G_CONT_CLASSIC",
+   "G_CONT_BREAKOUT",
+   "G_CONT_SHALLOW",
+   "G_CONT_MA_CROSS",
+   "POOL",
+   "POOL_FUND_FROM",
+   "POOL_ENABLED",
+   "POOL_WHOLE_SHARES",
+   "POOL_BLACKOUTS",
+   "POOL_PERIODS",
+   "POOL_TIE_ORDER",
+   "POOL_DETAIL"
+  ],
+  "growthStructures": 8640,
+  "d1Structures": 14
+ },
+ "supported": "f0fffffffff",
+ "smoke": {
+  "ok": true,
+  "sum": 1635.3944173366574,
+  "mix": "4842b073ba50f7fd"
+ },
+ "memory": {
+  "freeBytes": 32340246528,
+  "plannedBytes": 675012608
+ },
+ "dataset": {
+  "door": "fixture:W-QUIET",
+  "sessions": 251,
+  "sha256": "0d965236309cf2b9e4c984457d35f6cb7148b03d18e006ff7834a4250e71ac73",
+  "dataSha256": {
+   "GDX": "fixture",
+   "VGT": "fixture"
+  }
+ },
+ "pool": null,
+ "hostPath": {
+  "mode": "parallel",
+  "workers": 3,
+  "doorDigest": "29ffb25a0e16e902b32f237f82e4b2e1d4a922688b41233c6b21528536ef9c41"
+ },
+ "parity": {
+  "subjects": 8,
+  "identical": 8,
+  "keys": [
+   "R:NL0",
+   "R:IJ1",
+   "R:C4",
+   "R:C4R",
+   "P:0",
+   "P:1",
+   "P:2",
+   "P:3"
+  ],
+  "hostPath": "parallel"
+ },
+ "job": null,
+ "checks": [
+  {
+   "name": "purpose",
+   "ok": true,
+   "detail": "official-optimization"
+  },
+  {
+   "name": "runtime",
+   "ok": true,
+   "detail": "Node v24.21.0, V8 13.6.233.17-node.53, Maglev disabled (--no-maglev)"
+  },
+  {
+   "name": "acceptance",
+   "ok": true,
+   "detail": "SKIPPED FOR A TEST RUN (status STALE: the GPU evaluator was verified against other sources; changed since acceptance: src/d1-pools/config.ts, src/d1-pools/evaluate.ts, src/d1-pools/genome.ts, src/d1-pools/pool.ts, src/gpu-backend/cuda/gb.h, src/gpu-backend/cuda/gb_pool.cuh, src/gpu-backend/cuda/gb_server.cu, src/gpu-backend/batch.ts, src/gpu-backend/encode.ts, src/gpu-backend/layout.ts, src/gpu-backend/toolchain.ts. Port the change to CUDA, rerun the parity suite on Apollo and regenerate the acceptance record; the enforcement code changed since acceptance: config/gpu-backend/entrypoints.json, src/gpu-backend/acceptance.ts, src/gpu-backend/domain.ts, src/gpu-backend/entrypoints.ts, src/gpu-backend/official.ts. Re-verify the enforcement (docs/gpu/PARITY_CHECKLIST.md §2a) and regenerate the acceptance record; GPU binary sha256 3bdfc8bdd7090887 ≠ accepted 376a4dc559b86f92 (a stale or different build)) — never official evidence"
+  },
+  {
+   "name": "job",
+   "ok": true,
+   "detail": "no job (a test run: negative)"
+  },
+  {
+   "name": "binary",
+   "ok": true,
+   "detail": "/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/build/gb14-dev"
+  },
+  {
+   "name": "compat",
+   "ok": true,
+   "detail": "server and working tree 21bd42724585f39b"
+  },
+  {
+   "name": "device",
+   "ok": true,
+   "detail": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 (= nvidia-smi)"
+  },
+  {
+   "name": "no-test-hooks",
+   "ok": true,
+   "detail": "none enabled"
+  },
+  {
+   "name": "capability",
+   "ok": true,
+   "detail": "34 reachable features, all implemented"
+  },
+  {
+   "name": "topology",
+   "ok": true,
+   "detail": "the legacy topology"
+  },
+  {
+   "name": "smoke",
+   "ok": true,
+   "detail": "1635.3944173366574/4842b073ba50f7fd = the CPU's expectation"
+  },
+  {
+   "name": "memory",
+   "ok": true,
+   "detail": "free VRAM 32340246528 ≥ planned batch 675012608 + 1 GiB headroom"
+  },
+  {
+   "name": "host-path",
+   "ok": true,
+   "detail": "3 worker threads, door digest 29ffb25a0e16e902"
+  },
+  {
+   "name": "parity",
+   "ok": true,
+   "detail": "8 of 8 precommitted parity subjects identical to the canonical CPU engine"
+  }
+ ]
+}

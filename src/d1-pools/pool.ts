@@ -20,6 +20,15 @@
 //   symbolOf / familyOf / bookIndex   a book's symbol, family label, and the index heldAtClose reports
 // The D1-only pool's spec (d1PoolSpec): its topology's books in book order, its tie order, symbols in book order, exits in
 // book order, family 'D1'.
+//
+// The OPTIONAL POST-CAP REENTRY COOLDOWN (MSD1 A04D, GPU Phase 14; contract research/multi-security-d1-pool/assignment04d/
+// FEATURE_CONTRACT.md): options.cooldown = { book: N sessions } (absent / empty = OFF: every statement below behaves and
+// outputs exactly as before). A FUNDED exit fill of book b whose canonical reason is the unconditional maximum hold's
+// (src/d1-hold-cap/config.ts isCapExit) on session index S arms blockedUntil[b] = S + N; a later decision of b with
+// decision session dS < S + N is refused ('post-cap cooldown', tested after the blackout and before 'slot occupied'),
+// never queued; the books' virtual trades are untouched (no feedback); other books are unaffected. The session index is
+// the door's common calendar (every symbol shares it). The result carries cooldownRefused (per cooled book) only when the
+// option is ON.
 import { Tracker } from '../multi-etf-allocator/engine.ts';
 import { secondsPerYear } from '../shared-margin-portfolio/strategy.ts';
 import type { Dataset } from '../four-family/data.ts';
@@ -28,6 +37,8 @@ import type { VFill } from '../vg-d1-growth-joint/books.ts';
 import type { Decisions, DrawdownView, Priority } from '../vg-d1-growth-joint/pool.ts';
 import { tieOrderOf } from '../vg-d1-growth-joint/pool.ts';
 import { type PoolTopology, bookIdsOf, symbolsOf } from './topology.ts';
+import { isCapExit } from '../d1-hold-cap/config.ts';
+import { COOLDOWN_REASON } from '../d1-cap-cooldown/config.ts';
 
 // A virtual trade of any book (Priority 3's VTrade with the book id as a plain string)
 export interface VTradeN {
@@ -70,6 +81,7 @@ export interface PoolOptionsN {
   periods?: readonly number[];
   detail?: boolean;
   recordMarks?: boolean;
+  cooldown?: Readonly<Record<string, number>> | null; // the post-cap reentry cooldown per book, in sessions (absent: OFF)
 }
 
 export interface FundingRecordN {
@@ -150,6 +162,7 @@ export interface PoolResultN {
   refusals: Record<string, number>;
   marks: number;
   markChanges: { t: number[]; v: number[] } | null;
+  cooldownRefused?: Record<string, number>; // decisions refused by the cooldown, per cooled book (only when ON)
 }
 
 export interface PoolSpecN {
@@ -249,6 +262,12 @@ export const runPoolN = (
   let lotId = 0;
   let marks = 0;
   let nextExit = 0; // index of the open lot's next exit fill
+  // the post-cap reentry cooldown: N per cooled book; the first eligible session index after a funded cap exit
+  const cooldown = new Map<string, number>(Object.entries(options.cooldown ?? {}).filter(([b]) => bookOf.has(b)));
+  const blockedUntil = new Map<string, number>();
+  const cooldownRefused: Record<string, number> = Object.fromEntries(
+    spec.bookOrder.filter((b) => cooldown.has(b)).map((b) => [b, 0])
+  );
 
   const blackedOut = (s: number) => (options.blackouts ?? []).some((b) => s >= b.first && s <= b.last);
   const occupant = () =>
@@ -270,7 +289,10 @@ export const runPoolN = (
     else if (blackedOut(trade.dS)) reason = 'blackout';
     else if (open?.book === b || reserved?.book === b)
       throw new Error(`${b} decided while it holds a lot or an order (trade ${trade.id})`);
-    else if (open || reserved) reason = 'slot occupied';
+    else if (blockedUntil.has(b) && trade.dS < blockedUntil.get(b)!) {
+      reason = COOLDOWN_REASON;
+      cooldownRefused[b]!++;
+    } else if (open || reserved) reason = 'slot occupied';
     else grant = budget;
 
     if (grant > 0) d.granted++;
@@ -409,6 +431,8 @@ export const runPoolN = (
     lot.interest += interest;
     lot.costs += sold * (f.raw - f.price);
     realized += net;
+    // a FUNDED unconditional-maximum-hold exit arms the book's cooldown (S counts as session 1)
+    if (isCapExit(f.reason) && cooldown.has(lot.book)) blockedUntil.set(lot.book, f.s + cooldown.get(lot.book)!);
 
     if (f.partial) {
       lot.shares = lot.shares - sold;
@@ -687,6 +711,7 @@ export const runPoolN = (
     decisions,
     refusals,
     marks,
-    markChanges
+    markChanges,
+    ...(cooldown.size ? { cooldownRefused } : {})
   };
 };

@@ -3,7 +3,9 @@
 // and parameters (Assignment 3's per-book genes) next to Phase 11's per-book emergency genes, both conditional.
 //
 //   PoolDomain = { version: 1, topology, books: { 'D1:<SYM>': BookD1Mode, … }, emergency: EmergencyDomainOf | null,
-//                  cap?: CapDomainOf | null }    (the unconditional maximum hold per book, MSD1 A04; omitted when OFF)
+//                  cap?: CapDomainOf | null,     (the unconditional maximum hold per book, MSD1 A04; omitted when OFF)
+//                  cooldown?: CooldownDomainOf | null }  (the post-cap reentry cooldown per book, MSD1 A04D; omitted when
+//                                                          OFF; a non-OFF book needs its cap domain non-OFF)
 //   BookD1Mode = { mode: 'fixed', d1, controls }                       a frozen D1 phenotype (never mutated)
 //              | { mode: 'search', families?, gates?, activations? }   the structure (A–D × decline gate × activation) and
 //                                                                       the D1 + control parameters on their boxes
@@ -16,7 +18,9 @@
 // evaluation). The emergency genes follow (src/d1-emergency/domain.ts with the topology's book list), then the cap genes
 // (src/d1-hold-cap/domain.ts). OFF and fixed books carry no gene. Sampling, mutation and crossover return canonical
 // genomes; decode → encode is the identity on them. A domain without a cap canonicalizes, hashes and decodes exactly as
-// before (no `cap` key).
+// before (no `cap` key). The cooldown genes (src/d1-cap-cooldown/domain.ts) follow the cap genes; they are CONDITIONAL on
+// the book's decoded cap (inactive, level 0, while it is OFF). A domain without a cooldown canonicalizes, hashes, decodes
+// and counts exactly as before (no `cooldown` key).
 import { createHash } from 'node:crypto';
 import type { D1Grid } from '../vg-d1-growth-joint/books.ts';
 import { d1Box } from '../vg-d1-growth-joint/space.ts';
@@ -51,6 +55,17 @@ import {
   decodeCapGenes,
   encodeCapGenes
 } from '../d1-hold-cap/domain.ts';
+import {
+  type CooldownDomainOf,
+  canonicalCooldownDomain,
+  canonicalCooldownGenes,
+  capCooldownDomainCount,
+  cooldownCapDomainErrors,
+  cooldownDomainErrors,
+  cooldownGenes,
+  decodeCooldownGenes,
+  encodeCooldownGenes
+} from '../d1-cap-cooldown/domain.ts';
 import { type PoolCandidate, canonicalCandidate, candidateErrors } from './config.ts';
 import { type PoolTopology, bookIdsOf, canonicalTopology, topologyErrors } from './topology.ts';
 
@@ -66,6 +81,7 @@ export interface PoolDomain {
   books: Record<string, BookD1Mode>;
   emergency: EmergencyDomainOf | null;
   cap?: CapDomainOf | null; // absent / null = every book's cap OFF
+  cooldown?: CooldownDomainOf | null; // absent / null = every book's cooldown OFF
 }
 
 export class PoolDomainError extends Error {
@@ -83,12 +99,13 @@ const ctlValue = (k: ControlKey, idx: number) => controlBox[k].min + idx * contr
 const ACTS = ['next-session', 'entry-day'] as const;
 
 export const poolDomainErrors = (x: unknown): string[] => {
-  if (!isObject(x)) return ['the pool domain must be an object { version, topology, books, emergency, cap? }'];
+  if (!isObject(x))
+    return ['the pool domain must be an object { version, topology, books, emergency, cap?, cooldown? }'];
 
   const e: string[] = [];
 
   for (const k of Object.keys(x))
-    if (!['version', 'topology', 'books', 'emergency', 'cap'].includes(k)) e.push(`unknown key "${k}"`);
+    if (!['version', 'topology', 'books', 'emergency', 'cap', 'cooldown'].includes(k)) e.push(`unknown key "${k}"`);
   if (x.version !== POOL_DOMAIN_VERSION) e.push(`version ${JSON.stringify(x.version)} is not supported`);
 
   const te = topologyErrors(x.topology);
@@ -154,6 +171,10 @@ export const poolDomainErrors = (x: unknown): string[] => {
   if (x.emergency !== null && x.emergency !== undefined)
     e.push(...emergencyDomainErrors(x.emergency, ids).map((y) => `emergency: ${y}`));
   if (x.cap !== null && x.cap !== undefined) e.push(...capDomainErrors(x.cap, ids).map((y) => `cap: ${y}`));
+  if (x.cooldown !== null && x.cooldown !== undefined) {
+    e.push(...cooldownDomainErrors(x.cooldown, ids).map((y) => `cooldown: ${y}`));
+    e.push(...cooldownCapDomainErrors(x.cooldown, x.cap ?? null, ids).map((y) => `cooldown: ${y}`));
+  }
   return e;
 };
 
@@ -193,13 +214,15 @@ export const canonicalPoolDomain = (x: unknown): PoolDomain => {
 
   const em = d.emergency ? canonicalEmergencyDomain(d.emergency, ids) : null;
   const cap = d.cap ? canonicalCapDomain(d.cap, ids) : null;
+  const cooldown = d.cooldown ? canonicalCooldownDomain(d.cooldown, ids) : null;
 
   return {
     version: POOL_DOMAIN_VERSION,
     topology: t,
     books,
     emergency: em && Object.keys(em.books).length ? em : null,
-    ...(cap ? { cap } : {})
+    ...(cap ? { cap } : {}),
+    ...(cooldown ? { cooldown } : {})
   };
 };
 
@@ -262,7 +285,12 @@ const plansOf = (d: PoolDomain) => {
   const cg = capGenes(c.cap ?? null, ids);
 
   for (const x of cg) genes.push({ book: x.book, name: `cap.${x.name}`, levels: x.levels, kind: x.kind });
-  return { c, ids, genes, plans, emAt, nEm: em.length, capAt, nCap: cg.length };
+
+  const cdAt = genes.length;
+  const dg = cooldownGenes(c.cooldown ?? null, ids);
+
+  for (const x of dg) genes.push({ book: x.book, name: `cd.${x.name}`, levels: x.levels, kind: x.kind });
+  return { c, ids, genes, plans, emAt, nEm: em.length, capAt, nCap: cg.length, cdAt, nCd: dg.length };
 };
 
 export const poolGenes = (d: PoolDomain): PoolGene[] => plansOf(d).genes;
@@ -294,7 +322,7 @@ const activeOf = (p: Plan, family: Family, gate: boolean) => {
 };
 
 export const canonicalPoolGenes = (d: PoolDomain, g: readonly number[]): number[] => {
-  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt, cdAt } = plansOf(d);
 
   checkGenome(genes, g);
 
@@ -320,13 +348,19 @@ export const canonicalPoolGenes = (d: PoolDomain, g: readonly number[]): number[
 
     em.forEach((v, i) => (out[emAt + i] = v));
   }
-  if (c.cap) canonicalCapGenes(c.cap, g.slice(capAt), ids).forEach((v, i) => (out[capAt + i] = v));
+  if (c.cap) canonicalCapGenes(c.cap, g.slice(capAt, cdAt), ids).forEach((v, i) => (out[capAt + i] = v));
+  // the cooldown genes, conditional on the book's decoded cap (from the canonical cap genes)
+  if (c.cooldown) {
+    const cap = c.cap ? decodeCapGenes(c.cap, out.slice(capAt, cdAt), ids) : null;
+
+    canonicalCooldownGenes(c.cooldown, cap, g.slice(cdAt), ids).forEach((v, i) => (out[cdAt + i] = v));
+  }
   return out;
 };
 
 // genome → canonical candidate
 export const decodePoolGenes = (d: PoolDomain, g: readonly number[]): PoolCandidate => {
-  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt, cdAt } = plansOf(d);
 
   checkGenome(genes, g);
 
@@ -370,20 +404,22 @@ export const decodePoolGenes = (d: PoolDomain, g: readonly number[]): PoolCandid
     if (Object.keys(k).length) controls[p.book] = k;
   }
 
-  const cap = c.cap ? decodeCapGenes(c.cap, g.slice(capAt), ids) : null;
+  const cap = c.cap ? decodeCapGenes(c.cap, g.slice(capAt, cdAt), ids) : null;
+  const cooldown = c.cooldown ? decodeCooldownGenes(c.cooldown, cap, g.slice(cdAt), ids) : null;
 
   return canonicalCandidate({
     topology: c.topology,
     d1,
     controls: Object.keys(controls).length ? controls : null,
     emergency: c.emergency ? decodeEmergencyGenes(c.emergency, g.slice(emAt, capAt), ids) : null,
-    ...(cap ? { cap } : {})
+    ...(cap ? { cap } : {}),
+    ...(cooldown ? { cooldown } : {})
   });
 };
 
 // candidate → canonical genome (throws if the candidate is not in the domain)
 export const encodePoolGenes = (d: PoolDomain, x: unknown): number[] => {
-  const { c, ids, genes, plans, emAt, capAt } = plansOf(d);
+  const { c, ids, genes, plans, emAt, capAt, cdAt } = plansOf(d);
   const cand = canonicalCandidate(x);
   const g = new Array<number>(genes.length).fill(0);
   const fail = (m: string) => {
@@ -457,6 +493,15 @@ export const encodePoolGenes = (d: PoolDomain, x: unknown): number[] => {
       fail((err as Error).message);
     }
   } else if (cand.cap) fail('the domain has no unconditional maximum hold');
+  if (c.cooldown) {
+    try {
+      encodeCooldownGenes(c.cooldown, cand.cap ?? null, cand.cooldown ?? null, ids).forEach(
+        (v, i) => (g[cdAt + i] = v)
+      );
+    } catch (err) {
+      fail((err as Error).message);
+    }
+  } else if (cand.cooldown) fail('the domain has no post-cap reentry cooldown');
 
   const out = canonicalPoolGenes(d, g);
 
@@ -523,7 +568,7 @@ export const crossoverPoolGenes = (
 
 // ±1 step of each ACTIVE ordinal gene, one at a time (the single-step neighbourhood of a candidate)
 export const poolNeighbours = (d: PoolDomain, x: unknown): PoolCandidate[] => {
-  const { genes, plans, emAt, nEm, c, ids, capAt, nCap } = plansOf(d);
+  const { genes, plans, emAt, nEm, c, ids, capAt, nCap, cdAt, nCd } = plansOf(d);
   const g = encodePoolGenes(d, x);
   const out: PoolCandidate[] = [];
   const seen = new Set<string>([JSON.stringify(decodePoolGenes(d, g))]);
@@ -549,6 +594,20 @@ export const poolNeighbours = (d: PoolDomain, x: unknown): PoolCandidate[] => {
     const on = genes.findIndex((y, j) => j >= capAt && y.book === x.book && y.name === 'cap.on');
 
     if (on < 0 || g[on] === 1) dims.push(capAt + i);
+  }
+  // the cooldown's sessions gene of a book whose cap and cooldown are ON (otherwise inactive)
+  if (nCd) {
+    const capNow = c.cap ? decodeCapGenes(c.cap, g.slice(capAt, cdAt), ids) : null;
+
+    for (let i = 0; i < nCd; i++) {
+      const x = genes[cdAt + i]!;
+
+      if (x.kind !== 'ordinal' || capNow?.books[x.book]?.mode !== 'on') continue;
+
+      const on = genes.findIndex((y, j) => j >= cdAt && y.book === x.book && y.name === 'cd.on');
+
+      if (on < 0 || g[on] === 1) dims.push(cdAt + i);
+    }
   }
   for (const at of dims)
     for (const k of [-1, 1]) {
@@ -593,15 +652,18 @@ export const poolDomainCount = (d: PoolDomain) => {
     total *= perBook;
   }
   if (c.emergency) total *= emergencyDomainCount(c.emergency, ids);
-  if (c.cap) total *= capDomainCount(c.cap, ids);
+  if (c.cooldown) total *= capCooldownDomainCount(c.cap ?? null, c.cooldown, ids);
+  else if (c.cap) total *= capDomainCount(c.cap, ids);
   return total;
 };
 
-// A domain of fixed books (every book's phenotype frozen) with an emergency domain (or none) and a cap domain (or none)
+// A domain of fixed books (every book's phenotype frozen) with an emergency domain (or none), a cap domain (or none) and
+// a cooldown domain (or none)
 export const fixedPoolDomain = (
   cand: PoolCandidate,
   emergency: EmergencyDomainOf | null = null,
-  cap: CapDomainOf | null = null
+  cap: CapDomainOf | null = null,
+  cooldown: CooldownDomainOf | null = null
 ): PoolDomain => {
   const c = canonicalCandidate(cand);
 
@@ -612,6 +674,7 @@ export const fixedPoolDomain = (
       bookIdsOf(c.topology).map((b) => [b, { mode: 'fixed', d1: c.d1[b]!, controls: c.controls?.[b] ?? null }])
     ),
     emergency,
-    ...(cap ? { cap } : {})
+    ...(cap ? { cap } : {}),
+    ...(cooldown ? { cooldown } : {})
   });
 };

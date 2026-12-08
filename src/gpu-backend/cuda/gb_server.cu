@@ -360,6 +360,7 @@ static std::string admitLegacy(const GbCandIn& c, const GbBatchHeader& h, uint32
   }
   if (c.features & F_D1_POOL) return "Ua legacy candidate carries the D1-pool capability bit";
   if (c.features & F_D1_HOLD_CAP) return "Ua legacy candidate carries the unconditional-maximum-hold bit (D1-only pools only)";
+  if (c.features & F_D1_CAP_COOLDOWN) return "Ua legacy candidate carries the post-cap-cooldown bit (D1-only pools only)";
   for (int b = 0; b < 2; b++)
     if (c.d1[b].capDays != 0) return "Fthe legacy topology has no unconditional maximum hold";
   if (c.first != 0 && c.first != 1) return "Fbad tie order";
@@ -400,10 +401,15 @@ static std::string admitPool(const GbPoolIn& c, const GbBatchHeader& h, uint32_t
       if (c.d1[b].capDays < 0 || c.d1[b].capDays > GB_CAP_MAX_DAYS) return "Fa book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS";
       if (c.d1[b].capDays != 0 && !(c.features & F_D1_HOLD_CAP)) return "Ua capped book without the unconditional-maximum-hold capability bit";
       if (c.d1[b].capDays != 0 && !c.present[b]) return "Fa cap on a disabled book";
+      if (c.cooldown[b] < 0 || c.cooldown[b] > GB_COOLDOWN_MAX_SESSIONS) return "Fa book's post-cap cooldown is outside 0 … GB_COOLDOWN_MAX_SESSIONS";
+      if (c.cooldown[b] != 0 && !(c.features & F_D1_CAP_COOLDOWN)) return "Ua cooled book without the post-cap-cooldown capability bit";
+      if (c.cooldown[b] != 0 && !c.present[b]) return "Fa post-cap cooldown on a disabled book";
+      if (c.cooldown[b] != 0 && c.d1[b].capDays == 0) return "Fa post-cap cooldown on a book without the unconditional maximum hold";
       if (c.present[b]) { nPresent++; expectD1++; }
-    } else if (c.sym[b] != -1 || c.tie[b] != -1 || c.present[b] != 0 || c.d1[b].enabled != 0 || c.d1[b].capDays != 0)
+    } else if (c.sym[b] != -1 || c.tie[b] != -1 || c.present[b] != 0 || c.d1[b].enabled != 0 || c.d1[b].capDays != 0 || c.cooldown[b] != 0)
       return "Fa slot beyond the candidate's books is not empty";
   }
+  if (c.pad2[0] != 0 || c.pad2[1] != 0 || c.pad2[2] != 0) return "Fnonzero padding";
   if (nPresent < 1) return "Fa D1 pool candidate without an enabled book";
   if (c.blackoutN < 0 || c.periodN < 0 || c.periodN > GB_MAX_PERIODS || c.blackoutOff < 0 || c.periodOff < 0 ||
       (uint64_t)c.blackoutOff + c.blackoutN > h.nRanges || (uint64_t)c.periodOff + c.periodN > h.nRanges)
