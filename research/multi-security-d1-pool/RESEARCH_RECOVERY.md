@@ -1,41 +1,38 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04D IN PROGRESS (INCOMPLETE); A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04D COMPLETE; A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (assignment 04D)
 
-- **Updated:** 2026-12-08T04:06:24Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
-  CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched fixed-phenotype pilot). Brief
-  `assignment04d/brief/BRIEF.md` (sha256 `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final
-  line without newline, 26,127 bytes, read in full to "**Stop after A04D handoff.**"). COPX excluded; A04E cancelled.
-- **Engineering COMPLETE** (checkpoint `docs/integrations/2026-12-07-d1-cap-cooldown/WORK_RECOVERY.md`, report `REPORT.md`):
-  GPU Phase 14 campaign one attempt, no amendment after its freeze; **record ACCEPTED 2026-12-08T02:39:11Z**, 92 gates, 87
-  evidence files, `config/gpu-backend/acceptance.json` sha256 `76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87`
-  (supersedes Phase 13's `50f66897…`), binary `research/gpu-phase14/build/gb14` `3bdfc8bd…` (copied into this checkout,
-  git-ignored), pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json`. Post-record:
-  VERIFIED --rebuild --device, 122/122 record tests, 13 live gates open (5 cooldown), sandboxed suite 0 unexpected. Feature
-  pushed `5d8fd7c0`; `main` merge `9b97ae1b` verified and pushed (ff), evidence `1081c4d4` (= `origin/main`); merged into this
-  branch `d607926e` (clean; seal-protect: 3 modes restored, 0 differences); VERIFIED here; worktree removed 02:58:43Z;
-  archives preserved `~/.local/share/margin-trading-gpu/evidence/gpu-phase14/` (restore-checked). Evidence
-  `assignment04d/evidence/integration/`.
-- **Frozen:** `results/protocol-freeze.json` `03fbcd51…` (commit `31b8ac59`; protocol `acbadda2…`, code digest `a6656b46…`,
-  283 jobs, upper bound 1,543,940). **AM1** (sealed code amendment `results/amendments/AM1.json` `8ebd547d…`, commit
-  `a249e71c`): the pilot check's fold-anchor count (frozen constant 3; every fold job carries 1 + 4 = 5 anchors, all
-  identical) → code digest `e3c9b70b…`; the first pilot check `results/P0/pilot-check.json` `408b7a5c…` (FAIL, 13/14) is
-  preserved (`1324b0f7`).
-- **Pilot COMPLETE:** chain `msd1a04d-chain-p0` 03:02:43Z → 04:00:23Z: S1 + F19/F21/F23/F24 of the 4 pilot pools (`a633a82f`),
-  P0-DET stop/unitkill/serverkill + resume (`b15add15`); **pilot check AM1 PASS 14/14** `results/P0/pilot-check-AM1.json`
-  `42e86524…` (`5957b469`, pushed). Ledger 148,161 of 2,000,000. Storage re-planned from the pilot (§10):
-  `storage/plan-full-replanned.json` PASS, peak 16.45 GiB, 3,917 B per archived evaluation raw (zstd 200 B).
-  Throughput: S1 jobs 11–18 s; F21/F23 128–378 s; F24 118–282 s → the remaining chain ≈ 10 h.
-- **Running (2026-12-08T04:06:24Z):** unit `msd1a04d-chain-main` = `chains/a04d.sh s1 && folds && sel && chain && diag` (fail-fast;
-  idempotent: sealed jobs skipped, an existing unsealed job resumed); log `assignment04d/cache/logs/chain-main.log`, per-step
-  logs `cache/logs/<step>.log`; each official step its own unit `msd1a04d-<step>`. Check: `systemctl --user is-active
-  msd1a04d-chain-main`; `grep -E 'FAILED|STORAGE STOP|CHAIN STEP COMPLETE' <log>`. Never edit `chains/a04d.sh` while it runs.
-- **Next after the chain:** analysis (`tools/multi-security-d1-pool/a04d/analyze.ts`, sealed records only), reports
-  (SUMMARY, REPORT, VERIFY via `final_checks.py`, NEXT, owner table), ROADMAP, compress at close, ZIP (`a04d/bundle.sh`),
-  commit, push, stop. If the chain fails: inspect the step log; amend (AMENDMENTS.md; sealed code amendment if code
-  changes); relaunch the failed stage onward.
-- **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books; COPX never in a new run;
-  never force-push; stop after the A04D handoff (no SD01+, A05).
+- **Updated:** 2026-12-08T15:47:40Z (clock, UTC). **Status: COMPLETE (handoff ZIP and final push in progress)** — assignment 04D (optional
+  per-book post-cap reentry cooldown: CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched
+  fixed-phenotype pilot over the 56 COPX-free pools). Brief `assignment04d/brief/BRIEF.md` (sha256
+  `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final line, read in full to "**Stop after
+  A04D handoff.**"). COPX excluded; A04E cancelled. **Nothing is running** (`msd1a04d-*` units inactive).
+- **Engineering COMPLETE:** GPU Phase 14 ACCEPTED 2026-12-08T02:39:11Z (92 gates, one attempt; record `76ff80fd…`, pin
+  `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json`; gb14 `3bdfc8bd…`); `main`
+  `9b97ae1b` + evidence `1081c4d4` (= `origin/main`); merged here `d607926e`; checkpoint
+  `docs/integrations/2026-12-07-d1-cap-cooldown/WORK_RECOVERY.md` (COMPLETE).
+- **Authority:** `assignment04d/PROTOCOL.md` `acbadda2…`; freeze `results/protocol-freeze.json` `03fbcd51…` (`31b8ac59`; code
+  `a6656b46…`); amendments AM1 (sealed code amendment `results/amendments/AM1.json` `8ebd547d…`, code `e3c9b70b…`) and AM2
+  (disclosure: S1-SEL reserve, evaluations outside the ledger, post-chain tools); adoption `03169996…` (standard 5.0.0).
+- **Stages (all sealed and committed):** pilot (first check FAIL preserved `408b7a5c…`; AM1 check PASS 14/14 `42e86524…`);
+  S1 56, F19/F21/F23/F24 4 × 56, P0-DET 3, S1-SEL 8 (selection sealed), chronology (8,520 chains), CPU diagnostic (traces
+  400, chains 1,482; 0 mismatches). 354 seals verify. Ledger **1,543,973** (1,544,462 incl. interrupted attempts) of
+  2,000,000; 291 jobs, 0 failed, CPU-scored 0; CPU replays 1,882 of 5,000. Chain 04:06:34Z → 15:32:01Z.
+- **Headline:** C vs B (9,440 pairs) median $0, mean negative at every cooldown; 1-session never fires; short caps hurt,
+  long caps help slightly; 83 % of refusals leave capital idle; 2020 helped, 2022 not; chronology: common:5 + cooldown
+  raises fold-primary support 11 → 14–24/56 (2020-driven); stronger criterion 77/8,520. Recommendation **defer**.
+- **Deliverables (assignment04d/):** SUMMARY, REPORT, VERIFY, NEXT (owner decision table), RUN_COMMANDS, PROTOCOL,
+  AMENDMENTS, STANDARD_ADOPTION, FEATURE_CONTRACT, analysis/ (arms, paired, chains, distributions, cooldown, episodes,
+  instrument, traces, trade-traces, throughput-storage, seeds, tables.md), diagnostics/, evidence/ (start, integration,
+  pilot-check-attempt-1, pilot-check-am1, runlogs, final), storage/, results/, CHECKSUMS.sha256; study `ROADMAP.md` updated.
+- **Final checks:** `final_checks.py` all clean; tests 22/22 (A04D 11 + policy 11); tsc 0; eslint 0 errors (98 Prettier
+  warnings, frozen code); study preflight PASS; verify-acceptance VERIFIED; seal-protect exit 0 (0 differences); archives
+  291/291 compressed; disk lowest 254.72 GiB in the study (191.6 GiB in the Phase 14 campaign), start 261.6 GiB.
+- **Next command:** build the ZIP (`bash tools/multi-security-d1-pool/a04d/bundle.sh <empty scratch dir> <HEAD>`, copy it to
+  `assignment04d/bundle/`), commit, push (unsandboxed), `git ls-remote` equal. **Then stop:** SD01 and later need the
+  owner's briefs; decisions in `assignment04d/NEXT.md` §2.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books; COPX never in a new run; never
+  force-push; no SD01+, A05, A04E; do not rerun any sealed stage.
 
 ## Top screen (assignment 04C)
 

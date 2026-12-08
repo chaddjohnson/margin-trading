@@ -1,0 +1,103 @@
+{
+ "kind": "MSD1-A04D seed list",
+ "derivation": "deriveSeed(\"multi-security-d1-pool\", \"a03\", \"nbhd\", role, rep) (src/optimizer/rng.ts: sha256 of the labels joined by \"|\", four little-endian uint32; sfc32)",
+ "families": [
+  {
+   "family": "select1",
+   "labels": [
+    "multi-security-d1-pool",
+    "a03",
+    "nbhd",
+    "select",
+    1
+   ],
+   "seed": [
+    3636036904,
+    395818100,
+    1988318758,
+    2657009444
+   ]
+  },
+  {
+   "family": "select2",
+   "labels": [
+    "multi-security-d1-pool",
+    "a03",
+    "nbhd",
+    "select",
+    2
+   ],
+   "seed": [
+    2692803318,
+    3887860495,
+    1656305033,
+    2385106491
+   ]
+  },
+  {
+   "family": "confirm1",
+   "labels": [
+    "multi-security-d1-pool",
+    "a03",
+    "nbhd",
+    "confirm",
+    1
+   ],
+   "seed": [
+    250102641,
+    3070436412,
+    9246308,
+    4209977104
+   ]
+  },
+  {
+   "family": "confirm2",
+   "labels": [
+    "multi-security-d1-pool",
+    "a03",
+    "nbhd",
+    "confirm",
+    2
+   ],
+   "seed": [
+    1325342478,
+    2677940858,
+    3613446802,
+    3221358636
+   ]
+  },
+  {
+   "family": "confirm3",
+   "labels": [
+    "multi-security-d1-pool",
+    "a03",
+    "nbhd",
+    "confirm",
+    3
+   ],
+   "seed": [
+    1367428686,
+    984902752,
+    2964463044,
+    2532865813
+   ]
+  }
+ ],
+ "units": {
+  "source": "A03 (deriveSeed(\"multi-security-d1-pool\", \"a03\", \"nbhd\", role, rep)): the matched rows of every arm (A03, A04, A04D)",
+  "columns": 98,
+  "rows": 128,
+  "families": [
+   "select1",
+   "select2",
+   "confirm1",
+   "confirm2",
+   "confirm3"
+  ],
+  "sha256": "e534e0800d9cca2196710d1dc52086bbaed83ff5a9121148ac2c5f6dbc9741f4"
+ },
+ "own": "none (the subset is by construction; the parity subjects are the gate’s, derived from each job identity)",
+ "subset": "PROTOCOL.md §6.2: by construction (the pool index in its size stratum); no seed",
+ "selection": "PROTOCOL.md §6.3: largest and smallest nominal Δnet per pool size (ties: the lower identity); no seed",
+ "gate": "each job gate: 28 parity subjects + 1 smoke item derived from the job identity (recorded in each attestation)"
+}

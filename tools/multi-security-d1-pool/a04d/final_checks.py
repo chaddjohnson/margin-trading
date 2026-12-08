@@ -2,13 +2,16 @@
 attestations). Prints one JSON document:
   - doors: every opening in results/doors.jsonl (by door, by purpose, symbols per door, the latest row of any file read,
     any FULL / validation door);
-  - attestations: every a04-* attestation (purpose, acceptance sha256, binary sha256, device, parity subjects identical,
+  - attestations: every a04d-* attestation (purpose, acceptance sha256, binary sha256, device, parity subjects identical,
     failed checks) and every sealed job record's attestation present;
   - telemetry: cpuScored, failed and capacity retries summed over every job's telemetry (the last sample per job);
-  - ledger: requested, parity subjects, smoke, by stage; plus the evaluations outside the ledger (the failed S2-RM attempt
-    and the interrupted P0-DET attempts' gates) for the budget statement;
+  - ledger: requested, parity subjects, smoke, by stage; plus the evaluations outside the ledger for the budget statement
+    (superseded attempts, if any);
+  - receipts: every job's GPU batch receipts reconciled against its ledger line (a resumed job's earlier attempts: their
+    receipted items read back as archive hits, items recomputed after a lost archive, the extra official gates of each
+    attempt (one attestation per gate), batches in flight when a server was killed);
   - storage: the lowest "available" reading of the storage monitor in the chain logs; compressed archives;
-  - seals: count, sha256 and read-only state of every A04 seal (results/seals.jsonl).
+  - seals: count, sha256 and read-only state of every A04D seal (results/seals.jsonl).
     python3 -I tools/multi-security-d1-pool/a04d/final_checks.py <repo root>
 """
 import collections
@@ -110,6 +113,41 @@ out['ledger'] = {
     'ceiling': 2_000_000,
     'outsideLedger': outside,
     'countedPlusOutside': total + sum(o['fresh'] + o['paritySubjects'] + o['smoke'] for o in outside),
+}
+
+# ----- receipts: every GPU batch receipt against the ledger (interrupted attempts included) -----
+LJ = {x['job']: x for x in L}
+rec = collections.Counter()
+per = []
+for d in sorted(glob.glob(os.path.join(A, 'results/jobs/a04d-*'))):
+    j = os.path.basename(d)
+    rows = [json.loads(x) for x in open(os.path.join(d, 'receipts.jsonl')) if x.strip()] if os.path.exists(os.path.join(d, 'receipts.jsonl')) else []
+    n = sum(x['n'] for x in rows if 'n' in x)
+    inflight = sum(int(x.get('failed', 0) or 0) for x in rows if x.get('event'))
+    attempts = len([f for f in att if re.match(re.escape(j) + r'-\d{4}-\d\d-\d\dT', os.path.basename(f))])
+    l = LJ.get(j)
+    if l is None:
+        per.append({'job': j, 'problem': 'no ledger line'})
+        continue
+    recomputed = max(0, n - l['requested'])
+    extra_gates = max(0, attempts - 1) * (l['paritySubjects'] + l['smoke'])
+    rec['batchItems'] += n
+    rec['ledgerRequested'] += l['requested']
+    rec['ledgerFresh'] += l['fresh']
+    rec['ledgerArchiveHits'] += l['archiveHits']
+    rec['recomputedAfterLoss'] += recomputed
+    rec['extraGateItems'] += extra_gates
+    rec['inFlightNotCompleted'] += inflight
+    if n < l['fresh']:
+        per.append({'job': j, 'problem': f'receipted {n} < ledger fresh {l["fresh"]}'})
+    if attempts > 1 or recomputed or inflight:
+        per.append({'job': j, 'attempts': attempts, 'receiptedItems': n, 'requested': l['requested'], 'fresh': l['fresh'],
+                    'archiveHits': l['archiveHits'], 'recomputedAfterLoss': recomputed, 'extraGateItems': extra_gates, 'inFlightNotCompleted': inflight})
+out['receipts'] = {
+    **rec,
+    'jobs': per,
+    'gpuEvaluationsIncludingInterruptedAttempts': total + rec['recomputedAfterLoss'] + rec['extraGateItems'],
+    'note': 'ledger counted + items recomputed after a lost archive + the extra gates of resumed attempts; batches in flight when the server was killed never completed (reported apart)',
 }
 
 # ----- storage -----

@@ -1,0 +1,24 @@
+[GPU policy] official GPU run of research/multi-security-d1-pool/assignment04d (src/multi-security-d1-pool-a04d/main.ts); the runner must open the official gate
+RUN a04d-P0DET-GDX.VGT-D24-stop (12986 planned; used 109116 of 2000000)
+[a04d-P0DET-GDX.VGT-D24-stop 03:54:10Z] job a04d-P0DET-GDX.VGT-D24-stop: door MSD1-D24-GDX+VGT, backend gpu:GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4:3bdfc8bdd7090887:21bd42724585f39b, 0 archived
+[a04d-P0DET-GDX.VGT-D24-stop 03:54:10Z] GPU GPU-ae5f222c: 0 GPU evaluations (0/s), CPU-scored 0, util 0%, VRAM 1768 MiB, 91.39 W, 49 °C, failed 0
+[a04d-P0DET-GDX.VGT-D24-stop 03:54:25Z] stop requested (stop-after 2048 fresh evaluations (resume test)): dispatching ends; the batch in flight finishes
+[a04d-P0DET-GDX.VGT-D24-stop 03:54:37Z] GPU GPU-ae5f222c: 4242 GPU evaluations (158/s), CPU-scored 0, util 93%, VRAM 1926 MiB, 119.93 W, 50 °C, failed 0
+/home/chad/projects/margin-trading/src/gpu-backend/pool.ts:503
+    if (this.stopReason) throw new StopRequested(this.stopReason);
+                               ^
+
+StopRequested [Error]: stop requested: stop-after 2048 fresh evaluations (resume test)
+    at GpuPool.run (/home/chad/projects/margin-trading/src/gpu-backend/pool.ts:503:32)
+    at EvalLab.evalMany (/home/chad/projects/margin-trading/src/gpu-backend/lab.ts:343:27)
+    at async Object.body (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/stages.ts:302:23)
+    at async withA04DJob (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/jobs.ts:179:17)
+    at async runOne (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/main.ts:225:3)
+    at async poolJob (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/main.ts:234:3)
+    at async run (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/main.ts:322:7)
+    at async main (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/main.ts:555:27)
+    at async <anonymous> (/home/chad/projects/margin-trading/src/multi-security-d1-pool-a04d/main.ts:564:1) {
+  reason: 'stop-after 2048 fresh evaluations (resume test)'
+}
+
+Node.js v24.21.0

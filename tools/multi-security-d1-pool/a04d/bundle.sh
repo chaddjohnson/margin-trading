@@ -51,7 +51,7 @@ find "$D" -type f \( -name '*.zst' -o -name '*.sqlite' -o -name '*.gb3ds' -o -na
   echo "A04D D19 pool datasets $A/cache/datasets/*.gb3ds (write-once exports of the pinned D19 doors): $(find $A/cache/datasets -name '*.gb3ds' -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print s+0}') bytes"
   echo "GPU Phase 14 binary research/gpu-phase14/build/gb14 (git-ignored; sha256 in config/gpu-backend/acceptance.json, included; a read-only copy in ~/.local/share/margin-trading-gpu/evidence/gpu-phase14/gb14): tools/gpu-backend/verify-acceptance.sh --expect-record-sha256 <record sha256> --binary research/gpu-phase14/build/gb14 --rebuild --device"
   echo "GPU Phase 14 campaign archives (outside every checkout): ~/.local/share/margin-trading-gpu/evidence/gpu-phase14/ (BUNDLES.sha256, FILES.sha256, RESTORE-CHECK.txt; docs/integrations/2026-12-07-d1-cap-cooldown/REPORT.md §8)"
-  echo "A04D run logs $A/cache/logs/*.log (git-ignored; key logs copied into $A/evidence/logs/ as .log.txt)"
+  echo "A04D run logs $A/cache/logs/*.log (git-ignored; every log copied into $A/evidence/runlogs/ as .log.txt)"
   echo "Sealed per-job records kept in Git at $COMMIT (not in the ZIP; verify in the repository with sha256sum -c $A/CHECKSUMS.sha256): $(wc -l <"$OUT/excluded.txt") files, $(cd "$R" && cat "$OUT/excluded.txt" | xargs -d '\n' stat -c %s | awk '{s+=$1} END {print s}') bytes:"
   ( cd "$R" && cat "$OUT/excluded.txt" | xargs -d '\n' sha256sum | sed 's/^/  /' )
   echo "Recovery: check out $COMMIT, restore data/<SYM>/data.csv (pins in DOOR_PINS.json), restore an archive from its .zst, then rerun a stage with $A/RUN_COMMANDS.md (sealed records refuse reruns; analysis and exports are deterministic)"

@@ -51,12 +51,37 @@ tools/multi-security-d1-pool/launch.sh msd1a04d-chain-p0 $PWD/research/multi-sec
 The chain is idempotent: a sealed job is skipped; a job that exists without a record is resumed (`--resume`; the gate runs
 again, the archive is read back). A single job: `GPU_POLICY_PURPOSE=official-optimization $OFF run S1 --only <pool>`.
 
+**As run (AMENDMENTS.md AM1):** the chain `p0` (unit `msd1a04d-chain-p0`) sealed the first pilot check
+`results/P0/pilot-check.json` (FAIL on a wrong constant, preserved); after the sealed code amendment
+(`tools/multi-security-d1-pool/a04d/seal-amendment.ts --id AM1 --summary "…" --evidence …`, then commit) the amended check
+was run with the chain's own command and sealed as `results/P0/pilot-check-AM1.json`, the file every later stage reads:
+
+```bash
+tools/multi-security-d1-pool/launch.sh msd1a04d-p0-check-am1 $PWD/research/multi-security-d1-pool/assignment04d/cache/logs/p0-check-am1.log --wait -- \
+  /usr/bin/env GPU_POLICY_PURPOSE=official-optimization $OFF pilot-check
+# the remaining stages as one fail-fast unit (2026-12-08T04:06:34Z → 15:32:01Z)
+C=$PWD/research/multi-security-d1-pool/chains/a04d.sh
+tools/multi-security-d1-pool/launch.sh msd1a04d-chain-main $PWD/research/multi-security-d1-pool/assignment04d/cache/logs/chain-main.log -- \
+  /bin/bash -c "/bin/bash $C s1 && /bin/bash $C folds && /bin/bash $C sel && /bin/bash $C chain && /bin/bash $C diag && echo '=== A04D MAIN CHAIN COMPLETE'"
+```
+
 ## Analysis (no evaluation, sealed records only)
 
 ```bash
-GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04d/analyze.ts
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --max-old-space-size=16000 --experimental-transform-types tools/multi-security-d1-pool/a04d/analyze.ts
+python3 -I tools/multi-security-d1-pool/a04d/trade_traces.py $PWD                 # analysis/trade-traces.{json,md}
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/a04d/seed_list.ts \
+  > research/multi-security-d1-pool/assignment04d/analysis/seeds.json
+python3 -I tools/multi-security-d1-pool/a04d/final_checks.py $PWD > research/multi-security-d1-pool/assignment04d/evidence/final/final-checks.json
+python3 -I tools/multi-security-d1-pool/a04d/ledger_summary.py $PWD research/multi-security-d1-pool/assignment04d/evidence/final/final-checks.json
 GPU_POLICY_PURPOSE=official-optimization $OFF status
 GPU_POLICY_PURPOSE=official-optimization $OFF verify    # every seal of results/seals.jsonl
+```
+
+## Handoff ZIP
+
+```bash
+bash tools/multi-security-d1-pool/a04d/bundle.sh $PWD     # research/multi-security-d1-pool/assignment04d/bundle/
 ```
 
 ## Archives (compress at close; restore before any replay)

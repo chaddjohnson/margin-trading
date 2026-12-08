@@ -1,0 +1,28 @@
+[GPU policy] official GPU run of research/multi-security-d1-pool/assignment04d (src/multi-security-d1-pool-a04d/main.ts); the runner must open the official gate
+RUN a04d-P0DET-GDX.VGT-D24-serverkill (12986 planned; used 135146 of 2000000)
+[a04d-P0DET-GDX.VGT-D24-serverkill 03:58:33Z] job a04d-P0DET-GDX.VGT-D24-serverkill: door MSD1-D24-GDX+VGT, backend gpu:GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4:3bdfc8bdd7090887:21bd42724585f39b, 0 archived
+[a04d-P0DET-GDX.VGT-D24-serverkill 03:58:33Z] GPU GPU-ae5f222c: 0 GPU evaluations (0/s), CPU-scored 0, util 0%, VRAM 1768 MiB, 90.71 W, 48 °C, failed 0
+[a04d-P0DET-GDX.VGT-D24-serverkill 03:58:37Z] GPU pool failure: GPU evaluator exited (SIGKILL): [gb2 0.591 s] eval kind=1 n=28 flags=23 launching
+[a04d-P0DET-GDX.VGT-D24-serverkill 03:58:38Z] GPU GPU-ae5f222c: 402 GPU evaluations (87/s), CPU-scored 0, util 100%, VRAM 763 MiB, 119.29 W, 49 °C, failed 256
+/home/chad/projects/margin-trading/src/gpu-backend/client.ts:143
+      this.die(new Error(`GPU evaluator exited (${code ?? signal})${this.stderr ? `: ${this.stderr.trim()}` : ''}`))
+               ^
+
+Error: GPU evaluator exited (SIGKILL): [gb2 0.591 s] eval kind=1 n=28 flags=23 launching
+[gb2 1.946 s] D1 done
+[gb2 1.946 s] Growth done
+[gb2 4.090 s] pool + hash done
+[gb2 6.880 s] eval kind=1 n=146 flags=22 launching
+[gb2 7.413 s] D1 done
+[gb2 7.413 s] Growth done
+[gb2 8.490 s] pool + hash done
+[gb2 8.879 s] eval kind=1 n=256 flags=22 launching
+[gb2 9.497 s] D1 done
+[gb2 9.497 s] Growth done
+[gb2 10.705 s] pool + hash done
+[gb2 10.713 s] eval kind=1 n=256 flags=22 launching
+    at ChildProcess.<anonymous> (/home/chad/projects/margin-trading/src/gpu-backend/client.ts:143:16)
+    at ChildProcess.emit (node:events:514:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:295:12)
+
+Node.js v24.21.0

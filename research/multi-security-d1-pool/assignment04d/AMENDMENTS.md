@@ -50,3 +50,19 @@ Each amendment records: ID, UTC time (clock), the change, why, which results exi
     nothing (sealed records only).
   - **Effect:** the amended pilot check runs as its own unit (`msd1a04d-p0-check-am1`, the chain's own command); the chain's
     later stages start only after it passes and is committed.
+- **AM2 (2026-12-08T15:41:58Z, a disclosure after every official stage was sealed; no rule, code, grid, seed, budget or result change).**
+  - **The S1-SEL reserve was under-estimated by the frozen formula.** PROTOCOL.md §8 reserved 11,664 items for S1-SEL
+    (16 × 642 instrument items + 8 gates + 8 × 145 centres: one row of a five-book pool per job). Each S1-SEL job is a pool
+    job (`runPoolJobA04D`) and evaluates the centres of BOTH of its pool's starting rows (146 / 194 / 242 / 290 for 2 / 3 /
+    4 / 5 books), as its own planned count stated before it ran (planned = requested for all 8 jobs). Requested 12,016 + 232
+    gate items = 12,248, 584 more than the reserve. The binding control — a job refuses to start when the ledger's used plus
+    its planned would exceed the 2,000,000 ceiling — held throughout; the planned upper bound 1,543,940 was exceeded by 33
+    (ledger 1,543,973; headroom 456,027).
+  - **Evaluations outside the ledger (the pilot's interruption tests).** The ledger writes one line per job at seal, with one
+    gate. The three P0-DET jobs ran two gates each (3 × 29 = 87 items) and the unit-SIGKILL attempt's 402 receipted
+    evaluations were lost with its archive and recomputed on resume; 256 items were in flight (never completed) when gb14 was
+    killed. GPU evaluations including the interrupted attempts: **1,544,462** of 2,000,000 (`final_checks.py` `receipts`,
+    reconciled from every job's batch receipts; the protocol's resume reserve of 551 covered 489 of them).
+  - **Post-chain tools (outside the frozen closure; read sealed records only):** `tools/multi-security-d1-pool/a04d/`
+    `trade_traces.py` (the representative trade traces; its choice rule is stated in the file), `ledger_summary.py` (the
+    throughput and storage ledger), `seed_list.ts` (the seed list), and `final_checks.py`'s receipts reconciliation.
