@@ -39,12 +39,16 @@ const taskOf = (i: number, extra: Partial<Task> = {}): Task => ({
 const d1At = (b: 0 | 1) => CandIn.offsets.d1! + b * D1In.size;
 
 // GPU Phase 12: protocol v6 (batch kinds: legacy / D1 pool; the legacy layouts below are unchanged); GPU Phase 13: protocol
-// v7 (the unconditional maximum hold, bit 42, in the former padding int of GbD1In: every layout size unchanged)
-test('protocol v7 and the capability bits: F_D1_EMERGENCY (bit 40) and F_D1_HOLD_CAP (bit 42) are supported, bits 36–39 are not', () => {
-  assert.equal(PROTOCOL_VERSION, 7);
+// v7 (the unconditional maximum hold, bit 42, in the former padding int of GbD1In: every layout size unchanged); GPU Phase
+// 14: protocol v8 (the post-cap reentry cooldown, bit 43, an allocator rule: only the pool structs grow; the legacy
+// layouts below are unchanged)
+test('protocol v8 and the capability bits: F_D1_EMERGENCY (bit 40), F_D1_HOLD_CAP (bit 42) and F_D1_CAP_COOLDOWN (bit 43) are supported, bits 36–39 are not', () => {
+  assert.equal(PROTOCOL_VERSION, 8);
   assert.equal(FEATURE.D1_EMERGENCY, 1n << 40n);
   assert.equal(FEATURE.D1_HOLD_CAP, 1n << 42n);
+  assert.equal(FEATURE.D1_CAP_COOLDOWN, 1n << 43n);
   assert.ok((SUPPORTED & FEATURE.D1_HOLD_CAP) !== 0n);
+  assert.ok((SUPPORTED & FEATURE.D1_CAP_COOLDOWN) !== 0n);
   assert.ok((SUPPORTED & FEATURE.D1_EMERGENCY) !== 0n);
   for (const b of [36n, 37n, 38n, 39n]) assert.equal(SUPPORTED & (1n << b), 0n);
   assert.equal(D1In.size, 152);

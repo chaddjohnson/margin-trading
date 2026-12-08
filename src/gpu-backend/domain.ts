@@ -10,7 +10,7 @@ import { type Family, families } from '../vg-l0-full-joint/space.ts';
 import { vOptions } from '../vg-l0-full-joint/nl0.ts';
 import { stresses } from '../vg-l0-full-joint/qualify.ts';
 import type { RiskConfig2 } from '../d1-risk-controls-rc2/config.ts';
-import { encodeD1, encodeD1Book, encodeGrowth } from './encode.ts';
+import { encodeD1, encodeD1Book, encodeGrowth, poolCooldownFeature } from './encode.ts';
 import { d1Box } from '../vg-d1-growth-joint/space.ts';
 import { type PoolDomain, canonicalPoolDomain, poolDomainHash } from '../d1-pools/genome.ts';
 import { bookIdsOf, topologyId } from '../d1-pools/topology.ts';
@@ -314,6 +314,19 @@ export const d1PoolDomain = (pd: PoolDomain, o: { risk?: boolean } = {}): PoolDo
             f |= encodeD1Book({ dates: [] }, sym, s.grid, s.controls as never, os, p, k).features;
             n++;
           }
+
+    // the post-cap reentry cooldown (GPU Phase 14; an allocator rule, encoded per pool book by poolCooldownFeature): OFF,
+    // the fixed cooldown or the searchable grid's extremes, each with every ON cap value of the book (a cooldown exists
+    // only while the book's cap is ON)
+    const dm = c.cooldown?.books[b];
+    const cooldowns: (number | null)[] =
+      !dm || dm.mode === 'off'
+        ? [null]
+        : dm.mode === 'fixed'
+          ? [dm.sessions]
+          : [...(dm.allowOff ? [null] : []), dm.sessions[0]!, dm.sessions.at(-1)!];
+
+    for (const k of caps.filter((x) => x !== null)) for (const d of cooldowns) f |= poolCooldownFeature(d, k);
   }
 
   const h = poolDomainHash(c);

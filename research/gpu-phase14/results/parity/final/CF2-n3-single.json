@@ -1,0 +1,307 @@
+{
+ "kind": "gpu-phase14 D1-pool parity run",
+ "t": "2026-12-07T21:49:15.549Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--max-old-space-size=14000",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning"
+  ]
+ },
+ "head": "a22ce843d9783c63423084fb1efd19f3b3d29cbf",
+ "binary": {
+  "path": "research/gpu-phase14/build/gb14",
+  "sha256": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c",
+  "compat": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86"
+ },
+ "device": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+ "door": {
+  "label": "PF2x3",
+  "spec": {
+   "kind": "pool-fixture",
+   "seed": 2,
+   "n": 3,
+   "sessions": 420,
+   "sparse": false
+  },
+  "sessions": 420,
+  "symbols": [
+   "AAA",
+   "BBB",
+   "CCC"
+  ],
+  "dataset": "0bf1cd382c79de7504c45bb8f76ddba6f51b5132671db95692fb0f82b9bddb86",
+  "dataSha256": {
+   "AAA": "fixture",
+   "BBB": "fixture",
+   "CCC": "fixture"
+  }
+ },
+ "topology": {
+  "id": "tp1-156a19a5345c1881",
+  "books": [
+   "D1:CCC",
+   "D1:BBB",
+   "D1:AAA"
+  ],
+  "tieOrder": [
+   "D1:CCC",
+   "D1:BBB",
+   "D1:AAA"
+  ],
+  "tie": "default",
+  "bookOrder": "reverse"
+ },
+ "subjects": {
+  "mode": "fixedN",
+  "capMode": "single",
+  "cdMode": "off",
+  "n": 100,
+  "from": 0,
+  "label": "CFS-2-3"
+ },
+ "detail": true,
+ "risk": true,
+ "hostWorkers": 8,
+ "batch": 8192,
+ "runs": [
+  {
+   "options": "base",
+   "n": 100,
+   "identical": 100,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 454,
+   "gpuMs": 296
+  },
+  {
+   "options": "nextopen",
+   "n": 100,
+   "identical": 100,
+   "refusedBoth": 0,
+   "mismatches": 0,
+   "first": [],
+   "cpuMs": 332,
+   "gpuMs": 71
+  }
+ ],
+ "determinism": [],
+ "coverage": {
+  "subjects": 200,
+  "perSlot": [
+   {
+    "id": "D1:CCC",
+    "decisions": 753,
+    "granted": 690,
+    "refused": 63,
+    "lots": 690,
+    "virtualTrades": 753,
+    "emergencyExitsVirtual": 25,
+    "emergencyExitsFunded": 254
+   },
+   {
+    "id": "D1:BBB",
+    "decisions": 1281,
+    "granted": 1173,
+    "refused": 108,
+    "lots": 1173,
+    "virtualTrades": 1281,
+    "emergencyExitsVirtual": 49,
+    "emergencyExitsFunded": 515
+   },
+   {
+    "id": "D1:AAA",
+    "decisions": 1070,
+    "granted": 891,
+    "refused": 179,
+    "lots": 891,
+    "virtualTrades": 1070,
+    "emergencyExitsVirtual": 44,
+    "emergencyExitsFunded": 320
+   }
+  ],
+  "refusals": {
+   "slot occupied": 350
+  },
+  "exitReasons": {
+   "emergency stop": 1054,
+   "maximum hold": 472,
+   "protective stop": 495,
+   "emergency stop gap": 153,
+   "trailing stop gap": 320,
+   "unconditional maximum hold": 130,
+   "protective stop gap": 121,
+   "trailing stop": 350,
+   "buffered intraday loss": 9
+  },
+  "lotExitReasons": {
+   "emergency stop": 963,
+   "maximum hold": 395,
+   "protective stop": 462,
+   "trailing stop gap": 273,
+   "unconditional maximum hold": 115,
+   "protective stop gap": 97,
+   "emergency stop gap": 126,
+   "trailing stop": 317,
+   "buffered intraday loss": 6
+  },
+  "sameInstantGroups": {
+   "two": 100,
+   "threePlus": 0,
+   "maxBooks": 2
+  },
+  "sameSessionVirtualEmergencies": 13,
+  "emergency": {
+   "AND": {
+    "exits": 1207,
+    "gapExits": 153,
+    "entrySession": 197,
+    "ties": 615,
+    "competing": 419,
+    "activations": 1207,
+    "refusedSessions": 22835,
+    "refusedMinutes": 306025,
+    "releases": 1122,
+    "openAtEnd": 85
+   }
+  },
+  "restrictedWhileOtherFunded": 260,
+  "openRestrictionsAtEnd": 85,
+  "partialFills": 0,
+  "lots": 2754,
+  "features": {
+   "D1_BOOK": 200,
+   "RC_CONTROLS": 200,
+   "POOL": 200,
+   "POOL_DETAIL": 200,
+   "RISK_METRICS": 200,
+   "D1_EMERGENCY": 200,
+   "D1_POOL": 200,
+   "D1_HOLD_CAP": 200,
+   "NEXT_OPEN": 100
+  },
+  "cap": {
+   "subjects": 200,
+   "books": 200,
+   "perSlot": [
+    {
+     "id": "D1:CCC",
+     "exitsVirtual": 0,
+     "exitsFunded": 35
+    },
+    {
+     "id": "D1:BBB",
+     "exitsVirtual": 0,
+     "exitsFunded": 60
+    },
+    {
+     "id": "D1:AAA",
+     "exitsVirtual": 15,
+     "exitsFunded": 20
+    }
+   ],
+   "bySize": {
+    "3": 130
+   },
+   "ageOffset": {
+    "0": 91,
+    "1": 20,
+    "2": 18,
+    "3": 1
+   },
+   "preempted": {
+    "maximum hold": 3,
+    "trailing stop gap": 1
+   },
+   "violations": 0,
+   "violationExamples": [],
+   "profitable": 21,
+   "losing": 109,
+   "zeroNet": 0,
+   "reentry": {
+    "within1": 54,
+    "within5": 26,
+    "within10": 2,
+    "never": 48
+   },
+   "sameInstantDecisions": 0,
+   "sameInstantRefused": 0,
+   "sameInstantVirtualDecisions": 0,
+   "sameInstantVirtualGranted": 0,
+   "withEmergency": 130,
+   "byHoldMode": {
+    "legacy": 66,
+    "adaptive": 26,
+    "disabled": 38
+   },
+   "days": {
+    "5": 19,
+    "10": 20,
+    "15": 31,
+    "20": 10,
+    "30": 21,
+    "45": 16,
+    "60": 21,
+    "90": 27,
+    "120": 15,
+    "180": 20
+   }
+  },
+  "cooldown": {
+   "subjects": 0,
+   "books": 0,
+   "sessions": {},
+   "perSlot": [
+    {
+     "id": "D1:CCC",
+     "armed": 0,
+     "refused": 0
+    },
+    {
+     "id": "D1:BBB",
+     "armed": 0,
+     "refused": 0
+    },
+    {
+     "id": "D1:AAA",
+     "armed": 0,
+     "refused": 0
+    }
+   ],
+   "bySize": {},
+   "armed": 0,
+   "refused": 0,
+   "refusedLog": 0,
+   "bindingRefusals": 0,
+   "occupiedRefusals": 0,
+   "windowsWithRefusals": 0,
+   "multiRefusalWindows": 0,
+   "sameSessionRefusals": 0,
+   "expiryOpenDecisions": 0,
+   "expiryOpenGranted": 0,
+   "otherReasonInWindow": {},
+   "windowsPastEnd": 0,
+   "withEmergency": 0,
+   "otherBookGrantedInWindow": 0,
+   "virtualCapExitsOfCooled": 0,
+   "violations": 0,
+   "violationExamples": [],
+   "counterMismatches": 0
+  }
+ },
+ "totals": {
+  "identical": 200,
+  "refusedBoth": 0,
+  "mismatches": 0,
+  "evaluations": 200,
+  "uniqueCandidates": 200
+ },
+ "wallSeconds": 2,
+ "pass": true
+}

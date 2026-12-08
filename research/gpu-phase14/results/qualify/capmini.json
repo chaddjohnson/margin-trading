@@ -1,0 +1,75 @@
+{
+ "kind": "gpu-phase14 qualification and ranking parity on risk mini-optimization archives (Q1, Q2, Q3)",
+ "t": "2026-12-08T01:05:16.026Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "a": {
+  "job": "cm-cpu",
+  "binding": {
+   "study": "research/gpu-phase14",
+   "job": "cm-cpu",
+   "door": "D19:GDX+VGT+DE+ITB+IYT",
+   "doorPin": "POOL:509eb243c03cdfbe76eb30f31cb9f4c58317ecc4fbd4006b635089efee7d590d",
+   "codeDigest": "5ada0be1bc530435+d1-pools:dp1",
+   "backend": "cpu:12 workers"
+  },
+  "evaluations": 414
+ },
+ "b": {
+  "job": "cm-gpu-w8",
+  "binding": {
+   "study": "research/gpu-phase14",
+   "job": "cm-gpu-w8",
+   "door": "D19:GDX+VGT+DE+ITB+IYT",
+   "doorPin": "POOL:509eb243c03cdfbe76eb30f31cb9f4c58317ecc4fbd4006b635089efee7d590d",
+   "codeDigest": "5ada0be1bc530435+d1-pools:dp1",
+   "backend": "gpu:GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4:3bdfc8bdd7090887:21bd42724585f39b"
+  },
+  "evaluations": 414
+ },
+ "sameKeySets": true,
+ "evaluationsWithoutRisk": 0,
+ "poolEvaluations": 414,
+ "assessmentsCompared": 828,
+ "assessmentsDiffering": 0,
+ "examples": [],
+ "perPolicy": {
+  "nl0-control": {
+   "qualified": 305,
+   "sameQualifiedOrder": true,
+   "sameConstrainedOrder": true,
+   "top3": [
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-486757be070b422b|risk",
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-f4f711cc2db3c4a8|risk",
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-5b7b3591a4764c65|risk"
+   ]
+  },
+  "re-40-25-25": {
+   "qualified": 297,
+   "sameQualifiedOrder": true,
+   "sameConstrainedOrder": true,
+   "top3": [
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-486757be070b422b|risk",
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-f4f711cc2db3c4a8|risk",
+    "D1POOL|D19:GDX+VGT+DE+ITB+IYT|tp1-34fd3e5d446a99f8|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-5b7b3591a4764c65|risk"
+   ]
+  }
+ },
+ "decisions": {
+  "controlPass": 305,
+  "experimentalPass": 297,
+  "controlOnly": 18,
+  "experimentalOnly": 10
+ },
+ "pass": true
+}

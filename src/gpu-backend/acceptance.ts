@@ -87,6 +87,9 @@ export interface PoolCapability {
   // the optional unconditional maximum hold per book (GPU Phase 13, protocol v7): the EXPLICIT accepted capability.
   // Absent (every earlier record): the record accepts no cap, and the gate refuses every pool domain that reaches one
   holdCap?: HoldCapCapability;
+  // the optional post-cap reentry cooldown per book (GPU Phase 14, protocol v8): the EXPLICIT accepted capability.
+  // Absent (every earlier record): the record accepts no cooldown, and the gate refuses every pool domain that reaches one
+  capCooldown?: CapCooldownCapability;
 }
 
 export interface HoldCapCapability {
@@ -98,9 +101,27 @@ export interface HoldCapCapability {
   topologies: 'd1-only pools';
 }
 
+export interface CapCooldownCapability {
+  kind: 'post-cap reentry cooldown';
+  version: number; // the cooldown configuration's version (src/d1-cap-cooldown/config.ts COOLDOWN_VERSION)
+  minSessions: number;
+  maxSessions: number;
+  unit: 'exchange trading sessions';
+  trigger: 'funded unconditional maximum hold exit';
+  modes: ('off' | 'fixed' | 'search')[];
+  requires: 'holdCap';
+  topologies: 'd1-only pools';
+}
+
 // Why the record does not accept a D1-only pool of `books` books (null = accepted); `reachesCap`: the pool domain can
-// reach the unconditional maximum hold (its features carry F_D1_HOLD_CAP)
-export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number, reachesCap = false): string | null => {
+// reach the unconditional maximum hold (its features carry F_D1_HOLD_CAP); `reachesCooldown`: it can reach the post-cap
+// reentry cooldown (F_D1_CAP_COOLDOWN), which needs the record's explicit capCooldown and holdCap
+export const poolCapabilityProblem = (
+  r: AcceptanceRecord | null,
+  books: number,
+  reachesCap = false,
+  reachesCooldown = false
+): string | null => {
   const c = r?.poolCapability;
 
   if (!c)
@@ -121,6 +142,23 @@ export const poolCapabilityProblem = (r: AcceptanceRecord | null, books: number,
       !Array.isArray(h.modes)
     )
       return 'the acceptance record carries a malformed unconditional-maximum-hold capability';
+  }
+  if (reachesCooldown) {
+    const k = c.capCooldown;
+
+    if (!k)
+      return 'the acceptance record in force accepts no post-cap reentry cooldown (its evidence predates the capability)';
+    if (
+      k.kind !== 'post-cap reentry cooldown' ||
+      !Number.isInteger(k.minSessions) ||
+      !Number.isInteger(k.maxSessions) ||
+      k.unit !== 'exchange trading sessions' ||
+      k.trigger !== 'funded unconditional maximum hold exit' ||
+      k.requires !== 'holdCap' ||
+      !Array.isArray(k.modes)
+    )
+      return 'the acceptance record carries a malformed post-cap-reentry-cooldown capability';
+    if (!c.holdCap) return 'the acceptance record accepts a post-cap cooldown without the unconditional maximum hold';
   }
   return null;
 };

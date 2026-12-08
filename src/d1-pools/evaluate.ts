@@ -13,6 +13,9 @@
 //     (src/vg-l0-risk-families/evaluate.ts riskInputsOf) generalized from the four fixed books to the topology's books,
 //     plus RC 2's per-book counters (rc) and the emergency counters of each ON book (em) built by Phase 11's constructors,
 //     and — only for a candidate with a cap — the cap counters of each capped book (cap, src/d1-hold-cap/evaluate.ts);
+//     and — only for a candidate with a post-cap cooldown (MSD1 A04D, GPU Phase 14) — the cooldown counters of each cooled
+//     book (cooldown, src/d1-cap-cooldown/evaluate.ts); the cooldown is an allocator rule (runPoolN's `cooldown` option):
+//     the books, and their cache keys, are unchanged by it;
 //   - the risk envelope is the unchanged src/vg-l0-risk-metrics functions (toLedger, portfolioPath, bankedDrawdown,
 //     tradeRisk) on the pool's lots.
 // Unsupported combinations are refused before any data are read (config.ts poolSupportErrors; a book whose symbol the
@@ -30,6 +33,8 @@ import { type EmLite, emLite, rcLite } from '../d1-emergency/evaluate.ts';
 import { capDaysOf } from '../d1-hold-cap/config.ts';
 import { runD1BookCap } from '../d1-hold-cap/book.ts';
 import { type CapLite, capOfRun } from '../d1-hold-cap/evaluate.ts';
+import { cooldownOptionOf } from '../d1-cap-cooldown/config.ts';
+import { type CooldownLite, cooldownOfRun } from '../d1-cap-cooldown/evaluate.ts';
 import type { LotRow, OpenLot, RcLite, RiskInputs } from '../vg-l0-risk-families/evaluate.ts';
 import { toLedger } from '../vg-l0-risk-metrics/engine.ts';
 import { bankedDrawdown, portfolioPath, tradeRisk } from '../vg-l0-risk-metrics/metrics.ts';
@@ -167,10 +172,12 @@ export const runPoolCandidate = (
 ): { books: VBookN[]; result: PoolResultN } => {
   const c = canonicalCandidate(cand);
   const books = booksOfPool(door, c, o, ro);
+  const cooldown = cooldownOptionOf(c.cooldown);
   const result = runPoolN(datasetsOfPool(door), books, d1PoolSpec(c.topology), {
     ...poolOptionsOfPool(door, o, detail),
     recordMarks,
-    endIndex: door.sessions - 1
+    endIndex: door.sessions - 1,
+    ...(cooldown ? { cooldown } : {})
   });
 
   return { books, result };
@@ -214,6 +221,7 @@ export interface PoolRec {
   rc: Record<string, RcLite>; // RC 2's counters of each enabled book
   em: Record<string, EmLite>; // the emergency counters of each book with a policy
   cap?: Record<string, CapLite>; // the cap counters of each book with a cap (present only when the candidate has one)
+  cooldown?: Record<string, CooldownLite>; // the cooldown counters of each cooled book (only when the candidate has one)
 }
 
 export type PoolDRec = PoolRec & { risk: RiskInputs };
@@ -360,7 +368,8 @@ export const recordOfPool = (
     sessions: door.sessions,
     rc,
     em,
-    ...(c.cap ? { cap: capOfRun(c.cap, r.lots) } : {})
+    ...(c.cap ? { cap: capOfRun(c.cap, r.lots) } : {}),
+    ...(c.cooldown ? { cooldown: cooldownOfRun(c.cooldown, r) } : {})
   };
 };
 

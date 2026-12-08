@@ -422,7 +422,12 @@ export const openOfficialGpuSession = async (spec: OfficialRunSpec): Promise<Off
       const books = cd ? bookIdsOf(cd.topology).length : 0;
       const capProblem = spec.allowUnaccepted
         ? null
-        : poolCapabilityProblem(acc.record, books, (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n);
+        : poolCapabilityProblem(
+            acc.record,
+            books,
+            (spec.domain.features & FEATURE.D1_HOLD_CAP) !== 0n,
+            (spec.domain.features & FEATURE.D1_CAP_COOLDOWN) !== 0n
+          );
       const problem = !pd
         ? 'a pool door needs a pool domain (domain.ts d1PoolDomain)'
         : !cd

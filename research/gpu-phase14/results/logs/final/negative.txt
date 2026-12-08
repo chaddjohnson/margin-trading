@@ -1,0 +1,215 @@
+PASS [gate] no execution purpose declared: GPU policy (standard 3.0.0 §9): preflight-purpose: no execution purpose declared (official optimization must declare it explicitly)
+PASS [gate] a non-official purpose opening the official gate: GPU policy (standard 3.0.0 §9): preflight-purpose: purpose cpu-reference is not official optimization; a non-official run must not open the official gate
+PASS [gate] no GPU acceptance record (the activation gate): GPU policy (standard 3.0.0 §9): preflight-acceptance: no GPU acceptance record (research/gpu-phase14/cache/negative-ipVZ4n/none.json): official GPU optimization
+PASS [gate] a forged acceptance with a stale CPU source digest (source-hash mismatch): GPU policy (standard 3.0.0 §9): preflight-acceptance: the GPU evaluator was verified against other sources; changed since acceptance: apps/strategy-lab/shared/s
+PASS [gate] an acceptance for another binary (resume with the wrong binary): GPU policy (standard 3.0.0 §9): preflight-acceptance: GPU binary sha256 3bdfc8bdd7090887 ≠ accepted 1111111111111111 (a stale or different build)
+PASS [gate] an acceptance for another GPU (wrong GPU): GPU policy (standard 3.0.0 §9): preflight-accepted-device: device GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 ≠ the accepted GPU-00000000-0000-0000-0000-0000000000
+PASS [gate] CUDA disabled (no GPU visible): GPU policy (standard 3.0.0 §9): preflight-server: the GPU evaluator did not start or answer: GPU evaluator exited (4): gb2: no CUDA device
+PASS [gate] a stale build (compiled from other sources): GPU policy (standard 3.0.0 §9): preflight-compat: server built from compatibility digest stale-digest-for, working tree 21bd42724585f39b (stale build or changed
+PASS [gate] a server with test hooks / fault injection: GPU policy (standard 3.0.0 §9): preflight-no-test-hooks: the server runs with fault injection / test hooks enabled: never an official evaluator
+PASS [gate] a reachable feature the GPU does not implement (unsupported Growth structure in the domain): GPU policy (standard 3.0.0 §9): preflight-capability: the search domain reaches features the GPU does not implement: LIFECYCLE_L1_L2
+PASS [gate] insufficient VRAM for the planned batch: GPU policy (standard 3.0.0 §9): preflight-memory: free VRAM 32340246528 < planned batch 32959600000000 + 1 GiB headroom
+PASS [gate] a wrong kernel (deliberately perturbed build): the parity mini-set refuses: GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine
+PASS [gate] a wrong kernel through the serial host path (host workers 0): the parity mini-set refuses: GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine
+PASS [gate] a host path that cannot start (an invalid worker count): GPU policy (standard 3.0.0 §9): preflight-host-path: host path: 0 of -1 workers ready
+PASS [gate] a schema-1 acceptance record (it pins no enforcement code): GPU policy (standard 3.0.0 §9): preflight-acceptance: acceptance schema 1 does not pin the enforcement code and the source revision (schema 2 required): regener
+PASS [gate] a forged acceptance whose enforcement pin differs (the CPU-official refusal changed): GPU policy (standard 3.0.0 §9): preflight-acceptance: the enforcement code changed since acceptance: src/gpu-backend/purpose.ts. Re-verify the enforcement (docs
+PASS [gate] a forged acceptance from another history (its source revision is not an ancestor of HEAD): GPU policy (standard 3.0.0 §9): preflight-acceptance: the accepted source revision ffffffffffff is not an ancestor of HEAD (fatal: Not a valid commit name fffff
+PASS [gate] a failed smoke kernel (wrong live result): smoke ok=false (sum 1636.3944173366574 vs 1635.3944173366574)
+PASS [gate] resume/restart repeats the preflight and records a new attestation: two attestations, each before any evaluation
+PASS [job] an official run (accepted record) without a job: GPU policy (standard 3.0.0 §9): preflight-job: an official run owns an isolated job: open it with openJob (src/gpu-jobs/jobs.ts) and pass it as spec.job
+PASS [job] an official run with a job of another study: GPU policy (standard 3.0.0 §9): preflight-job: job research/zz-elsewhere/neg-1 belongs to research/zz-elsewhere, not research/gpu-phase14
+PASS [job] an official run with a job this process released: GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase14/neg-2 is not held by this process (released, or never opened here)
+PASS [job] an official run whose run id is not its job: GPU policy (standard 3.0.0 §9): preflight-job: run id other is not the job's name neg-3
+PASS [job] an official run with another dataset cache than its job: GPU policy (standard 3.0.0 §9): preflight-job: dataset cache /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache is not 
+PASS [job] an official run with a job opened for a non-official purpose: GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase14/neg-5 was opened for purpose parity-test
+PASS [job] an official run with its held job opens the gate and records the job: OPENED job research/gpu-phase14/neg-6 (attestation neg-6-2026-12-08T01-21-23-214Z.json)
+PASS [job] the attestation names the job and the job logs the attestation; the dataset was exported into the job's own cache: job recorded
+PASS [job] a second writer of a held job's archive (an EvalLab without the job): JOB_ACTIVE: the job directory /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/cache/jobs/neg-6 
+PASS [job] the held job opened by another process (resume): {"ok":false,"code":"JOB_ACTIVE","message":"JOB_ACTIVE: job research/gpu-phase14/neg-6 is running in another process (owner: pid 4120175 on apollo, instance 148b
+PASS [job] an existing job reopened as a new job (no resume): JOB_EXISTS: job research/gpu-phase14/neg-7 already exists (created 2026-12-08T01:21:23.689Z, not complete): resume it with its own definition, or choose a new j
+PASS [runtime] GPU out of memory (VRAM budget exceeded): GPU evaluator: GPU memory: batch needs 33 MiB > VRAM budget 1 MiB
+PASS [runtime] the GPU server killed during a search: GPU evaluator exited (SIGKILL): [gb2 0.300 s] eval kind=0 n=64 flags=22 launching
+[gb2 0.399 s] D1 done
+[gb2 0.616 s] Growth done
+[gb2 0.719 s] pool + hash done
+PASS [runtime] a corrupted batch response (a bit flipped after the device checksum): GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)
+PASS [runtime] device execution counters that disagree (untrustworthy receipt): GPU evaluator: receipt mismatch: device counters {"nonce":"60b3bd1dfa9296af","uuid":"GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4","nCand":64,"d1Executed":128,"gExe
+PASS [runtime] a receipt from another GPU: GPU evaluator: receipt mismatch: receipt from GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4, expected GPU-00000000-0000-0000-0000-000000000000
+PASS [runtime] a stalled server (heartbeat lost): GPU policy (standard 3.0.0 §9): gpu-hang: a batch of 64 did not return within 3000 ms
+PASS [runtime] a device fault (trap) during the run: fault: GPU evaluator: CUDA error: CUDA error cudaErrorLaunchFailure: unspecified launch failure at cudaDeviceSynchronize() | GPU evaluator exited (3): gb2: stic
+PASS [runtime] a task outside the attested domain (mid-run capability re-check): GPU policy (standard 3.0.0 §9): capability-outside-domain: task NEG-RET:retain=on:0 needs G_RETENTION outside the attested domain; the batch's results are withh
+PASS [runtime] a CPU-scored evaluation in the official counters (mid-run routing to the CPU): GPU policy (standard 3.0.0 §9): cpu-scored: 1 evaluation(s) scored on the CPU; the batch's results are withheld
+PASS [runtime] a host worker that throws while decoding a batch (mid-job): host worker: injected decode failure (test)
+PASS [runtime] a host worker that exits while decoding a batch (mid-job): host worker 1 exited (7)
+PASS [runtime] a host worker that stops answering (mid-job): host worker 1 did not answer decode 2:1 within 5000 ms
+PASS [runtime] a host pipeline holding another door: host pipeline: a batch for another door
+PASS [runtime] the serial host path still fails closed on a corrupted response (host workers 0): GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)
+PASS [runtime] a capacity overflow re-evaluated on the GPU (positive control): completed 57/57; capacity retries 7; CPU-scored 0
+PASS [runtime] the same tasks at normal capacities (reference for the retry): completed 57/57; capacity retries 0; CPU-scored 0
+PASS [runtime] records after the GPU capacity retry equal the normal run: identical
+PASS [runtime] a corrupted dataset file: GPU evaluator: dataset check failed: dataset checksum mismatch
+PASS [runtime] invalid (non-integer) timestamps in a door: VGT 2017-01-02: minute times not strictly increasing integers
+PASS [runtime] a resume under another GPU binary/backend: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/negative-binding/archive.sqlite: bound to backe
+PASS [runtime] a resume under changed evaluation code: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/negative-binding/archive.sqlite: bound to codeD
+PASS [risk] risk and plain tasks in one batch: envelope delivered only where requested, records unchanged (positive control): completed 82/82
+PASS [risk] a risk task whose decoded result lost its envelope: GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk requested the r
+PASS [risk] a plain task whose decoded result carries an envelope: GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012 returned a risk enve
+PASS [risk] the Lab refuses a delivered envelope with a non-finite principal loss (nothing archived): risk envelope principalLossLiquidation = NaN is not a finite number ≥ 0 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca6101
+PASS [risk] the Lab refuses a delivered envelope with a liquidation banked DD below the marked one (nothing archived): risk envelope: liquidation banked DD 505.49810692711617 < marked 506.49810692711617 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e
+PASS [risk] the Lab refuses a delivered envelope with a negative banked DD (nothing archived): risk envelope bankedDdMarked = -1 is not a finite number ≥ 0 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk)
+PASS [emergency] emergency and plain tasks in one batch: counters only where requested, records = the CPU reference (positive control): completed 41/41
+PASS [emergency] a task with policies whose decoded result lost its emergency counters: GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|2a65b6f70a083f98|rc2:{"version":2,
+PASS [emergency] a plain task whose decoded result carries emergency counters: GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012: the returned eme
+PASS [emergency] the accepted Phase 9 server (protocol v2) refuses a v5 batch with emergency policies (stale version): GPU evaluator: bad version: unsupported batch version 8
+PASS [emergency] capability bit 36 (taken by an unmerged branch) stays refused by the final binary: GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x1000000000 (supported 0xf0fffffffff)
+PASS [emergency] capability bit 37 (taken by an unmerged branch) stays refused by the final binary: GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x2000000000 (supported 0xf0fffffffff)
+PASS [emergency] capability bit 38 (taken by an unmerged branch) stays refused by the final binary: GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x4000000000 (supported 0xf0fffffffff)
+PASS [emergency] capability bit 39 (taken by an unmerged branch) stays refused by the final binary: GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x8000000000 (supported 0xf0fffffffff)
+PASS [emergency] the encoder refuses an off-grid threshold (990 bps): EmergencyConfigError: emergency configuration: D1:GDX: tBps 990 is outside the supported domain (700…1000 bps, step 25)
+PASS [emergency] the encoder refuses an unknown version: EmergencyConfigError: emergency configuration: version 2 is not supported (only 1)
+PASS [emergency] the encoder refuses a parameter the family does not use (n on REC): EmergencyConfigError: emergency configuration: D1:GDX: n is not a parameter of REC
+PASS [emergency] the encoder refuses a policy on a Growth book: EmergencyConfigError: emergency configuration: "G:VGT" is not a D1 book of the evaluation (D1:GDX, D1:VGT): the policy applies to D1 books only, never to Growth
+PASS [emergency] the encoder refuses a policy on a disabled D1 book: EmergencyConfigError: emergency configuration: unsupported combination: D1:GDX carries an emergency policy but is disabled in this evaluation (a policy needs it
+PASS [emergency] the encoder refuses emergency policies with whole shares (unequal virtual/funded principal): EmergencyConfigError: emergency configuration: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ fro
+PASS [emergency] the Lab refuses an out-of-domain policy (n 11) before the pool (nothing evaluated): emergency configuration: D1:GDX: n 11 is outside the supported domain (1…10 sessions)
+PASS [emergency] the Lab refuses policies with whole shares before the pool (nothing evaluated): emergency configuration: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000
+PASS [emergency] a decoded record whose counters were dropped is never archived (pool or Lab): GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|em1:{"version":1,
+PASS [emergency] the official gate with an emergency domain opens on the final binary; its parity includes the emergency subjects (positive control): OPENED parity 13/13 keys R:NL0,R:IJ1,R:C4,R:C4R,P:0,P:1,P:2,P:3,E:NL0,E:0,E:1,E:2,E:3
+PASS [emergency] the official gate with an emergency domain refuses a wrong kernel (perturbed build): the parity subjects differ: GPU policy (standard 3.0.0 §9): preflight-parity: 4 of 13 precommitted parity subjects differ from the canonical CPU engine
+PASS [emergency] a job resumed with other emergency settings (another definition): JOB_IDENTITY_CONFLICT: job research/gpu-phase14/neg-em-identity-16 was created with another definition (sha256 ebc27dbb3b88b086, this run 46a29d165ffa2e35): a r
+PASS [emergency] the N/emergency overlay object under an official purpose is refused (OVERLAY_OFFICIAL_REFUSED): CapabilityError: OVERLAY_OFFICIAL_REFUSED: d1-gdx-emergency-principal-loss cannot take part in official optimization (the overlay is outside every optimization 
+PASS [emergency] the N/emergency overlay object handed to a GPU evaluation is refused (map it to the generic configuration): CapabilityError: OVERLAY_GPU_UNSUPPORTED: a GPU evaluation of a configuration with d1-gdx-emergency-principal-loss is refused: the overlay object is not an offi
+PASS [pool] a five-book D1 pool through the GPU pool: records = the CPU reference (positive control): completed 24/24
+PASS [pool] a legacy task on a D1-pool door is refused before encoding: task R:New L0: a legacy task on a D1-pool door (fixture:gpup14-pool-7-5)
+PASS [pool] a D1-pool task on a legacy door is refused before encoding: task NEG-POOL|NEG-POOL:mixed:5:0: a D1-pool task on a legacy door (fixture:W-QUIET); a pool needs a pool door
+PASS [pool] a pool of 6 books is refused (the code limit is 5): PoolTopologyError: D1 pool topology: a D1 pool has 1 to 5 books, not 6
+PASS [pool] a pool of 7 books is refused (the code limit is 5): PoolTopologyError: D1 pool topology: a D1 pool has 1 to 5 books, not 7
+PASS [pool] duplicate symbols in one pool are refused: PoolTopologyError: D1 pool topology: books[2]: symbol AAA appears twice (a pool's books are distinct securities)
+PASS [pool] a malformed symbol is refused: PoolTopologyError: D1 pool topology: books[1]: symbol "b-b" is not a valid ticker (/^[A-Z][A-Z0-9.]{0,9}$/)
+PASS [pool] a book id that is not D1:<symbol> is refused (invalid book mapping): PoolTopologyError: D1 pool topology: books[1]: id "G:BBB" must be "D1:BBB"
+PASS [pool] a tie order that is not a permutation of the books is refused: PoolTopologyError: D1 pool topology: tieOrder [D1:AAA, D1:AAA, D1:CCC, D1:DDD, D1:EEE] must name every book [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE] exactly onc
+PASS [pool] a policy on a book outside the topology (unknown book) is refused: PoolConfigError: D1 pool candidate: "D1:ZZZ" is not a D1 book of the evaluation (D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE): the policy applies to D1 books only, n
+PASS [pool] a policy on a Growth book is refused: PoolConfigError: D1 pool candidate: "G:AAA" is not a D1 book of the evaluation (D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE): the policy applies to D1 books only, ne
+PASS [pool] an off-grid threshold (990 bps) is refused: PoolConfigError: D1 pool candidate: D1:AAA: tBps 990 is outside the supported domain (700…1000 bps, step 25)
+PASS [pool] an inactive parameter (n on REC) is refused: PoolConfigError: D1 pool candidate: D1:AAA: n is not a parameter of REC
+PASS [pool] a D1 phenotype outside the evaluator domain (tickWindowSize 301) is refused: PoolConfigError: D1 pool candidate: D1:AAA.d1.tickWindowSize 301 outside [1, 300]
+PASS [pool] the Lab refuses a policy on a disabled pool book before the pool (nothing evaluated): D1 pool candidate: unsupported combination: D1:BBB carries an emergency policy but is disabled in this evaluation (a policy needs its book)
+PASS [pool] the Lab refuses a pool policy with whole shares before the pool (nothing evaluated): D1 pool candidate: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 posit
+PASS [pool] the Lab refuses an unsupported pool option (a tieOrder option: the tie order belongs to the topology) before the pool (nothing evaluated): D1 pool candidate: unsupported combination: options: unknown or unsupported key "tieOrder"
+PASS [pool] the Lab refuses every book disabled before the pool (nothing evaluated): D1 pool candidate: unsupported combination: options.enabled: at least one book must be enabled
+PASS [pool] a pool book whose symbol is not on the door is refused before the GPU: D1 pool candidate: the door fixture:gpup14-pool-7-5 [AAA, BBB, CCC, DDD, EEE] has no data for D1:XYZ
+PASS [pool] the server refuses a pool candidate of 6 books: GPU evaluator: bad frame: a D1 pool has 1 to 5 books
+PASS [pool] the server refuses two books on one symbol slot: GPU evaluator: bad frame: two books share one symbol slot
+PASS [pool] the server refuses a symbol slot outside the loaded dataset: GPU evaluator: bad frame: a book's symbol slot is outside the loaded dataset
+PASS [pool] the server refuses a tie order that is not a permutation: GPU evaluator: bad frame: the tie order is not a permutation of the books
+PASS [pool] the server refuses a present flag that differs from the enabled book: GPU evaluator: bad frame: present books differ from enabled books
+PASS [pool] the server refuses a pool candidate without the pool capability bit: GPU evaluator: unsupported feature: a D1-pool candidate without the D1-pool capability bit
+PASS [pool] the server refuses an unknown capability bit on a pool candidate (bit 44): GPU evaluator: unsupported feature: candidate 2 requests unsupported features 0x100000000000 (supported 0xf0fffffffff)
+PASS [pool] the server refuses an unknown batch kind (2): GPU evaluator: unsupported feature: unknown batch kind 2
+PASS [pool] the server refuses a pool batch on a legacy (v2) dataset: GPU evaluator: unsupported feature: a D1-pool batch needs a v3 (pool) dataset
+PASS [pool] the accepted Phase 13 server (protocol v7) refuses a v8 pool batch: GPU evaluator: bad version: unsupported batch version 8
+PASS [pool] the accepted Phase 12 server (protocol v6) refuses a v8 pool batch: GPU evaluator: bad version: unsupported batch version 8
+PASS [pool] the server refuses a legacy batch on a pool (v3) dataset: GPU evaluator: unsupported feature: a legacy batch needs a v2 (GDX, VGT) dataset
+PASS [pool] the server refuses a legacy candidate carrying the pool capability bit: GPU evaluator: unsupported feature: a legacy candidate carries the D1-pool capability bit
+PASS [pool] a pool task with policies whose decoded result lost its emergency counters: GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task NEG-POOL|NEG-POOL:mixed:5:0: the returned emergency counters (none) differ from its policies; th
+PASS [pool] a pool task whose decoded result gained counters on a book without a policy: GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task NEG-POOL-OFF|NEG-POOL-OFF:off:5:0: the returned emergency counters (D1:AAA) differ from its poli
+PASS [pool] a delivered pool record with another identity is never archived (Lab): delivered D1POOL|fixture:gpup14-pool-7-5|tp1-e7d8ef3969690019|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-ad2997b338ad3a99: the record's identity
+PASS [pool] the official gate with a five-book pool domain opens on the final binary; its pool parity subjects are identical (positive control): OPENED pool {"topology":"tp1-e7d8ef3969690019","books":5,"symbols":["AAA","BBB","CCC","DDD","EEE"],"domainHash":"18ec66c6bc2e993d2d1f08354e2634b5e91def3fadce4df
+PASS [pool] a pool door with a legacy (Assignment 3) domain is refused: GPU policy (standard 3.0.0 §9): preflight-topology: a pool door needs a pool domain (domain.ts d1PoolDomain)
+PASS [pool] a legacy door with a pool domain is refused: GPU policy (standard 3.0.0 §9): preflight-topology: a D1-only pool domain on a legacy door (a pool needs a pool door, src/d1-pools/door.ts)
+PASS [pool] a pool door without its PoolDomain is refused: GPU policy (standard 3.0.0 §9): preflight-topology: a pool run needs its PoolDomain (spec.poolDomain)
+PASS [pool] pool features not derived from the given PoolDomain are refused: GPU policy (standard 3.0.0 §9): preflight-topology: the pool domain features were not derived from this PoolDomain
+PASS [pool] a topology whose symbols are not on the door is refused: GPU policy (standard 3.0.0 §9): preflight-topology: the topology's symbols [AAA, BBB, XYZ] are not all on the door [AAA, BBB, CCC, DDD, EEE]
+PASS [pool] the official gate with a pool domain refuses a wrong kernel (perturbed build): the pool parity subjects differ: GPU policy (standard 3.0.0 §9): preflight-parity: 8 of 8 precommitted parity subjects differ from the canonical CPU engine
+PASS [pool] a forged ACCEPTED record WITHOUT a pool capability (a Phase 11-style record) refuses every pool run: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no D1-only pool topology (its evidence covers the legacy topology onl
+PASS [pool] a forged record accepting at most four books refuses a five-book pool: GPU policy (standard 3.0.0 §9): preflight-topology: a D1-only pool of 5 book(s) is outside the accepted capability (sizes 1, 2, 3, 4, maximum 4)
+PASS [pool] the same forged four-book record opens a four-book pool (positive control of the capability check): OPENED pool {"topology":"tp1-1cb5b18448fc8200","books":4,"symbols":["AAA","BBB","CCC","DDD"],"domainHash":"4831e0772edff30a358e74ddb283b6c2c60ca20fb6b40bad5c50b
+PASS [pool] a pool job resumed with another topology (another definition): JOB_IDENTITY_CONFLICT: job research/gpu-phase14/neg-pool-identity-32 was created with another definition (sha256 8917d9517844a6d3, this run b54c71e76ae23eff): a
+PASS [cap] a cap of zero days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got 0)
+PASS [cap] a cap of negative days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got -5)
+PASS [cap] a cap of fractional days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got 2.5)
+PASS [cap] a cap of NaN days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got null)
+PASS [cap] a cap of infinite days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got null)
+PASS [cap] a cap of a string days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got "30")
+PASS [cap] a cap of beyond the supported domain (3,651) days is refused before evaluation: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"].days must be an integer number of calendar days in 1…3650 (got 3651)
+PASS [cap] a cap with an unknown key is refused: PoolConfigError: D1 pool candidate: cap.books["D1:AAA"]: unknown key "cooldown"
+PASS [cap] a cap on a book outside the topology is refused: PoolConfigError: D1 pool candidate: cap.books: "D1:ZZZ" is not a book of the topology [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE]
+PASS [cap] a cap configuration of another version is refused: PoolConfigError: D1 pool candidate: cap.version must be 1 (got 2)
+PASS [cap] a cap on a disabled book is refused before any data are read (a cap needs its book): PoolConfigError: D1 pool candidate: unsupported combination: D1:AAA carries an emergency policy but is disabled in this evaluation (a policy needs its book); D1
+PASS [cap] the encoder refuses a cap of 0 days: Error: cap.days must be an integer number of calendar days in 1…3650 (got 0)
+PASS [cap] an invalid cap domain is refused (a one-value search without OFF): CapDomainError: unconditional maximum hold domain: D1:AAA: a search over one day count without OFF is a fixed cap
+PASS [cap] a raw pool batch with a cap beyond 3,650 days is refused by the server: GPU evaluator: bad frame: a book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS
+PASS [cap] a raw pool batch with a negative cap is refused by the server: GPU evaluator: bad frame: a book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS
+PASS [cap] a raw pool batch with a cap but without the capability bit is refused by the server: GPU evaluator: unsupported feature: a capped book without the unconditional-maximum-hold capability bit
+PASS [cap] a raw LEGACY batch carrying the cap capability bit is refused by the server: GPU evaluator: unsupported feature: a legacy candidate carries the unconditional-maximum-hold bit (D1-only pools only)
+PASS [cap] a raw LEGACY batch with a cap in a D1 engine slot is refused by the server: GPU evaluator: bad frame: the legacy topology has no unconditional maximum hold
+PASS [cap] GPU Phase 13's binary (protocol v7) is refused for capped pool tasks by the v8 client (a stale server): GPU evaluator: bad version: unsupported batch version 8
+PASS [cap] a record WITHOUT the cap capability (the Phase 12 record shape) refuses a pool domain that reaches the cap: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)
+PASS [cap] a record WITH the cap capability opens the same domain; its pool parity subjects (with caps) are identical (positive control): OPENED pool {"topology":"tp1-e7d8ef3969690019","books":5,"symbols":["AAA","BBB","CCC","DDD","EEE"],"domainHash":"e8db3f99f89d81509748cb2951e4089ff4250c4b6d979bb
+PASS [cap] a record WITHOUT the cap capability still opens a pool domain without a cap (OFF needs no cap capability; positive control): OPENED pool {"topology":"tp1-e7d8ef3969690019","books":5,"symbols":["AAA","BBB","CCC","DDD","EEE"],"domainHash":"18ec66c6bc2e993d2d1f08354e2634b5e91def3fadce4df
+PASS [cap] a record with a MALFORMED cap capability refuses a pool domain that reaches the cap: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record carries a malformed unconditional-maximum-hold capability
+PASS [cap] capped five-book pools through the GPU pool: records = the CPU reference (positive control): completed 24/24
+PASS [cooldown] a cooldown of zero sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got 0)
+PASS [cooldown] a cooldown of negative sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got -2)
+PASS [cooldown] a cooldown of fractional sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got 1.5)
+PASS [cooldown] a cooldown of NaN sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got null)
+PASS [cooldown] a cooldown of infinite sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got null)
+PASS [cooldown] a cooldown of a string sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got "2")
+PASS [cooldown] a cooldown of beyond the supported domain (253) sessions is refused before evaluation: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"].sessions must be an integer number of exchange trading sessions in 1…252 (got 253)
+PASS [cooldown] a cooldown without its book's cap (no cap at all) is refused: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)
+PASS [cooldown] a cooldown on a book whose cap is OFF (the cap on another book) is refused: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)
+PASS [cooldown] a cooldown with an unknown key is refused: PoolConfigError: D1 pool candidate: cooldown.books["D1:AAA"]: unknown key "days"
+PASS [cooldown] a cooldown on a book outside the topology is refused: PoolConfigError: D1 pool candidate: cooldown.books: "D1:ZZZ" is not a book of the topology [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE]
+PASS [cooldown] a cooldown configuration of another version is refused: PoolConfigError: D1 pool candidate: cooldown.version must be 1 (got 2)
+PASS [cooldown] a cooldown on a disabled book is refused before any data are read (a cooldown needs its book): PoolConfigError: D1 pool candidate: unsupported combination: D1:AAA carries an emergency policy but is disabled in this evaluation (a policy needs its book); D1
+PASS [cooldown] the encoder refuses a cooldown without the book's cap: Error: a post-cap cooldown without the book's unconditional maximum hold
+PASS [cooldown] the encoder refuses a cooldown of 0 sessions: Error: cooldown.sessions must be an integer number of exchange trading sessions in 1…252 (got 0)
+PASS [cooldown] an invalid cooldown domain is refused (a one-value search without OFF): CooldownDomainError: post-cap reentry cooldown domain: D1:AAA: a search over one session count without OFF is a fixed cooldown
+PASS [cooldown] a pool domain with a cooldown on a book whose cap domain is OFF is refused: PoolDomainError: D1 pool domain: cooldown: D1:AAA: a post-cap cooldown needs the book's unconditional maximum hold (its cap domain is OFF)
+PASS [cooldown] a raw pool batch with a cooldown beyond 252 sessions is refused by the server: GPU evaluator: bad frame: a book's post-cap cooldown is outside 0 … GB_COOLDOWN_MAX_SESSIONS
+PASS [cooldown] a raw pool batch with a negative cooldown is refused by the server: GPU evaluator: bad frame: a book's post-cap cooldown is outside 0 … GB_COOLDOWN_MAX_SESSIONS
+PASS [cooldown] a raw pool batch with a cooldown but without the cooldown capability bit is refused by the server: GPU evaluator: unsupported feature: a cooled book without the post-cap-cooldown capability bit
+PASS [cooldown] a raw pool batch with a cooldown on a book without the unconditional maximum hold is refused by the server: GPU evaluator: bad frame: a post-cap cooldown on a book without the unconditional maximum hold
+PASS [cooldown] a raw pool batch with a cooldown on a disabled book is refused by the server: GPU evaluator: bad frame: a post-cap cooldown on a disabled book
+PASS [cooldown] a raw pool batch with nonzero padding after the cooldowns is refused by the server: GPU evaluator: bad frame: nonzero padding
+PASS [cooldown] a raw LEGACY batch carrying the cooldown capability bit is refused by the server: GPU evaluator: unsupported feature: a legacy candidate carries the post-cap-cooldown bit (D1-only pools only)
+PASS [cooldown] GPU Phase 13's binary (protocol v7) is refused for cooled pool tasks by the v8 client (a stale server never evaluates a cooldown): GPU evaluator: bad version: unsupported batch version 8
+PASS [cooldown] the Lab refuses a cooldown on a disabled pool book before the pool (nothing evaluated): D1 pool candidate: unsupported combination: D1:BBB carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book); D1:BBB carri
+PASS [cooldown] a record WITHOUT the cooldown capability (the Phase 13 record shape) refuses a pool domain that reaches the cooldown: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no post-cap reentry cooldown (its evidence predates the capability)
+PASS [cooldown] a record WITH the cooldown capability opens the same domain; its pool parity subjects (with cooldowns) are identical (positive control): OPENED pool {"topology":"tp1-e7d8ef3969690019","books":5,"symbols":["AAA","BBB","CCC","DDD","EEE"],"domainHash":"6696c0d2e9fa76d5f58d7e3ae87fb9d97129e23b0ed789d
+PASS [cooldown] a record WITHOUT the cooldown capability still opens a capped domain without a cooldown (positive control): OPENED pool {"topology":"tp1-e7d8ef3969690019","books":5,"symbols":["AAA","BBB","CCC","DDD","EEE"],"domainHash":"e8db3f99f89d81509748cb2951e4089ff4250c4b6d979bb
+PASS [cooldown] a record with a MALFORMED cooldown capability refuses a pool domain that reaches the cooldown: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record carries a malformed post-cap-reentry-cooldown capability
+PASS [cooldown] a record with the cooldown capability but WITHOUT the cap capability refuses a pool domain that reaches the cooldown: GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)
+PASS [cooldown] cooled five-book pools through the GPU pool: detail records = the CPU reference (positive control): completed 24/24
+PASS [cli] a legacy CPU optimizer started without a purpose: exit 3: ❌ GPU policy (standard 3.0.0 §9): purpose-required: the legacy CPU runner 'vg-l0fj' evaluates strategies on the CPU. Official optimization is GPU-only (
+PASS [cli] a legacy CPU optimizer started as official optimization (forced CPU backend): exit 3: ❌ GPU policy (standard 3.0.0 §9): cpu-official-refused: the legacy CPU runner 'vg-l0fj' is a CPU evaluator: official optimization must use the attested 
+PASS [cli] the generic CPU optimizer (app.ts) without a purpose: exit 3: .env not found. Continuing without it.
+❌ GPU policy (standard 3.0.0 §9): purpose-required: the legacy CPU runner 'optimizer' evaluates strategies on the
+PASS [cli] a CPU evaluation worker started for official optimization (non-GPU evaluation from an optimizer worker): exit 1: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/purpose.ts:68
+    throw new PolicyError(
+          ^
+
+PolicyError: GPU 
+PASS [cli] the standard preflight of an official 3.0.0 study without an accepted GPU evaluator: official GPU optimization is BLOCKED (§9.9): no GPU acceptance record (research/gpu-phase14/cache/negative-ipVZ4n/none.json): official GPU optimization is block
+PASS [engine] the live official gate opened by a process started without --no-maglev: exit 3: REFUSED — GPU policy (standard 3.0.0 §9): preflight-runtime: this Node process was not started with --no-maglev (its options: --experimental-transform-t
+PASS [engine] the live official gate opened by a process that re-enables Maglev after --no-maglev: exit 3: REFUSED — GPU policy (standard 3.0.0 §9): preflight-runtime: this Node process was not started with --no-maglev (its options: --no-maglev --maglev --exp
+PASS [engine] the official runner wrapper started without --no-maglev: exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: official GPU runner: this Node process was not started with --no-maglev (its options: --experimental-t
+PASS [engine] a legacy CPU runner started without --no-maglev (by hand, bypassing its npm script): exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: the legacy CPU runner 'vg-l0fj': this Node process was not started with --no-maglev (its options: --ex
+PASS [engine] a legacy CPU runner that re-enables Maglev after --no-maglev: exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: the legacy CPU runner 'vg-l0fj': this Node process was not started with --no-maglev (its options: --no
+PASS [engine] Strategy Lab's server started without --no-maglev: exit 1: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/runtime.ts:73
+  if (p) throw new PolicyError('runtime-maglev', `${what}
+PASS [engine] Strategy Lab's runner trading-run started without --no-maglev: exit 1: ees/d1-cap-cooldown/apps/strategy-lab/runner/trading-run.ts:65:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.proc
+PASS [engine] Strategy Lab's runner entry-signal-run started without --no-maglev: exit 1: 1-cap-cooldown/apps/strategy-lab/runner/entry-signal-run.ts:29:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.proc
+PASS [engine] Strategy Lab's runner pool-run started without --no-maglev: exit 1: ktrees/d1-cap-cooldown/apps/strategy-lab/runner/pool-run.ts:27:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.proc
+PASS [engine] Strategy Lab's runner portfolio-run started without --no-maglev: exit 1: s/d1-cap-cooldown/apps/strategy-lab/runner/portfolio-run.ts:34:1)
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.proc
+PASS [engine] this negative suite itself runs without Maglev (its gate cases would otherwise all be refused for the runtime): disabled
+197/197 negative tests pass

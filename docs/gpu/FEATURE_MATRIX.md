@@ -12,9 +12,10 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
   [D1_EMERGENCY.md](D1_EMERGENCY.md)); risk-envelope reference
   `src/vg-l0-risk-metrics/{engine,metrics}.ts`. The exact file list and digests: `src/gpu-backend/compat.ts --manifest`.
 - CUDA (accelerator): `src/gpu-backend/cuda/` — `gb_d1.cuh` (D1 + RC), `gb_growth.cuh` (Growth 1.4.0), `gb_pool.cuh`
-  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v7 since GPU
-  Phase 13: the per-book unconditional maximum hold of D1-pool books; v6 since Phase 12: batch kinds legacy / D1 pool; the
-  legacy layouts unchanged since v5).
+  (pool, options, risk envelope), `gb_common.cuh`, `v8math.cuh`, `gb_server.cu`, interface `gb.h` (protocol v8 since GPU
+  Phase 14: the per-book post-cap reentry cooldown of D1-pool books, `GbPoolIn`/`GbPoolOut` 896 → 928 bytes; v7 since Phase 13:
+  the per-book unconditional maximum hold of D1-pool books; v6 since Phase 12: batch kinds legacy / D1 pool; the legacy layouts
+  unchanged since v5).
 - Status legend: **GPU** = implemented and bit-exact in the parity suite; **refused** = an explicit capability refusal
   (the server rejects the batch; official runs reaching it are blocked); **CPU only** = outside the official domain.
 
@@ -106,7 +107,8 @@ counterpart, its capability bit and its parity evidence. Update it with every ch
 | Candidate identity `dp1-`, archive key `D1POOL|…`, genome (conditional genes, canonicalization, operators, hashes) | `src/d1-pools/config.ts`, `genome.ts` | `lab.ts` pool items, `domain.ts` `d1PoolDomain` | — | host (identities never alias the legacy ones) |
 | Pool dataset (N symbols, one calendar) | `src/d1-pools/door.ts`, `dataset.ts` `exportPoolDataset` | dataset v3 `GB3DSET1` (v2 per-symbol payload behind a 128-byte header) | — | GPU (PD: = the v2 payload byte for byte) |
 | Per-book unconditional maximum hold OFF / fixed / searchable (calendar days 1…3,650; exit at the opening trade of the first session with age ≥ N; the at-open classes keep their label; a book rule, the allocator unchanged; OFF byte-identical) | `src/d1-hold-cap/{config,book,domain,evaluate}.ts` via `src/d1-pools/{config,evaluate,genome}.ts` | `GbD1In.capDays`, the cap step of `d1Book` (`gb_d1.cuh`), reason `RS_CAP` 14; legacy batches with a cap refused | `D1_HOLD_CAP` (42) | GPU (GPU Phase 13: gates CA, CB, CM, Q4, MO; usage [D1_POOLS.md](D1_POOLS.md) §8) |
-| Acceptance | `acceptance.ts` `poolCapability` (absent = no pool accepted); `poolCapability.holdCap` (absent = no cap accepted) | the official gate's topology and cap checks | — | record of GPU Phase 13 (the pool capability since Phase 12, the cap since Phase 13) |
+| Per-book post-cap reentry cooldown OFF / fixed / searchable (exchange sessions 1…252, conditional on the book's cap; armed by a FUNDED exit with reason `'unconditional maximum hold'` on session S; refuses the book's decisions with decision session < S + N as `'post-cap cooldown'`, after the blackout and before the occupied slot, never queued; an allocator rule, the virtual books unchanged; OFF never serialized, byte-identical) | `src/d1-cap-cooldown/{config,domain,evaluate}.ts` via `runPoolN`'s `cooldown` option (`src/d1-pools/{pool,config,evaluate,genome}.ts`) | `GbPoolIn.cooldown[5]`, `GbPoolOut.cdRefused[5]`, the cooldown test of `poolCore` (`gb_pool.cuh`), funding refusal `R_COOLDOWN` 5; legacy batches and a cooldown without a cap refused | `D1_CAP_COOLDOWN` (43) | GPU (GPU Phase 14: gates CDA, CDB, CDM, Q5, MO; usage [D1_POOLS.md](D1_POOLS.md) §9) |
+| Acceptance | `acceptance.ts` `poolCapability` (absent = no pool accepted); `poolCapability.holdCap` (absent = no cap accepted); `poolCapability.capCooldown` (absent = no cooldown accepted; requires `holdCap`) | the official gate's topology, cap and cooldown checks | — | record of GPU Phase 14 (the pool capability since Phase 12, the cap since Phase 13, the cooldown since Phase 14) |
 
 ## Data and numerics
 

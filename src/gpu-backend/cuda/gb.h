@@ -2,6 +2,12 @@
 // evaluator server (gb_server.cu). Little-endian, natural alignment, every struct size asserted on both sides
 // (src/gpu-backend/layout.ts mirrors these definitions).
 //
+// v8 (GPU Phase 14, MSD1 A04D, research/gpu-phase14/): the OPTIONAL POST-CAP REENTRY COOLDOWN per D1-pool book
+// (F_D1_CAP_COOLDOWN, funding refusal R_COOLDOWN; an ALLOCATOR rule in poolCore): GbPoolIn and GbPoolOut grow from 896 to
+// 928 bytes (GbPoolIn.cooldown[], GbPoolOut.cdRefused[] and padding appended); every legacy (kind 0) struct and dataset v3
+// are unchanged. A funded cap exit (reason RS_CAP) of a cooled book on session S refuses that book's later decisions with
+// decision session < S + cooldown (S counts as session 1); never queued; the books are untouched.
+//
 // v7 (GPU Phase 13, MSD1 A04, research/gpu-phase13/): the OPTIONAL UNCONDITIONAL MAXIMUM HOLD per D1 book of a D1-only
 // pool (F_D1_HOLD_CAP, exit reason RS_CAP; GbD1In.capDays in the former padding int: every struct size is unchanged).
 // The legacy topology (kind 0) never carries a cap (refused at admission).
@@ -21,8 +27,9 @@
 #pragma once
 #include <stdint.h>
 
-#define GB_PROTOCOL_VERSION 7u  // v7: the unconditional maximum hold (F_D1_HOLD_CAP); v6: batch kinds, D1-only pools (F_D1_POOL); v5: F_D1_EMERGENCY
+#define GB_PROTOCOL_VERSION 8u  // v8: the post-cap reentry cooldown (F_D1_CAP_COOLDOWN); v7: the unconditional maximum hold (F_D1_HOLD_CAP); v6: batch kinds, D1-only pools (F_D1_POOL); v5: F_D1_EMERGENCY
 #define GB_CAP_MAX_DAYS 3650    // the cap's supported domain: 1 … GB_CAP_MAX_DAYS calendar days (src/d1-hold-cap/config.ts)
+#define GB_COOLDOWN_MAX_SESSIONS 252  // the cooldown's supported domain: 1 … 252 exchange trading sessions (src/d1-cap-cooldown/config.ts)
 #define GB_REQ_MAGIC 0x51324247u
 #define GB_RES_MAGIC 0x52324247u
 #define GB_DATASET_VERSION 2u       // the legacy two-symbol dataset (GDX, VGT)
@@ -140,7 +147,8 @@ enum GbFeature : uint64_t {
   F_D1_EMERGENCY = 1ull << 40,  // the per-D1-book emergency principal-loss stop and post-emergency restriction (v5)
   F_D1_POOL = 1ull << 41,       // a D1-only shared-capital pool candidate (batch kind 1, v6)
   F_D1_HOLD_CAP = 1ull << 42,   // the unconditional maximum hold of a D1-pool book (v7; never on the legacy topology)
-  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY | F_D1_POOL | F_D1_HOLD_CAP,
+  F_D1_CAP_COOLDOWN = 1ull << 43,  // the post-cap reentry cooldown of a D1-pool book (v8; an allocator rule; needs the cap)
+  GB_SUPPORTED = ((1ull << 36) - 1) | F_D1_EMERGENCY | F_D1_POOL | F_D1_HOLD_CAP | F_D1_CAP_COOLDOWN,
   // never supported by this evaluator (explicit refusal; outside the official optimization domain)
   F_RECORD_MARKS = 1ull << 48,
   F_D1_SWING = 1ull << 49,
@@ -175,7 +183,9 @@ enum GbReason : int32_t {
 enum GbKind : int32_t { K_DEEP = 0, K_CONTINUATION = 1, K_RISE = 2, K_TREND_BREAKOUT = 3, K_CONT_BREAKOUT = 4, K_CONT_SHALLOW = 5, K_CONT_MA_CROSS = 6 };
 
 // funding refusal reasons (detail mode)
-enum GbRefusal : int32_t { R_GRANTED = 0, R_SLOT = 1, R_DISABLED = 2, R_BEFORE_FUNDING = 3, R_BLACKOUT = 4 };
+// R_COOLDOWN (v8): a decision of a cooled book inside its post-cap window ('post-cap cooldown'); counted per book in
+// GbPoolOut.cdRefused, never in the refusals[5] array (whose layout is unchanged)
+enum GbRefusal : int32_t { R_GRANTED = 0, R_SLOT = 1, R_DISABLED = 2, R_BEFORE_FUNDING = 3, R_BLACKOUT = 4, R_COOLDOWN = 5 };
 
 #define GB_MAX_FILLS 2
 #define GB_BOOKS 4  // D1:GDX, D1:VGT, G:GDX, G:VGT (the pool's book ids; tieOrderOf('D1') order)
@@ -252,7 +262,7 @@ struct GbCandIn {  // 1,064 bytes
 };
 
 // a D1-only shared-capital pool candidate (kind 1): books 0 … nBooks−1 in the topology's book order
-struct GbPoolIn {  // 896 bytes
+struct GbPoolIn {  // 928 bytes (v8; 896 in v6/v7)
   uint32_t id, nBooks;
   uint64_t features;
   int32_t sym[GB_MAX_POOL_BOOKS];      // the dataset symbol slot of each book (distinct; −1 beyond nBooks)
@@ -263,6 +273,10 @@ struct GbPoolIn {  // 896 bytes
   int32_t pad1;
   double budget, poolRate, riskCostBps;  // riskCostBps: the run's friction cost (every book shares it; the risk liquidation)
   GbD1In d1[GB_MAX_POOL_BOOKS];
+  // the post-cap reentry cooldown per book (v8; src/d1-cap-cooldown/config.ts): 0 = OFF, else 1 … GB_COOLDOWN_MAX_SESSIONS
+  // exchange trading sessions; only on a present book whose cap is ON (capDays > 0); 0 beyond nBooks
+  int32_t cooldown[GB_MAX_POOL_BOOKS];
+  int32_t pad2[3];
 };
 
 struct GbFill {  // 48 bytes
@@ -304,7 +318,7 @@ struct GbCandOut {  // 752 bytes
 };
 
 // a D1-only pool candidate's outputs (kind 1): GbCandOut's fields with GB_MAX_POOL_BOOKS books
-struct GbPoolOut {  // 896 bytes
+struct GbPoolOut {  // 928 bytes (v8; 896 in v6/v7)
   uint32_t id;
   int32_t status, errInfo, nLots;
   GbBookOut book[GB_MAX_POOL_BOOKS];
@@ -317,6 +331,8 @@ struct GbPoolOut {  // 896 bytes
   int32_t executed;
   int32_t pad;
   double bdMarked, bdLiq, plMarked, plLiq;
+  int32_t cdRefused[GB_MAX_POOL_BOOKS];  // v8: decisions refused by the post-cap cooldown, per book (0 without a cooldown)
+  int32_t pad2[3];
 };
 
 struct GbLotFill {  // 80 bytes
@@ -364,8 +380,8 @@ struct GbResultHeader {  // 64 bytes
 
 static_assert(sizeof(GbDatasetHeader) == 64, "dataset header");
 static_assert(sizeof(GbDatasetHeader3) == 128, "dataset header v3");
-static_assert(sizeof(GbPoolIn) == 896, "pool in");
-static_assert(sizeof(GbPoolOut) == 896, "pool out");
+static_assert(sizeof(GbPoolIn) == 928, "pool in");
+static_assert(sizeof(GbPoolOut) == 928, "pool out");
 static_assert(sizeof(GbBatchHeader) == 64, "batch header");
 static_assert(sizeof(GbD1In) == 152, "d1 in");
 static_assert(sizeof(GbGrowthIn) == 328, "growth in");

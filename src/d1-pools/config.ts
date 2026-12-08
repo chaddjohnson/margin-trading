@@ -5,7 +5,8 @@
 //
 //   PoolCandidate = { topology, d1: { 'D1:<SYM>': D1Grid, … }, controls: { 'D1:<SYM>': D1RiskControls2, … } | null,
 //                     emergency: { version: 1, books: { 'D1:<SYM>': EmergencyPolicy, … } } | null,
-//                     cap?: { version: 1, books: { 'D1:<SYM>': { mode: 'on', days }, … } } | null }
+//                     cap?: { version: 1, books: { 'D1:<SYM>': { mode: 'on', days }, … } } | null,
+//                     cooldown?: { version: 1, books: { 'D1:<SYM>': { mode: 'on', sessions }, … } } | null }
 //
 // - `d1` names every topology book (an enabled or a disabled one: a book's phenotype is part of the candidate).
 // - `controls` uses RC 2's per-book schema and validation (controlErrors2, the adaptive-hold margin of
@@ -17,6 +18,10 @@
 //   absent or { mode: 'off' } book is OFF; ON carries an integer number of calendar days. OFF is never serialized: the
 //   canonical candidate has a `cap` key only when some book is ON, and a book's identity entry has a `cap` field only when
 //   its cap is ON — every OFF candidate keeps its identity, evaluation key and record byte for byte.
+// - `cooldown` (MSD1 A04D, GPU Phase 14) is the optional per-book POST-CAP REENTRY COOLDOWN (src/d1-cap-cooldown/config.ts):
+//   an absent or { mode: 'off' } book is OFF; ON carries an integer number of exchange trading sessions and REQUIRES the
+//   book's cap ON. OFF is never serialized: the canonical candidate has a `cooldown` key only when some book is ON, and a
+//   book's identity entry has a `cooldown` field (after `cap`) only when its cooldown is ON.
 // Canonical form (identity, keys): the topology canonical, D1 grids in d1Keys order, RC 2's canonical controls (defaults
 // omitted, next-session activation omitted), the sealed canonical policies; INACTIVE fields are masked in the identity
 // exactly as RC 1 masks them (a book whose hold is disabled has an inert maximum hold and loss buffer: they never enter
@@ -32,6 +37,13 @@ import {
   emergencyErrors
 } from '../d1-emergency/config.ts';
 import { type CapConfigOf, CapConfigError, canonicalCap, capErrors } from '../d1-hold-cap/config.ts';
+import {
+  type CooldownConfigOf,
+  CooldownConfigError,
+  canonicalCooldown,
+  cooldownCapErrors,
+  cooldownErrors
+} from '../d1-cap-cooldown/config.ts';
 import { type PoolTopology, PoolTopologyError, bookIdsOf, canonicalTopology, topologyId } from './topology.ts';
 
 export const POOL_CANDIDATE_VERSION = 1;
@@ -43,6 +55,7 @@ export interface PoolCandidate {
   controls: Record<string, D1RiskControls2> | null;
   emergency: EmergencyConfigOf | null;
   cap?: CapConfigOf | null; // absent / null = every book OFF (never serialized when OFF)
+  cooldown?: CooldownConfigOf | null; // absent / null = every book OFF (never serialized when OFF); needs the book's cap
 }
 
 export interface PoolEvalOptions {
@@ -94,12 +107,12 @@ export const d1GridErrors = (book: string, g: unknown): string[] => {
 };
 
 export const candidateErrors = (x: unknown): string[] => {
-  if (!isObject(x)) return ['the candidate must be an object { topology, d1, controls, emergency, cap? }'];
+  if (!isObject(x)) return ['the candidate must be an object { topology, d1, controls, emergency, cap?, cooldown? }'];
 
   const e: string[] = [];
 
   for (const k of Object.keys(x))
-    if (!['topology', 'd1', 'controls', 'emergency', 'cap'].includes(k)) e.push(`unknown key "${k}"`);
+    if (!['topology', 'd1', 'controls', 'emergency', 'cap', 'cooldown'].includes(k)) e.push(`unknown key "${k}"`);
 
   let t: PoolTopology;
 
@@ -146,7 +159,17 @@ export const candidateErrors = (x: unknown): string[] => {
   }
 
   if (x.emergency !== null && x.emergency !== undefined) e.push(...emergencyErrors(x.emergency, ids));
-  if (x.cap !== null && x.cap !== undefined) e.push(...capErrors(x.cap, ids));
+  const capE = x.cap !== null && x.cap !== undefined ? capErrors(x.cap, ids) : [];
+
+  e.push(...capE);
+  if (x.cooldown !== null && x.cooldown !== undefined) {
+    const ce = cooldownErrors(x.cooldown, ids);
+
+    e.push(...ce);
+    // a cooldown needs its book's cap (both canonical; checked only when both are valid)
+    if (!ce.length && !capE.length)
+      e.push(...cooldownCapErrors(canonicalCooldown(x.cooldown, ids), canonicalCap(x.cap ?? null, ids)));
+  }
   return e;
 };
 
@@ -171,6 +194,7 @@ export const canonicalCandidate = (x: unknown): PoolCandidate => {
 
   let emergency: EmergencyConfigOf | null;
   let cap: CapConfigOf | null;
+  let cooldown: CooldownConfigOf | null;
 
   try {
     emergency = canonicalEmergency(c.emergency ?? null, ids);
@@ -182,13 +206,19 @@ export const canonicalCandidate = (x: unknown): PoolCandidate => {
   } catch (err) {
     throw new PoolConfigError(err instanceof CapConfigError ? err.errors : [(err as Error).message]);
   }
+  try {
+    cooldown = canonicalCooldown(c.cooldown ?? null, ids);
+  } catch (err) {
+    throw new PoolConfigError(err instanceof CooldownConfigError ? err.errors : [(err as Error).message]);
+  }
 
   return {
     topology,
     d1: Object.fromEntries(ids.map((b) => [b, gridOf(c.d1[b]!)])),
     controls: Object.keys(controls).length ? controls : null,
     emergency,
-    ...(cap ? { cap } : {})
+    ...(cap ? { cap } : {}),
+    ...(cooldown ? { cooldown } : {})
   };
 };
 
@@ -206,13 +236,15 @@ export const candidateCanonical = (x: unknown) => {
       const g = c.d1[b]!;
 
       const cap = c.cap?.books[b];
+      const cd = c.cooldown?.books[b];
 
       return {
         id: b,
         d1: d1Keys.map((k) => (inertHold && (k === 'maximumHoldDays' || k === 'intradayLossBuffer') ? null : g[k])),
         controls: ctl,
         emergency: c.emergency?.books[b] ?? null,
-        ...(cap?.mode === 'on' ? { cap: cap.days } : {}) // OFF: no field (the existing identity)
+        ...(cap?.mode === 'on' ? { cap: cap.days } : {}), // OFF: no field (the existing identity)
+        ...(cd?.mode === 'on' ? { cooldown: cd.sessions } : {}) // OFF: no field (the existing identity)
       };
     })
   };
@@ -229,6 +261,7 @@ export const candidateId = (x: unknown) =>
 
 export const isPoolEmergencyOn = (c: PoolCandidate) => c.emergency !== null;
 export const isPoolCapOn = (c: PoolCandidate) => Boolean(c.cap);
+export const isPoolCooldownOn = (c: PoolCandidate) => Boolean(c.cooldown);
 
 // ----- evaluation options -----
 
@@ -300,6 +333,9 @@ export const poolSupportErrors = (c: PoolCandidate, o: PoolEvalOptions = {}): st
   for (const b of Object.keys(c.cap?.books ?? {}))
     if (!isBookEnabled(o, b))
       e.push(`${b} carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book)`);
+  for (const b of Object.keys(c.cooldown?.books ?? {}))
+    if (!isBookEnabled(o, b))
+      e.push(`${b} carries a post-cap reentry cooldown but is disabled in this evaluation (a cooldown needs its book)`);
   if (o.wholeShares && c.emergency)
     e.push(
       'whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 position whose principal loss the policy measures'
