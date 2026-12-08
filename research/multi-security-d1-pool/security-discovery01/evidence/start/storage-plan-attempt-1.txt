@@ -1,0 +1,7 @@
+Storage plan attempt 1 (2026-12-08, before the freeze): REFUSE (exit 2), preserved.
+The estimate placed the determinism scratch rerun in the session scratchpad under /tmp, a RAM-backed tmpfs (23.62 GiB
+available), which the helper checks against the default 100 GiB reserve per filesystem:
+  /tmp: available 23.62 GiB, reserve 100.0 GiB, peak 0.186 GiB -> remaining 23.43 GiB  -> REFUSED
+  /:    available 254.64 GiB, reserve 100.0 GiB, peak 0.661 GiB -> remaining 253.97 GiB
+Correction: the scratch rerun was moved onto / (research/multi-security-d1-pool/security-discovery01/cache/determinism,
+git-ignored); no reserve was changed. Attempt 2: PASS (storage/plan.json), peak 0.848 GiB, remaining 253.79 GiB.

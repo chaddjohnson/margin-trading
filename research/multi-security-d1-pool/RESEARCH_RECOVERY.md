@@ -1,4 +1,33 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): assignment 04D COMPLETE; A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD01 INCOMPLETE (security discovery 01); A04D, A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (SD01 — security discovery 01: systematic local raw-price recovery discovery)
+
+- **Updated:** 2026-12-08T21:40:39Z (clock, UTC). **Status: INCOMPLETE** — S1 FROZEN (protocol, code, inputs sealed and committed);
+  next S2 pilot extraction. Brief `security-discovery01/brief/BRIEF.md` (sha256
+  `0b56bd6c5f4802264264803858a99f62690cdf92c9048db55ba840bf10dfb8ed`, 99 lines, 28,999 bytes, read in full to "**Stop after
+  SD01 handoff. ...**"). **Nothing is running.**
+- **Freeze:** `security-discovery01/results/protocol-freeze.json` sha256 `2388ddeb43592884150a727f20821ae6b9398fa1523f5286d871ac8547533af2`
+  (0444, `results/seals.jsonl`), code digest `3acb79d0…`; PROTOCOL.md 1.0.0, adoption (standard 5.0.0, scope diagnostic,
+  preflight PASS), inputs/DOORS.json (67 doors), inventory (67 ANALYZE / 2 EXCLUDED / 14 BLOCKED / 10 DUPLICATE). Tests 7/7 TS +
+  25/25 Python; tsc 0; storage plan PASS (attempt 1 REFUSE on /tmp preserved). Amendments: none.
+- **Scope:** SD01 only: metadata inventory, training-only (2016-01-04 → 2024-12-31) raw-price recovery analysis, liquidity
+  screen, ranking, report, charts (brief-authorized departure from standard §7.7), handoff. **Zero official GPU evaluations;
+  no D1/pool backtests; no downloads; no SD02.** COPX metadata-only exclusion. Cooldown OFF/excluded. A04E cancelled.
+- **Environment:** branch `research/multi-security-d1-pool`, HEAD `7046aebf` (= origin; `origin/main` `1081c4d4` already an
+  ancestor: no merge needed); acceptance record `76ff80fd…` VERIFIED (no rebuild/device; evidence/start/verify-acceptance.txt);
+  seal-protect exit 0 (1,673 protected, 0 content differences). Disk 254.64 GiB free at start (reserve 100, warn 120).
+- **Data doors (physically bounded D24 files only; never `data/<SYM>/data.csv` beyond a verified prefix; never
+  `dataset-report.json`):** 61 ETFs `data/vintages/study9-train-2024/<SYM>/data.csv` (pins = growth-etf-screening DOORS.json
+  D24 = study9 projection); DE/DIS/ITB `cache/doors/<SYM>-D24.csv` (A01 DOOR_PINS); MSFT/QQQ/TSLA their studies'
+  `cache/doors/<SYM>-D24.csv` (branch DOOR_PINS). Blocked (no bounded view): GDXJ, OIH, XLRE; Stooq-only names. COPX excluded.
+- **Stages:** S0 preflight/inventory complete; S1 freeze complete (commit after this checkpoint line); S2 pilot (AGG, DBC,
+  DE extraction + analysis subset, timing) next; S3 full extraction (67 doors); S4 analysis (5 configurations), causality
+  check, determinism; S5 report/charts/RANKINGS; S6 final checks, commit/push, ZIP. Code: `tools/multi-security-d1-pool/sd01/`.
+- **Next command:** `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types
+  tools/multi-security-d1-pool/sd01/extract.ts $PWD AGG,DBC,DE` then `python3 -I tools/multi-security-d1-pool/sd01/run.py
+  analyze $PWD --symbols AGG,DBC,DE --out research/multi-security-d1-pool/security-discovery01/cache/pilot`.
+- **Guards:** validation 2025-01-01 → 2026-10-23 sealed; no FULL door files (MSFT-FULL/TSLA-FULL never opened); no row after a
+  pin; do not rerun or modify any A01–A04D sealed record; never merge into `main`; stop after the SD01 handoff.
 
 ## Top screen (assignment 04D)
 

@@ -1,0 +1,13 @@
+{
+ "campaign": "MSD1-SD01 local security discovery (extraction, analysis, charts, handoff)",
+ "reserveGiB": {"/": 100},
+ "warnGiB": {"/": 120},
+ "items": [
+  {"name": "daily tables (cache/daily, git-ignored)", "path": "research/multi-security-d1-pool/security-discovery01/cache/daily", "bytes": "100MB", "basis": "measured: synthetic 4-symbol smoke test 1,443,549 B (360 KB/symbol x 67 = 24 MB) x4 margin"},
+  {"name": "results (grids, events, streams, scores, liquidity, complementarity)", "path": "research/multi-security-d1-pool/security-discovery01/results", "bytes": "200MB", "basis": "measured: synthetic smoke test 1,955,864 B for 4 symbols (x67/4 = 33 MB) x6 margin"},
+  {"name": "charts (SVG)", "path": "research/multi-security-d1-pool/security-discovery01/charts", "bytes": "100MB", "basis": "bounded by construction: <= 100 SVG text files of <= 1 MB"},
+  {"name": "determinism scratch rerun of results", "path": "research/multi-security-d1-pool/security-discovery01/cache/determinism", "bytes": "200MB", "basis": "one copy of results (above)"},
+  {"name": "handoff ZIP + two fresh extractions", "path": "research/multi-security-d1-pool/security-discovery01/bundle", "bytes": "300MB", "basis": "3 x the committed deliverables (<= 100 MB)"},
+  {"name": "logs and evidence", "path": "research/multi-security-d1-pool/security-discovery01/evidence", "bytes": "10MB", "basis": "text logs"}
+ ]
+}
