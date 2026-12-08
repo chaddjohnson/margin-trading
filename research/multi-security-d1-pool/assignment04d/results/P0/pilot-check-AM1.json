@@ -1,0 +1,138 @@
+{
+ "kind": "MSD1-A04D pilot check",
+ "t": "2026-12-08T04:04:08.881Z",
+ "amendment": "AM1",
+ "supersedes": {
+  "file": "research/multi-security-d1-pool/assignment04d/results/P0/pilot-check.json",
+  "sha256": "408b7a5cf36d3aa5823e3272c073144120963783e6855095a0c16891a2516e11",
+  "pass": false,
+  "failedGates": [
+   "foldAnchorsPresent"
+  ]
+ },
+ "gates": {
+  "pilotPoolsSealed": true,
+  "centreAnchorsEveryRow": true,
+  "evidenceAnchors": true,
+  "foldJobsSealed": true,
+  "foldAnchors": true,
+  "foldAnchorsPresent": true,
+  "trainingGatesPresent": true,
+  "cooldownDetail": true,
+  "cooldownRuleOnLots": true,
+  "determinismSealed": true,
+  "determinismIdentical": true,
+  "determinismInterrupted": true,
+  "acceptanceUnchanged": true,
+  "budget": true
+ },
+ "cooldownArmsWithRefusals": 267,
+ "determinism": [
+  {
+   "id": "stop",
+   "job": "a04d-P0DET-GDX.VGT-D24-stop",
+   "sealed": true,
+   "compute": {
+    "fresh": 8744,
+    "archiveHits": 4242,
+    "wallSeconds": 52,
+    "rssPeakMiB": 1611,
+    "lab": {
+     "unique": 12986,
+     "freshAllRuns": 12986,
+     "priorRuns": [
+      "stopped: stop requested: stop-after 2048 fresh evaluations (resume test)"
+     ],
+     "fresh": 8744,
+     "archiveHits": 4242,
+     "workerSeconds": 50.8,
+     "wallSeconds": 52,
+     "tallies": {
+      "P0-DET GDX+VGT centres": {
+       "fresh": 0,
+       "hits": 146,
+       "ms": 0
+      },
+      "P0-DET GDX+VGT instrument": {
+       "fresh": 8744,
+       "hits": 4096,
+       "ms": 50847.366424002095
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "unitkill",
+   "job": "a04d-P0DET-GDX.VGT-D24-unitkill",
+   "sealed": true,
+   "compute": {
+    "fresh": 12986,
+    "archiveHits": 0,
+    "wallSeconds": 78.2,
+    "rssPeakMiB": 1668,
+    "lab": {
+     "unique": 12986,
+     "freshAllRuns": 12986,
+     "priorRuns": [],
+     "fresh": 12986,
+     "archiveHits": 0,
+     "workerSeconds": 77.1,
+     "wallSeconds": 78.2,
+     "tallies": {
+      "P0-DET GDX+VGT centres": {
+       "fresh": 146,
+       "hits": 0,
+       "ms": 1611.2879080000027
+      },
+      "P0-DET GDX+VGT instrument": {
+       "fresh": 12840,
+       "hits": 0,
+       "ms": 75443.6498420048
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "serverkill",
+   "job": "a04d-P0DET-GDX.VGT-D24-serverkill",
+   "sealed": true,
+   "compute": {
+    "fresh": 12584,
+    "archiveHits": 402,
+    "wallSeconds": 74.7,
+    "rssPeakMiB": 1639,
+    "lab": {
+     "unique": 12986,
+     "freshAllRuns": 12986,
+     "priorRuns": [
+      "failed: GPU evaluator exited (SIGKILL): [gb2 0.591 s] eval kind=1 n=28 flags=23 launching"
+     ],
+     "fresh": 12584,
+     "archiveHits": 402,
+     "workerSeconds": 73.6,
+     "wallSeconds": 74.7,
+     "tallies": {
+      "P0-DET GDX+VGT centres": {
+       "fresh": 0,
+       "hits": 146,
+       "ms": 0
+      },
+      "P0-DET GDX+VGT instrument": {
+       "fresh": 12584,
+       "hits": 256,
+       "ms": 73613.65720099816
+      }
+     }
+    }
+   }
+  }
+ ],
+ "ledger": {
+  "used": 148161,
+  "lines": 23,
+  "ceiling": 2000000
+ },
+ "pass": true
+}
