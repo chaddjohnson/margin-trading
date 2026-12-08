@@ -1,0 +1,48 @@
+{
+ "kind": "MSD1-A04D sealed code amendment",
+ "id": "AM1",
+ "t": "2026-12-08T04:03:40.123Z",
+ "summary": "the pilot check's fold-anchor gate counts 1 + |CHRONO_CAPS| anchors per slice cutoff (the frozen code expected the constant 3; every fold job carries 5, all identical); the first, failed pilot check is preserved and the amended one is sealed as results/P0/pilot-check-AM1.json",
+ "explanation": "research/multi-security-d1-pool/assignment04d/AMENDMENTS.md",
+ "frozenCodeDigest": "a6656b465afc2b11ebf12c540dce82f107fbf2c39b01ab749514d8d518f87c9f",
+ "priorAmendments": [],
+ "codeDigest": "e3c9b70b449c90ae8ae2f63af98a24307ef2b0635eb5ba9cf8b859dcf6318ff9",
+ "closureFiles": 204,
+ "changed": [
+  {
+   "file": "src/multi-security-d1-pool-a04d/main.ts",
+   "head": "cd63f3fd9b274a7dd3cdab63814c707a26a26aa754a858283d4163334c98cb14",
+   "now": "94cc8a73bc23f54e78b7554156588795a63e2a9ccfcd837041644929590d8525"
+  }
+ ],
+ "head": "1324b0f7f47226b6b915700c379b9cd3afea3feb",
+ "resultsExisting": {
+  "sealedRecords": 25,
+  "byStage": {
+   "F19": 4,
+   "F21": 4,
+   "F23": 4,
+   "F24": 4,
+   "P0": 1,
+   "P0-DET": 3,
+   "S1": 4,
+   "protocol-freeze.json": 1
+  },
+  "ledgerRequested": 148161
+ },
+ "evidence": [
+  {
+   "path": "research/multi-security-d1-pool/assignment04d/results/P0/pilot-check.json",
+   "exists": true
+  },
+  {
+   "path": "research/multi-security-d1-pool/assignment04d/evidence/pilot-check-attempt-1/fold-anchor-census.json",
+   "exists": true
+  },
+  {
+   "path": "research/multi-security-d1-pool/assignment04d/evidence/pilot-check-attempt-1/p0-check.log.txt",
+   "exists": true
+  }
+ ],
+ "rule": "no grid, arm, rule, threshold, seed, budget or subject change; criteria never loosened (PROTOCOL.md §13)"
+}

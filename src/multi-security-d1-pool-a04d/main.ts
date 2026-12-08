@@ -198,7 +198,10 @@ const sealedIn = (stage: string) =>
 const requireStage = (stage: string, n: number) => {
   if (sealedIn(stage).length !== n) throw new Error(`${stage} is not complete (${sealedIn(stage).length}/${n} sealed records)`);
 };
-const pilotFile = path.join(a04dResults, 'P0', 'pilot-check.json');
+// AM1 (AMENDMENTS.md): the first pilot check (results/P0/pilot-check.json, sealed FAIL: its fold-anchor count was a wrong
+// constant, 3) is preserved unchanged; the amended check seals results/P0/pilot-check-AM1.json, which every later stage reads.
+const pilotFirstFile = path.join(a04dResults, 'P0', 'pilot-check.json');
+const pilotFile = path.join(a04dResults, 'P0', 'pilot-check-AM1.json');
 const pilotPassed = () => {
   if (!fs.existsSync(pilotFile)) throw new Error('the pilot check is not sealed');
   assertCommittedA04D(pilotFile);
@@ -396,6 +399,9 @@ const interrupted = (id: string, text: string) => {
 const pilotCheck = () => {
   freezeGuard();
   if (fs.existsSync(pilotFile)) throw new Error('the pilot check is sealed');
+  assertCommittedA04D(pilotFirstFile);
+
+  const first = readSealedA04D<{ gates: Record<string, boolean>; pass: boolean }>(pilotFirstFile);
 
   const s1 = PILOT_POOLS.map((k) => {
     const f = recordFileA04D('S1', jobNameOfA04D('S1', k, 'D24'));
@@ -406,7 +412,7 @@ const pilotCheck = () => {
     FOLD_DOORS.map((door) => {
       const f = recordFileA04D(`F${door.slice(1)}`, jobNameOfA04D(`F${door.slice(1)}`, k, door));
 
-      return { key: k, door, rec: fs.existsSync(f) ? readSealedA04D<{ anchors: { row: boolean; wholeRun: boolean; sliceLots: boolean }[]; training: unknown[]; slices: unknown[] }>(f) : null };
+      return { key: k, door, rec: fs.existsSync(f) ? readSealedA04D<{ parts: { training: string[]; slice: string[] }; anchors: { row: boolean; wholeRun: boolean; sliceLots: boolean }[]; training: unknown[]; slices: unknown[] }>(f) : null };
     })
   );
   const det = PILOT_DET.map((d) => {
@@ -426,7 +432,14 @@ const pilotCheck = () => {
     evidenceAnchors: s1.every((x) => x.rec?.evidenceAnchors.every((e) => e.identical !== false)),
     foldJobsSealed: fold.every((x) => x.rec !== null),
     foldAnchors: fold.every((x) => x.rec !== null && x.rec.anchors.every((a) => a.row && a.wholeRun && a.sliceLots)),
-    foldAnchorsPresent: fold.filter((x) => x.door !== 'D19').every((x) => (x.rec?.anchors.length ?? 0) === 3),
+    // AM1: per slice cutoff 1 + |CHRONO_CAPS| anchors (OFF vs A03 S5-CH; common:N vs A04 S2-CH for every chronology cap);
+    // F19 has no slice (0 anchors), every F21/F23/F24 job exactly one slice cutoff
+    foldAnchorsPresent: fold.every(
+      (x) =>
+        x.rec !== null &&
+        x.rec.parts.slice.length === (x.door === 'D19' ? 0 : 1) &&
+        x.rec.anchors.length === x.rec.parts.slice.length * (1 + CHRONO_CAPS.length)
+    ),
     trainingGatesPresent: fold.filter((x) => x.door !== 'D24').every((x) => (x.rec?.training.length ?? 0) > 0),
     cooldownDetail: cArms.some((a) => (a.figures.cooldown?.refusedTotal ?? 0) > 0 && (a.figures.cooldown?.armed ?? 0) > 0),
     cooldownRuleOnLots: cArms.every((a) => !!a.figures.error || (a.figures.cooldown?.windowsWithSameBookReentryBelowN ?? 0) === 0),
@@ -439,6 +452,13 @@ const pilotCheck = () => {
   const rec = {
     kind: 'MSD1-A04D pilot check',
     t: new Date().toISOString(),
+    amendment: 'AM1',
+    supersedes: {
+      file: rel(pilotFirstFile),
+      sha256: sha256File(pilotFirstFile),
+      pass: first.pass,
+      failedGates: Object.entries(first.gates).filter(([, v]) => !v).map(([k]) => k)
+    },
     gates,
     cooldownArmsWithRefusals: cArms.filter((a) => (a.figures.cooldown?.refusedTotal ?? 0) > 0).length,
     determinism: det.map((d) => ({ id: d.id, job: d.job, sealed: d.rec !== null, compute: d.rec?.compute ?? null })),

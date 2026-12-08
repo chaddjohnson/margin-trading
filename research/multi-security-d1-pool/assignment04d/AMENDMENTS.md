@@ -19,3 +19,34 @@ Each amendment records: ID, UTC time (clock), the change, why, which results exi
   actual-profit, robust-profit, balanced (§2.3)"). A04D runs A03's instrument unchanged, so the roles are A04's (actual-profit,
   robust-profit, balanced, lower-drawdown: the instrument's qualification roles, reported, never used to select); the writer
   was corrected and the adoption rewritten (2026-12-08T03:01:23Z, before the freeze; no A04D evaluation existed).
+
+## Amendments after the freeze
+
+- **AM1 (2026-12-08T04:03:40Z, a sealed code amendment of the frozen closure: one file, the pilot check's fold-anchor count;
+  sealed record `results/amendments/AM1.json` `8ebd547d…`; no grid, arm, rule, threshold, seed, budget, subset or subject
+  change; no gate loosened).**
+  - **What happened:** the chain `msd1a04d-chain-p0` (03:02:43Z → 04:00:23Z) sealed and committed every pilot job: S1 of
+    GDX+VGT, DE+DIS+ITB, DE+DIS+ITB+VGT and DE+DIS+GDX+ITB+VGT (`a633a82f`), their F19/F21/F23/F24 fold jobs, and P0-DET
+    (stop, unit SIGKILL, server SIGKILL, each resumed; `b15add15`). The pilot check then sealed `results/P0/pilot-check.json`
+    (`408b7a5c…`) with `pass: false`: 13 of 14 gates held; `foldAnchorsPresent` failed (committed `1324b0f7` with its logs,
+    `evidence/pilot-check-attempt-1/`).
+  - **Diagnosis (a wrong constant in the check, not a result):** the frozen `pilotCheck` required every F21/F23/F24 record to
+    carry exactly 3 anchors. Each fold job slices one cutoff and its runner (`stages.ts`, fail closed) anchors OFF against
+    A03's S5-CH and every chronology cap `common:N` (N = 5, 15, 30, 60: PROTOCOL.md §9, the S1 cap grid kept unchanged)
+    against A04's S2-CH: 1 + 4 = 5 anchors per slice cutoff. Every one of the 12 sliced fold records carries exactly these 5
+    anchors, all identical in row, whole run and slice lots (the companion gate `foldAnchors` held); the 4 F19 records have
+    no slice and no anchor (`evidence/pilot-check-attempt-1/fold-anchor-census.json`, read from the sealed records only).
+  - **The change:** `main.ts` (sha256 `cd63f3fd…` → `94cc8a73…`; code digest `a6656b46…` →
+    `e3c9b70b449c90ae8ae2f63af98a24307ef2b0635eb5ba9cf8b859dcf6318ff9`, 204 closure files, one changed). `foldAnchorsPresent`
+    now requires, for every fold record including F19, `parts.slice` = 0 cutoffs on D19 and 1 elsewhere and exactly
+    `parts.slice × (1 + |CHRONO_CAPS|)` anchors (stricter than the frozen form, which skipped F19 and checked a count only).
+    The first pilot check is preserved unchanged (sealed, committed, listed in `results/seals.jsonl`); the amended check is
+    sealed as `results/P0/pilot-check-AM1.json`, records the superseded check's file, hash, outcome and failed gates, and is
+    the file every later stage's guard reads (PROTOCOL.md §8's "passing, committed pilot check"). Every other gate is
+    unchanged. The tool `tools/multi-security-d1-pool/a04d/seal-amendment.ts` (A04's, adapted; outside the closure) sealed
+    the record.
+  - **Results that existed:** 25 sealed records (protocol freeze; S1 4; F19, F21, F23, F24 4 each; P0-DET 3; the failed
+    pilot check); ledger 148,161 requested evaluations (23 lines). None is rerun or changed; the amended check evaluates
+    nothing (sealed records only).
+  - **Effect:** the amended pilot check runs as its own unit (`msd1a04d-p0-check-am1`, the chain's own command); the chain's
+    later stages start only after it passes and is committed.
