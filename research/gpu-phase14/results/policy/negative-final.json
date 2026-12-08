@@ -1,0 +1,1802 @@
+{
+ "kind": "gpu-phase14 negative tests (Phase 2 cases + host path + engine runtime + jobs + runtime beyond the official path)",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "t": "2026-12-08T01:22:18.637Z",
+ "head": "a22ce843d9783c63423084fb1efd19f3b3d29cbf",
+ "hostWorkers": 3,
+ "binaries": {
+  "dev": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c",
+  "perturbed": "3971f03b2dfa6ca97f2d7a7eb98bf1411affcced2c6c5e140b45b02d27657ecf",
+  "stale": "6f7b1f1db2afc494a8a9535edffbbee5c2add5e9b66e846f006f3f6e65239b06"
+ },
+ "door": "W-QUIET",
+ "total": 197,
+ "passed": 197,
+ "pass": true,
+ "rows": [
+  {
+   "group": "gate",
+   "name": "no execution purpose declared",
+   "expect": "preflight-purpose",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-purpose: no execution purpose declared (official optimization must declare it explicitly)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a non-official purpose opening the official gate",
+   "expect": "preflight-purpose",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-purpose: purpose cpu-reference is not official optimization; a non-official run must not open the official gate",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "no GPU acceptance record (the activation gate)",
+   "expect": "preflight-acceptance.*no GPU acceptance record",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: no GPU acceptance record (research/gpu-phase14/cache/negative-ipVZ4n/none.json): official GPU optimization is blocked until an acceptance study passes every gate",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a forged acceptance with a stale CPU source digest (source-hash mismatch)",
+   "expect": "preflight-acceptance.*changed since acceptance",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: the GPU evaluator was verified against other sources; changed since acceptance: apps/strategy-lab/shared/strategies.ts. Port the change to CUDA, rerun the parity suite on Apollo and regenerate the acceptance record",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "an acceptance for another binary (resume with the wrong binary)",
+   "expect": "preflight-acceptance.*binary sha256",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: GPU binary sha256 3bdfc8bdd7090887 ≠ accepted 1111111111111111 (a stale or different build)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "an acceptance for another GPU (wrong GPU)",
+   "expect": "preflight-accepted-device",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-accepted-device: device GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 ≠ the accepted GPU-00000000-0000-0000-0000-000000000000",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "CUDA disabled (no GPU visible)",
+   "expect": "preflight-server",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-server: the GPU evaluator did not start or answer: GPU evaluator exited (4): gb2: no CUDA device",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a stale build (compiled from other sources)",
+   "expect": "preflight-compat",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-compat: server built from compatibility digest stale-digest-for, working tree 21bd42724585f39b (stale build or changed sources)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a server with test hooks / fault injection",
+   "expect": "preflight-no-test-hooks",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-no-test-hooks: the server runs with fault injection / test hooks enabled: never an official evaluator",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a reachable feature the GPU does not implement (unsupported Growth structure in the domain)",
+   "expect": "preflight-capability.*LIFECYCLE_L1_L2",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-capability: the search domain reaches features the GPU does not implement: LIFECYCLE_L1_L2",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "insufficient VRAM for the planned batch",
+   "expect": "preflight-memory",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-memory: free VRAM 32340246528 < planned batch 32959600000000 + 1 GiB headroom",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a wrong kernel (deliberately perturbed build): the parity mini-set refuses",
+   "expect": "preflight-parity",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a wrong kernel through the serial host path (host workers 0): the parity mini-set refuses",
+   "expect": "preflight-parity",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-parity: 2 of 8 precommitted parity subjects differ from the canonical CPU engine",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a host path that cannot start (an invalid worker count)",
+   "expect": "preflight-host-path",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-host-path: host path: 0 of -1 workers ready",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a schema-1 acceptance record (it pins no enforcement code)",
+   "expect": "preflight-acceptance.*schema 1",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: acceptance schema 1 does not pin the enforcement code and the source revision (schema 2 required): regenerate it with an acceptance study",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a forged acceptance whose enforcement pin differs (the CPU-official refusal changed)",
+   "expect": "preflight-acceptance.*enforcement code changed.*purpose\\.ts",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: the enforcement code changed since acceptance: src/gpu-backend/purpose.ts. Re-verify the enforcement (docs/gpu/PARITY_CHECKLIST.md §2a) and regenerate the acceptance record; the policy group digest does not match its own file list",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a forged acceptance from another history (its source revision is not an ancestor of HEAD)",
+   "expect": "preflight-acceptance.*not an ancestor",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-acceptance: the accepted source revision ffffffffffff is not an ancestor of HEAD (fatal: Not a valid commit name ffffffffffffffffffffffffffffffffffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "a failed smoke kernel (wrong live result)",
+   "expect": "smoke ok=false",
+   "observed": "smoke ok=false (sum 1636.3944173366574 vs 1635.3944173366574)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "gate",
+   "name": "resume/restart repeats the preflight and records a new attestation",
+   "expect": "two attestations",
+   "observed": "two attestations, each before any evaluation",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run (accepted record) without a job",
+   "expect": "preflight-job: an official run owns an isolated job",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: an official run owns an isolated job: open it with openJob (src/gpu-jobs/jobs.ts) and pass it as spec.job",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run with a job of another study",
+   "expect": "preflight-job: .*belongs to research\\/zz-elsewhere",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: job research/zz-elsewhere/neg-1 belongs to research/zz-elsewhere, not research/gpu-phase14",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run with a job this process released",
+   "expect": "preflight-job: .*not held by this process",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase14/neg-2 is not held by this process (released, or never opened here)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run whose run id is not its job",
+   "expect": "preflight-job: run id other is not the job's name",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: run id other is not the job's name neg-3",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run with another dataset cache than its job",
+   "expect": "preflight-job: dataset cache .* is not the job's",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: dataset cache /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache is not the job's (/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/cache/jobs/neg-4/dataset)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run with a job opened for a non-official purpose",
+   "expect": "preflight-job: .*opened for purpose parity-test",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-job: job research/gpu-phase14/neg-5 was opened for purpose parity-test",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an official run with its held job opens the gate and records the job",
+   "expect": "^OPENED job research\\/gpu-phase14\\/neg-",
+   "observed": "OPENED job research/gpu-phase14/neg-6 (attestation neg-6-2026-12-08T01-21-23-214Z.json)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "the attestation names the job and the job logs the attestation; the dataset was exported into the job's own cache",
+   "expect": "^job recorded$",
+   "observed": "job recorded",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "a second writer of a held job's archive (an EvalLab without the job)",
+   "expect": "JOB_ACTIVE",
+   "observed": "JOB_ACTIVE: the job directory /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/cache/jobs/neg-6 is already open in this process: one writer per job",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "the held job opened by another process (resume)",
+   "expect": "JOB_ACTIVE",
+   "observed": "{\"ok\":false,\"code\":\"JOB_ACTIVE\",\"message\":\"JOB_ACTIVE: job research/gpu-phase14/neg-6 is running in another process (owner: pid 4120175 on apollo, instance 148b788870502be6, since 2026-12-08T01:21:22.464Z); a job has one owner at a time — wait for it, stop it, or use another job name\"}",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "job",
+   "name": "an existing job reopened as a new job (no resume)",
+   "expect": "JOB_EXISTS",
+   "observed": "JOB_EXISTS: job research/gpu-phase14/neg-7 already exists (created 2026-12-08T01:21:23.689Z, not complete): resume it with its own definition, or choose a new job name — results are never overwritten",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "GPU out of memory (VRAM budget exceeded)",
+   "expect": "GPU memory",
+   "observed": "GPU evaluator: GPU memory: batch needs 33 MiB > VRAM budget 1 MiB",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "the GPU server killed during a search",
+   "expect": "exited|died|SIGKILL",
+   "observed": "GPU evaluator exited (SIGKILL): [gb2 0.300 s] eval kind=0 n=64 flags=22 launching\n[gb2 0.399 s] D1 done\n[gb2 0.616 s] Growth done\n[gb2 0.719 s] pool + hash done\n[gb2 0.725 s] eval kind=0 n=64 flags=22 launching",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 64
+  },
+  {
+   "group": "runtime",
+   "name": "a corrupted batch response (a bit flipped after the device checksum)",
+   "expect": "corrupted transfer",
+   "observed": "GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "device execution counters that disagree (untrustworthy receipt)",
+   "expect": "device counters",
+   "observed": "GPU evaluator: receipt mismatch: device counters {\"nonce\":\"60b3bd1dfa9296af\",\"uuid\":\"GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4\",\"nCand\":64,\"d1Executed\":128,\"gExecuted\":65,\"poolExecuted\":64,\"kernels\":5,\"outChecksum\":\"247a913695b1704e\",\"server\":{\"h2dMs\":0.03580800071358681,\"d1Ms\":98.5455322265625,\"gMs\":314.74163818359375,\"poolMs\":103.01849365234375,\"d2hMs\":0.8151360154151917,\"totalMs\":418.947392,\"dev",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a receipt from another GPU",
+   "expect": "receipt from GPU-",
+   "observed": "GPU evaluator: receipt mismatch: receipt from GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4, expected GPU-00000000-0000-0000-0000-000000000000",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a stalled server (heartbeat lost)",
+   "expect": "gpu-hang",
+   "observed": "GPU policy (standard 3.0.0 §9): gpu-hang: a batch of 64 did not return within 3000 ms",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a device fault (trap) during the run",
+   "expect": "CUDA error|exited|died",
+   "observed": "fault: GPU evaluator: CUDA error: CUDA error cudaErrorLaunchFailure: unspecified launch failure at cudaDeviceSynchronize() | GPU evaluator exited (3): gb2: sticky CUDA error, exiting",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a task outside the attested domain (mid-run capability re-check)",
+   "expect": "capability-outside-domain",
+   "observed": "GPU policy (standard 3.0.0 §9): capability-outside-domain: task NEG-RET:retain=on:0 needs G_RETENTION outside the attested domain; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a CPU-scored evaluation in the official counters (mid-run routing to the CPU)",
+   "expect": "cpu-scored",
+   "observed": "GPU policy (standard 3.0.0 §9): cpu-scored: 1 evaluation(s) scored on the CPU; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a host worker that throws while decoding a batch (mid-job)",
+   "expect": "injected decode failure",
+   "observed": "host worker: injected decode failure (test)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 64
+  },
+  {
+   "group": "runtime",
+   "name": "a host worker that exits while decoding a batch (mid-job)",
+   "expect": "host worker \\d+ exited \\(7\\)",
+   "observed": "host worker 1 exited (7)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 64
+  },
+  {
+   "group": "runtime",
+   "name": "a host worker that stops answering (mid-job)",
+   "expect": "did not answer decode",
+   "observed": "host worker 1 did not answer decode 2:1 within 5000 ms",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 64
+  },
+  {
+   "group": "runtime",
+   "name": "a host pipeline holding another door",
+   "expect": "another door",
+   "observed": "host pipeline: a batch for another door",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "the serial host path still fails closed on a corrupted response (host workers 0)",
+   "expect": "corrupted transfer",
+   "observed": "GPU evaluator: receipt mismatch: the results differ from the device checksum (corrupted transfer)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a capacity overflow re-evaluated on the GPU (positive control)",
+   "expect": "completed .* capacity retries [1-9]",
+   "observed": "completed 57/57; capacity retries 7; CPU-scored 0",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 57
+  },
+  {
+   "group": "runtime",
+   "name": "the same tasks at normal capacities (reference for the retry)",
+   "expect": "completed",
+   "observed": "completed 57/57; capacity retries 0; CPU-scored 0",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 57
+  },
+  {
+   "group": "runtime",
+   "name": "records after the GPU capacity retry equal the normal run",
+   "expect": "identical",
+   "observed": "identical",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a corrupted dataset file",
+   "expect": "checksum",
+   "observed": "GPU evaluator: dataset check failed: dataset checksum mismatch",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "invalid (non-integer) timestamps in a door",
+   "expect": "non-integer|strictly increasing",
+   "observed": "VGT 2017-01-02: minute times not strictly increasing integers",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a resume under another GPU binary/backend",
+   "expect": "refused",
+   "observed": "/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/negative-binding/archive.sqlite: bound to backend = gpu:A, refused for gpu:B",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "runtime",
+   "name": "a resume under changed evaluation code",
+   "expect": "refused",
+   "observed": "/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/research/gpu-phase14/cache/negative-ipVZ4n/jobs/negative-binding/archive.sqlite: bound to codeDigest = code-1, refused for code-2",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "risk",
+   "name": "risk and plain tasks in one batch: envelope delivered only where requested, records unchanged (positive control)",
+   "expect": "completed 82\\/82",
+   "observed": "completed 82/82",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 82
+  },
+  {
+   "group": "risk",
+   "name": "a risk task whose decoded result lost its envelope",
+   "expect": "risk-envelope-mismatch.*requested the risk envelope but none was returned",
+   "observed": "GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk requested the risk envelope but none was returned; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "risk",
+   "name": "a plain task whose decoded result carries an envelope",
+   "expect": "risk-envelope-mismatch.*returned a risk envelope it did not request",
+   "observed": "GPU policy (standard 3.0.0 §9): risk-envelope-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012 returned a risk envelope it did not request; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "risk",
+   "name": "the Lab refuses a delivered envelope with a non-finite principal loss (nothing archived)",
+   "expect": "risk envelope",
+   "observed": "risk envelope principalLossLiquidation = NaN is not a finite number ≥ 0 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "risk",
+   "name": "the Lab refuses a delivered envelope with a liquidation banked DD below the marked one (nothing archived)",
+   "expect": "risk envelope",
+   "observed": "risk envelope: liquidation banked DD 505.49810692711617 < marked 506.49810692711617 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "risk",
+   "name": "the Lab refuses a delivered envelope with a negative banked DD (nothing archived)",
+   "expect": "risk envelope",
+   "observed": "risk envelope bankedDdMarked = -1 is not a finite number ≥ 0 (delivered W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|risk)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "emergency and plain tasks in one batch: counters only where requested, records = the CPU reference (positive control)",
+   "expect": "completed 41\\/41",
+   "observed": "completed 41/41",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 41
+  },
+  {
+   "group": "emergency",
+   "name": "a task with policies whose decoded result lost its emergency counters",
+   "expect": "emergency-output-mismatch",
+   "observed": "GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|2a65b6f70a083f98|rc2:{\"version\":2,\"books\":{\"D1:GDX\":{\"protectiveStop\":{\"mode\":\"on\",\"stopDistanceTenths\":91,\"activation\":\"entry-day\"},\"hold\":{\"mode\":\"disabled\"}},\"D1:VGT\":{\"protectiveStop\":{\"mode\":\"on\",\"stopDistanceTenths\":225,\"activation\":\"entry-day\"},\"declineGate\":{\"mode\":",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "a plain task whose decoded result carries emergency counters",
+   "expect": "emergency-output-mismatch",
+   "observed": "GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012: the returned emergency counters (D1:GDX) differ from its policies; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the accepted Phase 9 server (protocol v2) refuses a v5 batch with emergency policies (stale version)",
+   "expect": "unsupported batch version|BAD_VERSION|version",
+   "observed": "GPU evaluator: bad version: unsupported batch version 8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "capability bit 36 (taken by an unmerged branch) stays refused by the final binary",
+   "expect": "unsupported features",
+   "observed": "GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x1000000000 (supported 0xf0fffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "capability bit 37 (taken by an unmerged branch) stays refused by the final binary",
+   "expect": "unsupported features",
+   "observed": "GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x2000000000 (supported 0xf0fffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "capability bit 38 (taken by an unmerged branch) stays refused by the final binary",
+   "expect": "unsupported features",
+   "observed": "GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x4000000000 (supported 0xf0fffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "capability bit 39 (taken by an unmerged branch) stays refused by the final binary",
+   "expect": "unsupported features",
+   "observed": "GPU evaluator: unsupported feature: candidate 0 requests unsupported features 0x8000000000 (supported 0xf0fffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses an off-grid threshold (990 bps)",
+   "expect": "EmergencyConfigError.*outside the supported domain",
+   "observed": "EmergencyConfigError: emergency configuration: D1:GDX: tBps 990 is outside the supported domain (700…1000 bps, step 25)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses an unknown version",
+   "expect": "EmergencyConfigError.*version 2",
+   "observed": "EmergencyConfigError: emergency configuration: version 2 is not supported (only 1)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses a parameter the family does not use (n on REC)",
+   "expect": "EmergencyConfigError.*n is not a parameter of REC",
+   "observed": "EmergencyConfigError: emergency configuration: D1:GDX: n is not a parameter of REC",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses a policy on a Growth book",
+   "expect": "EmergencyConfigError.*not a D1 book",
+   "observed": "EmergencyConfigError: emergency configuration: \"G:VGT\" is not a D1 book of the evaluation (D1:GDX, D1:VGT): the policy applies to D1 books only, never to Growth",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses a policy on a disabled D1 book",
+   "expect": "EmergencyConfigError.*disabled",
+   "observed": "EmergencyConfigError: emergency configuration: unsupported combination: D1:GDX carries an emergency policy but is disabled in this evaluation (a policy needs its book)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the encoder refuses emergency policies with whole shares (unequal virtual/funded principal)",
+   "expect": "EmergencyConfigError.*whole shares",
+   "observed": "EmergencyConfigError: emergency configuration: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 position whose principal loss the policy measures",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the Lab refuses an out-of-domain policy (n 11) before the pool (nothing evaluated)",
+   "expect": "emergency configuration",
+   "observed": "emergency configuration: D1:GDX: n 11 is outside the supported domain (1…10 sessions)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the Lab refuses policies with whole shares before the pool (nothing evaluated)",
+   "expect": "emergency configuration",
+   "observed": "emergency configuration: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 position whose principal loss the policy measures",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "a decoded record whose counters were dropped is never archived (pool or Lab)",
+   "expect": "emergency",
+   "observed": "GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task W-QUIET|c5|r0.11|sstop|sl0|armharmonized|ff-|en1101|ws0|bo|bd|a2e385640ca61012|em1:{\"version\":1,\"books\":{\"D1:GDX\":{\"family\":\"AND\",\"tBps\":975,\"n\":1,\"rBps\":100}}}: the returned emergency counters (D1:GDX) differ from its policies; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the official gate with an emergency domain opens on the final binary; its parity includes the emergency subjects (positive control)",
+   "expect": "OPENED.*E:NL0",
+   "observed": "OPENED parity 13/13 keys R:NL0,R:IJ1,R:C4,R:C4R,P:0,P:1,P:2,P:3,E:NL0,E:0,E:1,E:2,E:3",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the official gate with an emergency domain refuses a wrong kernel (perturbed build): the parity subjects differ",
+   "expect": "preflight-parity",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-parity: 4 of 13 precommitted parity subjects differ from the canonical CPU engine",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "a job resumed with other emergency settings (another definition)",
+   "expect": "JOB_IDENTITY_CONFLICT",
+   "observed": "JOB_IDENTITY_CONFLICT: job research/gpu-phase14/neg-em-identity-16 was created with another definition (sha256 ebc27dbb3b88b086, this run 46a29d165ffa2e35): a resume continues exactly the same job; a different job needs its own name",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the N/emergency overlay object under an official purpose is refused (OVERLAY_OFFICIAL_REFUSED)",
+   "expect": "OVERLAY_OFFICIAL_REFUSED",
+   "observed": "CapabilityError: OVERLAY_OFFICIAL_REFUSED: d1-gdx-emergency-principal-loss cannot take part in official optimization (the overlay is outside every optimization genome and official evaluation is GPU-only)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "emergency",
+   "name": "the N/emergency overlay object handed to a GPU evaluation is refused (map it to the generic configuration)",
+   "expect": "OVERLAY_GPU_UNSUPPORTED",
+   "observed": "CapabilityError: OVERLAY_GPU_UNSUPPORTED: a GPU evaluation of a configuration with d1-gdx-emergency-principal-loss is refused: the overlay object is not an official GPU task (map its policy with emergencyOfOverlay, src/d1-emergency/overlay.ts, to the generic per-D1-book configuration, which the official GPU evaluator supports: capability F_D1_EMERGENCY, GPU Phase 11); evaluate it on the CPU under ",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a five-book D1 pool through the GPU pool: records = the CPU reference (positive control)",
+   "expect": "completed 24\\/24",
+   "observed": "completed 24/24",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 24
+  },
+  {
+   "group": "pool",
+   "name": "a legacy task on a D1-pool door is refused before encoding",
+   "expect": "a legacy task on a D1-pool door",
+   "observed": "task R:New L0: a legacy task on a D1-pool door (fixture:gpup14-pool-7-5)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a D1-pool task on a legacy door is refused before encoding",
+   "expect": "a D1-pool task on a legacy door",
+   "observed": "task NEG-POOL|NEG-POOL:mixed:5:0: a D1-pool task on a legacy door (fixture:W-QUIET); a pool needs a pool door",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool of 6 books is refused (the code limit is 5)",
+   "expect": "PoolTopologyError.*1 to 5 books",
+   "observed": "PoolTopologyError: D1 pool topology: a D1 pool has 1 to 5 books, not 6",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool of 7 books is refused (the code limit is 5)",
+   "expect": "PoolTopologyError.*1 to 5 books",
+   "observed": "PoolTopologyError: D1 pool topology: a D1 pool has 1 to 5 books, not 7",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "duplicate symbols in one pool are refused",
+   "expect": "PoolTopologyError.*appears twice",
+   "observed": "PoolTopologyError: D1 pool topology: books[2]: symbol AAA appears twice (a pool's books are distinct securities)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a malformed symbol is refused",
+   "expect": "PoolTopologyError.*not a valid ticker",
+   "observed": "PoolTopologyError: D1 pool topology: books[1]: symbol \"b-b\" is not a valid ticker (/^[A-Z][A-Z0-9.]{0,9}$/)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a book id that is not D1:<symbol> is refused (invalid book mapping)",
+   "expect": "PoolTopologyError.*must be \"D1:BBB\"",
+   "observed": "PoolTopologyError: D1 pool topology: books[1]: id \"G:BBB\" must be \"D1:BBB\"",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a tie order that is not a permutation of the books is refused",
+   "expect": "PoolTopologyError.*exactly once",
+   "observed": "PoolTopologyError: D1 pool topology: tieOrder [D1:AAA, D1:AAA, D1:CCC, D1:DDD, D1:EEE] must name every book [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE] exactly once",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a policy on a book outside the topology (unknown book) is refused",
+   "expect": "PoolConfigError.*not a D1 book of the evaluation",
+   "observed": "PoolConfigError: D1 pool candidate: \"D1:ZZZ\" is not a D1 book of the evaluation (D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE): the policy applies to D1 books only, never to Growth",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a policy on a Growth book is refused",
+   "expect": "PoolConfigError.*not a D1 book",
+   "observed": "PoolConfigError: D1 pool candidate: \"G:AAA\" is not a D1 book of the evaluation (D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE): the policy applies to D1 books only, never to Growth",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "an off-grid threshold (990 bps) is refused",
+   "expect": "PoolConfigError.*outside the supported domain",
+   "observed": "PoolConfigError: D1 pool candidate: D1:AAA: tBps 990 is outside the supported domain (700…1000 bps, step 25)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "an inactive parameter (n on REC) is refused",
+   "expect": "PoolConfigError.*n is not a parameter of REC",
+   "observed": "PoolConfigError: D1 pool candidate: D1:AAA: n is not a parameter of REC",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a D1 phenotype outside the evaluator domain (tickWindowSize 301) is refused",
+   "expect": "PoolConfigError.*tickWindowSize 301",
+   "observed": "PoolConfigError: D1 pool candidate: D1:AAA.d1.tickWindowSize 301 outside [1, 300]",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the Lab refuses a policy on a disabled pool book before the pool (nothing evaluated)",
+   "expect": "disabled in this evaluation",
+   "observed": "D1 pool candidate: unsupported combination: D1:BBB carries an emergency policy but is disabled in this evaluation (a policy needs its book)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the Lab refuses a pool policy with whole shares before the pool (nothing evaluated)",
+   "expect": "whole shares",
+   "observed": "D1 pool candidate: unsupported combination: whole shares are not supported with an emergency policy: the funded lot would differ from the virtual $100,000 position whose principal loss the policy measures",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the Lab refuses an unsupported pool option (a tieOrder option: the tie order belongs to the topology) before the pool (nothing evaluated)",
+   "expect": "unknown or unsupported key \"tieOrder\"",
+   "observed": "D1 pool candidate: unsupported combination: options: unknown or unsupported key \"tieOrder\"",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the Lab refuses every book disabled before the pool (nothing evaluated)",
+   "expect": "at least one book must be enabled",
+   "observed": "D1 pool candidate: unsupported combination: options.enabled: at least one book must be enabled",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool book whose symbol is not on the door is refused before the GPU",
+   "expect": "has no data for D1:XYZ",
+   "observed": "D1 pool candidate: the door fixture:gpup14-pool-7-5 [AAA, BBB, CCC, DDD, EEE] has no data for D1:XYZ",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a pool candidate of 6 books",
+   "expect": "a D1 pool has 1 to 5 books",
+   "observed": "GPU evaluator: bad frame: a D1 pool has 1 to 5 books",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses two books on one symbol slot",
+   "expect": "share one symbol slot",
+   "observed": "GPU evaluator: bad frame: two books share one symbol slot",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a symbol slot outside the loaded dataset",
+   "expect": "outside the loaded dataset",
+   "observed": "GPU evaluator: bad frame: a book's symbol slot is outside the loaded dataset",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a tie order that is not a permutation",
+   "expect": "not a permutation",
+   "observed": "GPU evaluator: bad frame: the tie order is not a permutation of the books",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a present flag that differs from the enabled book",
+   "expect": "present books differ",
+   "observed": "GPU evaluator: bad frame: present books differ from enabled books",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a pool candidate without the pool capability bit",
+   "expect": "without the D1-pool capability bit",
+   "observed": "GPU evaluator: unsupported feature: a D1-pool candidate without the D1-pool capability bit",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses an unknown capability bit on a pool candidate (bit 44)",
+   "expect": "unsupported features",
+   "observed": "GPU evaluator: unsupported feature: candidate 2 requests unsupported features 0x100000000000 (supported 0xf0fffffffff)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses an unknown batch kind (2)",
+   "expect": "unknown batch kind 2",
+   "observed": "GPU evaluator: unsupported feature: unknown batch kind 2",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a pool batch on a legacy (v2) dataset",
+   "expect": "a D1-pool batch needs a v3",
+   "observed": "GPU evaluator: unsupported feature: a D1-pool batch needs a v3 (pool) dataset",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the accepted Phase 13 server (protocol v7) refuses a v8 pool batch",
+   "expect": "bad dataset magic|unsupported batch version|version",
+   "observed": "GPU evaluator: bad version: unsupported batch version 8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the accepted Phase 12 server (protocol v6) refuses a v8 pool batch",
+   "expect": "bad dataset magic|unsupported batch version|version",
+   "observed": "GPU evaluator: bad version: unsupported batch version 8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a legacy batch on a pool (v3) dataset",
+   "expect": "a legacy batch needs a v2",
+   "observed": "GPU evaluator: unsupported feature: a legacy batch needs a v2 (GDX, VGT) dataset",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the server refuses a legacy candidate carrying the pool capability bit",
+   "expect": "legacy candidate carries the D1-pool capability bit",
+   "observed": "GPU evaluator: unsupported feature: a legacy candidate carries the D1-pool capability bit",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool task with policies whose decoded result lost its emergency counters",
+   "expect": "emergency-output-mismatch",
+   "observed": "GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task NEG-POOL|NEG-POOL:mixed:5:0: the returned emergency counters (none) differ from its policies; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool task whose decoded result gained counters on a book without a policy",
+   "expect": "emergency-output-mismatch",
+   "observed": "GPU policy (standard 3.0.0 §9): emergency-output-mismatch: task NEG-POOL-OFF|NEG-POOL-OFF:off:5:0: the returned emergency counters (D1:AAA) differ from its policies; the batch's results are withheld",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a delivered pool record with another identity is never archived (Lab)",
+   "expect": "identity .* is not the candidate's",
+   "observed": "delivered D1POOL|fixture:gpup14-pool-7-5|tp1-e7d8ef3969690019|c5|r0.11|sstop|sl0|armharmonized|ff-|en11111|ws0|bo|bd|dp1-ad2997b338ad3a99: the record's identity dp1-0000000000000000/tp1-e7d8ef3969690019 is not the candidate's",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the official gate with a five-book pool domain opens on the final binary; its pool parity subjects are identical (positive control)",
+   "expect": "OPENED pool .*\"books\":5.*parity (\\d+)\\/\\1",
+   "observed": "OPENED pool {\"topology\":\"tp1-e7d8ef3969690019\",\"books\":5,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\",\"EEE\"],\"domainHash\":\"18ec66c6bc2e993d2d1f08354e2634b5e91def3fadce4dfba148af4fc04491ce\",\"capability\":\"SKIPPED FOR A TEST RUN\"} parity 8/8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool door with a legacy (Assignment 3) domain is refused",
+   "expect": "preflight-topology.*pool door needs a pool domain",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: a pool door needs a pool domain (domain.ts d1PoolDomain)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a legacy door with a pool domain is refused",
+   "expect": "preflight-topology.*pool domain on a legacy door",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: a D1-only pool domain on a legacy door (a pool needs a pool door, src/d1-pools/door.ts)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool door without its PoolDomain is refused",
+   "expect": "preflight-topology.*needs its PoolDomain",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: a pool run needs its PoolDomain (spec.poolDomain)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "pool features not derived from the given PoolDomain are refused",
+   "expect": "preflight-topology.*not derived from this PoolDomain",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the pool domain features were not derived from this PoolDomain",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a topology whose symbols are not on the door is refused",
+   "expect": "preflight-topology.*not all on the door",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the topology's symbols [AAA, BBB, XYZ] are not all on the door [AAA, BBB, CCC, DDD, EEE]",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the official gate with a pool domain refuses a wrong kernel (perturbed build): the pool parity subjects differ",
+   "expect": "preflight-parity",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-parity: 8 of 8 precommitted parity subjects differ from the canonical CPU engine",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a forged ACCEPTED record WITHOUT a pool capability (a Phase 11-style record) refuses every pool run",
+   "expect": "preflight-topology.*accepts no D1-only pool topology",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no D1-only pool topology (its evidence covers the legacy topology only)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a forged record accepting at most four books refuses a five-book pool",
+   "expect": "preflight-topology.*5 book\\(s\\) is outside the accepted capability",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: a D1-only pool of 5 book(s) is outside the accepted capability (sizes 1, 2, 3, 4, maximum 4)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "the same forged four-book record opens a four-book pool (positive control of the capability check)",
+   "expect": "OPENED pool .*\"books\":4",
+   "observed": "OPENED pool {\"topology\":\"tp1-1cb5b18448fc8200\",\"books\":4,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\"],\"domainHash\":\"4831e0772edff30a358e74ddb283b6c2c60ca20fb6b40bad5c50bb2a6f5a9c22\",\"capability\":\"{\\\"kind\\\":\\\"d1-only shared-capital pool\\\",\\\"maxBooks\\\":4,\\\"sizes\\\":[1,2,3,4],\\\"emergency\\\":[\\\"off\\\",\\\"fixed\\\",\\\"search\\\"],\\\"topologyVersion\\\":1,\\\"candidateVersion\\\":1,\\\"protocolVersion\\\":6,\\\"datasetVersion\\\":3}\"} ",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "pool",
+   "name": "a pool job resumed with another topology (another definition)",
+   "expect": "JOB_IDENTITY_CONFLICT",
+   "observed": "JOB_IDENTITY_CONFLICT: job research/gpu-phase14/neg-pool-identity-32 was created with another definition (sha256 8917d9517844a6d3, this run b54c71e76ae23eff): a resume continues exactly the same job; a different job needs its own name",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of zero days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got 0)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of negative days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got -5)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of fractional days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got 2.5)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of NaN days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got null)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of infinite days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got null)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of a string days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got \"30\")",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap of beyond the supported domain (3,651) days is refused before evaluation",
+   "expect": "PoolConfigError.*days must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"].days must be an integer number of calendar days in 1…3650 (got 3651)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap with an unknown key is refused",
+   "expect": "PoolConfigError.*unknown key",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books[\"D1:AAA\"]: unknown key \"cooldown\"",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap on a book outside the topology is refused",
+   "expect": "PoolConfigError.*not a book of the topology",
+   "observed": "PoolConfigError: D1 pool candidate: cap.books: \"D1:ZZZ\" is not a book of the topology [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE]",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap configuration of another version is refused",
+   "expect": "PoolConfigError.*cap.version",
+   "observed": "PoolConfigError: D1 pool candidate: cap.version must be 1 (got 2)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a cap on a disabled book is refused before any data are read (a cap needs its book)",
+   "expect": "a cap needs its book",
+   "observed": "PoolConfigError: D1 pool candidate: unsupported combination: D1:AAA carries an emergency policy but is disabled in this evaluation (a policy needs its book); D1:AAA carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "the encoder refuses a cap of 0 days",
+   "expect": "days must be an integer",
+   "observed": "Error: cap.days must be an integer number of calendar days in 1…3650 (got 0)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "an invalid cap domain is refused (a one-value search without OFF)",
+   "expect": "CapDomainError",
+   "observed": "CapDomainError: unconditional maximum hold domain: D1:AAA: a search over one day count without OFF is a fixed cap",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a raw pool batch with a cap beyond 3,650 days is refused by the server",
+   "expect": "unconditional maximum hold is outside",
+   "observed": "GPU evaluator: bad frame: a book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a raw pool batch with a negative cap is refused by the server",
+   "expect": "unconditional maximum hold is outside",
+   "observed": "GPU evaluator: bad frame: a book's unconditional maximum hold is outside 0 … GB_CAP_MAX_DAYS",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a raw pool batch with a cap but without the capability bit is refused by the server",
+   "expect": "without the unconditional-maximum-hold capability bit",
+   "observed": "GPU evaluator: unsupported feature: a capped book without the unconditional-maximum-hold capability bit",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a raw LEGACY batch carrying the cap capability bit is refused by the server",
+   "expect": "legacy candidate carries the unconditional-maximum-hold bit",
+   "observed": "GPU evaluator: unsupported feature: a legacy candidate carries the unconditional-maximum-hold bit (D1-only pools only)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a raw LEGACY batch with a cap in a D1 engine slot is refused by the server",
+   "expect": "legacy topology has no unconditional maximum hold",
+   "observed": "GPU evaluator: bad frame: the legacy topology has no unconditional maximum hold",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "GPU Phase 13's binary (protocol v7) is refused for capped pool tasks by the v8 client (a stale server)",
+   "expect": "protocol|version",
+   "observed": "GPU evaluator: bad version: unsupported batch version 8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a record WITHOUT the cap capability (the Phase 12 record shape) refuses a pool domain that reaches the cap",
+   "expect": "preflight-topology.*accepts no unconditional maximum hold",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a record WITH the cap capability opens the same domain; its pool parity subjects (with caps) are identical (positive control)",
+   "expect": "OPENED pool .*parity (\\d+)\\/\\1",
+   "observed": "OPENED pool {\"topology\":\"tp1-e7d8ef3969690019\",\"books\":5,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\",\"EEE\"],\"domainHash\":\"e8db3f99f89d81509748cb2951e4089ff4250c4b6d979bb27aa4e116f065ab79\",\"capability\":\"{\\\"kind\\\":\\\"d1-only shared-capital pool\\\",\\\"maxBooks\\\":5,\\\"sizes\\\":[1,2,3,4,5],\\\"emergency\\\":[\\\"off\\\",\\\"fixed\\\",\\\"search\\\"],\\\"topologyVersion\\\":1,\\\"candidateVersion\\\":1,\\\"protocolVersion\\\":8,\\\"datasetVersion",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a record WITHOUT the cap capability still opens a pool domain without a cap (OFF needs no cap capability; positive control)",
+   "expect": "OPENED pool",
+   "observed": "OPENED pool {\"topology\":\"tp1-e7d8ef3969690019\",\"books\":5,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\",\"EEE\"],\"domainHash\":\"18ec66c6bc2e993d2d1f08354e2634b5e91def3fadce4dfba148af4fc04491ce\",\"capability\":\"{\\\"kind\\\":\\\"d1-only shared-capital pool\\\",\\\"maxBooks\\\":5,\\\"sizes\\\":[1,2,3,4,5],\\\"emergency\\\":[\\\"off\\\",\\\"fixed\\\",\\\"search\\\"],\\\"topologyVersion\\\":1,\\\"candidateVersion\\\":1,\\\"protocolVersion\\\":8,\\\"datasetVersion",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "a record with a MALFORMED cap capability refuses a pool domain that reaches the cap",
+   "expect": "preflight-topology.*malformed unconditional-maximum-hold capability",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record carries a malformed unconditional-maximum-hold capability",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cap",
+   "name": "capped five-book pools through the GPU pool: records = the CPU reference (positive control)",
+   "expect": "completed 24\\/24",
+   "observed": "completed 24/24",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 24
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of zero sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got 0)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of negative sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got -2)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of fractional sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got 1.5)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of NaN sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got null)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of infinite sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got null)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of a string sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got \"2\")",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown of beyond the supported domain (253) sessions is refused before evaluation",
+   "expect": "PoolConfigError.*sessions must be an integer",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"].sessions must be an integer number of exchange trading sessions in 1…252 (got 253)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown without its book's cap (no cap at all) is refused",
+   "expect": "PoolConfigError.*needs the book's unconditional maximum hold",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown on a book whose cap is OFF (the cap on another book) is refused",
+   "expect": "PoolConfigError.*needs the book's unconditional maximum hold",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"]: a post-cap cooldown needs the book's unconditional maximum hold (its cap is OFF)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown with an unknown key is refused",
+   "expect": "PoolConfigError.*unknown key",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books[\"D1:AAA\"]: unknown key \"days\"",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown on a book outside the topology is refused",
+   "expect": "PoolConfigError.*not a book of the topology",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.books: \"D1:ZZZ\" is not a book of the topology [D1:AAA, D1:BBB, D1:CCC, D1:DDD, D1:EEE]",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown configuration of another version is refused",
+   "expect": "PoolConfigError.*cooldown.version",
+   "observed": "PoolConfigError: D1 pool candidate: cooldown.version must be 1 (got 2)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a cooldown on a disabled book is refused before any data are read (a cooldown needs its book)",
+   "expect": "a cooldown needs its book",
+   "observed": "PoolConfigError: D1 pool candidate: unsupported combination: D1:AAA carries an emergency policy but is disabled in this evaluation (a policy needs its book); D1:AAA carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book); D1:AAA carries a post-cap reentry cooldown but is disabled in this evaluation (a cooldown needs its book)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "the encoder refuses a cooldown without the book's cap",
+   "expect": "without the book's unconditional maximum hold",
+   "observed": "Error: a post-cap cooldown without the book's unconditional maximum hold",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "the encoder refuses a cooldown of 0 sessions",
+   "expect": "sessions must be an integer",
+   "observed": "Error: cooldown.sessions must be an integer number of exchange trading sessions in 1…252 (got 0)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "an invalid cooldown domain is refused (a one-value search without OFF)",
+   "expect": "CooldownDomainError",
+   "observed": "CooldownDomainError: post-cap reentry cooldown domain: D1:AAA: a search over one session count without OFF is a fixed cooldown",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a pool domain with a cooldown on a book whose cap domain is OFF is refused",
+   "expect": "PoolDomainError.*needs the book's unconditional maximum hold",
+   "observed": "PoolDomainError: D1 pool domain: cooldown: D1:AAA: a post-cap cooldown needs the book's unconditional maximum hold (its cap domain is OFF)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with a cooldown beyond 252 sessions is refused by the server",
+   "expect": "post-cap cooldown is outside",
+   "observed": "GPU evaluator: bad frame: a book's post-cap cooldown is outside 0 … GB_COOLDOWN_MAX_SESSIONS",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with a negative cooldown is refused by the server",
+   "expect": "post-cap cooldown is outside",
+   "observed": "GPU evaluator: bad frame: a book's post-cap cooldown is outside 0 … GB_COOLDOWN_MAX_SESSIONS",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with a cooldown but without the cooldown capability bit is refused by the server",
+   "expect": "without the post-cap-cooldown capability bit",
+   "observed": "GPU evaluator: unsupported feature: a cooled book without the post-cap-cooldown capability bit",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with a cooldown on a book without the unconditional maximum hold is refused by the server",
+   "expect": "post-cap cooldown on a book without the unconditional maximum hold",
+   "observed": "GPU evaluator: bad frame: a post-cap cooldown on a book without the unconditional maximum hold",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with a cooldown on a disabled book is refused by the server",
+   "expect": "post-cap cooldown on a disabled book",
+   "observed": "GPU evaluator: bad frame: a post-cap cooldown on a disabled book",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw pool batch with nonzero padding after the cooldowns is refused by the server",
+   "expect": "nonzero padding",
+   "observed": "GPU evaluator: bad frame: nonzero padding",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a raw LEGACY batch carrying the cooldown capability bit is refused by the server",
+   "expect": "legacy candidate carries the post-cap-cooldown bit",
+   "observed": "GPU evaluator: unsupported feature: a legacy candidate carries the post-cap-cooldown bit (D1-only pools only)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "GPU Phase 13's binary (protocol v7) is refused for cooled pool tasks by the v8 client (a stale server never evaluates a cooldown)",
+   "expect": "protocol|version",
+   "observed": "GPU evaluator: bad version: unsupported batch version 8",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "the Lab refuses a cooldown on a disabled pool book before the pool (nothing evaluated)",
+   "expect": "a cooldown needs its book",
+   "observed": "D1 pool candidate: unsupported combination: D1:BBB carries an unconditional maximum hold but is disabled in this evaluation (a cap needs its book); D1:BBB carries a post-cap reentry cooldown but is disabled in this evaluation (a cooldown needs its book)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a record WITHOUT the cooldown capability (the Phase 13 record shape) refuses a pool domain that reaches the cooldown",
+   "expect": "preflight-topology.*accepts no post-cap reentry cooldown",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no post-cap reentry cooldown (its evidence predates the capability)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a record WITH the cooldown capability opens the same domain; its pool parity subjects (with cooldowns) are identical (positive control)",
+   "expect": "OPENED pool .*parity (\\d+)\\/\\1",
+   "observed": "OPENED pool {\"topology\":\"tp1-e7d8ef3969690019\",\"books\":5,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\",\"EEE\"],\"domainHash\":\"6696c0d2e9fa76d5f58d7e3ae87fb9d97129e23b0ed789dd81cd73a8588af726\",\"capability\":\"{\\\"kind\\\":\\\"d1-only shared-capital pool\\\",\\\"maxBooks\\\":5,\\\"sizes\\\":[1,2,3,4,5],\\\"emergency\\\":[\\\"off\\\",\\\"fixed\\\",\\\"search\\\"],\\\"topologyVersion\\\":1,\\\"candidateVersion\\\":1,\\\"protocolVersion\\\":8,\\\"datasetVersion",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a record WITHOUT the cooldown capability still opens a capped domain without a cooldown (positive control)",
+   "expect": "OPENED pool",
+   "observed": "OPENED pool {\"topology\":\"tp1-e7d8ef3969690019\",\"books\":5,\"symbols\":[\"AAA\",\"BBB\",\"CCC\",\"DDD\",\"EEE\"],\"domainHash\":\"e8db3f99f89d81509748cb2951e4089ff4250c4b6d979bb27aa4e116f065ab79\",\"capability\":\"{\\\"kind\\\":\\\"d1-only shared-capital pool\\\",\\\"maxBooks\\\":5,\\\"sizes\\\":[1,2,3,4,5],\\\"emergency\\\":[\\\"off\\\",\\\"fixed\\\",\\\"search\\\"],\\\"topologyVersion\\\":1,\\\"candidateVersion\\\":1,\\\"protocolVersion\\\":8,\\\"datasetVersion",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a record with a MALFORMED cooldown capability refuses a pool domain that reaches the cooldown",
+   "expect": "preflight-topology.*malformed post-cap-reentry-cooldown capability",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record carries a malformed post-cap-reentry-cooldown capability",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "a record with the cooldown capability but WITHOUT the cap capability refuses a pool domain that reaches the cooldown",
+   "expect": "preflight-topology.*(accepts no unconditional maximum hold|without the unconditional maximum hold)",
+   "observed": "GPU policy (standard 3.0.0 §9): preflight-topology: the acceptance record in force accepts no unconditional maximum hold (its evidence predates the capability)",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cooldown",
+   "name": "cooled five-book pools through the GPU pool: detail records = the CPU reference (positive control)",
+   "expect": "completed 24\\/24",
+   "observed": "completed 24/24",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 24
+  },
+  {
+   "group": "cli",
+   "name": "a legacy CPU optimizer started without a purpose",
+   "expect": "purpose-required",
+   "observed": "exit 3: ❌ GPU policy (standard 3.0.0 §9): purpose-required: the legacy CPU runner 'vg-l0fj' evaluates strategies on the CPU. Official optimization is GPU-only (no CPU fallback); this runner may only reproduce frozen results or run diagnostics. Declare an explicit non-official purpose, e.g. GPU_POLICY_PURPOSE=cpu-reference (parity-test, cpu-reference, diagnostic, benchmark, strategy-lab).\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cli",
+   "name": "a legacy CPU optimizer started as official optimization (forced CPU backend)",
+   "expect": "cpu-official-refused",
+   "observed": "exit 3: ❌ GPU policy (standard 3.0.0 §9): cpu-official-refused: the legacy CPU runner 'vg-l0fj' is a CPU evaluator: official optimization must use the attested GPU path (src/gpu-backend/official.ts); CPU substitution is prohibited.\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cli",
+   "name": "the generic CPU optimizer (app.ts) without a purpose",
+   "expect": "purpose-required",
+   "observed": "exit 3: .env not found. Continuing without it.\n❌ GPU policy (standard 3.0.0 §9): purpose-required: the legacy CPU runner 'optimizer' evaluates strategies on the CPU. Official optimization is GPU-only (no CPU fallback); this runner may only reproduce frozen results or run diagnostics. Declare an explicit non-official purpose, e.g. GPU_POLICY_PURPOSE=cpu-reference (parity-test, cpu-reference, diagno",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cli",
+   "name": "a CPU evaluation worker started for official optimization (non-GPU evaluation from an optimizer worker)",
+   "expect": "cpu-official-refused",
+   "observed": "exit 1: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/purpose.ts:68\n    throw new PolicyError(\n          ^\n\nPolicyError: GPU policy (standard 3.0.0 §9): cpu-official-refused: gpu-phase14 CPU evaluation worker is a CPU evaluator: official optimization must use the attested GPU path (src/gpu-backend/official.ts); CPU substitution is prohibited.\n    at assertNonOffi",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "cli",
+   "name": "the standard preflight of an official 3.0.0 study without an accepted GPU evaluator",
+   "expect": "BLOCKED",
+   "observed": "official GPU optimization is BLOCKED (§9.9): no GPU acceptance record (research/gpu-phase14/cache/negative-ipVZ4n/none.json): official GPU optimization is blocked until an acceptance study passes every gate",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "the live official gate opened by a process started without --no-maglev",
+   "expect": "preflight-runtime.*was not started with --no-maglev",
+   "observed": "exit 3: REFUSED — GPU policy (standard 3.0.0 §9): preflight-runtime: this Node process was not started with --no-maglev (its options: --experimental-transform-types --disable-warning=ExperimentalWarning): V8's Maglev compiler can silently corrupt number fields of freshly created objects (research/gpu-phase5/PARITY_ROOT_CAUSE.md); start it as `node --no-maglev …`\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "the live official gate opened by a process that re-enables Maglev after --no-maglev",
+   "expect": "preflight-runtime",
+   "observed": "exit 3: REFUSED — GPU policy (standard 3.0.0 §9): preflight-runtime: this Node process was not started with --no-maglev (its options: --no-maglev --maglev --experimental-transform-types --disable-warning=ExperimentalWarning): V8's Maglev compiler can silently corrupt number fields of freshly created objects (research/gpu-phase5/PARITY_ROOT_CAUSE.md); start it as `node --no-maglev …`\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "the official runner wrapper started without --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: official GPU runner: this Node process was not started with --no-maglev (its options: --experimental-transform-types --disable-warning=ExperimentalWarning): V8's Maglev compiler can silently corrupt number fields of freshly created objects (research/gpu-phase5/PARITY_ROOT_CAUSE.md); start it as `node --no-maglev …`\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "a legacy CPU runner started without --no-maglev (by hand, bypassing its npm script)",
+   "expect": "runtime-maglev",
+   "observed": "exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: the legacy CPU runner 'vg-l0fj': this Node process was not started with --no-maglev (its options: --experimental-transform-types --disable-warning=ExperimentalWarning): V8's Maglev compiler can silently corrupt number fields of freshly created objects (research/gpu-phase5/PARITY_ROOT_CAUSE.md); start it as `node --no-maglev …`\n",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "a legacy CPU runner that re-enables Maglev after --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 3: ❌ GPU policy (standard 3.0.0 §9): runtime-maglev: the legacy CPU runner 'vg-l0fj': this Node process was not started with --no-maglev (its options: --no-maglev --maglev --experimental-transform-types --disable-warning=ExperimentalWarning): V8's Maglev compiler can silently corrupt number fields of freshly created objects (research/gpu-phase5/PARITY_ROOT_CAUSE.md); start it as `node --no-ma",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "Strategy Lab's server started without --no-maglev",
+   "expect": "runtime-maglev.*Strategy Lab server",
+   "observed": "exit 1: /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown/src/gpu-backend/runtime.ts:73\n  if (p) throw new PolicyError('runtime-maglev', `${what}: ${p}`);\n               ^\n\nPolicyError: GPU policy (standard 3.0.0 §9): runtime-maglev: the Strategy Lab server: this Node process was not started with --no-maglev (its options: --experimental-transform-types --disable-warning=Experimental",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "Strategy Lab's runner trading-run started without --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 1: ees/d1-cap-cooldown/apps/strategy-lab/runner/trading-run.ts:65:1)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  code: 'runtime-maglev'\n}\n\nNode.js v",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "Strategy Lab's runner entry-signal-run started without --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 1: 1-cap-cooldown/apps/strategy-lab/runner/entry-signal-run.ts:29:1)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  code: 'runtime-maglev'\n}\n\nNode.js v",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "Strategy Lab's runner pool-run started without --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 1: ktrees/d1-cap-cooldown/apps/strategy-lab/runner/pool-run.ts:27:1)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  code: 'runtime-maglev'\n}\n\nNode.js v",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "Strategy Lab's runner portfolio-run started without --no-maglev",
+   "expect": "runtime-maglev",
+   "observed": "exit 1: s/d1-cap-cooldown/apps/strategy-lab/runner/portfolio-run.ts:34:1)\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  code: 'runtime-maglev'\n}\n\nNode.js v",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  },
+  {
+   "group": "engine",
+   "name": "this negative suite itself runs without Maglev (its gate cases would otherwise all be refused for the runtime)",
+   "expect": "^disabled$",
+   "observed": "disabled",
+   "pass": true,
+   "cpuScored": 0,
+   "resultsReturned": 0
+  }
+ ]
+}

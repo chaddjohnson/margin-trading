@@ -1,0 +1,448 @@
+{
+ "kind": "gpu-phase14 cooldown census (CDB)",
+ "t": "2026-12-08T01:06:39.962Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "head": "a22ce843d9783c63423084fb1efd19f3b3d29cbf",
+ "binary": {
+  "path": "research/gpu-phase14/build/gb14",
+  "sha256": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c",
+  "compat": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86"
+ },
+ "device": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+ "search": {
+  "searched": 3073,
+  "found": [
+   "profitable-cap-exit-arms",
+   "losing-cap-exit-arms",
+   "several-refusals-one-window",
+   "expiry-open-granted",
+   "last-window-session-refused",
+   "holiday-inside-window",
+   "early-close-inside-window",
+   "one-minute-session-inside-window",
+   "window-past-door-end",
+   "other-book-granted-inside-window",
+   "refusal-while-slot-occupied",
+   "virtual-cap-exit-never-arms",
+   "non-cap-exit-never-arms",
+   "emergency-book-refused",
+   "blackout-inside-window",
+   "decision-at-funded-cap-exit-instant"
+  ],
+  "missing": [
+   "refusal-in-cap-exit-session"
+  ]
+ },
+ "planted": [
+  {
+   "name": "profitable-cap-exit-arms",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 2 of CDB-0-2 (mixed policies); cap 7 d and cooldown 3 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 3,
+   "refused": 2,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 3,
+     "refused": 0
+    },
+    "D1:BBB": {
+     "sessions": 3,
+     "refused": 2
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "losing-cap-exit-arms",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "several-refusals-one-window",
+   "optional": false,
+   "source": "fixture seed 1001, 2 books, 160 sessions; subject 13 of CDB-1-2 (mixed policies); cap 5 d and cooldown 3 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 9,
+   "refused": 8,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 3,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 3,
+     "refused": 4
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "expiry-open-granted",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options blackout",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": {
+    "book": "D1:AAA",
+    "trade": 4,
+    "cpuEqualsGpu": true,
+    "refusedCpu": true,
+    "refusedGpu": true,
+    "ok": true
+   },
+   "windows": 10,
+   "refused": 3,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 3
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "last-window-session-refused",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "holiday-inside-window",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "early-close-inside-window",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "one-minute-session-inside-window",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 14 of CDB-0-2 (mixed policies); cap 7 d and cooldown 3 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 1,
+   "refused": 1,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 3,
+     "refused": 1
+    },
+    "D1:BBB": {
+     "sessions": 3,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "window-past-door-end",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 13 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 1,
+   "refused": 0,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 0
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "other-book-granted-inside-window",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 9 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 7,
+   "refused": 5,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 1
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 4
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "refusal-while-slot-occupied",
+   "optional": false,
+   "source": "fixture seed 1000, 3 books, 160 sessions; subject 7 of CDB-0-3 (mixed policies); cap 10 d and cooldown 5 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 7,
+   "refused": 3,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 5,
+     "refused": 1
+    },
+    "D1:BBB": {
+     "sessions": 5,
+     "refused": 0
+    },
+    "D1:CCC": {
+     "sessions": 5,
+     "refused": 2
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "virtual-cap-exit-never-arms",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "non-cap-exit-never-arms",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 1 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 10,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 4
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "emergency-book-refused",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 5 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options base",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 1,
+   "refused": 1,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 0
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 1
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "blackout-inside-window",
+   "optional": false,
+   "source": "fixture seed 1000, 2 books, 160 sessions; subject 9 of CDB-0-2 (mixed policies); cap 5 d and cooldown 2 sessions on every book; options blackout",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 7,
+   "refused": 4,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 1
+    },
+    "D1:BBB": {
+     "sessions": 2,
+     "refused": 3
+    }
+   },
+   "pass": true
+  },
+  {
+   "name": "decision-at-funded-cap-exit-instant",
+   "optional": false,
+   "source": "the cap census's hand-built two-symbol door 'same-instant-refused' (AAA capped at 4 days, BBB deciding at AAA's cap-exit instant) with a 2-session cooldown on AAA",
+   "cpuEqualsGpu": true,
+   "classOnGpu": true,
+   "windowViolations": [],
+   "booksUnchanged": true,
+   "twin": null,
+   "windows": 1,
+   "refused": 0,
+   "recCooldown": {
+    "D1:AAA": {
+     "sessions": 2,
+     "refused": 0
+    }
+   },
+   "pass": true
+  }
+ ],
+ "census": {
+  "subjects": 1362,
+  "cooledBooks": 4046,
+  "windows": 3907,
+  "refusals": 1773,
+  "bindingRefusals": 1326,
+  "multiRefusalWindows": 227,
+  "sameSessionRefusals": 0,
+  "expiryOpenGranted": 398,
+  "violations": 0,
+  "counterMismatches": 0,
+  "booksChanged": 0,
+  "oracleMismatches": 0,
+  "examples": []
+ },
+ "checks": {
+  "every required class found by the deterministic search": true,
+  "every planted scenario: CPU = GPU, the class on the GPU outputs, the window rule, books unchanged (and the expiry twin)": true,
+  "census: zero violations (window rule, counters, books unchanged, removal oracle)": true,
+  "census: at least 2,000 armed windows and 1,000 cooldown refusals": true,
+  "census: binding refusals, several refusals in one window, expiry-open grants": true
+ },
+ "wallSeconds": 50,
+ "pass": true
+}

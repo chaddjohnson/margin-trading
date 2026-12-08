@@ -1,0 +1,41 @@
+{
+ "kind": "gpu-jobs job identity",
+ "study": "research/gpu-phase14",
+ "job": "pm-fixed-gpu",
+ "allocated": false,
+ "created": "2026-12-08T00:58:29.271Z",
+ "createdBy": {
+  "instance": "5f5490f0effa4010",
+  "pid": 4106674,
+  "host": "apollo",
+  "node": "v24.21.0"
+ },
+ "definition": {
+  "backend": "gpu",
+  "job": "poolmini",
+  "lanes": "0/1",
+  "poolDoor": {
+   "kind": "pool-market",
+   "name": "D19",
+   "symbols": [
+    "GDX",
+    "VGT",
+    "DE",
+    "ITB",
+    "IYT"
+   ]
+  },
+  "poolmini": {
+   "domain": "fixed",
+   "elite": 6,
+   "generations": 4,
+   "population": 24,
+   "seed": "gpu-phase14-poolmini-v1"
+  },
+  "tool": "tools/gpu-phase14/job.ts"
+ },
+ "definitionSha256": "2ac80b459a9babdb6cefb1fa6b33e267a67d743344ef10284273db5e926382bd",
+ "datasetCache": {
+  "mode": "job"
+ }
+}

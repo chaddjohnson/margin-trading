@@ -1,0 +1,169 @@
+{
+ "kind": "gpu-phase14 D1-pool benchmark (report-only, non-official)",
+ "capMode": "off",
+ "cdMode": "off",
+ "t": "2026-12-08T02:27:55.154Z",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=14000"
+  ]
+ },
+ "head": "a22ce843d9783c63423084fb1efd19f3b3d29cbf",
+ "binary": {
+  "path": "research/gpu-phase14/build/gb14",
+  "sha256": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c"
+ },
+ "device": {
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+  "name": "NVIDIA GeForce RTX 5090",
+  "driver": 13020,
+  "runtime": 13020
+ },
+ "door": "D24",
+ "symbols": [
+  "GDX",
+  "VGT",
+  "DE",
+  "ITB",
+  "IYT"
+ ],
+ "n": 8192,
+ "reps": 3,
+ "hostWorkers": 8,
+ "rows": [
+  {
+   "size": 5,
+   "mode": "mixed",
+   "rep": 0,
+   "n": 8192,
+   "failed": 0,
+   "capacityRetries": 0,
+   "emergencyBooks": 20483,
+   "wallSeconds": 13.175,
+   "encodeSeconds": 0.096,
+   "deviceRoundTripSeconds": 12.246,
+   "decodeSeconds": 0.833,
+   "kernelMs": {
+    "d1": 4460.0244140625,
+    "pool": 11854.494140625,
+    "total": 11924.783701
+   },
+   "deviceBytes": 5365039104,
+   "evaluationsPerSecond": 622,
+   "bookEvaluationsPerSecond": 3109,
+   "smiBefore": {
+    "vramMiB": 14294,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 53,
+    "powerW": 98.44,
+    "utilPct": 0
+   },
+   "smiAfter": {
+    "vramMiB": 14294,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 53,
+    "powerW": 99.62,
+    "utilPct": 0
+   },
+   "rssMiB": 5045
+  },
+  {
+   "size": 5,
+   "mode": "mixed",
+   "rep": 1,
+   "n": 8192,
+   "failed": 0,
+   "capacityRetries": 0,
+   "emergencyBooks": 20483,
+   "wallSeconds": 13.167,
+   "encodeSeconds": 0.095,
+   "deviceRoundTripSeconds": 12.312,
+   "decodeSeconds": 0.761,
+   "kernelMs": {
+    "d1": 4451.892578125,
+    "pool": 11912.60546875,
+    "total": 11986.345721
+   },
+   "deviceBytes": 5365039104,
+   "evaluationsPerSecond": 622,
+   "bookEvaluationsPerSecond": 3111,
+   "smiBefore": {
+    "vramMiB": 14294,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 53,
+    "powerW": 99.62,
+    "utilPct": 0
+   },
+   "smiAfter": {
+    "vramMiB": 14294,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 54,
+    "powerW": 101.8,
+    "utilPct": 0
+   },
+   "rssMiB": 4748
+  },
+  {
+   "size": 5,
+   "mode": "mixed",
+   "rep": 2,
+   "n": 8192,
+   "failed": 0,
+   "capacityRetries": 0,
+   "emergencyBooks": 20483,
+   "wallSeconds": 13.047,
+   "encodeSeconds": 0.081,
+   "deviceRoundTripSeconds": 12.291,
+   "decodeSeconds": 0.676,
+   "kernelMs": {
+    "d1": 4454.615234375,
+    "pool": 11884.2568359375,
+    "total": 11957.610427
+   },
+   "deviceBytes": 5365039104,
+   "evaluationsPerSecond": 628,
+   "bookEvaluationsPerSecond": 3139,
+   "smiBefore": {
+    "vramMiB": 14294,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 54,
+    "powerW": 99.94,
+    "utilPct": 0
+   },
+   "smiAfter": {
+    "vramMiB": 7528,
+    "smMHz": 2865,
+    "memMHz": 14001,
+    "tempC": 54,
+    "powerW": 101.24,
+    "utilPct": 0
+   },
+   "rssMiB": 5153
+  }
+ ],
+ "cpu": [],
+ "summary": {
+  "5/mixed": {
+   "medianWallSeconds": 13.167,
+   "wallRelativeRange": 0.0097,
+   "medianD1KernelMs": 4454.615234375,
+   "medianPoolPhaseMs": 11884.2568359375,
+   "medianTotalKernelMs": 11957.610427,
+   "medianEvaluationsPerSecond": 622,
+   "medianBookEvaluationsPerSecond": 3111,
+   "peakVramMiB": 14294
+  }
+ }
+}
