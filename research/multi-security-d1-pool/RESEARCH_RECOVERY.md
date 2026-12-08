@@ -2,7 +2,7 @@
 
 ## Top screen (assignment 04D)
 
-- **Updated:** 2026-12-08T15:47:40Z (clock, UTC). **Status: COMPLETE (handoff ZIP and final push in progress)** — assignment 04D (optional
+- **Updated:** 2026-12-08T15:49:31Z (clock, UTC). **Status: COMPLETE** — assignment 04D (optional
   per-book post-cap reentry cooldown: CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched
   fixed-phenotype pilot over the 56 COPX-free pools). Brief `assignment04d/brief/BRIEF.md` (sha256
   `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final line, read in full to "**Stop after
@@ -28,9 +28,17 @@
 - **Final checks:** `final_checks.py` all clean; tests 22/22 (A04D 11 + policy 11); tsc 0; eslint 0 errors (98 Prettier
   warnings, frozen code); study preflight PASS; verify-acceptance VERIFIED; seal-protect exit 0 (0 differences); archives
   291/291 compressed; disk lowest 254.72 GiB in the study (191.6 GiB in the Phase 14 campaign), start 261.6 GiB.
-- **Next command:** build the ZIP (`bash tools/multi-security-d1-pool/a04d/bundle.sh <empty scratch dir> <HEAD>`, copy it to
-  `assignment04d/bundle/`), commit, push (unsandboxed), `git ls-remote` equal. **Then stop:** SD01 and later need the
-  owner's briefs; decisions in `assignment04d/NEXT.md` §2.
+- **Delivery:** deliverables commit `16ad13ce136f6e876239957d0e53c60275716aec`, pushed `5957b469..16ad13ce` (`git ls-remote`
+  equal). **Handoff ZIP** `/home/chad/projects/margin-trading/research/multi-security-d1-pool/assignment04d/bundle/multi-security-d1-pool-assignment04d-handoff.zip`,
+  4,807,605 bytes, sha256 `d727d537ed6ede461aa22ba45e4468e8f91bbd006911ea53131c7f0a522da454`, built 2026-12-08T15:49:13Z from
+  `16ad13ce` (IDENTITY remote = `16ad13ce`); 606 entries, 561 files (559 in its CHECKSUMS.sha256 + the bundle's and the assignment's CHECKSUMS.sha256 files themselves; IDENTITY, EXCLUSIONS with the 1,747 sealed per-job
+  records kept in Git (1,757,366,889 bytes, path + sha256) and the archives / datasets / gb14 / Phase 14 archives with
+  recovery, CHECKSUMS); `unzip -t` clean; checksums verified on two fresh extractions. `main` = `1081c4d4` (unchanged);
+  acceptance record = pin `76ff80fd…`. Free disk final 254.64 GiB (start 261.6; lowest 191.6 in Phase 14, 254.72 in the study).
+  The bundle commit (ZIP + this checkpoint) follows `16ad13ce`.
+- **Next command:** none (complete). Re-verify: `python3 -I tools/multi-security-d1-pool/a04d/final_checks.py $PWD`;
+  `GPU_POLICY_PURPOSE=official-optimization $OFF verify` (RUN_COMMANDS.md). **Stop here:** SD01 and later need the owner's
+  briefs; decisions in `assignment04d/NEXT.md` §2.
 - **Guards:** validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books; COPX never in a new run; never
   force-push; no SD01+, A05, A04E; do not rerun any sealed stage.
 
