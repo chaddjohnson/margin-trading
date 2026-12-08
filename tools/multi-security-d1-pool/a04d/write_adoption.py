@@ -40,7 +40,7 @@ doc = {
     'objective': {
         'prioritizes': 'robust-profit',
         'primaryRule': 'No selection and no search: a matched fixed-phenotype comparison of the optional per-book post-cap reentry cooldown on the 112 provenance-labelled starting rows of the 56 COPX-free pools (56 primary-only, 56 A03-selected; COPX excluded by the owner): arms A (no cap, no cooldown), B (common:N on every book and single:<book>:N, N in {5, 15, 30, 60} calendar days) and C (each B with the cooldown M in {1, 2, 3, 5, 10} exchange sessions on its capped book(s)); every C compared with its exact B; 11,440 arms. The A03 instrument (2 x 128 selection rows ranking-only, 3 x 128 confirmation rows qualification-only, the same rows as A03/A04, the policy fixed within an arm; Q1-Q6; robust = 1/2 P50 + 1/2 P10 of the selection draws) on a predeclared deterministic stratified subset of 1,120 arms and a labelled selection-only extension of <= 16 arms. Chronology is a governance label (PROTOCOL.md section 9). Nothing is selected for deployment.',
-        'roles': []
+        'roles': ['actual-profit', 'robust-profit', 'balanced', 'lower-drawdown']
     },
     'risk': {
         'maximumMinuteDrawdown': 40000,

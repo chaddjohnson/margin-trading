@@ -2,31 +2,28 @@
 
 ## Top screen (assignment 04D)
 
-- **Updated:** 2026-12-07T18:34:01Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
+- **Updated:** 2026-12-08T03:01:50Z (clock, UTC). **Status: INCOMPLETE** — assignment 04D (optional per-book post-cap reentry cooldown:
   CPU/CUDA implementation, GPU Phase 14 acceptance, `main` integration, matched fixed-phenotype pilot). Brief
   `assignment04d/brief/BRIEF.md` (sha256 `b82dc63e45ac6e04dc593f01577be1954af9de16bbbb92580a3f7d53f056bb89`, 92 lines + a final
   line without newline, 26,127 bytes, read in full to "**Stop after A04D handoff.**"). COPX excluded; A04E cancelled.
-- **Stage:** S0 done (start state `assignment04d/evidence/start/`; Phase 13 `50f66897…` VERIFIED; `main` = `808c4690`; branch
-  `51248a0e`). Standard 5.0.0 (`68487de7…`) read in full 16:45:25Z. **Feature contract frozen:** `assignment04d/FEATURE_CONTRACT.md`
-  sha256 `b07dbc5ce9d9a0c6744a34db9263aabd134668edfd67a4eaf9277a38c60212b7` (`d59c8e34`, pushed). **Engineering** (branch
-  `feature/d1-post-cap-cooldown`, temporary worktree `/home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown`, its own
-  checkpoint `docs/integrations/2026-12-07-d1-cap-cooldown/WORK_RECOVERY.md` — authoritative for E1–E5): E1–E3 committed
-  (`358cb5ae` … `a22ce843`, not yet pushed); pre-checks passed (negative 197/197, tamper 36/36, sandboxed tests 0 unexpected,
-  integrity 5/5 after a copied-count fix, PD, sanitizer smoke). **Phase 14 protocol FROZEN** 18:17:26Z
-  (`research/gpu-phase14/results/protocol-freeze.json` `e8908830…`, commit `05330f03`). **RUNNING:** the campaign chain, unit
-  `p14chain-final` (since 18:17:32Z; log in the worktree `research/gpu-phase14/results/logs/chain-final.log`; ≈ 8–9 h). Next
-  there: `accept.ts` → record → post-record checks → push feature → merge into `main`.
-- **Study side (this branch; drafts committed `c842d140`, `31772aab`, `ae969713`, not pushed):** A04D code `src/multi-security-d1-pool-a04d/` (context,
-  population, doors, records, jobs, metrics, stages, plan, main, tests) — compiles only after `main` (with the cooldown) is
-  merged here; tools `tools/multi-security-d1-pool/a04d/` (diagnostic, jobzstd, archive digest); chain
-  `research/multi-security-d1-pool/chains/a04d.sh`; protocol DRAFT `assignment04d/PROTOCOL.md` (plan numbers filled: 283 jobs, upper bound 1,543,940;
-  ⟨…⟩ only for the Phase 14 record and merge), AMENDMENTS (pre-freeze notes), RUN_COMMANDS, storage estimate (PASS),
-  adoption writer, analysis tool. Type-checked on a trial merge (`git merge-tree`, clean): tsc 0, tests 11/11. Design: 56 COPX-free pools, 112 rows, 11,440 arms (A/B/C), subset 1,120 instruments,
-  chronology = the full S1 cap × cooldown matrix (fits the 2 M ceiling), flat start for A + common arms, plain-D1 reference,
-  training gates on D19/D21/D23, CPU diagnostic ≤ 5,000 (traces 392 + chains ≤ 3,500).
-- **Nothing official has run for A04D.** Guards: validation 2025-01-01 → 2026-10-23 sealed (training-only sandbox for every
-  data-reading engineering step; doors D19–D24 only); ≤ 5 books; COPX never in a new run; no official cooldown evaluation
-  before the new record is ACCEPTED and merged; never force-push; stop after the A04D handoff (no SD01+, A05).
+- **Engineering COMPLETE** (checkpoint `docs/integrations/2026-12-07-d1-cap-cooldown/WORK_RECOVERY.md`, report `REPORT.md`):
+  GPU Phase 14 campaign one attempt, no amendment after its freeze; **record ACCEPTED 2026-12-08T02:39:11Z**, 92 gates, 87
+  evidence files, `config/gpu-backend/acceptance.json` sha256 `76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87`
+  (supersedes Phase 13's `50f66897…`), binary `research/gpu-phase14/build/gb14` `3bdfc8bd…` (copied into this checkout,
+  git-ignored), pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json`. Post-record:
+  VERIFIED --rebuild --device, 122/122 record tests, 13 live gates open (5 cooldown), sandboxed suite 0 unexpected. Feature
+  pushed `5d8fd7c0`; `main` merge `9b97ae1b` verified and pushed (ff), evidence `1081c4d4` (= `origin/main`); merged into this
+  branch `d607926e` (clean; seal-protect: 3 modes restored, 0 differences); VERIFIED here; worktree removed 02:58:43Z;
+  archives preserved `~/.local/share/margin-trading-gpu/evidence/gpu-phase14/` (restore-checked). Evidence
+  `assignment04d/evidence/integration/`.
+- **Pre-freeze (this branch):** protocol `assignment04d/PROTOCOL.md` complete (no placeholders); tsc 0 (src and the A04D
+  tools), tests 11/11, `plan` = 283 jobs, upper bound 1,543,940 (headroom 456,060); adoption rewritten (roles fixed: a
+  pre-freeze note in AMENDMENTS.md) and study preflight PASS; storage plan PASS (peak 19.05 GiB, 259.8 GiB available).
+- **Next:** commit; `GPU_POLICY_PURPOSE=official-optimization $OFF freeze` (RUN_COMMANDS.md), commit the freeze; then the
+  chain `research/multi-security-d1-pool/chains/a04d.sh p0` (pilot, determinism, pilot check) in unit `msd1a04d-chain-p0`;
+  only after a PASSING committed pilot check: `s1`, `folds`, `sel`, `chain`, `diag`; then analysis, reports, ZIP, push, stop.
+- **Nothing official has run for A04D.** Guards: validation 2025-01-01 → 2026-10-23 sealed (doors D19–D24 only); ≤ 5 books;
+  COPX never in a new run; never force-push; stop after the A04D handoff (no SD01+, A05).
 
 ## Top screen (assignment 04C)
 

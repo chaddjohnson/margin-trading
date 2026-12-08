@@ -1,0 +1,167 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment04d",
+ "scope": "continuation",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-07T16:45:25Z",
+ "adoptedAt": "2026-12-08T03:01:23Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment04d/PROTOCOL.md",
+  "sha256": "acbadda2d45a4b4564c01be8dc53a666b436e45d40984a3241b29ba460bce496"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "dataPins": {
+  "DE": {
+   "file": "research/multi-security-d1-pool/cache/doors/DE-D24.csv",
+   "bytes": 49472387,
+   "sha256": "989b370f966c8bfd5ef1150d3194b6141fd3301553fc4e7e69ff8f0f08f657ba",
+   "through": "2024-12-31"
+  },
+  "DIS": {
+   "file": "research/multi-security-d1-pool/cache/doors/DIS-D24.csv",
+   "bytes": 60265766,
+   "sha256": "aed2ec86424edd1c2329a9a7ea95a7cdb1c9a08c267dbf5e29b313aab5ac622d",
+   "through": "2024-12-31"
+  },
+  "GDX": {
+   "file": "research/multi-security-d1-pool/cache/doors/GDX-D24.csv",
+   "bytes": 63940594,
+   "sha256": "f78dbe2a1f88666b0095bde886903af4453df79147bc96da7dc916011ff5094c",
+   "through": "2024-12-31"
+  },
+  "ITB": {
+   "file": "research/multi-security-d1-pool/cache/doors/ITB-D24.csv",
+   "bytes": 46279252,
+   "sha256": "28aca30e58767785788bf95d14c18aa4efc0897e890418b9de9967adc2fc432e",
+   "through": "2024-12-31"
+  },
+  "IYT": {
+   "file": "research/multi-security-d1-pool/cache/doors/IYT-D24.csv",
+   "bytes": 28244026,
+   "sha256": "8ed6f12dc5600fbc2c2a34079ad5a416e218434620691b66049d6810c968afaf",
+   "through": "2024-12-31"
+  },
+  "VGT": {
+   "file": "research/multi-security-d1-pool/cache/doors/VGT-D24.csv",
+   "bytes": 42469694,
+   "sha256": "c144619f0104403710098911b31cb1e84982ca6b724e29003a4ab40770bf9ecb",
+   "through": "2024-12-31"
+  }
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "No selection and no search: a matched fixed-phenotype comparison of the optional per-book post-cap reentry cooldown on the 112 provenance-labelled starting rows of the 56 COPX-free pools (56 primary-only, 56 A03-selected; COPX excluded by the owner): arms A (no cap, no cooldown), B (common:N on every book and single:<book>:N, N in {5, 15, 30, 60} calendar days) and C (each B with the cooldown M in {1, 2, 3, 5, 10} exchange sessions on its capped book(s)); every C compared with its exact B; 11,440 arms. The A03 instrument (2 x 128 selection rows ranking-only, 3 x 128 confirmation rows qualification-only, the same rows as A03/A04, the policy fixed within an arm; Q1-Q6; robust = 1/2 P50 + 1/2 P10 of the selection draws) on a predeclared deterministic stratified subset of 1,120 arms and a labelled selection-only extension of <= 16 arms. Chronology is a governance label (PROTOCOL.md section 9). Nothing is selected for deployment.",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "denominator": "one fixed $100,000 principal budget per trade (not peak account equity): marked DD <= 40 % of it; every funded trade's principal loss <= $25,000; banked-capital DD <= $25,000; both new limits on the liquidation basis (src/risk-envelope/policy.ts re-40-25-25@1.0.0). The $35,000 marked-DD rule is reported as a secondary diagnostic only.",
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000
+ },
+ "budget": {
+  "distinctProposals": 11440,
+  "backendEvaluations": 2000000,
+  "notes": "Brief 4.3: hard ceiling 2,000,000 requested official GPU evaluations including retries, robustness, chronology, the pilot (its jobs are official stage records), determinism reruns, resumed attempts and the gates' parity subjects and smoke kernels; no reset. Planned conservative upper bound 1,543,940 (results/protocol-freeze.json; results/job-map.json): S1 730,480; P0-DET 38,958; F19 7,120; F21 296,800; F23 296,800; F24 153,360; S1-SEL reserve 11,664; gate 8,207; resume reserve 551. Separately: <= 5,000 non-official CPU diagnostic replays (PROTOCOL.md section 7). The engineering acceptance campaign (research/gpu-phase14) is metered separately."
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "GPU Phase 14 record (research/gpu-phase14), ACCEPTED 2026-12-08T02:39:11Z: poolCapability.capCooldown beside holdCap, protocol v8, binary research/gpu-phase14/build/gb14 3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c, out-of-band pin acceptance-gpu-phase14-76ff80fd.json; merged into main 9b97ae1b (evidence 1081c4d4) and into this branch d607926e; VERIFIED here with --rebuild --device (record sha256 76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87)."
+ },
+ "chronologicalConsequence": "Standard 1.8 default: a pool whose fixed-policy chain is unsupported or incomplete carries 'no chronological support: not deployment-qualified without an explicit user decision'. In A04D no configuration is authorized for deployment regardless of the label (brief 0, 5). Governance only: never a fitness term, rank, qualification gate or advancement input; no policy is chosen on a slice; the fixed policies x 56 pools x 2 banks are reported with their multiplicity; the stronger A04C criterion is reported beside the legacy label ('not established' when a component is missing).",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "§2.1",
+   "kind": "departure",
+   "description": "The risk budget is A01's three caps (policy re-40-25-25@1.0.0, liquidation basis: marked DD <= $40,000; trade principal loss <= $25,000; banked-capital DD <= $25,000) in qualification (Q2, Q3, Q5), the training gate and the chronological criteria, instead of the single $35,000 marked-DD ceiling, which is reported as a secondary diagnostic only.",
+   "justification": "The A01-A04C research screen; the existing tested policy object implements it exactly.",
+   "userAgreement": "assignment04d/brief/BRIEF.md §2 ('Preserve risk policy re-40-25-25@1.0.0 ... $35,000 marked DD is a secondary diagnostic. Do not relax any threshold.')"
+  },
+  {
+   "id": "DP2",
+   "section": "§1.3 [M][S]",
+   "kind": "departure",
+   "description": "dataPins are the six active symbols' D24 door files (A01's verified physical byte prefixes through 2024-12-31; DOOR_PINS.json), the furthest data A04D reads (D19/D21/D23 are prefixes pinned in data/DOOR_PINS.json and verified before any parse), instead of the canonical files through the validation end 2026-10-23: the preflight's byte-pin check parses the timestamp of the row AFTER a pinned prefix; a door file ends at its pin. The all-studies preflight is not run in A04D.",
+   "justification": "keeps the validation window sealed, including for preflights, tests and vintage checks",
+   "userAgreement": "assignment04d/brief/BRIEF.md §2 ('avoid known tests/preflights that parse the row after a canonical pin. Distinguish permissible integrity hashing of known byte prefixes from parsing.')"
+  },
+  {
+   "id": "AD1",
+   "section": "§0.3, §1.3",
+   "kind": "adaptation",
+   "description": "Validation end 2026-10-23 (A01 AD7) inside R1; sealed until A10, never opened, parsed or plotted in A04D.",
+   "justification": "brief §2",
+   "userAgreement": null
+  },
+  {
+   "id": "AD3",
+   "section": "§4.1",
+   "kind": "adaptation",
+   "description": "No search: a fixed-grid matched experiment; only the per-book cap (OFF, 5, 15, 30, 60 days) and the per-book post-cap cooldown (OFF, 1, 2, 3, 5, 10 sessions on the capped books) vary; 11,440 arms.",
+   "justification": "brief §4.1",
+   "userAgreement": null
+  },
+  {
+   "id": "AD4",
+   "section": "§5.3",
+   "kind": "adaptation",
+   "description": "A03's instrument unchanged with the arm's cap and cooldown fixed on every draw (robustness conditional on the policy), on a predeclared deterministic stratified subset (1,120 arms: every size, category, row type, common and single caps, every cooldown, each C with its exact B) and a predeclared, labelled selection-only extension (<= 16 arms).",
+   "justification": "brief §4.3",
+   "userAgreement": null
+  },
+  {
+   "id": "AD5",
+   "section": "§1.8",
+   "kind": "adaptation",
+   "description": "Chronology = fixed-policy chains of every pool (A01's fold primaries and A04C's plain-D1 bank) under the S1 policy matrix (legacy convention for every arm; flat start for the A and common arms of the fold primaries), with the pooled training gates on each cutoff's own training door; diagnostic comparison of fixed policies only; never validation or selection.",
+   "justification": "brief §4.2",
+   "userAgreement": null
+  },
+  {
+   "id": "AD6",
+   "section": "§5.1, §6.3",
+   "kind": "adaptation",
+   "description": "Engineering gates = the GPU Phase 14 acceptance (full checklist §2 cycle on development doors, training-only sandbox), the per-job official gate and A04D's pilot (A = A03 sealed evidence, B = A04 sealed records, fold anchors, cooldown detail and rule, determinism, graceful/unit-kill/server-kill resume); no tuning benchmark (accepted host path: batch 8,192, 8 workers, linger 30 ms).",
+   "justification": "brief §3.3, §4.1",
+   "userAgreement": null
+  },
+  {
+   "id": "AD7",
+   "section": "§6.2",
+   "kind": "adaptation",
+   "description": "One official job at a time inside msd1.slice (MemoryHigh 44G, MemoryMax 48G, MemorySwapMax 0).",
+   "justification": "one GPU; brief §2 (one job at a time)",
+   "userAgreement": null
+  }
+ ]
+}

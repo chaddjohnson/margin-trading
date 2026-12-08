@@ -1,0 +1,74 @@
+{
+ "campaign": "MSD1-A04D full plan (283 jobs; 1,543,940 requested evaluations upper bound incl. gate items and reserves; the D19 pool doors of the 56 COPX-free pools exported once into A04D's own cache; A03's D21/D23/D24 exports reused read-only)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 278915977216,
+   "availableGiB": 259.76,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 159.76,
+   "peakGiB": 19.05,
+   "projectedRemainingGiB": 240.71,
+   "availableInodes": 66387090,
+   "peakFiles": 3316,
+   "items": [
+    {
+     "name": "job archives raw, the WHOLE campaign uncompressed (worst case: compress-at-close never runs)",
+     "bytes": 13958643712,
+     "GiB": 13.0,
+     "basis": "1,543,940 evaluations x 6,000 B x 1.5 (A04 measured 3,137 B per archived evaluation in its pilot; 6,000 B keeps A04's pre-pilot margin for detail centres with lot rows; x 1.5 safety); re-planned from A04D's pilot",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/jobs"
+    },
+    {
+     "name": "D19 pool dataset exports (56 doors, write-once)",
+     "bytes": 4294967296,
+     "GiB": 4.0,
+     "basis": "A03's D21 five-book export 115.7 MB (2016-2021); D19 covers 2016-2019 (about two thirds); 56 doors of 2-5 books, mean <= 50 MB, x 1.5",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/datasets"
+    },
+    {
+     "name": "sealed records, job records, receipts, telemetry, ledger, attestations",
+     "bytes": 1073741824,
+     "GiB": 1.0,
+     "basis": "A04 results 0.6 GiB budgeted for 494 jobs; A04D 11,440 centre arms x ~8 KB (cooldown windows, C-vs-B lot lists) + 1,120 instrumented x ~8 KB + 224 fold jobs x ~1.5 MB (every chronology arm with its close series and lots), x 2",
+     "path": "research/multi-security-d1-pool/assignment04d/results"
+    },
+    {
+     "name": "compression temporary (.zst.partial) and one full restore test",
+     "bytes": 536870912,
+     "GiB": 0.5,
+     "basis": "the largest job archive (an S1 job: 13,130 evaluations x 6,000 B x 1.5 = 0.11 GiB) twice, x 1.5",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-a04d-restore"
+    },
+    {
+     "name": "logs",
+     "bytes": 322122547,
+     "GiB": 0.3,
+     "basis": "A04 run logs (a few MB per job)",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/logs"
+    },
+    {
+     "name": "non-official CPU diagnostic records and exports",
+     "bytes": 214748364,
+     "GiB": 0.2,
+     "basis": "<= 5,000 replays x ~4 KB + 56 trade CSVs x 60 KB, x 2",
+     "path": "research/multi-security-d1-pool/assignment04d/diagnostics"
+    },
+    {
+     "name": "SQLite WAL/SHM sidecars",
+     "bytes": 53687091,
+     "GiB": 0.05,
+     "basis": "per open archive (one job at a time)",
+     "path": "research/multi-security-d1-pool/assignment04d/cache/jobs"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

@@ -1,0 +1,28 @@
+MSD1 A04D — integration of the generic post-cap reentry cooldown (GPU Phase 14) into main and back into this branch
+(times UTC, clock)
+
+feature branch     feature/d1-post-cap-cooldown = 5d8fd7c0e4c2a408757dc26594771144ec87fe6a (pushed; ls-remote equal)
+origin/main before 808c469099cc4207acdb242258c4b47d387ec345 (ls-remote checked before the merge and before the push)
+merge on main      9b97ae1ba0ab4491605b6664195064521b7a0a6f (--no-ff; parents 808c4690, 5d8fd7c0; tree d54f3f2a = the feature tree)
+                   verified on that commit (research/gpu-phase14/results/final-main/ on main: verify-acceptance --rebuild --device
+                   VERIFIED, record-in-force tests 122/122, live gates open: legacy 18/18, five books caps+cooldowns searchable
+                   28/28, five books policy fixed 28/28; research-preflight research/gpu-phase14 PASS)
+pushed             808c4690..9b97ae1b fast-forward, then evidence/doc commit 1081c4d4 (9b97ae1b..1081c4d4 fast-forward);
+                   git ls-remote origin refs/heads/main = 1081c4d4b6476ab32ab086f6af6c246f1730419f. No force push.
+record             config/gpu-backend/acceptance.json sha256 76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87
+                   (ACCEPTED 2026-12-08T02:39:11Z, 92 gates, 87 evidence files; supersedes Phase 13's 50f66897)
+out-of-band pin    ~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json (0444; pins.jsonl)
+binary             research/gpu-phase14/build/gb14 sha256 3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c
+                   (copied into this checkout, git-ignored, 0555; also preserved read-only in
+                   ~/.local/share/margin-trading-gpu/evidence/gpu-phase14/ with the campaign archives)
+merge into branch  d607926eb31f3b33f948e199eaf76404225e5134 Merge main (GPU Phase 14 ACCEPTED: the post-cap reentry cooldown, record 76ff80fd, merge 9b97ae1b +
+                   (git merge --no-ff main at 2026-12-08T02:57:34Z; clean; no file of research/multi-security-d1-pool/ changed)
+seal-protect       after the merge: 3 merged sealed files (content-verified) restored to 0444 with --apply; then --check:
+                   protected 1673, contentDiffers 0, writableVerified 0, absent 11, untrackedOrModified 43 (= A04/A04B/A04C/A04D
+                   start counts: pre-existing .cache entries) — seal-protect-after-merge.txt
+verify here        verify-acceptance --expect-record-sha256 76ff80fd… --binary research/gpu-phase14/build/gb14 --rebuild --device
+                   on this branch: VERIFIED (verify-acceptance-study-branch.txt)
+worktree           /home/chad/.local/share/margin-trading-worktrees/d1-cap-cooldown removed 2026-12-08T02:58:43Z (git worktree
+                   remove --force; evidence committed on main, archives preserved and restore-checked out of band first);
+                   free space 278,921,330,688 B after the removal
+integration report docs/integrations/2026-12-07-d1-cap-cooldown/REPORT.md, VERIFICATION.md, RUN_COMMANDS.md (on main and here)

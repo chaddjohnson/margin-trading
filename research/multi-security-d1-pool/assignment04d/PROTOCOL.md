@@ -34,7 +34,7 @@ machine-readable results only (standard §7.7; no visuals).
 | Adoption manifest | `STANDARD_ADOPTION.json` (this directory), scope `continuation`; `research-preflight --study research/multi-security-d1-pool/assignment04d` only (never the all-studies preflight: §5); every official job calls `requireStandardAdoption` (jobs.ts) |
 | Research date range | **R1** development 2016-01-04 → 2024-12-31; this study's validation window 2025-01-01 → **2026-10-23** (A01 AD7): **sealed** until A10, never opened, parsed or plotted in A04D |
 | Data pins (§1.3) | the six COPX-free **D24 door files** (`research/multi-security-d1-pool/cache/doors/<SYM>-D24.csv`, A01's verified physical byte prefixes through 2024-12-31; bytes and sha256 = `data/DOOR_PINS.json`); the D19/D21/D23 door files are verified against the same `DOOR_PINS.json` entries before any parse (§5) |
-| Evaluation backend (§9) | the **GPU Phase 14** record (`research/gpu-phase14/`, `config/gpu-backend/acceptance.json` ⟨record sha⟩ = the out-of-band pin ⟨pin⟩; binary `research/gpu-phase14/build/gb14` ⟨binary sha⟩; RTX 5090 `GPU-ae5f222c…`; ACCEPTED ⟨time⟩), the only record whose `poolCapability` declares `capCooldown` beside `holdCap`; `openOfficialGpuSession` → `GpuPool` → `EvalLab`, `openJob`, `node --no-maglev`, attestations, `d1PoolDomain(pd, { risk: true })` with `poolDomain: pd` (cap- and cooldown-reaching). **No CPU fallback.** |
+| Evaluation backend (§9) | the **GPU Phase 14** record (`research/gpu-phase14/`, `config/gpu-backend/acceptance.json` sha256 `76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87` = the out-of-band pin `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json`; binary `research/gpu-phase14/build/gb14` sha256 `3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c`; RTX 5090 `GPU-ae5f222c…`; ACCEPTED 2026-12-08T02:39:11Z), the only record whose `poolCapability` declares `capCooldown` beside `holdCap`; `openOfficialGpuSession` → `GpuPool` → `EvalLab`, `openJob`, `node --no-maglev`, attestations, `d1PoolDomain(pd, { risk: true })` with `poolDomain: pd` (cap- and cooldown-reaching). **No CPU fallback.** |
 | Reference method | none (no search) |
 
 | ID | Standard § | Kind | What and why |
@@ -84,8 +84,17 @@ criterion).
   queued; the virtual books are unchanged; virtual-only cap exits and every other exit reason never arm it; a cooldown
   requires the book's cap. OFF serializes nothing: every A and B identity, key and record is byte-identical to A03's and
   A04's.
-- **Acceptance:** GPU Phase 14 (`research/gpu-phase14/`): ⟨summary of gates, record hash, accepted time⟩. Integrated into
-  `main` before this protocol was frozen: ⟨merge commit, main head, merge into this branch, verify evidence⟩
+- **Acceptance:** GPU Phase 14 (`research/gpu-phase14/`): ACCEPTED 2026-12-08T02:39:11Z in one campaign attempt (no
+  amendment after the freeze `e8908830…`), 92 gates PASS, 87 evidence files; record sha256 `76ff80fd…` (supersedes Phase 13's
+  `50f66897…`); among them CDA (110,995 cooled pool evaluations, 0 mismatches, 0 window violations on the GPU's own funding
+  logs), CDB (16 planted classes CPU = GPU; CPU census 0 violations), CDM and Q5 (cooled mini-optimizations and their
+  qualification parity), MO (the 18 COPX-free A01 candidates, both rows of the 56 COPX-free A03 pools and all 4,832 A04 S1
+  arms of those pools reproduce their sealed hashes on gb14); every data-reading step inside the training-only sandbox
+  (nothing after 2024-12-31 readable; COPX not bound). Integrated into
+  `main` before this protocol was frozen: the `--no-ff` merge `9b97ae1b` (parents `808c4690` and the feature head `5d8fd7c0`),
+  verified on that commit and pushed as a fast-forward, then the evidence commit `1081c4d4` (`main` head); merged into this
+  branch as `d607926e` (clean; no file of this study changed; sealed modes restored and checked), the record VERIFIED here
+  with `--rebuild --device`
   (`assignment04d/evidence/integration/`). Report: `docs/integrations/2026-12-07-d1-cap-cooldown/REPORT.md`.
 - **A03 / A04 / A04C (sealed, read only):** A03's 112 pools and selection; A04's 208 starting rows, S1 records (detail
   hashes, instrumented evidence) and S2-CH fold records; A04C's plain-D1 bank (`holderOf(cut, sym, 'DA-robust-profit')`)
