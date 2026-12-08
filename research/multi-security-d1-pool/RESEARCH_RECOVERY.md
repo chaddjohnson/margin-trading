@@ -1,19 +1,30 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD01 INCOMPLETE (security discovery 01); A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD01 COMPLETE (security discovery 01); A04D, A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (SD01 — security discovery 01: systematic local raw-price recovery discovery)
 
-- **Updated:** 2026-12-08T22:00:26Z (clock, UTC). **Status: INCOMPLETE** — S0–S5 complete (deliverables written; final checks 17/17
-  PASS); S6 delivery in progress (commit, push, ZIP). Brief `security-discovery01/brief/BRIEF.md` (sha256
-  `0b56bd6c5f4802264264803858a99f62690cdf92c9048db55ba840bf10dfb8ed`, 99 lines, read in full). **Nothing is running.** Free
-  disk 254.54 GiB.
+- **Updated:** 2026-12-08T22:01:19Z (clock, UTC). **Status: COMPLETE** — SD01 (systematic local security discovery: inventory,
+  frozen raw-price pullback/recovery analysis of 67 securities, liquidity gate, complete numbered ranking, charts, handoff).
+  Brief `security-discovery01/brief/BRIEF.md` (sha256 `0b56bd6c5f4802264264803858a99f62690cdf92c9048db55ba840bf10dfb8ed`,
+  99 lines, read in full). **Nothing is running.** Free disk 254.55 GiB (start 254.64; never below the warning).
+- **Delivery:** deliverables commit `65bf596bfb7c3961acac0fb4aeea8c09a62c7549`, pushed fast-forward `7046aebf..65bf596b`
+  (`git ls-remote` equal). **Handoff ZIP** `/home/chad/projects/margin-trading/research/multi-security-d1-pool/security-discovery01/bundle/multi-security-d1-pool-sd01-handoff.zip`,
+  13,084,712 bytes, sha256 `873051cf5371c004ad887a997d71eccdba86bf0629f2eb7afa94b1adcd98a206`, built 2026-12-08T22:00:55Z from
+  `65bf596b` by `tools/multi-security-d1-pool/sd01/bundle.sh` (IDENTITY remote = `65bf596b`): 229 files (35.9 MB unpacked)
+  incl. RANKINGS.md and 26 charts, IDENTITY.txt, EXCLUSIONS.txt (door files and derived daily tables with bytes/sha256 and
+  recovery), CHECKSUMS.sha256; `unzip -t` clean; both checksum lists verified on two fresh extractions. The bundle commit
+  (ZIP + this checkpoint) follows `65bf596b`. The determinism scratch `cache/determinism/` was removed after verification
+  (regenerable); `cache/daily/` kept (git-ignored, 67 derived tables, hashes in MANIFEST.json and EXCLUSIONS.txt).
+- **Next command:** none (complete). Re-verify: `python3 -I -B tools/multi-security-d1-pool/sd01/final_checks.py $PWD`;
+  `sha256sum -c research/multi-security-d1-pool/security-discovery01/CHECKSUMS.sha256`. **Stop here:** SD02, Gate D1,
+  SD03 and later need the owner's briefs; decisions in `security-discovery01/NEXT.md` §2.
 - **Freeze:** `security-discovery01/results/protocol-freeze.json` sha256 `2388ddeb43592884150a727f20821ae6b9398fa1523f5286d871ac8547533af2`
   (0444, `results/seals.jsonl`), code digest `3acb79d0…`; PROTOCOL.md 1.0.0, adoption (standard 5.0.0, scope diagnostic,
   preflight PASS), inputs/DOORS.json (67 doors), inventory (67 ANALYZE / 2 EXCLUDED / 14 BLOCKED / 10 DUPLICATE). Tests 7/7 TS +
-  25/25 Python; tsc 0; storage plan PASS (attempt 1 REFUSE on /tmp preserved). Amendments: none.
+  25/25 Python; tsc 0; storage plan PASS (attempt 1 REFUSE on /tmp preserved). Amendments after the freeze: AM1–AM3 (append-only).
 - **Scope:** SD01 only: metadata inventory, training-only (2016-01-04 → 2024-12-31) raw-price recovery analysis, liquidity
   screen, ranking, report, charts (brief-authorized departure from standard §7.7), handoff. **Zero official GPU evaluations;
   no D1/pool backtests; no downloads; no SD02.** COPX metadata-only exclusion. Cooldown OFF/excluded. A04E cancelled.
-- **Environment:** branch `research/multi-security-d1-pool`, HEAD `7046aebf` (= origin; `origin/main` `1081c4d4` already an
+- **Environment (at the start):** branch `research/multi-security-d1-pool`, HEAD `7046aebf` (= origin; `origin/main` `1081c4d4` already an
   ancestor: no merge needed); acceptance record `76ff80fd…` VERIFIED (no rebuild/device; evidence/start/verify-acceptance.txt);
   seal-protect exit 0 (1,673 protected, 0 content differences). Disk 254.64 GiB free at start (reserve 100, warn 120).
 - **Data doors (physically bounded D24 files only; never `data/<SYM>/data.csv` beyond a verified prefix; never
@@ -24,7 +35,8 @@
   (AGG, DBC, DE: extraction 6.2 s, analysis 0.45 s) complete; S3 extraction 67 doors complete (149 s; door log 70 + 3 rerun
   openings, last New York date 2024-12-31, latest row 2025-01-01T00:59Z = 2024-12-31 19:59 ET; COPX 0); S4 analysis complete
   (10.9 s; results/ 30 MB; candidates proposed 20, reserve 4, review 1); checks: results/checks/causality.json (5 symbols,
-  9,645 outcomes, 0 mismatches), determinism.json (33 identical), extraction-determinism.txt. S5 reports/charts next.
+  9,645 outcomes, 0 mismatches), determinism.json (33 identical), extraction-determinism.txt. S5 reports/charts complete; S6
+  delivery complete (`65bf596b` pushed; ZIP verified; bundle commit follows).
 - **Deliverables (security-discovery01/):** SUMMARY, REPORT, RANKINGS (complete numbered list of 67), PROTOCOL (frozen),
   AMENDMENTS (AM1 first-session events disclosure + exploratory sensitivity; AM2 post-freeze presentation tools; AM3 process
   disclosures), VERIFY, NEXT (owner decisions D1–D9, SD02 scope), RUN_COMMANDS, DATA_BOUNDARY_AUDIT, MANIFEST.json,
@@ -38,11 +50,9 @@
   episodes), synchronized pullbacks, 2020/2022 loss years, median rank range 24.
 - **Final evidence:** tests 7/7 + 25/25, tsc 0, eslint 0, preflight PASS, seal-protect 0 differences, acceptance VERIFIED,
   final_checks 17/17, storage monitor OK. 0 official GPU evaluations; CPU ≈ 4 min.
-- **Next command:** `python3 -I -B tools/multi-security-d1-pool/sd01/manifest.py $PWD`, commit, `git push origin
-  research/multi-security-d1-pool` (unsandboxed), then `tools/multi-security-d1-pool/sd01/bundle.sh <empty dir> <commit>`;
-  copy the ZIP to `security-discovery01/bundle/`, record it here, commit and push.
 - **Guards:** validation 2025-01-01 → 2026-10-23 sealed; no FULL door files (MSFT-FULL/TSLA-FULL never opened); no row after a
-  pin; do not rerun or modify any A01–A04D sealed record; never merge into `main`; stop after the SD01 handoff.
+  pin; do not rerun or modify any A01–A04D sealed record; never re-freeze SD01 (freeze.py refuses); never merge into `main`;
+  no SD02/SD03/A05 without a new owner brief.
 
 ## Top screen (assignment 04D)
 
