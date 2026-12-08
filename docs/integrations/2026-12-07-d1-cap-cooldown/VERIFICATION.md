@@ -16,7 +16,7 @@ gb14 `3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c`.
 | §2 Development only, 2025-01-01 → 2026-10-23 sealed; no parsing beyond the door, incl. acceptance, tests, preflights | every data-reading step in `tools/d1-cap-cooldown/sandbox.sh` (only verified D24 byte-prefix cut files through 2024-12-31 visible); FULL, E-2025 and the anchors' VAL / FINAL / 2026-11-20 not run (PROTOCOL.md §4, AD3); the suite classified inside the sandbox, never claimed as a full-suite pass (E8); the all-studies preflight not run (DP2), E10's 36 study preflights inside the sandbox | pass; no held-out access in this campaign |
 | §2 Official evaluations only on the accepted GPU path | no official optimization ran in this campaign; the live gates are preflight jobs (precommitted parity subjects only) | pass |
 | §2 Previous protocols, freezes, seals, pins, results and archives unchanged | E10 (historical research files, study preflights, sealed-file modes); Phase 13's record copied to `results/superseded/acceptance-gpu-phase13.json`, its pin and binary kept | pass |
-| §2 Storage: 100 GiB reserve, 120 GiB warning, measured peak | the chain refused every step under 110 GiB free; lowest free space observed ⟨storage⟩ | pass |
+| §2 Storage: 100 GiB reserve, 120 GiB warning, measured peak | the chain refused every step under 110 GiB free; lowest free space observed 191.6 GiB (2026-12-08T02:57Z, after the bundles were written) (REPORT §8) | pass |
 | §3.1 Per-book funding-eligibility restriction, OFF by default, N exchange sessions (1, 2, 3, 5, 10 initial; 1–252 supported) on the canonical calendar; invalid numbers, schemas and cooldown-without-cap refused | the frozen contract (`FEATURE_CONTRACT.md` `b07dbc5c…`; REPORT §2.1); `src/d1-cap-cooldown/config.ts`; E3 cooldown group | pass |
 | §3.1 Trigger = a FUNDED unconditional-maximum-hold exit (profitable or losing); virtual-only and non-cap exits never arm; precedence keeps the original reason | CDA (340,871 virtual cap exits of cooled books, none armed; every window from a funded cap exit; record counters = funding logs); CDB classes (profitable and losing arming; virtual-only and non-cap never arming; a cooled emergency book) | pass |
 | §3.1 Window: S is session 1, eligibility at the open of S + N; holidays and weekends not counted; blocked signals refused, never queued; other books unaffected; decisions before same-instant reallocation | CDA (0 window violations on the GPU's own funding logs; 38,667 decisions at the expiry open, 32,590 granted; 30,507 windows with several refusals; 109,144 other-book grants inside windows); CDB (expiry open granted with its N + 1 twin refused; last window session; holiday, early close and one-minute session inside a window; a decision at a funded cap-exit instant) | pass (no same-session decision arose in any run; the optional class reported, REPORT §4) |
@@ -32,7 +32,7 @@ gb14 `3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c`.
 | §3.3 Legacy speed relative to Phase 13, new overhead and capacity | REPORT §3: legacy −1.1 … −3.2 % eval/s (kernel +1.3 … +2.4 %); pool caps OFF −3.5 … +2.6 % (median +0.1 %); cooled vs capped +0.7 … +12 % (faster); VRAM + 2–28 MiB; no new capacity status | reported (no substantial regression) |
 | §3.3 No widened tolerance or weakened check; failed attempts and amendments preserved | one attempt; no amendment after the freeze; two pre-freeze notes (`AMENDMENTS.md`) | pass |
 | §3.3 Engineering workload separate from the research ceiling | the campaign is metered in `research/gpu-phase14/`; the A04D adoption counts only A04D's official evaluations | pass |
-| §3.3 Isolated feature branch from verified `main`; integrate only generic work, tests, docs and acceptance evidence; push; verify merged `main`, record, binary and pin; merge `main` into the study branch | §2 (post-record), §3 (final `main`); the merge into the study branch is recorded there | ⟨merge⟩ |
+| §3.3 Isolated feature branch from verified `main`; integrate only generic work, tests, docs and acceptance evidence; push; verify merged `main`, record, binary and pin; merge `main` into the study branch | §2 (post-record), §3 (final `main`); the merge into the study branch is recorded there | merged `9b97ae1b` (`--no-ff`), fast-forward push, VERIFIED on the merged commit |
 | §3.3 No full-suite claim | E8 and the post-record run are classified sandboxed runs, labelled as not a full-suite pass | pass |
 
 ## 2. Post-record checks (feature branch, record in force; `research/gpu-phase14/results/post-record/`)
@@ -68,4 +68,20 @@ the precommitted parity subjects, never a search candidate.
 
 ## 3. Final `main`
 
-⟨merge⟩
+- `origin/main` before the merge: `808c469099cc4207acdb242258c4b47d387ec345` (= local `main`, checked with `git ls-remote`
+  before the merge and again immediately before the push); no other worktree had `main` checked out; no unit of this task
+  was running.
+- Feature branch pushed first: `feature/d1-post-cap-cooldown` = `5d8fd7c0e4c2a408757dc26594771144ec87fe6a` (ls-remote equal).
+- Merge: `9b97ae1ba0ab4491605b6664195064521b7a0a6f`, `--no-ff` (parents `808c4690`, `5d8fd7c0`), tree identical to the
+  verified feature tree. Pushed as a fast-forward `808c4690..9b97ae1b`; `git ls-remote origin refs/heads/main` = `9b97ae1b…`.
+  No force push.
+- Independent acceptance on the merged commit (`research/gpu-phase14/results/final-main/`, every step in the training-only
+  sandbox): `verify-acceptance.sh --expect-record-sha256 76ff80fd… --binary research/gpu-phase14/build/gb14 --rebuild
+  --device` **VERIFIED** (CPU 115, CUDA 7, host 12, policy 29 pinned files; 87 evidence files); record-in-force tests
+  122/122; the live official gate open for the legacy pilot domain (18/18), five books with caps and cooldowns searchable over
+  the A04 and A04D grids (28/28) and five books with N/emergency's policy fixed (28/28); `research-preflight` of
+  `research/gpu-phase14` PASS.
+- Trial merge into `research/multi-security-d1-pool` (`git merge-tree --write-tree`, isolated): clean, 0 conflicts, no file
+  of that study changed (`trial-merge-research-branch.txt`). The merge into the research branch itself is part of the A04D
+  brief (§3.3) and is recorded on that branch.
+- Later commits on `main` (this evidence and documentation) touch no pinned file.

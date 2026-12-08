@@ -36,7 +36,7 @@ supersedes Phase 13's `50f66897…`). Out-of-band pin:
 | Device / toolchain | RTX 5090 `GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4`, CUDA 13.2 user-space toolkit (`--fmad=false`), Node v24.21.0 with `--no-maglev` |
 | Final binary | `research/gpu-phase14/build/gb14` sha256 `3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c` (git-ignored; reproducible: gate B1; device code differs from gb13 by design) |
 | Final record | `config/gpu-backend/acceptance.json` sha256 `76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87` (record commit `e3f2cdfc`; 92 gates, 87 evidence files) |
-| Final `main` | see §5.3 |
+| Final `main` | merge `9b97ae1ba0ab4491605b6664195064521b7a0a6f` (`--no-ff`, parents `808c4690` and the feature head `5d8fd7c0`; its tree = the verified feature tree), pushed as a fast-forward `808c4690..9b97ae1b`; later commits on `main` are evidence and documentation only (no pinned file) |
 
 Commits on the branch (oldest first): `358cb5ae` CPU reference · `6a778b3c` CUDA, host path, enforcement (protocol v8) ·
 `7c094e83` checkpoint, worktree environment, training-only sandbox · `266aeda8`, `d8bfcc1d`, `d4a0ea4a` campaign tooling ·
@@ -241,7 +241,19 @@ book fixed), each 28/28 parity subjects; the purpose and Maglev refusals (exit 3
 
 ### 5.3 Merge into `main`
 
-⟨merge⟩
+Before the merge: `git ls-remote origin main` = `808c4690` (= local `main`, unchanged since the base; checked again
+immediately before the push); the worktrees were the user's checkout (`research/multi-security-d1-pool` `20493fc5`,
+untouched by the campaign), the two locked Strategy Lab release worktrees and this task's; no unit of this task was running.
+The feature branch was pushed first (`feature/d1-post-cap-cooldown` = `5d8fd7c0`, ls-remote equal), then the `--no-ff` merge
+`9b97ae1ba0ab4491605b6664195064521b7a0a6f` (parents `808c4690` and `5d8fd7c0`; tree `d54f3f2a…` identical to the verified
+feature tree) was verified on that commit and pushed as a fast-forward (`808c4690..9b97ae1b`, ls-remote equal). No force
+push.
+
+On the merged commit (`research/gpu-phase14/results/final-main/`, inside the training-only sandbox): `verify-acceptance.sh
+--rebuild --device` VERIFIED; record-in-force tests 122/122; the live official gate open for the legacy pilot domain
+(18/18), five books with caps and cooldowns searchable (28/28) and five books with N/emergency's policy fixed (28/28);
+`research-preflight` of `research/gpu-phase14` PASS. Trial merge into the research branch (`git merge-tree`): clean,
+0 conflicts, no file of `research/multi-security-d1-pool/` changed; the actual merge back is recorded on that branch.
 
 ## 6. Supported and unsupported
 
@@ -265,4 +277,16 @@ own protocol and authorization.
 
 ## 8. Storage and cleanup
 
-⟨storage⟩
+| Item | Value |
+|---|---|
+| Free space at the start | 261.6 GiB (`df -B1 /`: 280,903,897,088 B; A04D PROTOCOL.md §0) |
+| Peak footprint of this task | about 70 GiB: the worktree 68 GiB (the campaign cache 58 GiB — job archives 25 GiB, pool doors 12 GiB, restored copies of A03's two sealed search archives 10 GiB, MO and pool datasets 9.5 GiB —, the raw JSONL 2 GiB, `node_modules` copies) plus the preserved bundles 1.9 GiB; the chain refused every step under 110 GiB free; lowest free space observed 191.6 GiB (2026-12-08T02:57Z, after the bundles were written), far above the 120 GiB warning and the 100 GiB reserve (`docs/research/STORAGE_POLICY.md`) |
+| Preserved (lossless, outside every checkout) | `~/.local/share/margin-trading-gpu/evidence/gpu-phase14/`: `gpu-phase14-jobs.tar.zst` (the campaign's `cache/jobs`, sha256 `e308624b7f9df6ed…`) and `gpu-phase14-raw-large.tar.zst` (`a25652507609c56a…`): 539 files, 27,970,986,787 bytes → 1,866,122,810 bytes (zstd -9); every member streamed back out of the bundles and hashed equal to the source (`RESTORE-CHECK.txt`, `FILES.sha256`); the binary `gb14` (`3bdfc8bd…`, 0555); README; all read-only. Procedure: `scripts/preserve-archives.sh` |
+| In git | every evidence file the record hashes (87), the gate outputs, logs (force-added), the post-record and final-main checks |
+| Removed with the temporary worktree (created by this task, regenerable) | the restored copies of A03's sealed archives (the originals stay compressed in the user's checkout, untouched), the pool doors, datasets and every `.gb2ds` / `.gb3ds` export (write-once exports of pinned training cut files), the working directories of the sustained, overlap, anchors and bench runs, the `node_modules` copies, the test binaries (rebuilt by the tools that use them) |
+| Untouched | the user's checkout and its untracked folders, the canonical data, A01–A04C's datasets and compressed archives, the Strategy Lab release worktrees and live state, every earlier job cache, acceptance pin and handoff |
+| Final | no extra checkout folder once the worktree is removed; the free space after the removal is recorded in the A04D checkpoint |
+
+Rebuild: `RUN_COMMANDS.md` (`verify-acceptance.sh --rebuild --device` VERIFIED on the merged `main` commit,
+`results/final-main/verify-acceptance.txt`). No Strategy Lab deployment was needed or made: no file of the application or
+its evaluator changed behaviour (E7, E9).

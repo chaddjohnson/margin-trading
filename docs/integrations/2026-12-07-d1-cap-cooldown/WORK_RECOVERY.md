@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-08T02:47:05Z (clock, UTC). **Status: INCOMPLETE** (the engineering part of MSD1 assignment 04D; brief
+- **Updated:** 2026-12-08T02:57:02Z (clock, UTC). **Status: COMPLETE** (engineering; the worktree removal and the merge of `main` into the study branch are recorded in the study checkpoint) (the engineering part of MSD1 assignment 04D; brief
   `research/multi-security-d1-pool/assignment04d/brief/BRIEF.md` on the study branch, sha256 `b82dc63e…`, §3; contract
   `research/multi-security-d1-pool/assignment04d/FEATURE_CONTRACT.md` sha256 `b07dbc5c…`, frozen and pushed at `d59c8e34`
   before any implementation). The study's own checkpoint is `research/multi-security-d1-pool/RESEARCH_RECOVERY.md` on
@@ -41,12 +41,14 @@
   (source commit `7f2e5649`, record commit `e3f2cdfc`); out-of-band pin
   `~/.local/share/margin-trading-gpu/acceptance-pins/acceptance-gpu-phase14-76ff80fd.json` (0444, pins.jsonl entry
   2026-12-08T02:40:28Z). Post-record tooling `68c7c6e5` (live gate `--cooldown`).
-- **Post-record checks** (`docs/integrations/2026-12-07-d1-cap-cooldown/scripts/post-record.sh <sha> research/gpu-phase14/results/post-record`,
-  started 02:40Z): record-in-force tests 122/122; verify-acceptance --rebuild --device VERIFIED; 13 live gates OPEN (5 with
-  cooldown domains); 2 refusals exit 3; the sandboxed npm suite RUNNING at the time of this update (unit
-  `gpup14-npm-test-post-*`). Docs drafted (uncommitted at this update): REPORT, VERIFICATION, RUN_COMMANDS, bench-tables.py,
-  CLAUDE.md, docs/gpu README / D1_POOLS / FEATURE_MATRIX.
-- **Next:** finish the post-record suite; commit docs and evidence; preserve archives
-  (`scripts/preserve-archives.sh ~/.local/share/margin-trading-gpu/evidence/gpu-phase14`); push the feature branch; `--no-ff`
-  merge into `main`, verify there (`results/final-main/`), fast-forward push; merge `main` into the study branch; remove the
-  worktree.
+- **Post-record checks** (`scripts/post-record.sh`, 02:40Z–02:53Z, `research/gpu-phase14/results/post-record/`): record-in-force
+  tests 122/122; verify-acceptance --rebuild --device VERIFIED; 13 live gates OPEN (5 with cooldown domains, eligible symbols
+  only); 2 refusals exit 3; the sandboxed suite 2,063 tests, 0 unexpected (not a full-suite pass). Docs commit `5d8fd7c0`.
+- **Archives preserved** 2026-12-08T02:54Z: `~/.local/share/margin-trading-gpu/evidence/gpu-phase14/` (jobs `e308624b…`,
+  raw-large `a2565250…`, 539 files restore-verified, gb14, README; read-only).
+- **Merged:** feature pushed `5d8fd7c0`; `--no-ff` merge `9b97ae1b` on `main` (tree = the feature tree), verified there
+  (`results/final-main/`: VERIFIED, 122/122, 3 gates open, preflight PASS), pushed fast-forward `808c4690..9b97ae1b`
+  (ls-remote equal). Trial merge into the study branch clean (0 study files changed).
+- **Next (on the study branch):** merge `main` into `research/multi-security-d1-pool`, `seal-protect --check`, copy gb14 into
+  the main checkout's `research/gpu-phase14/build/`, remove this worktree (`git worktree remove`), record it in
+  `research/multi-security-d1-pool/RESEARCH_RECOVERY.md`.
