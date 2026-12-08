@@ -2,10 +2,10 @@
 
 ## Top screen (SD01 — security discovery 01: systematic local raw-price recovery discovery)
 
-- **Updated:** 2026-12-08T21:45:51Z (clock, UTC). **Status: INCOMPLETE** — S2–S4 complete (pilot, full extraction 67 doors, analysis 5
-  configurations, causality check 0 mismatches, determinism 33/33 identical, extraction rerun identical); next S5 reports and
-  charts. Brief `security-discovery01/brief/BRIEF.md` (sha256 `0b56bd6c5f4802264264803858a99f62690cdf92c9048db55ba840bf10dfb8ed`,
-  99 lines, read in full). **Nothing is running.** Free disk 254.56 GiB.
+- **Updated:** 2026-12-08T22:00:26Z (clock, UTC). **Status: INCOMPLETE** — S0–S5 complete (deliverables written; final checks 17/17
+  PASS); S6 delivery in progress (commit, push, ZIP). Brief `security-discovery01/brief/BRIEF.md` (sha256
+  `0b56bd6c5f4802264264803858a99f62690cdf92c9048db55ba840bf10dfb8ed`, 99 lines, read in full). **Nothing is running.** Free
+  disk 254.54 GiB.
 - **Freeze:** `security-discovery01/results/protocol-freeze.json` sha256 `2388ddeb43592884150a727f20821ae6b9398fa1523f5286d871ac8547533af2`
   (0444, `results/seals.jsonl`), code digest `3acb79d0…`; PROTOCOL.md 1.0.0, adoption (standard 5.0.0, scope diagnostic,
   preflight PASS), inputs/DOORS.json (67 doors), inventory (67 ANALYZE / 2 EXCLUDED / 14 BLOCKED / 10 DUPLICATE). Tests 7/7 TS +
@@ -25,12 +25,22 @@
   openings, last New York date 2024-12-31, latest row 2025-01-01T00:59Z = 2024-12-31 19:59 ET; COPX 0); S4 analysis complete
   (10.9 s; results/ 30 MB; candidates proposed 20, reserve 4, review 1); checks: results/checks/causality.json (5 symbols,
   9,645 outcomes, 0 mismatches), determinism.json (33 identical), extraction-determinism.txt. S5 reports/charts next.
-- **Rerun semantics:** extraction and analysis are deterministic and idempotent (overwrite the same files); rerun only if
-  inputs change (they must not: freeze). Do NOT re-freeze (freeze.py refuses).
-- **Pending disclosure (AM1, to write):** events on the first eligible session (detector armed at i = L while already
-  breached, e.g. DE 2016-03-31) — frozen rule kept; exploratory sensitivity in the report. R-H clusters events in uptrend
-  years (GDX: 2016 and 2020 only).
-- **Next command:** write `tools/multi-security-d1-pool/sd01/report.py` and `charts.py`; then REPORT/SUMMARY/NEXT/VERIFY.
+- **Deliverables (security-discovery01/):** SUMMARY, REPORT, RANKINGS (complete numbered list of 67), PROTOCOL (frozen),
+  AMENDMENTS (AM1 first-session events disclosure + exploratory sensitivity; AM2 post-freeze presentation tools; AM3 process
+  disclosures), VERIFY, NEXT (owner decisions D1–D9, SD02 scope), RUN_COMMANDS, DATA_BOUNDARY_AUDIT, MANIFEST.json,
+  CHECKSUMS.sha256, STANDARD_ADOPTION, inputs/DOORS.json, results/ (inventory, data, grid, events, streams, liquidity,
+  complementarity, scores, annual, analysis, pools, checks), charts/ (26 SVG + INDEX.md), evidence/ (start, runlogs, final).
+  Tools `tools/multi-security-d1-pool/sd01/` (build_inputs, extract.ts, sd01, run, report, charts, manifest, final_checks,
+  freeze, write_adoption, bundle.sh; tests). Study `ROADMAP.md` updated with the SD01 brief's decisions.
+- **Headline:** proposed for SD02/SD03 review (20): IBB, IGV, DE, MSFT, QQQ, XLY, GDX, SMH, XME, XLB, XHB, IJR, VGT, XBI, IWF,
+  XLV, KRE, KBE, XLK, TSLA; reserve ITB, MTUM, XRT, XLP; liquidity review IYT (#1 by score). Reference six: DE 4, GDX 9,
+  VGT 16, ITB 27, DIS 35, IYT 1 (REVIEW). Liquidity 52/12/3 (CLEAR FAIL KIE, VOOG, EDV). Sparse events (median 10 baseline
+  episodes), synchronized pullbacks, 2020/2022 loss years, median rank range 24.
+- **Final evidence:** tests 7/7 + 25/25, tsc 0, eslint 0, preflight PASS, seal-protect 0 differences, acceptance VERIFIED,
+  final_checks 17/17, storage monitor OK. 0 official GPU evaluations; CPU ≈ 4 min.
+- **Next command:** `python3 -I -B tools/multi-security-d1-pool/sd01/manifest.py $PWD`, commit, `git push origin
+  research/multi-security-d1-pool` (unsandboxed), then `tools/multi-security-d1-pool/sd01/bundle.sh <empty dir> <commit>`;
+  copy the ZIP to `security-discovery01/bundle/`, record it here, commit and push.
 - **Guards:** validation 2025-01-01 → 2026-10-23 sealed; no FULL door files (MSFT-FULL/TSLA-FULL never opened); no row after a
   pin; do not rerun or modify any A01–A04D sealed record; never merge into `main`; stop after the SD01 handoff.
 
