@@ -1,0 +1,74 @@
+{
+ "campaign": "MSD1-SD02 expanded security discovery (acquisition, extraction, analysis, checks, charts, handoff)",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 273028055040,
+   "availableGiB": 254.28,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 154.28,
+   "peakGiB": 2.3,
+   "projectedRemainingGiB": 251.98,
+   "availableInodes": 66378192,
+   "peakFiles": 0,
+   "items": [
+    {
+     "name": "minute tails (discovery vintage, git-ignored)",
+     "bytes": 600000000,
+     "GiB": 0.559,
+     "basis": "70 symbols x ~27 sessions x <= 960 bars x ~60 B = 109 MB, x5 margin (incl. daily JSON 50 x 2 x 2,750 bars x 130 B = 36 MB)",
+     "path": "research/multi-security-d1-pool/security-discovery02/cache/data"
+    },
+    {
+     "name": "handoff ZIP + two fresh extractions",
+     "bytes": 600000000,
+     "GiB": 0.559,
+     "basis": "3 x committed deliverables (<= 200 MB)",
+     "path": "research/multi-security-d1-pool/security-discovery02/bundle"
+    },
+    {
+     "name": "scratch: bridge rerun + determinism rerun",
+     "bytes": 500000000,
+     "GiB": 0.466,
+     "basis": "measured bridge scratch 30 MB + one copy of results (above)",
+     "path": "research/multi-security-d1-pool/security-discovery02/cache/scratch"
+    },
+    {
+     "name": "results (gz grids, events, streams, matrices, scores)",
+     "bytes": 400000000,
+     "GiB": 0.373,
+     "basis": "SD01 measured 30 MB for 67 symbols / 5 configs (3.3 MB per gz grid); SD02 9 full gz grids x ~7 MB + 18 central configs + 39 matrices = ~120 MB, x3 margin",
+     "path": "research/multi-security-d1-pool/security-discovery02/results"
+    },
+    {
+     "name": "daily tables (cache/daily, git-ignored)",
+     "bytes": 200000000,
+     "GiB": 0.186,
+     "basis": "SD01 measured 360-430 KB per symbol through 2024; x1.25 for 2026 x 108 symbols = 58 MB, x3 margin",
+     "path": "research/multi-security-d1-pool/security-discovery02/cache/daily"
+    },
+    {
+     "name": "charts (SVG)",
+     "bytes": 150000000,
+     "GiB": 0.14,
+     "basis": "bounded: <= 120 SVG text files of <= 1 MB",
+     "path": "research/multi-security-d1-pool/security-discovery02/charts"
+    },
+    {
+     "name": "logs and evidence",
+     "bytes": 20000000,
+     "GiB": 0.019,
+     "basis": "text logs",
+     "path": "research/multi-security-d1-pool/security-discovery02/evidence"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}

@@ -1,4 +1,35 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD01 COMPLETE (security discovery 01); A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD02 INCOMPLETE (security discovery 02, in progress); SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (SD02 — expanded security discovery and recurring-recovery detection)
+
+- **Updated:** 2026-12-09T12:27:43Z (clock, UTC; `ls` shows local CET times). **Status: INCOMPLETE** — S0 start checks and S1 complete:
+  **freeze 1 sealed** `security-discovery02/results/protocol-freeze.json` sha256
+  `890a2e28bb06a09d81012799a0dbb6be934367845a15575d76c1719a2e49d6e3` (2026-12-09T12:27:23Z; codeDigest `8dfaa25f…`):
+  PROTOCOL 1.0.0, adoption (5.0.0 diagnostic; DP1 charts, DP2 full-history discovery, DP3 risk policy, DP4 no dataPins;
+  preflight PASS), universe 108 ANALYZE (70 MINUTE-LOCAL + 38 DAILY-ALPACA), calendar, storage plan PASS, bridge gate PASS
+  (SD01 rerun 33/33; legacy cells 0 mismatches), tests 31/31, tsc 0, eslint 0. Incident: SD01's final_checks.py rewrote
+  SD01 `evidence/final/final-checks.json` at the start check; restored from Git (sha256 a182498e… = HEAD); copy kept in
+  `security-discovery02/evidence/start/` (to be disclosed as AM1). Next: commit freeze 1 → S2 acquisition (snapshot
+  session, canonical pins, minute tails, daily) → manifest → freeze 2.
+  Brief `security-discovery02/brief/BRIEF.md` (sha256
+  `cae5bb3a96d3423dbac6b1150be3b9656109f4f412976fc73feb717038be2e6c`, 149 lines / 38,186 bytes, read in full incl. §8
+  "Stop after SD02 handoff and Gate D1 recommendations."). **Nothing is running.**
+- **Scope:** SD02A–SD02C only (three detectors R-H/HYS/APR, expanded universe, full available history 2016 → latest completed
+  session for raw-price discovery only). Zero official GPU evaluations; no D1/pool backtests; no strategy optimization; no
+  SD03. COPX excluded (never opened); no crypto/leveraged/inverse; cooldown OFF/excluded; A04E cancelled.
+- **Environment:** branch `research/multi-security-d1-pool`, HEAD `1b46cdfc` (= origin); `origin/main` `256b8d3f` (contains
+  `1081c4d4`) already merged; acceptance `76ff80fd…` VERIFIED (`security-discovery02/evidence/start/verify-acceptance.txt`;
+  attempt 1 failed only because a truncated pin was passed, kept); seal-protect exit 0 (1,673 protected, 0 content
+  differences); SD01 ZIP sha256 `873051cf…` and 176 checksums verified; SD01 final_checks ALL PASS. Disk 255 GiB free.
+- **Data access policy (SD02 discovery, read-only):** canonical minute files read only as snapshot byte-prefix pins
+  (never written, never appended); tails and new names acquired from Alpaca SIP (existing provider; credentials from the
+  git-ignored `.env`, never printed; owner granted access in-session 2026-12-09) into `security-discovery02/cache/data/`
+  (git-ignored discovery vintage). Plumbing check (QQQ daily 2016-01-04..08) logged in `evidence/start/plumbing-requests.jsonl`.
+- **Next step:** write inventory/universe (metadata only), SD02 tools + synthetic tests, protocol; reproduce the SD01
+  legacy outputs (bridge gate); then freeze 1 (protocol, code, universe, rules) → acquisition → freeze 2 (data manifest)
+  → pilot → full analysis → checks → reports → ZIP → commit/push.
+- **Guards:** never modify SD01 or any earlier sealed record; never append to/overwrite canonical `data/<SYM>/data.csv`;
+  no reserved-window strategy backtest; no official GPU job; never merge into `main`.
 
 ## Top screen (SD01 — security discovery 01: systematic local raw-price recovery discovery)
 
