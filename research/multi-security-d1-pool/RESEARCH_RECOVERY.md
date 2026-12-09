@@ -13,9 +13,19 @@
   2026-12-08 (determined 12:27:54Z = 07:27 ET); 70 canonical pins (68 end 2026-10-30, GDX/VGT 2026-12-01); 70/70 minute
   tails ok (task `bnxd2xear` finished exit 0; 46 MB); 38 daily + 12 overlap names raw+split 100/100 ok (22 + 6.9 MB);
   0 unavailable. **Freeze 2 sealed** `results/data-freeze.json` sha256 `cf728f051d3508515d2310de16cf718ab4df32e62d771038cb45e06892c8b2dd`
-  (12:32:35Z). Post-freeze presentation tool `tools/multi-security-d1-pool/sd02/charts.py` written (not yet run; record
-  as a presentation amendment). Next: commit freeze 2 → extract.ts extract (70) → daily.py build (38) → daily.py overlap
-  → pilot (AGG, DE, AAPL) → full analyze → bridge → causality → candidates/minute check → reports.
+  (12:32:35Z), committed `bd51680c`. **S3 analysis done** (2026-12-09T12:40:05Z): extract 70 (209 s; all end 2026-12-08; tail overlap
+  0 differing; GDXJ/OIH start 2016-05-02 → SHORT), daily build 38, overlap comparable (median 0 bps, p99 14–15 bps, splits =
+  ledger; turnover scale 1.0787), pilot AGG/DE/AAPL 2.7 s, full analyze 124 s (85 MB results), bridge decomposition (prefix
+  identity 67/67), causality PASS (81 checks, 601,248 outcomes). Groups MAIN 102 / SHORT 4 (GDXJ, OIH, PAVE, XLC) /
+  NONCOMPARABLE 2 (QUAL, MTUM QBLOCK: 4:1 split 2026-11-05 missing from the ledger → plan exploratory amendment).
+  Minute check DONE (task `bfbl54kgg` exit 0; 1,580 windows; 8/8 CLEAR PASS minute-verified); candidates final
+  (A-core DE EWT SMH GDX NVDA SOXX IBB AMD EWA XLB QQQ XME; A-ext VGT EWU VIG; B IGV XLK SLV XLV GOOGL; reserve 10; review
+  liquidity IYT IHI SCHG VPU); determinism 89/89 identical (2026-12-09T12:52:04Z); AM1–AM3 appended; AM3 exploratory QUAL≈41 MTUM≈30.
+  **Deliverables written** (2026-12-09T12:58:36Z): SUMMARY, REPORT, RANKINGS, CANDIDATES, NEXT, VERIFY, DATA_BOUNDARY_AUDIT,
+  RUN_COMMANDS (sources in `report-src/`, tables from `report.py`), 41 SVG charts + `charts/INDEX.md`, ROADMAP updated,
+  MANIFEST.json + CHECKSUMS.sha256 (344 files); final checks 24/24 PASS; end-state acceptance VERIFIED, seal-protect 0 diffs,
+  preflight PASS, tests 31/31, tsc/eslint 0. **Nothing running.** Next: commit deliverables → push → `bundle.sh` →
+  commit ZIP + checkpoint → push → verify remote.
   Brief `security-discovery02/brief/BRIEF.md` (sha256
   `cae5bb3a96d3423dbac6b1150be3b9656109f4f412976fc73feb717038be2e6c`, 149 lines / 38,186 bytes, read in full incl. §8
   "Stop after SD02 handoff and Gate D1 recommendations."). **Nothing is running.**
