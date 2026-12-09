@@ -2,7 +2,8 @@
 
 This is the repository's standing procedure for keeping long, multi-stage work recoverable across context compaction,
 interruptions and new sessions. It is imported by the root `CLAUDE.md`, so it applies to every Claude Code session in
-this checkout without being pasted again.
+this checkout without being pasted again. Nothing in it depends on the size of the context window, on how often
+compaction happens or on any warning before it.
 
 **Scope.** Any substantial, multi-step task: research studies, optimisation runs, builds, data migrations, long code
 edits or refactors that span many files or more than one sitting. Short answers, single-file fixes and other trivial
@@ -71,10 +72,11 @@ next command. Everything else follows below it, in this order (omit sections tha
 
 ### 2.2 Continuous checkpoints
 
-- Update the checkpoint after **every significant milestone**, not only when context is running out. For research
-  that means at least: protocol commitment or freeze, data ingestion/validation, each implementation gate (tests,
-  parity, reviews), each optimisation or search round, every sealed selection, each full evaluation, and the final
-  audit. For other work: after each completed phase, migration step or batch of edits that would be costly to redo.
+- Update the checkpoint after **every significant milestone**, as it happens, never deferred to a sign that the context
+  is filling (compaction usually comes without one). For research that means at least: protocol commitment or freeze,
+  data ingestion/validation, each implementation gate (tests, parity, reviews), each optimisation or search round,
+  every sealed selection, each full evaluation, and the final audit. For other work: after each completed phase,
+  migration step or batch of edits that would be costly to redo.
 - **Write it to disk, then verify it:** reread the file, and recompute the hashes it quotes (`shasum -a 256 <file>`)
   for the records written in that milestone. A checkpoint quoting a hash that was never recomputed is not verified.
 - Include the items in §1: stage status, exact commands with working directory and runtime, immutable record hashes,
@@ -82,21 +84,27 @@ next command. Everything else follows below it, in this order (omit sections tha
   artifacts are on disk versus only in memory, and the do-not-rerun and next-step guards. For research, also the
   hypotheses under test, rejected paths with their reasons, candidate IDs, parameter/seed budgets and test status.
 - Take every timestamp from the clock (`date -u`), never estimate one; say which time zone file listings use.
-- Anything a later stage depends on — review reports, prepared patches, the exact text of commands and their
-  arguments — goes into the task directory, not only into the conversation or a session scratch directory that a new
-  session may not have. Write commands in full; an elided argument cannot be executed after a recovery.
+- Anything a later stage depends on — review reports and reviewer findings with their disposition, decisions with
+  their reasons, prepared patches, the exact text of commands and their arguments — goes into the task directory
+  **when it is produced**, not only into the conversation or a session scratch directory that a new session may not
+  have. Write commands in full; an elided argument cannot be executed after a recovery.
+- Record a background process in the checkpoint (§1 item 6) as soon as its launch is verified, and its end when it is
+  observed, so a recovery can find a live process from the files alone.
 - Keep sensitive values out of it.
 
-### 2.3 Near a full context
+### 2.3 Extra refreshes in long sessions
 
-- If a reliable context-utilisation figure is visible to Claude and it reaches roughly **90%**, or the interface warns
-  that the context is nearly full, or before starting another large stage in an already-long session: **refresh and
-  verify the checkpoint first.** When utilisation cannot be measured, refresh it before lengthy tool sequences and
-  whenever a long operation finishes.
+- Automatic compaction starts at the host's threshold (the user's `/autocompact` setting), which can sit well below the
+  model's context window and can change; Claude usually gets no warning. §2.2 is therefore the safeguard, and no step
+  waits for a utilisation figure.
+- Also **refresh and verify the checkpoint** before starting another large stage or a lengthy tool sequence, whenever
+  a long operation finishes, and if the interface does warn that compaction is near.
 - Do not invent a utilisation percentage, do not claim to monitor the interface, and do not poll undocumented context
-  interfaces. Compaction can happen earlier than any threshold, which is why §2.2 checkpoints at milestones.
+  interfaces.
 
-### 2.4 Before compaction
+### 2.4 If compaction looks imminent
+
+Compaction usually gives no notice, so this section only adds to §2.2, never replaces it.
 
 - If the current bounded operation can be finished safely and quickly, finish it and seal its results. Otherwise
   record the still-running command, its process and task identifiers, durable log paths and how to recover it.
@@ -109,8 +117,10 @@ next command. Everything else follows below it, in this order (omit sections tha
 - Claude may be unable to start `/compact` itself (desktop, IDE and remote hosts differ). Rely on automatic
   compaction: do not pause work or ask the user to compact manually merely because the context seems full; keep the
   checkpoint current instead (the user may still compact at any time).
-- Never claim that compaction happened, promise to prevent it, or assume a 90% signal will be seen.
-- Do not disable automatic compaction or block it with a hook to preserve context.
+- Never claim that compaction happened, promise to prevent it, or assume that any warning or threshold signal will be
+  seen.
+- Do not disable automatic compaction, change its threshold or block it with a hook to preserve context. The procedure
+  is the same whether compaction comes once in a task or many times; each time, §2.6 applies.
 
 ### 2.6 After compaction, an interruption or a new session
 
