@@ -9,8 +9,13 @@
   preflight PASS), universe 108 ANALYZE (70 MINUTE-LOCAL + 38 DAILY-ALPACA), calendar, storage plan PASS, bridge gate PASS
   (SD01 rerun 33/33; legacy cells 0 mismatches), tests 31/31, tsc 0, eslint 0. Incident: SD01's final_checks.py rewrote
   SD01 `evidence/final/final-checks.json` at the start check; restored from Git (sha256 a182498e… = HEAD); copy kept in
-  `security-discovery02/evidence/start/` (to be disclosed as AM1). Next: commit freeze 1 → S2 acquisition (snapshot
-  session, canonical pins, minute tails, daily) → manifest → freeze 2.
+  `security-discovery02/evidence/start/` (to be disclosed as AM1). Freeze 1 committed `1dd13b15` (2026-12-09T12:27:49Z). **S2 acquisition complete** (2026-12-09T12:32:45Z): snapshot session
+  2026-12-08 (determined 12:27:54Z = 07:27 ET); 70 canonical pins (68 end 2026-10-30, GDX/VGT 2026-12-01); 70/70 minute
+  tails ok (task `bnxd2xear` finished exit 0; 46 MB); 38 daily + 12 overlap names raw+split 100/100 ok (22 + 6.9 MB);
+  0 unavailable. **Freeze 2 sealed** `results/data-freeze.json` sha256 `cf728f051d3508515d2310de16cf718ab4df32e62d771038cb45e06892c8b2dd`
+  (12:32:35Z). Post-freeze presentation tool `tools/multi-security-d1-pool/sd02/charts.py` written (not yet run; record
+  as a presentation amendment). Next: commit freeze 2 → extract.ts extract (70) → daily.py build (38) → daily.py overlap
+  → pilot (AGG, DE, AAPL) → full analyze → bridge → causality → candidates/minute check → reports.
   Brief `security-discovery02/brief/BRIEF.md` (sha256
   `cae5bb3a96d3423dbac6b1150be3b9656109f4f412976fc73feb717038be2e6c`, 149 lines / 38,186 bytes, read in full incl. §8
   "Stop after SD02 handoff and Gate D1 recommendations."). **Nothing is running.**
