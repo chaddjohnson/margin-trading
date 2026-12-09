@@ -20,6 +20,11 @@
   RUN_COMMANDS (+ as run), AMENDMENTS (I1); study ROADMAP updated (owner decision row 2026-12-09 SD03; Gate D1 resolved; SD03
   stopped); tools `tools/multi-security-d1-pool/sd03/` (data, replay, analyze [prepared, never run], write_adoption, jobzstd,
   bundle).
+- **Delivery (2026-12-09T14:56:14Z):** stop-deliverables commit `dcc5e16e80f9e61e4307e2371df8b50921f3c6b2`, pushed (`git ls-remote`
+  equal). **Handoff ZIP** `/home/chad/projects/margin-trading/research/multi-security-d1-pool/security-discovery03/bundle/multi-security-d1-pool-sd03-handoff.zip`,
+  284,193 bytes, sha256 `1a19800d2a8419ffb254239b724098ffb696d65717179aeeae911ab75f10e308`, built 2026-12-09T14:56:05Z from
+  `dcc5e16e` by `tools/multi-security-d1-pool/sd03/bundle.sh` (119 files; IDENTITY/EXCLUSIONS/CHECKSUMS; `unzip -t` clean;
+  checksums verified on two fresh extractions). Free disk 251 GiB (never below the 120 GiB warning). No unit running.
 - **Next (needs the owner):** choose P1/P2/P3/P4 (`security-discovery03/NEXT.md` §2–§3). On approval: AM1 (allocation
   constants, quoting the owner), sealed code amendment, a new sizing record, then `chains/sd03.sh fold C19` (RUN_COMMANDS.md).
 - **Guards:** do not rerun the freeze, pilot or sizing (sealed); no read of prices after 2024-12-31; never write canonical
