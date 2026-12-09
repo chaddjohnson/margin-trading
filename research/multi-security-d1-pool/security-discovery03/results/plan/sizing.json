@@ -1,0 +1,110 @@
+{
+ "stage": "sizing",
+ "protocol": "MSD1-SD03 1.0.0",
+ "rule": "the largest refinement lane count L in {8, 6, 4, 3} whose projected campaign (pilot included; one replicate round expected; qualification at 90 % of the shortlist bound; slices) stays within 165,000,000 requested evaluations and 30 GPU-job hours (75 % of the hard ceilings 220,000,000 / 40 h); none fits → STOP with a proposal",
+ "pilots": [
+  {
+   "symbol": "DE",
+   "door": "D19",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/DE-D19.json",
+   "sha256": "52e28c04a80b925062937438b0f6e8bf50472b43cd8d875c88410e978dd63103"
+  },
+  {
+   "symbol": "DE",
+   "door": "D24",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/DE-D24.json",
+   "sha256": "bca083cb1c959eac447a6818ea008adf8d7b3cba95c9e0133a5dbd2fec058188"
+  },
+  {
+   "symbol": "ITB",
+   "door": "D19",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/ITB-D19.json",
+   "sha256": "65af57f3fc22a36cc5742a77b164e542f469e0a66ab2e2aada0e6610ffb49d9a"
+  },
+  {
+   "symbol": "ITB",
+   "door": "D24",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/ITB-D24.json",
+   "sha256": "ce4b5b3e5979d7d684738b9e4467ca018760f1d1492a5bf165a9811ffb98a2e3"
+  }
+ ],
+ "measured": {
+  "D19": {
+   "requestedPerSecond": 1133.2346069973173,
+   "broadPerLane": 15863
+  },
+  "D24": {
+   "requestedPerSecond": 704.7163377657686,
+   "broadPerLane": 16248.555555555555
+  },
+  "pilotJobs": 4,
+  "wallTotal": 768.9000000000001,
+  "workTotal": 747.768
+ },
+ "decision": {
+  "refineLanes": null,
+  "stop": "no allocation fits the planning bounds: the study stops with a proposal (brief §4)"
+ },
+ "rates": {
+  "D19": {
+   "requestedPerSecond": 1133.2346069973173
+  },
+  "D21": {
+   "requestedPerSecond": 910.8879122178569
+  },
+  "D23": {
+   "requestedPerSecond": 762.4718194430046
+  },
+  "D24": {
+   "requestedPerSecond": 704.7163377657686
+  }
+ },
+ "jobOverheadSeconds": 5.2830000000000155,
+ "perLane": {
+  "D19": {
+   "broad": 15863
+  },
+  "D21": {
+   "broad": 16017.773891538596
+  },
+  "D23": {
+   "broad": 16171.321851263026
+  },
+  "D24": {
+   "broad": 16248.555555555555
+  }
+ },
+ "refinePerBroadLane": 3.05,
+ "used": {
+  "gpuJobHours": 0.21358333333333335,
+  "requested": 648031,
+  "unpaired": []
+ },
+ "projections": [
+  {
+   "L": 8,
+   "requested": 171788342,
+   "gpuJobHours": 56.4,
+   "fits": false
+  },
+  {
+   "L": 6,
+   "requested": 144974260,
+   "gpuJobHours": 47.61,
+   "fits": false
+  },
+  {
+   "L": 4,
+   "requested": 118160178,
+   "gpuJobHours": 38.83,
+   "fits": false
+  },
+  {
+   "L": 3,
+   "requested": 104753137,
+   "gpuJobHours": 34.44,
+   "fits": false
+  }
+ ],
+ "finished": "2026-12-09T14:50:02.416Z"
+}
