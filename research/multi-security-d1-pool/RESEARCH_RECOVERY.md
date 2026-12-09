@@ -1,50 +1,43 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD02 INCOMPLETE (security discovery 02, in progress); SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD02 COMPLETE (security discovery 02); SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (SD02 — expanded security discovery and recurring-recovery detection)
 
-- **Updated:** 2026-12-09T12:27:43Z (clock, UTC; `ls` shows local CET times). **Status: INCOMPLETE** — S0 start checks and S1 complete:
-  **freeze 1 sealed** `security-discovery02/results/protocol-freeze.json` sha256
-  `890a2e28bb06a09d81012799a0dbb6be934367845a15575d76c1719a2e49d6e3` (2026-12-09T12:27:23Z; codeDigest `8dfaa25f…`):
-  PROTOCOL 1.0.0, adoption (5.0.0 diagnostic; DP1 charts, DP2 full-history discovery, DP3 risk policy, DP4 no dataPins;
-  preflight PASS), universe 108 ANALYZE (70 MINUTE-LOCAL + 38 DAILY-ALPACA), calendar, storage plan PASS, bridge gate PASS
-  (SD01 rerun 33/33; legacy cells 0 mismatches), tests 31/31, tsc 0, eslint 0. Incident: SD01's final_checks.py rewrote
-  SD01 `evidence/final/final-checks.json` at the start check; restored from Git (sha256 a182498e… = HEAD); copy kept in
-  `security-discovery02/evidence/start/` (to be disclosed as AM1). Freeze 1 committed `1dd13b15` (2026-12-09T12:27:49Z). **S2 acquisition complete** (2026-12-09T12:32:45Z): snapshot session
-  2026-12-08 (determined 12:27:54Z = 07:27 ET); 70 canonical pins (68 end 2026-10-30, GDX/VGT 2026-12-01); 70/70 minute
-  tails ok (task `bnxd2xear` finished exit 0; 46 MB); 38 daily + 12 overlap names raw+split 100/100 ok (22 + 6.9 MB);
-  0 unavailable. **Freeze 2 sealed** `results/data-freeze.json` sha256 `cf728f051d3508515d2310de16cf718ab4df32e62d771038cb45e06892c8b2dd`
-  (12:32:35Z), committed `bd51680c`. **S3 analysis done** (2026-12-09T12:40:05Z): extract 70 (209 s; all end 2026-12-08; tail overlap
-  0 differing; GDXJ/OIH start 2016-05-02 → SHORT), daily build 38, overlap comparable (median 0 bps, p99 14–15 bps, splits =
-  ledger; turnover scale 1.0787), pilot AGG/DE/AAPL 2.7 s, full analyze 124 s (85 MB results), bridge decomposition (prefix
-  identity 67/67), causality PASS (81 checks, 601,248 outcomes). Groups MAIN 102 / SHORT 4 (GDXJ, OIH, PAVE, XLC) /
-  NONCOMPARABLE 2 (QUAL, MTUM QBLOCK: 4:1 split 2026-11-05 missing from the ledger → plan exploratory amendment).
-  Minute check DONE (task `bfbl54kgg` exit 0; 1,580 windows; 8/8 CLEAR PASS minute-verified); candidates final
-  (A-core DE EWT SMH GDX NVDA SOXX IBB AMD EWA XLB QQQ XME; A-ext VGT EWU VIG; B IGV XLK SLV XLV GOOGL; reserve 10; review
-  liquidity IYT IHI SCHG VPU); determinism 89/89 identical (2026-12-09T12:52:04Z); AM1–AM3 appended; AM3 exploratory QUAL≈41 MTUM≈30.
-  **Deliverables written** (2026-12-09T12:58:36Z): SUMMARY, REPORT, RANKINGS, CANDIDATES, NEXT, VERIFY, DATA_BOUNDARY_AUDIT,
-  RUN_COMMANDS (sources in `report-src/`, tables from `report.py`), 41 SVG charts + `charts/INDEX.md`, ROADMAP updated,
-  MANIFEST.json + CHECKSUMS.sha256 (344 files); final checks 24/24 PASS; end-state acceptance VERIFIED, seal-protect 0 diffs,
-  preflight PASS, tests 31/31, tsc/eslint 0. **Nothing running.** Next: commit deliverables → push → `bundle.sh` →
-  commit ZIP + checkpoint → push → verify remote.
-  Brief `security-discovery02/brief/BRIEF.md` (sha256
-  `cae5bb3a96d3423dbac6b1150be3b9656109f4f412976fc73feb717038be2e6c`, 149 lines / 38,186 bytes, read in full incl. §8
-  "Stop after SD02 handoff and Gate D1 recommendations."). **Nothing is running.**
-- **Scope:** SD02A–SD02C only (three detectors R-H/HYS/APR, expanded universe, full available history 2016 → latest completed
-  session for raw-price discovery only). Zero official GPU evaluations; no D1/pool backtests; no strategy optimization; no
-  SD03. COPX excluded (never opened); no crypto/leveraged/inverse; cooldown OFF/excluded; A04E cancelled.
-- **Environment:** branch `research/multi-security-d1-pool`, HEAD `1b46cdfc` (= origin); `origin/main` `256b8d3f` (contains
-  `1081c4d4`) already merged; acceptance `76ff80fd…` VERIFIED (`security-discovery02/evidence/start/verify-acceptance.txt`;
-  attempt 1 failed only because a truncated pin was passed, kept); seal-protect exit 0 (1,673 protected, 0 content
-  differences); SD01 ZIP sha256 `873051cf…` and 176 checksums verified; SD01 final_checks ALL PASS. Disk 255 GiB free.
-- **Data access policy (SD02 discovery, read-only):** canonical minute files read only as snapshot byte-prefix pins
-  (never written, never appended); tails and new names acquired from Alpaca SIP (existing provider; credentials from the
-  git-ignored `.env`, never printed; owner granted access in-session 2026-12-09) into `security-discovery02/cache/data/`
-  (git-ignored discovery vintage). Plumbing check (QQQ daily 2016-01-04..08) logged in `evidence/start/plumbing-requests.jsonl`.
-- **Next step:** write inventory/universe (metadata only), SD02 tools + synthetic tests, protocol; reproduce the SD01
-  legacy outputs (bridge gate); then freeze 1 (protocol, code, universe, rules) → acquisition → freeze 2 (data manifest)
-  → pilot → full analysis → checks → reports → ZIP → commit/push.
-- **Guards:** never modify SD01 or any earlier sealed record; never append to/overwrite canonical `data/<SYM>/data.csv`;
-  no reserved-window strategy backtest; no official GPU job; never merge into `main`.
+- **Updated:** 2026-12-09T13:00:18Z (clock, UTC). **Status: COMPLETE** — SD02A–C (three frozen detectors R-H/HYS/APR with the
+  initial-crossing rule; 108 analyzed names over 2016-01-04 → 2026-12-08; complete rankings; Gate D1 proposal; handoff).
+  Brief `security-discovery02/brief/BRIEF.md` (sha256 `cae5bb3a96d3423dbac6b1150be3b9656109f4f412976fc73feb717038be2e6c`,
+  149 lines, read in full). **Nothing is running.** Free disk 254 GiB (start 255; never below the warning).
+- **Delivery:** deliverables commit `8ab3f8c99d5b6c9f7eabea8073718b31b0d6dbdc` + bundle-script fix `ae8c0e15179e152a3e3ac544f5d6a30807ffc234`
+  (both pushed; `git ls-remote` equal). **Handoff ZIP**
+  `/home/chad/projects/margin-trading/research/multi-security-d1-pool/security-discovery02/bundle/multi-security-d1-pool-sd02-handoff.zip`,
+  37,247,646 bytes, sha256 `dc5ff5d16e9d6f742109f07078d2b5e156d5434b45fadf129bdf5099fa6bc86e`, built 2026-12-09T12:59:46Z from
+  `ae8c0e15` (IDENTITY remote = `ae8c0e15`) by `tools/multi-security-d1-pool/sd02/bundle.sh`: 401 files (51.5 MB unpacked),
+  IDENTITY/EXCLUSIONS/CHECKSUMS; `unzip -t` clean; checksums verified on two fresh extractions (the six L20/L120 grids are
+  omitted from the ZIP for size, listed in EXCLUSIONS, committed in Git). The bundle commit (ZIP + this checkpoint) follows.
+- **Freezes:** freeze 1 `security-discovery02/results/protocol-freeze.json` `890a2e28bb06a09d81012799a0dbb6be934367845a15575d76c1719a2e49d6e3`
+  (commit `1dd13b15`, before any SD02 acquisition/scoring); freeze 2 `results/data-freeze.json`
+  `cf728f051d3508515d2310de16cf718ab4df32e62d771038cb45e06892c8b2dd` (commit `bd51680c`, before numerical scoring). PROTOCOL 1.0.0;
+  adoption 5.0.0 diagnostic (DP1 charts, DP2 full-history discovery, DP3 risk policy, DP4 no dataPins); AMENDMENTS AM1
+  (SD01 evidence file rewritten by a start check, restored), AM2 (post-freeze presentation tools), AM3 (exploratory
+  QUAL/MTUM split).
+- **Deliverables (security-discovery02/):** SUMMARY, REPORT, RANKINGS, CANDIDATES, NEXT (Gate D1), VERIFY,
+  DATA_BOUNDARY_AUDIT, RUN_COMMANDS, PROTOCOL, AMENDMENTS, STANDARD_ADOPTION, MANIFEST.json, CHECKSUMS.sha256, inputs/
+  (UNIVERSE, calendar, DATA_MANIFEST, DATA_MANIFEST_MINUTECHECK, staging pins), results/, charts/ (41 SVG + INDEX),
+  report-src/, evidence/. Tools `tools/multi-security-d1-pool/sd02/`. Study `ROADMAP.md` updated (SD02 decisions).
+- **Headline:** MAIN 102 / SHORT 4 / NONCOMPARABLE 2. Consolidated top: DE, CIBR (liquidity FAIL), EWT, SMH, GDX, NVDA, SOXX,
+  IBB, AMD, EWA. Proposed Tier A-core DE EWT SMH GDX NVDA SOXX IBB AMD EWA XLB QQQ XME; A-ext VGT EWU VIG; B IGV XLK SLV XLV
+  GOOGL; reserve 10; review IYT IHI SCHG VPU (+ divergent CIBR EZA KIE PICK XLF EWW IYT IHI MSFT). References: DE #1, GDX #5,
+  VGT #17, IYT #34 REVIEW, ITB #60, DIS #90. R-H most productive per occupied day; APR most total proxy net and successful
+  recurring entries; HYS decay-driven rearms weak. 2025–2026 now discovery-informed.
+- **Final evidence:** final checks 24/24; bridge gate PASS; prefix identity 67/67; causality 81/81 (601,248 outcomes);
+  determinism 89/89; tests 31/31; tsc 0; eslint 0; preflight PASS; acceptance VERIFIED; seal-protect 0 differences.
+  0 official GPU evaluations; 0 strategy backtests; CPU ≈ 8.3 min.
+- **Next command:** none (complete). Re-verify: `sha256sum -c research/multi-security-d1-pool/security-discovery02/CHECKSUMS.sha256`;
+  `python3 -I -B tools/multi-security-d1-pool/sd02/final_checks.py $PWD`. **Stop here:** Gate D1 (owner) → SD03 needs a
+  brief; decisions in `security-discovery02/NEXT.md` §2.
+- **Guards:** never re-freeze SD02 (freeze.py refuses); never modify SD01 or earlier sealed records; never write canonical
+  `data/<SYM>/data.csv`; the 2025–2026 window is discovery-informed (no pristine-holdout claim); no SD03/A05 without a brief;
+  never merge into `main`. Git-ignored SD02 data: `security-discovery02/cache/` (discovery vintage v20261209, daily tables,
+  scratch) — hashes in `inputs/DATA_MANIFEST*.json` and `MANIFEST.json`.
 
 ## Top screen (SD01 — security discovery 01: systematic local raw-price recovery discovery)
 
