@@ -64,7 +64,7 @@ unzip -l "$OUT/$NAME.zip" | grep -Eiq '\.(zst|sqlite)$|/data/[A-Z]+/data\.csv|\.
 for n in 1 2; do
   ( cd "$OUT" && rm -rf "check$n" && mkdir "check$n" && unzip -q "$NAME.zip" -d "check$n" && cd "check$n/$NAME" && \
     sha256sum -c --quiet CHECKSUMS.sha256 && \
-    missing=$(sha256sum -c "$A/CHECKSUMS.sha256" 2>/dev/null | grep -v ": OK$" | sed "s/: FAILED open or read$//" | sort) && \
+    missing=$( { sha256sum -c "$A/CHECKSUMS.sha256" 2>/dev/null || true; } | { grep -v ": OK$" || true; } | sed "s/: FAILED open or read$//" | sort) && \
     [ "$missing" = "$(printf "%s\n" $XGRIDS | sort)" ] ) || { echo "CHECKSUM FAILURE (extraction $n)"; exit 1; }
   rm -rf "$OUT/check$n"
 done
