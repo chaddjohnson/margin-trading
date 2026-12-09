@@ -1,28 +1,29 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 INCOMPLETE (standalone D1 optimization, non-technology universe); SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 STOPPED WITH A PROPOSAL (standalone D1 optimization, non-technology universe; owner decision pending); SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (SD03 — comparable standalone D1 optimization, non-technology universe)
 
-- **Updated:** 2026-12-09T14:36:12Z (clock, UTC). **Status: INCOMPLETE** — stage R2 (protocol written, pre-freeze commit; no official
-  evaluation yet). Brief `security-discovery03/brief/BRIEF.md` (sha256 `60291f6bdd50d41f20574afbcdf36db14118c68f79ef632fc32f621e818a7a25`,
-  76 lines, read in full). Branch `research/multi-security-d1-pool` (main `256b8d3f` merged; re-verified by fetch). **Nothing is running.**
-- **Authority:** `security-discovery03/PROTOCOL.md` MSD1-SD03 1.0.0; `STANDARD_ADOPTION.json` (standard 5.0.0 read in full
-  2026-12-09T14:29:40Z, adopted 2026-12-09T14:35:11Z, scope continuation, DP1–DP4, AD1–AD7); AMENDMENTS (none);
-  preflight PASS; acceptance Phase 14 `76ff80fd…` VERIFIED; entrypoint audit []; seal-protect 0 differences.
-- **Done (R0/R1):** EWA import (`f3a339f0…`, evidence/data/); door pins `data/DOOR_PINS.json` (88/88); liquidity
-  `results/data/liquidity.json` (all 11 CLEAR PASS at every cutoff). Code `src/multi-security-d1-pool-sd03/` (context, space,
-  search, lanes, fitness, budget, adapter, qualify, select, records, doors, jobs, stages, main) and
-  `tools/multi-security-d1-pool/sd03/` (data.ts, replay.ts, write_adoption.py, jobzstd_sd03.py, archive_digest.ts); chain
-  `security-discovery03/chains/sd03.sh`; tests 13/13 pass, 0 fail, 0 skip; tsc clean; eslint 0 errors.
-- **Stage table:** R2 freeze (`$OFF freeze`, then commit) → R3 pilot (`chains/sd03.sh pilot`: DE/ITB × D19/D24 R901 + `size`;
-  sealed results/pilot/*.json, results/plan/sizing.json) → R4 folds C19/C21/C23 (`sd03.sh fold <C>`: 11 symbol jobs → select →
-  11 slice jobs → CPU replays → slices; each commits) → R5 `sd03.sh chains` → R6 `sd03.sh fold C24` → R7 reports, ZIP, push.
-  Resume: the chain is idempotent (sealed steps skipped; an existing job without its record resumes with --resume).
-- **Ceilings:** 220 M requested evaluations AND 40 GPU-job hours, pilot included (results/ledger.jsonl); sizing plans ≤ 165 M /
-  ≤ 30 h; none fits → STOP with a proposal. Disk reserve 100 GiB, warning 120 GiB.
-- **Next command:** commit (code, protocol, adoption, data pins, liquidity), then
-  `GPU_POLICY_PURPOSE=official-optimization $OFF freeze` (RUN_COMMANDS.md) and commit the freeze.
-- **Guards:** no read of prices after 2024-12-31; never write canonical files (EWA import done); never modify SD02 or earlier
-  sealed records; no SD04/A05; never merge into main; one book per configuration; do not edit `chains/sd03.sh` while it runs.
+- **Updated:** 2026-12-09T14:55:43Z (clock, UTC). **Status: STOPPED at the frozen sizing gate with a proposal** (brief §4; `AMENDMENTS.md`
+  I1). The task is complete as a stop: deliverables written, committed and pushed (delivery below). **Nothing is running.**
+  Brief `security-discovery03/brief/BRIEF.md` sha256 `60291f6b…` (76 lines, read in full). Branch `research/multi-security-d1-pool`.
+- **Authority:** `PROTOCOL.md` 1.0.0 sha256 `e40d0fb87e8c74f6653953a5afc5e127feebfbcd1c4a7a9e6be185d8641654e9`;
+  `STANDARD_ADOPTION.json` `b11e7ff8…` (standard 5.0.0 read 2026-12-09T14:29:40Z, adopted 14:35:11Z; continuation); freeze
+  `results/protocol-freeze.json` `226742144bda4f55785b549ab089926d48b946d17cfa95172ea036bdf3677820` (code digest 260d2156…);
+  AMENDMENTS: none; incident I1 (the stop). Preflight PASS; acceptance Phase 14 `76ff80fd…` VERIFIED; entrypoints [];
+  seal-protect 0 differences; tests 13/13.
+- **Stages:** R0 readiness/data ✔ (EWA import `f3a339f0…`; door pins 88/88 `b3d62ac4…`; liquidity 11/11 CLEAR PASS `3e6e39a8…`);
+  R1 code ✔ (`3aa68d9d`); R2 freeze ✔ (`0eed4471`); R3 pilot ✔ (DE/ITB × D19/D24 R901, `321525d7`) + sizing ✔ (`720f3885`,
+  `results/plan/sizing.json` `e0544074…`: L=8 56.4 h … L=3 34.4 h / 104.8 M; none ≤ 165 M AND 30 h → **STOP**); R4–R7 not
+  started (no fold job, no selection, no slice, no chain). Accounting: 4 jobs, 0.2136 GPU-job hours, 648,031 requested
+  (643,742 fresh, 4,289 hits); 0 failed; archives zstd-compressed with full restore checks (`storage/JOB_ACTIONS.jsonl`).
+- **Deliverables:** SUMMARY, REPORT, NEXT (proposal P1 recommended: 6 broad replicates, L=3, 29.8–32.1 h; P2 L=3 34.4–36.7 h;
+  P3 50 h ceiling L=4; P4 stop), RANKINGS (universe, SD02 ranks, eligibility; D1 ranks pending), VERIFY, DATA_BOUNDARY_AUDIT,
+  RUN_COMMANDS (+ as run), AMENDMENTS (I1); study ROADMAP updated (owner decision row 2026-12-09 SD03; Gate D1 resolved; SD03
+  stopped); tools `tools/multi-security-d1-pool/sd03/` (data, replay, analyze [prepared, never run], write_adoption, jobzstd,
+  bundle).
+- **Next (needs the owner):** choose P1/P2/P3/P4 (`security-discovery03/NEXT.md` §2–§3). On approval: AM1 (allocation
+  constants, quoting the owner), sealed code amendment, a new sizing record, then `chains/sd03.sh fold C19` (RUN_COMMANDS.md).
+- **Guards:** do not rerun the freeze, pilot or sizing (sealed); no read of prices after 2024-12-31; never write canonical
+  files; never modify SD02 or earlier sealed records; no SD04/A05; never merge into main; one book per configuration.
 
 ## Top screen (SD02 — expanded security discovery and recurring-recovery detection)
 

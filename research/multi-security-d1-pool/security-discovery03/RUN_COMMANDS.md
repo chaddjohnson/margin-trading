@@ -49,3 +49,15 @@ tools/multi-security-d1-pool/launch.sh msd1sd03-chain-C24 $LG/chain-C24.log.txt 
 Single steps: `GPU_POLICY_PURPOSE=official-optimization $OFF symbol --cutoff C19 --symbol DE [--resume]`, `… select --cutoff C19`,
 `… slice --cutoff C19 --symbol DE [--resume]`, `… slices --cutoff C19`, `… status`, `… verify`;
 `GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/sd03/replay.ts replay --cutoff C19 --symbol DE`.
+
+## As run (2026-12-09)
+
+- The freeze ran at 14:36Z and was committed as `0eed4471`.
+- Unit `msd1sd03-chain-pilot` ran `chains/sd03.sh pilot` from 14:36:26Z to 14:50:02Z. It ran four pilot jobs, compressed each at close, committed `321525d7`, ran `size`, and committed `720f3885`.
+- The sizing decision was **STOP** (`AMENDMENTS.md` I1). The fold chains were **not** launched.
+- Continuation after the owner's decision (`NEXT.md` §2):
+  1. Record AM1 (allocation constants, quoting the owner's agreement).
+  2. Seal it with `$OFF code-amendment --id A1 --why "<…>"` and commit.
+  3. Run the sizing again under the amended rule as a new sealed record. The original `results/plan/sizing.json` stays.
+  4. Launch the `fold C19` chain line above.
+- Verification and handoff: `tools/multi-security-d1-pool/sd03/bundle.sh <empty scratch dir> <commit>`, then `sha256sum -c CHECKSUMS.sha256` inside the study directory.
