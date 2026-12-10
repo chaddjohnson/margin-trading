@@ -1,0 +1,234 @@
+{
+ "kind": "gpu-backend official attestation",
+ "study": "research/multi-security-d1-pool",
+ "runId": "sd03-C19-XLV-slice",
+ "purpose": "official-optimization",
+ "t": "2026-12-10T12:41:07.668Z",
+ "host": "apollo",
+ "runtime": {
+  "node": "v24.21.0",
+  "v8": "13.6.233.17-node.53",
+  "maglev": "disabled",
+  "execArgv": [
+   "--no-maglev",
+   "--expose-gc",
+   "--experimental-transform-types",
+   "--disable-warning=ExperimentalWarning",
+   "--max-old-space-size=12288"
+  ]
+ },
+ "device": {
+  "uuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4",
+  "name": "NVIDIA GeForce RTX 5090",
+  "driver": 13020,
+  "runtime": 13020,
+  "cc": "12.0",
+  "smiUuid": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4"
+ },
+ "binary": {
+  "path": "research/gpu-phase14/build/gb14",
+  "sha256": "3bdfc8bdd709088770cf4bdac38699a1dea7a628781c1204d57da9934067cf4c"
+ },
+ "compat": {
+  "digest": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86",
+  "serverDigest": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86"
+ },
+ "source": {
+  "head": "87ef2d3f25d55f76eab7de742ed94c099bd58d22",
+  "acceptedRevision": "7f2e56496e13750f3d30da58af4b5eb99100d627",
+  "pinnedFiles": 163,
+  "clean": true
+ },
+ "acceptance": {
+  "status": "ACCEPTED",
+  "file": "config/gpu-backend/acceptance.json",
+  "sha256": "76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87",
+  "skippedForTest": false
+ },
+ "domain": {
+  "name": "D1-only pool tp1-157c5d4d506d586a (1 books: D1:XLV) domain 0b8cd1b17c4d5937",
+  "features": [
+   "D1_BOOK",
+   "RC_CONTROLS",
+   "NEXT_OPEN",
+   "SLIPPAGE",
+   "ARM_START",
+   "POOL",
+   "POOL_FUND_FROM",
+   "POOL_ENABLED",
+   "POOL_WHOLE_SHARES",
+   "POOL_BLACKOUTS",
+   "POOL_PERIODS",
+   "POOL_DETAIL",
+   "RISK_METRICS",
+   "D1_EMERGENCY",
+   "D1_POOL",
+   "D1_HOLD_CAP"
+  ],
+  "growthStructures": 0,
+  "d1Structures": 378
+ },
+ "supported": "f0fffffffff",
+ "smoke": {
+  "ok": true,
+  "sum": 1635.3944173366574,
+  "mix": "4842b073ba50f7fd"
+ },
+ "memory": {
+  "freeBytes": 32183681024,
+  "plannedBytes": 6254755840
+ },
+ "dataset": {
+  "door": "XLV-D21",
+  "sessions": 1511,
+  "sha256": "f056314f243a1a6ecaa2107dbe5a8895c098d277b3d1e5f9e0138000b7822db5",
+  "dataSha256": {
+   "XLV": "71d2d6d480b0f069c6ec493e42279da27946f14da5330326b235067f8eb293f7"
+  }
+ },
+ "pool": {
+  "topology": "tp1-157c5d4d506d586a",
+  "books": 1,
+  "symbols": [
+   "XLV"
+  ],
+  "domainHash": "0b8cd1b17c4d5937ba45c2d1c68a7e04de19a6baa51dafe6ce8ca637b6dac984",
+  "capability": "{\"kind\":\"d1-only shared-capital pool\",\"maxBooks\":5,\"sizes\":[1,2,3,4,5],\"emergency\":[\"off\",\"fixed\",\"search\"],\"topologyVersion\":1,\"candidateVersion\":1,\"protocolVersion\":8,\"datasetVersion\":3,\"holdCap\":{\"kind\":\"unconditional maximum hold\",\"version\":1,\"minDays\":1,\"maxDays\":3650,\"modes\":[\"off\",\"fixed\",\"search\"],\"topologies\":\"d1-only pools\"},\"capCooldown\":{\"kind\":\"post-cap reentry cooldown\",\"version\":1,\"minSessions\":1,\"maxSessions\":252,\"unit\":\"exchange trading sessions\",\"trigger\":\"funded unconditional maximum hold exit\",\"modes\":[\"off\",\"fixed\",\"search\"],\"requires\":\"holdCap\",\"topologies\":\"d1-only pools\"}}"
+ },
+ "hostPath": {
+  "mode": "parallel",
+  "workers": 8,
+  "doorDigest": "4f925258370f52d1a12724711439e62a4d1a4a03dd94148054ff4c7a1269523d"
+ },
+ "parity": {
+  "subjects": 28,
+  "identical": 28,
+  "keys": [
+   "PP:0",
+   "PP:1",
+   "PP:2",
+   "PP:3",
+   "PP:4",
+   "PP:5",
+   "PP:6",
+   "PP:7",
+   "PP:8",
+   "PP:9",
+   "PP:10",
+   "PP:11",
+   "PP:12",
+   "PP:13",
+   "PP:14",
+   "PP:15",
+   "PP:16",
+   "PP:17",
+   "PP:18",
+   "PP:19",
+   "PP:20",
+   "PP:21",
+   "PP:22",
+   "PP:23",
+   "PP:24",
+   "PP:25",
+   "PP:26",
+   "PP:27"
+  ],
+  "hostPath": "parallel"
+ },
+ "job": {
+  "id": "research/multi-security-d1-pool/sd03-C19-XLV-slice",
+  "name": "sd03-C19-XLV-slice",
+  "instance": "dc6d8aabcdf802c1",
+  "resumed": false,
+  "definitionSha256": "8d1a12a20e02eaa9b4a8498479a44daa69ec4665d089557c5e0eaf27609cdc37",
+  "datasetCache": "shared",
+  "cacheDir": "research/multi-security-d1-pool/security-discovery03/cache/datasets"
+ },
+ "checks": [
+  {
+   "name": "purpose",
+   "ok": true,
+   "detail": "official-optimization"
+  },
+  {
+   "name": "runtime",
+   "ok": true,
+   "detail": "Node v24.21.0, V8 13.6.233.17-node.53, Maglev disabled (--no-maglev)"
+  },
+  {
+   "name": "acceptance",
+   "ok": true,
+   "detail": "ACCEPTED (research/gpu-phase14, 2026-12-08T02:39:11.014Z)"
+  },
+  {
+   "name": "pins",
+   "ok": true,
+   "detail": "163 pinned files re-hashed independently"
+  },
+  {
+   "name": "source",
+   "ok": true,
+   "detail": "HEAD 87ef2d3f25d5, accepted revision 7f2e56496e13"
+  },
+  {
+   "name": "job",
+   "ok": true,
+   "detail": "research/multi-security-d1-pool/sd03-C19-XLV-slice (new, instance dc6d8aabcdf802c1, dataset cache shared)"
+  },
+  {
+   "name": "binary",
+   "ok": true,
+   "detail": "/home/chad/projects/margin-trading/research/gpu-phase14/build/gb14"
+  },
+  {
+   "name": "compat",
+   "ok": true,
+   "detail": "server and working tree 21bd42724585f39b"
+  },
+  {
+   "name": "device",
+   "ok": true,
+   "detail": "GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4 (= nvidia-smi)"
+  },
+  {
+   "name": "no-test-hooks",
+   "ok": true,
+   "detail": "none enabled"
+  },
+  {
+   "name": "accepted-device",
+   "ok": true,
+   "detail": "the accepted device"
+  },
+  {
+   "name": "capability",
+   "ok": true,
+   "detail": "16 reachable features, all implemented"
+  },
+  {
+   "name": "topology",
+   "ok": true,
+   "detail": "a D1-only pool of 1 books (tp1-157c5d4d506d586a), accepted"
+  },
+  {
+   "name": "smoke",
+   "ok": true,
+   "detail": "1635.3944173366574/4842b073ba50f7fd = the CPU's expectation"
+  },
+  {
+   "name": "memory",
+   "ok": true,
+   "detail": "free VRAM 32183681024 ≥ planned batch 6254755840 + 1 GiB headroom"
+  },
+  {
+   "name": "host-path",
+   "ok": true,
+   "detail": "8 worker threads, door digest 4f925258370f52d1"
+  },
+  {
+   "name": "parity",
+   "ok": true,
+   "detail": "28 of 28 precommitted parity subjects identical to the canonical CPU engine"
+  }
+ ]
+}

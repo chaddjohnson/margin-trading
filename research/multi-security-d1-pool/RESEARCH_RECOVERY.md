@@ -1,21 +1,33 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) IN PROGRESS — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) IN PROGRESS (fold C21 running) — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (SD03 continuation — owner approved P1; AM1) — INCOMPLETE
 
-- **Updated:** 2026-12-10T09:46:25Z (clock, UTC). **Status: INCOMPLETE — recovery verified, AM1 implementation starting.** Continuation brief
-  (owner upload, 114 lines, read in full): "MSD1-SD03 continuation — owner approval of P1 (AM1)"; owner's words: "I’ll go with
-  your recommendations". Authorizes P1 only: 6 broad replicates/cell (54 base + ≤ 18 round lanes), ≤ 2 rounds, L = 3, all 11
-  symbols × 4 cutoffs, hard ceilings 40 h / 220 M unchanged (pilot included), planning bound 165 M + a GPU-hour bound that
-  accommodates the documented 32.1 h worst case at one-decimal precision. P2/P3 not authorized. Stop at Gate D2.
-- **Recovery check (2026-12-10T09:46:25Z):** HEAD = origin = `51648924`; nothing running (no msd1sd03 unit; GPU idle); protocol `e40d0fb8…`,
-  freeze `22674214…`, sizing STOP `e0544074…`, acceptance `76ff80fd…`, handoff ZIP `1a19800d…` all re-hashed equal; ledger 4
-  complete pilot jobs, 0.213583 h, 648,031 requested (4,289 hits); seal-protect 0 content differences; verify-acceptance
-  VERIFIED; preflight PASS (retained pinned standard 5.0.0, re-read in full 2026-12-10T09:45:30Z); entrypoints []; 252 GiB free.
-  P1 projection reproduced from the sealed pilot rates: 1 round 90.63 M / 29.81 h; 2 rounds 97.69 M / 32.12 h.
-- **Next:** AM1 text + minimal code (budget.ts replicates.base 6; AM1 sizing rule, new sealed `results/plan/sizing-AM1.json`)
-  + tests → commit → `code-amendment --id A1` → commit → `size --amendment AM1` → commit → `fold C19` chain.
-- **Guards:** original `results/plan/sizing.json`, freeze, pilot, PROTOCOL.md stay byte-identical; no row after 2024-12-31;
-  no P2/P3; no SD04; never merge into main; one job at a time.
+- **Updated:** 2026-12-10T12:43:43Z (clock, UTC). **Status: INCOMPLETE — R4 fold C19 COMPLETE; fold C21 launching.** Continuation brief
+  `security-discovery03/brief/CONTINUATION_P1_AM1.md` (sha256 `9ec7387d…`, 114 lines, read in full); owner's words "I’ll go
+  with your recommendations" = P1 only (6 broad replicates/cell, ≤ 2 rounds, L = 3; 11 symbols × 4 cutoffs; hard ceilings
+  40 h / 220 M incl. pilot; planning bound 165 M and 32.1 h at one decimal). Stop at Gate D2.
+- **Authority:** PROTOCOL.md 1.0.0 `e40d0fb8…` (unchanged); freeze `22674214…` (code `260d2156…`); AMENDMENTS head **AM1**
+  (+ incident I1); code amendment **A1** `results/amendments/A1.json` sha256 `eae79878…` (code `260d2156…` → `a3a3baa4…`,
+  sealed 09:50:22Z); sizing in force **`results/plan/sizing-AM1.json` sha256 `bc4aacb3ca4e340d6395dbdab71b4813a3df9461876d282bdb6520bd5f9a6340`**
+  (L = 3; 1 round 90,631,648 req / 29.81 h; 2 rounds 97,692,392 / 32.12 h; reserve 7.88 h = 19.7 %); original
+  `results/plan/sizing.json` `e0544074…` (STOP) unchanged. Standard 5.0.0 retained (re-read 2026-12-10T09:45:30Z).
+- **Commits:** AM1 code/docs `aaa69f1b`; A1 seal `9956fb93`; AM1 sizing `fdca81f5`; C19 chain commits through `5413eab4` (C19 aggregated slice record).
+- **Gates before the first search (all PASS):** tests am1 10/10 + sd03 13/13 = 23/23; tsc 0 errors; eslint 0 errors (6
+  warnings); preflight PASS; verify-acceptance VERIFIED; entrypoints []; seal-protect 0 content differences; `verify` 8/8 seals;
+  storage plan PASS (`storage/AM1_ESTIMATE.json`, `AM1_PLAN.json`: peak 78.4 GiB → 173 GiB remaining).
+- **C19 COMPLETE (2026-12-10T12:43:43Z):** the chain ended cleanly at 12:42:13Z ("chain fold C19 complete"). `results/slices/C19.json` is sealed 0444.
+  `verify` 120/120 seals ok. Ledger: 26 jobs, all complete and paired. 11 symbol jobs 2.4566 h / 21,159,531 requested;
+  11 slices 0.0253 h / 21,414. No replicate round fired (all `results/rounds/C19/*-1.json` `fired: false`). Cumulative 2.6954 h /
+  21,828,976 requested, pilot included. Reprojection `security-discovery03/evidence/budget/REPROJECTIONS.md`: worst case ≈ 28.7 h /
+  94.9 M ≤ 40 h / 220 M, so continue. Disk 249 GiB free.
+- **Running:** unit `msd1sd03-chain-C21` (bash `chains/sd03.sh fold C21`, log `security-discovery03/cache/logs/chain-C21.log.txt`).
+  Finished cleanly iff the log ends "chain fold C21 complete" and `results/slices/C21.json` is sealed.
+- **Resume:** if the chain dies, check `systemctl --user list-units 'msd1sd03*'`, then relaunch the same `fold C21` line
+  (idempotent). Never edit `chains/sd03.sh` while it runs.
+- **Next:** after C21 completes: verify, reproject (budget), launch `fold C23`; then `chains`; `fold C24`; analyze.ts;
+  reports; Gate D2.
+- **Guards:** never rerun the freeze, pilot, original sizing, A1 or AM1 sizing; no row after 2024-12-31; no P2/P3; no SD04;
+  never merge into main; one official job at a time.
 
 ## Top screen (SD03 — comparable standalone D1 optimization, non-technology universe)
 
