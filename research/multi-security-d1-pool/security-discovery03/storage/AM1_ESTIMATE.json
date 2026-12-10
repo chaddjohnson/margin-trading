@@ -1,0 +1,18 @@
+{
+  "campaign": "MSD1-SD03 continuation under AM1 (P1): 44 symbol jobs + 33 slice jobs, one job at a time, compress at close",
+  "reserveGiB": {"/": 100},
+  "warnGiB": {"/": 120},
+  "inodeReserve": 100000,
+  "items": [
+    {"name": "one job's raw archive in flight at its frozen worst-case bound", "path": "research/multi-security-d1-pool/security-discovery03/cache/jobs", "bytes": "23.2GiB",
+     "basis": "symbolBound(3) = 9,832,350 requested x 2,530 B (measured pilot max 2,264 B per fresh row, DE-D24 405,327,872 B / 181,046 fresh; +12 %)", "files": 10},
+    {"name": "the zstd restore-test copy of that archive at close", "path": "/home/chad/projects/margin-trading/.cache/msd1-sd03-restore", "bytes": "23.2GiB",
+     "basis": "jobzstd_sd03.py restores into a scratch copy before removing the original (same size as the raw archive)", "files": 2},
+    {"name": "compressed archives of every campaign job", "path": "research/multi-security-d1-pool/security-discovery03/cache/jobs", "bytes": "25GiB",
+     "basis": "AM1 worst-case projection 97.7 M requested x 2,530 B x 0.10 (measured zstd ratio 0.090-0.094) = 24.7 GB, rounded up", "files": 400},
+    {"name": "shared pool-dataset exports (11 symbols x 4 doors) and job state/logs", "path": "research/multi-security-d1-pool/security-discovery03/cache/datasets", "bytes": "4GiB",
+     "basis": "measured 115 MiB for 2 symbols x 2 doors (≈ 29 MiB each) -> 44 x 29 MiB = 1.3 GiB, x 3 for job state, attestations and logs", "files": 2000},
+    {"name": "sealed results (JSON records, lot rows)", "path": "research/multi-security-d1-pool/security-discovery03/results", "bytes": "3GiB",
+     "basis": "A01 analogous records < 1 GiB; x 3 margin", "files": 3000}
+  ]
+}

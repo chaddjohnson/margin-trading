@@ -1,0 +1,60 @@
+{
+ "campaign": "MSD1-SD03 continuation under AM1 (P1): 44 symbol jobs + 33 slice jobs, one job at a time, compress at close",
+ "unknownItems": [],
+ "filesystems": [
+  {
+   "mount": "/",
+   "device": 66309,
+   "availableBytes": 270272491520,
+   "availableGiB": 251.71,
+   "rootReservedGiB": 51.22,
+   "reserveGiB": 100.0,
+   "warnGiB": 120.0,
+   "nominalMaxAdditionalGiB": 151.71,
+   "peakGiB": 78.4,
+   "projectedRemainingGiB": 173.31,
+   "availableInodes": 66369077,
+   "peakFiles": 5412,
+   "items": [
+    {
+     "name": "compressed archives of every campaign job",
+     "bytes": 26843545600,
+     "GiB": 25.0,
+     "basis": "AM1 worst-case projection 97.7 M requested x 2,530 B x 0.10 (measured zstd ratio 0.090-0.094) = 24.7 GB, rounded up",
+     "path": "research/multi-security-d1-pool/security-discovery03/cache/jobs"
+    },
+    {
+     "name": "one job's raw archive in flight at its frozen worst-case bound",
+     "bytes": 24910810316,
+     "GiB": 23.2,
+     "basis": "symbolBound(3) = 9,832,350 requested x 2,530 B (measured pilot max 2,264 B per fresh row, DE-D24 405,327,872 B / 181,046 fresh; +12 %)",
+     "path": "research/multi-security-d1-pool/security-discovery03/cache/jobs"
+    },
+    {
+     "name": "the zstd restore-test copy of that archive at close",
+     "bytes": 24910810316,
+     "GiB": 23.2,
+     "basis": "jobzstd_sd03.py restores into a scratch copy before removing the original (same size as the raw archive)",
+     "path": "/home/chad/projects/margin-trading/.cache/msd1-sd03-restore"
+    },
+    {
+     "name": "shared pool-dataset exports (11 symbols x 4 doors) and job state/logs",
+     "bytes": 4294967296,
+     "GiB": 4.0,
+     "basis": "measured 115 MiB for 2 symbols x 2 doors (\u2248 29 MiB each) -> 44 x 29 MiB = 1.3 GiB, x 3 for job state, attestations and logs",
+     "path": "research/multi-security-d1-pool/security-discovery03/cache/datasets"
+    },
+    {
+     "name": "sealed results (JSON records, lot rows)",
+     "bytes": 3221225472,
+     "GiB": 3.0,
+     "basis": "A01 analogous records < 1 GiB; x 3 margin",
+     "path": "research/multi-security-d1-pool/security-discovery03/results"
+    }
+   ]
+  }
+ ],
+ "reasons": [],
+ "warnings": [],
+ "verdict": "PASS"
+}
