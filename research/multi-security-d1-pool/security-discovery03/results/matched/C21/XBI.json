@@ -1,0 +1,8564 @@
+{
+ "stage": "matched references (report-only)",
+ "protocol": "MSD1-SD03 1.0.0",
+ "cutoff": "C21",
+ "symbol": "XBI",
+ "rule": "PROTOCOL.md §10.4: each bank pick whose cap or emergency is ON, re-qualified (Q1–Q6, the same draws) with each active feature OFF and with both OFF; an identical configuration already qualified at this cutoff is reused; never a selection, ranking or bank input",
+ "job": "research/multi-security-d1-pool/sd03-C21-XBI",
+ "attestation": "research/multi-security-d1-pool/results/gpu-attestations/sd03-C21-XBI-2026-12-10T15-20-43-871Z.json",
+ "backend": "gpu:GPU-ae5f222c-8bf8-6bf0-db01-db53dc9229f4:3bdfc8bdd7090887:21bd42724585f39b",
+ "head": "e98be13188c7a73276b66477c8ff695e000cd1f3",
+ "pairs": [
+  {
+   "pick": "XBI:C21/D/refine/D.D0/R101#2 robust",
+   "role": "robust-leader",
+   "tag": "cap OFF",
+   "label": "XBI:C21/D/refine/D.D0/R101#2 robust ~cap OFF",
+   "id": "rc1-53a3746817f5d925",
+   "reusedFrom": null
+  },
+  {
+   "pick": "XBI:C21/D/broad/D.C0/R106#2 robust",
+   "role": "frequent-recovery",
+   "tag": "cap OFF",
+   "label": "XBI:C21/D/broad/D.C0/R106#2 robust ~cap OFF",
+   "id": "rc1-81b084667eef8a85",
+   "reusedFrom": null
+  },
+  {
+   "pick": "XBI:C21/D/refine/D.D1/R101#3 balanced",
+   "role": "extended-recovery",
+   "tag": "cap OFF",
+   "label": "XBI:C21/D/refine/D.D1/R101#3 balanced ~cap OFF",
+   "id": "rc2-f55777c9d3dd918d",
+   "reusedFrom": null
+  },
+  {
+   "pick": "XBI:C21/D/refine/D.C0/R102#3 balanced",
+   "role": "lower-risk",
+   "tag": "cap OFF",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap OFF",
+   "id": "rc1-4786b61837d5c086.e1",
+   "reusedFrom": null
+  },
+  {
+   "pick": "XBI:C21/D/refine/D.C0/R102#3 balanced",
+   "role": "lower-risk",
+   "tag": "emergency OFF",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~emergency OFF",
+   "id": "rc1-4786b61837d5c086.h10",
+   "reusedFrom": null
+  },
+  {
+   "pick": "XBI:C21/D/refine/D.C0/R102#3 balanced",
+   "role": "lower-risk",
+   "tag": "cap and emergency OFF",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap and emergency OFF",
+   "id": "rc1-4786b61837d5c086",
+   "reusedFrom": null
+  }
+ ],
+ "evidence": [
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/refine/D.D0/R101#2 robust ~cap OFF",
+   "cell": "D.D0",
+   "d1Structure": "D0",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": true,
+   "activation": "n",
+   "controlPattern": "n|h:off|e0",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc1-53a3746817f5d925",
+   "activeInputs": 11,
+   "boundary": [
+    "D1.targetPercentChange=300",
+    "D1.maximumHoldDays=3",
+    "ctl.d=30"
+   ],
+   "cap": null,
+   "emergency": false,
+   "plainPhenotype": false,
+   "laneCell": "D.D0",
+   "arm": "D",
+   "lane": "C21/D/refine/D.D0/R101",
+   "stage": "refine",
+   "pick": "matched cap OFF",
+   "replicate": 101,
+   "cfg": {
+    "cell": "D.D0",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 300,
+      "trailingBuyPercentage": 14,
+      "trailingStopPercentage": 136,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 68,
+      "intradayLossBuffer": 16,
+      "pullback": 156,
+      "continuationWindow": 134
+     }
+    },
+    "controls": {
+     "version": 1,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 30
+       },
+       "hold": {
+        "mode": "adaptive",
+        "extendedHoldDays": 32,
+        "progressTenths": 120
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": null,
+     "em": false
+    }
+   },
+   "centre": {
+    "id": "dp1-48be7f685d8790b6",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 70631.32,
+    "realized": 70631.32,
+    "unrealized": 0,
+    "dd": 33303.65,
+    "ddPeakT": 1577210220,
+    "ddTroughT": 1584555960,
+    "ddRecoveryT": 1586871240,
+    "ddDaily": 30692.76,
+    "lots": 8,
+    "wins": 3,
+    "losses": 5,
+    "partials": 0,
+    "lossSum": -15574.63,
+    "worstLoss": -8700.1,
+    "largestWin": 56472.71,
+    "interest": 16424.66,
+    "costs": 843.55,
+    "sessionsHeld": 384,
+    "peakPrincipal": 100000,
+    "peakValue": 186975.34,
+    "years": {
+     "2016": 0,
+     "2017": 0,
+     "2018": 6501.35,
+     "2019": 35921.73,
+     "2020": 30512.01,
+     "2021": -2303.78
+    },
+    "periods": [],
+    "topEpisode": 56158.4,
+    "topEpisodeShare": 0.7951,
+    "episodes": 4,
+    "signature": "a6875aa575593002",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 12403.759863070687,
+     "bankedDdLiquidation": 12452.644933296595,
+     "principalLossMarked": 8700.097560178461,
+     "principalLossLiquidation": 8700.097560178461
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 8,
+      "wins": 3,
+      "losses": 5,
+      "booked": 70631.32,
+      "principalDays": 54500000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 8,
+      "granted": 8,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 8,
+      "wins": 3,
+      "losses": 5,
+      "booked": 70631.32,
+      "principalDays": 54500000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 8,
+      "granted": 8,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 8,
+      "net": 70631.32,
+      "dd": 33303.65,
+      "first": "2018-12-20"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 8,
+      "protective": 2,
+      "protectiveGap": 1,
+      "entryDay": 0,
+      "maximumHold": 2,
+      "adaptive": 4,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": null,
+     "cap": null
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 70631.32,
+    "realized": 70631.32,
+    "unrealized": 0,
+    "conservativeNet": 70631.32,
+    "openLot": null,
+    "openShare": 0,
+    "occupancy": 0.2541363335539378,
+    "lots": 8,
+    "mae": {
+     "count": 8,
+     "median": -1596.4017876614084,
+     "p90": -4798.991225431006,
+     "worst": -8700.097560178461,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -8700.097560178461
+    },
+    "worstRealized": -8700.097560178461,
+    "meanLosing": -3114.9258582931348,
+    "losing": 5,
+    "rowsKept": 8
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 64586.08,
+    "p10": 56406.59,
+    "p90Net": 71249.37,
+    "mean": 62998.01,
+    "robust": 60496.33,
+    "medianDd": 33303.65,
+    "p90Dd": 35963.91,
+    "worstDd": 39004.33,
+    "breaches": 58,
+    "breachShare": 0.2266,
+    "meanExcess": 1092.83,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 256,
+    "sameAsCentre": 0,
+    "clipped": 209
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 33303.65,
+    "centreNet": 70631.32,
+    "medianDd": 33303.65,
+    "p90Dd": 35963.91,
+    "p90Interval": [
+     35621,
+     36420.2
+    ],
+    "p95Dd": 36699.41,
+    "worst10Mean": 36918.11,
+    "worst10K": 26,
+    "worstDd": 39004.33,
+    "breaches": 58,
+    "breachShare": 0.2266,
+    "breachInterval": [
+     0.1795,
+     0.2817
+    ],
+    "meanExcess": 1092.83,
+    "breachLedgers": 58,
+    "sameAsCentre": 0,
+    "clipped": 209,
+    "medianNet": 64586.08,
+    "p10Net": 56406.59,
+    "p90Net": 71249.37,
+    "meanNet": 62998.01,
+    "worstNet": -589.84,
+    "positiveShare": 0.9961
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 64473.14,
+    "p10": 54571.32,
+    "p90Net": 71805.25,
+    "mean": 62551.92,
+    "robust": 59522.23,
+    "medianDd": 33303.65,
+    "p90Dd": 35846.54,
+    "worstDd": 40159.2,
+    "breaches": 92,
+    "breachShare": 0.2396,
+    "meanExcess": 968.53,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 381,
+    "sameAsCentre": 0,
+    "clipped": 315
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 33303.65,
+    "centreNet": 70631.32,
+    "medianDd": 33303.65,
+    "p90Dd": 35846.54,
+    "p90Interval": [
+     35563.27,
+     36220.4
+    ],
+    "p95Dd": 36546.53,
+    "worst10Mean": 36815.37,
+    "worst10K": 39,
+    "worstDd": 40159.2,
+    "breaches": 92,
+    "breachShare": 0.2396,
+    "breachInterval": [
+     0.1996,
+     0.2847
+    ],
+    "meanExcess": 968.53,
+    "breachLedgers": 91,
+    "sameAsCentre": 0,
+    "clipped": 315,
+    "medianNet": 64473.14,
+    "p10Net": 54571.32,
+    "p90Net": 71805.25,
+    "meanNet": 62551.92,
+    "worstNet": 2890.65,
+    "positiveShare": 1
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64523.65,
+     "p10": 54614.74,
+     "p90Net": 71214.99,
+     "mean": 62036.93,
+     "robust": 59569.2,
+     "medianDd": 32962.67,
+     "p90Dd": 35621,
+     "worstDd": 38650.89,
+     "breaches": 27,
+     "breachShare": 0.2109,
+     "meanExcess": 870.92,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 107
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64712.78,
+     "p10": 56290.27,
+     "p90Net": 71707.14,
+     "mean": 63979.21,
+     "robust": 60501.52,
+     "medianDd": 33109.81,
+     "p90Dd": 35851.28,
+     "worstDd": 40159.2,
+     "breaches": 30,
+     "breachShare": 0.2344,
+     "meanExcess": 1082.68,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 106
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64312.21,
+     "p10": 53865.7,
+     "p90Net": 72016.5,
+     "mean": 61639.64,
+     "robust": 59088.95,
+     "medianDd": 33303.65,
+     "p90Dd": 36068.79,
+     "worstDd": 39287.76,
+     "breaches": 35,
+     "breachShare": 0.2734,
+     "meanExcess": 945.98,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 102
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 71518.82,
+     "dd": 33016.93,
+     "lots": 8,
+     "realized": 71518.82,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 71518.82,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 69844.06,
+     "dd": 33590.08,
+     "lots": 8,
+     "realized": 69844.06,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 1686.36,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69844.06,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 68073.29,
+     "dd": 34162.09,
+     "lots": 8,
+     "realized": 68073.29,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 3369.35,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 68073.29,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 68456.04,
+     "dd": 33887.21,
+     "lots": 8,
+     "realized": 68456.04,
+     "unrealized": 0,
+     "interest": 20904.11,
+     "costs": 844.7,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 68456.04,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 69160.56,
+     "dd": 33817.77,
+     "lots": 8,
+     "realized": 69160.56,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 2314.31,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69160.56,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 70731.32,
+     "dd": 33303.65,
+     "lots": 8,
+     "realized": 70731.32,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 843.6,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 70731.32,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 71163.71,
+     "dd": 33131.65,
+     "lots": 8,
+     "realized": 71163.71,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 337.52,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 71163.71,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 70043.01,
+     "dd": 33509.3,
+     "lots": 8,
+     "realized": 70043.01,
+     "unrealized": 0,
+     "interest": 16424.66,
+     "costs": 1431.85,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 70043.01,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 8,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true
+   },
+   "qualified": true,
+   "failed": [],
+   "severity": {},
+   "reasons": [],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 12403.759863070687,
+     "bankedDdLiquidation": 12452.644933296595,
+     "principalLossMarked": 8700.097560178461,
+     "principalLossLiquidation": 8700.097560178461
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 33303.65,
+      "p90": 35963.91,
+      "p95": 36699.405,
+      "worst": 39004.33,
+      "worst10Mean": 36918.10576923077
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 5291.585552743534,
+       "p90": 8700.097560178461,
+       "p95": 9937.885833997778,
+       "worst": 10204.38870675855,
+       "worst10Mean": 9669.779118990626
+      },
+      "liquidation": {
+       "median": 5338.939759967163,
+       "p90": 8700.097560178461,
+       "p95": 9937.885833997778,
+       "worst": 10204.38870675855,
+       "worst10Mean": 9669.779118990626
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 11975.142854424465,
+       "p90": 14197.406602793457,
+       "p95": 14852.076186309503,
+       "worst": 16597.743774913015,
+       "worst10Mean": 15021.480990180014
+      },
+      "liquidation": {
+       "median": 12024.027924650372,
+       "p90": 14246.291673019365,
+       "p95": 14900.961256535411,
+       "worst": 16646.455547263584,
+       "worst10Mean": 15068.934572984603
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 33303.65,
+      "p90": 35846.54,
+      "p95": 36546.526999999995,
+      "worst": 40159.2,
+      "worst10Mean": 36815.365128205114
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 5291.585552743534,
+       "p90": 8700.097560178461,
+       "p95": 8700.097560178461,
+       "worst": 10204.38870675855,
+       "worst10Mean": 9364.623279599335
+      },
+      "liquidation": {
+       "median": 5338.939759967163,
+       "p90": 8700.097560178461,
+       "p95": 8700.097560178461,
+       "worst": 10204.38870675855,
+       "worst10Mean": 9364.623279599335
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 11960.25281407326,
+       "p90": 14147.456577805942,
+       "p95": 14634.43623916488,
+       "worst": 16997.343974813062,
+       "worst10Mean": 14754.460627015727
+      },
+      "liquidation": {
+       "median": 12008.372452798027,
+       "p90": 14196.34164803185,
+       "p95": 14683.321309390787,
+       "worst": 17046.055747163628,
+       "worst10Mean": 14803.341253706367
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 71518.82,
+      "dd": 33016.93,
+      "envelope": {
+       "bankedDdMarked": 12164.802972317959,
+       "bankedDdLiquidation": 12164.802972317959,
+       "principalLossMarked": 8608.721832888727,
+       "principalLossLiquidation": 8608.721832888727
+      }
+     },
+     "cost 10 bps": {
+      "net": 69844.06,
+      "dd": 33590.08,
+      "envelope": {
+       "bankedDdMarked": 12642.478035650878,
+       "bankedDdLiquidation": 12740.199339868703,
+       "principalLossMarked": 8791.382003025386,
+       "principalLossLiquidation": 8791.382003025386
+      }
+     },
+     "cost 20 bps": {
+      "net": 68073.29,
+      "dd": 34162.09,
+      "envelope": {
+       "bankedDdMarked": 13119.199655743778,
+       "bankedDdLiquidation": 13314.447211675997,
+       "principalLossMarked": 8973.677582004138,
+       "principalLossLiquidation": 8973.677582004138
+      }
+     },
+     "interest 14%": {
+      "net": 68456.04,
+      "dd": 33887.21,
+      "envelope": {
+       "bankedDdMarked": 12444.855753481648,
+       "bankedDdLiquidation": 12493.740823707556,
+       "principalLossMarked": 8708.316738260653,
+       "principalLossLiquidation": 8708.316738260653
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 69160.56,
+      "dd": 33817.77,
+      "envelope": {
+       "bankedDdMarked": 12632.084961635988,
+       "bankedDdLiquidation": 12680.970031861896,
+       "principalLossMarked": 8928.42265874376,
+       "principalLossLiquidation": 8928.42265874376
+      }
+     },
+     "next-open stops": {
+      "net": 70731.32,
+      "dd": 33303.65,
+      "envelope": {
+       "bankedDdMarked": 12403.759863070687,
+       "bankedDdLiquidation": 12452.644933296595,
+       "principalLossMarked": 8700.097560178461,
+       "principalLossLiquidation": 8700.097560178461
+      }
+     },
+     "cost 2 bps": {
+      "net": 71163.71,
+      "dd": 33131.65,
+      "envelope": {
+       "bankedDdMarked": 12260.414397712122,
+       "bankedDdLiquidation": 12279.974290837905,
+       "principalLossMarked": 8645.283086699319,
+       "principalLossLiquidation": 8645.283086699319
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 70043.01,
+      "dd": 33509.3,
+      "envelope": {
+       "bankedDdMarked": 12495.089902496817,
+       "bankedDdLiquidation": 12543.974972722724,
+       "principalLossMarked": 8791.427599604593,
+       "principalLossLiquidation": 8791.427599604593
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 54571.322
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/refine/D.D0/R101#2 robust ~cap OFF",
+     "lane": "C21/D/refine/D.D0/R101",
+     "pick": "matched reference of XBI:C21/D/refine/D.D0/R101#2 robust"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": true,
+     "Q3": false,
+     "Q4": true,
+     "Q5": true,
+     "Q6": true
+    },
+    "qualified": false,
+    "failed": [
+     "Q3"
+    ]
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 39004.33
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 10204.38870675855
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 16646.455547263584
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 1,
+      "share": 0.0026041666666666665,
+      "wilson95": [
+       0.000459847363496792,
+       0.014601613312072334
+      ],
+      "meanExcess": 159.1999999999971,
+      "worst": 40159.2
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 10204.38870675855
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 17046.055747163628
+     }
+    }
+   }
+  },
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/broad/D.C0/R106#2 robust ~cap OFF",
+   "cell": "D.C0",
+   "d1Structure": "C0",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": true,
+   "activation": "n",
+   "controlPattern": "n|h:off|e0",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc1-81b084667eef8a85",
+   "activeInputs": 7,
+   "boundary": [],
+   "cap": null,
+   "emergency": false,
+   "plainPhenotype": false,
+   "laneCell": "D.C0",
+   "arm": "D",
+   "lane": "C21/D/broad/D.C0/R106",
+   "stage": "broad",
+   "pick": "matched cap OFF",
+   "replicate": 106,
+   "cfg": {
+    "cell": "D.C0",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 227,
+      "trailingBuyPercentage": 30,
+      "trailingStopPercentage": 112,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 129,
+      "intradayLossBuffer": 0,
+      "pullback": 89,
+      "continuationWindow": 79
+     }
+    },
+    "controls": {
+     "version": 1,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 94
+       },
+       "hold": {
+        "mode": "disabled"
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": null,
+     "em": false
+    }
+   },
+   "centre": {
+    "id": "dp1-c57c59cd48a7ed71",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 61191.94,
+    "realized": 60417.46,
+    "unrealized": 774.47,
+    "dd": 61587.76,
+    "ddPeakT": 1612889280,
+    "ddTroughT": 1639583880,
+    "ddRecoveryT": "__NaN",
+    "ddDaily": 59285.54,
+    "lots": 11,
+    "wins": 4,
+    "losses": 6,
+    "partials": 0,
+    "lossSum": -72998.74,
+    "worstLoss": -15578.23,
+    "largestWin": 58187.01,
+    "interest": 28750.68,
+    "costs": 1094.2,
+    "sessionsHeld": 667,
+    "peakPrincipal": 100000,
+    "peakValue": 183512.31,
+    "years": {
+     "2016": 9253.63,
+     "2017": 0,
+     "2018": -3339.55,
+     "2019": 1075.85,
+     "2020": 80356.52,
+     "2021": -26154.5
+    },
+    "periods": [],
+    "topEpisode": 54202.02,
+    "topEpisodeShare": 0.8858,
+    "episodes": 4,
+    "signature": "9ab181594e63738c",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 42388.33774314337,
+     "bankedDdLiquidation": 42436.84547077112,
+     "principalLossMarked": 15578.225955515381,
+     "principalLossLiquidation": 15578.225955515381
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 11,
+      "wins": 4,
+      "losses": 6,
+      "booked": 61191.94,
+      "principalDays": 95400000,
+      "partials": 0,
+      "open": 1,
+      "decisions": 11,
+      "granted": 11,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 11,
+      "wins": 4,
+      "losses": 6,
+      "booked": 61191.94,
+      "principalDays": 95400000,
+      "partials": 0,
+      "open": 1,
+      "decisions": 11,
+      "granted": 11,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 11,
+      "net": 61191.94,
+      "dd": 61587.76,
+      "first": "2016-11-04"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 11,
+      "protective": 6,
+      "protectiveGap": 1,
+      "entryDay": 0,
+      "maximumHold": 0,
+      "adaptive": 0,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": null,
+     "cap": null
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 61191.94,
+    "realized": 60417.46,
+    "unrealized": 774.47,
+    "conservativeNet": 60417.46,
+    "openLot": {
+     "book": "D1:XBI",
+     "entry": "2021-12-06",
+     "entryRaw": 110.22,
+     "principal": 100000,
+     "shares": 906.8229449057,
+     "close": 111.96,
+     "marketValue": 101527.89691164216,
+     "multiple": 1.0152789691164217,
+     "mark": 774.4722541079184
+    },
+    "openShare": 0.01265640540241084,
+    "occupancy": 0.4414295168762409,
+    "lots": 11,
+    "mae": {
+     "count": 11,
+     "median": -9611.102667844134,
+     "p90": -13280.217799938264,
+     "worst": -15578.225955515381,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -15578.225955515381
+    },
+    "worstRealized": -15578.225955515381,
+    "meanLosing": -12166.457472964858,
+    "losing": 6,
+    "rowsKept": 11
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 64149.52,
+    "p10": 45980.71,
+    "p90Net": 77945.82,
+    "mean": 62059.92,
+    "robust": 55065.11,
+    "medianDd": 55974.1,
+    "p90Dd": 60523.28,
+    "worstDd": 64084.46,
+    "breaches": 256,
+    "breachShare": 1,
+    "meanExcess": 20254.61,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 255,
+    "sameAsCentre": 0,
+    "clipped": 0
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 61587.76,
+    "centreNet": 61191.94,
+    "medianDd": 55974.1,
+    "p90Dd": 60523.28,
+    "p90Interval": [
+     59920.59,
+     61116.72
+    ],
+    "p95Dd": 61203.1,
+    "worst10Mean": 61498.02,
+    "worst10K": 26,
+    "worstDd": 64084.46,
+    "breaches": 256,
+    "breachShare": 1,
+    "breachInterval": [
+     0.9852,
+     1
+    ],
+    "meanExcess": 20254.61,
+    "breachLedgers": 255,
+    "sameAsCentre": 0,
+    "clipped": 0,
+    "medianNet": 64149.52,
+    "p10Net": 45980.71,
+    "p90Net": 77945.82,
+    "meanNet": 62059.92,
+    "worstNet": -7195.96,
+    "positiveShare": 0.9922
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 64568.93,
+    "p10": 46516.06,
+    "p90Net": 78778.41,
+    "mean": 61685.97,
+    "robust": 55542.49,
+    "medianDd": 56148.23,
+    "p90Dd": 60627.99,
+    "worstDd": 64378.97,
+    "breaches": 384,
+    "breachShare": 1,
+    "meanExcess": 20531.19,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 383,
+    "sameAsCentre": 0,
+    "clipped": 0
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 61587.76,
+    "centreNet": 61191.94,
+    "medianDd": 56148.23,
+    "p90Dd": 60627.99,
+    "p90Interval": [
+     60145.94,
+     60965.29
+    ],
+    "p95Dd": 61215.51,
+    "worst10Mean": 61414.24,
+    "worst10K": 39,
+    "worstDd": 64378.97,
+    "breaches": 384,
+    "breachShare": 1,
+    "breachInterval": [
+     0.9901,
+     1
+    ],
+    "meanExcess": 20531.19,
+    "breachLedgers": 383,
+    "sameAsCentre": 0,
+    "clipped": 0,
+    "medianNet": 64568.93,
+    "p10Net": 46516.06,
+    "p90Net": 78778.41,
+    "meanNet": 61685.97,
+    "worstNet": -8924.86,
+    "positiveShare": 0.987
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64588.11,
+     "p10": 46141.95,
+     "p90Net": 78632.52,
+     "mean": 62181.49,
+     "robust": 55365.03,
+     "medianDd": 56602.11,
+     "p90Dd": 60854.13,
+     "worstDd": 64378.97,
+     "breaches": 128,
+     "breachShare": 1,
+     "meanExcess": 20718.12,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 0
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64158.04,
+     "p10": 47232.34,
+     "p90Net": 78088.88,
+     "mean": 61232.78,
+     "robust": 55695.19,
+     "medianDd": 55912.21,
+     "p90Dd": 60602.73,
+     "worstDd": 64084.46,
+     "breaches": 128,
+     "breachShare": 1,
+     "meanExcess": 20313.42,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 0
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 64562.93,
+     "p10": 47699.7,
+     "p90Net": 78830.92,
+     "mean": 61643.64,
+     "robust": 56131.31,
+     "medianDd": 55833.16,
+     "p90Dd": 60110.69,
+     "worstDd": 62595.97,
+     "breaches": 128,
+     "breachShare": 1,
+     "meanExcess": 20562.04,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 0
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 62331.66,
+     "dd": 61204.91,
+     "lots": 11,
+     "realized": 61506.42,
+     "unrealized": 825.24,
+     "interest": 28750.68,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 62331.66,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 60053.35,
+     "dd": 61970.24,
+     "lots": 11,
+     "realized": 59329.59,
+     "unrealized": 723.76,
+     "interest": 28750.68,
+     "costs": 2187.32,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 60053.35,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 57779.59,
+     "dd": 62734.04,
+     "lots": 11,
+     "realized": 57157.11,
+     "unrealized": 622.48,
+     "interest": 28750.68,
+     "costs": 4370.27,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 57779.59,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 53350.84,
+     "dd": 63979.55,
+     "lots": 11,
+     "realized": 52781.85,
+     "unrealized": 568.99,
+     "interest": 36591.78,
+     "costs": 1094.2,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 53350.84,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 58470.9,
+     "dd": 62633.04,
+     "lots": 11,
+     "realized": 57696.43,
+     "unrealized": 774.47,
+     "interest": 28750.68,
+     "costs": 3815.24,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 58470.9,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 60395.56,
+     "dd": 61565.37,
+     "lots": 11,
+     "realized": 59621.09,
+     "unrealized": 774.47,
+     "interest": 28750.68,
+     "costs": 1093.81,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 60395.56,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 61875.63,
+     "dd": 61358.1,
+     "lots": 11,
+     "realized": 61070.71,
+     "unrealized": 804.92,
+     "interest": 28750.68,
+     "costs": 437.81,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 61875.63,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 60103.52,
+     "dd": 62005.88,
+     "lots": 11,
+     "realized": 59329.05,
+     "unrealized": 774.47,
+     "interest": 28750.68,
+     "costs": 2182.62,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 60103.52,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 11,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": false,
+    "Q3": false,
+    "Q4": true,
+    "Q5": false,
+    "Q6": true
+   },
+   "qualified": false,
+   "failed": [
+    "Q2",
+    "Q3",
+    "Q5"
+   ],
+   "severity": {
+    "Q2 DD": 21587.76,
+    "Q2 BD": 17436.85,
+    "Q3 DD": 20627.99,
+    "Q3 BD": 16455.01,
+    "Q5 DD": 21970.24,
+    "Q5 BD": 17802.6
+   },
+   "reasons": [
+    "Q2 DD > limit",
+    "Q2 BD > limit",
+    "Q3 p90 DD > limit",
+    "Q3 p90 BD > limit",
+    "Q5 10 bps DD > limit",
+    "Q5 10 bps BD > limit"
+   ],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 42388.33774314337,
+     "bankedDdLiquidation": 42436.84547077112,
+     "principalLossMarked": 15578.225955515381,
+     "principalLossLiquidation": 15578.225955515381
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 55974.095,
+      "p90": 60523.275,
+      "p95": 61203.1,
+      "worst": 64084.46,
+      "worst10Mean": 61498.018461538464
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 15067.566901480754,
+       "p90": 17595.734324618497,
+       "p95": 17825.6714108699,
+       "worst": 18325.171660744956,
+       "worst10Mean": 17872.509056325358
+      },
+      "liquidation": {
+       "median": 15067.566901480754,
+       "p90": 17595.734324618497,
+       "p95": 17825.6714108699,
+       "worst": 18325.171660744956,
+       "worst10Mean": 17872.509056325358
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 37574.75753700586,
+       "p90": 41605.24982506625,
+       "p95": 42278.18423166324,
+       "worst": 47772.09647863393,
+       "worst10Mean": 42568.404978591665
+      },
+      "liquidation": {
+       "median": 37623.00122767646,
+       "p90": 41653.79501890797,
+       "p95": 42326.65457969035,
+       "worst": 47820.566826661045,
+       "worst10Mean": 42616.91683505266
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 56148.225,
+      "p90": 60627.985,
+      "p95": 61215.5125,
+      "worst": 64378.97,
+      "worst10Mean": 61414.23717948718
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 15225.289924128816,
+       "p90": 17395.93422466846,
+       "p95": 17925.571460844913,
+       "worst": 18325.171660744956,
+       "worst10Mean": 17887.105551544548
+      },
+      "liquidation": {
+       "median": 15225.289924128816,
+       "p90": 17395.93422466846,
+       "p95": 17925.571460844913,
+       "worst": 18325.171660744956,
+       "worst10Mean": 17887.105551544548
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 37890.24457886209,
+       "p90": 41406.44871185975,
+       "p95": 42127.76760679038,
+       "worst": 49526.942717777245,
+       "worst10Mean": 42409.82692493873
+      },
+      "liquidation": {
+       "median": 37938.72373374589,
+       "p90": 41455.00889218708,
+       "p95": 42176.35026684609,
+       "worst": 49575.41306580436,
+       "worst10Mean": 42458.35382577472
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 62331.66,
+      "dd": 61204.91,
+      "envelope": {
+       "bankedDdMarked": 42070.72117190068,
+       "bankedDdLiquidation": 42070.72117190068,
+       "principalLossMarked": 15487.671232876697,
+       "principalLossLiquidation": 15487.671232876697
+      }
+     },
+     "cost 10 bps": {
+      "net": 60053.35,
+      "dd": 61970.24,
+      "envelope": {
+       "bankedDdMarked": 42705.637015114036,
+       "bankedDdLiquidation": 42802.604011101175,
+       "principalLossMarked": 15668.690213895674,
+       "principalLossLiquidation": 15668.690213895674
+      }
+     },
+     "cost 20 bps": {
+      "net": 57779.59,
+      "dd": 62734.04,
+      "envelope": {
+       "bankedDdMarked": 43339.28556123528,
+       "bankedDdLiquidation": 43533.02600631138,
+       "principalLossMarked": 15849.347879583287,
+       "principalLossLiquidation": 15849.347879583287
+      }
+     },
+     "interest 14%": {
+      "net": 53350.84,
+      "dd": 63979.55,
+      "envelope": {
+       "bankedDdMarked": 44673.26924999268,
+       "bankedDdLiquidation": 44721.77697762043,
+       "principalLossMarked": 17238.499928118123,
+       "principalLossLiquidation": 17238.499928118123
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 58470.9,
+      "dd": 62633.04,
+      "envelope": {
+       "bankedDdMarked": 43060.7734661262,
+       "bankedDdLiquidation": 43109.28119375395,
+       "principalLossMarked": 15804.499568708789,
+       "principalLossLiquidation": 15804.499568708789
+      }
+     },
+     "next-open stops": {
+      "net": 60395.56,
+      "dd": 61565.37,
+      "envelope": {
+       "bankedDdMarked": 42362.557155419236,
+       "bankedDdLiquidation": 42411.06488304699,
+       "principalLossMarked": 15731.54287414715,
+       "principalLossLiquidation": 15731.54287414715
+      }
+     },
+     "cost 2 bps": {
+      "net": 61875.63,
+      "dd": 61358.1,
+      "envelope": {
+       "bankedDdMarked": 42197.80590676501,
+       "bankedDdLiquidation": 42217.21481757947,
+       "principalLossMarked": 15523.903986326006,
+       "principalLossLiquidation": 15523.903986326006
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 60103.52,
+      "dd": 62005.88,
+      "envelope": {
+       "bankedDdMarked": 42657.31203233648,
+       "bankedDdLiquidation": 42705.81975996423,
+       "principalLossMarked": 15668.735400792744,
+       "principalLossLiquidation": 15668.735400792744
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 46516.055
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/broad/D.C0/R106#2 robust ~cap OFF",
+     "lane": "C21/D/broad/D.C0/R106",
+     "pick": "matched reference of XBI:C21/D/broad/D.C0/R106#2 robust"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": false,
+     "Q3": false,
+     "Q4": true,
+     "Q5": false,
+     "Q6": true
+    },
+    "qualified": false,
+    "failed": [
+     "Q2",
+     "Q3",
+     "Q5"
+    ]
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 256,
+      "share": 1,
+      "wilson95": [
+       0.9852161433443503,
+       1.0000000000000002
+      ],
+      "meanExcess": 15254.608945312499,
+      "worst": 64084.46
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 18325.171660744956
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 256,
+      "share": 1,
+      "wilson95": [
+       0.9852161433443503,
+       1.0000000000000002
+      ],
+      "meanExcess": 11631.643260576635,
+      "worst": 47820.566826661045
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 383,
+      "share": 0.9973958333333334,
+      "wilson95": [
+       0.9853983866879277,
+       0.9995401526365031
+      ],
+      "meanExcess": 15572.156135770227,
+      "worst": 64378.97
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 18325.171660744956
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 384,
+      "share": 1,
+      "wilson95": [
+       0.9900952856036163,
+       0.9999999999999998
+      ],
+      "meanExcess": 11911.214227258077,
+      "worst": 49575.41306580436
+     }
+    }
+   }
+  },
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/refine/D.D1/R101#3 balanced ~cap OFF",
+   "cell": "D.D1",
+   "d1Structure": "D1",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": false,
+   "activation": "e",
+   "controlPattern": "K2|e|h:off|e0",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc2-f55777c9d3dd918d",
+   "activeInputs": 13,
+   "boundary": [],
+   "cap": null,
+   "emergency": false,
+   "plainPhenotype": false,
+   "laneCell": "D.D1",
+   "arm": "D",
+   "lane": "C21/D/refine/D.D1/R101",
+   "stage": "refine",
+   "pick": "matched cap OFF",
+   "replicate": 101,
+   "cfg": {
+    "cell": "D.D1",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 297,
+      "trailingBuyPercentage": 7,
+      "trailingStopPercentage": 113,
+      "maximumHoldDays": 27,
+      "tickWindowSize": 59,
+      "intradayLossBuffer": 46,
+      "pullback": 154,
+      "continuationWindow": 68
+     }
+    },
+    "controls": {
+     "version": 2,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 170,
+        "activation": "entry-day"
+       },
+       "hold": {
+        "mode": "adaptive",
+        "extendedHoldDays": 30,
+        "progressTenths": 73
+       },
+       "declineGate": {
+        "mode": "on",
+        "losses": 2,
+        "recoveryTenths": 370,
+        "maxBlockSessions": 102
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": null,
+     "em": false
+    }
+   },
+   "centre": {
+    "id": "dp1-81de76a10c15788f",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 70250.82,
+    "realized": 70250.82,
+    "unrealized": 0,
+    "dd": 23493.59,
+    "ddPeakT": 1554494400,
+    "ddTroughT": 1584555960,
+    "ddRecoveryT": 1586202660,
+    "ddDaily": 20172.05,
+    "lots": 2,
+    "wins": 2,
+    "losses": 0,
+    "partials": 0,
+    "lossSum": 0,
+    "worstLoss": 0,
+    "largestWin": 52203.8,
+    "interest": 8558.9,
+    "costs": 239.42,
+    "sessionsHeld": 197,
+    "peakPrincipal": 100000,
+    "peakValue": 177112.91,
+    "years": {
+     "2016": 0,
+     "2017": 0,
+     "2018": 4513.73,
+     "2019": 13533.29,
+     "2020": 52203.8,
+     "2021": 0
+    },
+    "periods": [],
+    "topEpisode": 52203.8,
+    "topEpisodeShare": 0.7431,
+    "episodes": 2,
+    "signature": "f0c9c972c322c861",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 7537.65078923733,
+     "bankedDdLiquidation": 7583.9573063084645,
+     "principalLossMarked": 7537.650789237329,
+     "principalLossLiquidation": 7583.9573063084645
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 2,
+      "wins": 2,
+      "losses": 0,
+      "booked": 70250.82,
+      "principalDays": 28400000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 2,
+      "granted": 2,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 2,
+      "wins": 2,
+      "losses": 0,
+      "booked": 70250.82,
+      "principalDays": 28400000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 2,
+      "granted": 2,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 2,
+      "net": 70250.82,
+      "dd": 23493.59,
+      "first": "2018-12-20"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 2,
+      "protective": 0,
+      "protectiveGap": 0,
+      "entryDay": 0,
+      "maximumHold": 0,
+      "adaptive": 2,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": null,
+     "cap": null
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 70250.82,
+    "realized": 70250.82,
+    "unrealized": 0,
+    "conservativeNet": 70250.82,
+    "openLot": null,
+    "openShare": 0,
+    "occupancy": 0.13037723362011913,
+    "lots": 2,
+    "mae": {
+     "count": 2,
+     "median": -6754.68335885132,
+     "p90": -7381.057303160127,
+     "worst": -7537.650789237329,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -7537.650789237329
+    },
+    "worstRealized": 18047.01908248389,
+    "meanLosing": null,
+    "losing": 0,
+    "rowsKept": 2
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 72884.42,
+    "p10": 67184.31,
+    "p90Net": 90890.75,
+    "mean": 74676.12,
+    "robust": 70034.36,
+    "medianDd": 23917.98,
+    "p90Dd": 25779.01,
+    "worstDd": 27566.53,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 203,
+    "sameAsCentre": 0,
+    "clipped": 84
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 23493.59,
+    "centreNet": 70250.82,
+    "medianDd": 23917.98,
+    "p90Dd": 25779.01,
+    "p90Interval": [
+     25510.47,
+     26437.13
+    ],
+    "p95Dd": 26614.33,
+    "worst10Mean": 26569.01,
+    "worst10K": 26,
+    "worstDd": 27566.53,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0148
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 0,
+    "clipped": 84,
+    "medianNet": 72884.42,
+    "p10Net": 67184.31,
+    "p90Net": 90890.75,
+    "meanNet": 74676.12,
+    "worstNet": 48756.17,
+    "positiveShare": 1
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 73092.05,
+    "p10": 67248.31,
+    "p90Net": 91121.34,
+    "mean": 74519.28,
+    "robust": 70170.18,
+    "medianDd": 23835.75,
+    "p90Dd": 25617.82,
+    "worstDd": 27389.62,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 281,
+    "sameAsCentre": 1,
+    "clipped": 123
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 23493.59,
+    "centreNet": 70250.82,
+    "medianDd": 23835.75,
+    "p90Dd": 25617.82,
+    "p90Interval": [
+     25510.47,
+     25908.26
+    ],
+    "p95Dd": 26245.95,
+    "worst10Mean": 26381.33,
+    "worst10K": 39,
+    "worstDd": 27389.62,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0099
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 1,
+    "clipped": 123,
+    "medianNet": 73092.05,
+    "p10Net": 67248.31,
+    "p90Net": 91121.34,
+    "meanNet": 74519.28,
+    "worstNet": 46124.56,
+    "positiveShare": 1
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 73234.08,
+     "p10": 67816.3,
+     "p90Net": 91251.41,
+     "mean": 75094.41,
+     "robust": 70525.19,
+     "medianDd": 23856.58,
+     "p90Dd": 25542.68,
+     "worstDd": 27389.62,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 115,
+     "sameAsCentre": 1,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 72975.33,
+     "p10": 67616.01,
+     "p90Net": 83973.2,
+     "mean": 74387.45,
+     "robust": 70295.67,
+     "medianDd": 23852.16,
+     "p90Dd": 25543.85,
+     "worstDd": 27212.7,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 116,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 72959.15,
+     "p10": 66240.94,
+     "p90Net": 92096.57,
+     "mean": 74075.99,
+     "robust": 69600.04,
+     "medianDd": 23773.23,
+     "p90Dd": 25657.95,
+     "worstDd": 27212.7,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 113,
+     "sameAsCentre": 0,
+     "clipped": 41
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 70529.77,
+     "dd": 23394.19,
+     "lots": 2,
+     "realized": 70529.77,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 70529.77,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 69972.15,
+     "dd": 23592.9,
+     "lots": 2,
+     "realized": 69972.15,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 478.61,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69972.15,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 69415.64,
+     "dd": 23791.2,
+     "lots": 2,
+     "realized": 69415.64,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 956.26,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69415.64,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 67916.57,
+     "dd": 23641.54,
+     "lots": 2,
+     "realized": 67916.57,
+     "unrealized": 0,
+     "interest": 10893.15,
+     "costs": 239.42,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 67916.57,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 69553.79,
+     "dd": 23797.68,
+     "lots": 2,
+     "realized": 69553.79,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 936.45,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69553.79,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 69898.38,
+     "dd": 23406.59,
+     "lots": 2,
+     "realized": 69898.38,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 239.25,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69898.38,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 70418.15,
+     "dd": 23433.97,
+     "lots": 2,
+     "realized": 70418.15,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 95.8,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 70418.15,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 69972.01,
+     "dd": 23615.23,
+     "lots": 2,
+     "realized": 69972.01,
+     "unrealized": 0,
+     "interest": 8558.9,
+     "costs": 518.23,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 69972.01,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 2,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true
+   },
+   "qualified": true,
+   "failed": [],
+   "severity": {},
+   "reasons": [],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 7537.65078923733,
+     "bankedDdLiquidation": 7583.9573063084645,
+     "principalLossMarked": 7537.650789237329,
+     "principalLossLiquidation": 7583.9573063084645
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 23917.980000000003,
+      "p90": 25779.010000000002,
+      "p95": 26614.33,
+      "worst": 27566.53,
+      "worst10Mean": 26569.012307692312
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 7537.650789237329,
+       "p90": 7686.677029080044,
+       "p95": 7686.677029080044,
+       "worst": 7686.677029080044,
+       "worst10Mean": 7686.677029080047
+      },
+      "liquidation": {
+       "median": 7583.9573063084645,
+       "p90": 7732.909033031257,
+       "p95": 7732.909033031257,
+       "worst": 7732.909033031257,
+       "worst10Mean": 7732.90903303126
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 7537.65078923733,
+       "p90": 7686.677029080045,
+       "p95": 7686.677029080045,
+       "worst": 7686.677029080045,
+       "worst10Mean": 7686.677029080048
+      },
+      "liquidation": {
+       "median": 7583.9573063084645,
+       "p90": 7732.909033031257,
+       "p95": 7732.909033031257,
+       "worst": 7732.909033031261,
+       "worst10Mean": 7732.90903303126
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 23835.745000000003,
+      "p90": 25617.82,
+      "p95": 26245.95,
+      "worst": 27389.62,
+      "worst10Mean": 26381.334102564102
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 7537.650789237329,
+       "p90": 7686.677029080044,
+       "p95": 7686.677029080044,
+       "worst": 7686.677029080044,
+       "worst10Mean": 7686.677029080047
+      },
+      "liquidation": {
+       "median": 7583.9573063084645,
+       "p90": 7732.909033031257,
+       "p95": 7732.909033031257,
+       "worst": 7732.909033031257,
+       "worst10Mean": 7732.909033031259
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 7537.65078923733,
+       "p90": 7686.677029080045,
+       "p95": 7686.677029080045,
+       "worst": 7686.677029080045,
+       "worst10Mean": 7686.677029080047
+      },
+      "liquidation": {
+       "median": 7583.9573063084645,
+       "p90": 7732.909033031257,
+       "p95": 7732.909033031257,
+       "worst": 7732.909033031261,
+       "worst10Mean": 7732.909033031259
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 70529.77,
+      "dd": 23394.19,
+      "envelope": {
+       "bankedDdMarked": 7491.344272166181,
+       "bankedDdLiquidation": 7491.344272166181,
+       "principalLossMarked": 7491.34427216618,
+       "principalLossLiquidation": 7491.34427216618
+      }
+     },
+     "cost 10 bps": {
+      "net": 69972.15,
+      "dd": 23592.9,
+      "envelope": {
+       "bankedDdMarked": 7583.911046051635,
+       "bankedDdLiquidation": 7676.4778199370885,
+       "principalLossMarked": 7583.911046051634,
+       "principalLossLiquidation": 7676.477819937089
+      }
+     },
+     "cost 20 bps": {
+      "net": 69415.64,
+      "dd": 23791.2,
+      "envelope": {
+       "bankedDdMarked": 7676.293055917366,
+       "bankedDdLiquidation": 7861.2418396685425,
+       "principalLossMarked": 7676.293055917365,
+       "principalLossLiquidation": 7861.241839668543
+      }
+     },
+     "interest 14%": {
+      "net": 67916.57,
+      "dd": 23641.54,
+      "envelope": {
+       "bankedDdMarked": 7578.746679648288,
+       "bankedDdLiquidation": 7625.053196719422,
+       "principalLossMarked": 7578.746679648288,
+       "principalLossLiquidation": 7625.053196719423
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 69553.79,
+      "dd": 23797.68,
+      "envelope": {
+       "bankedDdMarked": 7537.65078923733,
+       "bankedDdLiquidation": 7583.9573063084645,
+       "principalLossMarked": 7537.650789237329,
+       "principalLossLiquidation": 7583.9573063084645
+      }
+     },
+     "next-open stops": {
+      "net": 69898.38,
+      "dd": 23406.59,
+      "envelope": {
+       "bankedDdMarked": 7537.65078923733,
+       "bankedDdLiquidation": 7583.9573063084645,
+       "principalLossMarked": 7537.650789237329,
+       "principalLossLiquidation": 7583.9573063084645
+      }
+     },
+     "cost 2 bps": {
+      "net": 70418.15,
+      "dd": 23433.97,
+      "envelope": {
+       "bankedDdMarked": 7509.872434665562,
+       "bankedDdLiquidation": 7528.400597164929,
+       "principalLossMarked": 7509.872434665561,
+       "principalLossLiquidation": 7528.400597164929
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 69972.01,
+      "dd": 23615.23,
+      "envelope": {
+       "bankedDdMarked": 7537.65078923733,
+       "bankedDdLiquidation": 7583.9573063084645,
+       "principalLossMarked": 7537.650789237329,
+       "principalLossLiquidation": 7583.9573063084645
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 67248.309
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/refine/D.D1/R101#3 balanced ~cap OFF",
+     "lane": "C21/D/refine/D.D1/R101",
+     "pick": "matched reference of XBI:C21/D/refine/D.D1/R101#3 balanced"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": true,
+     "Q3": true,
+     "Q4": true,
+     "Q5": true,
+     "Q6": true
+    },
+    "qualified": true,
+    "failed": []
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 27566.53
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 7732.909033031257
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 7732.909033031261
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 27389.62
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 7732.909033031257
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 7732.909033031261
+     }
+    }
+   }
+  },
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap OFF",
+   "cell": "D.C0",
+   "d1Structure": "C0",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": true,
+   "activation": "n",
+   "controlPattern": "n|h:off|e1",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc1-4786b61837d5c086.e1",
+   "activeInputs": 7,
+   "boundary": [],
+   "cap": null,
+   "emergency": true,
+   "plainPhenotype": false,
+   "laneCell": "D.C0",
+   "arm": "D",
+   "lane": "C21/D/refine/D.C0/R102",
+   "stage": "refine",
+   "pick": "matched cap OFF",
+   "replicate": 102,
+   "cfg": {
+    "cell": "D.C0",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 297,
+      "trailingBuyPercentage": 6,
+      "trailingStopPercentage": 55,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 120,
+      "intradayLossBuffer": 0,
+      "pullback": 54,
+      "continuationWindow": 164
+     }
+    },
+    "controls": {
+     "version": 1,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 114
+       },
+       "hold": {
+        "mode": "disabled"
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": null,
+     "em": true
+    }
+   },
+   "centre": {
+    "id": "dp1-23334a7b9fa27278",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 25417.07,
+    "realized": 25417.07,
+    "unrealized": 0,
+    "dd": 31306.73,
+    "ddPeakT": 1611671520,
+    "ddTroughT": 1637681340,
+    "ddRecoveryT": "__NaN",
+    "ddDaily": 30346.17,
+    "lots": 17,
+    "wins": 11,
+    "losses": 6,
+    "partials": 0,
+    "lossSum": -41381.81,
+    "worstLoss": -9750,
+    "largestWin": 20860.04,
+    "interest": 13441.1,
+    "costs": 1719.44,
+    "sessionsHeld": 320,
+    "peakPrincipal": 100000,
+    "peakValue": 128563.14,
+    "years": {
+     "2016": 0,
+     "2017": 0,
+     "2018": 1219.34,
+     "2019": 262.81,
+     "2020": 43700.32,
+     "2021": -19765.41
+    },
+    "periods": [],
+    "topEpisode": 46228.44,
+    "topEpisodeShare": 1.8188,
+    "episodes": 8,
+    "signature": "d19354f9b164ecd8",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 25365.771216345573,
+     "bankedDdLiquidation": 25365.771216345573,
+     "principalLossMarked": 9750.000000000011,
+     "principalLossLiquidation": 9750.000000000011
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 17,
+      "wins": 11,
+      "losses": 6,
+      "booked": 25417.07,
+      "principalDays": 44600000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 17,
+      "granted": 17,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 17,
+      "wins": 11,
+      "losses": 6,
+      "booked": 25417.07,
+      "principalDays": 44600000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 17,
+      "granted": 17,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 17,
+      "net": 25417.07,
+      "dd": 31306.73,
+      "first": "2018-12-19"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 17,
+      "protective": 0,
+      "protectiveGap": 0,
+      "entryDay": 0,
+      "maximumHold": 0,
+      "adaptive": 0,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": {
+      "exits": 4,
+      "gapExits": 0,
+      "entrySession": 0,
+      "ties": 0,
+      "competing": 1,
+      "activations": 4,
+      "refusedSessions": 0,
+      "refusedMinutes": 0,
+      "releases": 4,
+      "openAtEnd": false
+     },
+     "cap": null
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 25417.07,
+    "realized": 25417.07,
+    "unrealized": 0,
+    "conservativeNet": 25417.07,
+    "openLot": null,
+    "openShare": 0,
+    "occupancy": 0.21178027796161483,
+    "lots": 17,
+    "mae": {
+     "count": 17,
+     "median": -4278.934823851468,
+     "p90": -9750.000000000007,
+     "worst": -9750.000000000011,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -9750.000000000011
+    },
+    "worstRealized": -9750.000000000011,
+    "meanLosing": -6896.967887066788,
+    "losing": 6,
+    "rowsKept": 17
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 37012.06,
+    "p10": 20835.68,
+    "p90Net": 61017.88,
+    "mean": 38886.08,
+    "robust": 28923.87,
+    "medianDd": 21160.59,
+    "p90Dd": 25125.12,
+    "worstDd": 30938.19,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 251,
+    "sameAsCentre": 0,
+    "clipped": 84
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 31306.73,
+    "centreNet": 25417.07,
+    "medianDd": 21160.59,
+    "p90Dd": 25125.12,
+    "p90Interval": [
+     24556.82,
+     26144.92
+    ],
+    "p95Dd": 27004.62,
+    "worst10Mean": 27094.04,
+    "worst10K": 26,
+    "worstDd": 30938.19,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0148
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 0,
+    "clipped": 84,
+    "medianNet": 37012.06,
+    "p10Net": 20835.68,
+    "p90Net": 61017.88,
+    "meanNet": 38886.08,
+    "worstNet": 8851.05,
+    "positiveShare": 1
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 37469.72,
+    "p10": 22477,
+    "p90Net": 61599.18,
+    "mean": 40040.44,
+    "robust": 29973.36,
+    "medianDd": 21027.34,
+    "p90Dd": 25214.35,
+    "worstDd": 30617.15,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 365,
+    "sameAsCentre": 0,
+    "clipped": 123
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 31306.73,
+    "centreNet": 25417.07,
+    "medianDd": 21027.34,
+    "p90Dd": 25214.35,
+    "p90Interval": [
+     24698.9,
+     26921.17
+    ],
+    "p95Dd": 27452.24,
+    "worst10Mean": 27255.16,
+    "worst10K": 39,
+    "worstDd": 30617.15,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0099
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 0,
+    "clipped": 123,
+    "medianNet": 37469.72,
+    "p10Net": 22477,
+    "p90Net": 61599.18,
+    "meanNet": 40040.44,
+    "worstNet": 7924.53,
+    "positiveShare": 1
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 37409.22,
+     "p10": 23155.98,
+     "p90Net": 61727.9,
+     "mean": 39847.63,
+     "robust": 30282.6,
+     "medianDd": 20962.54,
+     "p90Dd": 24772.15,
+     "worstDd": 30617.15,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 127,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 37144.99,
+     "p10": 22072.47,
+     "p90Net": 62127.26,
+     "mean": 40191.51,
+     "robust": 29608.73,
+     "medianDd": 21163.81,
+     "p90Dd": 26969.66,
+     "worstDd": 28582.08,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 126,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 39217.5,
+     "p10": 20963.83,
+     "p90Net": 60293.73,
+     "mean": 40082.18,
+     "robust": 30090.66,
+     "medianDd": 21116.86,
+     "p90Dd": 25189.02,
+     "worstDd": 30047.94,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 125,
+     "sameAsCentre": 0,
+     "clipped": 41
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 26790.73,
+     "dd": 31052.35,
+     "lots": 17,
+     "realized": 26790.73,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 26790.73,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 24044.78,
+     "dd": 31560.86,
+     "lots": 17,
+     "realized": 24044.78,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 3437.53,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 24044.78,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 21304.3,
+     "dd": 32068.35,
+     "lots": 17,
+     "realized": 21304.3,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 6869.66,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 21304.3,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 23082.82,
+     "dd": 31676.59,
+     "lots": 17,
+     "realized": 23082.82,
+     "unrealized": 0,
+     "interest": 17106.85,
+     "costs": 1720.11,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 23082.82,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 21069.92,
+     "dd": 32763.58,
+     "lots": 17,
+     "realized": 21069.92,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 6066.58,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 21069.92,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 24912.9,
+     "dd": 32047.9,
+     "lots": 17,
+     "realized": 24912.9,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 1719.19,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 24912.9,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 26241.1,
+     "dd": 31154.13,
+     "lots": 17,
+     "realized": 26241.1,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 687.94,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 26241.1,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 23678.21,
+     "dd": 31889.47,
+     "lots": 17,
+     "realized": 23678.21,
+     "unrealized": 0,
+     "interest": 13441.1,
+     "costs": 3458.3,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 23678.21,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 17,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": false,
+    "Q3": true,
+    "Q4": true,
+    "Q5": false,
+    "Q6": true
+   },
+   "qualified": false,
+   "failed": [
+    "Q2",
+    "Q5"
+   ],
+   "severity": {
+    "Q2 BD": 365.77,
+    "Q5 BD": 570.88
+   },
+   "reasons": [
+    "Q2 BD > limit",
+    "Q5 10 bps BD > limit"
+   ],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 25365.771216345573,
+     "bankedDdLiquidation": 25365.771216345573,
+     "principalLossMarked": 9750.000000000011,
+     "principalLossLiquidation": 9750.000000000011
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 21160.585,
+      "p90": 25125.120000000003,
+      "p95": 27004.6175,
+      "worst": 30938.19,
+      "worst10Mean": 27094.040384615382
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 9750.000000000013,
+       "p90": 10059.999464037197,
+       "p95": 10176.95644098492,
+       "worst": 10176.95644098492,
+       "worst10Mean": 10149.966369381598
+      },
+      "liquidation": {
+       "median": 9750.000000000013,
+       "p90": 10059.999464037197,
+       "p95": 10176.95644098492,
+       "worst": 10176.95644098492,
+       "worst10Mean": 10149.966369381598
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 14295.094831542683,
+       "p90": 19200.534563591278,
+       "p95": 20337.013552505123,
+       "worst": 25309.221126182307,
+       "worst10Mean": 21079.15680076609
+      },
+      "liquidation": {
+       "median": 14295.094831542683,
+       "p90": 19200.534563591278,
+       "p95": 20372.799515425184,
+       "worst": 25309.221126182307,
+       "worst10Mean": 21080.991978351733
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 21027.34,
+      "p90": 25214.345999999998,
+      "p95": 27452.235999999997,
+      "worst": 30617.15,
+      "worst10Mean": 27255.160512820512
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 9750.000000000013,
+       "p90": 10059.999464037197,
+       "p95": 10176.95644098492,
+       "worst": 10176.95644098492,
+       "worst10Mean": 10146.967472536782
+      },
+      "liquidation": {
+       "median": 9750.000000000013,
+       "p90": 10059.999464037197,
+       "p95": 10176.95644098492,
+       "worst": 10176.95644098492,
+       "worst10Mean": 10146.967472536782
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 14183.644823053986,
+       "p90": 19289.80681030789,
+       "p95": 21571.00217999677,
+       "worst": 25368.85194083001,
+       "worst10Mean": 21146.215303989957
+      },
+      "liquidation": {
+       "median": 14183.644823053986,
+       "p90": 19289.80681030789,
+       "p95": 21571.00217999677,
+       "worst": 25368.85194083001,
+       "worst10Mean": 21148.668539900915
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 26790.73,
+      "dd": 31052.35,
+      "envelope": {
+       "bankedDdMarked": 25160.458303708365,
+       "bankedDdLiquidation": 25160.458303708365,
+       "principalLossMarked": 9750.000000000011,
+       "principalLossLiquidation": 9750.000000000011
+      }
+     },
+     "cost 10 bps": {
+      "net": 24044.78,
+      "dd": 31560.86,
+      "envelope": {
+       "bankedDdMarked": 25570.87902117797,
+       "bankedDdLiquidation": 25570.87902117797,
+       "principalLossMarked": 9750.000000000011,
+       "principalLossLiquidation": 9750.000000000011
+      }
+     },
+     "cost 20 bps": {
+      "net": 21304.3,
+      "dd": 32068.35,
+      "envelope": {
+       "bankedDdMarked": 25980.48053561877,
+       "bankedDdLiquidation": 25980.48053561877,
+       "principalLossMarked": 9750.000000000011,
+       "principalLossLiquidation": 9750.000000000011
+      }
+     },
+     "interest 14%": {
+      "net": 23082.82,
+      "dd": 31676.59,
+      "envelope": {
+       "bankedDdMarked": 25727.415051962016,
+       "bankedDdLiquidation": 25727.415051962016,
+       "principalLossMarked": 9750.000000000018,
+       "principalLossLiquidation": 9750.000000000018
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 21069.92,
+      "dd": 32763.58,
+      "envelope": {
+       "bankedDdMarked": 26562.754048578645,
+       "bankedDdLiquidation": 26562.754048578645,
+       "principalLossMarked": 9980.748287671235,
+       "principalLossLiquidation": 9980.748287671235
+      }
+     },
+     "next-open stops": {
+      "net": 24912.9,
+      "dd": 32047.9,
+      "envelope": {
+       "bankedDdMarked": 26083.91979499317,
+       "bankedDdLiquidation": 26083.91979499317,
+       "principalLossMarked": 10437.990557064224,
+       "principalLossLiquidation": 10437.990557064244
+      }
+     },
+     "cost 2 bps": {
+      "net": 26241.1,
+      "dd": 31154.13,
+      "envelope": {
+       "bankedDdMarked": 25242.608101386242,
+       "bankedDdLiquidation": 25242.608101386242,
+       "principalLossMarked": 9750.000000000024,
+       "principalLossLiquidation": 9750.000000000024
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 23678.21,
+      "dd": 31889.47,
+      "envelope": {
+       "bankedDdMarked": 25844.56434923879,
+       "bankedDdLiquidation": 25844.56434923879,
+       "principalLossMarked": 9842.299315068482,
+       "principalLossLiquidation": 9842.299315068482
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 22476.999
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap OFF",
+     "lane": "C21/D/refine/D.C0/R102",
+     "pick": "matched reference of XBI:C21/D/refine/D.C0/R102#3 balanced"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": true,
+     "Q3": true,
+     "Q4": true,
+     "Q5": true,
+     "Q6": true
+    },
+    "qualified": true,
+    "failed": []
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 30938.19
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 10176.95644098492
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 2,
+      "share": 0.0078125,
+      "wilson95": [
+       0.0021450903483974013,
+       0.02803276854700787
+      ],
+      "meanExcess": 298.9527833647826,
+      "worst": 25309.221126182307
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 30617.15
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 10176.95644098492
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 1,
+      "share": 0.0026041666666666665,
+      "wilson95": [
+       0.000459847363496792,
+       0.014601613312072334
+      ],
+      "meanExcess": 368.85194083000897,
+      "worst": 25368.85194083001
+     }
+    }
+   }
+  },
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~emergency OFF",
+   "cell": "D.C0",
+   "d1Structure": "C0",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": true,
+   "activation": "n",
+   "controlPattern": "n|h:short|e0",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc1-4786b61837d5c086.h10",
+   "activeInputs": 7,
+   "boundary": [],
+   "cap": 10,
+   "emergency": false,
+   "plainPhenotype": false,
+   "laneCell": "D.C0",
+   "arm": "D",
+   "lane": "C21/D/refine/D.C0/R102",
+   "stage": "refine",
+   "pick": "matched emergency OFF",
+   "replicate": 102,
+   "cfg": {
+    "cell": "D.C0",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 297,
+      "trailingBuyPercentage": 6,
+      "trailingStopPercentage": 55,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 120,
+      "intradayLossBuffer": 0,
+      "pullback": 54,
+      "continuationWindow": 164
+     }
+    },
+    "controls": {
+     "version": 1,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 114
+       },
+       "hold": {
+        "mode": "disabled"
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": 10,
+     "em": false
+    }
+   },
+   "centre": {
+    "id": "dp1-35f33544eff8331d",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 81557.49,
+    "realized": 81557.49,
+    "unrealized": 0,
+    "dd": 13879.6,
+    "ddPeakT": 1584129540,
+    "ddTroughT": 1584453660,
+    "ddRecoveryT": 1586266200,
+    "ddDaily": 12568.47,
+    "lots": 26,
+    "wins": 20,
+    "losses": 6,
+    "partials": 0,
+    "lossSum": -10569.29,
+    "worstLoss": -3976.83,
+    "largestWin": 14019.12,
+    "interest": 7504.11,
+    "costs": 2644.55,
+    "sessionsHeld": 194,
+    "peakPrincipal": 100000,
+    "peakValue": 116044.63,
+    "years": {
+     "2016": 0,
+     "2017": 0,
+     "2018": 163.86,
+     "2019": 25636.28,
+     "2020": 47839.45,
+     "2021": 7917.89
+    },
+    "periods": [],
+    "topEpisode": 47839.45,
+    "topEpisodeShare": 0.5866,
+    "episodes": 7,
+    "signature": "96b3404b1433fa42",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 8933.085141923171,
+     "bankedDdLiquidation": 8978.693941817963,
+     "principalLossMarked": 8933.085141923171,
+     "principalLossLiquidation": 8978.693941817963
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 26,
+      "wins": 20,
+      "losses": 6,
+      "booked": 81557.49,
+      "principalDays": 24900000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 26,
+      "granted": 26,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 26,
+      "wins": 20,
+      "losses": 6,
+      "booked": 81557.49,
+      "principalDays": 24900000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 26,
+      "granted": 26,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 26,
+      "net": 81557.49,
+      "dd": 13879.6,
+      "first": "2018-12-19"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 26,
+      "protective": 0,
+      "protectiveGap": 0,
+      "entryDay": 0,
+      "maximumHold": 0,
+      "adaptive": 0,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": null,
+     "cap": {
+      "days": 10,
+      "funded": 20
+     }
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 81557.49,
+    "realized": 81557.49,
+    "unrealized": 0,
+    "conservativeNet": 81557.49,
+    "openLot": null,
+    "openShare": 0,
+    "occupancy": 0.128391793514229,
+    "lots": 26,
+    "mae": {
+     "count": 26,
+     "median": -2667.223443916614,
+     "p90": -5175.782191161649,
+     "worst": -8933.085141923171,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -8933.085141923171
+    },
+    "worstRealized": -3976.832571988887,
+    "meanLosing": -1761.5475346151568,
+    "losing": 6,
+    "rowsKept": 26
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 78854.25,
+    "p10": 68505.97,
+    "p90Net": 89714.61,
+    "mean": 79125.91,
+    "robust": 73680.11,
+    "medianDd": 13940.84,
+    "p90Dd": 14225.23,
+    "worstDd": 15109.68,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 255,
+    "sameAsCentre": 0,
+    "clipped": 84
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 13879.6,
+    "centreNet": 81557.49,
+    "medianDd": 13940.84,
+    "p90Dd": 14225.23,
+    "p90Interval": [
+     14225.23,
+     14225.23
+    ],
+    "p95Dd": 14225.23,
+    "worst10Mean": 14421.89,
+    "worst10K": 26,
+    "worstDd": 15109.68,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0148
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 0,
+    "clipped": 84,
+    "medianNet": 78854.25,
+    "p10Net": 68505.97,
+    "p90Net": 89714.61,
+    "meanNet": 79125.91,
+    "worstNet": 35025.03,
+    "positiveShare": 1
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 79690.51,
+    "p10": 66458.97,
+    "p90Net": 89110.72,
+    "mean": 78826.77,
+    "robust": 73074.74,
+    "medianDd": 13940.84,
+    "p90Dd": 14225.23,
+    "worstDd": 14923.23,
+    "breaches": 0,
+    "breachShare": 0,
+    "meanExcess": 0,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 370,
+    "sameAsCentre": 0,
+    "clipped": 123
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 13879.6,
+    "centreNet": 81557.49,
+    "medianDd": 13940.84,
+    "p90Dd": 14225.23,
+    "p90Interval": [
+     14225.23,
+     14225.23
+    ],
+    "p95Dd": 14225.23,
+    "worst10Mean": 14499.54,
+    "worst10K": 39,
+    "worstDd": 14923.23,
+    "breaches": 0,
+    "breachShare": 0,
+    "breachInterval": [
+     0,
+     0.0099
+    ],
+    "meanExcess": 0,
+    "breachLedgers": 0,
+    "sameAsCentre": 0,
+    "clipped": 123,
+    "medianNet": 79690.51,
+    "p10Net": 66458.97,
+    "p90Net": 89110.72,
+    "meanNet": 78826.77,
+    "worstNet": 43473.83,
+    "positiveShare": 1
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 79755.18,
+     "p10": 66592.86,
+     "p90Net": 88394.83,
+     "mean": 78678.72,
+     "robust": 73174.02,
+     "medianDd": 13940.84,
+     "p90Dd": 14225.23,
+     "worstDd": 14923.23,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 79502.56,
+     "p10": 65414.35,
+     "p90Net": 89515.33,
+     "mean": 78288.26,
+     "robust": 72458.45,
+     "medianDd": 13940.84,
+     "p90Dd": 14225.23,
+     "worstDd": 14923.23,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 127,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 79732.2,
+     "p10": 68838.24,
+     "p90Net": 89041.33,
+     "mean": 79513.33,
+     "robust": 74285.22,
+     "medianDd": 13940.84,
+     "p90Dd": 14225.23,
+     "worstDd": 14923.23,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 127,
+     "sameAsCentre": 0,
+     "clipped": 41
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 84247.89,
+     "dd": 13786.61,
+     "lots": 26,
+     "realized": 84247.89,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 84247.89,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 78869.77,
+     "dd": 13972.5,
+     "lots": 26,
+     "realized": 78869.77,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 5286.47,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 78869.77,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 73502.38,
+     "dd": 14158.01,
+     "lots": 26,
+     "realized": 73502.38,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 10562.38,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 73502.38,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 79510.91,
+     "dd": 13904.26,
+     "lots": 26,
+     "realized": 79510.91,
+     "unrealized": 0,
+     "interest": 9550.68,
+     "costs": 2644.55,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 79510.91,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 80037.94,
+     "dd": 14128.77,
+     "lots": 26,
+     "realized": 80037.94,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 4164.1,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 80037.94,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 81866.87,
+     "dd": 13879.6,
+     "lots": 26,
+     "realized": 81866.87,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 2644.71,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 81866.87,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 83171.41,
+     "dd": 13823.82,
+     "lots": 26,
+     "realized": 83171.41,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 1058.14,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 83171.41,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 80949.67,
+     "dd": 13979.27,
+     "lots": 26,
+     "realized": 80949.67,
+     "unrealized": 0,
+     "interest": 7504.11,
+     "costs": 3252.37,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 80949.67,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 26,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": true,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true
+   },
+   "qualified": true,
+   "failed": [],
+   "severity": {},
+   "reasons": [],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 8933.085141923171,
+     "bankedDdLiquidation": 8978.693941817963,
+     "principalLossMarked": 8933.085141923171,
+     "principalLossLiquidation": 8978.693941817963
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 13940.84,
+      "p90": 14225.23,
+      "p95": 14225.23,
+      "worst": 15109.68,
+      "worst10Mean": 14421.894230769232
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 9308.815698257744,
+       "p90": 10989.890328808202,
+       "p95": 11291.936393172402,
+       "worst": 11339.540503720733,
+       "worst10Mean": 11280.04855441541
+      },
+      "liquidation": {
+       "median": 9354.236632874368,
+       "p90": 10996.037172237917,
+       "p95": 11336.36576744157,
+       "worst": 11339.540503720733,
+       "worst10Mean": 11317.642640335482
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 9308.815698257744,
+       "p90": 11291.936393172402,
+       "p95": 11792.908219383704,
+       "worst": 12808.296018708652,
+       "worst10Mean": 11726.738293149516
+      },
+      "liquidation": {
+       "median": 9354.236632874368,
+       "p90": 11336.36576744157,
+       "p95": 11842.381835375947,
+       "worst": 12857.51169092617,
+       "worst10Mean": 11774.181484950594
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 13940.84,
+      "p90": 14225.23,
+      "p95": 14225.23,
+      "worst": 14923.23,
+      "worst10Mean": 14499.538205128209
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 9308.815698257744,
+       "p90": 10907.612454441603,
+       "p95": 11291.936393172402,
+       "worst": 11291.936393172402,
+       "worst10Mean": 11234.27238639439
+      },
+      "liquidation": {
+       "median": 9354.236632874368,
+       "p90": 10952.233990680135,
+       "p95": 11336.36576744157,
+       "worst": 11336.36576744157,
+       "worst10Mean": 11271.677853039542
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 9308.815698257744,
+       "p90": 11291.936393172402,
+       "p95": 11693.008169408722,
+       "worst": 12408.695818808608,
+       "worst10Mean": 11715.426953869743
+      },
+      "liquidation": {
+       "median": 9354.236632874368,
+       "p90": 11336.36576744157,
+       "p95": 11742.481785400965,
+       "worst": 12457.911491026127,
+       "worst10Mean": 11762.746502702988
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 84247.89,
+      "dd": 13786.61,
+      "envelope": {
+       "bankedDdMarked": 8887.47634202838,
+       "bankedDdLiquidation": 8887.47634202838,
+       "principalLossMarked": 8887.47634202838,
+       "principalLossLiquidation": 8887.47634202838
+      }
+     },
+     "cost 10 bps": {
+      "net": 78869.77,
+      "dd": 13972.5,
+      "envelope": {
+       "bankedDdMarked": 8978.648378581283,
+       "bankedDdLiquidation": 9069.820415134209,
+       "principalLossMarked": 8978.648378581283,
+       "principalLossLiquidation": 9069.820415134209
+      }
+     },
+     "cost 20 bps": {
+      "net": 73502.38,
+      "dd": 14158.01,
+      "envelope": {
+       "bankedDdMarked": 9069.638435021343,
+       "bankedDdLiquidation": 9251.800528014313,
+       "principalLossMarked": 9069.638435021343,
+       "principalLossLiquidation": 9251.800528014313
+      }
+     },
+     "interest 14%": {
+      "net": 79510.91,
+      "dd": 13904.26,
+      "envelope": {
+       "bankedDdMarked": 8974.18103233413,
+       "bankedDdLiquidation": 9019.789832228922,
+       "principalLossMarked": 8974.18103233413,
+       "principalLossLiquidation": 9019.789832228922
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 80037.94,
+      "dd": 14128.77,
+      "envelope": {
+       "bankedDdMarked": 8933.085141923171,
+       "bankedDdLiquidation": 8978.693941817963,
+       "principalLossMarked": 8933.085141923171,
+       "principalLossLiquidation": 8978.693941817963
+      }
+     },
+     "next-open stops": {
+      "net": 81866.87,
+      "dd": 13879.6,
+      "envelope": {
+       "bankedDdMarked": 8933.085141923171,
+       "bankedDdLiquidation": 8978.693941817963,
+       "principalLossMarked": 8933.085141923171,
+       "principalLossLiquidation": 8978.693941817963
+      }
+     },
+     "cost 2 bps": {
+      "net": 83171.41,
+      "dd": 13823.82,
+      "envelope": {
+       "bankedDdMarked": 8905.725333947901,
+       "bankedDdLiquidation": 8923.974325867413,
+       "principalLossMarked": 8905.725333947901,
+       "principalLossLiquidation": 8923.974325867413
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 80949.67,
+      "dd": 13979.27,
+      "envelope": {
+       "bankedDdMarked": 8933.085141923171,
+       "bankedDdLiquidation": 8978.693941817963,
+       "principalLossMarked": 8933.085141923171,
+       "principalLossLiquidation": 8978.693941817963
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 66458.965
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~emergency OFF",
+     "lane": "C21/D/refine/D.C0/R102",
+     "pick": "matched reference of XBI:C21/D/refine/D.C0/R102#3 balanced"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": true,
+     "Q3": true,
+     "Q4": true,
+     "Q5": true,
+     "Q6": true
+    },
+    "qualified": true,
+    "failed": []
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 15109.68
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 11339.540503720733
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 12857.51169092617
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 14923.23
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 11336.36576744157
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 12457.911491026127
+     }
+    }
+   }
+  },
+  {
+   "symbol": "XBI",
+   "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap and emergency OFF",
+   "cell": "D.C0",
+   "d1Structure": "C0",
+   "growthProtection": null,
+   "unrestrictedGrowth": null,
+   "base": true,
+   "activation": "n",
+   "controlPattern": "n|h:off|e0",
+   "growthEntry": null,
+   "growthStratum": "-",
+   "growthId": null,
+   "id": "rc1-4786b61837d5c086",
+   "activeInputs": 7,
+   "boundary": [],
+   "cap": null,
+   "emergency": false,
+   "plainPhenotype": false,
+   "laneCell": "D.C0",
+   "arm": "D",
+   "lane": "C21/D/refine/D.C0/R102",
+   "stage": "refine",
+   "pick": "matched cap and emergency OFF",
+   "replicate": 102,
+   "cfg": {
+    "cell": "D.C0",
+    "d1": {
+     "GDX": {
+      "targetPercentChange": 80,
+      "trailingBuyPercentage": 1,
+      "trailingStopPercentage": 30,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 20,
+      "intradayLossBuffer": 0,
+      "pullback": 30,
+      "continuationWindow": 10
+     },
+     "VGT": {
+      "targetPercentChange": 297,
+      "trailingBuyPercentage": 6,
+      "trailingStopPercentage": 55,
+      "maximumHoldDays": 3,
+      "tickWindowSize": 120,
+      "intradayLossBuffer": 0,
+      "pullback": 54,
+      "continuationWindow": 164
+     }
+    },
+    "controls": {
+     "version": 1,
+     "books": {
+      "D1:VGT": {
+       "protectiveStop": {
+        "mode": "on",
+        "stopDistanceTenths": 114
+       },
+       "hold": {
+        "mode": "disabled"
+       }
+      }
+     }
+    },
+    "g": {
+     "entryMethod": "rise_from_recent_low",
+     "advanceFromRecentLowPercent": 1,
+     "recentLowLookbackBars": 10,
+     "trendFilterEnabled": false,
+     "eligibilityEnabled": false,
+     "drawdownRecoveryGateEnabled": false,
+     "trailingStopPercent": 3,
+     "maximumHoldEnabled": false,
+     "initialStopEnabled": false,
+     "retentionEnabled": false,
+     "continuationEnabled": false,
+     "costBpsPerSide": 5
+    },
+    "sd3": {
+     "cap": null,
+     "em": false
+    }
+   },
+   "centre": {
+    "id": "dp1-10da0fa181c33ad4",
+    "topology": "tp1-557e1bb7a945b37c",
+    "net": 19258.8,
+    "realized": 19258.8,
+    "unrealized": 0,
+    "dd": 30241.51,
+    "ddPeakT": 1611671520,
+    "ddTroughT": 1629402420,
+    "ddRecoveryT": "__NaN",
+    "ddDaily": 29280.95,
+    "lots": 15,
+    "wins": 10,
+    "losses": 5,
+    "partials": 0,
+    "lossSum": -44200.9,
+    "worstLoss": -16973.49,
+    "largestWin": 20860.04,
+    "interest": 14646.58,
+    "costs": 1516.96,
+    "sessionsHeld": 346,
+    "peakPrincipal": 100000,
+    "peakValue": 128563.14,
+    "years": {
+     "2016": 0,
+     "2017": 0,
+     "2018": 1219.34,
+     "2019": -6960.68,
+     "2020": 43700.32,
+     "2021": -18700.19
+    },
+    "periods": [],
+    "topEpisode": 46228.44,
+    "topEpisodeShare": 2.4004,
+    "episodes": 7,
+    "signature": "44824618268c60c5",
+    "sessions": 1511,
+    "envelope": {
+     "bankedDdMarked": 24300.552280370473,
+     "bankedDdLiquidation": 24300.552280370473,
+     "principalLossMarked": 16973.487228988248,
+     "principalLossLiquidation": 16973.487228988248
+    },
+    "books": {
+     "D1:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "D1:VGT": {
+      "lots": 15,
+      "wins": 10,
+      "losses": 5,
+      "booked": 19258.8,
+      "principalDays": 48600000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 15,
+      "granted": 15,
+      "refused": 0
+     },
+     "G:GDX": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     },
+     "G:VGT": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "fam": {
+     "D1": {
+      "lots": 15,
+      "wins": 10,
+      "losses": 5,
+      "booked": 19258.8,
+      "principalDays": 48600000,
+      "partials": 0,
+      "open": 0,
+      "decisions": 15,
+      "granted": 15,
+      "refused": 0
+     },
+     "G": {
+      "lots": 0,
+      "wins": 0,
+      "losses": 0,
+      "booked": 0,
+      "principalDays": 0,
+      "partials": 0,
+      "open": 0,
+      "decisions": 0,
+      "granted": 0,
+      "refused": 0
+     }
+    },
+    "mixed": false,
+    "funded": [
+     "D1:VGT"
+    ],
+    "virtual": {
+     "D1:VGT": {
+      "trades": 15,
+      "net": 19258.8,
+      "dd": 30241.51,
+      "first": "2018-12-19"
+     }
+    },
+    "rc": {
+     "D1:VGT": {
+      "virtualTrades": 15,
+      "protective": 3,
+      "protectiveGap": 0,
+      "entryDay": 0,
+      "maximumHold": 0,
+      "adaptive": 0,
+      "episodes": 0,
+      "blocks": 0,
+      "blockedSessions": 0
+     }
+    },
+    "sd3": {
+     "book": "D1:XBI",
+     "em": null,
+     "cap": null
+    }
+   },
+   "risk": {
+    "endDate": "2021-12-31",
+    "net": 19258.8,
+    "realized": 19258.8,
+    "unrealized": 0,
+    "conservativeNet": 19258.8,
+    "openLot": null,
+    "openShare": 0,
+    "occupancy": 0.22898742554599602,
+    "lots": 15,
+    "mae": {
+     "count": 15,
+     "median": -3867.9885237337994,
+     "p90": -12537.322845426583,
+     "worst": -16973.487228988248,
+     "worstBook": "D1:XBI"
+    },
+    "maeByBook": {
+     "D1:XBI": -16973.487228988248
+    },
+    "worstRealized": -16973.487228988248,
+    "meanLosing": -8840.179829270339,
+    "losing": 5,
+    "rowsKept": 15
+   },
+   "select": {
+    "n": 256,
+    "failed": 0,
+    "median": 31720.11,
+    "p10": 16380.37,
+    "p90Net": 49738.75,
+    "mean": 32966.69,
+    "robust": 24050.24,
+    "medianDd": 28714.14,
+    "p90Dd": 31988.62,
+    "worstDd": 37577.04,
+    "breaches": 4,
+    "breachShare": 0.0156,
+    "meanExcess": 1036.59,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 255,
+    "sameAsCentre": 0,
+    "clipped": 84
+   },
+   "selectTail": {
+    "n": 256,
+    "centreDd": 30241.51,
+    "centreNet": 19258.8,
+    "medianDd": 28714.14,
+    "p90Dd": 31988.62,
+    "p90Interval": [
+     31431.86,
+     33374.43
+    ],
+    "p95Dd": 33631.47,
+    "worst10Mean": 33755.8,
+    "worst10K": 26,
+    "worstDd": 37577.04,
+    "breaches": 4,
+    "breachShare": 0.0156,
+    "breachInterval": [
+     0.0061,
+     0.0395
+    ],
+    "meanExcess": 1036.59,
+    "breachLedgers": 4,
+    "sameAsCentre": 0,
+    "clipped": 84,
+    "medianNet": 31720.11,
+    "p10Net": 16380.37,
+    "p90Net": 49738.75,
+    "meanNet": 32966.69,
+    "worstNet": 7412.26,
+    "positiveShare": 1
+   },
+   "confirm": {
+    "n": 384,
+    "failed": 0,
+    "median": 31885.15,
+    "p10": 15475.84,
+    "p90Net": 51646.43,
+    "mean": 33047.88,
+    "robust": 23680.49,
+    "medianDd": 28702.12,
+    "p90Dd": 32745.99,
+    "worstDd": 36212.93,
+    "breaches": 6,
+    "breachShare": 0.0156,
+    "meanExcess": 815.66,
+    "mixedShare": 0,
+    "allFourShare": 0,
+    "distinct": 384,
+    "sameAsCentre": 0,
+    "clipped": 123
+   },
+   "confirmTail": {
+    "n": 384,
+    "centreDd": 30241.51,
+    "centreNet": 19258.8,
+    "medianDd": 28702.12,
+    "p90Dd": 32745.99,
+    "p90Interval": [
+     31945.2,
+     33460.89
+    ],
+    "p95Dd": 33630.94,
+    "worst10Mean": 33916.83,
+    "worst10K": 39,
+    "worstDd": 36212.93,
+    "breaches": 6,
+    "breachShare": 0.0156,
+    "breachInterval": [
+     0.0072,
+     0.0337
+    ],
+    "meanExcess": 815.66,
+    "breachLedgers": 6,
+    "sameAsCentre": 0,
+    "clipped": 123,
+    "medianNet": 31885.15,
+    "p10Net": 15475.84,
+    "p90Net": 51646.43,
+    "meanNet": 33047.88,
+    "worstNet": -5587.43,
+    "positiveShare": 0.9922
+   },
+   "confirmReps": [
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 31317,
+     "p10": 15191.63,
+     "p90Net": 51860.23,
+     "mean": 33083.18,
+     "robust": 23254.32,
+     "medianDd": 28753.08,
+     "p90Dd": 32291.02,
+     "worstDd": 34745.04,
+     "breaches": 0,
+     "breachShare": 0,
+     "meanExcess": 0,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 33917.99,
+     "p10": 15357.35,
+     "p90Net": 50244.69,
+     "mean": 32450.2,
+     "robust": 24637.67,
+     "medianDd": 28637.22,
+     "p90Dd": 33429.86,
+     "worstDd": 36212.93,
+     "breaches": 4,
+     "breachShare": 0.0313,
+     "meanExcess": 762.68,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 41
+    },
+    {
+     "n": 128,
+     "failed": 0,
+     "median": 31170.77,
+     "p10": 17102.32,
+     "p90Net": 51861.65,
+     "mean": 33610.26,
+     "robust": 24136.54,
+     "medianDd": 28683.06,
+     "p90Dd": 32398.03,
+     "worstDd": 36061.78,
+     "breaches": 2,
+     "breachShare": 0.0156,
+     "meanExcess": 921.63,
+     "mixedShare": 0,
+     "allFourShare": 0,
+     "distinct": 128,
+     "sameAsCentre": 0,
+     "clipped": 41
+    }
+   ],
+   "confirmDraws": {
+    "drawn": 384,
+    "unique": 384
+   },
+   "selectDraws": {
+    "drawn": 256,
+    "unique": 256
+   },
+   "stress": {
+    "cost 0 bps": {
+     "net": 20793.47,
+     "dd": 29914.67,
+     "lots": 15,
+     "realized": 20793.47,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 0,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 20793.47,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "cost 10 bps": {
+     "net": 17725.66,
+     "dd": 30568.02,
+     "lots": 15,
+     "realized": 17725.66,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 3032.41,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 17725.66,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "cost 20 bps": {
+     "net": 14663.97,
+     "dd": 31220.06,
+     "lots": 15,
+     "realized": 14663.97,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 6058.76,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 14663.97,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "interest 14%": {
+     "net": 15264.28,
+     "dd": 30775.76,
+     "lots": 15,
+     "realized": 15264.28,
+     "unrealized": 0,
+     "interest": 18641.1,
+     "costs": 1516.96,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 15264.28,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "stop slippage +25 bps": {
+     "net": 15424.04,
+     "dd": 31195.45,
+     "lots": 15,
+     "realized": 15424.04,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 5351.72,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 15424.04,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "next-open stops": {
+     "net": 18935.57,
+     "dd": 30668.62,
+     "lots": 15,
+     "realized": 18935.57,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 1516.8,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 18935.57,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "cost 2 bps": {
+     "net": 20179.42,
+     "dd": 30045.45,
+     "lots": 15,
+     "realized": 20179.42,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 606.97,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 20179.42,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    },
+    "stop slippage +10 bps": {
+     "net": 17724.89,
+     "dd": 30623.09,
+     "lots": 15,
+     "realized": 17724.89,
+     "unrealized": 0,
+     "interest": 14646.58,
+     "costs": 3050.87,
+     "booked": {
+      "D1:GDX": 0,
+      "D1:VGT": 17724.89,
+      "G:GDX": 0,
+      "G:VGT": 0
+     },
+     "famLots": {
+      "D1": 15,
+      "G": 0
+     }
+    }
+   },
+   "removal": {},
+   "gates": {
+    "Q1": true,
+    "Q2": true,
+    "Q3": false,
+    "Q4": true,
+    "Q5": true,
+    "Q6": true
+   },
+   "qualified": false,
+   "failed": [
+    "Q3"
+   ],
+   "severity": {
+    "Q3 BD": 1793.89
+   },
+   "reasons": [
+    "Q3 p90 BD > limit"
+   ],
+   "participation": {
+    "D1:GDX": "disabled",
+    "D1:VGT": "funded",
+    "G:GDX": "disabled",
+    "G:VGT": "disabled"
+   },
+   "envelope": {
+    "centre": {
+     "bankedDdMarked": 24300.552280370473,
+     "bankedDdLiquidation": 24300.552280370473,
+     "principalLossMarked": 16973.487228988248,
+     "principalLossLiquidation": 16973.487228988248
+    },
+    "select": {
+     "n": 256,
+     "failed": 0,
+     "markedDd": {
+      "median": 28714.14,
+      "p90": 31988.614999999998,
+      "p95": 33631.47,
+      "worst": 37577.04,
+      "worst10Mean": 33755.80269230769
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 16535.666071074058,
+       "p90": 18136.00117749344,
+       "p95": 18435.70132741846,
+       "worst": 18635.501427368523,
+       "worst10Mean": 18401.120540888664
+      },
+      "liquidation": {
+       "median": 16535.666071074058,
+       "p90": 18136.00117749344,
+       "p95": 18435.70132741846,
+       "worst": 18635.501427368523,
+       "worst10Mean": 18401.120540888664
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 21949.141208195426,
+       "p90": 26345.624210119215,
+       "p95": 27764.19305214576,
+       "worst": 29380.061341250097,
+       "worst10Mean": 27722.1227903131
+      },
+      "liquidation": {
+       "median": 21979.93628550496,
+       "p90": 26345.624210119215,
+       "p95": 27764.19305214576,
+       "worst": 29380.061341250097,
+       "worst10Mean": 27722.1227903131
+      }
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "failed": 0,
+     "markedDd": {
+      "median": 28702.114999999998,
+      "p90": 32745.994999999995,
+      "p95": 33630.94449999999,
+      "worst": 36212.93,
+      "worst10Mean": 33916.83179487179
+     },
+     "principalLoss": {
+      "marked": {
+       "median": 16480.971500551088,
+       "p90": 18054.85941960527,
+       "p95": 18335.801277443476,
+       "worst": 18635.501427368523,
+       "worst10Mean": 18367.226871285115
+      },
+      "liquidation": {
+       "median": 16480.971500551088,
+       "p90": 18054.85941960527,
+       "p95": 18335.801277443476,
+       "worst": 18635.501427368523,
+       "worst10Mean": 18367.226871285115
+      }
+     },
+     "bankedDd": {
+      "marked": {
+       "median": 21768.20395808807,
+       "p90": 26793.890492350656,
+       "p95": 27966.66091405105,
+       "worst": 29401.696811969647,
+       "worst10Mean": 28024.736422214944
+      },
+      "liquidation": {
+       "median": 21804.27176403092,
+       "p90": 26793.890492350656,
+       "p95": 27966.66091405105,
+       "worst": 29401.696811969647,
+       "worst10Mean": 28024.736422214944
+      }
+     }
+    },
+    "stress": {
+     "cost 0 bps": {
+      "net": 20793.47,
+      "dd": 29914.67,
+      "envelope": {
+       "bankedDdMarked": 24022.785181978426,
+       "bankedDdLiquidation": 24022.785181978426,
+       "principalLossMarked": 16884.931506849316,
+       "principalLossLiquidation": 16884.931506849316
+      }
+     },
+     "cost 10 bps": {
+      "net": 17725.66,
+      "dd": 30568.02,
+      "envelope": {
+       "bankedDdMarked": 24578.04188915382,
+       "bankedDdLiquidation": 24578.04188915382,
+       "principalLossMarked": 17061.954483872294,
+       "principalLossLiquidation": 17061.954483872294
+      }
+     },
+     "cost 20 bps": {
+      "net": 14663.97,
+      "dd": 31220.06,
+      "envelope": {
+       "bankedDdMarked": 25132.190299508577,
+       "bankedDdLiquidation": 25132.190299508577,
+       "principalLossMarked": 17238.62412161978,
+       "principalLossLiquidation": 17238.62412161978
+      }
+     },
+     "interest 14%": {
+      "net": 15264.28,
+      "dd": 30775.76,
+      "envelope": {
+       "bankedDdMarked": 24826.57967763075,
+       "bankedDdLiquidation": 24826.57967763075,
+       "principalLossMarked": 18469.377639947154,
+       "principalLossLiquidation": 18469.377639947154
+      }
+     },
+     "stop slippage +25 bps": {
+      "net": 15424.04,
+      "dd": 31195.45,
+      "envelope": {
+       "bankedDdMarked": 24994.62281747777,
+       "bankedDdLiquidation": 24994.62281747777,
+       "principalLossMarked": 17194.765839682892,
+       "principalLossLiquidation": 17194.765839682892
+      }
+     },
+     "next-open stops": {
+      "net": 18935.57,
+      "dd": 30668.62,
+      "envelope": {
+       "bankedDdMarked": 24704.63569022576,
+       "bankedDdLiquidation": 24708.35276307795,
+       "principalLossMarked": 16939.897994026658,
+       "principalLossLiquidation": 16984.17051078307
+      }
+     },
+     "cost 2 bps": {
+      "net": 20179.42,
+      "dd": 30045.45,
+      "envelope": {
+       "bankedDdMarked": 24133.925346721982,
+       "bankedDdLiquidation": 24133.925346721982,
+       "principalLossMarked": 16920.364420266633,
+       "principalLossLiquidation": 16920.364420266633
+      }
+     },
+     "stop slippage +10 bps": {
+      "net": 17724.89,
+      "dd": 30623.09,
+      "envelope": {
+       "bankedDdMarked": 24578.18049521339,
+       "bankedDdLiquidation": 24578.18049521339,
+       "principalLossMarked": 17061.998673266105,
+       "principalLossLiquidation": 17061.998673266105
+      }
+     }
+    },
+    "removal": {},
+    "confirmP10Unrounded": 15475.836000000001
+   },
+   "sources": [
+    {
+     "label": "XBI:C21/D/refine/D.C0/R102#3 balanced ~cap and emergency OFF",
+     "lane": "C21/D/refine/D.C0/R102",
+     "pick": "matched reference of XBI:C21/D/refine/D.C0/R102#3 balanced"
+    }
+   ],
+   "secondary35": {
+    "policy": "nl0-control@1.0.0",
+    "gates": {
+     "Q1": true,
+     "Q2": true,
+     "Q3": true,
+     "Q4": true,
+     "Q5": true,
+     "Q6": true
+    },
+    "qualified": true,
+    "failed": []
+   },
+   "policyTail": {
+    "select": {
+     "n": 256,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 37577.04
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.014783856655649795
+      ],
+      "meanExcess": null,
+      "worst": 18635.501427368523
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 56,
+      "share": 0.21875,
+      "wilson95": [
+       0.1724715974899328,
+       0.27334432187887026
+      ],
+      "meanExcess": 1574.8664319283455,
+      "worst": 29380.061341250097
+     }
+    },
+    "confirm": {
+     "n": 384,
+     "markedDd": {
+      "limit": 40000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 36212.93
+     },
+     "principalLossLiq": {
+      "limit": 25000,
+      "breaches": 0,
+      "share": 0,
+      "wilson95": [
+       0,
+       0.009904714396383624
+      ],
+      "meanExcess": null,
+      "worst": 18635.501427368523
+     },
+     "bankedDdLiq": {
+      "limit": 25000,
+      "breaches": 85,
+      "share": 0.22135416666666666,
+      "wilson95": [
+       0.1827044255333009,
+       0.2655237225938504
+      ],
+      "meanExcess": 1836.608811695163,
+      "worst": 29401.696811969647
+     }
+    }
+   }
+  }
+ ],
+ "requested": 3900,
+ "compute": {
+  "fresh": 3900,
+  "archiveHits": 0,
+  "lab": {
+   "unique": 1928420,
+   "freshAllRuns": 1928420,
+   "priorRuns": [],
+   "fresh": 1928420,
+   "archiveHits": 52444,
+   "workerSeconds": 621.7,
+   "wallSeconds": 972.9,
+   "tallies": {
+    "EXP C21/D/broad/D.A0/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/D.A0/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A0/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A0/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A0/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A0/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.A1/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 165.23106931249944
+    },
+    "EXP C21/D/broad/D.B0/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.B1/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C0/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C1/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C1/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C1/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 171.2570079375
+    },
+    "EXP C21/D/broad/D.C1/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.C1/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.C1/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D0/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/D.D1/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/P.A0/R101 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 168.7708888125008
+    },
+    "EXP C21/D/broad/P.A0/R102 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/P.A0/R103 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/P.A0/R104 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/P.A0/R105 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/P.A0/R106 screen": {
+     "fresh": 512,
+     "hits": 0,
+     "ms": 154.95271837500184
+    },
+    "EXP C21/D/broad/D.A0/R102 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.57164664744647
+    },
+    "EXP C21/D/broad/D.A0/R103 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.57164664744647
+    },
+    "EXP C21/D/broad/D.A0/R104 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.57164664744647
+    },
+    "EXP C21/D/broad/D.A0/R105 r1:centre": {
+     "fresh": 512,
+     "hits": 64,
+     "ms": 126.22276738125727
+    },
+    "EXP C21/D/broad/D.A0/R106 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 460.2600095389303
+    },
+    "EXP C21/D/broad/D.A1/R101 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.57164664744647
+    },
+    "EXP C21/D/broad/D.A1/R102 r1:centre": {
+     "fresh": 1792,
+     "hits": 64,
+     "ms": 11856.006335503234
+    },
+    "EXP C21/D/broad/D.A1/R103 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 460.2600095389303
+    },
+    "EXP C21/D/broad/D.A1/R104 r1:centre": {
+     "fresh": 512,
+     "hits": 64,
+     "ms": 126.22276738125727
+    },
+    "EXP C21/D/broad/D.A1/R105 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.57164664744647
+    },
+    "EXP C21/D/broad/D.A1/R106 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 460.2600095389303
+    },
+    "EXP C21/D/broad/D.B0/R101 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 244.68272486649886
+    },
+    "EXP C21/D/broad/D.B0/R102 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 248.12614965712288
+    },
+    "EXP C21/D/broad/D.B0/R103 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 248.12614965712288
+    },
+    "EXP C21/D/broad/D.B0/R104 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 463.81451254860673
+    },
+    "EXP C21/D/broad/D.B0/R105 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 248.9916862671693
+    },
+    "EXP C21/D/broad/D.A0/R102 r1:neighbours": {
+     "fresh": 11719,
+     "hits": 55,
+     "ms": 2577.675010440291
+    },
+    "EXP C21/D/broad/D.A0/R103 r1:neighbours": {
+     "fresh": 12403,
+     "hits": 77,
+     "ms": 2747.588421793276
+    },
+    "EXP C21/D/broad/D.A0/R104 r1:neighbours": {
+     "fresh": 12137,
+     "hits": 48,
+     "ms": 2678.654424773986
+    },
+    "EXP C21/D/broad/D.A0/R105 r1:neighbours": {
+     "fresh": 8063,
+     "hits": 33,
+     "ms": 1762.247382865489
+    },
+    "EXP C21/D/broad/D.A0/R106 r1:neighbours": {
+     "fresh": 16017,
+     "hits": 47,
+     "ms": 3329.6769038645048
+    },
+    "EXP C21/D/broad/D.A1/R101 r1:neighbours": {
+     "fresh": 11456,
+     "hits": 32,
+     "ms": 2535.1438054671107
+    },
+    "EXP C21/D/broad/D.A1/R102 r1:neighbours": {
+     "fresh": 26496,
+     "hits": 96,
+     "ms": 11962.11377221201
+    },
+    "EXP C21/D/broad/D.A1/R103 r1:neighbours": {
+     "fresh": 15386,
+     "hits": 83,
+     "ms": 3167.965582619249
+    },
+    "EXP C21/D/broad/D.A1/R104 r1:neighbours": {
+     "fresh": 7868,
+     "hits": 20,
+     "ms": 1683.4117530080134
+    },
+    "EXP C21/D/broad/D.A1/R105 r1:neighbours": {
+     "fresh": 12187,
+     "hits": 37,
+     "ms": 2628.063638515737
+    },
+    "EXP C21/D/broad/D.A1/R106 r1:neighbours": {
+     "fresh": 15019,
+     "hits": 53,
+     "ms": 3074.6887909631682
+    },
+    "EXP C21/D/broad/D.B0/R101 r1:neighbours": {
+     "fresh": 12035,
+     "hits": 7,
+     "ms": 2614.217365200437
+    },
+    "EXP C21/D/broad/D.B0/R102 r1:neighbours": {
+     "fresh": 11979,
+     "hits": 0,
+     "ms": 2598.5349091631965
+    },
+    "EXP C21/D/broad/D.B0/R103 r1:neighbours": {
+     "fresh": 11914,
+     "hits": 20,
+     "ms": 2582.678373355232
+    },
+    "EXP C21/D/broad/D.B0/R104 r1:neighbours": {
+     "fresh": 15872,
+     "hits": 17,
+     "ms": 3258.2118123848677
+    },
+    "EXP C21/D/broad/D.B0/R105 r1:neighbours": {
+     "fresh": 12055,
+     "hits": 9,
+     "ms": 2740.6509807651073
+    },
+    "EXP C21/D/broad/D.B0/R106 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1508.3221900275908
+    },
+    "EXP C21/D/broad/D.B1/R101 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3040.520235783198
+    },
+    "EXP C21/D/broad/D.B1/R102 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3053.138499350621
+    },
+    "EXP C21/D/broad/D.B1/R103 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 545.2730973863262
+    },
+    "EXP C21/D/broad/D.B1/R104 r1:centre": {
+     "fresh": 512,
+     "hits": 64,
+     "ms": 203.32029287763982
+    },
+    "EXP C21/D/broad/D.B1/R105 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3053.138499350621
+    },
+    "EXP C21/D/broad/D.B1/R106 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3053.138499350621
+    },
+    "EXP C21/D/broad/D.C0/R101 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1527.175533759194
+    },
+    "EXP C21/D/broad/D.C0/R102 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.08377215343125
+    },
+    "EXP C21/D/broad/D.C0/R103 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.08377215343125
+    },
+    "EXP C21/D/broad/D.C0/R104 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.08377215343125
+    },
+    "EXP C21/D/broad/D.C0/R105 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 516.7721350449156
+    },
+    "EXP C21/D/broad/D.C0/R106 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.08377215343125
+    },
+    "EXP C21/D/broad/D.C1/R101 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1527.175533759194
+    },
+    "EXP C21/D/broad/D.C1/R102 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 516.7721350449156
+    },
+    "EXP C21/D/broad/D.C1/R103 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 2936.4963724394993
+    },
+    "EXP C21/D/broad/D.B0/R106 r1:neighbours": {
+     "fresh": 19736,
+     "hits": 40,
+     "ms": 4489.020197520702
+    },
+    "EXP C21/D/broad/D.B1/R101 r1:neighbours": {
+     "fresh": 20977,
+     "hits": 43,
+     "ms": 5796.783365298897
+    },
+    "EXP C21/D/broad/D.B1/R102 r1:neighbours": {
+     "fresh": 22646,
+     "hits": 26,
+     "ms": 6440.626017141933
+    },
+    "EXP C21/D/broad/D.B1/R103 r1:neighbours": {
+     "fresh": 15509,
+     "hits": 11,
+     "ms": 4525.874105204732
+    },
+    "EXP C21/D/broad/D.B1/R104 r1:neighbours": {
+     "fresh": 7835,
+     "hits": 3,
+     "ms": 1873.8568438657119
+    },
+    "EXP C21/D/broad/D.B1/R105 r1:neighbours": {
+     "fresh": 21812,
+     "hits": 11,
+     "ms": 6268.372797373662
+    },
+    "EXP C21/D/broad/D.B1/R106 r1:neighbours": {
+     "fresh": 22500,
+     "hits": 30,
+     "ms": 6592.039844988619
+    },
+    "EXP C21/D/broad/D.C0/R101 r1:neighbours": {
+     "fresh": 19521,
+     "hits": 80,
+     "ms": 5405.967820025334
+    },
+    "EXP C21/D/broad/D.C0/R102 r1:neighbours": {
+     "fresh": 12104,
+     "hits": 8,
+     "ms": 2652.7278873770274
+    },
+    "EXP C21/D/broad/D.C0/R103 r1:neighbours": {
+     "fresh": 11622,
+     "hits": 9,
+     "ms": 2560.524828607291
+    },
+    "EXP C21/D/broad/D.C0/R104 r1:neighbours": {
+     "fresh": 12163,
+     "hits": 17,
+     "ms": 2669.547064441835
+    },
+    "EXP C21/D/broad/D.C0/R105 r1:neighbours": {
+     "fresh": 15893,
+     "hits": 35,
+     "ms": 4747.800617670398
+    },
+    "EXP C21/D/broad/D.C0/R106 r1:neighbours": {
+     "fresh": 12132,
+     "hits": 25,
+     "ms": 2648.539314317595
+    },
+    "EXP C21/D/broad/D.C1/R101 r1:neighbours": {
+     "fresh": 18699,
+     "hits": 21,
+     "ms": 5350.329119156527
+    },
+    "EXP C21/D/broad/D.C1/R102 r1:neighbours": {
+     "fresh": 14266,
+     "hits": 18,
+     "ms": 4337.382167460607
+    },
+    "EXP C21/D/broad/D.C1/R103 r1:neighbours": {
+     "fresh": 21731,
+     "hits": 31,
+     "ms": 6409.680752643945
+    },
+    "EXP C21/D/broad/D.C1/R104 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 444.9336235998036
+    },
+    "EXP C21/D/broad/D.C1/R105 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 447.1061875938667
+    },
+    "EXP C21/D/broad/D.C1/R106 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 216.80010049052473
+    },
+    "EXP C21/D/broad/D.D0/R101 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 448.4423961520051
+    },
+    "EXP C21/D/broad/D.D0/R102 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 216.99481809251387
+    },
+    "EXP C21/D/broad/D.D0/R103 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 448.4423961520051
+    },
+    "EXP C21/D/broad/D.D0/R104 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 216.99481809251387
+    },
+    "EXP C21/D/broad/D.D0/R105 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 249.40845200633515
+    },
+    "EXP C21/D/broad/D.D0/R106 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1505.9994618157739
+    },
+    "EXP C21/D/broad/D.D1/R101 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 490.53305628684785
+    },
+    "EXP C21/D/broad/D.D1/R102 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1501.1445856907608
+    },
+    "EXP C21/D/broad/D.D1/R103 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3005.3227479277484
+    },
+    "EXP C21/D/broad/D.D1/R104 r1:centre": {
+     "fresh": 1280,
+     "hits": 64,
+     "ms": 1523.5101457631115
+    },
+    "EXP C21/D/broad/D.D1/R105 r1:centre": {
+     "fresh": 1536,
+     "hits": 64,
+     "ms": 3019.840806094469
+    },
+    "EXP C21/D/broad/D.D1/R106 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.361426917207
+    },
+    "EXP C21/D/broad/P.A0/R101 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.361426917207
+    },
+    "EXP C21/D/broad/D.C1/R104 r1:neighbours": {
+     "fresh": 14598,
+     "hits": 10,
+     "ms": 4200.094153138829
+    },
+    "EXP C21/D/broad/D.C1/R105 r1:neighbours": {
+     "fresh": 14426,
+     "hits": 17,
+     "ms": 4182.433949557025
+    },
+    "EXP C21/D/broad/D.C1/R106 r1:neighbours": {
+     "fresh": 10831,
+     "hits": 33,
+     "ms": 2374.60398637063
+    },
+    "EXP C21/D/broad/D.D0/R101 r1:neighbours": {
+     "fresh": 16269,
+     "hits": 17,
+     "ms": 4815.321794450505
+    },
+    "EXP C21/D/broad/D.D0/R102 r1:neighbours": {
+     "fresh": 12359,
+     "hits": 25,
+     "ms": 2702.5485332009775
+    },
+    "EXP C21/D/broad/D.D0/R103 r1:neighbours": {
+     "fresh": 15823,
+     "hits": 25,
+     "ms": 4682.871260957534
+    },
+    "EXP C21/D/broad/D.D0/R104 r1:neighbours": {
+     "fresh": 11986,
+     "hits": 8,
+     "ms": 2609.8419691127056
+    },
+    "EXP C21/D/broad/D.D0/R105 r1:neighbours": {
+     "fresh": 12226,
+     "hits": 14,
+     "ms": 2776.5205266909657
+    },
+    "EXP C21/D/broad/D.D0/R106 r1:neighbours": {
+     "fresh": 19376,
+     "hits": 16,
+     "ms": 5734.613461918766
+    },
+    "EXP C21/D/broad/D.D1/R101 r1:neighbours": {
+     "fresh": 15780,
+     "hits": 12,
+     "ms": 3858.6049071488883
+    },
+    "EXP C21/D/broad/D.D1/R102 r1:neighbours": {
+     "fresh": 19075,
+     "hits": 52,
+     "ms": 4694.801405757158
+    },
+    "EXP C21/D/broad/D.D1/R103 r1:neighbours": {
+     "fresh": 21989,
+     "hits": 37,
+     "ms": 5777.598376264523
+    },
+    "EXP C21/D/broad/D.D1/R104 r1:neighbours": {
+     "fresh": 18305,
+     "hits": 9,
+     "ms": 4644.258879967289
+    },
+    "EXP C21/D/broad/D.D1/R105 r1:neighbours": {
+     "fresh": 23001,
+     "hits": 20,
+     "ms": 6556.825889606297
+    },
+    "EXP C21/D/broad/D.D1/R106 r1:neighbours": {
+     "fresh": 11406,
+     "hits": 16,
+     "ms": 3445.0346473024933
+    },
+    "EXP C21/D/broad/P.A0/R101 r1:neighbours": {
+     "fresh": 11998,
+     "hits": 50,
+     "ms": 4149.989072023111
+    },
+    "EXP C21/D/broad/P.A0/R102 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.361426917207
+    },
+    "EXP C21/D/broad/P.A0/R103 r1:centre": {
+     "fresh": 512,
+     "hits": 64,
+     "ms": 126.04466532729596
+    },
+    "EXP C21/D/broad/P.A0/R104 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.361426917207
+    },
+    "EXP C21/D/broad/P.A0/R105 r1:centre": {
+     "fresh": 512,
+     "hits": 64,
+     "ms": 126.04466532729596
+    },
+    "EXP C21/D/broad/P.A0/R106 r1:centre": {
+     "fresh": 768,
+     "hits": 64,
+     "ms": 301.361426917207
+    },
+    "EXP C21/D/broad/D.A0/R101 r1:centre": {
+     "fresh": 1024,
+     "hits": 64,
+     "ms": 460.081907484969
+    },
+    "EXP C21/D/broad/P.A0/R102 r1:neighbours": {
+     "fresh": 11845,
+     "hits": 59,
+     "ms": 4351.008165161947
+    },
+    "EXP C21/D/broad/P.A0/R103 r1:neighbours": {
+     "fresh": 7811,
+     "hits": 45,
+     "ms": 2977.4830748061777
+    },
+    "EXP C21/D/broad/P.A0/R104 r1:neighbours": {
+     "fresh": 11802,
+     "hits": 38,
+     "ms": 4332.484018767275
+    },
+    "EXP C21/D/broad/P.A0/R105 r1:neighbours": {
+     "fresh": 7780,
+     "hits": 44,
+     "ms": 2962.7383005375386
+    },
+    "EXP C21/D/broad/P.A0/R106 r1:neighbours": {
+     "fresh": 11962,
+     "hits": 117,
+     "ms": 4356.870364556928
+    },
+    "EXP C21/D/broad/D.A0/R101 r1:neighbours": {
+     "fresh": 15478,
+     "hits": 58,
+     "ms": 4515.017331573528
+    },
+    "EXP C21/D/broad/D.A0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R104 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R105 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R106 r2:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A0/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A0/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A0/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A0/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A0/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A1/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A1/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A1/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A1/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.50946334374821
+    },
+    "EXP C21/D/broad/D.A1/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 111.48144193750049
+    },
+    "EXP C21/D/broad/D.A1/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B0/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B1/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B1/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B1/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 95.4253991250009
+    },
+    "EXP C21/D/broad/D.B1/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 116.99938737500109
+    },
+    "EXP C21/D/broad/D.B1/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.B1/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C0/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C1/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C1/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 127.78638150000133
+    },
+    "EXP C21/D/broad/D.C1/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.C1/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.C1/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.C1/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D0/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 98.14863759374947
+    },
+    "EXP C21/D/broad/D.D1/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 105.40876075000068
+    },
+    "EXP C21/D/broad/D.D1/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/D.D1/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/D.D1/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/D.D1/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/D.D1/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R101 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R102 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R103 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R104 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R105 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.92900706250074
+    },
+    "EXP C21/D/broad/P.A0/R106 r2:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 119.45704481249777
+    },
+    "EXP C21/D/broad/D.A0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 173.490424406543
+    },
+    "EXP C21/D/broad/D.A0/R102 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 173.490424406543
+    },
+    "EXP C21/D/broad/D.A0/R103 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 146.35574404702055
+    },
+    "EXP C21/D/broad/D.A0/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 173.490424406543
+    },
+    "EXP C21/D/broad/D.A0/R105 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 146.35574404702055
+    },
+    "EXP C21/D/broad/D.A0/R106 r3:neighbours": {
+     "fresh": 1008,
+     "hits": 16,
+     "ms": 170.0985893616027
+    },
+    "EXP C21/D/broad/D.A1/R101 r3:neighbours": {
+     "fresh": 1008,
+     "hits": 16,
+     "ms": 170.0985893616027
+    },
+    "EXP C21/D/broad/D.A1/R102 r3:neighbours": {
+     "fresh": 848,
+     "hits": 48,
+     "ms": 136.18023891219963
+    },
+    "EXP C21/D/broad/D.A1/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 173.490424406543
+    },
+    "EXP C21/D/broad/D.A1/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 173.490424406543
+    },
+    "EXP C21/D/broad/D.A1/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B0/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A1/R105 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 170.637540869261
+    },
+    "EXP C21/D/broad/D.A1/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B0/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B0/R102 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B0/R103 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 170.637540869261
+    },
+    "EXP C21/D/broad/D.B0/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B0/R105 r3:neighbours": {
+     "fresh": 1021,
+     "hits": 3,
+     "ms": 153.09360711686742
+    },
+    "EXP C21/D/broad/D.B0/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B1/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.72957618779373
+    },
+    "EXP C21/D/broad/D.B1/R102 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 126.59489582827125
+    },
+    "EXP C21/D/broad/D.B1/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.76069765654364
+    },
+    "EXP C21/D/broad/D.B1/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C0/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.B1/R104 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 126.68826023452111
+    },
+    "EXP C21/D/broad/D.B1/R105 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 126.68826023452111
+    },
+    "EXP C21/D/broad/D.B1/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.8229405940436
+    },
+    "EXP C21/D/broad/D.C0/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.8229405940436
+    },
+    "EXP C21/D/broad/D.C0/R102 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 153.8229405940436
+    },
+    "EXP C21/D/broad/D.C0/R103 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 126.68826023452111
+    },
+    "EXP C21/D/broad/D.C0/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.407169335507
+    },
+    "EXP C21/D/broad/D.C0/R105 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.407169335507
+    },
+    "EXP C21/D/broad/D.C0/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.407169335507
+    },
+    "EXP C21/D/broad/D.C1/R101 r3:neighbours": {
+     "fresh": 989,
+     "hits": 35,
+     "ms": 159.85687390145313
+    },
+    "EXP C21/D/broad/D.C1/R102 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 134.61042379275366
+    },
+    "EXP C21/D/broad/D.C1/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D0/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.C1/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.C1/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.C1/R105 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 134.67544838650343
+    },
+    "EXP C21/D/broad/D.C1/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D0/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D0/R102 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 134.67544838650343
+    },
+    "EXP C21/D/broad/D.D0/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D0/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D0/R105 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D0/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 169.60224311675762
+    },
+    "EXP C21/D/broad/D.D1/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 7,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 6,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R104 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/P.A0/R105 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.D1/R101 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 150.62643529702405
+    },
+    "EXP C21/D/broad/D.D1/R102 r3:neighbours": {
+     "fresh": 896,
+     "hits": 0,
+     "ms": 158.41854966775577
+    },
+    "EXP C21/D/broad/D.D1/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 193.34534439800996
+    },
+    "EXP C21/D/broad/D.D1/R104 r3:neighbours": {
+     "fresh": 768,
+     "hits": 0,
+     "ms": 123.49175493750158
+    },
+    "EXP C21/D/broad/D.D1/R105 r3:neighbours": {
+     "fresh": 989,
+     "hits": 35,
+     "ms": 183.79504896395608
+    },
+    "EXP C21/D/broad/D.D1/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 193.34534439800996
+    },
+    "EXP C21/D/broad/P.A0/R101 r3:neighbours": {
+     "fresh": 1008,
+     "hits": 16,
+     "ms": 188.97949505672818
+    },
+    "EXP C21/D/broad/P.A0/R102 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 193.34534439800996
+    },
+    "EXP C21/D/broad/P.A0/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 193.34534439800996
+    },
+    "EXP C21/D/broad/P.A0/R104 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 193.34534439800996
+    },
+    "EXP C21/D/broad/P.A0/R105 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 861.8815218146538
+    },
+    "EXP C21/D/broad/P.A0/R106 r3:centre": {
+     "fresh": 0,
+     "hits": 8,
+     "ms": 0
+    },
+    "EXP C21/D/broad/D.A0/R101 refine:centre": {
+     "fresh": 65,
+     "hits": 2,
+     "ms": 37.910818337562425
+    },
+    "EXP C21/D/broad/D.A0/R102 refine:centre": {
+     "fresh": 62,
+     "hits": 3,
+     "ms": 36.131169484961276
+    },
+    "EXP C21/D/broad/D.A0/R103 refine:centre": {
+     "fresh": 63,
+     "hits": 3,
+     "ms": 36.781583428173064
+    },
+    "EXP C21/D/broad/D.A0/R104 refine:centre": {
+     "fresh": 63,
+     "hits": 2,
+     "ms": 36.762517541835926
+    },
+    "EXP C21/D/broad/D.A0/R105 refine:centre": {
+     "fresh": 64,
+     "hits": 3,
+     "ms": 37.355733826036314
+    },
+    "EXP C21/D/broad/D.A0/R106 refine:centre": {
+     "fresh": 67,
+     "hits": 2,
+     "ms": 39.11631679230033
+    },
+    "EXP C21/D/broad/D.A1/R101 refine:centre": {
+     "fresh": 82,
+     "hits": 2,
+     "ms": 47.86203396460901
+    },
+    "EXP C21/D/broad/D.A1/R102 refine:centre": {
+     "fresh": 84,
+     "hits": 2,
+     "ms": 49.01033476033551
+    },
+    "EXP C21/D/broad/D.A1/R103 refine:centre": {
+     "fresh": 86,
+     "hits": 2,
+     "ms": 50.17770144239915
+    },
+    "EXP C21/D/broad/D.A1/R104 refine:centre": {
+     "fresh": 76,
+     "hits": 2,
+     "ms": 44.359933918418115
+    },
+    "EXP C21/D/broad/P.A0/R106 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 1128.5158385689615
+    },
+    "EXP C21/D/broad/D.A0/R101 refine:neighbours": {
+     "fresh": 584,
+     "hits": 8,
+     "ms": 116.8313879012007
+    },
+    "EXP C21/D/broad/D.A0/R102 refine:neighbours": {
+     "fresh": 561,
+     "hits": 15,
+     "ms": 120.36010715695292
+    },
+    "EXP C21/D/broad/D.A0/R103 refine:neighbours": {
+     "fresh": 601,
+     "hits": 1,
+     "ms": 112.47675381170822
+    },
+    "EXP C21/D/broad/D.A0/R104 refine:neighbours": {
+     "fresh": 642,
+     "hits": 14,
+     "ms": 150.75729500291368
+    },
+    "EXP C21/D/broad/D.A0/R105 refine:neighbours": {
+     "fresh": 599,
+     "hits": 4,
+     "ms": 125.59090110397455
+    },
+    "EXP C21/D/broad/D.A0/R106 refine:neighbours": {
+     "fresh": 638,
+     "hits": 2,
+     "ms": 124.26462140486301
+    },
+    "EXP C21/D/broad/D.A1/R101 refine:neighbours": {
+     "fresh": 694,
+     "hits": 10,
+     "ms": 111.05214073303289
+    },
+    "EXP C21/D/broad/D.A1/R102 refine:neighbours": {
+     "fresh": 661,
+     "hits": 11,
+     "ms": 104.83592761785567
+    },
+    "EXP C21/D/broad/D.A1/R103 refine:neighbours": {
+     "fresh": 718,
+     "hits": 2,
+     "ms": 115.19264083279681
+    },
+    "EXP C21/D/broad/D.A1/R104 refine:neighbours": {
+     "fresh": 655,
+     "hits": 17,
+     "ms": 112.37842043214442
+    },
+    "EXP C21/D/broad/D.A1/R105 refine:centre": {
+     "fresh": 81,
+     "hits": 2,
+     "ms": 47.32601533942003
+    },
+    "EXP C21/D/broad/D.A1/R106 refine:centre": {
+     "fresh": 84,
+     "hits": 2,
+     "ms": 49.02940064667265
+    },
+    "EXP C21/D/broad/D.B0/R101 refine:centre": {
+     "fresh": 72,
+     "hits": 2,
+     "ms": 42.02520055429085
+    },
+    "EXP C21/D/broad/D.B0/R102 refine:centre": {
+     "fresh": 75,
+     "hits": 2,
+     "ms": 43.785783520554865
+    },
+    "EXP C21/D/broad/D.B0/R103 refine:centre": {
+     "fresh": 71,
+     "hits": 2,
+     "ms": 41.37478661107906
+    },
+    "EXP C21/D/broad/D.B0/R104 refine:centre": {
+     "fresh": 72,
+     "hits": 2,
+     "ms": 42.02520055429085
+    },
+    "EXP C21/D/broad/D.B0/R105 refine:centre": {
+     "fresh": 72,
+     "hits": 2,
+     "ms": 42.02520055429085
+    },
+    "EXP C21/D/broad/D.B0/R106 refine:centre": {
+     "fresh": 74,
+     "hits": 2,
+     "ms": 43.17350135001735
+    },
+    "EXP C21/D/broad/D.B1/R101 refine:centre": {
+     "fresh": 92,
+     "hits": 4,
+     "ms": 53.679801488590044
+    },
+    "EXP C21/D/broad/D.B1/R102 refine:centre": {
+     "fresh": 93,
+     "hits": 2,
+     "ms": 54.29208365912756
+    },
+    "EXP C21/D/broad/D.A1/R105 refine:neighbours": {
+     "fresh": 719,
+     "hits": 1,
+     "ms": 108.63556718666365
+    },
+    "EXP C21/D/broad/D.A1/R106 refine:neighbours": {
+     "fresh": 724,
+     "hits": 8,
+     "ms": 122.71328178496027
+    },
+    "EXP C21/D/broad/D.B0/R101 refine:neighbours": {
+     "fresh": 619,
+     "hits": 17,
+     "ms": 107.9595184839863
+    },
+    "EXP C21/D/broad/D.B0/R102 refine:neighbours": {
+     "fresh": 664,
+     "hits": 8,
+     "ms": 114.45413344755771
+    },
+    "EXP C21/D/broad/D.B0/R103 refine:neighbours": {
+     "fresh": 516,
+     "hits": 12,
+     "ms": 81.51588290211664
+    },
+    "EXP C21/D/broad/D.B0/R104 refine:neighbours": {
+     "fresh": 619,
+     "hits": 5,
+     "ms": 109.783742236619
+    },
+    "EXP C21/D/broad/D.B0/R105 refine:neighbours": {
+     "fresh": 662,
+     "hits": 6,
+     "ms": 129.12245559358269
+    },
+    "EXP C21/D/broad/D.B0/R106 refine:neighbours": {
+     "fresh": 684,
+     "hits": 4,
+     "ms": 138.86201145419363
+    },
+    "EXP C21/D/broad/D.B1/R101 refine:neighbours": {
+     "fresh": 751,
+     "hits": 10,
+     "ms": 121.66553447171033
+    },
+    "EXP C21/D/broad/D.B1/R102 refine:neighbours": {
+     "fresh": 797,
+     "hits": 1,
+     "ms": 128.1238592275694
+    },
+    "EXP C21/D/broad/D.B1/R103 refine:centre": {
+     "fresh": 94,
+     "hits": 2,
+     "ms": 54.88529994332795
+    },
+    "EXP C21/D/broad/D.B1/R104 refine:centre": {
+     "fresh": 92,
+     "hits": 2,
+     "ms": 53.717933261264314
+    },
+    "EXP C21/D/broad/D.B1/R105 refine:centre": {
+     "fresh": 87,
+     "hits": 2,
+     "ms": 50.789983612936666
+    },
+    "EXP C21/D/broad/D.B1/R106 refine:centre": {
+     "fresh": 91,
+     "hits": 2,
+     "ms": 53.086585204389664
+    },
+    "EXP C21/D/broad/D.C0/R101 refine:centre": {
+     "fresh": 59,
+     "hits": 2,
+     "ms": 34.42778417770866
+    },
+    "EXP C21/D/broad/D.C0/R102 refine:centre": {
+     "fresh": 58,
+     "hits": 2,
+     "ms": 33.89176555251968
+    },
+    "EXP C21/D/broad/D.C0/R103 refine:centre": {
+     "fresh": 58,
+     "hits": 2,
+     "ms": 33.87269966618255
+    },
+    "EXP C21/D/broad/D.C0/R104 refine:centre": {
+     "fresh": 62,
+     "hits": 2,
+     "ms": 35.62796330564824
+    },
+    "EXP C21/D/broad/D.C0/R105 refine:centre": {
+     "fresh": 62,
+     "hits": 2,
+     "ms": 35.59081987613934
+    },
+    "EXP C21/D/broad/D.C0/R106 refine:centre": {
+     "fresh": 64,
+     "hits": 2,
+     "ms": 36.77725244454011
+    },
+    "EXP C21/D/broad/D.C1/R101 refine:centre": {
+     "fresh": 80,
+     "hits": 2,
+     "ms": 45.93442212616624
+    },
+    "EXP C21/D/broad/D.B1/R103 refine:neighbours": {
+     "fresh": 807,
+     "hits": 6,
+     "ms": 129.52784287014748
+    },
+    "EXP C21/D/broad/D.B1/R104 refine:neighbours": {
+     "fresh": 786,
+     "hits": 8,
+     "ms": 126.57947722073352
+    },
+    "EXP C21/D/broad/D.B1/R105 refine:neighbours": {
+     "fresh": 773,
+     "hits": 8,
+     "ms": 144.7066740261995
+    },
+    "EXP C21/D/broad/D.B1/R106 refine:neighbours": {
+     "fresh": 730,
+     "hits": 6,
+     "ms": 118.71716882229641
+    },
+    "EXP C21/D/broad/D.C0/R101 refine:neighbours": {
+     "fresh": 539,
+     "hits": 5,
+     "ms": 105.20266494293357
+    },
+    "EXP C21/D/broad/D.C0/R102 refine:neighbours": {
+     "fresh": 556,
+     "hits": 2,
+     "ms": 100.93864528837726
+    },
+    "EXP C21/D/broad/D.C0/R103 refine:neighbours": {
+     "fresh": 884,
+     "hits": 9,
+     "ms": 290.3970079645621
+    },
+    "EXP C21/D/broad/D.C0/R104 refine:neighbours": {
+     "fresh": 605,
+     "hits": 0,
+     "ms": 106.34198143781568
+    },
+    "EXP C21/D/broad/D.C0/R105 refine:neighbours": {
+     "fresh": 510,
+     "hits": 2,
+     "ms": 89.58384608007707
+    },
+    "EXP C21/D/broad/D.C0/R106 refine:neighbours": {
+     "fresh": 544,
+     "hits": 0,
+     "ms": 94.44838779174704
+    },
+    "EXP C21/D/broad/D.C1/R101 refine:neighbours": {
+     "fresh": 672,
+     "hits": 14,
+     "ms": 113.86459553395314
+    },
+    "EXP C21/D/broad/D.C1/R102 refine:centre": {
+     "fresh": 79,
+     "hits": 2,
+     "ms": 45.37834927147475
+    },
+    "EXP C21/D/broad/D.C1/R103 refine:centre": {
+     "fresh": 79,
+     "hits": 2,
+     "ms": 45.415492700983634
+    },
+    "EXP C21/D/broad/D.C1/R104 refine:centre": {
+     "fresh": 82,
+     "hits": 2,
+     "ms": 47.08371126505811
+    },
+    "EXP C21/D/broad/D.C1/R105 refine:centre": {
+     "fresh": 76,
+     "hits": 2,
+     "ms": 43.59870041887359
+    },
+    "EXP C21/D/broad/D.C1/R106 refine:centre": {
+     "fresh": 83,
+     "hits": 2,
+     "ms": 47.71407097876739
+    },
+    "EXP C21/D/broad/D.D0/R101 refine:centre": {
+     "fresh": 89,
+     "hits": 2,
+     "ms": 51.16193839544302
+    },
+    "EXP C21/D/broad/D.D0/R102 refine:centre": {
+     "fresh": 89,
+     "hits": 2,
+     "ms": 51.12479496593413
+    },
+    "EXP C21/D/broad/D.D0/R103 refine:centre": {
+     "fresh": 89,
+     "hits": 2,
+     "ms": 51.16193839544302
+    },
+    "EXP C21/D/broad/D.D0/R104 refine:centre": {
+     "fresh": 91,
+     "hits": 2,
+     "ms": 52.3112275343349
+    },
+    "EXP C21/D/broad/D.D0/R105 refine:centre": {
+     "fresh": 84,
+     "hits": 2,
+     "ms": 48.233000403949994
+    },
+    "EXP C21/D/broad/D.D0/R106 refine:centre": {
+     "fresh": 89,
+     "hits": 2,
+     "ms": 51.16193839544302
+    },
+    "EXP C21/D/broad/D.C1/R102 refine:neighbours": {
+     "fresh": 662,
+     "hits": 10,
+     "ms": 111.33120902636635
+    },
+    "EXP C21/D/broad/D.C1/R103 refine:neighbours": {
+     "fresh": 682,
+     "hits": 6,
+     "ms": 114.1927041508781
+    },
+    "EXP C21/D/broad/D.C1/R104 refine:neighbours": {
+     "fresh": 702,
+     "hits": 2,
+     "ms": 118.15683822072076
+    },
+    "EXP C21/D/broad/D.C1/R105 refine:neighbours": {
+     "fresh": 600,
+     "hits": 8,
+     "ms": 102.46057414037993
+    },
+    "EXP C21/D/broad/D.C1/R106 refine:neighbours": {
+     "fresh": 736,
+     "hits": 0,
+     "ms": 124.12401887772164
+    },
+    "EXP C21/D/broad/D.D0/R101 refine:neighbours": {
+     "fresh": 805,
+     "hits": 8,
+     "ms": 135.0988160026181
+    },
+    "EXP C21/D/broad/D.D0/R102 refine:neighbours": {
+     "fresh": 737,
+     "hits": 12,
+     "ms": 122.06181574328541
+    },
+    "EXP C21/D/broad/D.D0/R103 refine:neighbours": {
+     "fresh": 761,
+     "hits": 7,
+     "ms": 125.4956098926995
+    },
+    "EXP C21/D/broad/D.D0/R104 refine:neighbours": {
+     "fresh": 824,
+     "hits": 6,
+     "ms": 137.81723637090425
+    },
+    "EXP C21/D/broad/D.D0/R105 refine:neighbours": {
+     "fresh": 721,
+     "hits": 15,
+     "ms": 121.97789753433783
+    },
+    "EXP C21/D/broad/D.D0/R106 refine:neighbours": {
+     "fresh": 754,
+     "hits": 10,
+     "ms": 161.7506950699349
+    },
+    "EXP C21/D/broad/D.D1/R101 refine:centre": {
+     "fresh": 110,
+     "hits": 2,
+     "ms": 63.21090263905329
+    },
+    "EXP C21/D/broad/D.D1/R102 refine:centre": {
+     "fresh": 105,
+     "hits": 2,
+     "ms": 60.28196464756026
+    },
+    "EXP C21/D/broad/D.D1/R103 refine:centre": {
+     "fresh": 104,
+     "hits": 2,
+     "ms": 59.76303522237765
+    },
+    "EXP C21/D/broad/D.D1/R104 refine:centre": {
+     "fresh": 104,
+     "hits": 2,
+     "ms": 59.68874836335987
+    },
+    "EXP C21/D/broad/D.D1/R105 refine:centre": {
+     "fresh": 111,
+     "hits": 2,
+     "ms": 63.76697549374478
+    },
+    "EXP C21/D/broad/D.D1/R106 refine:centre": {
+     "fresh": 106,
+     "hits": 2,
+     "ms": 60.83803750225175
+    },
+    "EXP C21/D/broad/P.A0/R101 refine:centre": {
+     "fresh": 57,
+     "hits": 2,
+     "ms": 32.81045560268188
+    },
+    "EXP C21/D/broad/P.A0/R102 refine:centre": {
+     "fresh": 62,
+     "hits": 2,
+     "ms": 35.665106735157124
+    },
+    "EXP C21/D/broad/P.A0/R103 refine:centre": {
+     "fresh": 62,
+     "hits": 2,
+     "ms": 35.59081987613934
+    },
+    "EXP C21/D/broad/P.A0/R104 refine:centre": {
+     "fresh": 57,
+     "hits": 2,
+     "ms": 32.77331217317299
+    },
+    "EXP C21/D/broad/D.D1/R101 refine:neighbours": {
+     "fresh": 898,
+     "hits": 10,
+     "ms": 191.30245732406308
+    },
+    "EXP C21/D/broad/D.D1/R102 refine:neighbours": {
+     "fresh": 912,
+     "hits": 13,
+     "ms": 195.21322039876554
+    },
+    "EXP C21/D/broad/D.D1/R103 refine:neighbours": {
+     "fresh": 933,
+     "hits": 11,
+     "ms": 199.59357151567548
+    },
+    "EXP C21/D/broad/D.D1/R104 refine:neighbours": {
+     "fresh": 813,
+     "hits": 19,
+     "ms": 174.49768410057942
+    },
+    "EXP C21/D/broad/D.D1/R105 refine:neighbours": {
+     "fresh": 917,
+     "hits": 10,
+     "ms": 195.74456924146017
+    },
+    "EXP C21/D/broad/D.D1/R106 refine:neighbours": {
+     "fresh": 882,
+     "hits": 14,
+     "ms": 189.05354035231028
+    },
+    "EXP C21/D/broad/P.A0/R101 refine:neighbours": {
+     "fresh": 554,
+     "hits": 16,
+     "ms": 124.0925942237824
+    },
+    "EXP C21/D/broad/P.A0/R102 refine:neighbours": {
+     "fresh": 540,
+     "hits": 0,
+     "ms": 120.98187380031133
+    },
+    "EXP C21/D/broad/P.A0/R103 refine:neighbours": {
+     "fresh": 558,
+     "hits": 2,
+     "ms": 124.76911527403952
+    },
+    "EXP C21/D/broad/P.A0/R104 refine:neighbours": {
+     "fresh": 505,
+     "hits": 5,
+     "ms": 113.83367768188617
+    },
+    "EXP C21/D/broad/P.A0/R105 refine:centre": {
+     "fresh": 59,
+     "hits": 2,
+     "ms": 12.064510974857804
+    },
+    "EXP C21/D/broad/P.A0/R106 refine:centre": {
+     "fresh": 57,
+     "hits": 2,
+     "ms": 11.683391021984756
+    },
+    "EXP C21/D/broad/P.A0/R105 refine:neighbours": {
+     "fresh": 525,
+     "hits": 1,
+     "ms": 296.6242153443186
+    },
+    "EXP C21/D/broad/P.A0/R106 refine:neighbours": {
+     "fresh": 534,
+     "hits": 10,
+     "ms": 287.93246747956164
+    },
+    "qualify C21": {
+     "fresh": 172591,
+     "hits": 309,
+     "ms": 54618.14004401291
+    },
+    "EXP C21/D/refine/D.D1/R101 r1:centre": {
+     "fresh": 2607,
+     "hits": 19,
+     "ms": 4786.527860494228
+    },
+    "EXP C21/D/refine/D.D1/R102 r1:centre": {
+     "fresh": 2223,
+     "hits": 19,
+     "ms": 725.3303346226458
+    },
+    "EXP C21/D/refine/D.D1/R103 r1:centre": {
+     "fresh": 2607,
+     "hits": 19,
+     "ms": 4786.527860494228
+    },
+    "EXP C21/D/refine/D.B0/R101 r1:centre": {
+     "fresh": 2223,
+     "hits": 19,
+     "ms": 725.3360836557067
+    },
+    "EXP C21/D/refine/D.B0/R102 r1:centre": {
+     "fresh": 2606,
+     "hits": 20,
+     "ms": 4786.127627404841
+    },
+    "EXP C21/D/refine/D.B0/R103 r1:centre": {
+     "fresh": 2224,
+     "hits": 18,
+     "ms": 725.7148281253819
+    },
+    "EXP C21/D/refine/D.A0/R101 r1:centre": {
+     "fresh": 2160,
+     "hits": 18,
+     "ms": 701.7523888888306
+    },
+    "EXP C21/D/refine/D.A0/R102 r1:centre": {
+     "fresh": 2224,
+     "hits": 18,
+     "ms": 725.7148281253819
+    },
+    "EXP C21/D/refine/D.A0/R103 r1:centre": {
+     "fresh": 2223,
+     "hits": 19,
+     "ms": 725.3360229211935
+    },
+    "EXP C21/D/refine/D.D0/R101 r1:centre": {
+     "fresh": 2608,
+     "hits": 18,
+     "ms": 4786.897185436096
+    },
+    "EXP C21/D/refine/D.D0/R102 r1:centre": {
+     "fresh": 2223,
+     "hits": 19,
+     "ms": 659.8464577111216
+    },
+    "EXP C21/D/refine/D.D0/R103 r1:centre": {
+     "fresh": 2223,
+     "hits": 19,
+     "ms": 672.9623099319365
+    },
+    "EXP C21/D/refine/D.C0/R101 r1:centre": {
+     "fresh": 2559,
+     "hits": 17,
+     "ms": 4831.693731740323
+    },
+    "EXP C21/D/refine/D.C0/R102 r1:centre": {
+     "fresh": 2176,
+     "hits": 16,
+     "ms": 781.5559449830669
+    },
+    "EXP C21/D/refine/D.C0/R103 r1:centre": {
+     "fresh": 2175,
+     "hits": 17,
+     "ms": 781.225478815174
+    },
+    "EXP C21/D/refine/P.A0/R101 r1:centre": {
+     "fresh": 2094,
+     "hits": 20,
+     "ms": 748.0680516503961
+    },
+    "EXP C21/D/refine/P.A0/R102 r1:centre": {
+     "fresh": 2096,
+     "hits": 18,
+     "ms": 748.808630039027
+    },
+    "EXP C21/D/refine/P.A0/R103 r1:centre": {
+     "fresh": 2096,
+     "hits": 18,
+     "ms": 748.808630039027
+    },
+    "EXP C21/D/refine/D.D1/R101 r1:neighbours": {
+     "fresh": 40327,
+     "hits": 222,
+     "ms": 13061.433984518802
+    },
+    "EXP C21/D/refine/D.D1/R102 r1:neighbours": {
+     "fresh": 33691,
+     "hits": 325,
+     "ms": 9383.888473291105
+    },
+    "EXP C21/D/refine/D.D1/R103 r1:neighbours": {
+     "fresh": 40235,
+     "hits": 338,
+     "ms": 13144.76501845539
+    },
+    "EXP C21/D/refine/D.B0/R101 r1:neighbours": {
+     "fresh": 34712,
+     "hits": 232,
+     "ms": 9753.866305749887
+    },
+    "EXP C21/D/refine/D.B0/R102 r1:neighbours": {
+     "fresh": 40428,
+     "hits": 395,
+     "ms": 13078.982066770786
+    },
+    "EXP C21/D/refine/D.B0/R103 r1:neighbours": {
+     "fresh": 34191,
+     "hits": 379,
+     "ms": 9497.548367401469
+    },
+    "EXP C21/D/refine/D.A0/R101 r1:neighbours": {
+     "fresh": 32912,
+     "hits": 336,
+     "ms": 9102.330862252244
+    },
+    "EXP C21/D/refine/D.A0/R102 r1:neighbours": {
+     "fresh": 33719,
+     "hits": 393,
+     "ms": 9402.696061440793
+    },
+    "EXP C21/D/refine/D.A0/R103 r1:neighbours": {
+     "fresh": 33843,
+     "hits": 395,
+     "ms": 9667.659752220403
+    },
+    "EXP C21/D/refine/D.D0/R101 r1:neighbours": {
+     "fresh": 40981,
+     "hits": 187,
+     "ms": 13550.70166281731
+    },
+    "EXP C21/D/refine/D.D0/R102 r1:neighbours": {
+     "fresh": 34870,
+     "hits": 335,
+     "ms": 10677.057708741759
+    },
+    "EXP C21/D/refine/D.D0/R103 r1:neighbours": {
+     "fresh": 34462,
+     "hits": 338,
+     "ms": 10563.390191900276
+    },
+    "EXP C21/D/refine/D.C0/R101 r1:neighbours": {
+     "fresh": 38214,
+     "hits": 204,
+     "ms": 13329.989628182157
+    },
+    "EXP C21/D/refine/D.C0/R102 r1:neighbours": {
+     "fresh": 32566,
+     "hits": 329,
+     "ms": 10100.848352625266
+    },
+    "EXP C21/D/refine/D.C0/R103 r1:neighbours": {
+     "fresh": 32259,
+     "hits": 321,
+     "ms": 10762.924664609503
+    },
+    "EXP C21/D/refine/P.A0/R101 r1:neighbours": {
+     "fresh": 32364,
+     "hits": 452,
+     "ms": 10586.213481688477
+    },
+    "EXP C21/D/refine/P.A0/R102 r1:neighbours": {
+     "fresh": 32328,
+     "hits": 616,
+     "ms": 10550.918438596584
+    },
+    "EXP C21/D/refine/P.A0/R103 r1:neighbours": {
+     "fresh": 32361,
+     "hits": 583,
+     "ms": 10572.593429677812
+    },
+    "EXP C21/D/refine/D.D1/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/P.A0/R101 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/P.A0/R102 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/P.A0/R103 r2:centre": {
+     "fresh": 0,
+     "hits": 16,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R101 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.D1/R102 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.D1/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.B0/R101 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.B0/R102 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.B0/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.A0/R101 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.A0/R102 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 161.99829462499707
+    },
+    "EXP C21/D/refine/D.A0/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/D.D0/R101 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/D.D0/R102 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/D.D0/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/D.C0/R101 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/D.C0/R102 r2:neighbours": {
+     "fresh": 1021,
+     "hits": 0,
+     "ms": 160.13048340002413
+    },
+    "EXP C21/D/refine/D.C0/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 160.60099412499974
+    },
+    "EXP C21/D/refine/P.A0/R101 r2:neighbours": {
+     "fresh": 1000,
+     "hits": 0,
+     "ms": 156.83690832519486
+    },
+    "EXP C21/D/refine/P.A0/R102 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 166.93293625683282
+    },
+    "EXP C21/D/refine/P.A0/R103 r2:neighbours": {
+     "fresh": 1024,
+     "hits": 0,
+     "ms": 167.10441312499688
+    },
+    "EXP C21/D/refine/D.D1/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 11,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 15,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.B0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 11,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R101 r3:neighbours": {
+     "fresh": 1654,
+     "hits": 10,
+     "ms": 651.0024230729013
+    },
+    "EXP C21/D/refine/D.D1/R102 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 384,
+     "ms": 363.73598542129014
+    },
+    "EXP C21/D/refine/D.D1/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 384,
+     "ms": 167.10441312499688
+    },
+    "EXP C21/D/refine/D.B0/R101 r3:neighbours": {
+     "fresh": 1408,
+     "hits": 512,
+     "ms": 499.0556815565994
+    },
+    "EXP C21/D/refine/D.B0/R102 r3:neighbours": {
+     "fresh": 1152,
+     "hits": 512,
+     "ms": 277.754835935533
+    },
+    "EXP C21/D/refine/D.B0/R103 r3:neighbours": {
+     "fresh": 1664,
+     "hits": 0,
+     "ms": 720.3565271776658
+    },
+    "EXP C21/D/refine/D.A0/R101 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 256,
+     "ms": 270.50468779972516
+    },
+    "EXP C21/D/refine/D.A0/R102 r3:neighbours": {
+     "fresh": 1405,
+     "hits": 3,
+     "ms": 326.10783475935835
+    },
+    "EXP C21/D/refine/D.A0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 11,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 11,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 12,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.C0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 13,
+     "ms": 0
+    },
+    "EXP C21/D/refine/P.A0/R101 r3:centre": {
+     "fresh": 0,
+     "hits": 10,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.A0/R103 r3:neighbours": {
+     "fresh": 1152,
+     "hits": 256,
+     "ms": 212.95919258779026
+    },
+    "EXP C21/D/refine/D.D0/R101 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 256,
+     "ms": 354.06071458358196
+    },
+    "EXP C21/D/refine/D.D0/R102 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 128,
+     "ms": 354.06071458358196
+    },
+    "EXP C21/D/refine/D.D0/R103 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 256,
+     "ms": 354.06071458358196
+    },
+    "EXP C21/D/refine/D.C0/R101 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 512,
+     "ms": 155.71402975000086
+    },
+    "EXP C21/D/refine/D.C0/R102 r3:neighbours": {
+     "fresh": 1642,
+     "hits": 0,
+     "ms": 1116.070965792892
+    },
+    "EXP C21/D/refine/D.C0/R103 r3:neighbours": {
+     "fresh": 1152,
+     "hits": 512,
+     "ms": 505.50979807338194
+    },
+    "EXP C21/D/refine/P.A0/R101 r3:neighbours": {
+     "fresh": 1280,
+     "hits": 0,
+     "ms": 635.7690928657929
+    },
+    "EXP C21/D/refine/P.A0/R102 r3:centre": {
+     "fresh": 0,
+     "hits": 10,
+     "ms": 0
+    },
+    "EXP C21/D/refine/P.A0/R103 r3:centre": {
+     "fresh": 0,
+     "hits": 10,
+     "ms": 0
+    },
+    "EXP C21/D/refine/D.D1/R101 refine:centre": {
+     "fresh": 214,
+     "hits": 328,
+     "ms": 672.9658353178934
+    },
+    "EXP C21/D/refine/D.D1/R102 refine:centre": {
+     "fresh": 248,
+     "hits": 286,
+     "ms": 531.0898583463132
+    },
+    "EXP C21/D/refine/D.D1/R103 refine:centre": {
+     "fresh": 261,
+     "hits": 279,
+     "ms": 684.897340020071
+    },
+    "EXP C21/D/refine/D.B0/R101 refine:centre": {
+     "fresh": 165,
+     "hits": 236,
+     "ms": 384.9985973123342
+    },
+    "EXP C21/D/refine/D.B0/R102 refine:centre": {
+     "fresh": 201,
+     "hits": 198,
+     "ms": 530.6166767516032
+    },
+    "EXP C21/D/refine/D.B0/R103 refine:centre": {
+     "fresh": 141,
+     "hits": 262,
+     "ms": 342.3701806386978
+    },
+    "EXP C21/D/refine/P.A0/R102 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 256,
+     "ms": 310.6871227159671
+    },
+    "EXP C21/D/refine/P.A0/R103 r3:neighbours": {
+     "fresh": 1024,
+     "hits": 256,
+     "ms": 310.6871227159671
+    },
+    "EXP C21/D/refine/D.D1/R101 refine:neighbours": {
+     "fresh": 1687,
+     "hits": 2790,
+     "ms": 689.717650414717
+    },
+    "EXP C21/D/refine/D.D1/R102 refine:neighbours": {
+     "fresh": 1675,
+     "hits": 2718,
+     "ms": 861.5666989326713
+    },
+    "EXP C21/D/refine/D.D1/R103 refine:neighbours": {
+     "fresh": 2438,
+     "hits": 1987,
+     "ms": 2203.0815280139727
+    },
+    "EXP C21/D/refine/D.B0/R101 refine:neighbours": {
+     "fresh": 682,
+     "hits": 2454,
+     "ms": 313.854426621325
+    },
+    "EXP C21/D/refine/D.B0/R102 refine:neighbours": {
+     "fresh": 1599,
+     "hits": 1484,
+     "ms": 1020.9673074742155
+    },
+    "EXP C21/D/refine/D.B0/R103 refine:neighbours": {
+     "fresh": 1656,
+     "hits": 1453,
+     "ms": 939.0226636665335
+    },
+    "EXP C21/D/refine/D.A0/R101 refine:centre": {
+     "fresh": 97,
+     "hits": 208,
+     "ms": 134.37684753632243
+    },
+    "EXP C21/D/refine/D.A0/R102 refine:centre": {
+     "fresh": 127,
+     "hits": 176,
+     "ms": 218.3769544906187
+    },
+    "EXP C21/D/refine/D.A0/R103 refine:centre": {
+     "fresh": 153,
+     "hits": 149,
+     "ms": 243.55481259223575
+    },
+    "EXP C21/D/refine/D.D0/R101 refine:centre": {
+     "fresh": 171,
+     "hits": 235,
+     "ms": 259.20710035714797
+    },
+    "EXP C21/D/refine/D.D0/R102 refine:centre": {
+     "fresh": 205,
+     "hits": 195,
+     "ms": 402.7037583399236
+    },
+    "EXP C21/D/refine/D.D0/R103 refine:centre": {
+     "fresh": 126,
+     "hits": 278,
+     "ms": 176.24194674748975
+    },
+    "EXP C21/D/refine/D.C0/R101 refine:centre": {
+     "fresh": 140,
+     "hits": 195,
+     "ms": 224.59190954010458
+    },
+    "EXP C21/D/refine/D.C0/R102 refine:centre": {
+     "fresh": 87,
+     "hits": 249,
+     "ms": 168.41685572634736
+    },
+    "EXP C21/D/refine/D.A0/R101 refine:neighbours": {
+     "fresh": 1057,
+     "hits": 1211,
+     "ms": 925.6983747404863
+    },
+    "EXP C21/D/refine/D.A0/R102 refine:neighbours": {
+     "fresh": 1030,
+     "hits": 1222,
+     "ms": 789.2122958505918
+    },
+    "EXP C21/D/refine/D.A0/R103 refine:neighbours": {
+     "fresh": 554,
+     "hits": 1702,
+     "ms": 263.1008299432579
+    },
+    "EXP C21/D/refine/D.D0/R101 refine:neighbours": {
+     "fresh": 757,
+     "hits": 2329,
+     "ms": 454.42754850441435
+    },
+    "EXP C21/D/refine/D.D0/R102 refine:neighbours": {
+     "fresh": 1373,
+     "hits": 1667,
+     "ms": 759.7154403427446
+    },
+    "EXP C21/D/refine/D.D0/R103 refine:neighbours": {
+     "fresh": 1403,
+     "hits": 1664,
+     "ms": 779.7003323093751
+    },
+    "EXP C21/D/refine/D.C0/R101 refine:neighbours": {
+     "fresh": 985,
+     "hits": 1735,
+     "ms": 1109.5519487862218
+    },
+    "EXP C21/D/refine/D.C0/R102 refine:neighbours": {
+     "fresh": 1399,
+     "hits": 1316,
+     "ms": 1222.0897571386147
+    },
+    "EXP C21/D/refine/D.C0/R103 refine:centre": {
+     "fresh": 164,
+     "hits": 169,
+     "ms": 223.14184151766133
+    },
+    "EXP C21/D/refine/P.A0/R101 refine:centre": {
+     "fresh": 108,
+     "hits": 95,
+     "ms": 185.54636481895
+    },
+    "EXP C21/D/refine/P.A0/R102 refine:centre": {
+     "fresh": 108,
+     "hits": 94,
+     "ms": 186.92342805780632
+    },
+    "EXP C21/D/refine/P.A0/R103 refine:centre": {
+     "fresh": 109,
+     "hits": 94,
+     "ms": 178.95369597013718
+    },
+    "EXP C21/D/refine/D.C0/R103 refine:neighbours": {
+     "fresh": 884,
+     "hits": 1819,
+     "ms": 760.890525883227
+    },
+    "EXP C21/D/refine/P.A0/R101 refine:neighbours": {
+     "fresh": 900,
+     "hits": 604,
+     "ms": 969.6971929433001
+    },
+    "EXP C21/D/refine/P.A0/R102 refine:neighbours": {
+     "fresh": 479,
+     "hits": 977,
+     "ms": 296.1346545666177
+    },
+    "EXP C21/D/refine/P.A0/R103 refine:neighbours": {
+     "fresh": 859,
+     "hits": 593,
+     "ms": 771.3780428284167
+    }
+   }
+  },
+  "wallSeconds": 2.4
+ },
+ "finished": "2026-12-10T15:36:56.896Z"
+}
