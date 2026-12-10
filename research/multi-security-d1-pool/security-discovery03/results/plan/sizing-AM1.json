@@ -1,0 +1,146 @@
+{
+ "stage": "sizing (AM1)",
+ "protocol": "MSD1-SD03 1.0.0 + AM1",
+ "amendment": "AM1",
+ "rule": "AM1 (the owner's P1 decision): 6 broad replicates per lane cell (54 base lanes; ≤ 2 rounds, ≤ 18 more), L = 3; the projected campaign (pilot included; qualification at 90 % of the shortlist bound; slices) must stay within 165,000,000 requested evaluations and, at one-decimal precision, 32.1 GPU-job hours (the documented P1 worst case; replaces the frozen 30 h planning bound for this allocation only) in both the one-round and the two-round (worst) case, and must not exceed the approved P1 projection (90.6 M / 97.7 M; 29.8 / 32.1 h); hard ceilings 220,000,000 / 40 h unchanged; otherwise STOP with the discrepancy",
+ "original": {
+  "file": "research/multi-security-d1-pool/security-discovery03/results/plan/sizing.json",
+  "sha256": "e05440742edb657e5fcf9bdba69a4f6507e0dfb9930eca7e5c44c6084fdd4204",
+  "decision": {
+   "refineLanes": null,
+   "stop": "no allocation fits the planning bounds: the study stops with a proposal (brief §4)"
+  }
+ },
+ "codeAmendment": {
+  "file": "research/multi-security-d1-pool/security-discovery03/results/amendments/A1.json",
+  "sha256": "eae798787e8c5fd6efe4a18566ba9313f8739411c0258f965bbc1026aa50f0ba"
+ },
+ "pilots": [
+  {
+   "symbol": "DE",
+   "door": "D19",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/DE-D19.json",
+   "sha256": "52e28c04a80b925062937438b0f6e8bf50472b43cd8d875c88410e978dd63103"
+  },
+  {
+   "symbol": "DE",
+   "door": "D24",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/DE-D24.json",
+   "sha256": "bca083cb1c959eac447a6818ea008adf8d7b3cba95c9e0133a5dbd2fec058188"
+  },
+  {
+   "symbol": "ITB",
+   "door": "D19",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/ITB-D19.json",
+   "sha256": "65af57f3fc22a36cc5742a77b164e542f469e0a66ab2e2aada0e6610ffb49d9a"
+  },
+  {
+   "symbol": "ITB",
+   "door": "D24",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/pilot/ITB-D24.json",
+   "sha256": "ce4b5b3e5979d7d684738b9e4467ca018760f1d1492a5bf165a9811ffb98a2e3"
+  }
+ ],
+ "measured": {
+  "D19": {
+   "requestedPerSecond": 1133.2346069973173,
+   "broadPerLane": 15863
+  },
+  "D24": {
+   "requestedPerSecond": 704.7163377657686,
+   "broadPerLane": 16248.555555555555
+  },
+  "pilotJobs": 4,
+  "wallTotal": 768.9000000000001,
+  "workTotal": 747.768
+ },
+ "measurementsEqualOriginal": true,
+ "decision": {
+  "refineLanes": 3,
+  "stop": null
+ },
+ "rates": {
+  "D19": {
+   "requestedPerSecond": 1133.2346069973173
+  },
+  "D21": {
+   "requestedPerSecond": 910.8879122178569
+  },
+  "D23": {
+   "requestedPerSecond": 762.4718194430046
+  },
+  "D24": {
+   "requestedPerSecond": 704.7163377657686
+  }
+ },
+ "jobOverheadSeconds": 5.2830000000000155,
+ "perLane": {
+  "D19": {
+   "broad": 15863
+  },
+  "D21": {
+   "broad": 16017.773891538596
+  },
+  "D23": {
+   "broad": 16171.321851263026
+  },
+  "D24": {
+   "broad": 16248.555555555555
+  }
+ },
+ "refinePerBroadLane": 3.05,
+ "used": {
+  "gpuJobHours": 0.21358333333333335,
+  "requested": 648031,
+  "unpaired": []
+ },
+ "allocation": {
+  "baseReplicates": 6,
+  "baseLanesPerSymbolCutoff": 54,
+  "maxRounds": 2,
+  "maxRoundLanesPerSymbolCutoff": 18,
+  "refineLanesPerCell": 3,
+  "refinedCellsMax": 6,
+  "symbolJobBound": 9832350
+ },
+ "planning": {
+  "evaluations": 165000000,
+  "gpuJobHours": 32.1
+ },
+ "approved": {
+  "oneRound": {
+   "requestedM": 90.6,
+   "gpuJobHours": 29.8
+  },
+  "twoRounds": {
+   "requestedM": 97.7,
+   "gpuJobHours": 32.1
+  }
+ },
+ "projections": {
+  "oneRound": {
+   "requested": 90631648,
+   "gpuJobHours": 29.81,
+   "gpuJobHoursOneDecimal": 29.8,
+   "requestedMOneDecimal": 90.6,
+   "fitsPlanning": true,
+   "withinApproved": true,
+   "withinCeilings": true
+  },
+  "twoRounds": {
+   "requested": 97692392,
+   "gpuJobHours": 32.12,
+   "gpuJobHoursOneDecimal": 32.1,
+   "requestedMOneDecimal": 97.7,
+   "fitsPlanning": true,
+   "withinApproved": true,
+   "withinCeilings": true
+  }
+ },
+ "reserve": {
+  "worstCaseHoursToCeiling": 7.88,
+  "shareOfCeiling": 0.1969,
+  "note": "the worst-case margin to the 40 h ceiling (≈ 19.7 %), not a 25 % reserve (AM1 correction of NEXT.md §2)"
+ },
+ "finished": "2026-12-10T09:50:30.045Z"
+}
