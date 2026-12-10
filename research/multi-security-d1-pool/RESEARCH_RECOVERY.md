@@ -1,4 +1,21 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 STOPPED WITH A PROPOSAL (standalone D1 optimization, non-technology universe; owner decision pending); SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) IN PROGRESS — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (SD03 continuation — owner approved P1; AM1) — INCOMPLETE
+
+- **Updated:** 2026-12-10T09:46:25Z (clock, UTC). **Status: INCOMPLETE — recovery verified, AM1 implementation starting.** Continuation brief
+  (owner upload, 114 lines, read in full): "MSD1-SD03 continuation — owner approval of P1 (AM1)"; owner's words: "I’ll go with
+  your recommendations". Authorizes P1 only: 6 broad replicates/cell (54 base + ≤ 18 round lanes), ≤ 2 rounds, L = 3, all 11
+  symbols × 4 cutoffs, hard ceilings 40 h / 220 M unchanged (pilot included), planning bound 165 M + a GPU-hour bound that
+  accommodates the documented 32.1 h worst case at one-decimal precision. P2/P3 not authorized. Stop at Gate D2.
+- **Recovery check (2026-12-10T09:46:25Z):** HEAD = origin = `51648924`; nothing running (no msd1sd03 unit; GPU idle); protocol `e40d0fb8…`,
+  freeze `22674214…`, sizing STOP `e0544074…`, acceptance `76ff80fd…`, handoff ZIP `1a19800d…` all re-hashed equal; ledger 4
+  complete pilot jobs, 0.213583 h, 648,031 requested (4,289 hits); seal-protect 0 content differences; verify-acceptance
+  VERIFIED; preflight PASS (retained pinned standard 5.0.0, re-read in full 2026-12-10T09:45:30Z); entrypoints []; 252 GiB free.
+  P1 projection reproduced from the sealed pilot rates: 1 round 90.63 M / 29.81 h; 2 rounds 97.69 M / 32.12 h.
+- **Next:** AM1 text + minimal code (budget.ts replicates.base 6; AM1 sizing rule, new sealed `results/plan/sizing-AM1.json`)
+  + tests → commit → `code-amendment --id A1` → commit → `size --amendment AM1` → commit → `fold C19` chain.
+- **Guards:** original `results/plan/sizing.json`, freeze, pilot, PROTOCOL.md stay byte-identical; no row after 2024-12-31;
+  no P2/P3; no SD04; never merge into main; one job at a time.
 
 ## Top screen (SD03 — comparable standalone D1 optimization, non-technology universe)
 

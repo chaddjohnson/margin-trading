@@ -8,6 +8,7 @@
 //   code-amendment --id A<n> --why <text>                a sealed code amendment (AMENDMENTS.md)
 //   pilot --symbol S --door D19|D24 [--resume]           the frozen pilot (timing only)
 //   size                                                 the sizing decision (no evaluation)
+//   size --amendment AM1                                 AM1's sizing (the owner's P1 decision): a NEW sealed record
 //   symbol --cutoff C --symbol S [--resume]              one symbol-cutoff job (search → qualification → bank)
 //   select --cutoff C                                    (no evaluation)
 //   slice --cutoff C19|C21|C23 --symbol S [--resume]     the next-door slice job of a symbol's bank
@@ -34,10 +35,10 @@ import {
   execution,
   freezeFile,
   isSym,
+  effectiveSizingFile,
   repoRoot,
   resultsDir,
-  sd03Dir,
-  sizingFile
+  sd03Dir
 } from './context.ts';
 import {
   PILOT_REPLICATE,
@@ -62,6 +63,7 @@ import {
   verifySeals
 } from './records.ts';
 import {
+  AM1,
   PILOT,
   PLANNING,
   allowedCodeDigests,
@@ -70,6 +72,7 @@ import {
   runPilot,
   runSelect,
   runSize,
+  runSizeAm1,
   runSlice,
   runSlices,
   runSymbol,
@@ -125,6 +128,7 @@ export const plan = () => ({
   refineLaneOptions: REFINE_LANE_OPTIONS,
   symbolJobBounds: Object.fromEntries(REFINE_LANE_OPTIONS.map((L) => [L, symbolBound(L)])),
   planning: PLANNING,
+  planningAm1: AM1,
   ceilings: { evaluations: CEILING_EVALUATIONS, gpuJobHours: CEILING_GPU_JOB_HOURS },
   execution
 });
@@ -212,7 +216,8 @@ const codeAmendment = () => {
 
 const status = () => {
   const u = usage();
-  const sizing = fs.existsSync(sizingFile) ? readJson<{ decision: unknown }>(sizingFile).decision : null;
+  const f = effectiveSizingFile();
+  const sizing = fs.existsSync(f) ? { file: rel(f), decision: readJson<{ decision: unknown }>(f).decision } : null;
 
   console.log(
     JSON.stringify(
@@ -249,9 +254,14 @@ const main = async () => {
     case 'pilot':
       await runPilot(symbol(), door(), resume);
       return;
-    case 'size':
-      runSize();
+    case 'size': {
+      const a = opt('amendment');
+
+      if (a === undefined) runSize();
+      else if (a === 'AM1') runSizeAm1();
+      else throw new Error(`size: unknown amendment ${a} (AM1)`);
       return;
+    }
     case 'symbol':
       await runSymbol(cutoff(), symbol(), resume);
       return;

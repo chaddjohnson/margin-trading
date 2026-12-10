@@ -12,6 +12,7 @@
 //       emergency protection (OFF / ON with the fixed AND 975/1/100 policy); post-cap cooldown absent everywhere;
 //   (4) a protected PLAIN lane (family A, no decline gate, cap OFF, emergency OFF) beside A01's eight full cells;
 //   (5) SD03's selection (select.ts) and phenotype bank, and a refinement sized by the frozen pilot rule.
+import fs from 'node:fs';
 import path from 'node:path';
 import { deriveSeed } from '../optimizer/rng.ts';
 import {
@@ -58,6 +59,10 @@ export const datasetCacheDir = path.join(cacheDir, 'datasets'); // the shared wr
 export const sealsLog = path.join(resultsDir, 'seals.jsonl');
 export const freezeFile = path.join(resultsDir, 'protocol-freeze.json');
 export const sizingFile = path.join(resultsDir, 'plan', 'sizing.json');
+// AM1 (AMENDMENTS.md, the owner's P1 decision): the amended sizing record — a NEW sealed record beside the original STOP
+// record (results/plan/sizing.json stays byte-identical); the record in force is AM1's once it exists
+export const sizingAm1File = path.join(resultsDir, 'plan', 'sizing-AM1.json');
+export const effectiveSizingFile = () => (fs.existsSync(sizingAm1File) ? sizingAm1File : sizingFile);
 export const codeDir = import.meta.dirname;
 
 // ----- the universe (brief §0; the brief's order — a processing order only, never a priority or a budget weight) -----

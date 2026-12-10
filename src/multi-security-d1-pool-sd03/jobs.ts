@@ -184,23 +184,28 @@ export interface Sd3JobSpec<T> {
   ) => Promise<T>;
 }
 
+// the launch guard (PROTOCOL.md §7: the hard ceilings, cumulative from the pilot, against the ledger PLUS the job's frozen
+// evaluation bound and planning hours; the disk reserve after its archive estimate): the refusal text, or null
+export const launchRefusal = (
+  u: { requested: number; gpuJobHours: number },
+  o: { job: string; planned: number; plannedHours: number; diskBytes: number },
+  free: number
+): string | null => {
+  if (u.requested + o.planned + PARITY_SUBJECTS + SMOKE > CEILING_EVALUATIONS)
+    return `${o.job}: resource ceiling — ${u.requested} used + ${o.planned} planned > ${CEILING_EVALUATIONS} requested evaluations`;
+  if (u.gpuJobHours + o.plannedHours > CEILING_GPU_JOB_HOURS)
+    return `${o.job}: resource ceiling — ${u.gpuJobHours.toFixed(2)} GPU-job hours used + ${o.plannedHours.toFixed(2)} planned > ${CEILING_GPU_JOB_HOURS}`;
+  if (free - o.diskBytes < diskReserveBytes)
+    return `${o.job}: disk reserve — ${(free / 1024 ** 3).toFixed(1)} GiB free − ${(o.diskBytes / 1024 ** 3).toFixed(1)} GiB < the 100 GiB reserve`;
+  return null;
+};
+
 export const withSd3Job = async <T>(o: Sd3JobSpec<T>): Promise<T> => {
   requireStandardAdoption(sd03Dir, { repoRoot });
 
-  const u = usage();
+  const refusal = launchRefusal(usage(), o, freeBytes());
 
-  if (u.requested + o.planned + PARITY_SUBJECTS + SMOKE > CEILING_EVALUATIONS)
-    throw new Error(
-      `${o.job}: resource ceiling — ${u.requested} used + ${o.planned} planned > ${CEILING_EVALUATIONS} requested evaluations`
-    );
-  if (u.gpuJobHours + o.plannedHours > CEILING_GPU_JOB_HOURS)
-    throw new Error(
-      `${o.job}: resource ceiling — ${u.gpuJobHours.toFixed(2)} GPU-job hours used + ${o.plannedHours.toFixed(2)} planned > ${CEILING_GPU_JOB_HOURS}`
-    );
-  if (freeBytes() - o.diskBytes < diskReserveBytes)
-    throw new Error(
-      `${o.job}: disk reserve — ${(freeBytes() / 1024 ** 3).toFixed(1)} GiB free − ${(o.diskBytes / 1024 ** 3).toFixed(1)} GiB < the 100 GiB reserve`
-    );
+  if (refusal) throw new Error(refusal);
 
   const domain = domainOf(o.symbol);
   let job: JobContext;

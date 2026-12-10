@@ -61,6 +61,8 @@ import {
   resultsDir,
   sd03Dir,
   secondaryCeiling,
+  effectiveSizingFile,
+  sizingAm1File,
   sizingFile
 } from './context.ts';
 import {
@@ -473,7 +475,7 @@ interface Sizing {
   perLane: Record<DoorName, { broad: number }>;
   refinePerBroadLane: number;
 }
-const readSizing = () => readJson<Sizing>(sizingFile);
+const readSizing = () => readJson<Sizing>(effectiveSizingFile()); // AM1's record once it exists
 
 export const symbolBound = (L: number) => {
   const broadLanes = laneCells().length * (replicates.base + replicates.maxRounds);
@@ -483,12 +485,20 @@ export const symbolBound = (L: number) => {
 
   return broadLanes * laneCaps.broad + qBroad + refineLanesN * laneCaps.refine + qRefine + MATCHED_MAX * perMemberMax;
 };
-export const symbolExpected = (door: DoorName, L: number, s = readSizing()) => {
+// base: the broad replicates per cell (frozen 1.0.0: 8; AM1: 6 = replicates.base); rounds: the replicate rounds assumed
+// (the planning case 1; AM1's worst case 2 = replicates.maxRounds)
+export const symbolExpected = (
+  door: DoorName,
+  L: number,
+  s = readSizing(),
+  o: { base?: number; rounds?: number } = {}
+) => {
+  const base = o.base ?? replicates.base;
+  const rounds = o.rounds ?? 1;
   const b = s.perLane[door].broad;
   const lanes = laneCells().length;
-  const broad = lanes * (replicates.base + 1) * b; // one replicate round expected
-  const q =
-    (lanes * (replicates.base + 1) + (refineQuotaFull + 1) * L) * schedules.broad.shortlist * perMemberMax * 0.9;
+  const broad = lanes * (base + rounds) * b; // one replicate round expected (planning), two in AM1's worst case
+  const q = (lanes * (base + rounds) + (refineQuotaFull + 1) * L) * schedules.broad.shortlist * perMemberMax * 0.9;
   const refine = (refineQuotaFull + 1) * L * b * s.refinePerBroadLane;
   const requested = broad + q + refine + MATCHED_EXPECTED * perMemberMax;
 
@@ -506,8 +516,10 @@ export const runSymbol = async (cut: CutoffKey, sym: Sym, resume = false) => {
   foldGuard(cut, name);
   if (fs.existsSync(matchedFile(cut, sym))) throw new Error(`${name}: complete (its matched references are sealed)`);
 
-  if (!isSealed(sizingFile)) throw new Error(`${name}: the sizing record is not sealed`);
-  assertCommitted(sizingFile);
+  const sizingInForce = effectiveSizingFile(); // AM1: results/plan/sizing-AM1.json once it exists
+
+  if (!isSealed(sizingInForce)) throw new Error(`${name}: the sizing record ${rel(sizingInForce)} is not sealed`);
+  assertCommitted(sizingInForce);
 
   const L = refineLanes();
 
@@ -1117,9 +1129,10 @@ export const PLANNING = { evaluations: 165_000_000, gpuJobHours: 30 };
 export const A01_REFINE_PER_BROAD_LANE = 3.05; // A01's sealed search records: mean requested per refinement lane (43,318; 1,792 lanes) ÷ per broad lane (14,214; 1,848 lanes) = 3.048 (PROTOCOL.md §8.3)
 const SESSIONS: Record<DoorName, number> = { D19: 1006, D21: 1511, D23: 2012, D24: 2264 };
 
-export const runSize = () => {
-  officialGuards('size');
-  if (fs.existsSync(sizingFile)) throw new Error(`${rel(sizingFile)} exists`);
+// the pilot measurements (PROTOCOL.md §8.3): requested/s per door (seconds per evaluation interpolated linearly in sessions
+// between D19 and D24), mean broad requested per lane, job overhead (ledger wall − work) — shared by the frozen sizing and
+// AM1's sizing (identical inputs: the four sealed pilot records and the ledger's complete pilot jobs)
+const measurePilot = () => {
   for (const p of PILOT)
     if (!isSealed(pilotFile(p.symbol, p.door))) throw new Error(`size: pilot ${p.symbol} ${p.door} missing`);
 
@@ -1177,25 +1190,48 @@ export const runSize = () => {
     perLane,
     refinePerBroadLane: A01_REFINE_PER_BROAD_LANE
   };
+
+  return { pilots, ledgerJobs, d19, d24, wallTotal, workTotal, sizing };
+};
+
+// the projected campaign (pilot and every ledger row included): 44 symbol jobs + 33 slice jobs (≈ 6 subjects × 259)
+export const projectCampaign = (
+  sizing: Sizing,
+  used: { requested: number; gpuJobHours: number },
+  L: number,
+  o: { base?: number; rounds?: number } = {}
+) => {
+  let requested = used.requested;
+  let hours = used.gpuJobHours;
+
+  for (const c of cutoffKeys)
+    for (const _s of SYMBOLS) {
+      const e = symbolExpected(cutoffs[c].door, L, sizing, o);
+
+      requested += e.requested;
+      hours += e.hours;
+    }
+  for (const c of foldKeys) {
+    const n = SYMBOLS.length * 6 * perSubject; // ≤ 5 bank members + diagnostics ≈ 6 subjects
+    const d = cutoffs[c].sliceDoor!;
+
+    requested += n;
+    hours += (n / sizing.rates[d].requestedPerSecond + SYMBOLS.length * sizing.jobOverheadSeconds) / 3600;
+  }
+  return { requested, hours };
+};
+
+export const FROZEN_BASE_REPLICATES = 8; // PROTOCOL.md 1.0.0 §7.1 (the frozen sizing's projection; AM1 changed it to 6)
+
+export const runSize = () => {
+  officialGuards('size');
+  if (fs.existsSync(sizingFile)) throw new Error(`${rel(sizingFile)} exists`);
+
+  const { pilots, ledgerJobs, d19, d24, wallTotal, workTotal, sizing } = measurePilot();
   const used = usage();
   const projections = REFINE_LANE_OPTIONS.map((L) => {
-    let requested = used.requested;
-    let hours = used.gpuJobHours;
+    const { requested, hours } = projectCampaign(sizing, used, L, { base: FROZEN_BASE_REPLICATES, rounds: 1 });
 
-    for (const c of cutoffKeys)
-      for (const _s of SYMBOLS) {
-        const e = symbolExpected(cutoffs[c].door, L, sizing);
-
-        requested += e.requested;
-        hours += e.hours;
-      }
-    for (const c of foldKeys) {
-      const n = SYMBOLS.length * 6 * perSubject; // ≤ 5 bank members + diagnostics ≈ 6 subjects
-      const d = cutoffs[c].sliceDoor!;
-
-      requested += n;
-      hours += (n / rates[d].requestedPerSecond + SYMBOLS.length * jobOverheadSeconds) / 3600;
-    }
     return {
       L,
       requested: Math.round(requested),
@@ -1230,6 +1266,141 @@ export const runSize = () => {
 
   seal(sizingFile, record, 'sizing');
   log(`sizing: ${JSON.stringify(projections)} → L = ${pick?.L ?? 'STOP'}`);
+  return record;
+};
+
+// ----- AM1: the sizing under the owner's P1 decision (AMENDMENTS.md AM1; no evaluation; a NEW sealed record) -----
+// P1: 6 broad replicates per cell (54 base lanes; ≤ 2 rounds → ≤ 18 more), L = 3. The planning bound: ≤ 165,000,000
+// requested AND the GPU-job hours, at the reported one-decimal precision, ≤ 32.1 h — the documented P1 worst case (both
+// rounds firing for every symbol and cutoff) — replacing the frozen 30 h planning bound for this approved allocation only.
+// The hard ceilings (40 h, 220 M, pilot included) and the per-job launch guards are unchanged. Both the one-round planning
+// case and the two-round worst case must fit, and neither may exceed the owner-approved projection (NEXT.md §2:
+// 90.6 M / 97.7 M requested, 29.8 / 32.1 h); otherwise the decision is STOP (refineLanes null) with the discrepancy.
+export const ORIGINAL_SIZING_SHA256 = 'e05440742edb657e5fcf9bdba69a4f6507e0dfb9930eca7e5c44c6084fdd4204';
+export const AM1 = {
+  baseReplicates: 6,
+  maxRounds: 2,
+  refineLanes: 3,
+  planning: { evaluations: 165_000_000, gpuJobHours: 32.1 },
+  approved: { oneRound: { requestedM: 90.6, gpuJobHours: 29.8 }, twoRounds: { requestedM: 97.7, gpuJobHours: 32.1 } }
+} as const;
+export const oneDecimal = (x: number) => Math.round(x * 10) / 10;
+export const am1Check = (
+  p: { requested: number; hours: number },
+  approved: { requestedM: number; gpuJobHours: number }
+) => ({
+  requested: Math.round(p.requested),
+  gpuJobHours: Math.round(p.hours * 100) / 100,
+  gpuJobHoursOneDecimal: oneDecimal(p.hours),
+  requestedMOneDecimal: oneDecimal(p.requested / 1e6),
+  fitsPlanning: p.requested <= AM1.planning.evaluations && oneDecimal(p.hours) <= AM1.planning.gpuJobHours,
+  withinApproved: oneDecimal(p.requested / 1e6) <= approved.requestedM && oneDecimal(p.hours) <= approved.gpuJobHours,
+  withinCeilings: p.requested <= CEILING_EVALUATIONS && p.hours <= CEILING_GPU_JOB_HOURS
+});
+export const am1Decision = (checks: ReturnType<typeof am1Check>[]) => {
+  const bad = checks.filter((c) => !(c.fitsPlanning && c.withinApproved && c.withinCeilings));
+
+  return bad.length
+    ? {
+        refineLanes: null,
+        stop: `AM1 sizing does not fit: ${JSON.stringify(bad)} — the study stops with the exact discrepancy and a proposal`
+      }
+    : { refineLanes: AM1.refineLanes as number, stop: null };
+};
+
+const sameNumbers = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+export const runSizeAm1 = () => {
+  officialGuards('size AM1');
+  if (fs.existsSync(sizingAm1File)) throw new Error(`${rel(sizingAm1File)} exists`);
+  if (replicates.base !== AM1.baseReplicates || replicates.maxRounds !== AM1.maxRounds)
+    throw new Error(
+      `size AM1: the code's allocation (${replicates.base} replicates, ${replicates.maxRounds} rounds) ≠ AM1`
+    );
+  if (!isSealed(sizingFile)) throw new Error('size AM1: the original sizing record is not sealed');
+  assertCommitted(sizingFile);
+  if (sha256File(sizingFile) !== ORIGINAL_SIZING_SHA256)
+    throw new Error(
+      `size AM1: ${rel(sizingFile)} is not the original STOP record ${ORIGINAL_SIZING_SHA256.slice(0, 12)}`
+    );
+
+  const original = readJson<Sizing & { decision: { refineLanes: number | null }; measured: unknown }>(sizingFile);
+
+  if (original.decision.refineLanes !== null) throw new Error('size AM1: the original sizing record is not a STOP');
+
+  const a1 = path.join(amendmentsDir, 'A1.json');
+
+  if (!isSealed(a1)) throw new Error('size AM1: the sealed code amendment A1 (results/amendments/A1.json) is missing');
+  assertCommitted(a1);
+  if (!fs.readFileSync(path.join(sd03Dir, 'AMENDMENTS.md'), 'utf8').includes('## AM1'))
+    throw new Error('size AM1: AMENDMENTS.md has no AM1 entry');
+
+  const { pilots, ledgerJobs, d19, d24, wallTotal, workTotal, sizing } = measurePilot();
+  const measured = { D19: d19, D24: d24, pilotJobs: ledgerJobs.length, wallTotal, workTotal };
+
+  // the same pilot inputs must give the same measurements as the sealed original (nothing re-measured or tuned)
+  if (
+    !sameNumbers(measured, original.measured) ||
+    !sameNumbers(sizing.rates, original.rates) ||
+    !sameNumbers(sizing.perLane, original.perLane) ||
+    sizing.jobOverheadSeconds !== original.jobOverheadSeconds ||
+    sizing.refinePerBroadLane !== original.refinePerBroadLane
+  )
+    throw new Error('size AM1: the pilot measurements differ from the sealed original sizing record');
+
+  const used = usage();
+  const L = AM1.refineLanes;
+  const one = projectCampaign(sizing, used, L, { base: AM1.baseReplicates, rounds: 1 });
+  const two = projectCampaign(sizing, used, L, { base: AM1.baseReplicates, rounds: AM1.maxRounds });
+  const projections = {
+    oneRound: am1Check(one, AM1.approved.oneRound),
+    twoRounds: am1Check(two, AM1.approved.twoRounds)
+  };
+  const decision = am1Decision([projections.oneRound, projections.twoRounds]);
+
+  sizing.decision.refineLanes = decision.refineLanes;
+
+  const reserveHours = CEILING_GPU_JOB_HOURS - two.hours;
+  const record = {
+    stage: 'sizing (AM1)',
+    protocol: `${PROTOCOL_ID} ${PROTOCOL_VERSION} + AM1`,
+    amendment: 'AM1',
+    rule: `AM1 (the owner's P1 decision): ${AM1.baseReplicates} broad replicates per lane cell (${laneCells().length * AM1.baseReplicates} base lanes; ≤ ${AM1.maxRounds} rounds, ≤ ${laneCells().length * AM1.maxRounds} more), L = ${L}; the projected campaign (pilot included; qualification at 90 % of the shortlist bound; slices) must stay within ${AM1.planning.evaluations.toLocaleString('en-US')} requested evaluations and, at one-decimal precision, ${AM1.planning.gpuJobHours} GPU-job hours (the documented P1 worst case; replaces the frozen 30 h planning bound for this allocation only) in both the one-round and the two-round (worst) case, and must not exceed the approved P1 projection (90.6 M / 97.7 M; 29.8 / 32.1 h); hard ceilings ${CEILING_EVALUATIONS.toLocaleString('en-US')} / ${CEILING_GPU_JOB_HOURS} h unchanged; otherwise STOP with the discrepancy`,
+    original: { file: rel(sizingFile), sha256: ORIGINAL_SIZING_SHA256, decision: original.decision },
+    codeAmendment: { file: rel(a1), sha256: sha256File(a1) },
+    pilots: pilots.map((p) => ({
+      symbol: p.symbol,
+      door: p.door,
+      file: rel(pilotFile(p.symbol, p.door)),
+      sha256: sha256File(pilotFile(p.symbol, p.door))
+    })),
+    measured,
+    measurementsEqualOriginal: true,
+    ...sizing,
+    used,
+    allocation: {
+      baseReplicates: AM1.baseReplicates,
+      baseLanesPerSymbolCutoff: laneCells().length * AM1.baseReplicates,
+      maxRounds: AM1.maxRounds,
+      maxRoundLanesPerSymbolCutoff: laneCells().length * AM1.maxRounds,
+      refineLanesPerCell: L,
+      refinedCellsMax: refineQuotaFull + 1,
+      symbolJobBound: symbolBound(L)
+    },
+    planning: AM1.planning,
+    approved: AM1.approved,
+    projections,
+    reserve: {
+      worstCaseHoursToCeiling: Math.round(reserveHours * 100) / 100,
+      shareOfCeiling: Math.round((reserveHours / CEILING_GPU_JOB_HOURS) * 10000) / 10000,
+      note: 'the worst-case margin to the 40 h ceiling (≈ 19.7 %), not a 25 % reserve (AM1 correction of NEXT.md §2)'
+    },
+    decision,
+    finished: new Date().toISOString()
+  };
+
+  seal(sizingAm1File, record, 'sizing AM1');
+  log(`sizing AM1: ${JSON.stringify(projections)} → L = ${decision.refineLanes ?? 'STOP'}`);
   return record;
 };
 
