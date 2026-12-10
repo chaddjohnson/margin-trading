@@ -1,0 +1,988 @@
+{
+ "stage": "selection",
+ "protocol": "MSD1-SD03 1.0.0",
+ "cutoff": "C21",
+ "symbols": [
+  {
+   "symbol": "DE",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/DE.json",
+   "sha256": "82a3d2614cb2be110518cf848f75e5a7bec299632324939dcbda1a0eaa781269"
+  },
+  {
+   "symbol": "GDX",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/GDX.json",
+   "sha256": "5be5e4c6123f7fc4d7971d04b07728d78d04902ef0b76bef0bf23419c26f8e18"
+  },
+  {
+   "symbol": "IBB",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/IBB.json",
+   "sha256": "0da14841c7cfe49bc248e2d8dc9d30836180f2ed0094baab529855f0e882c5fb"
+  },
+  {
+   "symbol": "XME",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/XME.json",
+   "sha256": "ac8b4c9281f4d166609220c7884bebf09388481d3998830adfec3f4e696610b3"
+  },
+  {
+   "symbol": "XLB",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/XLB.json",
+   "sha256": "c7c7eef45e9ce0a4e4e4708c87818a75b914148b0645f8026fe4b24675d16a3e"
+  },
+  {
+   "symbol": "EWA",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/EWA.json",
+   "sha256": "662d83fa792f8d159a5915a54fe2678569dfd2e1256a98182a699401125a6bc4"
+  },
+  {
+   "symbol": "SLV",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/SLV.json",
+   "sha256": "faf7b97c9a20aa7e5960ed60fb79f66a9676699fd63af9669096e3100a09aa0f"
+  },
+  {
+   "symbol": "XLV",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/XLV.json",
+   "sha256": "78e770653e5255a4a26aea85f58e7a9a85a851e1ed96fe16c5432c827af870d9"
+  },
+  {
+   "symbol": "KBE",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/KBE.json",
+   "sha256": "62b09dbf418a2265d63acf4e85df1207ac1973a1087bd02301680d204f36a83e"
+  },
+  {
+   "symbol": "XBI",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/XBI.json",
+   "sha256": "3a01e688749483edc112182961d803583b0bc51ddfdc3e88e20f455ed39b01bd"
+  },
+  {
+   "symbol": "ITB",
+   "file": "research/multi-security-d1-pool/security-discovery03/results/selection/C21/ITB.json",
+   "sha256": "51661366e955ae8450e2192a2b6d24f342489bba922a1dba533257c24a1fc08e"
+  }
+ ],
+ "leaders": {
+  "DE": "DE:C21/D/refine/D.D0/R102#2 robust",
+  "GDX": "GDX:C21/D/refine/D.C0/R102#2 robust",
+  "IBB": "IBB:C21/D/refine/D.A0/R101#2 robust",
+  "XME": "XME:C21/D/refine/D.A0/R102#1 profit",
+  "XLB": "XLB:C21/D/refine/P.A0/R102#5 profit order",
+  "EWA": "EWA:C21/D/refine/D.C1/R103#2 robust",
+  "SLV": "SLV:C21/D/refine/D.B1/R103#2 robust",
+  "XLV": "XLV:C21/D/broad/D.A1/R106#2 robust",
+  "KBE": "KBE:C21/D/refine/D.A1/R101#2 robust",
+  "XBI": "XBI:C21/D/refine/D.D0/R101#2 robust",
+  "ITB": "ITB:C21/D/refine/D.C0/R103#2 robust"
+ },
+ "banks": {
+  "DE": {
+   "members": 257,
+   "qualified": 233,
+   "leader": "DE:C21/D/refine/D.D0/R102#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "DE:C21/D/refine/D.D0/R102#2 robust",
+     "id": "rc1-e5cf63b5bed5d7a7.e1",
+     "signature": "63b2d732d37675a5",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "DE:C21/D/broad/D.D0/R106#2 robust",
+     "id": "rc2-2cfb3369ea323392.e1",
+     "signature": "846fad611d916ddf",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "DE:C21/D/refine/P.A0/R102#5 profit order",
+     "id": "0f13817f40039494",
+     "signature": "d2b8c394128eb01e",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "DE:C21/D/refine/D.C0/R102#3 balanced",
+     "id": "rc2-b3315f022ee07666.h120",
+     "signature": "5b87b0ab1dfafa13",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "DE:C21/D/refine/P.A0/R102#2 robust",
+     "id": "4d598e49c2abca83",
+     "signature": "82065c4cbf0a74f4",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "DE:C21/D/refine/D.B0/R102#6 profit order",
+     "id": "rc2-af42a17de2df4b46",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 DD > limit"
+     ]
+    },
+    {
+     "label": "DE:C21/D/broad/D.D1/R106#1 profit",
+     "id": "rc1-1daa299d2af3ce23",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "DE:C21/D/broad/P.A0/R102#1 profit",
+     "id": "23b33a1fffbfc5a9",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "GDX": {
+   "members": 290,
+   "qualified": 289,
+   "leader": "GDX:C21/D/refine/D.C0/R102#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "GDX:C21/D/refine/D.C0/R102#2 robust",
+     "id": "rc1-a0960438ffe5c73a.h60",
+     "signature": "eeea40d0b4b38e65",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "GDX:C21/D/refine/D.D0/R103#2 robust",
+     "id": "rc1-7eba694a78361da0.h45.e1",
+     "signature": "6fb8136f7abf159f",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "GDX:C21/D/refine/D.B0/R101#3 balanced",
+     "id": "rc2-bacc067d02cbfac9.h20",
+     "signature": "0e156f52ea3414b9",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "GDX:C21/D/refine/P.A0/R103#2 robust",
+     "id": "139047c530e276df",
+     "signature": "4ee14aed09362997",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [
+    {
+     "role": "extended-recovery",
+     "reason": "no distinct qualified member with average hold ≥ 1.5 × the leader’s and R ≥ 50 % of the leader’s"
+    }
+   ],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "GDX:C21/D/broad/D.D1/R106#1 profit",
+     "id": "rc2-4b157deb01540cc2.h60",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "IBB": {
+   "members": 263,
+   "qualified": 256,
+   "leader": "IBB:C21/D/refine/D.A0/R101#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "IBB:C21/D/refine/D.A0/R101#2 robust",
+     "id": "65546658d075129c.h120.e1",
+     "signature": "ee1240195458b512",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "IBB:C21/D/refine/D.C0/R102#2 robust",
+     "id": "rc2-461a67cc379490c7.h30.e1",
+     "signature": "cb26231dbb4a4c22",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "IBB:C21/D/refine/D.A1/R102#2 robust",
+     "id": "rc1-3144dd7137870e4f.h120.e1",
+     "signature": "9c919b4795585ad3",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "IBB:C21/D/broad/D.A1/R101#2 balanced",
+     "id": "rc1-dd3abfd56f042bd7.h90.e1",
+     "signature": "df506f1c08ba3996",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "IBB:C21/D/refine/P.A0/R102#2 robust",
+     "id": "9d5550bbccd5c16c",
+     "signature": "8579f228f0cff78c",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "IBB:C21/D/broad/D.D1/R102#3 control alternative",
+     "id": "rc1-89fae9e2e12c6d77.h90",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "IBB:C21/D/refine/P.A0/R103#6 profit order",
+     "id": "ee47c1dffb45fd09",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "IBB:C21/D/refine/P.A0/R102#5 profit order",
+     "id": "7b9a135844ad473a",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "XME": {
+   "members": 251,
+   "qualified": 238,
+   "leader": "XME:C21/D/refine/D.A0/R102#1 profit",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "XME:C21/D/refine/D.A0/R102#1 profit",
+     "id": "8945ed2cf618c541.h60.e1",
+     "signature": "e5bfaa941d239de6",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "XME:C21/D/refine/D.A0/R101#2 robust",
+     "id": "992f7fb7375e3181.h10.e1",
+     "signature": "beba9cbc0bcc1004",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "XME:C21/D/refine/D.C1/R102#3 balanced",
+     "id": "rc2-13f4306991f4e62e.h45.e1",
+     "signature": "1068de1fa42e0b03",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "XME:C21/D/refine/P.A0/R102#1 profit",
+     "id": "60a965748277284a",
+     "signature": "b0c41c70b3c69dcb",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [
+    {
+     "role": "extended-recovery",
+     "reason": "no distinct qualified member with average hold ≥ 1.5 × the leader’s and R ≥ 50 % of the leader’s"
+    }
+   ],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "XME:C21/D/broad/D.C1/R106#2 robust",
+     "id": "rc1-137ee5918023527d.h60.e1",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "XME:C21/D/refine/D.C1/R102#6 profit order",
+     "id": "rc2-2643fcee40b8b539.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "XME:C21/D/refine/D.A1/R102#6 profit order",
+     "id": "rc1-1a6f822840c172d4.h120.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "XLB": {
+   "members": 268,
+   "qualified": 259,
+   "leader": "XLB:C21/D/refine/P.A0/R102#5 profit order",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "XLB:C21/D/refine/P.A0/R102#5 profit order",
+     "id": "d2023f9980b30dcd",
+     "signature": "9d65e0dbaeabb7d4",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "XLB:C21/D/refine/D.C1/R101#6 profit order",
+     "id": "rc1-cf3ac75b67223e8d.h180.e1",
+     "signature": "cff8cba09e9045c8",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "XLB:C21/D/broad/D.C1/R103#1 profit",
+     "id": "rc1-aa6c0147981e6606.e1",
+     "signature": "d88fd447ab2e2180",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "XLB:C21/D/refine/D.B1/R102#2 balanced",
+     "id": "rc2-f9eb8830aed186ea.h20.e1",
+     "signature": "b3c74ba6f28a5553",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "XLB:C21/D/refine/P.A0/R102#1 profit",
+     "id": "04ffc643ccd5a169",
+     "signature": "78805ce241fb85e2",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "XLB:C21/D/broad/D.D1/R105#1 profit",
+     "id": "rc1-a48dcc5832cfc9f8.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "XLB:C21/D/broad/D.B1/R104#1 profit",
+     "id": "rc1-0646636364e354ed",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "XLB:C21/D/broad/D.A1/R106#1 profit",
+     "id": "rc1-688d79915e2e7cd1.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "EWA": {
+   "members": 266,
+   "qualified": 256,
+   "leader": "EWA:C21/D/refine/D.C1/R103#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "EWA:C21/D/refine/D.C1/R103#2 robust",
+     "id": "rc1-47340f3e9a2b826c.h90",
+     "signature": "108158ccb1440926",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "EWA:C21/D/broad/D.D0/R104#1 profit",
+     "id": "rc1-350271a53ef77cb4.h10",
+     "signature": "5e25e0e0b814a2af",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "EWA:C21/D/refine/D.C0/R101#6 profit order",
+     "id": "rc1-188b5d29f9cfe3dd.h180.e1",
+     "signature": "782b365bb90cc8e7",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "EWA:C21/D/refine/D.C1/R103#4 profit order",
+     "id": "rc2-2d91903d0a1bffb8.h120",
+     "signature": "baab31eab241e047",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "EWA:C21/D/refine/P.A0/R103#3 balanced",
+     "id": "2b9db5be24e20f7b",
+     "signature": "31a1bb569e635190",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "EWA:C21/D/refine/P.A0/R101#4 profit order",
+     "id": "7830f7c5a7052948",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 DD > limit",
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "EWA:C21/D/broad/D.B1/R105#1 profit",
+     "id": "rc2-eb728f82f6be3590.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "EWA:C21/D/refine/D.A1/R103#1 profit",
+     "id": "rc1-077d7ca0d1534e4b.h180.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "SLV": {
+   "members": 262,
+   "qualified": 262,
+   "leader": "SLV:C21/D/refine/D.B1/R103#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "SLV:C21/D/refine/D.B1/R103#2 robust",
+     "id": "rc2-bb64fdb7d7613655.h60",
+     "signature": "b264cbe9a5e61eb8",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "SLV:C21/D/refine/D.C0/R102#2 robust",
+     "id": "rc2-39cf32e8b42cfdd1.h180.e1",
+     "signature": "51d3beab0e2ef1fb",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "plain-d1",
+     "label": "SLV:C21/D/refine/P.A0/R102#2 robust",
+     "id": "0a253be3a987784a",
+     "signature": "0bde49419c414e17",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [
+    {
+     "role": "frequent-recovery",
+     "reason": "no distinct qualified member with average hold ≤ ⅔ of the leader’s and R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "lower-risk",
+     "reason": "no distinct qualified member with a lower selection p90 DD and R ≥ 50 % of the leader’s"
+    }
+   ],
+   "alsoFilled": [],
+   "diagnostic": [],
+   "abstain": false
+  },
+  "XLV": {
+   "members": 265,
+   "qualified": 147,
+   "leader": "XLV:C21/D/broad/D.A1/R106#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "XLV:C21/D/broad/D.A1/R106#2 robust",
+     "id": "rc1-67e7d87d2bd4489e.e1",
+     "signature": "f4e28e09a30f700e",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "XLV:C21/D/broad/D.C1/R105#3 balanced",
+     "id": "rc2-eaf22cf522b847a6.h120",
+     "signature": "b9c95b0ed8f04b45",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "XLV:C21/D/refine/D.C1/R103#3 balanced",
+     "id": "rc1-99af371dd9e62a90.h30",
+     "signature": "aab5de119ad34f66",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "XLV:C21/D/broad/D.A0/R105#3 balanced",
+     "id": "059333269253b3d6",
+     "signature": "a7c40e7ce8aa8fd0",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [
+    {
+     "role": "extended-recovery",
+     "reason": "no distinct qualified member with average hold ≥ 1.5 × the leader’s and R ≥ 50 % of the leader’s"
+    }
+   ],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "XLV:C21/D/refine/P.A0/R103#4 profit order",
+     "id": "00e589e30e94c746",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "XLV:C21/D/broad/D.D0/R106#1 profit",
+     "id": "rc1-351360f53e742cc9.e1",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "XLV:C21/D/refine/D.B1/R101#4 control alternative",
+     "id": "rc1-5e732f6d68a953e4",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "KBE": {
+   "members": 256,
+   "qualified": 243,
+   "leader": "KBE:C21/D/refine/D.A1/R101#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "KBE:C21/D/refine/D.A1/R101#2 robust",
+     "id": "rc1-24b1863207442d06.h180.e1",
+     "signature": "60c2342b600344ef",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "KBE:C21/D/refine/D.C0/R102#2 robust",
+     "id": "rc2-4a13c32d9791890d.h180.e1",
+     "signature": "5788e9f6bb023faa",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "KBE:C21/D/refine/D.B1/R102#1 profit",
+     "id": "rc2-121b3673100e87b0.h180.e1",
+     "signature": "acbc923ea98532af",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "KBE:C21/D/refine/D.C0/R101#5 profit order",
+     "id": "rc2-e1b373699a188c67.h60.e1",
+     "signature": "5224e549b9a37cff",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "KBE:C21/D/refine/P.A0/R102#2 balanced",
+     "id": "106ad770658a3a57",
+     "signature": "da3e564989e362f2",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "KBE:C21/D/broad/D.B0/R101#2 control alternative",
+     "id": "rc2-e46be9f66d42c46f.h15.e1",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "KBE:C21/D/refine/P.A0/R102#1 profit",
+     "id": "25f65ec3d9a857d1",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "KBE:C21/D/broad/D.A1/R101#1 profit",
+     "id": "rc1-0a71b2f894cf93a3.h180.e1",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 DD > limit",
+      "Q3 p90 BD > limit"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "XBI": {
+   "members": 260,
+   "qualified": 255,
+   "leader": "XBI:C21/D/refine/D.D0/R101#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "XBI:C21/D/refine/D.D0/R101#2 robust",
+     "id": "rc1-53a3746817f5d925.h120",
+     "signature": "6a3fcddaf151125f",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "XBI:C21/D/broad/D.C0/R106#2 robust",
+     "id": "rc1-81b084667eef8a85.h15",
+     "signature": "a8b6ee921edba985",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "extended-recovery",
+     "label": "XBI:C21/D/refine/D.D1/R101#3 balanced",
+     "id": "rc2-f55777c9d3dd918d.h120",
+     "signature": "73107c7fb57482a2",
+     "why": "longer occupancy: average hold ≥ 1.5 × the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "XBI:C21/D/refine/D.C0/R102#3 balanced",
+     "id": "rc1-4786b61837d5c086.h10.e1",
+     "signature": "96b3404b1433fa42",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "XBI:C21/D/refine/P.A0/R102#2 robust",
+     "id": "693ac90ab566324f",
+     "signature": "381f39f2074257bf",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "XBI:C21/D/broad/P.A0/R105#2 robust",
+     "id": "b2ea92d5de076cc8",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 DD > limit"
+     ]
+    },
+    {
+     "label": "XBI:C21/D/broad/D.C0/R103#1 profit",
+     "id": "rc1-6d0f7ae2cfa1b852.h90",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "XBI:C21/D/broad/D.C1/R104#3 control alternative",
+     "id": "rc1-9bd347cb737a37c7.h120",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  },
+  "ITB": {
+   "members": 255,
+   "qualified": 250,
+   "leader": "ITB:C21/D/refine/D.C0/R103#2 robust",
+   "picks": [
+    {
+     "role": "robust-leader",
+     "label": "ITB:C21/D/refine/D.C0/R103#2 robust",
+     "id": "rc2-1f261f4fddd6a5cd.h180",
+     "signature": "2546e5a5b773b99b",
+     "why": "the band rule: best selection P10 among R within 2 % of the best"
+    },
+    {
+     "role": "frequent-recovery",
+     "label": "ITB:C21/D/broad/D.C0/R103#1 profit",
+     "id": "rc2-40614adf1fba4eaf.h180",
+     "signature": "1a28bfe4916c0426",
+     "why": "shorter occupancy: average hold ≤ ⅔ of the leader’s, R ≥ 50 % of the leader’s (robust ordering)"
+    },
+    {
+     "role": "lower-risk",
+     "label": "ITB:C21/D/broad/D.B0/R106#2 balanced",
+     "id": "rc1-58eea7f1c60dd99f.h60.e1",
+     "signature": "f7311fe91327531d",
+     "why": "the lowest selection p90 marked DD below the leader’s, R ≥ 50 % of the leader’s"
+    },
+    {
+     "role": "plain-d1",
+     "label": "ITB:C21/D/refine/P.A0/R101#2 robust",
+     "id": "d75d4c8ffa6e1757",
+     "signature": "03f7441a171ad72d",
+     "why": "the best qualified plain-D1 phenotype (family A, no gate, cap OFF, emergency OFF; robust ordering)"
+    }
+   ],
+   "shortfalls": [
+    {
+     "role": "extended-recovery",
+     "reason": "no distinct qualified member with average hold ≥ 1.5 × the leader’s and R ≥ 50 % of the leader’s"
+    }
+   ],
+   "alsoFilled": [],
+   "diagnostic": [
+    {
+     "label": "ITB:C21/D/broad/D.A1/R105#3 profit order",
+     "id": "rc1-02ca2bf350b3d1ec.e1",
+     "failed": [
+      "Q3"
+     ],
+     "reasons": [
+      "Q3 p90 DD > limit",
+      "Q3 p90 BD > limit"
+     ]
+    },
+    {
+     "label": "ITB:C21/D/broad/D.D1/R101#1 profit",
+     "id": "rc1-d8b7b6b869fcb6e7.h180",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    },
+    {
+     "label": "ITB:C21/D/broad/D.A1/R101#3 control alternative",
+     "id": "rc1-6b2ff0f3d97fb77e.h120",
+     "failed": [
+      "Q4"
+     ],
+     "reasons": [
+      "Q4 p10 ≤ 0"
+     ]
+    }
+   ],
+   "abstain": false
+  }
+ },
+ "counts": {
+  "DE": {
+   "members": 257,
+   "qualified": 233,
+   "plainMembers": 45,
+   "plainQualified": 41,
+   "capOn": 75,
+   "capOnQualified": 71,
+   "emOn": 75,
+   "emOnQualified": 70,
+   "secondary35Qualified": 173
+  },
+  "GDX": {
+   "members": 290,
+   "qualified": 289,
+   "plainMembers": 39,
+   "plainQualified": 39,
+   "capOn": 251,
+   "capOnQualified": 250,
+   "emOn": 100,
+   "emOnQualified": 100,
+   "secondary35Qualified": 290
+  },
+  "IBB": {
+   "members": 263,
+   "qualified": 256,
+   "plainMembers": 36,
+   "plainQualified": 30,
+   "capOn": 227,
+   "capOnQualified": 226,
+   "emOn": 121,
+   "emOnQualified": 121,
+   "secondary35Qualified": 256
+  },
+  "XME": {
+   "members": 251,
+   "qualified": 238,
+   "plainMembers": 24,
+   "plainQualified": 15,
+   "capOn": 194,
+   "capOnQualified": 191,
+   "emOn": 224,
+   "emOnQualified": 220,
+   "secondary35Qualified": 232
+  },
+  "XLB": {
+   "members": 268,
+   "qualified": 259,
+   "plainMembers": 45,
+   "plainQualified": 44,
+   "capOn": 46,
+   "capOnQualified": 43,
+   "emOn": 156,
+   "emOnQualified": 150,
+   "secondary35Qualified": 251
+  },
+  "EWA": {
+   "members": 266,
+   "qualified": 256,
+   "plainMembers": 41,
+   "plainQualified": 37,
+   "capOn": 168,
+   "capOnQualified": 165,
+   "emOn": 99,
+   "emOnQualified": 95,
+   "secondary35Qualified": 248
+  },
+  "SLV": {
+   "members": 262,
+   "qualified": 262,
+   "plainMembers": 36,
+   "plainQualified": 36,
+   "capOn": 155,
+   "capOnQualified": 155,
+   "emOn": 93,
+   "emOnQualified": 93,
+   "secondary35Qualified": 258
+  },
+  "XLV": {
+   "members": 265,
+   "qualified": 147,
+   "plainMembers": 46,
+   "plainQualified": 21,
+   "capOn": 48,
+   "capOnQualified": 26,
+   "emOn": 94,
+   "emOnQualified": 52,
+   "secondary35Qualified": 147
+  },
+  "KBE": {
+   "members": 256,
+   "qualified": 243,
+   "plainMembers": 30,
+   "plainQualified": 29,
+   "capOn": 222,
+   "capOnQualified": 211,
+   "emOn": 138,
+   "emOnQualified": 130,
+   "secondary35Qualified": 212
+  },
+  "XBI": {
+   "members": 260,
+   "qualified": 255,
+   "plainMembers": 35,
+   "plainQualified": 34,
+   "capOn": 216,
+   "capOnQualified": 212,
+   "emOn": 67,
+   "emOnQualified": 67,
+   "secondary35Qualified": 234
+  },
+  "ITB": {
+   "members": 255,
+   "qualified": 250,
+   "plainMembers": 29,
+   "plainQualified": 29,
+   "capOn": 216,
+   "capOnQualified": 213,
+   "emOn": 135,
+   "emOnQualified": 133,
+   "secondary35Qualified": 247
+  }
+ },
+ "abstentions": [],
+ "finished": "2026-12-10T15:57:45.057Z"
+}
