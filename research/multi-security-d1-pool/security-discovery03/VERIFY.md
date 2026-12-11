@@ -132,5 +132,8 @@ after C19 was 28.7 h / 94.9 M. Measured throughput was ≈ 0.42–0.47 × the pi
 
 ## 9. Delivery
 
-See the checkpoint (`../RESEARCH_RECOVERY.md`) and `SUMMARY.md` §Delivery for the final commit, push verification and
-the handoff ZIP.
+- Deliverables commit `8fa12eda6b1c5213097397637bdad1ed7bc74b1e`, pushed; remote equal.
+- `bundle/multi-security-d1-pool-sd03-continuation-p1-handoff.zip`: 51,279,370 bytes, sha256 `31321add…05653`, built from
+  that commit. Its 1,193-file manifest was verified on three fresh extractions.
+- The stop-time ZIP (`1a19800d…`) is unchanged.
+- Details: `../RESEARCH_RECOVERY.md` top screen.

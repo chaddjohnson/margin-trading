@@ -34,9 +34,18 @@
     errata E1/E2;
   - `evidence/budget/REPROJECTIONS.md`;
   - the study ROADMAP (owner decision row 2026-12-10; Gate D2 next).
-- **Delivery:** the commit, the push verification and the versioned ZIP
-  `security-discovery03/bundle/multi-security-d1-pool-sd03-continuation-p1-handoff.zip` are recorded below once built.
-  The earlier stop ZIP `multi-security-d1-pool-sd03-handoff.zip` (`1a19800d…`) is preserved.
+- **Delivery (verified 2026-12-11T23:05:21Z):**
+  - Deliverables commit `8fa12eda6b1c5213097397637bdad1ed7bc74b1e` on `research/multi-security-d1-pool`, pushed
+    fast-forward `65f75031..8fa12eda`; `git ls-remote` equal.
+  - Handoff ZIP `security-discovery03/bundle/multi-security-d1-pool-sd03-continuation-p1-handoff.zip`: 51,279,370 bytes,
+    sha256 `31321addba95ffcaeec228a2e5af774eeef7f9ead516c7ef7826aa4095b05653`. It is built from `8fa12eda` by
+    `tools/multi-security-d1-pool/sd03/bundle.sh` (now taking a versioned name and status).
+    - 1,193 files in its CHECKSUMS.sha256, verified on two fresh extractions by the script, then on a third extraction
+      of the placed copy.
+    - `EXCLUSIONS.txt` (130 lines): door prefixes with pins, the 81 compressed job archives (`.zst`, bytes and sha256),
+      `cache/`, credentials, and recovery steps.
+    - Committed in a follow-up delivery commit, as earlier handoff ZIPs were. It is above GitHub's 50 MB advisory size.
+  - The earlier stop ZIP `multi-security-d1-pool-sd03-handoff.zip` (`1a19800d…`, 284,193 bytes) is preserved unchanged.
 - **Next (needs the owner):** Gate D2 decisions G1–G6 (`security-discovery03/NEXT.md` §6). **SD04 is not authorized**;
   the 24–48 h figure is not authorization.
 - **Guards:**
