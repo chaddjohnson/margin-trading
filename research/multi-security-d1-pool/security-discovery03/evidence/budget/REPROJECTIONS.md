@@ -51,3 +51,13 @@ The throughput-scaled figure applies the ratio of observed to projected hours in
 - **Decision:** continue with `chains`, then `fold C24`.
 - **Gap:** the C23 chain ended 2026-12-10T20:17:48Z. The session watcher was lost when the previous session ended, so the next
   stage was launched only after a recovery at 2026-12-11T15:17:14Z. No work was lost or rerun.
+
+## Final (after chains and C24; 2026-12-11T22:47:33Z)
+
+- **Unit:** `msd1sd03-chain-chains-C24` ran 2026-12-11T15:17:37Z → 19:53:40Z. `chains` ran 15:17:37Z → 15:20:46Z (CPU replay
+  of sealed choices). C24 then ran its 11 symbol jobs and `select-C24`. The log ends "chain fold C24 complete".
+- **C24:** 11 jobs, 4.1476 h and 22,494,301 requested. Round 1 fired for ITB, KBE, SLV, XBI and XLB. Round 2 fired for KBE only.
+- **Campaign total (ledger, pilot included):** 81 jobs, all complete and paired. **13.6142 GPU-job hours** (ceiling 40,
+  planning 32.1) and **87,390,346 requested evaluations** (85,231,926 fresh + 2,158,420 hits; ceiling 220 M, planning
+  165 M). `verify` 458/458 seals.
+- **Disk:** 236 GiB free. It never fell below the 120 GiB warning.
