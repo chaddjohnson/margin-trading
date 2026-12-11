@@ -35,3 +35,19 @@ The throughput-scaled figure applies the ratio of observed to projected hours in
 - **Throughput-scaled:** ≈ 5.60 + 0.42 × 18.57 ≈ 13.4 h.
 - **Disk:** 245 GiB free.
 - **Decision:** continue with `fold C23`.
+
+## After C23 (2026-12-11T15:17:14Z)
+
+- **Used so far (ledger, pilot included):** 9.4666 GPU-job hours and 64,896,045 requested evaluations over 70 jobs. Every
+  outcome is complete, and none is unpaired. `verify` 357/357 seals.
+- **C23 symbol jobs:** 3.8386 h and 22,110,054 requested. The one-round projection was 11 × 0.7502 h = 8.25 h and
+  22.61 M, so observed/projected is 0.47 for hours and 0.98 for requested.
+- **Replicate rounds:** round 1 fired for DE, ITB, KBE, XBI and XLV. Round 2 fired for XBI only (`results/rounds/C23/*.json`).
+- **Remaining, worst case (2 rounds, unscaled):** C24 11 × 0.8790 h = 9.67 h and 11 × 2.226 M = 24.49 M. The
+  `chains` stage is a CPU replay of sealed choices and books no GPU-job hours.
+- **Projected campaign total, worst case:** ≈ 19.1 GPU-job hours (ceiling 40) and ≈ 89.4 M requested (ceiling 220 M).
+  This fits.
+- **Disk:** 241 GiB free.
+- **Decision:** continue with `chains`, then `fold C24`.
+- **Gap:** the C23 chain ended 2026-12-10T20:17:48Z. The session watcher was lost when the previous session ended, so the next
+  stage was launched only after a recovery at 2026-12-11T15:17:14Z. No work was lost or rerun.

@@ -1,8 +1,8 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) IN PROGRESS (fold C23 running) — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) IN PROGRESS (chains running) — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
 ## Top screen (SD03 continuation — owner approved P1; AM1) — INCOMPLETE
 
-- **Updated:** 2026-12-10T16:00:58Z (clock, UTC). **Status: INCOMPLETE — folds C19, C21 COMPLETE; fold C23 launching.** Continuation brief
+- **Updated:** 2026-12-11T15:17:14Z (clock, UTC). **Status: INCOMPLETE — folds C19, C21, C23 COMPLETE; `chains` launching.** Continuation brief
   `security-discovery03/brief/CONTINUATION_P1_AM1.md` (sha256 `9ec7387d…`, 114 lines, read in full); owner's words "I’ll go
   with your recommendations" = P1 only (6 broad replicates/cell, ≤ 2 rounds, L = 3; 11 symbols × 4 cutoffs; hard ceilings
   40 h / 220 M incl. pilot; planning bound 165 M and 32.1 h at one decimal). Stop at Gate D2.
@@ -24,11 +24,15 @@
   `results/slices/C21.json` is sealed 0444. `verify` 234/234. 11 symbol jobs 2.8693 h / 20,916,251 requested. GDX fired round 1;
   no round 2. Cumulative 5.5956 h / 42,765,093. Reprojection worst case ≈ 24.2 h / 91.7 M (fits; `evidence/budget/REPROJECTIONS.md`).
   Disk 245 GiB.
-- **Running:** unit `msd1sd03-chain-C23` (bash `chains/sd03.sh fold C23`, log `security-discovery03/cache/logs/chain-C23.log.txt`).
-  Finished cleanly iff the log ends "chain fold C23 complete" and `results/slices/C23.json` is sealed.
-- **Resume:** if the chain dies, check `systemctl --user list-units 'msd1sd03*'`, then relaunch the same `fold C23` line
-  (idempotent). Never edit `chains/sd03.sh` while it runs.
-- **Next:** after C23 completes: verify, reproject (budget), launch `chains`; then `fold C24`; analyze.ts;
+- **C23 COMPLETE (verified 2026-12-11T15:17:14Z, after a session recovery):** the chain ran 16:01:14Z → 2026-12-10T20:17:48Z and ended
+  "chain fold C23 complete"; last commit `2b409fb9`. `results/slices/C23.json` is sealed. `verify` 357/357. 11 symbol jobs
+  3.8386 h / 22,110,054 requested. Round 1 fired for DE, ITB, KBE, XBI and XLV; round 2 for XBI only. Cumulative 9.4666 h / 64,896,045.
+  Reprojection worst case ≈ 19.1 h / 89.4 M (fits). Disk 241 GiB. No unit was running at recovery, and the watcher had died with the old session.
+- **Running:** unit `msd1sd03-chain-chains` (bash `chains/sd03.sh chains`, log `security-discovery03/cache/logs/chain-chains.log.txt`).
+  Then `fold C24`.
+- **Resume:** check `systemctl --user list-units 'msd1sd03*' --all`, then relaunch the same line (idempotent). Never edit
+  `chains/sd03.sh` while it runs.
+- **Next:** after `chains` completes: verify, then launch `fold C24`; after it: analyze.ts;
   reports; Gate D2.
 - **Reporting notes (on disk only here):**
   - `secondary35Qualified` can exceed `qualified`. This is by design, not a bug: it is the nl0-control@1.0.0 verdict
