@@ -1,12 +1,14 @@
 # MSD1-SD03 — data boundary audit
 
-**Verdict: no SD03 process read, parsed or hashed a market-data row dated after 2024-12-31 (New York).**
+**Verdict: no SD03 process read, parsed or hashed a market-data row dated after 2024-12-31 (New York).** This covers the
+pilot and stop (2026-12-09) and the whole continuation under AM1 (2026-12-10 → 2026-12-11): 81 official jobs, the CPU
+slice replays, the chronology and the report tools. Re-audited 2026-12-11.
 
 ## 1. Windows
 
 | Use | Window | Source |
 |---|---|---|
-| Strategy evaluation (pilot; and the campaign once continued) | 2016-01-04 → 2024-12-31 | brief §2; PROTOCOL.md §3; R1 development |
+| Strategy evaluation (pilot, folds C19/C21/C23 with their slices, C24) | 2016-01-04 → 2024-12-31 | brief §2; PROTOCOL.md §3; R1 development |
 | Fold doors | D19 → 2019-12-31, D21 → 2021-12-31, D23 → 2023-12-29, D24 → 2024-12-31 | `data/DOOR_PINS.json` |
 | Validation (R1) | 2025-01-01 → 2026-10-23 | declared (A01 AD7); **never opened** by SD03 (DP3) |
 | 2025–2026 | discovery-informed (SD02 read full histories through 2026-12-08 to choose the universe) | ROADMAP 2026-12-09; not a pristine holdout |
@@ -25,18 +27,34 @@
 - `openPinnedPoolDoor` verifies byte size, sha256, last row < cap, the split events and the session count before use. It fails closed.
 - **88 of 88 pin checks passed** (11 symbols × 4 doors × {opens, last row < cap}).
 
-**Logged openings** (`results/doors.jsonl`):
+**Logged openings** (`results/doors.jsonl`): 81 rows, one per official job, from 2026-12-09T14:36:28Z to
+2026-12-11T19:25:44Z. The latest `to` is **2024-12-31**. Every symbol-door pair (44) opened with a single sha256, equal to
+its pin. By door and purpose:
 
-| t (UTC) | Symbol | Door | To | Sessions | sha256 | Purpose |
-|---|---|---|---|---:|---|---|
-| 2026-12-09T14:36:28Z | DE | D19 | 2019-12-31 | 1,006 | `bb0a0d5f9c8097d6…` | pilot job sd03-pilot-DE-D19 |
-| 2026-12-09T14:38:57Z | DE | D24 | 2024-12-31 | 2,264 | `989b370f966c8bfd…` | pilot job sd03-pilot-DE-D24 |
-| 2026-12-09T14:43:14Z | ITB | D19 | 2019-12-31 | 1,006 | `01d656024f184a51…` | pilot job sd03-pilot-ITB-D19 |
-| 2026-12-09T14:45:59Z | ITB | D24 | 2024-12-31 | 2,264 | `28aca30e58767785…` | pilot job sd03-pilot-ITB-D24 |
+| Door (last session) | Pilot | Symbol jobs (search) | Slice jobs | Total |
+|---|---:|---:|---:|---:|
+| D19 (2019-12-31) | 2 | 11 (C19) | — | 13 |
+| D21 (2021-12-31) | — | 11 (C21) | 11 (C19 slice 2020-01-02 → 2021-12-31) | 22 |
+| D23 (2023-12-29) | — | 11 (C23) | 11 (C21 slice 2022-01-03 → 2023-12-29) | 22 |
+| D24 (2024-12-31) | 2 | 11 (C24) | 11 (C23 slice 2024-01-02 → 2024-12-31) | 24 |
+
+The pilot's four openings (2026-12-09) are listed in the stop version of this file, commit `dcc5e16e`.
+
+**Fold causality.** Each fold's search opened only its own training door (C19 → D19, C21 → D21, C23 → D23, C24 → D24).
+Its slice door opened only after the cutoff's selection was sealed and committed (`chains/sd03.sh`: select → commit →
+slices), so no selection saw its own slice. The sealed selections' commits precede their slice commits: C19 `87ef2d3f` →
+`c486530b`; C21 `fea524ae` → `47290b79`; C23 `dd747cb6` → `e24afaf1`. C24 has no slice.
+
+**Diagnostic CPU processes** open only pinned doors through the same guard (`doorSpecOf` refuses any door after D24;
+`openPinnedPoolDoor` verifies the pin). They are not logged in `doors.jsonl`, which records official jobs only:
+- the slice replays (`tools/…/sd03/replay.ts`) read the slice doors D21/D23/D24;
+- the chronology (`chains`) uses only the sealed slice and replay records;
+- `analyze.ts exports` read the 11 D24 doors;
+- `analyze.ts tables`, `report_data.ts` and `report_tables.ts` read no price, only records.
 
 **Liquidity.** `data.ts audit` read only the D24 prefixes. The eligibility at each cutoff uses only the cohorts that end on or before that cutoff (prior-only). This is tested in `tests/sd03.test.ts` (prior-only liquidity).
 
-**Tests.** The tests read only the DE D19 door (CPU engine test) and the door pins.
+**Tests.** The targeted tests (`tests/sd03.test.ts`, `tests/am1.test.ts`) read only the DE D19 door (CPU engine test), the door pins and sealed records. The full `npm test` suite, which reads embargoed data, was not run.
 
 ## 3. New canonical data
 

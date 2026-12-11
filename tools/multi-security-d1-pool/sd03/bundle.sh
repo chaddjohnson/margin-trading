@@ -5,14 +5,16 @@
 # committed at COMMIT, with a SHA-256 manifest verified on two fresh extractions.
 # EXCLUDED (EXCLUSIONS.txt: path, bytes, sha256, recovery): licensed canonical market data and the git-ignored door
 # prefixes (cited by their pins), the compressed job archives, datasets, logs and credentials.
-#   tools/multi-security-d1-pool/sd03/bundle.sh <empty scratch dir> <commit>
+#   tools/multi-security-d1-pool/sd03/bundle.sh <empty scratch dir> <commit> [<name> [<status line>]]
+# (the continuation passes a versioned name so that every earlier handoff ZIP is preserved)
 set -euo pipefail
 export LC_ALL=C
 OUT=$1; COMMIT=$2
 R=/home/chad/projects/margin-trading
 S=research/multi-security-d1-pool
 A=$S/security-discovery03
-NAME=multi-security-d1-pool-sd03-handoff
+NAME=${3:-multi-security-d1-pool-sd03-handoff}
+STATUS=${4:-STOPPED at the frozen sizing gate with a proposal}
 [ -d "$OUT" ] && [ -n "$(ls -A "$OUT")" ] && { echo "$OUT is not empty"; exit 1; }
 mkdir -p "$OUT/$NAME"
 cd "$R"
@@ -24,13 +26,13 @@ D="$OUT/$NAME"
 rm -rf "$D/$A/bundle"
 find "$D" -type f \( -name '*.zst' -o -name '*.sqlite' -o -name 'data.csv' -o -name '.env' -o -path '*/cache/*' \) -print | grep -q . && { echo "FORBIDDEN CONTENT in the bundle tree"; exit 1; }
 {
-  echo "MSD1-SD03 handoff — comparable standalone D1 optimization of the non-technology universe (STOPPED at the frozen sizing gate with a proposal)"
+  echo "MSD1-SD03 handoff — comparable standalone D1 optimization of the non-technology universe ($STATUS)"
   echo "built: $(date -u +%FT%TZ)"
   echo "branch: $(git rev-parse --abbrev-ref HEAD)"
   echo "commit: $COMMIT"
   echo "main: $(git rev-parse origin/main) (merged; unchanged by SD03)"
   echo "remote: $(git ls-remote origin "refs/heads/$(git rev-parse --abbrev-ref HEAD)" 2>/dev/null | cut -f1 || true)"
-  echo "start here: $A/SUMMARY.md, then $A/NEXT.md (the owner's decision), $A/REPORT.md, $A/RANKINGS.md, $A/VERIFY.md, $A/PROTOCOL.md"
+  echo "start here: $A/SUMMARY.md, then $A/NEXT.md (the owner's decision / Gate D2), $A/REPORT.md, $A/RANKINGS.md, $A/VERIFY.md, $A/PROTOCOL.md"
 } > "$D/IDENTITY.txt"
 {
   echo "Excluded from the ZIP (licensed, local or regenerable): path, bytes, sha256 — and how to recover"
@@ -40,7 +42,7 @@ import json
 d=json.load(open('$A/data/DOOR_PINS.json'))
 for s,v in d['symbols'].items():
     for k,x in v['doors'].items(): print(f\"  {s} {k}: first {x['bytes']} bytes of data/{s}/data.csv sha256 {x['sha256']} (last row {x['lastRowUtc']})\")"
-  echo "Compressed pilot job archives (git-ignored; restore: zstd -d -o <archive> <archive>.zst):"
+  echo "Compressed job archives (git-ignored; restore: zstd -d -o <archive> <archive>.zst):"
   python3 -I -B -c "
 import json
 for l in open('$A/storage/JOB_ACTIONS.jsonl'):

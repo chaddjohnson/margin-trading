@@ -89,3 +89,55 @@ AM1 (below) is the first amendment; I1 is an incident record, not an amendment.
   wall time is not interrupted automatically. A job can be stopped safely at any time by stopping its unit (checkpointed;
   `--resume` reads its archive back); an interrupted job counts its frozen bound and its logged wall time. The campaign is
   reprojected at every fold boundary; a job whose worst case could cross a ceiling is not launched.
+
+## AM2 — reporting errata E1 (slice occupancy) and E2 (C24 cap-exit count) and as-run disclosures (2026-12-11T22:57:08Z)
+
+Reporting only. No search, qualification, selection, bank, slice, chain or ranking value changes. No sealed record is
+edited, re-hashed or resealed. The code closure is unchanged: `verify` 458/458 seals, and the code digest equals A1's.
+
+**E1. Slice occupancy in the sealed CPU replays is the FLAT share.**
+
+- **Cause:** A04C's `replay.ts` (`occupiedSlice`), reused unchanged by SD03's diagnostic replay
+  (`tools/multi-security-d1-pool/sd03/replay.ts`), counts a slice session as held when `heldAtClose[s]` is truthy. The
+  D1-pool engine (`src/d1-pools/pool.ts`) writes −1 when flat and the book index when held. SD03 pools have one book,
+  at index 0. So the sealed field `legacy.occupancy` of every row in `results/replay/<C>/<S>.json` is the share of
+  slice sessions flat at the close, and `legacy.netPerOccupiedSession` divides by the flat sessions.
+- **Evidence:** hold lengths contradict the field and agree with 1 − field. C19 IBB's 7 slice lots held 33 calendar
+  days in total, against a sealed occupancy of 0.9505. C19 SLV's 21 lots held 585 days, against 0.2297. Every slice
+  with no lot reads 1.0.
+- **Scope:** these are diagnostic fields only. No gate, three-cap, chain, rank or selection uses them. The C24 figures
+  (`analysis/c24-metrics.json`, `rankings`) are unaffected: they use the engine's own `sessionsHeld`
+  (`src/d1-pools/evaluate.ts`).
+- **Correction (smallest change):** corrected occupancy = 1 − sealed field, exact for a one-book pool. Corrected net per
+  occupied session = sealed × occ / (1 − occ). Both are applied in reporting only, by
+  `tools/multi-security-d1-pool/sd03/report_tables.ts`, which writes every row's sealed and corrected values to
+  `analysis/errata/E1-slice-occupancy.json` (0444; sha256 in `CHECKSUMS.sha256`). The reports quote only corrected values.
+- **Not examined:** the same expression exists in A04C's `replay.ts`, and its effect on A04C/A04D figures depends on
+  their book indices. Those studies are frozen and were not examined or changed. This is noted for the owner
+  (`NEXT.md` §6).
+
+**E2. `capExits` in `analyze.ts`'s output is always 0.**
+
+- **Cause:** `tools/multi-security-d1-pool/sd03/analyze.ts` (line 219) counts hold-cap exits with
+  `/cap|max.?hold|hold.?cap/i`. That pattern never matches the engine's hold-cap exit reason, "unconditional maximum hold".
+  It would also wrongly match D1's own "maximum hold".
+- **Scope:** `capExits` in `analysis/c24-metrics.json` and `rankings.json` is 0 for all 84 rows. It is report-only. The
+  per-lot exit reasons (trade exports) and `exitReasons` are correct.
+- **Correction:** the reports count cap exits as `exitReasons['unconditional maximum hold']`. That is 654 lots over the
+  84 rows; for example, the GDX leader has 41 of its 47. Every row is listed in `analysis/errata/E2-cap-exits.json` (0444).
+  `analyze.ts` is not edited, so the exercised tool and its outputs stay as run.
+
+**As-run disclosures (no methodological effect):**
+
+- **D-a. Chained launch.** `chains` and `fold C24` ran in one fail-fast unit, `msd1sd03-chain-chains-C24`, which ran
+  `bash -c "sd03.sh chains && sd03.sh fold C24"` (2026-12-11T15:17:37Z → 19:53:40Z). RUN_COMMANDS lists them as two
+  lines. The order, the steps and the one-job-at-a-time rule are unchanged.
+- **D-b. Idle gap.** The C23 chain ended at 2026-12-10T20:17:48Z. The session watcher that would have launched the next
+  stage ended with its session. The next stage was launched after a session recovery at 2026-12-11T15:16Z. Nothing
+  was lost or rerun, and the gap cost no GPU-job time.
+- **D-c. Verification helpers.** These are new post-freeze, read-only report helpers outside the code closure:
+  - `tools/multi-security-d1-pool/sd03/report_data.ts` verifies `analysis/rankings.json` against the sealed C24
+    selection and chronology (exit 2 on any difference) and computes the Gate D2 counts;
+  - `tools/multi-security-d1-pool/sd03/report_tables.ts` renders `analysis/tables.md` and the E1 file.
+- **D-d. Type fix.** The targeted test `tests/am1.test.ts` received a type-only fix (two non-null assertions) so that
+  `tsc` reports 0 errors. Its assertions are unchanged, and it is outside the code closure.

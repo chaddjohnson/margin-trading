@@ -1,45 +1,57 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) official stages COMPLETE; reporting in progress — INCOMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) — COMPLETE (stopped at Gate D2); SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
-## Top screen (SD03 continuation — owner approved P1; AM1) — INCOMPLETE
+## Top screen (SD03 continuation — owner approved P1; AM1) — COMPLETE (stopped at Gate D2)
 
-- **Updated:** 2026-12-11T22:47:33Z (clock, UTC). **Status: INCOMPLETE — all official stages COMPLETE (C19, C21, C23, chains, C24); reporting (R8) in progress.** Continuation brief
-  `security-discovery03/brief/CONTINUATION_P1_AM1.md` (sha256 `9ec7387d…`, 114 lines, read in full); owner's words "I’ll go
-  with your recommendations" = P1 only (6 broad replicates/cell, ≤ 2 rounds, L = 3; 11 symbols × 4 cutoffs; hard ceilings
-  40 h / 220 M incl. pilot; planning bound 165 M and 32.1 h at one decimal). Stop at Gate D2.
-- **Authority:** PROTOCOL.md 1.0.0 `e40d0fb8…` (unchanged); freeze `22674214…` (code `260d2156…`); AMENDMENTS head **AM1**
-  (+ incident I1); code amendment **A1** `results/amendments/A1.json` sha256 `eae79878…` (code `260d2156…` → `a3a3baa4…`,
-  sealed 09:50:22Z); sizing in force **`results/plan/sizing-AM1.json` sha256 `bc4aacb3ca4e340d6395dbdab71b4813a3df9461876d282bdb6520bd5f9a6340`**
-  (L = 3; 1 round 90,631,648 req / 29.81 h; 2 rounds 97,692,392 / 32.12 h; reserve 7.88 h = 19.7 %); original
-  `results/plan/sizing.json` `e0544074…` (STOP) unchanged. Standard 5.0.0 retained (re-read 2026-12-10T09:45:30Z).
-- **Commits:** AM1 code/docs `aaa69f1b`; A1 seal `9956fb93`; AM1 sizing `fdca81f5`; C19 chain commits through `5413eab4` (C19 aggregated slice record).
-- **Gates before the first search (all PASS):** tests am1 10/10 + sd03 13/13 = 23/23; tsc 0 errors; eslint 0 errors (6
-  warnings); preflight PASS; verify-acceptance VERIFIED; entrypoints []; seal-protect 0 content differences; `verify` 8/8 seals;
-  storage plan PASS (`storage/AM1_ESTIMATE.json`, `AM1_PLAN.json`: peak 78.4 GiB → 173 GiB remaining).
-- **C19 COMPLETE (2026-12-10T12:43:43Z):** the chain ended cleanly at 12:42:13Z ("chain fold C19 complete"). `results/slices/C19.json` is sealed 0444.
-  `verify` 120/120 seals ok. Ledger: 26 jobs, all complete and paired. 11 symbol jobs 2.4566 h / 21,159,531 requested;
-  11 slices 0.0253 h / 21,414. No replicate round fired (all `results/rounds/C19/*-1.json` `fired: false`). Cumulative 2.6954 h /
-  21,828,976 requested, pilot included. Reprojection `security-discovery03/evidence/budget/REPROJECTIONS.md`: worst case ≈ 28.7 h /
-  94.9 M ≤ 40 h / 220 M, so continue. Disk 249 GiB free.
-- **C21 COMPLETE (2026-12-10T16:00:58Z):** the chain ran 12:44:05Z → 16:00:31Z and ended "chain fold C21 complete"; last commit `1ed263c8`.
-  `results/slices/C21.json` is sealed 0444. `verify` 234/234. 11 symbol jobs 2.8693 h / 20,916,251 requested. GDX fired round 1;
-  no round 2. Cumulative 5.5956 h / 42,765,093. Reprojection worst case ≈ 24.2 h / 91.7 M (fits; `evidence/budget/REPROJECTIONS.md`).
-  Disk 245 GiB.
-- **C23 COMPLETE (verified 2026-12-11T15:17:14Z, after a session recovery):** the chain ran 16:01:14Z → 2026-12-10T20:17:48Z and ended
-  "chain fold C23 complete"; last commit `2b409fb9`. `results/slices/C23.json` is sealed. `verify` 357/357. 11 symbol jobs
-  3.8386 h / 22,110,054 requested. Round 1 fired for DE, ITB, KBE, XBI and XLV; round 2 for XBI only. Cumulative 9.4666 h / 64,896,045.
-  Reprojection worst case ≈ 19.1 h / 89.4 M (fits). Disk 241 GiB. No unit was running at recovery, and the watcher had died with the old session.
-- **chains + C24 COMPLETE (verified 2026-12-11T22:47:33Z):** unit `msd1sd03-chain-chains-C24` ran 15:17:37Z → 19:53:40Z, launched as one
-  fail-fast `bash -c "sd03.sh chains && sd03.sh fold C24"` (an as-run departure from RUN_COMMANDS' two lines; disclose it).
-  `results/chronology/chains.json` and `results/selection/C24.json` are sealed. Last chain commit `0e707412`. `verify` 458/458.
-  **Totals:** 81 jobs, 13.6142 GPU-job hours, 87,390,346 requested (ceilings 40 h / 220 M). Disk 236 GiB. **Nothing is running.**
-- **Next:** analyze.ts;
-  reports; Gate D2.
-- **Reporting notes (on disk only here):**
-  - `secondary35Qualified` can exceed `qualified`. This is by design, not a bug: it is the nl0-control@1.0.0 verdict
-    (marked DD ≤ $35,000 only, no PL/BD gates, `qualify.ts` `secondaryVerdict`), so it is not a subset of DP1. Disclose this in REPORT.
-  - Throughput in C19 was ≈ 2.2× the pilot projection.
-- **Guards:** never rerun the freeze, pilot, original sizing, A1 or AM1 sizing; no row after 2024-12-31; no P2/P3; no SD04;
-  never merge into main; one official job at a time.
+- **Updated:** 2026-12-11T23:04:14Z (clock, UTC). **Status: COMPLETE.** All official stages ran: C19, C21, C23, chains and C24.
+  Reporting is verified. **Nothing is running.** The study stops at **Gate D2** (owner).
+  - Continuation brief `security-discovery03/brief/CONTINUATION_P1_AM1.md` (sha256 `9ec7387d…`, 114 lines, read in full).
+  - The owner's words "I’ll go with your recommendations" mean P1 only.
+- **Authority:**
+  - PROTOCOL.md 1.0.0 `e40d0fb8…`, unchanged; freeze `22674214…`;
+  - AMENDMENTS head **AM2** (reporting errata E1/E2 and as-run disclosures D-a–D-d), with AM1 and incident I1;
+  - code amendment A1 `eae79878…` (code `a3a3baa4…`, the current digest);
+  - sizing in force `results/plan/sizing-AM1.json` `bc4aacb3…`; original `sizing.json` `e0544074…` (STOP) unchanged;
+  - standard 5.0.0 retained.
+- **Results:**
+  - **Sealed:** selections C19 `7360400d…`, C21 `4406861d…`, C23 `9929a76d…`, C24 `48d52bae…`; slices C19 `8ed56301…`,
+    C21 `867eaf9d…`, C23 `c7bd3cea…`; chains `58521edc…`.
+  - **Integrity:** `verify` 458/458 seals.
+  - **Totals:** 81 jobs, **13.6142 GPU-job hours, 87,390,346 requested** (ceilings 40 h / 220 M).
+  - **Analysis:** `analyze.ts exports` 84 replays with 0 mismatches; `report_data.ts` 0 problems.
+  - **Gate D2:** 1,148,099 configurations (b = 4–5).
+- **Final checks (2026-12-11/12; `security-discovery03/evidence/final/`):**
+  - tests (am1 + sd03): 23/23;
+  - tsc: 0 errors;
+  - eslint: 0 errors in `src` and in the new tools (2 pre-existing `any` errors in `analyze.ts` disclosed);
+  - preflight: PASS;
+  - verify-acceptance: VERIFIED;
+  - entrypoints: `[]`;
+  - seal-protect: 0 content differences;
+  - data boundary: no read after 2024-12-31.
+- **Deliverables** (`security-discovery03/`):
+  - SUMMARY, REPORT, RANKINGS, VERIFY, NEXT (Gate D2), DATA_BOUNDARY_AUDIT, AMENDMENTS (AM1, AM2), RUN_COMMANDS (as run);
+  - `analysis/`: rankings, c24-metrics, exports (84 trade + 84 yearly CSVs, phenotypes.json), report-data, tables.md,
+    errata E1/E2;
+  - `evidence/budget/REPROJECTIONS.md`;
+  - the study ROADMAP (owner decision row 2026-12-10; Gate D2 next).
+- **Delivery:** the commit, the push verification and the versioned ZIP
+  `security-discovery03/bundle/multi-security-d1-pool-sd03-continuation-p1-handoff.zip` are recorded below once built.
+  The earlier stop ZIP `multi-security-d1-pool-sd03-handoff.zip` (`1a19800d…`) is preserved.
+- **Next (needs the owner):** Gate D2 decisions G1–G6 (`security-discovery03/NEXT.md` §6). **SD04 is not authorized**;
+  the 24–48 h figure is not authorization.
+- **Guards:**
+  - never rerun any SD03 stage (all sealed);
+  - no row after 2024-12-31; no validation;
+  - no P2/P3, SD04, SD05, A05 or A06;
+  - never merge into main; never force-push;
+  - never edit sealed records;
+  - `analyze.ts` stays as run (errata are corrected in reporting).
+- **Disclosures:**
+  - AM2 D-a: `chains` + C24 ran in one unit;
+  - AM2 D-b: a 19 h idle gap after C23, when the watcher was lost with its session (recovered 2026-12-11T15:16Z);
+  - E1: slice-replay occupancy is the flat share (also possible in A04C/A04D; G6);
+  - E2: `analyze.ts` capExits is always 0;
+  - `secondary35Qualified` can exceed `qualified`, by design (the nl0-control verdict is not a subset of DP1).
 
 ## Top screen (SD03 — comparable standalone D1 optimization, non-technology universe)
 

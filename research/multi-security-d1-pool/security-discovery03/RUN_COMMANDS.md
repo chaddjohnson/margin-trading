@@ -61,3 +61,27 @@ Single steps: `GPU_POLICY_PURPOSE=official-optimization $OFF symbol --cutoff C19
   3. Run the sizing again under the amended rule as a new sealed record. The original `results/plan/sizing.json` stays.
   4. Launch the `fold C19` chain line above.
 - Verification and handoff: `tools/multi-security-d1-pool/sd03/bundle.sh <empty scratch dir> <commit>`, then `sha256sum -c CHECKSUMS.sha256` inside the study directory.
+
+## As run (continuation under AM1, 2026-12-10 → 2026-12-11)
+
+| Step | Unit / commit | Start → end (UTC) | Outcome |
+|---|---|---|---|
+| AM1 code, docs and tests | `aaa69f1b` | 2026-12-10T09:50:16Z | gates PASS (tests 23/23, tsc, eslint 0 errors in src, preflight, acceptance, entrypoints `[]`, seal-protect) |
+| A1 sealed code amendment (`$OFF code-amendment --id A1 --why "AM1 …"`) | `9956fb93` | 09:50:22Z | code `260d2156…` → `a3a3baa4…` |
+| AM1 sizing (`$OFF size --amendment AM1`) | `fdca81f5` | 09:50:30Z | L = 3; 1 round 90.6 M / 29.8 h, 2 rounds 97.7 M / 32.1 h |
+| `fold C19` | `msd1sd03-chain-C19` | 09:51:20Z → 12:42:13Z | complete; last commit `5413eab4` |
+| `fold C21` | `msd1sd03-chain-C21` | 12:44:05Z → 16:00:31Z | complete; `1ed263c8` |
+| `fold C23` | `msd1sd03-chain-C23` | 16:01:14Z → 20:17:48Z | complete; `2b409fb9` |
+| `chains` then `fold C24` (one fail-fast unit, AMENDMENTS AM2 D-a) | `msd1sd03-chain-chains-C24` | 2026-12-11T15:17:37Z → 19:53:40Z | chains 15:17:37Z → 15:20:46Z; C24 complete; `0e707412` |
+| `analyze.ts exports` (diagnostic, unit `msd1sd03-analyze-exports`) | — | 2026-12-11T22:47Z (32.8 s) | 84 replays, 0 mismatches |
+| `analyze.ts tables`, `report_data.ts`, `report_tables.ts` | — | 2026-12-11T22:48Z → 22:54Z | 0 verification problems |
+
+Reprojections at every fold boundary: `evidence/budget/REPROJECTIONS.md`. Final checks: `evidence/final/`.
+
+```bash
+N=/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node   # the machine's Node 24.21.0
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --expose-gc --experimental-transform-types tools/multi-security-d1-pool/sd03/analyze.ts exports
+GPU_POLICY_PURPOSE=diagnostic $N --no-maglev --expose-gc --experimental-transform-types tools/multi-security-d1-pool/sd03/analyze.ts tables
+$N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/sd03/report_data.ts
+$N --no-maglev --experimental-transform-types tools/multi-security-d1-pool/sd03/report_tables.ts
+```

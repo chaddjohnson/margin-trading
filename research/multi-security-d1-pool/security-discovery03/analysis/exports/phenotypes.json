@@ -1,0 +1,5915 @@
+[
+ {
+  "symbol": "DE",
+  "role": "robust-leader",
+  "label": "DE:C24/D/refine/D.A1/R101#2 robust",
+  "id": "rc1-817d8eb5beb91299",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 9,
+     "trailingStopPercentage": 101,
+     "maximumHoldDays": 17,
+     "tickWindowSize": 112,
+     "intradayLossBuffer": 6,
+     "pullback": 85,
+     "continuationWindow": 179
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 790,
+       "maxBlockSessions": 8
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "DE",
+  "role": "frequent-recovery",
+  "label": "DE:C24/D/broad/D.D0/R106#2 robust",
+  "id": "rc1-9970119c87b0983e.h120.e1",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 260,
+     "trailingBuyPercentage": 24,
+     "trailingStopPercentage": 106,
+     "maximumHoldDays": 6,
+     "tickWindowSize": 89,
+     "intradayLossBuffer": 59,
+     "pullback": 43,
+     "continuationWindow": 61
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 51
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 31,
+       "progressTenths": 55
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "DE",
+  "role": "lower-risk",
+  "label": "DE:C24/D/refine/D.B0/R102#3 balanced",
+  "id": "rc2-d439576cd7f2bfef",
+  "cfg": {
+   "cell": "D.B0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 298,
+     "trailingBuyPercentage": 22,
+     "trailingStopPercentage": 77,
+     "maximumHoldDays": 10,
+     "tickWindowSize": 231,
+     "intradayLossBuffer": 31,
+     "pullback": 82,
+     "continuationWindow": 108
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 107,
+       "activation": "entry-day"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "D.B0",
+  "cell": "D.B0",
+  "activation": "e",
+  "d1Structure": "B0",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "DE",
+  "role": "plain-d1",
+  "label": "DE:C24/D/refine/P.A0/R101#2 robust",
+  "id": "39bdf2b42122470d",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 10,
+     "trailingStopPercentage": 102,
+     "maximumHoldDays": 17,
+     "tickWindowSize": 182,
+     "intradayLossBuffer": 8,
+     "pullback": 84,
+     "continuationWindow": 166
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "DE",
+  "role": "diagnostic-1",
+  "label": "DE:C24/D/broad/D.B1/R103#3 profit order",
+  "id": "rc2-42e5827ca5cb45fc.h120",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 174,
+     "trailingBuyPercentage": 21,
+     "trailingStopPercentage": 84,
+     "maximumHoldDays": 26,
+     "tickWindowSize": 178,
+     "intradayLossBuffer": 7,
+     "pullback": 84,
+     "continuationWindow": 195
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 36,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 770,
+       "maxBlockSessions": 165
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "DE",
+  "role": "diagnostic-2",
+  "label": "DE:C24/D/refine/D.B1/R102#6 profit order",
+  "id": "rc2-70347235c80d1f2a.h180",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 49,
+     "maximumHoldDays": 15,
+     "tickWindowSize": 64,
+     "intradayLossBuffer": 50,
+     "pullback": 99,
+     "continuationWindow": 69
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 225,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 920,
+       "maxBlockSessions": 185
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "DE",
+  "role": "diagnostic-3",
+  "label": "DE:C24/D/broad/D.D1/R106#3 control alternative",
+  "id": "rc1-0f81ce3af814504f.h120.e1",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 298,
+     "trailingBuyPercentage": 32,
+     "trailingStopPercentage": 105,
+     "maximumHoldDays": 13,
+     "tickWindowSize": 72,
+     "intradayLossBuffer": 8,
+     "pullback": 64,
+     "continuationWindow": 80
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 48
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 16,
+       "progressTenths": 48
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 630,
+       "maxBlockSessions": 162
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "GDX",
+  "role": "robust-leader",
+  "label": "GDX:C24/D/refine/D.C1/R101#2 robust",
+  "id": "rc1-fecd6a9fc36f0bf4.h15",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 270,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 64,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 240,
+     "intradayLossBuffer": 0,
+     "pullback": 141,
+     "continuationWindow": 116
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 155
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 240,
+       "maxBlockSessions": 144
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": false
+   }
+  },
+  "cap": 15,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "GDX",
+  "role": "frequent-recovery",
+  "label": "GDX:C24/D/broad/D.B1/R104#2 robust",
+  "id": "rc1-76415a4752e69994.h5",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 267,
+     "trailingBuyPercentage": 3,
+     "trailingStopPercentage": 61,
+     "maximumHoldDays": 18,
+     "tickWindowSize": 235,
+     "intradayLossBuffer": 15,
+     "pullback": 162,
+     "continuationWindow": 123
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 138
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 330,
+       "maxBlockSessions": 72
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 5,
+    "em": false
+   }
+  },
+  "cap": 5,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "n",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "GDX",
+  "role": "extended-recovery",
+  "label": "GDX:C24/D/refine/D.B0/R101#6 profit order",
+  "id": "rc1-5d7af5ce8f72656f.h60",
+  "cfg": {
+   "cell": "D.B0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 254,
+     "trailingBuyPercentage": 10,
+     "trailingStopPercentage": 64,
+     "maximumHoldDays": 17,
+     "tickWindowSize": 36,
+     "intradayLossBuffer": 58,
+     "pullback": 192,
+     "continuationWindow": 164
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 146
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.B0",
+  "cell": "D.B0",
+  "activation": "n",
+  "d1Structure": "B0",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "GDX",
+  "role": "lower-risk",
+  "label": "GDX:C24/D/refine/D.C1/R103#2 balanced",
+  "id": "rc1-b215d0ed59eb0ce6.h15.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 274,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 52,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 124,
+     "intradayLossBuffer": 0,
+     "pullback": 148,
+     "continuationWindow": 59
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 83
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 250,
+       "maxBlockSessions": 155
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": true
+   }
+  },
+  "cap": 15,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "GDX",
+  "role": "plain-d1",
+  "label": "GDX:C24/D/refine/P.A0/R101#2 robust",
+  "id": "2efa261e4f433eed",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 254,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 65,
+     "maximumHoldDays": 18,
+     "tickWindowSize": 37,
+     "intradayLossBuffer": 17,
+     "pullback": 199,
+     "continuationWindow": 169
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "GDX",
+  "role": "diagnostic-1",
+  "label": "GDX:C24/D/refine/D.A1/R103#2 robust",
+  "id": "rc1-58e3d016af7e492b.h15",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 268,
+     "trailingBuyPercentage": 4,
+     "trailingStopPercentage": 73,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 245,
+     "intradayLossBuffer": 24,
+     "pullback": 72,
+     "continuationWindow": 135
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 470,
+       "maxBlockSessions": 62
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": false
+   }
+  },
+  "cap": 15,
+  "emergency": false,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "GDX",
+  "role": "diagnostic-2",
+  "label": "GDX:C24/D/refine/D.A1/R102#2 robust",
+  "id": "rc1-1a1bf7df5791cbd1.h15.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 269,
+     "trailingBuyPercentage": 4,
+     "trailingStopPercentage": 70,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 242,
+     "intradayLossBuffer": 13,
+     "pullback": 76,
+     "continuationWindow": 141
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 430,
+       "maxBlockSessions": 64
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": true
+   }
+  },
+  "cap": 15,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "GDX",
+  "role": "diagnostic-3",
+  "label": "GDX:C24/D/refine/D.A1/R103#4 control alternative",
+  "id": "rc1-0dc0a4e95aabd925.h20.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 272,
+     "trailingBuyPercentage": 2,
+     "trailingStopPercentage": 70,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 244,
+     "intradayLossBuffer": 21,
+     "pullback": 76,
+     "continuationWindow": 149
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 470,
+       "maxBlockSessions": 54
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 20,
+    "em": true
+   }
+  },
+  "cap": 20,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "IBB",
+  "role": "robust-leader",
+  "label": "IBB:C24/D/refine/D.A1/R102#6 profit order",
+  "id": "rc1-6357fc7387d3fbfc.h60.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 217,
+     "trailingBuyPercentage": 20,
+     "trailingStopPercentage": 76,
+     "maximumHoldDays": 27,
+     "tickWindowSize": 54,
+     "intradayLossBuffer": 25,
+     "pullback": 150,
+     "continuationWindow": 180
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 210,
+       "maxBlockSessions": 188
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": true
+   }
+  },
+  "cap": 60,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "IBB",
+  "role": "frequent-recovery",
+  "label": "IBB:C24/D/broad/D.D0/R105#2 robust",
+  "id": "rc1-69c1ed1da4e90ff4.h15.e1",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 156,
+     "trailingBuyPercentage": 32,
+     "trailingStopPercentage": 147,
+     "maximumHoldDays": 17,
+     "tickWindowSize": 57,
+     "intradayLossBuffer": 59,
+     "pullback": 167,
+     "continuationWindow": 53
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 52
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 50,
+       "progressTenths": 137
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": true
+   }
+  },
+  "cap": 15,
+  "emergency": true,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "IBB",
+  "role": "extended-recovery",
+  "label": "IBB:C24/D/refine/D.C0/R102#2 robust",
+  "id": "rc1-789bae9b0c307338.h90",
+  "cfg": {
+   "cell": "D.C0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 190,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 135,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 41,
+     "intradayLossBuffer": 0,
+     "pullback": 119,
+     "continuationWindow": 119
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 182
+      },
+      "hold": {
+       "mode": "disabled"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": false
+   }
+  },
+  "cap": 90,
+  "emergency": false,
+  "laneCell": "D.C0",
+  "cell": "D.C0",
+  "activation": "n",
+  "d1Structure": "C0",
+  "activeInputs": 7
+ },
+ {
+  "symbol": "IBB",
+  "role": "lower-risk",
+  "label": "IBB:C24/D/refine/D.B1/R101#3 balanced",
+  "id": "rc2-6bab162725440aae.h60",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 246,
+     "trailingBuyPercentage": 29,
+     "trailingStopPercentage": 144,
+     "maximumHoldDays": 23,
+     "tickWindowSize": 79,
+     "intradayLossBuffer": 46,
+     "pullback": 163,
+     "continuationWindow": 200
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 160,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 900,
+       "maxBlockSessions": 85
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "IBB",
+  "role": "plain-d1",
+  "label": "IBB:C24/D/refine/P.A0/R103#2 robust",
+  "id": "c806710601f95a0d",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 214,
+     "trailingBuyPercentage": 19,
+     "trailingStopPercentage": 66,
+     "maximumHoldDays": 29,
+     "tickWindowSize": 53,
+     "intradayLossBuffer": 35,
+     "pullback": 152,
+     "continuationWindow": 188
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "IBB",
+  "role": "diagnostic-1",
+  "label": "IBB:C24/D/refine/P.A0/R102#6 profit order",
+  "id": "0643339abf169d43",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 239,
+     "trailingBuyPercentage": 11,
+     "trailingStopPercentage": 31,
+     "maximumHoldDays": 19,
+     "tickWindowSize": 51,
+     "intradayLossBuffer": 45,
+     "pullback": 139,
+     "continuationWindow": 140
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "IBB",
+  "role": "diagnostic-2",
+  "label": "IBB:C24/D/refine/D.C0/R101#5 profit order",
+  "id": "rc2-a381e82f966354ac.h10.e1",
+  "cfg": {
+   "cell": "D.C0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 257,
+     "trailingBuyPercentage": 27,
+     "trailingStopPercentage": 128,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 56,
+     "intradayLossBuffer": 0,
+     "pullback": 166,
+     "continuationWindow": 70
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 157,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 10,
+    "em": true
+   }
+  },
+  "cap": 10,
+  "emergency": true,
+  "laneCell": "D.C0",
+  "cell": "D.C0",
+  "activation": "e",
+  "d1Structure": "C0",
+  "activeInputs": 7
+ },
+ {
+  "symbol": "IBB",
+  "role": "diagnostic-3",
+  "label": "IBB:C24/D/broad/D.C1/R106#3 control alternative",
+  "id": "rc2-8d7598bc0fb5ff15.h120",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 238,
+     "trailingBuyPercentage": 13,
+     "trailingStopPercentage": 53,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 30,
+     "intradayLossBuffer": 0,
+     "pullback": 39,
+     "continuationWindow": 15
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 229,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 610,
+       "maxBlockSessions": 8
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "e",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "XME",
+  "role": "robust-leader",
+  "label": "XME:C24/D/refine/D.C1/R102#2 robust",
+  "id": "rc2-8c86cf8532e24479.h45.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 299,
+     "trailingBuyPercentage": 13,
+     "trailingStopPercentage": 136,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 27,
+     "intradayLossBuffer": 0,
+     "pullback": 135,
+     "continuationWindow": 140
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 136,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 450,
+       "maxBlockSessions": 49
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 45,
+    "em": true
+   }
+  },
+  "cap": 45,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "e",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "XME",
+  "role": "frequent-recovery",
+  "label": "XME:C24/D/refine/D.A0/R101#2 robust",
+  "id": "f4a333a60296393a.h10.e1",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 170,
+     "trailingBuyPercentage": 44,
+     "trailingStopPercentage": 72,
+     "maximumHoldDays": 19,
+     "tickWindowSize": 131,
+     "intradayLossBuffer": 8,
+     "pullback": 91,
+     "continuationWindow": 70
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 10,
+    "em": true
+   }
+  },
+  "cap": 10,
+  "emergency": true,
+  "laneCell": "D.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XME",
+  "role": "lower-risk",
+  "label": "XME:C24/D/refine/D.B1/R102#3 balanced",
+  "id": "rc2-14db9394cddf5d83.h30.e1",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 153,
+     "trailingBuyPercentage": 10,
+     "trailingStopPercentage": 73,
+     "maximumHoldDays": 19,
+     "tickWindowSize": 58,
+     "intradayLossBuffer": 33,
+     "pullback": 143,
+     "continuationWindow": 46
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 249,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 880,
+       "maxBlockSessions": 152
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 30,
+    "em": true
+   }
+  },
+  "cap": 30,
+  "emergency": true,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XME",
+  "role": "plain-d1",
+  "label": "XME:C24/D/refine/P.A0/R102#2 robust",
+  "id": "96d2496eb180cd6c",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 294,
+     "trailingBuyPercentage": 13,
+     "trailingStopPercentage": 76,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 22,
+     "intradayLossBuffer": 45,
+     "pullback": 133,
+     "continuationWindow": 172
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XME",
+  "role": "diagnostic-1",
+  "label": "XME:C24/D/refine/D.C1/R101#3 control alternative",
+  "id": "rc2-8a7b9233dd7975ad.h180.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 264,
+     "trailingBuyPercentage": 14,
+     "trailingStopPercentage": 75,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 36,
+     "intradayLossBuffer": 0,
+     "pullback": 93,
+     "continuationWindow": 112
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 138,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 740,
+       "maxBlockSessions": 152
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": true
+   }
+  },
+  "cap": 180,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "e",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "XME",
+  "role": "diagnostic-2",
+  "label": "XME:C24/D/broad/D.D1/R104#2 robust",
+  "id": "rc2-2737e981674fac99.h45",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 163,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 135,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 156,
+     "intradayLossBuffer": 42,
+     "pullback": 141,
+     "continuationWindow": 127
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 35,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 11,
+       "progressTenths": 136
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 960,
+       "maxBlockSessions": 152
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 45,
+    "em": false
+   }
+  },
+  "cap": 45,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "e",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XME",
+  "role": "diagnostic-3",
+  "label": "XME:C24/D/broad/D.A1/R104#2 robust",
+  "id": "rc1-3862a3f0147dd97c.h45.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 149,
+     "trailingBuyPercentage": 26,
+     "trailingStopPercentage": 125,
+     "maximumHoldDays": 7,
+     "tickWindowSize": 215,
+     "intradayLossBuffer": 20,
+     "pullback": 103,
+     "continuationWindow": 59
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 590,
+       "maxBlockSessions": 230
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 45,
+    "em": true
+   }
+  },
+  "cap": 45,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "XLB",
+  "role": "robust-leader",
+  "label": "XLB:C24/D/refine/D.D1/R103#4 profit order",
+  "id": "rc1-1f0814df98d38268.h90",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 252,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 133,
+     "maximumHoldDays": 12,
+     "tickWindowSize": 248,
+     "intradayLossBuffer": 41,
+     "pullback": 82,
+     "continuationWindow": 54
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 247
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 49,
+       "progressTenths": 10
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 570,
+       "maxBlockSessions": 220
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": false
+   }
+  },
+  "cap": 90,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XLB",
+  "role": "frequent-recovery",
+  "label": "XLB:C24/D/refine/D.C0/R101#2 robust",
+  "id": "rc1-5dc0913b39cedbb9.h45.e1",
+  "cfg": {
+   "cell": "D.C0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 91,
+     "trailingBuyPercentage": 5,
+     "trailingStopPercentage": 95,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 82,
+     "continuationWindow": 98
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 184
+      },
+      "hold": {
+       "mode": "disabled"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 45,
+    "em": true
+   }
+  },
+  "cap": 45,
+  "emergency": true,
+  "laneCell": "D.C0",
+  "cell": "D.C0",
+  "activation": "n",
+  "d1Structure": "C0",
+  "activeInputs": 7
+ },
+ {
+  "symbol": "XLB",
+  "role": "extended-recovery",
+  "label": "XLB:C24/D/broad/D.D1/R106#2 robust",
+  "id": "rc2-ecc31f6fc3854de2.h180",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 254,
+     "trailingBuyPercentage": 8,
+     "trailingStopPercentage": 142,
+     "maximumHoldDays": 11,
+     "tickWindowSize": 240,
+     "intradayLossBuffer": 37,
+     "pullback": 79,
+     "continuationWindow": 54
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 200,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 40,
+       "progressTenths": 44
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 670,
+       "maxBlockSessions": 217
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "e",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XLB",
+  "role": "lower-risk",
+  "label": "XLB:C24/D/refine/D.D1/R102#3 balanced",
+  "id": "rc2-8a073d3901b5caa5.h180",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 262,
+     "trailingBuyPercentage": 13,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 12,
+     "tickWindowSize": 240,
+     "intradayLossBuffer": 33,
+     "pullback": 34,
+     "continuationWindow": 33
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 113,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 39,
+       "progressTenths": 17
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 450,
+       "maxBlockSessions": 233
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "e",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XLB",
+  "role": "plain-d1",
+  "label": "XLB:C24/D/refine/P.A0/R101#2 robust",
+  "id": "13199b56ea03d0ce",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 2,
+     "trailingStopPercentage": 127,
+     "maximumHoldDays": 7,
+     "tickWindowSize": 21,
+     "intradayLossBuffer": 37,
+     "pullback": 163,
+     "continuationWindow": 23
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XLB",
+  "role": "diagnostic-1",
+  "label": "XLB:C24/D/broad/D.D0/R103#2 robust",
+  "id": "rc1-5da267dc87c95465.h90.e1",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 256,
+     "trailingBuyPercentage": 11,
+     "trailingStopPercentage": 142,
+     "maximumHoldDays": 27,
+     "tickWindowSize": 242,
+     "intradayLossBuffer": 2,
+     "pullback": 53,
+     "continuationWindow": 67
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 209
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 53,
+       "progressTenths": 111
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": true
+   }
+  },
+  "cap": 90,
+  "emergency": true,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XLB",
+  "role": "diagnostic-2",
+  "label": "XLB:C24/D/broad/D.D1/R105#1 profit",
+  "id": "rc1-2c1dad984a6b3018.h180",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 242,
+     "trailingBuyPercentage": 19,
+     "trailingStopPercentage": 146,
+     "maximumHoldDays": 11,
+     "tickWindowSize": 234,
+     "intradayLossBuffer": 56,
+     "pullback": 69,
+     "continuationWindow": 175
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 163
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 22,
+       "progressTenths": 138
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 230,
+       "maxBlockSessions": 154
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XLB",
+  "role": "diagnostic-3",
+  "label": "XLB:C24/D/broad/D.B1/R102#1 profit",
+  "id": "rc1-4146b6f2affa0b5e.h15.e1",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 104,
+     "trailingBuyPercentage": 12,
+     "trailingStopPercentage": 64,
+     "maximumHoldDays": 16,
+     "tickWindowSize": 173,
+     "intradayLossBuffer": 17,
+     "pullback": 65,
+     "continuationWindow": 104
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 201
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 170,
+       "maxBlockSessions": 179
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": true
+   }
+  },
+  "cap": 15,
+  "emergency": true,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "n",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "EWA",
+  "role": "robust-leader",
+  "label": "EWA:C24/D/refine/D.C1/R103#2 robust",
+  "id": "rc1-5b3069d9d26e3da9.h120.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 276,
+     "trailingBuyPercentage": 32,
+     "trailingStopPercentage": 140,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 207,
+     "intradayLossBuffer": 0,
+     "pullback": 70,
+     "continuationWindow": 93
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 93
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 220,
+       "maxBlockSessions": 19
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "EWA",
+  "role": "frequent-recovery",
+  "label": "EWA:C24/D/refine/D.B0/R103#2 robust",
+  "id": "rc1-709f40dcacda4f0c.h90.e1",
+  "cfg": {
+   "cell": "D.B0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 284,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 133,
+     "maximumHoldDays": 13,
+     "tickWindowSize": 171,
+     "intradayLossBuffer": 49,
+     "pullback": 39,
+     "continuationWindow": 167
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 175
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": true
+   }
+  },
+  "cap": 90,
+  "emergency": true,
+  "laneCell": "D.B0",
+  "cell": "D.B0",
+  "activation": "n",
+  "d1Structure": "B0",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "EWA",
+  "role": "extended-recovery",
+  "label": "EWA:C24/D/broad/D.D1/R105#2 robust",
+  "id": "rc1-d2ac42e91c72a27e",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 281,
+     "trailingBuyPercentage": 8,
+     "trailingStopPercentage": 115,
+     "maximumHoldDays": 12,
+     "tickWindowSize": 142,
+     "intradayLossBuffer": 23,
+     "pullback": 135,
+     "continuationWindow": 16
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 109
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 41,
+       "progressTenths": 35
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 470,
+       "maxBlockSessions": 53
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "EWA",
+  "role": "lower-risk",
+  "label": "EWA:C24/D/refine/D.B1/R103#3 control alternative",
+  "id": "rc1-36621933d3f904ea.h20",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 188,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 66,
+     "maximumHoldDays": 29,
+     "tickWindowSize": 241,
+     "intradayLossBuffer": 25,
+     "pullback": 64,
+     "continuationWindow": 95
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 180
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 600,
+       "maxBlockSessions": 5
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 20,
+    "em": false
+   }
+  },
+  "cap": 20,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "n",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "EWA",
+  "role": "plain-d1",
+  "label": "EWA:C24/D/refine/P.A0/R101#4 profit order",
+  "id": "023449fdb286c2ae",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 283,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 114,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 228,
+     "intradayLossBuffer": 31,
+     "pullback": 198,
+     "continuationWindow": 42
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "EWA",
+  "role": "diagnostic-1",
+  "label": "EWA:C24/D/broad/D.D1/R106#3 control alternative",
+  "id": "rc1-88dd511879195594.h120",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 226,
+     "trailingBuyPercentage": 28,
+     "trailingStopPercentage": 128,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 246,
+     "intradayLossBuffer": 4,
+     "pullback": 104,
+     "continuationWindow": 55
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 111
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 11,
+       "progressTenths": 18
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 940,
+       "maxBlockSessions": 6
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "EWA",
+  "role": "diagnostic-2",
+  "label": "EWA:C24/D/broad/D.A1/R104#3 control alternative",
+  "id": "rc1-439252f878a07cff.h90.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 276,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 146,
+     "maximumHoldDays": 7,
+     "tickWindowSize": 194,
+     "intradayLossBuffer": 15,
+     "pullback": 37,
+     "continuationWindow": 152
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 930,
+       "maxBlockSessions": 63
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": true
+   }
+  },
+  "cap": 90,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "EWA",
+  "role": "diagnostic-3",
+  "label": "EWA:C24/D/broad/D.A1/R103#1 profit",
+  "id": "rc1-9b6826f8dbf32749.h180",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 293,
+     "trailingBuyPercentage": 8,
+     "trailingStopPercentage": 145,
+     "maximumHoldDays": 24,
+     "tickWindowSize": 145,
+     "intradayLossBuffer": 17,
+     "pullback": 67,
+     "continuationWindow": 162
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 200,
+       "maxBlockSessions": 175
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "SLV",
+  "role": "robust-leader",
+  "label": "SLV:C24/D/refine/D.B1/R101#2 robust",
+  "id": "rc2-3230dceb3c34dad7.h60.e1",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 236,
+     "trailingBuyPercentage": 30,
+     "trailingStopPercentage": 147,
+     "maximumHoldDays": 22,
+     "tickWindowSize": 146,
+     "intradayLossBuffer": 26,
+     "pullback": 171,
+     "continuationWindow": 191
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 32,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 640,
+       "maxBlockSessions": 98
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": true
+   }
+  },
+  "cap": 60,
+  "emergency": true,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "SLV",
+  "role": "frequent-recovery",
+  "label": "SLV:C24/D/refine/D.C1/R103#3 balanced",
+  "id": "rc1-4ebf2573f016725f.h30",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 230,
+     "trailingBuyPercentage": 33,
+     "trailingStopPercentage": 98,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 231,
+     "intradayLossBuffer": 0,
+     "pullback": 199,
+     "continuationWindow": 174
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 33
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 150,
+       "maxBlockSessions": 65
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 30,
+    "em": false
+   }
+  },
+  "cap": 30,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "SLV",
+  "role": "extended-recovery",
+  "label": "SLV:C24/D/refine/D.C1/R101#2 robust",
+  "id": "rc1-1facd8dfb6e38756.h180",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 293,
+     "trailingBuyPercentage": 17,
+     "trailingStopPercentage": 124,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 69,
+     "intradayLossBuffer": 0,
+     "pullback": 182,
+     "continuationWindow": 97
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 63
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 240,
+       "maxBlockSessions": 206
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "SLV",
+  "role": "lower-risk",
+  "label": "SLV:C24/D/refine/D.C1/R101#3 balanced",
+  "id": "rc2-98a7a2f64fd89074.h30",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 235,
+     "trailingBuyPercentage": 31,
+     "trailingStopPercentage": 123,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 130,
+     "intradayLossBuffer": 0,
+     "pullback": 179,
+     "continuationWindow": 131
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 35,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 100,
+       "maxBlockSessions": 68
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 30,
+    "em": false
+   }
+  },
+  "cap": 30,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "e",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "SLV",
+  "role": "plain-d1",
+  "label": "SLV:C24/D/refine/P.A0/R103#2 robust",
+  "id": "529013e3b8cbfdef",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 5,
+     "trailingStopPercentage": 94,
+     "maximumHoldDays": 30,
+     "tickWindowSize": 136,
+     "intradayLossBuffer": 17,
+     "pullback": 170,
+     "continuationWindow": 189
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "SLV",
+  "role": "diagnostic-1",
+  "label": "SLV:C24/D/refine/D.D0/R101#5 profit order",
+  "id": "rc2-5ed9111552c7beb0.h180",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 239,
+     "trailingBuyPercentage": 36,
+     "trailingStopPercentage": 90,
+     "maximumHoldDays": 27,
+     "tickWindowSize": 245,
+     "intradayLossBuffer": 52,
+     "pullback": 178,
+     "continuationWindow": 176
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 146,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 31,
+       "progressTenths": 145
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "e",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "SLV",
+  "role": "diagnostic-2",
+  "label": "SLV:C24/D/broad/D.D0/R104#2 control alternative",
+  "id": "rc1-ebd316f29ed5c39a.h180",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 38,
+     "trailingStopPercentage": 96,
+     "maximumHoldDays": 17,
+     "tickWindowSize": 231,
+     "intradayLossBuffer": 21,
+     "pullback": 59,
+     "continuationWindow": 41
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 50
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 57,
+       "progressTenths": 33
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "SLV",
+  "role": "diagnostic-3",
+  "label": "SLV:C24/D/broad/D.B1/R101#3 profit order",
+  "id": "rc2-19bafbf4a654dd7a.h180",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 223,
+     "trailingBuyPercentage": 23,
+     "trailingStopPercentage": 95,
+     "maximumHoldDays": 8,
+     "tickWindowSize": 238,
+     "intradayLossBuffer": 30,
+     "pullback": 168,
+     "continuationWindow": 13
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 229,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 980,
+       "maxBlockSessions": 153
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XLV",
+  "role": "robust-leader",
+  "label": "XLV:C24/D/refine/D.D0/R102#2 robust",
+  "id": "rc1-8a8585500397020f.h120",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 289,
+     "trailingBuyPercentage": 5,
+     "trailingStopPercentage": 110,
+     "maximumHoldDays": 22,
+     "tickWindowSize": 183,
+     "intradayLossBuffer": 5,
+     "pullback": 65,
+     "continuationWindow": 64
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 159
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 50,
+       "progressTenths": 15
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XLV",
+  "role": "frequent-recovery",
+  "label": "XLV:C24/D/refine/D.C1/R102#2 robust",
+  "id": "rc1-ee86590f609a027c.h60",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 151,
+     "trailingBuyPercentage": 19,
+     "trailingStopPercentage": 120,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 236,
+     "intradayLossBuffer": 0,
+     "pullback": 83,
+     "continuationWindow": 142
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 195
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 270,
+       "maxBlockSessions": 50
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "XLV",
+  "role": "extended-recovery",
+  "label": "XLV:C24/D/broad/P.A0/R105#2 robust",
+  "id": "184bdf529fc73744",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 288,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 95,
+     "maximumHoldDays": 26,
+     "tickWindowSize": 63,
+     "intradayLossBuffer": 7,
+     "pullback": 153,
+     "continuationWindow": 73
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XLV",
+  "role": "lower-risk",
+  "label": "XLV:C24/D/refine/D.C0/R103#3 balanced",
+  "id": "rc2-bdb8b3323d03c58b.h30",
+  "cfg": {
+   "cell": "D.C0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 275,
+     "trailingBuyPercentage": 5,
+     "trailingStopPercentage": 77,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 63,
+     "intradayLossBuffer": 0,
+     "pullback": 75,
+     "continuationWindow": 112
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 54,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 30,
+    "em": false
+   }
+  },
+  "cap": 30,
+  "emergency": false,
+  "laneCell": "D.C0",
+  "cell": "D.C0",
+  "activation": "e",
+  "d1Structure": "C0",
+  "activeInputs": 7
+ },
+ {
+  "symbol": "XLV",
+  "role": "plain-d1",
+  "label": "XLV:C24/D/refine/P.A0/R103#4 profit order",
+  "id": "63b12819095c51e4",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 288,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 94,
+     "maximumHoldDays": 21,
+     "tickWindowSize": 154,
+     "intradayLossBuffer": 2,
+     "pullback": 68,
+     "continuationWindow": 23
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XLV",
+  "role": "diagnostic-1",
+  "label": "XLV:C24/D/refine/D.D0/R102#4 profit order",
+  "id": "rc2-448225f06b66f648.h120",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 297,
+     "trailingBuyPercentage": 4,
+     "trailingStopPercentage": 139,
+     "maximumHoldDays": 22,
+     "tickWindowSize": 186,
+     "intradayLossBuffer": 0,
+     "pullback": 68,
+     "continuationWindow": 184
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 127,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 48,
+       "progressTenths": 30
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "e",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XLV",
+  "role": "diagnostic-2",
+  "label": "XLV:C24/D/broad/D.D1/R101#1 profit",
+  "id": "rc1-b19c235e7a76c010.h120.e1",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 292,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 145,
+     "maximumHoldDays": 10,
+     "tickWindowSize": 153,
+     "intradayLossBuffer": 8,
+     "pullback": 71,
+     "continuationWindow": 121
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 207
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 44,
+       "progressTenths": 41
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 110,
+       "maxBlockSessions": 186
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XLV",
+  "role": "diagnostic-3",
+  "label": "XLV:C24/D/broad/D.C1/R102#3 control alternative",
+  "id": "rc1-58a3af80d16a6dbd.h120.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 294,
+     "trailingBuyPercentage": 2,
+     "trailingStopPercentage": 101,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 126,
+     "intradayLossBuffer": 0,
+     "pullback": 72,
+     "continuationWindow": 96
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 195
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 380,
+       "maxBlockSessions": 208
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "KBE",
+  "role": "robust-leader",
+  "label": "KBE:C24/D/refine/D.B1/R103#2 robust",
+  "id": "rc2-7c54dadec4657705.h180.e1",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 158,
+     "trailingBuyPercentage": 21,
+     "trailingStopPercentage": 144,
+     "maximumHoldDays": 25,
+     "tickWindowSize": 108,
+     "intradayLossBuffer": 44,
+     "pullback": 147,
+     "continuationWindow": 187
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 52,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 840,
+       "maxBlockSessions": 153
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": true
+   }
+  },
+  "cap": 180,
+  "emergency": true,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "KBE",
+  "role": "frequent-recovery",
+  "label": "KBE:C24/D/refine/D.D0/R103#1 profit",
+  "id": "rc2-873e07eb3809aae7.h60",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 290,
+     "trailingBuyPercentage": 33,
+     "trailingStopPercentage": 74,
+     "maximumHoldDays": 11,
+     "tickWindowSize": 226,
+     "intradayLossBuffer": 51,
+     "pullback": 198,
+     "continuationWindow": 108
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 30,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 23,
+       "progressTenths": 111
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "e",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "KBE",
+  "role": "lower-risk",
+  "label": "KBE:C24/D/broad/D.D1/R106#2 robust",
+  "id": "rc1-42ab2d9a848bc277.h45.e1",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 140,
+     "trailingBuyPercentage": 6,
+     "trailingStopPercentage": 139,
+     "maximumHoldDays": 22,
+     "tickWindowSize": 113,
+     "intradayLossBuffer": 46,
+     "pullback": 60,
+     "continuationWindow": 189
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 68
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 25,
+       "progressTenths": 117
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 660,
+       "maxBlockSessions": 166
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 45,
+    "em": true
+   }
+  },
+  "cap": 45,
+  "emergency": true,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "KBE",
+  "role": "plain-d1",
+  "label": "KBE:C24/D/refine/P.A0/R101#2 robust",
+  "id": "7b06d4e673183d9b",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 297,
+     "trailingBuyPercentage": 16,
+     "trailingStopPercentage": 46,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 96,
+     "intradayLossBuffer": 60,
+     "pullback": 185,
+     "continuationWindow": 187
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "KBE",
+  "role": "diagnostic-1",
+  "label": "KBE:C24/D/refine/D.D0/R101#3 control alternative",
+  "id": "rc1-feafeb7a904ba24a.h60",
+  "cfg": {
+   "cell": "D.D0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 260,
+     "trailingBuyPercentage": 31,
+     "trailingStopPercentage": 66,
+     "maximumHoldDays": 12,
+     "tickWindowSize": 69,
+     "intradayLossBuffer": 50,
+     "pullback": 194,
+     "continuationWindow": 106
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 31
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 23,
+       "progressTenths": 111
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.D0",
+  "cell": "D.D0",
+  "activation": "n",
+  "d1Structure": "D0",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "KBE",
+  "role": "diagnostic-2",
+  "label": "KBE:C24/D/broad/P.A0/R105#1 profit",
+  "id": "89911d1c8f3dea86",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 294,
+     "trailingBuyPercentage": 23,
+     "trailingStopPercentage": 38,
+     "maximumHoldDays": 5,
+     "tickWindowSize": 79,
+     "intradayLossBuffer": 59,
+     "pullback": 187,
+     "continuationWindow": 191
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "KBE",
+  "role": "diagnostic-3",
+  "label": "KBE:C24/D/broad/P.A0/R107#1 profit",
+  "id": "bb054c892627eee8",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 285,
+     "trailingBuyPercentage": 13,
+     "trailingStopPercentage": 38,
+     "maximumHoldDays": 4,
+     "tickWindowSize": 124,
+     "intradayLossBuffer": 3,
+     "pullback": 197,
+     "continuationWindow": 58
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XBI",
+  "role": "robust-leader",
+  "label": "XBI:C24/D/refine/D.D1/R102#2 robust",
+  "id": "rc1-6e3a789cc0b7843c.h120",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 288,
+     "trailingBuyPercentage": 10,
+     "trailingStopPercentage": 129,
+     "maximumHoldDays": 25,
+     "tickWindowSize": 115,
+     "intradayLossBuffer": 58,
+     "pullback": 155,
+     "continuationWindow": 64
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 134
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 28,
+       "progressTenths": 78
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 920,
+       "maxBlockSessions": 222
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XBI",
+  "role": "frequent-recovery",
+  "label": "XBI:C24/D/refine/D.D1/R101#2 robust",
+  "id": "rc1-aef57dd508362dbc.h120",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 288,
+     "trailingBuyPercentage": 10,
+     "trailingStopPercentage": 132,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 121,
+     "intradayLossBuffer": 54,
+     "pullback": 151,
+     "continuationWindow": 84
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 96
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 9,
+       "progressTenths": 22
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 3,
+       "recoveryTenths": 960,
+       "maxBlockSessions": 247
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "XBI",
+  "role": "lower-risk",
+  "label": "XBI:C24/D/refine/D.B1/R101#3 balanced",
+  "id": "rc2-a8ef0db6bb39ee0c.h60",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 297,
+     "trailingBuyPercentage": 41,
+     "trailingStopPercentage": 138,
+     "maximumHoldDays": 20,
+     "tickWindowSize": 148,
+     "intradayLossBuffer": 2,
+     "pullback": 181,
+     "continuationWindow": 20
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 132,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 430,
+       "maxBlockSessions": 245
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 60,
+    "em": false
+   }
+  },
+  "cap": 60,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XBI",
+  "role": "plain-d1",
+  "label": "XBI:C24/D/refine/P.A0/R103#2 robust",
+  "id": "6e1229ec66f7eafc",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 114,
+     "maximumHoldDays": 12,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 46,
+     "pullback": 86,
+     "continuationWindow": 192
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "XBI",
+  "role": "diagnostic-1",
+  "label": "XBI:C24/D/refine/D.A1/R103#5 profit order",
+  "id": "rc1-0cad13d9805358ce.h120",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 287,
+     "trailingBuyPercentage": 9,
+     "trailingStopPercentage": 144,
+     "maximumHoldDays": 27,
+     "tickWindowSize": 163,
+     "intradayLossBuffer": 37,
+     "pullback": 154,
+     "continuationWindow": 80
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 550,
+       "maxBlockSessions": 226
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "XBI",
+  "role": "diagnostic-2",
+  "label": "XBI:C24/D/refine/D.B1/R102#6 profit order",
+  "id": "rc2-7aead1db5a0e8560.h120",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 286,
+     "trailingBuyPercentage": 7,
+     "trailingStopPercentage": 125,
+     "maximumHoldDays": 27,
+     "tickWindowSize": 147,
+     "intradayLossBuffer": 43,
+     "pullback": 145,
+     "continuationWindow": 37
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 225,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 420,
+       "maxBlockSessions": 230
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": false
+   }
+  },
+  "cap": 120,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "XBI",
+  "role": "diagnostic-3",
+  "label": "XBI:C24/D/refine/D.C1/R102#6 profit order",
+  "id": "rc1-e93a88738eade080.h90",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 300,
+     "trailingBuyPercentage": 3,
+     "trailingStopPercentage": 145,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 167,
+     "continuationWindow": 86
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 130
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 730,
+       "maxBlockSessions": 9
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 90,
+    "em": false
+   }
+  },
+  "cap": 90,
+  "emergency": false,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "ITB",
+  "role": "robust-leader",
+  "label": "ITB:C24/D/refine/D.B1/R101#2 robust",
+  "id": "rc2-282e9197fb6b59d0.h180",
+  "cfg": {
+   "cell": "D.B1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 287,
+     "trailingBuyPercentage": 41,
+     "trailingStopPercentage": 148,
+     "maximumHoldDays": 29,
+     "tickWindowSize": 210,
+     "intradayLossBuffer": 49,
+     "pullback": 116,
+     "continuationWindow": 72
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 57,
+       "activation": "entry-day"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 4,
+       "recoveryTenths": 1000,
+       "maxBlockSessions": 162
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.B1",
+  "cell": "D.B1",
+  "activation": "e",
+  "d1Structure": "B1",
+  "activeInputs": 11
+ },
+ {
+  "symbol": "ITB",
+  "role": "frequent-recovery",
+  "label": "ITB:C24/D/refine/D.C1/R103#2 robust",
+  "id": "rc1-8bb1b9d24d9fb3be.h120.e1",
+  "cfg": {
+   "cell": "D.C1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 144,
+     "trailingBuyPercentage": 33,
+     "trailingStopPercentage": 42,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 116,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 188
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 198
+      },
+      "hold": {
+       "mode": "disabled"
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 470,
+       "maxBlockSessions": 229
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.C1",
+  "cell": "D.C1",
+  "activation": "n",
+  "d1Structure": "C1",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "ITB",
+  "role": "extended-recovery",
+  "label": "ITB:C24/D/refine/D.C0/R101#1 profit",
+  "id": "rc2-829a6deeceec0930.h180",
+  "cfg": {
+   "cell": "D.C0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 296,
+     "trailingBuyPercentage": 44,
+     "trailingStopPercentage": 150,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 65,
+     "intradayLossBuffer": 0,
+     "pullback": 67,
+     "continuationWindow": 124
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 64,
+       "activation": "entry-day"
+      },
+      "hold": {
+       "mode": "disabled"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": false
+   }
+  },
+  "cap": 180,
+  "emergency": false,
+  "laneCell": "D.C0",
+  "cell": "D.C0",
+  "activation": "e",
+  "d1Structure": "C0",
+  "activeInputs": 7
+ },
+ {
+  "symbol": "ITB",
+  "role": "lower-risk",
+  "label": "ITB:C24/D/refine/D.B0/R101#6 profit order",
+  "id": "rc2-a92bbd4390dcb9f9.h15.e1",
+  "cfg": {
+   "cell": "D.B0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 229,
+     "trailingBuyPercentage": 22,
+     "trailingStopPercentage": 41,
+     "maximumHoldDays": 26,
+     "tickWindowSize": 61,
+     "intradayLossBuffer": 13,
+     "pullback": 174,
+     "continuationWindow": 121
+    }
+   },
+   "controls": {
+    "version": 2,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 34,
+       "activation": "entry-day"
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": true
+   }
+  },
+  "cap": 15,
+  "emergency": true,
+  "laneCell": "D.B0",
+  "cell": "D.B0",
+  "activation": "e",
+  "d1Structure": "B0",
+  "activeInputs": 9
+ },
+ {
+  "symbol": "ITB",
+  "role": "plain-d1",
+  "label": "ITB:C24/D/refine/P.A0/R103#2 robust",
+  "id": "043b84102d7b3758",
+  "cfg": {
+   "cell": "D.A0",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 277,
+     "trailingBuyPercentage": 42,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 135,
+     "intradayLossBuffer": 18,
+     "pullback": 141,
+     "continuationWindow": 147
+    }
+   },
+   "controls": null,
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": null,
+    "em": false
+   }
+  },
+  "cap": null,
+  "emergency": false,
+  "laneCell": "P.A0",
+  "cell": "D.A0",
+  "activation": "",
+  "d1Structure": "A0",
+  "activeInputs": 8
+ },
+ {
+  "symbol": "ITB",
+  "role": "diagnostic-1",
+  "label": "ITB:C24/D/broad/D.A1/R103#3 control alternative",
+  "id": "rc1-62fc0b4c51b97052.h180.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 167,
+     "trailingBuyPercentage": 50,
+     "trailingStopPercentage": 103,
+     "maximumHoldDays": 11,
+     "tickWindowSize": 47,
+     "intradayLossBuffer": 2,
+     "pullback": 135,
+     "continuationWindow": 79
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 220,
+       "maxBlockSessions": 88
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 180,
+    "em": true
+   }
+  },
+  "cap": 180,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ },
+ {
+  "symbol": "ITB",
+  "role": "diagnostic-2",
+  "label": "ITB:C24/D/broad/D.D1/R102#1 profit",
+  "id": "rc1-8a4184c3b259b044.h15",
+  "cfg": {
+   "cell": "D.D1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 240,
+     "trailingBuyPercentage": 40,
+     "trailingStopPercentage": 34,
+     "maximumHoldDays": 30,
+     "tickWindowSize": 70,
+     "intradayLossBuffer": 57,
+     "pullback": 144,
+     "continuationWindow": 192
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "protectiveStop": {
+       "mode": "on",
+       "stopDistanceTenths": 78
+      },
+      "hold": {
+       "mode": "adaptive",
+       "extendedHoldDays": 45,
+       "progressTenths": 118
+      },
+      "declineGate": {
+       "mode": "on",
+       "losses": 2,
+       "recoveryTenths": 1000,
+       "maxBlockSessions": 107
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 15,
+    "em": false
+   }
+  },
+  "cap": 15,
+  "emergency": false,
+  "laneCell": "D.D1",
+  "cell": "D.D1",
+  "activation": "n",
+  "d1Structure": "D1",
+  "activeInputs": 13
+ },
+ {
+  "symbol": "ITB",
+  "role": "diagnostic-3",
+  "label": "ITB:C24/D/broad/D.A1/R104#3 control alternative",
+  "id": "rc1-021ac73b395b530f.h120.e1",
+  "cfg": {
+   "cell": "D.A1",
+   "d1": {
+    "GDX": {
+     "targetPercentChange": 80,
+     "trailingBuyPercentage": 1,
+     "trailingStopPercentage": 30,
+     "maximumHoldDays": 3,
+     "tickWindowSize": 20,
+     "intradayLossBuffer": 0,
+     "pullback": 30,
+     "continuationWindow": 10
+    },
+    "VGT": {
+     "targetPercentChange": 288,
+     "trailingBuyPercentage": 35,
+     "trailingStopPercentage": 144,
+     "maximumHoldDays": 23,
+     "tickWindowSize": 155,
+     "intradayLossBuffer": 58,
+     "pullback": 101,
+     "continuationWindow": 17
+    }
+   },
+   "controls": {
+    "version": 1,
+    "books": {
+     "D1:VGT": {
+      "declineGate": {
+       "mode": "on",
+       "losses": 1,
+       "recoveryTenths": 540,
+       "maxBlockSessions": 220
+      }
+     }
+    }
+   },
+   "g": {
+    "entryMethod": "rise_from_recent_low",
+    "advanceFromRecentLowPercent": 1,
+    "recentLowLookbackBars": 10,
+    "trendFilterEnabled": false,
+    "eligibilityEnabled": false,
+    "drawdownRecoveryGateEnabled": false,
+    "trailingStopPercent": 3,
+    "maximumHoldEnabled": false,
+    "initialStopEnabled": false,
+    "retentionEnabled": false,
+    "continuationEnabled": false,
+    "costBpsPerSide": 5
+   },
+   "sd3": {
+    "cap": 120,
+    "em": true
+   }
+  },
+  "cap": 120,
+  "emergency": true,
+  "laneCell": "D.A1",
+  "cell": "D.A1",
+  "activation": "",
+  "d1Structure": "A1",
+  "activeInputs": 10
+ }
+]

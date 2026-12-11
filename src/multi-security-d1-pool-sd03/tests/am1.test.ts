@@ -55,8 +55,8 @@ test('AM1 allocation: 9 cells × 6 replicates = 54 base lanes R101–R106; round
 
   assert.equal(specs.length, 54);
   assert.deepEqual([...new Set(specs.map((s) => s.replicate))].sort(), [101, 102, 103, 104, 105, 106]);
-  for (const c of laneCells()) assert.equal(specs.filter((s) => s.cell.laneCell === c.laneCell).length, 6);
-  assert.equal(specs.filter((s) => s.cell.laneCell === 'P.A0').length / specs.length, 1 / 9);
+  for (const c of laneCells()) assert.equal(specs.filter((s) => s.cell!.laneCell === c.laneCell).length, 6);
+  assert.equal(specs.filter((s) => s.cell!.laneCell === 'P.A0').length / specs.length, 1 / 9);
   // the round lanes: the next replicate of every cell (stages.ts: nextReplicate = last + 1), at most two rounds
   const lastBase = Math.max(...specs.map((s) => s.replicate));
   const rounds = [1, 2].map((k) => laneCells().map((c) => broadSpec('C19', c.laneCell, lastBase + k)));
