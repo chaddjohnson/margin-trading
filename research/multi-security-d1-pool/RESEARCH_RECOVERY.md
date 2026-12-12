@@ -29,6 +29,10 @@
     (controller test 10/10).
   - `d35da0b8`: seal row.
   - The stop-handoff commit, recorded in DELIVERY.md.
+- **Delivered and pushed:** the stop handoff `bc417614` and its ZIP plus delivery record `dc705853`. Branch
+  `research/multi-security-d1-pool` was pushed and verified with `git ls-remote` at 2026-12-12T22:19:30Z (remote = local
+  `dc705853…`). The commit of this line follows. ZIP: `bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip`,
+  1,322,193 bytes, `7bd4adb069450e7c…`. `main` is unchanged (`256b8d3f…`).
 - **Resume (ONLY after the owner chooses D1):**
   1. Append the owner's words to `AMENDMENTS.md` (AM4 as-run) and commit.
   2. Check `systemctl --user is-active sd04-campaign` (must not be active).
