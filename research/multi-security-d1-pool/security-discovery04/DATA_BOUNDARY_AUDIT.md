@@ -17,6 +17,11 @@
 
 XBI was not read at all.
 
+**Timestamps of last rows.** The pins of the canonical minute files stamp rows in UTC. For example, the GDX D24 prefix
+ends at `2025-01-01T00:56:00Z`, which is 2024-12-31 19:56 in New York (UTC−5), an extended-hours row of the
+2024-12-31 session. Every door's last session date is 2019-12-31 (D19) or 2024-12-31 (D24): the session dates checked
+by the door opener, and the `to` column of the log.
+
 ## 2. How each opening is guarded (code, frozen in digest `c75e7e0d…`)
 
 - **`src/multi-security-d1-pool-sd04/doors.ts openSd04Door`:**
