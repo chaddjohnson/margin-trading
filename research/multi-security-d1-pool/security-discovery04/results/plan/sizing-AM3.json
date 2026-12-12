@@ -1,0 +1,609 @@
+{
+ "study": "MSD1-SD04",
+ "protocol": "MSD1-SD04 1.1.0",
+ "stage": "size-am3",
+ "amendment": "AM3",
+ "freeze": "72b10227b259116d9dbd5fddb34c0143942aa527b81055a706c6457c6f206758",
+ "head": "e5261c6a754cf1cfbdf45f1e8e7ce38d0cea08b9",
+ "rule": "PROTOCOL-1.1.0.md §4 (frozen before the timing confirmation ran): per door the maximum observed seconds per fresh evaluation of the batched nominal (census), P1 and P2 call shapes (original pilot batched calls + AM3 timing calls; never a proxy across modes), the maximum observed elapsed seconds of one slice-detail call (charged to every round-A door of C21/C23/C24) and of one 256-draw slice-diagnostic call (charged 50 times per fold), the per-job in-process overhead (maximum over the non-first jobs; the job’s own symbol parse excluded) charged to EVERY job of every round, and per round process the 11-symbol parse plus the first-job surplus; exact worst-case counts (Plan A: K = 1, 256 diagnostic draws, 462 jobs per round, 29 gate charges per job); scenarios expected, evaluation elapsed × 1.25, and evaluation AND overhead elapsed × 1.25 (BINDING; 25 % longer elapsed time = throughput × 0.8); + 1 % interrupted-work allowance on the forecast; + the actual spend (ledger). GO only if the binding total ≤ 49.5 GPU-job hours AND requested ≤ 36,000,000.",
+ "inputs": {
+  "originalPilot": [
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot/pilot-D19.json",
+    "sha256": "766678af91d817887d4b6e72527ab2d93ae2bbd4e500fd0e37b707716645e6a0"
+   },
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot/pilot-D24.json",
+    "sha256": "8715d3037dd86ae2b25a683103a8a28bf8d34e48dc2560d36233756931925e0d"
+   }
+  ],
+  "timing": [
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot-am3/timing-D19.json",
+    "sha256": "15c3744f79e12876b1bd0c6452f6154807db4890da97738e38c8e1276cdd608a"
+   },
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot-am3/timing-D21.json",
+    "sha256": "a3351b29fee64701f13c80de459b6efe61bd44e1dac08d02e69b74a2bda35731"
+   },
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot-am3/timing-D23.json",
+    "sha256": "742334df4e416185c601b35fe5ff01d50453ef5fca767d76c02603f82ac4599e"
+   },
+   {
+    "file": "research/multi-security-d1-pool/security-discovery04/results/pilot-am3/timing-D24.json",
+    "sha256": "d49c3c5fc739b5731e81e17711cbfb03e2a548cedb221d880dd15ef53ffe7119"
+   }
+  ],
+  "ledger": {
+   "file": "research/multi-security-d1-pool/security-discovery04/results/ledger.jsonl",
+   "sha256": "3135f88cd1c698cbdc64b850596b5e6c2cbd3654a29f104593e9784e2f51e393"
+  }
+ },
+ "measurements": {
+  "rates": {
+   "nominal D19": [
+    0.0009945000000000002,
+    0.0006184810126582279,
+    0.0007004800000000001,
+    0.0006674666666666667
+   ],
+   "p1 D19": [
+    0.001083984375,
+    0.001771484375,
+    0.0007382812499999999,
+    0.0006285807291666667,
+    0.0007333984375,
+    0.0007690229139645482
+   ],
+   "p2 D19": [
+    0.00160941475826972,
+    0.0024236641221374046,
+    0.0016115351993214587,
+    0.0012824427480916032,
+    0.0017684478371501272,
+    0.0016123833757421544,
+    0.004055979643765904
+   ],
+   "nominal D21": [
+    0.0009482602118003026,
+    0.0013713333333333333,
+    0.0011560000000000001
+   ],
+   "p1 D21": [
+    0.00089453125,
+    0.0007669270833333333,
+    0.00093359375,
+    0.0009622784262862085
+   ],
+   "p2 D21": [
+    0.002137404580152672,
+    0.001803223070398643,
+    0.002383375742154368,
+    0.0021569126378286683,
+    0.00594147582697201
+   ],
+   "nominal D23": [
+    0.001177007299270073,
+    0.00103424,
+    0.0012944
+   ],
+   "p1 D23": [
+    0.0010673828125,
+    0.0008948567708333333,
+    0.0011432291666666667,
+    0.0012215737137916125
+   ],
+   "p2 D23": [
+    0.002325699745547074,
+    0.0022765055131467346,
+    0.002657336726039016,
+    0.002320610687022901,
+    0.006582697201017812
+   ],
+   "nominal D24": [
+    0.00156,
+    0.0016776079136690647,
+    0.00098368,
+    0.0015696
+   ],
+   "p1 D24": [
+    0.001322265625,
+    0.002548828125,
+    0.0011402994791666666,
+    0.000822265625,
+    0.0011783854166666668,
+    0.0013025291828793774
+   ],
+   "p2 D24": [
+    0.0019681933842239183,
+    0.003969465648854962,
+    0.00272264631043257,
+    0.0020373197625106025,
+    0.0026878710771840544,
+    0.002692960135708227,
+    0.007409669211195929
+   ]
+  },
+  "sliceCalls": {
+   "slice-detail D21": [
+    2.029,
+    1.34,
+    1.682
+   ],
+   "slice-diagnostics D21": [
+    2.399,
+    2.055,
+    2.392
+   ],
+   "slice-detail D23": [
+    2.573,
+    1.492,
+    2.333
+   ],
+   "slice-diagnostics D23": [
+    2.841,
+    2.26,
+    2.944
+   ],
+   "slice-detail D24": [
+    1.587,
+    1.917,
+    1.689,
+    1.739
+   ],
+   "slice-diagnostics D24": [
+    1.936,
+    2.583,
+    2.135,
+    2.551
+   ]
+  },
+  "jobOverhead": {
+   "D19": [
+    5.997000000000002,
+    6.858999999999999,
+    6.890000000000001
+   ],
+   "D21": [
+    9.492999999999999,
+    10.258,
+    10.718
+   ],
+   "D23": [
+    12.608999999999996,
+    13.741999999999999,
+    14.975000000000001
+   ],
+   "D24": [
+    14.241999999999996,
+    15.797,
+    16.761999999999997
+   ]
+  },
+  "firstJobSurplus": {
+   "D19": [
+    0.3030000000000008
+   ],
+   "D21": [
+    0.4049999999999976
+   ],
+   "D23": [
+    0.30999999999999694
+   ],
+   "D24": [
+    0.14300000000000068
+   ]
+  },
+  "parse11": {
+   "D19": [
+    10.1937
+   ],
+   "D21": [
+    16.192
+   ],
+   "D23": [
+    21.8119
+   ],
+   "D24": [
+    24.6213
+   ]
+  }
+ },
+ "dispersion": {
+  "rates nominal D19": {
+   "n": 4,
+   "min": 0.0006184810126582279,
+   "max": 0.0009945000000000002,
+   "ratio": 1.6079717560376587,
+   "flagged": true
+  },
+  "rates p1 D19": {
+   "n": 6,
+   "min": 0.0006285807291666667,
+   "max": 0.001771484375,
+   "ratio": 2.8182288969445883,
+   "flagged": true
+  },
+  "rates p2 D19": {
+   "n": 7,
+   "min": 0.0012824427480916032,
+   "max": 0.004055979643765904,
+   "ratio": 3.162698412698413,
+   "flagged": true
+  },
+  "rates nominal D21": {
+   "n": 3,
+   "min": 0.0009482602118003026,
+   "max": 0.0013713333333333333,
+   "ratio": 1.446157200595618,
+   "flagged": true
+  },
+  "rates p1 D21": {
+   "n": 4,
+   "min": 0.0007669270833333333,
+   "max": 0.0009622784262862085,
+   "ratio": 1.2547195779079934,
+   "flagged": true
+  },
+  "rates p2 D21": {
+   "n": 5,
+   "min": 0.001803223070398643,
+   "max": 0.00594147582697201,
+   "ratio": 3.2949200376293506,
+   "flagged": true
+  },
+  "rates nominal D23": {
+   "n": 3,
+   "min": 0.00103424,
+   "max": 0.0012944,
+   "ratio": 1.2515470297029703,
+   "flagged": true
+  },
+  "rates p1 D23": {
+   "n": 4,
+   "min": 0.0008948567708333333,
+   "max": 0.0012215737137916125,
+   "ratio": 1.3651052923855342,
+   "flagged": true
+  },
+  "rates p2 D23": {
+   "n": 5,
+   "min": 0.0022765055131467346,
+   "max": 0.006582697201017812,
+   "ratio": 2.8915797317436662,
+   "flagged": true
+  },
+  "rates nominal D24": {
+   "n": 4,
+   "min": 0.00098368,
+   "max": 0.0016776079136690647,
+   "ratio": 1.7054407059908352,
+   "flagged": true
+  },
+  "rates p1 D24": {
+   "n": 6,
+   "min": 0.000822265625,
+   "max": 0.002548828125,
+   "ratio": 3.0997624703087885,
+   "flagged": true
+  },
+  "rates p2 D24": {
+   "n": 7,
+   "min": 0.0019681933842239183,
+   "max": 0.007409669211195929,
+   "ratio": 3.7647058823529416,
+   "flagged": true
+  },
+  "sliceCalls slice-detail D21": {
+   "n": 3,
+   "min": 1.34,
+   "max": 2.029,
+   "ratio": 1.5141791044776118,
+   "flagged": true
+  },
+  "sliceCalls slice-diagnostics D21": {
+   "n": 3,
+   "min": 2.055,
+   "max": 2.399,
+   "ratio": 1.1673965936739659,
+   "flagged": false
+  },
+  "sliceCalls slice-detail D23": {
+   "n": 3,
+   "min": 1.492,
+   "max": 2.573,
+   "ratio": 1.7245308310991956,
+   "flagged": true
+  },
+  "sliceCalls slice-diagnostics D23": {
+   "n": 3,
+   "min": 2.26,
+   "max": 2.944,
+   "ratio": 1.3026548672566374,
+   "flagged": true
+  },
+  "sliceCalls slice-detail D24": {
+   "n": 4,
+   "min": 1.587,
+   "max": 1.917,
+   "ratio": 1.2079395085066162,
+   "flagged": false
+  },
+  "sliceCalls slice-diagnostics D24": {
+   "n": 4,
+   "min": 1.936,
+   "max": 2.583,
+   "ratio": 1.3341942148760333,
+   "flagged": true
+  },
+  "jobOverhead D19": {
+   "n": 3,
+   "min": 5.997000000000002,
+   "max": 6.890000000000001,
+   "ratio": 1.1489077872269466,
+   "flagged": false
+  },
+  "jobOverhead D21": {
+   "n": 3,
+   "min": 9.492999999999999,
+   "max": 10.718,
+   "ratio": 1.1290424523332985,
+   "flagged": false
+  },
+  "jobOverhead D23": {
+   "n": 3,
+   "min": 12.608999999999996,
+   "max": 14.975000000000001,
+   "ratio": 1.1876437465302565,
+   "flagged": false
+  },
+  "jobOverhead D24": {
+   "n": 3,
+   "min": 14.241999999999996,
+   "max": 16.761999999999997,
+   "ratio": 1.1769414408088754,
+   "flagged": false
+  },
+  "firstJobSurplus D19": {
+   "n": 1,
+   "min": 0.3030000000000008,
+   "max": 0.3030000000000008,
+   "ratio": 1,
+   "flagged": false
+  },
+  "firstJobSurplus D21": {
+   "n": 1,
+   "min": 0.4049999999999976,
+   "max": 0.4049999999999976,
+   "ratio": 1,
+   "flagged": false
+  },
+  "firstJobSurplus D23": {
+   "n": 1,
+   "min": 0.30999999999999694,
+   "max": 0.30999999999999694,
+   "ratio": 1,
+   "flagged": false
+  },
+  "firstJobSurplus D24": {
+   "n": 1,
+   "min": 0.14300000000000068,
+   "max": 0.14300000000000068,
+   "ratio": 1,
+   "flagged": false
+  },
+  "parse11 D19": {
+   "n": 1,
+   "min": 10.1937,
+   "max": 10.1937,
+   "ratio": 1,
+   "flagged": false
+  },
+  "parse11 D21": {
+   "n": 1,
+   "min": 16.192,
+   "max": 16.192,
+   "ratio": 1,
+   "flagged": false
+  },
+  "parse11 D23": {
+   "n": 1,
+   "min": 21.8119,
+   "max": 21.8119,
+   "ratio": 1,
+   "flagged": false
+  },
+  "parse11 D24": {
+   "n": 1,
+   "min": 24.6213,
+   "max": 24.6213,
+   "ratio": 1,
+   "flagged": false
+  }
+ },
+ "model": {
+  "secondsPerEvaluation": {
+   "nominal D19": 0.0009945000000000002,
+   "p1 D19": 0.001771484375,
+   "p2 D19": 0.004055979643765904,
+   "nominal D21": 0.0013713333333333333,
+   "p1 D21": 0.0009622784262862085,
+   "p2 D21": 0.00594147582697201,
+   "nominal D23": 0.0012944,
+   "p1 D23": 0.0012215737137916125,
+   "p2 D23": 0.006582697201017812,
+   "nominal D24": 0.0016776079136690647,
+   "p1 D24": 0.002548828125,
+   "p2 D24": 0.007409669211195929
+  },
+  "sliceCallSeconds": {
+   "slice-detail D19": 0,
+   "slice-diagnostics D19": 0,
+   "slice-detail D21": 2.029,
+   "slice-diagnostics D21": 2.399,
+   "slice-detail D23": 2.573,
+   "slice-diagnostics D23": 2.944,
+   "slice-detail D24": 1.917,
+   "slice-diagnostics D24": 2.583
+  },
+  "overheadSeconds": {
+   "job D19": 6.890000000000001,
+   "first D19": 0.3030000000000008,
+   "job D21": 10.718,
+   "first D21": 0.4049999999999976,
+   "job D23": 14.975000000000001,
+   "first D23": 0.30999999999999694,
+   "job D24": 16.761999999999997,
+   "first D24": 0.14300000000000068
+  },
+  "parseSeconds": {
+   "D19": 10.1937,
+   "D21": 16.192,
+   "D23": 21.8119,
+   "D24": 24.6213
+  },
+  "multipliers": {
+   "evaluation": 1.25,
+   "overhead": 1.25,
+   "allowance": 0.01
+  }
+ },
+ "spent": {
+  "gpuJobHours": 0.16447222222222216,
+  "requested": 144491,
+  "jobs": 23,
+  "unpaired": [],
+  "superseded": [],
+  "timingPilot": {
+   "requested": 131532,
+   "hours": 0.12575
+  }
+ },
+ "counts": [
+  {
+   "cutoff": "C19",
+   "door": "D19",
+   "counts": {
+    "census": 1388649,
+    "p1Evaluations": 5873735,
+    "p2Evaluations": 1180424,
+    "sliceDetailCalls": 0,
+    "sliceDiagnosticCalls": 0,
+    "jobs": 1386,
+    "roundProcesses": 3,
+    "gateCharges": 40194
+   },
+   "requested": 8483002,
+   "seconds": {
+    "evaluation": 16574.01692090335,
+    "overhead": 9581.030100000002
+   }
+  },
+  {
+   "cutoff": "C21",
+   "door": "D21",
+   "counts": {
+    "census": 936209,
+    "p1Evaluations": 5654771,
+    "p2Evaluations": 1180424,
+    "sliceDetailCalls": 462,
+    "sliceDiagnosticCalls": 50,
+    "jobs": 1386,
+    "roundProcesses": 3,
+    "gateCharges": 40194
+   },
+   "requested": 7826444,
+   "seconds": {
+    "evaluation": 14796.127409133163,
+    "overhead": 14904.938999999998
+   }
+  },
+  {
+   "cutoff": "C23",
+   "door": "D23",
+   "counts": {
+    "census": 1148099,
+    "p1Evaluations": 5850348,
+    "p2Evaluations": 1180424,
+    "sliceDetailCalls": 462,
+    "sliceDiagnosticCalls": 50,
+    "jobs": 1386,
+    "roundProcesses": 3,
+    "gateCharges": 40194
+   },
+   "requested": 8233911,
+   "seconds": {
+    "evaluation": 17739.03043974758,
+    "overhead": 20821.7157
+   }
+  },
+  {
+   "cutoff": "C24",
+   "door": "D24",
+   "counts": {
+    "census": 1148099,
+    "p1Evaluations": 5548887,
+    "p2Evaluations": 1180424,
+    "sliceDetailCalls": 462,
+    "sliceDiagnosticCalls": 50,
+    "jobs": 1386,
+    "roundProcesses": 3,
+    "gateCharges": 40194
+   },
+   "requested": 7932450,
+   "seconds": {
+    "evaluation": 25830.574585079154,
+    "overhead": 23306.424899999995
+   }
+  }
+ ],
+ "worstCaseRequestedBeforeAllowance": 32475807,
+ "requested": 32945057,
+ "scenarios": {
+  "expected": {
+   "multipliers": {
+    "evaluation": 1,
+    "overhead": 1
+   },
+   "evaluationHours": 20.81659704301757,
+   "overheadHours": 19.059474916666666,
+   "forecastHours": 40.27483267928108,
+   "totalHours": 40.439304901503306
+  },
+  "evaluation125": {
+   "multipliers": {
+    "evaluation": 1.25,
+    "overhead": 1
+   },
+   "evaluationHours": 26.02074630377196,
+   "overheadHours": 19.059474916666666,
+   "forecastHours": 45.53102343264301,
+   "totalHours": 45.69549565486523
+  },
+  "binding": {
+   "multipliers": {
+    "evaluation": 1.25,
+    "overhead": 1.25
+   },
+   "evaluationHours": 26.02074630377196,
+   "overheadHours": 23.824343645833334,
+   "forecastHours": 50.34354084910135,
+   "totalHours": 50.508013071323575
+  }
+ },
+ "planBounds": {
+  "evaluations": 36000000,
+  "gpuJobHours": 49.5
+ },
+ "ceilings": {
+  "evaluations": 40000000,
+  "gpuJobHours": 55
+ },
+ "decision": "STOP",
+ "plan": null,
+ "runnerUps": 0,
+ "diagnosticDraws": 0,
+ "withinHardCeilings": true,
+ "finished": "2026-12-12T19:48:20.320Z"
+}

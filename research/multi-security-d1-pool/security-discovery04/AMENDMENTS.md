@@ -88,3 +88,22 @@ storage actions) are recorded here too.
   decision (STOP) and its record stay sealed history; `results/plan/sizing-AM3.json` is the decision in force once sealed.
 - **Deviations** (standard-relevant; `STANDARD_ADOPTION.json` is not rewritten, SD03 AM1 precedent): DV1 GPU-hour
   ceilings 24 → 55 h; DV2 the sizing rule; DV3 the supplemental timing confirmation; DV4 per-job dataset removal.
+
+### AM3 as-run (disclosures; no amendment)
+
+- **Timing confirmation complete** (2026-12-12, unit `sd04-am3-timing`, 19:40:27Z → 19:48:20Z, every step exit 0). It sealed
+  `results/pilot-am3/timing-D19/D21/D23/D24.json`: 16 jobs, 131,532 requested, 0.1258 GPU-job h (sublimits 250,000 and
+  0.5 h).
+- **Amended sizing decision: STOP** (`results/plan/sizing-AM3.json`, sha256 `a44d74f4ec20bf05487c30ac5f5448368d4eb8e4cf5b43ef7745230eb8118c42`). The binding forecast is
+  50.508 GPU-job h, over the 49.5 h planning bound by 1.008 h (expected 40.439 h; evaluation × 1.25 45.695 h). Requested
+  is 32,945,057 ≤ 36,000,000. Both are within the hard ceilings of 55 h and 40,000,000. An independent recomputation
+  (`evidence/am3/sizing-independent.json`) gives 69/69 equal figures. By the brief (§5, §7) no campaign job runs: no Plan
+  B/C, no raised limit, no rule change. The alternatives A1–A6 are quantified for the owner in `continuation-o1/NEXT.md`
+  (recommended A1: planning bound 51.0 h).
+- **§4.1 verification** (CPU, purpose diagnostic): 32/32 synthetic fixture tests. A real-data fixture on the 4 sealed
+  pilot-D24 slice items gives detail-hash identity 4/4 and slice semantics OK (`evidence/am3/replay-fixture.json`).
+  Envelope reconciliation on real rows is pending (the pilot rows carry no envelope).
+- **Storage:** the 16 timing archives are zstd-compressed, verified and restore-tested (`storage/JOB_ACTIONS.jsonl`). One
+  pre-existing dataset was removed before the timing pilot (`storage/DATASET_ACTIONS.jsonl`). 2.0 GB of rebuildable
+  superset datasets stay git-ignored in `cache/datasets/`. Free disk is 234 GiB.
+- **Incidents:** none.

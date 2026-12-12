@@ -1,29 +1,61 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 O1 CONTINUATION (AM3) — INCOMPLETE (in progress); SD04 original STOP record, SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 O1 CONTINUATION (AM3) — INCOMPLETE (STOPPED at the AM3 sizing gate; owner decision S5-1); SD04 original STOP record, SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
-## Top screen (SD04 O1 continuation, AM3 — full exhaustive progressive screening) — INCOMPLETE: IN PROGRESS
+## Top screen (SD04 O1 continuation, AM3 — full exhaustive progressive screening) — INCOMPLETE: STOPPED at the AM3 sizing gate for owner review (binding 50.51 h > 49.5 h)
 
-- **Updated:** 2026-12-12T19:39:48Z (clock, UTC). **Stage: AM3 documents + code amendment A2 written and tested (not yet committed or
-  sealed); next = commit → `code-amendment --id A2` → commit → `freeze-am3` → commit → timing pilot. No new official job yet.**
-- **Written (on disk):** `security-discovery04/PROTOCOL-1.1.0.md` (delta over 1.0.0), `AMENDMENTS.md` AM3 (head AM3),
-  `evidence/am3/REVIEW_A2_PRE_CAMPAIGN.md` (independent review + dispositions), code `src/multi-security-d1-pool-sd04/am3.ts`
-  (freeze-am3, pilot-am3 timing, size-am3, AM3 reproject/drift) + edits to context/jobs/doors/stages/main, tests
-  `tests/am3.test.ts` (SD04 tests 57/57 pass, tsc 0, eslint 0, policy.test 11/11, preflight PASS). Timing pilot exact
-  plan: 16 jobs, 131,532 requested incl. gates (≤ 250,000). AM3 counts reproduce the frozen worst case 32,475,807 exactly.
-- **Brief:** owner upload `4efe8d6b-D1_Multi_Security_Study_Prompt_SD04_O1_Continuation.md`, 107 lines + final line without
-  newline, 29,717 bytes, sha256 `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`, read in full through §7
-  (final stop rule); copy `security-discovery04/brief/CONTINUATION_O1_AM3.md`. Owner approval quoted there: "I agree with your
-  recommendations. Please create a downloadable prompt for Claude." = S4-1 O1 (full frozen design, Plan A), S4-2 corrected
-  batched model with ×1.25 on evaluation AND overhead, S4-3 hard 55 GPU-job h / 40,000,000 requested (planning 49.5 h /
-  36,000,000), S4-4 E2 deferred, S4-5 SD04 before SD05/A05. Stop at Gate D3. Nothing beyond SD04 is authorized.
-- **Recovery verified at 2026-12-12T19:12:52Z:** HEAD `cde42143` = origin/research/multi-security-d1-pool; SD04 seals 9/9 (`SD4 verify`);
-  SD04 `CHECKSUMS.sha256` OK; seal-protect 0 content differences; handoff ZIP sha256 `118d7e13…` (766,833 bytes) matches;
-  ledger 7 sessions (6 job names), 12,959 requested, 0.0387 GPU-job h, all paired; no sd04 unit or process (an unrelated
-  7-day-old `tail -F …assignment03/cache/logs/chain-p0.log`, PID 2685797, is not SD04's and is left alone); GPU idle; free 236 GiB.
-- **Authority:** PROTOCOL.md 1.0.0 `69983a64…` (unchanged, never edited), freeze `c9430f05…`, A1 `db9669ba…` (code
-  `c75e7e0d…`), sizing.json STOP `425f0a18…` (history). AMENDMENTS head AM2 → AM3 to be added (owner-authorized).
-- **Next:** write AM3 + PROTOCOL-1.1.0.md (delta), code amendment A2 (ceilings 55 h / 40 M, plan 49.5 h / 36 M, amendment-chain
-  guard, corrected sizing rule, supplemental timing pilot, per-round reprojection), then the timing pilot, `size-am3`.
-- **Do-not-rerun:** every sealed SD04 pilot step, the original freeze, `size` (STOP), the errata audit; never edit PROTOCOL.md 1.0.0.
+- **Updated:** 2026-12-12T20:03:20Z (clock, UTC). **Status: INCOMPLETE by the amended (AM3) sizing rule — SD04 stopped before its
+  campaign (continuation brief §5/§7). Nothing is running; nothing may resume without the owner's decision S5-1**
+  (`security-discovery04/continuation-o1/NEXT.md`; recommended **A1**: planning bound 51.0 h, hard limits, scope and model
+  unchanged).
+- **Decision record:** `security-discovery04/results/plan/sizing-AM3.json` sha256 `a44d74f4ec20bf05…` (sealed): expected
+  40.439 h, evaluation × 1.25 45.695 h, **binding 50.508 h > 49.5 h** (over by 1.008 h); requested 32,945,057 ≤ 36,000,000;
+  within the hard 55 h / 40 M. Independent recomputation 69/69 (`evidence/am3/sizing-independent.json`).
+- **Stages:**
+
+  | stage | state | record |
+  |---|---|---|
+  | AM3 + PROTOCOL 1.1.0 | complete | `24b7de00` |
+  | code amendment A2 | complete | `5527e874`, `600c3579…` |
+  | AM3 freeze | complete | `e5261c6a`, `72b10227…` |
+  | timing confirmation (unit `sd04-am3-timing`, 19:40:27Z → 19:48:20Z) | complete | 4 sealed timing records, 16 jobs, 131,532 requested, 0.1258 h |
+  | `size-am3` | **STOP** | sealed |
+  | §4.1 verification | complete | 32/32 fixtures; real-data pilot fixture 4/4 identity, semantics OK (`evidence/am3/replay-fixture.json`) |
+  | archives | compressed and restore-tested | 16 archives |
+  | partial reports | complete | `security-discovery04/continuation-o1/` (SUMMARY, NEXT, REPORT, TABLES, VERIFY, DATA_BOUNDARY_AUDIT, RUN_COMMANDS) |
+  | final verification | complete, all green | 20:00:46Z → 20:01:22Z; `evidence/am3/final/`, details below |
+  | campaign C19–C24, chains, rankings | **not started** (blocked) | — |
+
+  Final verification detail: SD04 tests 57/57, fixtures 32/32, policy 11/11, tsc 0, eslint 0, preflight PASS, acceptance
+  VERIFIED, seals 16/16, seal-protect 0 differences.
+- **Spend (SD04 cumulative):** 23 sessions (all paired), 144,491 requested, 0.1645 GPU-job h. CPU diagnostic: 6 engine runs.
+- **Storage:** free 234 GiB. Timing archives `.zst` (restore: `zstd -d -o <archive> <archive>.zst`). 2.0 GB of rebuildable
+  superset datasets in `cache/datasets/` (git-ignored).
+- **Tools (outside the code digest):**
+  - `tools/multi-security-d1-pool/sd04/replay.ts` and `replay_core.ts` (CPU replay/chains; core and pilot fixture tested;
+    the fold commands are untested because no round-A records exist);
+  - `sizing_check.py`, `am3_tables.py`, `timing_chain.sh`, `bundle_sd04_o1.sh`.
+
+  Not built: the campaign controller and the analysis/export/ranking tools.
+- **Delivery:** continuation ZIP `security-discovery04/bundle/multi-security-d1-pool-sd04-continuation-o1-handoff.zip`;
+  identity recorded in `continuation-o1/DELIVERY.md` after the build. The original ZIP `118d7e13…` is preserved.
+- **Brief:** owner upload `4efe8d6b-D1_Multi_Security_Study_Prompt_SD04_O1_Continuation.md`, 29,717 bytes, sha256
+  `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`, read in full through §7; copy
+  `security-discovery04/brief/CONTINUATION_O1_AM3.md`.
+- **Authority:**
+  - PROTOCOL.md 1.0.0 `69983a64…` (never edited) and the original freeze `c9430f05…`;
+  - PROTOCOL-1.1.0.md `ba078f75…` and the AM3 freeze `72b10227…`;
+  - A1 `db9669ba…`, A2 `d1e2a617…` (code `600c3579…`);
+  - AMENDMENTS head AM3 (plus the AM3 as-run disclosures);
+  - the original sizing STOP `425f0a18…` and the AM3 sizing STOP `a44d74f4…`.
+- **Do-not-rerun:**
+  - every sealed SD04 pilot step and the AM3 timing pilot (sealed);
+  - `size` and `size-am3` (both sealed STOP);
+  - the original and AM3 freezes;
+  - the errata audit.
+
+  Never edit PROTOCOL.md 1.0.0 or PROTOCOL-1.1.0.md. `round` refuses to run on the STOP record.
+- **Next authorized step:** none. After the owner's S5-1 decision: AM4 + PROTOCOL-1.2.0 delta, code amendment A3, a new
+  freeze link and sizing record from the same sealed timing data, the remaining campaign tools with their tests, then the
+  campaign (`continuation-o1/NEXT.md`).
 
 ## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE: STOPPED at the sizing decision for owner review (delivery complete)
 

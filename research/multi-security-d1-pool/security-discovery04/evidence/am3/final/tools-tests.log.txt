@@ -1,0 +1,55 @@
+▶ §4.1 banked DD (liquidation) reset at the boundary
+  ✔ the boundary point is the last point at or before the close; the gap counts an under-water carried lot (0.877246ms)
+  ✔ the independent recomputation equals the canonical bankedDrawdown(pts, liquidation, boundary) (0.085221ms)
+  ✔ the slice value differs from the whole-run value (the pre-boundary high 20,000 → the trough −18,000 = 38,000) (0.06173ms)
+  ✔ a reset that ignored the boundary gap would understate the carried lot (regression guard) (0.07662ms)
+  ✔ no carried lot (gap 0) and a flat path: 0 (0.054781ms)
+✔ §4.1 banked DD (liquidation) reset at the boundary (1.672201ms)
+▶ §4.1 identity and envelope reconciliation
+  ✔ equal hash and equal values: ok (0.160401ms)
+  ✔ a hash mismatch fails even with equal values (0.06259ms)
+  ✔ equal hash but an envelope value 0.02 apart fails (hash equality is not risk equality) (0.086711ms)
+  ✔ an envelope swap of marked and liquidation fields is caught (field alias guard) (0.06817ms)
+  ✔ a CPU run without a hash never reconciles (0.08343ms)
+  ✔ the GPU envelope is the WHOLE-RUN envelope: it is compared with the CPU whole run, never with the slice (0.059801ms)
+✔ §4.1 identity and envelope reconciliation (0.686105ms)
+▶ §4.1 semantics of one replayed slice
+  ✔ canonical slice figures: ok, distinct from the whole run (0.124081ms)
+  ✔ a slice banked DD that is not the reset value (e.g. the whole-run value) fails the independent check (0.052671ms)
+  ✔ a slice principal loss above the whole-run maximum fails (sign/alias guard) (0.05217ms)
+  ✔ liquidation banked DD below the marked one fails (0.0344ms)
+  ✔ a negative (sign-flipped) slice figure fails (0.029061ms)
+  ✔ without a path (flat-start run) the independent check is skipped, not passed by accident (0.03019ms)
+✔ §4.1 semantics of one replayed slice (0.450283ms)
+▶ chains (A04C chainOfRows): support labels
+  ✔ complete, positive, every slice inside the caps: strict (0.397173ms)
+  ✔ a slice principal loss (liq.) of $25,000.01: legacy only (strict fails at the cap) (0.157931ms)
+  ✔ a slice banked DD (liq., reset) of $25,000.01: legacy only (0.093821ms)
+  ✔ an abstained fold: incomplete (no support of any kind) (0.068571ms)
+  ✔ a CPU/GPU identity or semantics failure: blocked (never strict) (0.06671ms)
+  ✔ chained net ≤ 0: unsupported (0.047851ms)
+  ✔ chained marked DD above $40,000 (a slice minute reset drawdown): unsupported; exactly $40,000: supported (0.11214ms)
+  ✔ the cross-boundary term: an earlier peak and a later slice minimum chain into the drawdown (0.05752ms)
+✔ chains (A04C chainOfRows): support labels (1.124508ms)
+▶ chains: switch charges (5 bps of $100,000 per open lot closed or adopted)
+  ✔ a switch with one lot open at the previous end and one adopted at the boundary: 2 × $50 (0.096131ms)
+  ✔ the same id continuing never charges, even with open lots (no double counting) (0.04463ms)
+✔ chains: switch charges (5 bps of $100,000 per open lot closed or adopted) (0.189761ms)
+▶ continuous banked DD across boundaries (no reset; report-only)
+  ✔ a later slice falling below an earlier banked high counts across the boundary (0.09414ms)
+  ✔ chainOfSubset reports it only when every fold has a legacy path; strict status unaffected (0.087311ms)
+✔ continuous banked DD across boundaries (no reset; report-only) (0.223451ms)
+▶ slice occupancy (funded book 0, flat −1) and exact cap exits
+  ✔ book 0 counts as held; flat closes do not (0.058561ms)
+  ✔ the carried lot exiting inside the slice is a cap exit; the pre-slice D1 maximum hold is not counted (0.02576ms)
+  ✔ an all-flat slice: productivity N/A (0.04119ms)
+✔ slice occupancy (funded book 0, flat −1) and exact cap exits (0.173091ms)
+ℹ tests 32
+ℹ suites 7
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.762127
+exit 0
