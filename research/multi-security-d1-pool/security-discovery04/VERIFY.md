@@ -73,3 +73,14 @@ All 7 sessions passed the official gate:
   (AMENDMENTS AM2 D-c).
 - **Counts.** Coverage and count assertions are verified at the enumeration level (targeted tests;
   `RANKINGS.md` counts equal the brief's census 4,621,056).
+
+## 6. Delivery
+
+| Item | Value |
+|---|---|
+| Deliverables commit | `1a2308c5`; data-boundary note `3d1d7650`; both pushed by fast-forward to `origin/research/multi-security-d1-pool` (`git ls-remote` equal to HEAD after each push) |
+| Handoff ZIP | `bundle/multi-security-d1-pool-sd04-handoff.zip`: **766,833 bytes**, sha256 `118d7e13fbbc79cf6c99a973259f4624f04abbc1a825ce06885491e48640f6ea`; built from `3d1d7650` by `tools/multi-security-d1-pool/sd04/bundle_sd04.sh`; 90-file SHA-256 manifest verified on two fresh extractions by the script and a third after the copy; `unzip -t` clean; no archive, dataset, market-data, cache or credential file |
+| ZIP contents | IDENTITY.txt, EXCLUSIONS.txt (SD03 door pins of the symbol-doors read; SD04 datasets; compressed archives with restore commands; other git-ignored state), CHECKSUMS.sha256, the committed SD04 study tree, SD04 code, tools and tests, the SD04 attestations, the study ROADMAP and checkpoint |
+| Study checksums | `CHECKSUMS.sha256` (every committed study file except itself and `bundle/`) |
+| Free disk at delivery | 236G on `/` (2026-12-12T16:34:52Z) |
+| Running jobs at delivery | none (no `sd04*` unit, no SD04 process; `msd1.slice` idle; no watcher) |
