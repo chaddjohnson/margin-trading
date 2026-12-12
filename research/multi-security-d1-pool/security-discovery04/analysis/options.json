@@ -1,0 +1,1896 @@
+{
+ "kind": "MSD1-SD04 quantified options (diagnostic; no evaluation; throughput and counts only, no profitability)",
+ "t": "2026-12-12T16:21:41.313Z",
+ "sizing": {
+  "decision": "STOP",
+  "frozenRuleProjections": [
+   {
+    "plan": "A",
+    "evaluations": 32813525,
+    "gpuJobHours": 114.76965467292689
+   },
+   {
+    "plan": "B",
+    "evaluations": 31185154,
+    "gpuJobHours": 113.28889116181352
+   },
+   {
+    "plan": "C",
+    "evaluations": 31165762,
+    "gpuJobHours": 113.20741782848017
+   }
+  ]
+ },
+ "model": {
+  "sessions": {
+   "D19": 1006,
+   "D21": 1511,
+   "D23": 2012,
+   "D24": 2264
+  },
+  "allowance": 0.01,
+  "pilotSpend": {
+   "gpuJobHours": 0.03872222222222222,
+   "requested": 12959,
+   "jobs": 7,
+   "unpaired": []
+  },
+  "overheadPerDoorMeasured": {
+   "first-build D19": 11.803999999999998,
+   "first-build D21": 17.091192368839426,
+   "first-build D23": 22.346913354530997,
+   "first-build D24": 25.000999999999998,
+   "cached D19": 11.465,
+   "cached D21": 16.559486486486488,
+   "cached D23": 21.623648648648647,
+   "cached D24": 24.181
+  },
+  "doorParseSeconds": {
+   "D19": 4.697233067999999,
+   "D21": 7.081494304482511,
+   "D23": 9.44687030344833,
+   "D24": 10.636640266999999
+  },
+  "secondsPerEvaluation": {
+   "frozen nominal D19": 0.04516,
+   "frozen nominal D21": 0.049759300476947536,
+   "frozen nominal D23": 0.05433122416534181,
+   "frozen nominal D24": 0.056639999999999996,
+   "frozen p1 D19": 0.001771484375,
+   "frozen p1 D21": 0.0020829162112480128,
+   "frozen p1 D23": 0.0023924942865659778,
+   "frozen p1 D24": 0.002548828125,
+   "frozen p2 D19": 0.0024236641221374046,
+   "frozen p2 D21": 0.0030429677544630395,
+   "frozen p2 D23": 0.003658585055643879,
+   "frozen p2 D24": 0.003969465648854962,
+   "realistic nominal D19": 0.0009945000000000002,
+   "realistic nominal D21": 0.0012215091414944357,
+   "realistic nominal D23": 0.0014467201907790144,
+   "realistic nominal D24": 0.00156,
+   "realistic p1 D19": 0.001771484375,
+   "realistic p1 D21": 0.0020835341315580285,
+   "realistic p1 D23": 0.0023931122068759935,
+   "realistic p1 D24": 0.002548828125,
+   "realistic p2 D19": 0.0024236641221374046,
+   "realistic p2 D21": 0.003044196531511305,
+   "realistic p2 D23": 0.003659813832692145,
+   "realistic p2 D24": 0.003969465648854962
+  },
+  "coverDoors": {
+   "3": 22,
+   "4": 87,
+   "5": 462
+  },
+  "e1Check": "job sd04-pilot-D19-stop-r2 (events.jsonl): a second official session in the same process (door memoized) reached its attestation 6.31 s after open (16:10:07.749 → 16:10:14.054Z) versus 11.46 s for the first (fresh door parse); the per-job gate of the realistic model at D19 is 11.46 − 4.70 = 6.76 s"
+ },
+ "bounds": {
+  "plan": {
+   "evaluations": 36000000,
+   "gpuJobHours": 21.6
+  },
+  "ceiling": {
+   "evaluations": 40000000,
+   "gpuJobHours": 24
+  }
+ },
+ "options": [
+  {
+   "id": "O1",
+   "title": "Frozen design, Plan A (1,023 subsets, four cutoffs, K = 1, 256 diagnostics)",
+   "requires": "nothing (the frozen design)",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 5,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 5544,
+   "overheadHours": {
+    "frozen": 28.741891299682038,
+    "realistic": 16.533343794549033
+   },
+   "requested": 32813525,
+   "gpuJobHours": {
+    "frozen": 114.77761486723001,
+    "realistic": 36.90356190166685,
+    "slow25": 41.945102513404386
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 4.45753,
+      "hours": 25.56241053141682
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 6.447578575781663,
+      "hours": 23.936706852340553
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 8.421864390567038,
+      "hours": 31.11591450255338
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 9.414918333333334,
+      "hours": 32.987832118647454
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 2.657706862778,
+      "hours": 6.726371447111486
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 3.734186008114115,
+      "hours": 8.331918382001339
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 4.802138585962419,
+      "hours": 10.363185562789432
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 5.3393123376945,
+      "hours": 11.078365874874612
+     }
+    ]
+   }
+  },
+  {
+   "id": "O2",
+   "title": "Frozen design, Plan C (K = 0, 128 diagnostics)",
+   "requires": "nothing (the frozen ladder)",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 5,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 0,
+    "diagnosticDraws": 128,
+    "overhead": "measured"
+   },
+   "jobs": 5544,
+   "overheadHours": {
+    "frozen": 28.741891299682038,
+    "realistic": 16.533343794549033
+   },
+   "requested": 31165762,
+   "gpuJobHours": {
+    "frozen": 113.21537802278331,
+    "realistic": 35.409905857479174,
+    "slow25": 40.07803245816979
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 4.45753,
+      "hours": 25.291053056862115
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 6.447578575781663,
+      "hours": 23.569122222049053
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 8.421864390567038,
+      "hours": 30.679404333192842
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 9.414918333333334,
+      "hours": 32.51651523993668
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 2.657706862778,
+      "hours": 6.455013972556779
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 3.734186008114115,
+      "hours": 7.9873810039941215
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 4.802138585962419,
+      "hours": 9.949172284690386
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 5.3393123376945,
+      "hours": 10.629406635052728
+     }
+    ]
+   }
+  },
+  {
+   "id": "O3",
+   "title": "Plan C with P1 S2 top 1,000 per size (instead of 5,000)",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 5,
+    "censusOnly": [],
+    "topPerSize": 1000,
+    "runnerUps": 0,
+    "diagnosticDraws": 128,
+    "overhead": "measured"
+   },
+   "jobs": 5544,
+   "overheadHours": {
+    "frozen": 28.741891299682038,
+    "realistic": 16.533343794549033
+   },
+   "requested": 18706402,
+   "gpuJobHours": {
+    "frozen": 105.60502529430806,
+    "realistic": 27.798483838504776,
+    "slow25": 30.56375493445179
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 10855,
+      "p1Evaluations": 2789735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 4.45753,
+      "hours": 23.773481442278783
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 10003,
+      "p1Evaluations": 2570771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 6.447578575781663,
+      "hours": 21.784757334413257
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 10764,
+      "p1Evaluations": 2766348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 8.421864390567038,
+      "hours": 28.629834227701316
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 9591,
+      "p1Evaluations": 2464887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 9.414918333333334,
+      "hours": 30.333019146186682
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 10855,
+      "p1Evaluations": 2789735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 1386,
+      "overheadHours": 2.657706862778,
+      "hours": 4.9374423579734446
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 10003,
+      "p1Evaluations": 2570771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 3.734186008114115,
+      "hours": 6.202486764626077
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 10764,
+      "p1Evaluations": 2766348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 4.802138585962419,
+      "hours": 7.899072827466617
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 9591,
+      "p1Evaluations": 2464887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 1386,
+      "overheadHours": 5.3393123376945,
+      "hours": 8.445910541302728
+     }
+    ]
+   }
+  },
+  {
+   "id": "O4",
+   "title": "Scope ≤ 4 securities (561 subsets) at all four cutoffs; chains for all 561",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 4
+     }
+    ],
+    "chainMaxSize": 4,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 1044,
+   "overheadHours": {
+    "frozen": 5.412434075914149,
+    "realistic": 3.160835927947037
+   },
+   "requested": 19378271,
+   "gpuJobHours": {
+    "frozen": 28.148960516628616,
+    "realistic": 15.846644346984556,
+    "slow25": 19.00051380636851
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.8394050000000001,
+      "hours": 5.7584989909371025
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.2141544071277157,
+      "hours": 6.236842237249221
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.585935502119767,
+      "hours": 7.6951259298054255
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14455,
+      "p1Evaluations": 3714935,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.7729391666666667,
+      "hours": 8.141451945380917
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.507467196528,
+      "hours": 3.010965969548436
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.7137288096109518,
+      "hours": 3.62882819530253
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.9183566673427518,
+      "hours": 4.376393923939142
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14455,
+      "p1Evaluations": 3714935,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.0212832544653334,
+      "hours": 4.635219955529032
+     }
+    ]
+   }
+  },
+  {
+   "id": "O5",
+   "title": "Scope ≤ 3 securities (231 subsets) at all four cutoffs; chains for all 231",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 3
+     }
+    ],
+    "chainMaxSize": 3,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 264,
+   "overheadHours": {
+    "frozen": 1.3686614904610492,
+    "realistic": 0.8429345644026903
+   },
+   "requested": 10422546,
+   "gpuJobHours": {
+    "frozen": 9.70734081585712,
+    "realistic": 7.8955071200136535,
+    "slow25": 9.646862366949833
+   },
+   "fitsPlan": {
+    "frozen": true,
+    "realistic": true,
+    "slow25": true
+   },
+   "fitsCeiling": {
+    "frozen": true,
+    "realistic": true,
+    "slow25": true
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 19749,
+      "p1Centres": 7883,
+      "p1Evaluations": 2025931,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 66,
+      "overheadHours": 0.2122633333333333,
+      "hours": 1.8314639347412731
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 15627,
+      "p1Centres": 7636,
+      "p1Evaluations": 1962452,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.30702755122769826,
+      "hours": 2.233415978464992
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7791,
+      "p1Evaluations": 2002287,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.4010411614555733,
+      "hours": 2.6677664886409618
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7675,
+      "p1Evaluations": 1972475,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.4483294444444444,
+      "hours": 2.8402432948209886
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 19749,
+      "p1Centres": 7883,
+      "p1Evaluations": 2025931,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 66,
+      "overheadHours": 0.13475898771133332,
+      "hours": 1.5116750170359396
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 15627,
+      "p1Centres": 7636,
+      "p1Evaluations": 1962452,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.19018289520373685,
+      "hours": 1.8095083592488959
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7791,
+      "p1Evaluations": 2002287,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.24516780144867578,
+      "hours": 2.1578268546275323
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7675,
+      "p1Evaluations": 1972475,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.27282488003894445,
+      "hours": 2.29998471739598
+     }
+    ]
+   }
+  },
+  {
+   "id": "O6",
+   "title": "C24 full (1,023 subsets); C19/C21/C23 scope ≤ 3 (231-subset chain cohort)",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 3
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 3,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 1584,
+   "overheadHours": {
+    "frozen": 10.33525037934994,
+    "realistic": 5.909422022058247
+   },
+   "requested": 15845502,
+   "gpuJobHours": {
+    "frozen": 39.980089827921844,
+    "realistic": 16.75990805853272,
+    "slow25": 19.448075457040634
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 19749,
+      "p1Centres": 7883,
+      "p1Evaluations": 2025931,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 66,
+      "overheadHours": 0.2122633333333333,
+      "hours": 1.8314639347412731
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 15627,
+      "p1Centres": 7636,
+      "p1Evaluations": 1962452,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.30702755122769826,
+      "hours": 2.233415978464992
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7791,
+      "p1Evaluations": 2002287,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.4010411614555733,
+      "hours": 2.6677664886409618
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 9.414918333333334,
+      "hours": 32.81326211864746
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 19749,
+      "p1Centres": 7883,
+      "p1Evaluations": 2025931,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 66,
+      "overheadHours": 0.13475898771133332,
+      "hours": 1.5116750170359396
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 15627,
+      "p1Centres": 7636,
+      "p1Evaluations": 1962452,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.19018289520373685,
+      "hours": 1.8095083592488959
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 3",
+      "subsets": 231,
+      "census": 17623,
+      "p1Centres": 7791,
+      "p1Evaluations": 2002287,
+      "p2Centres": 1412,
+      "p2Evaluations": 556328,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 66,
+      "overheadHours": 0.24516780144867578,
+      "hours": 2.1578268546275323
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 462,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 5.3393123376945,
+      "hours": 11.076619309989114
+     }
+    ]
+   }
+  },
+  {
+   "id": "O7",
+   "title": "C24 full (1,023 subsets); C19/C21/C23 scope ≤ 4 (561-subset chain cohort)",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 4,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 2169,
+   "overheadHours": {
+    "frozen": 13.054413242580816,
+    "realistic": 7.478865011176204
+   },
+   "requested": 22619985,
+   "gpuJobHours": {
+    "frozen": 53.14095366662782,
+    "realistic": 22.353192707711884,
+    "slow25": 26.043396913762304
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": false,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": false
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.8394050000000001,
+      "hours": 5.7584989909371025
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.2141544071277157,
+      "hours": 6.236842237249221
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.585935502119767,
+      "hours": 7.6951259298054255
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 9.414918333333334,
+      "hours": 32.88599961864746
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.507467196528,
+      "hours": 3.010965969548436
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.7137288096109518,
+      "hours": 3.62882819530253
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.9183566673427518,
+      "hours": 4.376393923939142
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 1386,
+      "overheadHours": 5.3393123376945,
+      "hours": 11.077347045358072
+     }
+    ]
+   }
+  },
+  {
+   "id": "O8",
+   "title": "O4 + the C24 nominal census of the 462 five-security subsets (report-only)",
+   "requires": "an owner-approved protocol amendment (scope change); current capability and runner",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 4
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 4
+     }
+    ],
+    "chainMaxSize": 4,
+    "censusOnly": [
+     {
+      "cutoff": "C24",
+      "size": 5
+     }
+    ],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "measured"
+   },
+   "jobs": 1506,
+   "overheadHours": {
+    "frozen": 8.620895742580815,
+    "realistic": 5.004262093682037
+   },
+   "requested": 20380578,
+   "gpuJobHours": {
+    "frozen": 46.94623110662861,
+    "realistic": 18.136973876043573,
+    "slow25": 21.397960610844198
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.8394050000000001,
+      "hours": 5.7584989909371025
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.2141544071277157,
+      "hours": 6.236842237249221
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 1.585935502119767,
+      "hours": 7.6951259298054255
+     },
+     {
+      "cutoff": "C24",
+      "kind": "census only (size 5)",
+      "census": 978985,
+      "jobs": 462
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14455,
+      "p1Evaluations": 3714935,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 723,
+      "overheadHours": 4.981400833333333,
+      "hours": 26.752610945380916
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 196899,
+      "p1Centres": 15020,
+      "p1Evaluations": 3860140,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 261,
+      "overheadHours": 0.507467196528,
+      "hours": 3.010965969548436
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 143846,
+      "p1Centres": 14573,
+      "p1Evaluations": 3745261,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.7137288096109518,
+      "hours": 3.62882819530253
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14929,
+      "p1Evaluations": 3836753,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 261,
+      "overheadHours": 0.9183566673427518,
+      "hours": 4.376393923939142
+     },
+     {
+      "cutoff": "C24",
+      "kind": "census only (size 5)",
+      "census": 978985,
+      "jobs": 462
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 4",
+      "subsets": 561,
+      "census": 169114,
+      "p1Centres": 14455,
+      "p1Evaluations": 3714935,
+      "p2Centres": 2072,
+      "p2Evaluations": 816368,
+      "slices": 1122,
+      "diagnostics": 12800,
+      "jobs": 723,
+      "overheadHours": 2.864709420200333,
+      "hours": 6.902872954597365
+     }
+    ]
+   }
+  },
+  {
+   "id": "E2",
+   "title": "Frozen design Plan A on one 11-symbol dataset per cutoff (pools of ≤ 5 books)",
+   "requires": "a NEW GPU capability (pool doors of 6–11 symbols with ≤ 5 books; POOL_MAX_BOOKS = 5 symbols today) and its acceptance phase — not authorized; per-evaluation rates on an 11-symbol dataset are unmeasured",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 5,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 1,
+    "diagnosticDraws": 256,
+    "overhead": "single-dataset"
+   },
+   "jobs": 12,
+   "overheadHours": {
+    "frozen": 0.09407412387297853,
+    "realistic": 0.09407412387297853
+   },
+   "requested": 32651492,
+   "gpuJobHours": {
+    "frozen": 85.84331951966287,
+    "realistic": 20.299899534284044,
+    "slow25": 25.341440146021572
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": false
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 3,
+      "overheadHours": 0.014345566401333332,
+      "hours": 21.119226097818153
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.021037292087559705,
+      "hours": 17.510165568646446
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.027676014005974386,
+      "hours": 22.72172612599232
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.031015251378111112,
+      "hours": 23.603929036692232
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 3,
+      "overheadHours": 0.014345566401333332,
+      "hours": 4.08301015073482
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.021037292087559705,
+      "hours": 4.618769665974784
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.027676014005974386,
+      "hours": 5.588722990832988
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 2996,
+      "p2Evaluations": 1180424,
+      "slices": 2046,
+      "diagnostics": 12800,
+      "jobs": 3,
+      "overheadHours": 0.031015251378111112,
+      "hours": 5.7700687885582225
+     }
+    ]
+   }
+  },
+  {
+   "id": "E2-C",
+   "title": "E2 with Plan C (K = 0, 128 diagnostics)",
+   "requires": "as E2",
+   "scope": {
+    "screened": [
+     {
+      "cutoff": "C19",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C21",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C23",
+      "maxSize": 5
+     },
+     {
+      "cutoff": "C24",
+      "maxSize": 5
+     }
+    ],
+    "chainMaxSize": 5,
+    "censusOnly": [],
+    "topPerSize": 5000,
+    "runnerUps": 0,
+    "diagnosticDraws": 128,
+    "overhead": "single-dataset"
+   },
+   "jobs": 12,
+   "overheadHours": {
+    "frozen": 0.09407412387297853,
+    "realistic": 0.09407412387297853
+   },
+   "requested": 31003730,
+   "gpuJobHours": {
+    "frozen": 84.28108267521617,
+    "realistic": 18.80624349009636,
+    "slow25": 23.47437009078697
+   },
+   "fitsPlan": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": false
+   },
+   "fitsCeiling": {
+    "frozen": false,
+    "realistic": true,
+    "slow25": true
+   },
+   "perCutoff": {
+    "frozen": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 3,
+      "overheadHours": 0.014345566401333332,
+      "hours": 20.847868623263444
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.021037292087559705,
+      "hours": 17.14258093835495
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.027676014005974386,
+      "hours": 22.28521595663178
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.031015251378111112,
+      "hours": 23.132612157981455
+     }
+    ],
+    "realistic": [
+     {
+      "cutoff": "C19",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1388649,
+      "p1Centres": 22855,
+      "p1Evaluations": 5873735,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 0,
+      "diagnostics": 0,
+      "jobs": 3,
+      "overheadHours": 0.014345566401333332,
+      "hours": 3.8116526761801124
+     },
+     {
+      "cutoff": "C21",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 936209,
+      "p1Centres": 22003,
+      "p1Evaluations": 5654771,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.021037292087559705,
+      "hours": 4.274232287967566
+     },
+     {
+      "cutoff": "C23",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 22764,
+      "p1Evaluations": 5850348,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.027676014005974386,
+      "hours": 5.17470971273394
+     },
+     {
+      "cutoff": "C24",
+      "kind": "P0–P2 scope ≤ 5",
+      "subsets": 1023,
+      "census": 1148099,
+      "p1Centres": 21591,
+      "p1Evaluations": 5548887,
+      "p2Centres": 1973,
+      "p2Evaluations": 777362,
+      "slices": 2046,
+      "diagnostics": 6400,
+      "jobs": 3,
+      "overheadHours": 0.031015251378111112,
+      "hours": 5.321109548736339
+     }
+    ]
+   }
+  }
+ ]
+}

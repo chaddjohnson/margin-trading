@@ -1,0 +1,209 @@
+{
+ "study": "MSD1-SD04",
+ "protocol": "MSD1-SD04 1.0.0",
+ "stage": "size",
+ "freeze": "c9430f05276dd2faf8e91f77c4423189840311ef50e8dbc40b8623fb4f651506",
+ "head": "cb2f47c39edd9ed18a723efa37ebbb8cf1e9a705",
+ "rule": "PROTOCOL.md §11.3 (frozen): worst observed seconds per evaluation by mode and first-build/cached job overheads, interpolated by sessions; 462 jobs per round (A first-build, B and C cached); exact worst-case counts; + 1 % interrupted-work allowance; the pilot spend included; the first plan fitting ≤ 36,000,000 requested AND ≤ 21.6 GPU-job hours",
+ "pilots": {
+  "pilot-negative": "82a0b54d981fc5948bf9d250752578e3d174a17608b8558d2128ea03793fc1af",
+  "pilot-D19": "766678af91d817887d4b6e72527ab2d93ae2bbd4e500fd0e37b707716645e6a0",
+  "pilot-D24": "8715d3037dd86ae2b25a683103a8a28bf8d34e48dc2560d36233756931925e0d",
+  "pilot-D19-rerun": "fa92b2110653672f86b355a97bd5489cffccdc264ccf82a17cb8bfcb77db72d8",
+  "pilot-D24-rerun": "929c10e2a29320daedfaf65c407afe9331f1d3551970064f715482e8e164b526",
+  "pilot-D19-stop": "fd54cfd318f4cd6413d175a06dd5654025b98f54f64129ff3e5b729df6be0e7a"
+ },
+ "sessions": {
+  "D19": 1006,
+  "D21": 0,
+  "D23": 0,
+  "D24": 2264
+ },
+ "overheads": [
+  {
+   "job": "pilot-D19",
+   "door": "D19",
+   "kind": "first-build",
+   "wall": 21.9,
+   "evalSeconds": 10.096,
+   "overhead": 11.803999999999998
+  },
+  {
+   "job": "pilot-D24",
+   "door": "D24",
+   "kind": "first-build",
+   "wall": 42.9,
+   "evalSeconds": 17.899,
+   "overhead": 25.000999999999998
+  },
+  {
+   "job": "pilot-D19-rerun",
+   "door": "D19",
+   "kind": "cached",
+   "wall": 12.8,
+   "evalSeconds": 1.335,
+   "overhead": 11.465
+  },
+  {
+   "job": "pilot-D24-rerun",
+   "door": "D24",
+   "kind": "cached",
+   "wall": 25.8,
+   "evalSeconds": 1.619,
+   "overhead": 24.181
+  }
+ ],
+ "jobOverheadSeconds": 25.000999999999998,
+ "overheadPerDoor": {
+  "first-build D19": 11.803999999999998,
+  "first-build D21": 17.091192368839426,
+  "first-build D23": 22.346913354530997,
+  "first-build D24": 25.000999999999998,
+  "cached D19": 11.465,
+  "cached D21": 16.559486486486488,
+  "cached D23": 21.623648648648647,
+  "cached D24": 24.181
+ },
+ "secondsPerEvaluation": {
+  "nominal D19": 0.04516,
+  "nominal D21": 0.049759300476947536,
+  "nominal D23": 0.05433122416534181,
+  "nominal D24": 0.056639999999999996,
+  "p1 D19": 0.001771484375,
+  "p1 D21": 0.0020829162112480128,
+  "p1 D23": 0.0023924942865659778,
+  "p1 D24": 0.002548828125,
+  "p2 D19": 0.0024236641221374046,
+  "p2 D21": 0.0030429677544630395,
+  "p2 D23": 0.003658585055643879,
+  "p2 D24": 0.003969465648854962,
+  "slice-detail D19": 0.39675,
+  "slice-detail D21": 0.39675,
+  "slice-detail D23": 0.39675,
+  "slice-detail D24": 0.39675,
+  "slice-diagnostics D19": 0.015125,
+  "slice-diagnostics D21": 0.015125,
+  "slice-diagnostics D23": 0.015125,
+  "slice-diagnostics D24": 0.015125
+ },
+ "pilotSpend": {
+  "gpuJobHours": 0.03872222222222222,
+  "requested": 12959,
+  "jobs": 7,
+  "unpaired": []
+ },
+ "projections": [
+  {
+   "plan": "A",
+   "runnerUps": 1,
+   "diagnosticDraws": 256,
+   "evaluations": 32813525,
+   "gpuJobHours": 114.76965467292689,
+   "campaign": {
+    "evaluations": 32475807,
+    "gpuJobHours": 113.59498262446007
+   },
+   "perCutoff": [
+    {
+     "cutoff": "C19",
+     "evaluations": 8483002,
+     "hours": 25.562410531416823
+    },
+    {
+     "cutoff": "C21",
+     "evaluations": 7826444,
+     "hours": 23.93276616209148
+    },
+    {
+     "cutoff": "C23",
+     "evaluations": 8233911,
+     "hours": 31.111973812304306
+    },
+    {
+     "cutoff": "C24",
+     "evaluations": 7932450,
+     "hours": 32.987832118647454
+    }
+   ],
+   "fits": false
+  },
+  {
+   "plan": "B",
+   "runnerUps": 0,
+   "diagnosticDraws": 256,
+   "evaluations": 31185154,
+   "gpuJobHours": 113.28889116181352,
+   "campaign": {
+    "evaluations": 30863559,
+    "gpuJobHours": 112.12888013820921
+   },
+   "perCutoff": [
+    {
+     "cutoff": "C19",
+     "evaluations": 8079940,
+     "hours": 25.291053056862115
+    },
+    {
+     "cutoff": "C21",
+     "evaluations": 7423382,
+     "hours": 23.59207042068887
+    },
+    {
+     "cutoff": "C23",
+     "evaluations": 7830849,
+     "hours": 30.70235253183266
+    },
+    {
+     "cutoff": "C24",
+     "evaluations": 7529388,
+     "hours": 32.54340412882557
+    }
+   ],
+   "fits": false
+  },
+  {
+   "plan": "C",
+   "runnerUps": 0,
+   "diagnosticDraws": 128,
+   "evaluations": 31165762,
+   "gpuJobHours": 113.20741782848017,
+   "campaign": {
+    "evaluations": 30844359,
+    "gpuJobHours": 112.04821347154254
+   },
+   "perCutoff": [
+    {
+     "cutoff": "C19",
+     "evaluations": 8079940,
+     "hours": 25.291053056862115
+    },
+    {
+     "cutoff": "C21",
+     "evaluations": 7416982,
+     "hours": 23.56518153179998
+    },
+    {
+     "cutoff": "C23",
+     "evaluations": 7824449,
+     "hours": 30.675463642943768
+    },
+    {
+     "cutoff": "C24",
+     "evaluations": 7522988,
+     "hours": 32.51651523993668
+    }
+   ],
+   "fits": false
+  }
+ ],
+ "decision": "STOP",
+ "plan": null,
+ "runnerUps": 0,
+ "diagnosticDraws": 0,
+ "rates": {
+  "roundA": 17.65536723163842,
+  "roundB": 251.9230769230769,
+  "roundC": 251.9230769230769
+ },
+ "finished": "2026-12-12T16:10:18.104Z"
+}

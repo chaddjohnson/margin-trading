@@ -1,23 +1,36 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 (Gate D2 authorization) — INCOMPLETE (preparation); SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 (Gate D2 authorization) — INCOMPLETE (sizing STOP; partial handoff in progress); SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
 
-## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE (preparation, nothing running)
+## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE (sizing STOP, nothing running)
 
-- **Updated:** 2026-12-12T16:04:46Z (clock, UTC). **Status: INCOMPLETE — preparation committed; next the protocol freeze.** No SD04 door, dataset or GPU
-  job exists yet. **Nothing is running** (no node/gb14 process except the Strategy Lab service).
+- **Updated:** 2026-12-12T16:15:08Z (clock, UTC). **Status: INCOMPLETE — sizing decision STOP (brief §6/G4: the exact design does not
+  fit; stop with quantified options). No campaign job will be launched.** Preparation `edf49df5`; protocol freeze
+  `e2f13d76` (`results/protocol-freeze.json` sha256 `c9430f05…`; PROTOCOL `69983a64…`); AM1 / code amendment A1
+  (`7b1a5544`, sealed `cb2f47c3`; `results/amendments/A1.json` `db9669ba90b45595…`; code digest now `c75e7e0d…`).
+- **Pilot COMPLETE** (units `sd04-pilot` 16:05:29Z → failed at pilot-D19-stop, incident I1; `sd04-pilot2` 16:09:50Z →
+  16:10:18Z, PILOT-CHAIN COMPLETE). Sealed: pilot-negative (9/9 refusals), pilot-D19, pilot-D24 (superset identity 5/5
+  each), pilot-D19-rerun and pilot-D24-rerun (identical), pilot-D19-stop (job `sd04-pilot-D19-stop-r2`: stopped after
+  192 fresh, duplicate launch refused JOB_EXISTS, resume 89 fresh + 192 hits, identical). Pilot spend: 7 jobs (+1 failed
+  stop test counted), ledger `results/ledger.jsonl`.
+- **Sizing:** `results/plan/sizing.json` sha256 `425f0a180c918546…`: **STOP** — Plan A 32.81 M / 114.8 h, B 31.19 M / 113.3 h,
+  C 31.17 M / 113.2 h (plan bound 36 M AND 21.6 h). Per-job overhead (gate + door) 11.5–25 s × 5,544 jobs ≈ 28.7 h alone.
+- **Diagnostics (no evaluation, purpose diagnostic):** `tools/multi-security-d1-pool/sd04/options.ts` →
+  `security-discovery04/analysis/options.json` (quantified options O1–O8); `door_timing.ts` → `analysis/door-timing.json`
+  (5-symbol door parse 4.7 s D19 / 10.6 s D24 in a fresh process; ~0 s memoized). Both opened D19/D24 only (doors.jsonl).
+- **Nothing is running** (`systemctl --user list-units 'sd04*'` empty after 16:10:18Z).
+- **Next:** commit pilot/sizing/diagnostics → write NEXT.md (options, recommendation), SUMMARY/REPORT/VERIFY/
+  DATA_BOUNDARY_AUDIT/RANKINGS (not produced: no scores)/POOL_BANKS → ROADMAP + owner-decision record → final verify →
+  commit → push → partial handoff ZIP → final checkpoint. **Do not launch C19 round A** (sizing STOP; owner decision).
 - **E1/E2 errata audit COMPLETE (read-only):** helper `src/multi-security-d1-pool-sd04/reporting.ts` (msd1-occupancy@1.0.0,
   msd1-exits@1.0.0; tests 12/12); audit `tools/multi-security-d1-pool/sd04/errata_audit.ts` → `security-discovery04/errata/`
   (A04C 896/896 rows reconciled, cap exits 896/896 agree; SD03 241/241 reconciled, AM2 occupancy exact, nps rounding ≤ $1.72;
   E2 regex matches 0 reasons); `security-discovery04/REPORTING_ERRATA.md` written. Reporting-only: no selection impact
   (no stop). 0 CPU replays used.
-- **Preparation (this commit):** code `src/multi-security-d1-pool-sd04/` (context, banks, enumerate, candidate, records,
+- **Preparation (`edf49df5`):** code `src/multi-security-d1-pool-sd04/` (context, banks, enumerate, candidate, records,
   doors, reporting, jobs, evidence, strata, plan, stages, pilot, main); tests 32/32 (`tests/*.test.ts`); tsc 0 errors and
   eslint clean in SD04; PROTOCOL.md 1.0.0 sha256 `69983a643924d72f…`; STANDARD_ADOPTION.json `9ff856d179dc2e65…` (standard 5.0.0, preflight PASS);
   AMENDMENTS (head: none); RUN_COMMANDS; evidence/freeze (entrypoints `[]`, verify-acceptance VERIFIED, seal-protect 0
   content differences). Worst case 32,475,807 requested (Plan A), 5,544 jobs. P2 list includes the 250-centre
   centre-profit promotion guard (standard §2.4).
-- **Next:** commit → `SD4 freeze` (main.ts freeze; needs a clean tree) → commit → pilot (negative, pilot-D19, pilot-D24,
-  pilot-D19-rerun, pilot-D24-rerun, pilot-D19-stop; each its own systemd unit in msd1.slice) → size → commit → chain
-  script + replay/analysis tools (tools/, tested on pilot-schema fixtures) → C19 round A.
 - **Brief:** owner upload `709fd971-D1_Multi_Security_Study_Prompt_SD04.md` (outside the repository; a copy goes to
   `security-discovery04/brief/BRIEF.md` at the first SD04 commit): **114 lines, 30,846 bytes, sha256
   `9ada27a6df63c7e212861b06c324a343dd6a6edeb6dd01348edb45dc7396ef12`**, read in full to its final stop rule
@@ -29,7 +42,6 @@
   2026-12-12T15:09:57Z.
 - **Census recomputed from sealed banks:** C19 1,388,649; C21 936,209; C23 1,148,099; C24 1,148,099; total 4,621,056
   (equal to the brief). C24 by size 51 / 1,181 / 16,391 / 151,491 / 978,985.
-- **Next step:** finish reading required documents; E1/E2 errata helper and audit; SD04 protocol, code, tests, pilot.
 - **Guards:** never rerun or edit SD03 (or earlier) records; no row after 2024-12-31; no validation; no SD05/A05/A06;
   never merge into main; never force-push.
 
