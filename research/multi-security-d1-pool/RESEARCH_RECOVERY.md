@@ -2,9 +2,22 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE (in progress)
 
-- **Updated:** 2026-12-12T21:37:42Z (clock, UTC). **Stage: AM4 sealed, GO; next = campaign tooling** (controller `campaign.sh`, `recon.ts`
-  R1a/R1b/R2 checkpoints, analysis/export/ranking core + fixtures), then the tooling gates, then the campaign launch. No SD04
-  unit running.
+- **Updated:** 2026-12-12T22:04:32Z (clock, UTC). **Stage: tooling built and every pre-campaign gate passed; next = launch the
+  campaign controller** (single unit `sd04-campaign` in `msd1.slice`). No SD04 unit running yet.
+- **Next command (repository root):**
+  `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
+  Status: `security-discovery04/evidence/am4/campaign-status.jsonl` (JSON lines; committed with each step). Resume after any
+  stop or loss = the same command (sealed steps skipped; an unpaired job resumed with `--resume`). Exit 3 = reprojection
+  beyond 53 h / 36 M (owner); 4 = reconciliation mismatch (blocker, evidence sealed); 6 = checkpoint without subjects;
+  7 = disk below 100 GiB; 8 = commit did not verify; other = operational failure (inspect log, then rerun).
+- **Tooling (outside the code digest; `tools/multi-security-d1-pool/sd04/`):** `campaign.sh` (controller), `recon.ts` +
+  `recon_core.ts` (R1a/R1b/R2), `pending.ts`, `dataset_close.py`, `analysis_core.ts` (roles, Pareto, statuses, rankings,
+  attrition, Q tally, Spearman, E2 trade summaries, the predeclared ≤ 200 C24 export rule), `replay.ts` (cap + 230).
+  Real-data recon fixture on sealed pilot-D24 GPU evidence: census 6/6 rows bit-identical in every field, detail hash 4/4
+  (`evidence/am4/recon-fixture.json` `d260d643e8432e81…`, 20 CPU engine runs, not campaign subjects).
+- **Pre-campaign gates (`evidence/am4/gates/`):** SD04 tests 68/68, tool tests 80/80 (replay_core, recon_core 20,
+  campaign 9, analysis_core 19), policy 11/11, tsc 0 (src and tools), eslint 0, preflight PASS, acceptance VERIFIED (gb14),
+  entrypoints `[]`, seal-protect exit 0 (0 content differences), campaign.sh syntax OK, free 234 GiB.
 - **Brief:** owner upload `a3188798-D1_Multi_Security_Study_Prompt_SD04_AM4_Continuation.md`, 13,799 bytes, 50 lines, sha256
   `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`, read in full to §5 "Stop at Gate D3"; copy
   `security-discovery04/brief/CONTINUATION_AM4.md`. Owner words: "I’m not concerned about the time. Please proceed with

@@ -49,6 +49,7 @@ import {
   slicePathFrom,
   sliceOccupancyOf
 } from './replay_core.ts';
+import { projectedSubjects } from './recon_core.ts';
 
 if (process.env.GPU_POLICY_PURPOSE !== 'diagnostic') throw new Error('run with GPU_POLICY_PURPOSE=diagnostic (non-official)');
 
@@ -229,15 +230,16 @@ const aFilesOf = (f: Fold) => {
 
   return fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort() : [];
 };
-const subjectsProjected = () => {
-  let n = 0;
-
-  for (const f of FOLDS)
-    n += isSealed(selectionFile(f))
-      ? readSealed<{ subsets: { selected: unknown }[] }>(selectionFile(f)).subsets.filter((s) => s.selected).length
-      : subsets().length;
-  return n + 200; // + the exported C24 leaders/representatives (≤ 200)
-};
+// the projected CPU subjects of SD04 (1.0.0 §9.4 with PROTOCOL-1.2.0.md §6): per fold the selected subsets (1,023 until
+// sealed) + the exported C24 leaders/representatives (≤ 200) + the AM4 reconciliation checkpoints (≤ 230)
+const subjectsProjected = () =>
+  projectedSubjects(
+    FOLDS.map((f) =>
+      isSealed(selectionFile(f))
+        ? readSealed<{ subsets: { selected: unknown }[] }>(selectionFile(f)).subsets.filter((s) => s.selected).length
+        : subsets().length
+    )
+  );
 
 const replayFold = async (f: Fold, shard: [number, number]) => {
   const next = nextOf(f);

@@ -69,3 +69,23 @@ copies: `evidence/pilot/pilot-chain.log.txt`, `evidence/pilot/pilot-status.jsonl
   `CHECKSUMS.sha256` and `bundle/`).
 - Handoff ZIP: `tools/multi-security-d1-pool/sd04/bundle_sd04.sh <empty scratch dir> <commit>`, then copy the ZIP into
   `bundle/` (its manifest is verified on two fresh extractions; a third check after the copy).
+
+## AM4 continuation (PROTOCOL-1.2.0.md §6–§7; 2026-12-12, UTC)
+
+Official (as above, via `officialRunner.ts`): `freeze-am4`, `size-am4` (sealed GO, `results/plan/sizing-AM4.json`). Then,
+from the repository root (`$NODE` = `node --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=12288`):
+
+| Step | Command | Output |
+|---|---|---|
+| Independent sizing check | `python3 -I tools/multi-security-d1-pool/sd04/sizing_check.py --record AM4` | `evidence/am4/sizing-independent.json` (90/90) |
+| Recon fixture (pre-campaign) | `GPU_POLICY_PURPOSE=diagnostic $NODE tools/multi-security-d1-pool/sd04/recon.ts fixture` | `evidence/am4/recon-fixture.json` |
+| Tool fixtures | `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test tools/multi-security-d1-pool/sd04/tests/*.test.ts` | `evidence/am4/gates/tools-tests.log.txt` |
+| Campaign (controller) | `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh` | every campaign record; `evidence/am4/campaign-status.jsonl` |
+
+The controller runs, per cutoff: `main.ts round --cutoff C --round A --limit 1 --resume --drop-datasets` → `recon.ts r1a
+--cutoff C` (C21: `replay.ts replay --fold C19` → `recon.ts r2`, one more `--limit 1` job while pending) → `round --round
+A` (the rest) → `jobzstd_sd04.py compress --prefix sd04-C-A-` + `results/C/A/job-records.tar.zst` → `replay.ts replay-all
+--fold <previous> --workers 6` (C21+) → `plan-b` → `round --round B --limit 1` until `recon.ts r1b --cutoff C` has subjects →
+`round --round B` → close → `plan-c` → `round --round C` → close → `dataset_close.py --door D --cutoff C` → `select` →
+`reproject --cutoff C`; then `replay.ts chains`. Each step is committed (only the campaign paths) and verified before the
+next. Its exact source is `tools/multi-security-d1-pool/sd04/campaign.sh`.
