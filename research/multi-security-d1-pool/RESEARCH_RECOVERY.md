@@ -2,9 +2,12 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE (in progress)
 
-- **Updated:** 2026-12-12T22:04:32Z (clock, UTC). **Stage: tooling built and every pre-campaign gate passed; next = launch the
-  campaign controller** (single unit `sd04-campaign` in `msd1.slice`). No SD04 unit running yet.
-- **Next command (repository root):**
+- **Updated:** 2026-12-12T22:05:44Z (clock, UTC). **Stage: CAMPAIGN RUNNING** — controller unit **`sd04-campaign`** (systemd --user,
+  `msd1.slice`), launched 2026-12-12T22:05:15Z from `775e080c` (pushed), invocation `6d52699d80fe45b1af10c7478c132a65`,
+  main PID 1969678 (`/bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`). Log `security-discovery04/logs/campaign.log`
+  (git-ignored); status `security-discovery04/evidence/am4/campaign-status.jsonl`. Check before anything else:
+  `systemctl --user status sd04-campaign`; `tail -n 5 <status>`. **Never start a second controller while it is active.**
+- **Launch / resume command (repository root; only when the unit is NOT active):**
   `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
   Status: `security-discovery04/evidence/am4/campaign-status.jsonl` (JSON lines; committed with each step). Resume after any
   stop or loss = the same command (sealed steps skipped; an unpaired job resumed with `--resume`). Exit 3 = reprojection
