@@ -1,4 +1,37 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD03 CONTINUATION UNDER P1 (AM1) — COMPLETE (stopped at Gate D2); SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 (Gate D2 authorization) — INCOMPLETE (preparation); SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE (preparation, nothing running)
+
+- **Updated:** 2026-12-12T16:04:46Z (clock, UTC). **Status: INCOMPLETE — preparation committed; next the protocol freeze.** No SD04 door, dataset or GPU
+  job exists yet. **Nothing is running** (no node/gb14 process except the Strategy Lab service).
+- **E1/E2 errata audit COMPLETE (read-only):** helper `src/multi-security-d1-pool-sd04/reporting.ts` (msd1-occupancy@1.0.0,
+  msd1-exits@1.0.0; tests 12/12); audit `tools/multi-security-d1-pool/sd04/errata_audit.ts` → `security-discovery04/errata/`
+  (A04C 896/896 rows reconciled, cap exits 896/896 agree; SD03 241/241 reconciled, AM2 occupancy exact, nps rounding ≤ $1.72;
+  E2 regex matches 0 reasons); `security-discovery04/REPORTING_ERRATA.md` written. Reporting-only: no selection impact
+  (no stop). 0 CPU replays used.
+- **Preparation (this commit):** code `src/multi-security-d1-pool-sd04/` (context, banks, enumerate, candidate, records,
+  doors, reporting, jobs, evidence, strata, plan, stages, pilot, main); tests 32/32 (`tests/*.test.ts`); tsc 0 errors and
+  eslint clean in SD04; PROTOCOL.md 1.0.0 sha256 `69983a643924d72f…`; STANDARD_ADOPTION.json `9ff856d179dc2e65…` (standard 5.0.0, preflight PASS);
+  AMENDMENTS (head: none); RUN_COMMANDS; evidence/freeze (entrypoints `[]`, verify-acceptance VERIFIED, seal-protect 0
+  content differences). Worst case 32,475,807 requested (Plan A), 5,544 jobs. P2 list includes the 250-centre
+  centre-profit promotion guard (standard §2.4).
+- **Next:** commit → `SD4 freeze` (main.ts freeze; needs a clean tree) → commit → pilot (negative, pilot-D19, pilot-D24,
+  pilot-D19-rerun, pilot-D24-rerun, pilot-D19-stop; each its own systemd unit in msd1.slice) → size → commit → chain
+  script + replay/analysis tools (tools/, tested on pilot-schema fixtures) → C19 round A.
+- **Brief:** owner upload `709fd971-D1_Multi_Security_Study_Prompt_SD04.md` (outside the repository; a copy goes to
+  `security-discovery04/brief/BRIEF.md` at the first SD04 commit): **114 lines, 30,846 bytes, sha256
+  `9ada27a6df63c7e212861b06c324a343dd6a6edeb6dd01348edb45dc7396ef12`**, read in full to its final stop rule
+  ("complete SD04 only, deliver the verified handoff and stop at owner review…").
+- **Authorized:** SD04 only + reporting errata E1/E2 audit (brief §3). Not SD05, A05, A06, validation, deployment.
+- **Prerequisites verified (2026-12-12, before compaction):** study branch `61cd034f` = origin; origin/main `256b8d3f`
+  already an ancestor (no merge needed); SD03 seals 458/458; seal-protect 0 differences; SD03 CHECKSUMS 1,083 OK;
+  SD03 continuation ZIP sha256 `31321add…` matches; Phase 14 acceptance `76ff80fd` VERIFIED; standard 5.0.0 read in full
+  2026-12-12T15:09:57Z.
+- **Census recomputed from sealed banks:** C19 1,388,649; C21 936,209; C23 1,148,099; C24 1,148,099; total 4,621,056
+  (equal to the brief). C24 by size 51 / 1,181 / 16,391 / 151,491 / 978,985.
+- **Next step:** finish reading required documents; E1/E2 errata helper and audit; SD04 protocol, code, tests, pilot.
+- **Guards:** never rerun or edit SD03 (or earlier) records; no row after 2024-12-31; no validation; no SD05/A05/A06;
+  never merge into main; never force-push.
 
 ## Top screen (SD03 continuation — owner approved P1; AM1) — COMPLETE (stopped at Gate D2)
 
