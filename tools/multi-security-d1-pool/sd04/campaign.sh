@@ -36,6 +36,7 @@ CUTOFFS=${SD04_CUTOFFS:-"C19 C21 C23 C24"}
 RESERVE=$((100 * 1024 * 1024 * 1024))
 WARN=$((120 * 1024 * 1024 * 1024))
 PATHS=("$S/results" "$S/storage" "$S/evidence/am4")
+ATT=research/multi-security-d1-pool/results/gpu-attestations # every job's GPU attestation (shared directory: sd04-* only)
 CO_AUTHOR='Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 mkdir -p "$S/evidence/am4" "$S/storage" "$S/results"
 
@@ -70,20 +71,22 @@ st() { # step state [extra json members]
   printf '{"t":"%s","step":"%s","state":"%s"%s}\n' "$(now)" "$1" "$2" "${extra:+,$extra}" >> "$STATUS"
 }
 commit() { # message
-  local gd i
+  local gd i ps=("${PATHS[@]}")
+  # the SD04 attestations as a git glob pathspec (never expanded by the shell; only when one exists)
+  compgen -G "$ATT/sd04-*" > /dev/null && ps+=("$ATT/sd04-*")
   gd=$(git rev-parse --git-dir) || exit 8
   for i in 1 2 3 4 5 6 7 8 9 10; do
     if [ -e "$gd/index.lock" ]; then sleep 3; continue; fi
-    git add -- "${PATHS[@]}" || { sleep 3; continue; }
-    if git diff --cached --quiet -- "${PATHS[@]}"; then break; fi
+    git add -- "${ps[@]}" || { sleep 3; continue; }
+    if git diff --cached --quiet -- "${ps[@]}"; then break; fi
     # only the staged files of the campaign paths (never another staged change; an empty directory is no pathspec)
-    if git diff --cached --name-only -z -- "${PATHS[@]}" |
+    if git diff --cached --name-only -z -- "${ps[@]}" |
       git commit -q -m "msd1 SD04 campaign: $1" -m "$CO_AUTHOR" --pathspec-from-file=- --pathspec-file-nul; then
       break
     fi
     sleep 3
   done
-  if [ -n "$(git status --porcelain -- "${PATHS[@]}")" ]; then
+  if [ -n "$(git status --porcelain -- "${ps[@]}")" ]; then
     st "commit: $1" fail '"exit":8'
     echo "SD04-CAMPAIGN STOP: the commit '$1' did not verify (exit 8)"
     exit 8

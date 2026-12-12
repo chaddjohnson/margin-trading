@@ -53,6 +53,8 @@ official() {
         echo '{}' > "$S/results/jobs/sd04-$c-$r-$d/job.json"
         [ "${'$'}{FAIL_AT:-}" = "$c $r $d" ] && return 1
         echo '{}' > "$S/results/jobs/sd04-$c-$r-$d/complete.json"
+        mkdir -p research/multi-security-d1-pool/results/gpu-attestations
+        echo '{}' > "research/multi-security-d1-pool/results/gpu-attestations/sd04-$c-$r-$d.json"
         mkdir -p "$S/results/$c/$r"
         echo "$c $r $d" | gzip -n > "$S/results/$c/$r/$d.json.gz"
         n=$((n + 1))
@@ -338,6 +340,20 @@ describe('campaign controller (stub stages)', () => {
     const r2 = setup();
 
     assert.equal(run(r2, { SLICE_DOORS: '' }, 'C19 C21').code, 6);
+  });
+
+  it('commits every SD04 GPU attestation and none of another study', () => {
+    const repo = setup();
+    const att = 'research/multi-security-d1-pool/results/gpu-attestations';
+
+    fs.mkdirSync(path.join(repo, att), { recursive: true });
+    fs.writeFileSync(path.join(repo, att, 'a04-other-study.json'), '{}\n');
+    assert.equal(run(repo, {}, 'C19').code, 0);
+    const tracked = git(repo, 'ls-files', att).split('\n');
+
+    assert.equal(tracked.length, 8); // C19: A d1–d3, B d1–d3, C d1–d2
+    assert.ok(tracked.every((f) => path.basename(f).startsWith('sd04-')));
+    assert.equal(git(repo, 'status', '--porcelain', '--', att), `?? ${att}/a04-other-study.json`);
   });
 
   it('never commits a change staged outside the campaign paths', () => {
