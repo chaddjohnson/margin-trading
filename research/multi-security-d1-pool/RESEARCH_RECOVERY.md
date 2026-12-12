@@ -1,4 +1,29 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 (Gate D2 authorization) — INCOMPLETE (stopped at the sizing decision; partial handoff delivered; owner review); SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 O1 CONTINUATION (AM3) — INCOMPLETE (in progress); SD04 original STOP record, SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+
+## Top screen (SD04 O1 continuation, AM3 — full exhaustive progressive screening) — INCOMPLETE: IN PROGRESS
+
+- **Updated:** 2026-12-12T19:39:48Z (clock, UTC). **Stage: AM3 documents + code amendment A2 written and tested (not yet committed or
+  sealed); next = commit → `code-amendment --id A2` → commit → `freeze-am3` → commit → timing pilot. No new official job yet.**
+- **Written (on disk):** `security-discovery04/PROTOCOL-1.1.0.md` (delta over 1.0.0), `AMENDMENTS.md` AM3 (head AM3),
+  `evidence/am3/REVIEW_A2_PRE_CAMPAIGN.md` (independent review + dispositions), code `src/multi-security-d1-pool-sd04/am3.ts`
+  (freeze-am3, pilot-am3 timing, size-am3, AM3 reproject/drift) + edits to context/jobs/doors/stages/main, tests
+  `tests/am3.test.ts` (SD04 tests 57/57 pass, tsc 0, eslint 0, policy.test 11/11, preflight PASS). Timing pilot exact
+  plan: 16 jobs, 131,532 requested incl. gates (≤ 250,000). AM3 counts reproduce the frozen worst case 32,475,807 exactly.
+- **Brief:** owner upload `4efe8d6b-D1_Multi_Security_Study_Prompt_SD04_O1_Continuation.md`, 107 lines + final line without
+  newline, 29,717 bytes, sha256 `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`, read in full through §7
+  (final stop rule); copy `security-discovery04/brief/CONTINUATION_O1_AM3.md`. Owner approval quoted there: "I agree with your
+  recommendations. Please create a downloadable prompt for Claude." = S4-1 O1 (full frozen design, Plan A), S4-2 corrected
+  batched model with ×1.25 on evaluation AND overhead, S4-3 hard 55 GPU-job h / 40,000,000 requested (planning 49.5 h /
+  36,000,000), S4-4 E2 deferred, S4-5 SD04 before SD05/A05. Stop at Gate D3. Nothing beyond SD04 is authorized.
+- **Recovery verified at 2026-12-12T19:12:52Z:** HEAD `cde42143` = origin/research/multi-security-d1-pool; SD04 seals 9/9 (`SD4 verify`);
+  SD04 `CHECKSUMS.sha256` OK; seal-protect 0 content differences; handoff ZIP sha256 `118d7e13…` (766,833 bytes) matches;
+  ledger 7 sessions (6 job names), 12,959 requested, 0.0387 GPU-job h, all paired; no sd04 unit or process (an unrelated
+  7-day-old `tail -F …assignment03/cache/logs/chain-p0.log`, PID 2685797, is not SD04's and is left alone); GPU idle; free 236 GiB.
+- **Authority:** PROTOCOL.md 1.0.0 `69983a64…` (unchanged, never edited), freeze `c9430f05…`, A1 `db9669ba…` (code
+  `c75e7e0d…`), sizing.json STOP `425f0a18…` (history). AMENDMENTS head AM2 → AM3 to be added (owner-authorized).
+- **Next:** write AM3 + PROTOCOL-1.1.0.md (delta), code amendment A2 (ceilings 55 h / 40 M, plan 49.5 h / 36 M, amendment-chain
+  guard, corrected sizing rule, supplemental timing pilot, per-round reprojection), then the timing pilot, `size-am3`.
+- **Do-not-rerun:** every sealed SD04 pilot step, the original freeze, `size` (STOP), the errata audit; never edit PROTOCOL.md 1.0.0.
 
 ## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE: STOPPED at the sizing decision for owner review (delivery complete)
 

@@ -43,7 +43,12 @@ export {
 
 export const STUDY_ID = 'research/multi-security-d1-pool'; // the job / attestation study (SD04 is a continuation)
 export const PROTOCOL_ID = 'MSD1-SD04';
-export const PROTOCOL_VERSION = '1.0.0';
+// AM3 (owner-authorized O1 continuation, 2026-12-12): PROTOCOL.md 1.0.0 stays frozen and unchanged; PROTOCOL-1.1.0.md
+// replaces only its operational rules (ceilings, sizing, the supplemental timing pilot, reprojection, tooling). Records
+// and jobs written under the amendment carry 1.1.0; the original pilot's sealed records carry 1.0.0.
+export const PROTOCOL_BASE_VERSION = '1.0.0';
+export const PROTOCOL_VERSION = '1.1.0';
+export const AMENDMENT_ID = 'AM3';
 export const repoRoot = path.resolve(import.meta.dirname, '../..');
 export const researchDir = path.join(repoRoot, 'research', 'multi-security-d1-pool');
 export const sd03Dir = path.join(researchDir, 'security-discovery03');
@@ -52,8 +57,12 @@ export const resultsDir = path.join(sd04Dir, 'results');
 export const cacheDir = path.join(sd04Dir, 'cache'); // git-ignored: job state, archives, per-door datasets
 export const datasetCacheOf = (door: DoorName) => path.join(cacheDir, 'datasets', door); // shared write-once per door
 export const sealsLog = path.join(resultsDir, 'seals.jsonl');
-export const freezeFile = path.join(resultsDir, 'protocol-freeze.json');
-export const sizingFile = path.join(resultsDir, 'plan', 'sizing.json');
+export const freezeFile = path.join(resultsDir, 'protocol-freeze.json'); // the original 1.0.0 freeze (never rewritten)
+export const amendedProtocolFile = path.join(sd04Dir, 'PROTOCOL-1.1.0.md'); // AM3's amended operational rules
+export const freezeAm3File = path.join(resultsDir, 'protocol-freeze-AM3.json'); // AM3's freeze, chained to the original
+export const sizingFile = path.join(resultsDir, 'plan', 'sizing.json'); // the original sizing decision (STOP; history)
+export const sizingAm3File = path.join(resultsDir, 'plan', 'sizing-AM3.json'); // the sizing decision in force (AM3)
+export const reprojectionsFile = path.join(resultsDir, 'plan', 'reprojections.jsonl');
 export const codeDir = import.meta.dirname;
 
 // ----- universe and pool size (brief §2 G1; hard everywhere) -----
@@ -88,12 +97,23 @@ export const execution = {
   memorySwapMax: '0'
 };
 
-// ----- hard ceilings and the planning bounds (brief §2 G4, §6; pilot, gates, failed and interrupted work included) -----
+// ----- hard ceilings and the planning bounds (cumulative from the start of SD04; pilot, gates, failed and interrupted
+// work included). AM3 (owner decision S4-3, continuation brief §0): hard 55 GPU-job hours AND 40,000,000 requested
+// official evaluations; planning bounds 49.5 h AND 36,000,000 (the reserve is never an allocation to spend). The original
+// 1.0.0 values (24 h hard, 21.6 h planning) stay recorded in PROTOCOL.md and the original sizing record. -----
 
-export const CEILING_EVALUATIONS = 40_000_000; // requested official evaluations
-export const CEILING_GPU_JOB_HOURS = 24; // Σ official job walls (open → release)
-export const PLAN_EVALUATIONS = 36_000_000; // 90 % of the ceiling (the 10 % reserve is never spent silently)
-export const PLAN_GPU_JOB_HOURS = 21.6;
+export const CEILING_EVALUATIONS = 40_000_000; // requested official evaluations (unchanged by AM3)
+export const CEILING_GPU_JOB_HOURS = 55; // Σ official job walls (open → release); AM3 (was 24 under 1.0.0)
+export const PLAN_EVALUATIONS = 36_000_000; // planning bound (unchanged by AM3)
+export const PLAN_GPU_JOB_HOURS = 49.5; // planning bound; AM3 (was 21.6 under 1.0.0)
+export const ORIGINAL_CEILINGS = {
+  evaluations: 40_000_000,
+  gpuJobHours: 24,
+  planEvaluations: 36_000_000,
+  planGpuJobHours: 21.6
+};
+// AM3 supplemental timing confirmation (continuation brief §3.1): a sublimit inside the campaign budgets, not an allocation
+export const TIMING_PILOT_LIMITS = { evaluations: 250_000, gpuJobHours: 0.5 };
 export const CPU_REPLAY_CAP = 5000; // diagnostic CPU replays (brief §3; unit = one replayed subject, PROTOCOL.md §11.4)
 export const diskReserveBytes = 100 * 1024 ** 3;
 export const diskWarningBytes = 120 * 1024 ** 3;

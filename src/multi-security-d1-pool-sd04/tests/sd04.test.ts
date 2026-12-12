@@ -349,7 +349,7 @@ describe('resource guard (brief G4)', () => {
       launchRefusal({ requested: 39_500_000 - GATE_CHARGE, gpuJobHours: 0 }, o, 300 * 1024 ** 3)!,
       /requested/
     );
-    assert.match(launchRefusal({ requested: 0, gpuJobHours: 23.6 }, o, 300 * 1024 ** 3)!, /GPU-job hours/);
+    assert.match(launchRefusal({ requested: 0, gpuJobHours: 54.6 }, o, 300 * 1024 ** 3)!, /GPU-job hours/); // AM3: 55 h
     assert.match(launchRefusal({ requested: 0, gpuJobHours: 0 }, o, 100.5 * 1024 ** 3)!, /reserve/);
   });
 });

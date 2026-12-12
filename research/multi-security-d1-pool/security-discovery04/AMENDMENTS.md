@@ -6,7 +6,8 @@ records) before it takes effect; a code change after the freeze also needs a sea
 (`results/amendments/A<n>.json`, chained from the frozen code digest). Disclosures of as-run events (incidents, retries,
 storage actions) are recorded here too.
 
-**Head: AM2** (PROTOCOL.md 1.0.0 unchanged).
+**Head: AM3** (PROTOCOL.md 1.0.0 unchanged; amended protocol `PROTOCOL-1.1.0.md` frozen by
+`results/protocol-freeze-AM3.json`).
 
 ## AM1 — 2026-12-12 — incident I1 (the interruption test did not interrupt) and code amendment A1
 
@@ -55,3 +56,35 @@ storage actions) are recorded here too.
   reproducible from SD03's pinned prefix files) are kept for a possible resumption (PROTOCOL.md §12 removes a door's
   datasets after their last use, D19 after C19 round C and D24 at the end; neither stage ran).
 
+
+## AM3 — 2026-12-12T19:39:09Z — owner-authorized O1 continuation (PROTOCOL 1.1.0; code amendment A2)
+
+- **Authorization.** The owner reviewed the SD04 STOP handoff and stated: **“I agree with your recommendations. Please
+  create a downloadable prompt for Claude.”** The continuation brief `brief/CONTINUATION_O1_AM3.md` (29,717 bytes,
+  sha256 `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`) records decisions S4-1 to S4-5: scope O1 =
+  the full frozen design at Plan A (K = 1, 256 diagnostic draws); a corrected batched/in-process sizing model; hard
+  ceilings **55 GPU-job hours AND 40,000,000 requested**, planning **49.5 h AND 36,000,000**; no new GPU capability;
+  SD04 before SD05/A05.
+- **What changes** (`PROTOCOL-1.1.0.md`, a delta over 1.0.0; 1.0.0 is unchanged and keeps governing everything else):
+  §2 the GPU-hour ceilings (24 → 55 h; plan 21.6 → 49.5 h; the evaluation ceilings unchanged) and two accounting
+  corrections (ledger pairing of resumed jobs; NaN-refusing guards); §3 a supplemental timing confirmation (16 jobs,
+  131,532 requested, ≤ 250,000 and ≤ 0.5 h, timing only, namespace `results/pilot-am3/`); §4 the amended sizing rule
+  (shape-specific batched rates, slice modes per call, per-job and per-process overheads, binding scenario evaluation AND
+  overhead × 1.25, + 1 %, + actual spend; GO only at ≤ 49.5 h AND ≤ 36 M); §5 reprojection with drift every 25 jobs,
+  after every round and at every cutoff boundary; §6 per-job removal of the superset dataset (storage); §7 code amendment
+  A2; §8 the campaign tools; §9 commands.
+- **What does not change:** the universe, banks, economics, risk policy, enumeration, census, strata and quotas, the
+  instruments, Q1–Q6, the band/runner-up/promotion rules, selection, slices, chains, diagnostics, the CPU identity and its
+  cap, causality and reporting. No Plan B/C, no scope option O2–O9, no reserve spending.
+- **Why the 1.0.0 freeze is not edited:** the guards now verify an amendment chain — the original freeze (its sha256),
+  PROTOCOL.md 1.0.0 (its frozen hash), the AM3 link (`results/protocol-freeze-AM3.json`: PROTOCOL-1.1.0.md, the brief,
+  the code digest and the code amendments) — and every AM3 job carries the AM3 freeze's sha256 in its identity.
+- **Code amendment A2** (`results/amendments/A2.json`, chained from A1's `c75e7e0d…`): the engineering of PROTOCOL-1.1.0
+  §7. An independent pre-campaign review (`evidence/am3/REVIEW_A2_PRE_CAMPAIGN.md`) found no defect in the scientific
+  logic and four guard/accounting defects, fixed in A2 (ledger pairing, NaN-refusing guards with a validated sizing
+  record, the disk estimate, chunked round-B P1 calls) plus memory/cosmetic items; one finding (a failed slice record
+  aborts the next round A) is kept fail-closed by design and disclosed.
+- **Budget effect:** none by itself; the timing confirmation's spend counts inside the AM3 budgets. The original sizing
+  decision (STOP) and its record stay sealed history; `results/plan/sizing-AM3.json` is the decision in force once sealed.
+- **Deviations** (standard-relevant; `STANDARD_ADOPTION.json` is not rewritten, SD03 AM1 precedent): DV1 GPU-hour
+  ceilings 24 → 55 h; DV2 the sizing rule; DV3 the supplemental timing confirmation; DV4 per-job dataset removal.

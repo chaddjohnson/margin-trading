@@ -14,6 +14,11 @@
 //       next training door (which holds this fold's slice) is opened.
 // Every job, record and plan is guarded: the protocol freeze (sealed, committed, hashes), the code digest, the acceptance
 // record, the door pins, a clean tree; the fold order; a sealed record is never rewritten.
+// AM3 (PROTOCOL-1.1.0.md; code amendment A2): the guard is an AMENDMENT CHAIN — the original 1.0.0 freeze (PROTOCOL.md
+// unchanged, verified against its own record) AND the AM3 freeze record (sealed, committed, chained to the original freeze's
+// sha256, pinning PROTOCOL-1.1.0.md, the continuation brief and the code digest) must both verify; the sizing record in force
+// is results/plan/sizing-AM3.json (GO); the original sizing.json (STOP) stays history. Round records carry per-call timings;
+// `round` tracks drift against the sealed model and stops between jobs when the conservative reprojection exceeds the plan.
 import fs from 'node:fs';
 import path from 'node:path';
 import { canonHash } from '../gpu-backend/canon.ts';
@@ -27,20 +32,24 @@ import { activeInputs } from '../multi-security-d1-pool-sd03/space.ts';
 import {
   type CutoffKey,
   P1,
+  PROTOCOL_BASE_VERSION,
   PROTOCOL_ID,
   PROTOCOL_VERSION,
   type Round,
   SLICE_DIAGNOSTICS_PER_FOLD,
+  amendedProtocolFile,
   ceiling,
   cutoffKeys,
   cutoffs,
+  freezeAm3File,
   freezeFile,
   log,
   r2,
   repoRoot,
   resultsDir,
   sd04Dir,
-  secondaryCeiling
+  secondaryCeiling,
+  sizingAm3File
 } from './context.ts';
 import { banksOf } from './banks.ts';
 import {
@@ -82,7 +91,7 @@ import {
   roundAStrata
 } from './strata.ts';
 import { DRAWS_PER_P1_CENTRE, RUNNER_UPS, doorAssignment } from './plan.ts';
-import { GATE_CHARGE, jobNameOf, usage, withSd4Job } from './jobs.ts';
+import { ARCHIVE_BYTES_PER_EVAL, GATE_CHARGE, datasetBytesOf, jobNameOf, usage, withSd4Job } from './jobs.ts';
 import {
   assertCommitted,
   branchName,
@@ -108,9 +117,11 @@ export const selectionFile = (c: CutoffKey) => path.join(resultsDir, c, 'selecti
 export const amendmentsDir = path.join(resultsDir, 'amendments');
 export const studyDocs = [
   'research/multi-security-d1-pool/security-discovery04/PROTOCOL.md',
+  'research/multi-security-d1-pool/security-discovery04/PROTOCOL-1.1.0.md',
   'research/multi-security-d1-pool/security-discovery04/AMENDMENTS.md',
   'research/multi-security-d1-pool/security-discovery04/STANDARD_ADOPTION.json'
 ];
+export const continuationBriefFile = path.join(sd04Dir, 'brief', 'CONTINUATION_O1_AM3.md');
 
 // ----- guards -----
 
@@ -144,6 +155,59 @@ export const allowedCodeDigests = (frozen: string) => {
   return out;
 };
 
+// the AM3 freeze record (sealed by `freeze-am3`): the chain link from the original freeze to the amended protocol
+export interface Am3Freeze {
+  kind: string;
+  amendment: string;
+  base: { freeze: string; freezeSha256: string; protocol: string; protocolSha256: string; version: string };
+  amended: { protocol: string; protocolSha256: string; version: string };
+  brief: { file: string; sha256: string };
+  codeDigest: string;
+  codeAmendments: { file: string; sha256: string }[];
+  acceptanceSha256: string;
+  doorPinsSha256: string;
+  head: string;
+  frozenAt: string;
+}
+
+// verifies the AM3 link of the chain; returns its record and sha256 (throws on any mismatch)
+export const verifyAm3 = (stage: string, codeNow: string) => {
+  if (!isSealed(freezeAm3File))
+    throw new Error(`${stage}: the AM3 freeze is not sealed (results/protocol-freeze-AM3.json): run freeze-am3`);
+  assertCommitted(freezeAm3File);
+
+  const a = readJson<Am3Freeze>(freezeAm3File);
+  const fz = readJson<Freeze>(freezeFile);
+  const problems: string[] = [];
+
+  if (a.amendment !== 'AM3') problems.push(`amendment ${a.amendment}`);
+  if (a.base.freezeSha256 !== sha256File(freezeFile)) problems.push('the original freeze differs from the AM3 link');
+  if (
+    a.base.protocolSha256 !== fz.protocol.sha256 ||
+    a.base.protocolSha256 !== sha256File(path.join(sd04Dir, 'PROTOCOL.md'))
+  )
+    problems.push('PROTOCOL.md 1.0.0 differs from the AM3 link');
+  if (a.base.version !== PROTOCOL_BASE_VERSION || a.amended.version !== PROTOCOL_VERSION) problems.push('versions');
+  if (!fs.existsSync(amendedProtocolFile) || a.amended.protocolSha256 !== sha256File(amendedProtocolFile))
+    problems.push('PROTOCOL-1.1.0.md differs from the AM3 freeze');
+  if (!fs.existsSync(continuationBriefFile) || a.brief.sha256 !== sha256File(continuationBriefFile))
+    problems.push('the continuation brief differs from the AM3 freeze');
+  if (a.acceptanceSha256 !== fz.acceptanceSha256) problems.push('acceptance');
+  if (a.doorPinsSha256 !== fz.doorPinsSha256) problems.push('door pins');
+  for (const x of a.codeAmendments)
+    if (!fs.existsSync(path.join(repoRoot, x.file)) || sha256File(path.join(repoRoot, x.file)) !== x.sha256)
+      problems.push(`code amendment ${x.file}`);
+  // the code may move on only through sealed code amendments chained AFTER the AM3 freeze's digest
+  const chain = allowedCodeDigests(fz.codeDigest);
+
+  if (!chain.includes(a.codeDigest) || chain.indexOf(codeNow) < chain.indexOf(a.codeDigest))
+    problems.push(
+      `the code digest ${codeNow.slice(0, 12)} is not the AM3 digest ${a.codeDigest.slice(0, 12)} or a later amendment`
+    );
+  if (problems.length) throw new Error(`${stage}: the AM3 amendment chain does not verify: ${problems.join('; ')}`);
+  return { record: a, sha256: sha256File(freezeAm3File) };
+};
+
 export const officialGuards = (stage: string) => {
   requireStandardAdoption(sd04Dir, { repoRoot });
   if (!isSealed(freezeFile)) throw new Error(`${stage}: the protocol is not frozen (results/protocol-freeze.json)`);
@@ -168,27 +232,105 @@ export const officialGuards = (stage: string) => {
 
   if (dirty.length)
     throw new Error(`${stage}: uncommitted changes to the code or protocol: ${dirty.slice(0, 5).join('; ')}`);
-  return { freeze: fz, freezeSha256: sha256File(freezeFile), head: headCommit(), branch: branchName() };
+
+  const am3 = verifyAm3(stage, codeDigest());
+
+  return {
+    freeze: fz,
+    baseFreezeSha256: sha256File(freezeFile),
+    freezeSha256: am3.sha256, // the identity of every AM3 job and record: the AM3 freeze (chained to the original)
+    am3: am3.record,
+    head: headCommit(),
+    branch: branchName()
+  };
 };
 
-// the sizing decision must be sealed and committed, and must not be a STOP, before any campaign job
-interface Sizing {
+// the sizing decision in force (AM3: results/plan/sizing-AM3.json) must be sealed, committed and GO before any campaign job;
+// the original results/plan/sizing.json (STOP under 1.0.0) is history and never read by a campaign stage
+export interface Sizing {
   decision: 'GO' | 'STOP';
   plan: string | null;
   runnerUps: number;
   diagnosticDraws: number;
-  jobOverheadSeconds: number;
-  rates: { roundA: number; roundB: number; roundC: number };
+  // the per-job planning figures of the binding (conservative) scenario: seconds per evaluation by mode and door, the
+  // per-job overhead by door and kind, the per-call seconds of the slice modes (used for plannedHours and drift tracking)
+  model: {
+    secondsPerEvaluation: Record<string, number>; // `${mode} ${door}`: nominal, p1, p2
+    sliceCallSeconds: Record<string, number>; // `${mode} ${door}`: slice-detail, slice-diagnostics (one call)
+    overheadSeconds: Record<string, number>; // `${kind} ${door}`: job (first-build overhead, charged to every job)
+    parseSeconds: Record<string, number>; // `${door}`: the 11-symbol parse charged once per round process
+    multipliers: { evaluation: number; overhead: number; allowance: number };
+  };
 }
-export const sizingFile = path.join(resultsDir, 'plan', 'sizing.json');
+export { sizingFile } from './context.ts';
+const SIZING_DOORS = ['D19', 'D21', 'D23', 'D24'] as const;
+// the sizing record in force, validated field by field (A2, review finding 2: a missing or non-finite field must refuse,
+// never turn a bound into NaN, drop runner-ups or empty the slice diagnostics)
+export const validateSizing = (s: Sizing): string[] => {
+  const bad: string[] = [];
+  const pos = (x: unknown, k: string, zeroOk = false) => {
+    if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || (!zeroOk && x === 0)) bad.push(`${k} = ${String(x)}`);
+  };
+
+  if (s.decision !== 'GO') bad.push(`decision ${s.decision}`);
+  if (s.plan !== 'A') bad.push(`plan ${String(s.plan)} (only Plan A is authorized)`);
+  if (s.runnerUps !== RUNNER_UPS) bad.push(`runnerUps ${String(s.runnerUps)} ≠ ${RUNNER_UPS}`);
+  if (s.diagnosticDraws !== 256) bad.push(`diagnosticDraws ${String(s.diagnosticDraws)} ≠ 256`);
+
+  const m = s.model;
+
+  if (!m) return [...bad, 'model missing'];
+  for (const d of SIZING_DOORS) {
+    for (const mode of ['nominal', 'p1', 'p2'])
+      pos(m.secondsPerEvaluation?.[`${mode} ${d}`], `secondsPerEvaluation ${mode} ${d}`);
+    for (const mode of ['slice-detail', 'slice-diagnostics'])
+      pos(m.sliceCallSeconds?.[`${mode} ${d}`], `sliceCallSeconds ${mode} ${d}`, d === 'D19');
+    pos(m.overheadSeconds?.[`job ${d}`], `overheadSeconds job ${d}`);
+    pos(m.overheadSeconds?.[`first ${d}`], `overheadSeconds first ${d}`, true);
+    pos(m.parseSeconds?.[d], `parseSeconds ${d}`);
+  }
+  if (!(m.multipliers?.evaluation >= 1.25)) bad.push(`multipliers.evaluation ${m.multipliers?.evaluation}`);
+  if (!(m.multipliers?.overhead >= 1.25)) bad.push(`multipliers.overhead ${m.multipliers?.overhead}`);
+  if (m.multipliers?.allowance !== 0.01) bad.push(`multipliers.allowance ${m.multipliers?.allowance}`);
+  return bad;
+};
 export const readSizing = (): Sizing => {
-  if (!isSealed(sizingFile)) throw new Error('no sealed sizing decision (results/plan/sizing.json)');
-  assertCommitted(sizingFile);
+  if (!isSealed(sizingAm3File)) throw new Error('no sealed AM3 sizing decision (results/plan/sizing-AM3.json)');
+  assertCommitted(sizingAm3File);
 
-  const s = readJson<Sizing>(sizingFile);
+  const s = readJson<Sizing>(sizingAm3File);
+  const bad = validateSizing(s);
 
-  if (s.decision !== 'GO') throw new Error(`the sizing decision is ${s.decision}: no campaign job runs`);
+  if (s.decision !== 'GO') throw new Error(`the AM3 sizing decision is ${s.decision}: no campaign job runs`);
+  if (bad.length) throw new Error(`the AM3 sizing record does not validate: ${bad.join('; ')}`);
   return s;
+};
+// the planning hours of one job under the sealed binding model (the launch guard; drift tracking); throws on a non-finite
+// result (a missing model entry) or a non-integer count
+export const plannedHoursOf = (
+  sz: Sizing,
+  door: string,
+  evals: { nominal?: number; p1?: number; p2?: number },
+  calls: { sliceDetail?: number; sliceDiagnostics?: number } = {}
+) => {
+  const m = sz.model;
+  const n = [evals.nominal ?? 0, evals.p1 ?? 0, evals.p2 ?? 0, calls.sliceDetail ?? 0, calls.sliceDiagnostics ?? 0];
+
+  if (n.some((x) => !Number.isInteger(x) || x < 0)) throw new Error(`plannedHoursOf ${door}: counts ${n.join(', ')}`);
+
+  const e =
+    n[0]! * m.secondsPerEvaluation[`nominal ${door}`]! +
+    n[1]! * m.secondsPerEvaluation[`p1 ${door}`]! +
+    n[2]! * m.secondsPerEvaluation[`p2 ${door}`]! +
+    (n[3] ? n[3] * m.sliceCallSeconds[`slice-detail ${door}`]! : 0) +
+    (n[4] ? n[4] * m.sliceCallSeconds[`slice-diagnostics ${door}`]! : 0);
+  const h =
+    ((e * m.multipliers.evaluation + m.overheadSeconds[`job ${door}`]! * m.multipliers.overhead) *
+      (1 + m.multipliers.allowance)) /
+    3600;
+
+  if (!Number.isFinite(h) || h <= 0) throw new Error(`plannedHoursOf ${door}: ${h} (a model entry is missing)`);
+  return h;
 };
 
 // causal order: a cutoff's round A needs the previous selection sealed AND committed; no later cutoff has started
@@ -333,7 +475,7 @@ export const detailHashOf = (r: Record<string, unknown>) => {
   delete x.envelope;
   return canonHash(x);
 };
-const sliceOptions = (fold: CutoffKey): { legacy: PoolEvalOptions; flat: PoolEvalOptions } => {
+export const sliceOptions = (fold: CutoffKey): { legacy: PoolEvalOptions; flat: PoolEvalOptions } => {
   const f = cutoffs[fold];
 
   if (!f.slice) throw new Error(`${fold} has no slice`);
@@ -363,6 +505,23 @@ interface Selection {
 }
 
 // ----- round A -----
+
+// the round process options (A2): the AM3 storage rule (remove a complete job's superset dataset after its record is sealed)
+export const roundOptions = { dropDatasets: false };
+// the per-job timing log (A2; drift tracking reads this small file, never the sealed round records): appended after each
+// round record is sealed; joined to the ledger's end row by job name
+export const jobTimingFile = path.join(resultsDir, 'plan', 'job-timing.jsonl');
+const appendJobTiming = (row: {
+  cutoff: CutoffKey;
+  round: Round;
+  superset: string;
+  job: string;
+  timing: Record<string, { n: number; ms: number }>;
+  plannedHours: number;
+}) => {
+  fs.mkdirSync(path.dirname(jobTimingFile), { recursive: true });
+  fs.appendFileSync(jobTimingFile, `${JSON.stringify({ t: new Date().toISOString(), ...row })}\n`);
+};
 
 const roundAPlan = (c: CutoffKey, door: string) => {
   const banks = banksOf(c);
@@ -429,12 +588,15 @@ export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => 
 
   for (const a of apriori) famsOf(configAtRef(c, a.ref));
 
-  const planned =
-    P.census.length +
-    sliceItems.length +
-    diagFams.reduce((a, d) => a + d.fams.reduce((x, f) => x + f.draws.length, 0), 0) +
-    (apriori.length + P.subs.length) * DRAWS_PER_P1_CENTRE;
-  const plannedHours = (planned / sz.rates.roundA + sz.jobOverheadSeconds) / 3600;
+  const diagEvals = diagFams.reduce((a, d) => a + d.fams.reduce((x, f) => x + f.draws.length, 0), 0);
+  const p1Bound = (apriori.length + P.subs.length) * DRAWS_PER_P1_CENTRE;
+  const planned = P.census.length + sliceItems.length + diagEvals + p1Bound;
+  const plannedHours = plannedHoursOf(
+    sz,
+    cutoffs[c].door,
+    { nominal: P.census.length, p1: p1Bound },
+    { sliceDetail: sliceItems.length ? 1 : 0, sliceDiagnostics: diagEvals ? 1 : 0 }
+  );
 
   return withSd4Job({
     stage: 'A',
@@ -453,7 +615,8 @@ export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => 
     symbols: subsetByName(door).symbols,
     planned,
     plannedHours,
-    diskBytes: planned * 2048,
+    diskBytes: planned * ARCHIVE_BYTES_PER_EVAL + datasetBytesOf(cutoffs[c].door),
+    dropDataset: roundOptions.dropDatasets,
     body: async (lab) => {
       const t0 = Date.now();
       const timing: Record<string, { n: number; ms: number }> = {};
@@ -574,6 +737,7 @@ export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => 
           stats: selectStatsOf(e.x.key, recByKey.get(e.x.key)!, p1Fams[i]!, recs)
         };
       });
+      const tSeal = Date.now();
       const record = {
         study: 'MSD1-SD04',
         protocol: `${PROTOCOL_ID} ${PROTOCOL_VERSION}`,
@@ -594,11 +758,21 @@ export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => 
         sliceDiagnostics,
         requested: { fresh: lab.fresh, hits: lab.hits, planned },
         timing,
+        plannedHours,
         bodySeconds: (Date.now() - t0) / 1000,
         finished: new Date().toISOString()
       };
 
       seal(file, record, stage);
+      appendJobTiming({
+        cutoff: c,
+        round: 'A',
+        superset: door,
+        job: jobNameOf(c, 'A', fileNameOf(door)),
+        timing,
+        plannedHours
+      });
+      log(`${stage}: sealed (record ${((Date.now() - tSeal) / 1000).toFixed(1)} s)`);
       return record;
     }
   });
@@ -738,6 +912,8 @@ const p2Of = async (
   });
 };
 
+// the largest round-B P1 call (≈ 128 centres × 257); a whole door's remainder can reach 4,375 × 257 ≈ 1.12M items
+export const P1_CHUNK_ITEMS = 32_896;
 export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => {
   const file = recordFile(c, 'B', door);
   const stage = `B ${c} ${door}`;
@@ -754,9 +930,10 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
   const todo = (plan.remainder[door] ?? []).map((x) => ({ x: configOf(c, x.key), strata: x.strata }));
   const fams = todo.map((e) => selectFamilies(e.x.members, c));
   const subs = doorSubsets(door);
-  const planned =
-    fams.reduce((s, f) => s + 1 + f.reduce((x, y) => x + y.draws.length, 0), 0) +
-    subs.length * (1 + sz.runnerUps) * P2_PER_CENTRE;
+  const p1Planned = fams.reduce((s, f) => s + 1 + f.reduce((x, y) => x + y.draws.length, 0), 0);
+  const p2Planned = subs.length * (1 + sz.runnerUps) * P2_PER_CENTRE;
+  const planned = p1Planned + p2Planned;
+  const plannedHours = plannedHoursOf(sz, cutoffs[c].door, { p1: p1Planned, p2: p2Planned });
 
   return withSd4Job({
     stage: 'B',
@@ -773,16 +950,32 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
     door: cutoffs[c].door,
     symbols: subsetByName(door).symbols,
     planned,
-    plannedHours: (planned / sz.rates.roundB + sz.jobOverheadSeconds) / 3600,
-    diskBytes: planned * 2048,
+    plannedHours,
+    diskBytes: planned * ARCHIVE_BYTES_PER_EVAL + datasetBytesOf(cutoffs[c].door),
+    dropDataset: roundOptions.dropDatasets,
     body: async (lab) => {
       const t0 = Date.now();
+      const timing: Record<string, { n: number; ms: number }> = {};
+      const timed = async <T>(k: string, n: number, f: () => Promise<T>) => {
+        const t = Date.now();
+        const out = await f();
+
+        timing[k] = { n, ms: Date.now() - t };
+        return out;
+      };
       // 1. the P1 remainder (the centre re-requested: identity with the census, then the 2 × 128 draws)
       const items = todo.flatMap((e, i) => [
         { pool: poolCandidate(e.x.members), options: BASE, risk: true as const },
         ...p1Items(fams[i]!)
       ]);
-      const recs = items.length ? await evalP(lab, items, `P1 ${c}`) : [];
+      // chunked in canonical order (A2, review finding 4): at most P1_CHUNK_ITEMS items per call; identical records
+      const recs: PRec[] = [];
+
+      if (items.length)
+        await timed('p1', items.length, async () => {
+          for (let k = 0; k < items.length; k += P1_CHUNK_ITEMS)
+            for (const r of await evalP(lab, items.slice(k, k + P1_CHUNK_ITEMS), `P1 ${c} [${k}]`)) recs.push(r);
+        });
       let at = 0;
       const p1 = todo.map((e, i) => {
         const centre = recs[at++]!;
@@ -819,7 +1012,7 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
           censusNet: rowOf.get(o[0]!.key)![C.net] as number
         };
       });
-      const p2 = await p2Of(lab, c, first, `P2 band-choice ${c}`);
+      const p2 = await timed('p2', first.length * P2_PER_CENTRE, () => p2Of(lab, c, first, `P2 band-choice ${c}`));
       const runners = sz.runnerUps
         ? p2
             .filter((e) => !e.qualified)
@@ -835,7 +1028,12 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
             })
         : [];
 
-      p2.push(...(await p2Of(lab, c, runners, `P2 runner-up ${c}`)));
+      if (runners.length)
+        p2.push(
+          ...(await timed('p2RunnerUps', runners.length * P2_PER_CENTRE, () =>
+            p2Of(lab, c, runners, `P2 runner-up ${c}`)
+          ))
+        );
 
       const record = {
         study: 'MSD1-SD04',
@@ -852,11 +1050,21 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
         bandChoice,
         p2,
         requested: { fresh: lab.fresh, hits: lab.hits, planned },
+        timing,
+        plannedHours,
         bodySeconds: (Date.now() - t0) / 1000,
         finished: new Date().toISOString()
       };
 
       seal(file, record, stage);
+      appendJobTiming({
+        cutoff: c,
+        round: 'B',
+        superset: door,
+        job: jobNameOf(c, 'B', fileNameOf(door)),
+        timing,
+        plannedHours
+      });
       return record;
     }
   });
@@ -962,6 +1170,7 @@ export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => 
   const a = readA(c, door);
   const rowOf = new Map(a.census.rows.map((r) => [r[C.key] as string, r]));
   const planned = todo.length * P2_PER_CENTRE;
+  const plannedHours = plannedHoursOf(sz, cutoffs[c].door, { p2: planned });
 
   return withSd4Job({
     stage: 'C',
@@ -971,10 +1180,12 @@ export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => 
     door: cutoffs[c].door,
     symbols: subsetByName(door).symbols,
     planned,
-    plannedHours: (planned / sz.rates.roundC + sz.jobOverheadSeconds) / 3600,
-    diskBytes: planned * 2048,
+    plannedHours,
+    diskBytes: planned * ARCHIVE_BYTES_PER_EVAL + datasetBytesOf(cutoffs[c].door),
+    dropDataset: roundOptions.dropDatasets,
     body: async (lab) => {
       const t0 = Date.now();
+      const tP2 = Date.now();
       const p2 = await p2Of(
         lab,
         c,
@@ -986,6 +1197,7 @@ export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => 
         })),
         `P2 ${c}`
       );
+      const timing = { p2: { n: planned, ms: Date.now() - tP2 } };
       const record = {
         study: 'MSD1-SD04',
         protocol: `${PROTOCOL_ID} ${PROTOCOL_VERSION}`,
@@ -998,11 +1210,21 @@ export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => 
         planC: { file: rel(planFile(c, 'C')), sha256: sha256File(planFile(c, 'C')) },
         p2,
         requested: { fresh: lab.fresh, hits: lab.hits, planned },
+        timing,
+        plannedHours,
         bodySeconds: (Date.now() - t0) / 1000,
         finished: new Date().toISOString()
       };
 
       seal(file, record, stage);
+      appendJobTiming({
+        cutoff: c,
+        round: 'C',
+        superset: door,
+        job: jobNameOf(c, 'C', fileNameOf(door)),
+        timing,
+        plannedHours
+      });
       return record;
     }
   });
@@ -1182,11 +1404,25 @@ export const pendingDoors = (c: CutoffKey, round: Round) => {
     .filter((d) => !fs.existsSync(recordFile(c, round, d)));
 };
 
-export const runRound = async (c: CutoffKey, round: Round, o: { resume: boolean; limit?: number }) => {
+// the drift check reprojects the campaign every CHECK_EVERY jobs and after the round; a `false` answer stops the round
+// between jobs
+export const CHECK_EVERY = 25;
+export const runRound = async (
+  c: CutoffKey,
+  round: Round,
+  o: {
+    resume: boolean;
+    limit?: number;
+    dropDatasets?: boolean;
+    check?: (where: { cutoff: CutoffKey; round: Round; done: number; of: number }) => boolean;
+  }
+) => {
   const todo = pendingDoors(c, round).slice(0, o.limit ?? Infinity);
   const run = round === 'A' ? runRoundA : round === 'B' ? runRoundB : runRoundC;
   let n = 0;
+  let stopped = false;
 
+  roundOptions.dropDatasets = o.dropDatasets ?? false;
   for (const door of todo) {
     const job = jobNameOf(c, round, fileNameOf(door));
     const exists = fs.existsSync(path.join(resultsDir, 'jobs', job, 'job.json'));
@@ -1194,15 +1430,22 @@ export const runRound = async (c: CutoffKey, round: Round, o: { resume: boolean;
     if (exists && !o.resume) throw new Error(`${job} exists without a sealed record: rerun with --resume`);
     await run(c, door, exists);
     n++;
+    if (round !== 'A') dropACache(); // A2 (review finding 6): one door's round-A record per job, never the whole round
     if (global.gc) global.gc();
-    if (n % 25 === 0) {
+    if (n % CHECK_EVERY === 0) {
       const u = usage();
 
       log(`${c} ${round}: ${n}/${todo.length} doors; ledger ${u.gpuJobHours.toFixed(3)} h, ${u.requested} requested`);
+      if (o.check && n < todo.length && !o.check({ cutoff: c, round, done: n, of: todo.length })) {
+        stopped = true;
+        break;
+      }
     }
   }
-  log(`${c} ${round}: ${n} doors done; ${pendingDoors(c, round).length} pending`);
-  return n;
+  log(
+    `${c} ${round}: ${n} doors done; ${pendingDoors(c, round).length} pending${stopped ? ' (STOPPED by the drift check)' : ''}`
+  );
+  return { n, stopped };
 };
 
 export const gateChargeOf = () => GATE_CHARGE;

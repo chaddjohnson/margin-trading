@@ -9,8 +9,13 @@
 //   code-amendment --id A<n> --why <text>           a sealed code amendment (AMENDMENTS.md)
 //   pilot <negative|pilot-D19|pilot-D24|pilot-D19-rerun|pilot-D19-stop>
 //   size                                            the frozen sizing decision (no evaluation)
-//   reproject --cutoff C                            actual use + the remaining worst case (exit 3 beyond the plan bounds)
-//   round --cutoff C --round A|B|C [--resume] [--limit n]   one job per pending superset door, in canonical order
+//   reproject --cutoff C [--round R] [--note t]     AM3: actual use + the remaining forecast at max(1.25, drift) + 1 %
+//                                                   (results/plan/reprojections.jsonl; exit 3 beyond the plan bounds)
+//   round --cutoff C --round A|B|C [--resume] [--limit n] [--drop-datasets]   one job per pending superset door, in
+//                                                   canonical order; AM3 reprojects every 25 jobs and after the round
+//                                                   (exit 3: stopped between jobs, the plan bounds would be exceeded)
+//   freeze-am3 | pilot-am3 timing --door D | size-am3   the AM3 amendment chain link, the supplemental timing
+//                                                   confirmation and the amended sizing decision (PROTOCOL-1.1.0.md)
 //   plan-b --cutoff C | plan-c --cutoff C | select --cutoff C   (no evaluation)
 // There is no validation command: SD04 never opens 2025-01-01 or later.
 import fs from 'node:fs';
@@ -29,8 +34,12 @@ import {
   PROTOCOL_VERSION,
   type Round,
   SYMBOLS,
+  type DoorName,
   cutoffKeys,
   freezeFile,
+  freezeAm3File,
+  sizingAm3File,
+  sizingFile,
   repoRoot,
   sd03Dir,
   sd04Dir
@@ -47,10 +56,10 @@ import {
   runPlanC,
   runRound,
   runSelect,
-  sizingFile,
   studyDocs
 } from './stages.ts';
-import { reproject, runPilot, runSize } from './pilot.ts';
+import { runPilot, runSize } from './pilot.ts';
+import { freezeAm3, reprojectAm3, runSizeAm3, runTimingPilot } from './am3.ts';
 import {
   branchName,
   codeDigest,
@@ -185,7 +194,11 @@ const codeAmendment = () => {
 
 const status = () => {
   const u = usage();
-  const sizing = fs.existsSync(sizingFile) ? readJson<{ decision: unknown; plan: unknown }>(sizingFile) : null;
+  const sizing = fs.existsSync(sizingAm3File)
+    ? readJson<{ decision: unknown; plan: unknown }>(sizingAm3File)
+    : fs.existsSync(sizingFile)
+      ? readJson<{ decision: unknown; plan: unknown }>(sizingFile)
+      : null;
   const rounds: Record<string, Record<string, number>> = {};
 
   for (const c of cutoffKeys)
@@ -202,7 +215,14 @@ const status = () => {
         usage: u,
         ceilings: { evaluations: CEILING_EVALUATIONS, gpuJobHours: CEILING_GPU_JOB_HOURS },
         planBounds: { evaluations: PLAN_EVALUATIONS, gpuJobHours: PLAN_GPU_JOB_HOURS },
-        sizing: sizing ? { decision: sizing.decision, plan: sizing.plan } : null,
+        sizing: sizing
+          ? {
+              file: fs.existsSync(sizingAm3File) ? 'sizing-AM3.json' : 'sizing.json',
+              decision: sizing.decision,
+              plan: sizing.plan
+            }
+          : null,
+        am3Frozen: fs.existsSync(freezeAm3File),
         pendingDoors: rounds,
         seals: verifySeals()
       },
@@ -240,12 +260,50 @@ const main = async () => {
       const r = opt('round') as Round;
 
       if (!['A', 'B', 'C'].includes(r)) throw new Error('--round A|B|C');
-      await runRound(cutoff(), r, { resume: flag('resume'), ...(opt('limit') ? { limit: Number(opt('limit')) } : {}) });
+      const out = await runRound(cutoff(), r, {
+        resume: flag('resume'),
+        dropDatasets: flag('drop-datasets'),
+        ...(opt('limit') ? { limit: Number(opt('limit')) } : {}),
+        check: (w) =>
+          reprojectAm3({ cutoff: w.cutoff, round: w.round, note: `drift check after ${w.done}/${w.of} jobs` }).fits
+      });
+
+      if (out.stopped) process.exitCode = 3;
+      else if (
+        !reprojectAm3({ cutoff: cutoff(), round: r, note: `after round ${r} (${out.n} jobs this process)` }).fits
+      )
+        process.exitCode = 3;
       return;
     }
-    case 'reproject':
-      reproject(cutoff());
+    case 'reproject': {
+      const p = reprojectAm3({
+        cutoff: cutoff(),
+        ...(opt('round') ? { round: opt('round')! } : {}),
+        ...(opt('note') ? { note: opt('note')! } : {})
+      });
+
+      console.log(JSON.stringify({ projected: p.projected, drift: p.drift, multipliers: p.multipliers, fits: p.fits }));
+      if (!p.fits) process.exitCode = 3;
       return;
+    }
+    case 'freeze-am3':
+      freezeAm3();
+      return;
+    case 'pilot-am3': {
+      if (args[1] !== 'timing') throw new Error('pilot-am3 timing --door D19|D21|D23|D24');
+
+      const d = opt('door') as DoorName;
+
+      if (!['D19', 'D21', 'D23', 'D24'].includes(d)) throw new Error('--door D19|D21|D23|D24');
+      await runTimingPilot(d);
+      return;
+    }
+    case 'size-am3': {
+      const r = runSizeAm3();
+
+      console.log(JSON.stringify({ decision: r.decision, requested: r.requested, scenarios: r.scenarios }, null, 1));
+      return;
+    }
     case 'plan-b':
       runPlanB(cutoff());
       return;
@@ -257,7 +315,7 @@ const main = async () => {
       return;
     default:
       throw new Error(
-        `unknown command ${cmd} (plan | status | verify | freeze | code-amendment | pilot | size | reproject | round | plan-b | plan-c | select)`
+        `unknown command ${cmd} (plan | status | verify | freeze | code-amendment | pilot | size | reproject | round | plan-b | plan-c | select | freeze-am3 | pilot-am3 | size-am3)`
       );
   }
 };

@@ -22,11 +22,12 @@ export { DOOR_END, doorPinsFile };
 export const doorNameOf = (door: DoorName, symbols: readonly string[]) => `SD04-${door}-${admit(symbols).join('_')}`;
 
 const symDoors = new Map<string, SymDoor>();
-const symDoorOf = async (sym: Sym, door: DoorName): Promise<SymDoor> => {
+const symDoorOf = async (sym: Sym, door: DoorName, parsed: string[] = []): Promise<SymDoor> => {
   const k = `${sym}|${door}`;
   let x = symDoors.get(k);
 
   if (!x) {
+    parsed.push(sym);
     const spec = doorSpecOf(sym, door); // refuses a door past 2024-12-31 before any byte is read
 
     if (spec.last > LAST_ALLOWED) throw new Error(`${sym} ${door}: past ${LAST_ALLOWED}`);
@@ -52,13 +53,14 @@ export const openSd04Door = async (
   door: DoorName,
   symbols: readonly string[],
   purpose: string
-): Promise<{ door: PoolDoor; pin: string }> => {
+): Promise<{ door: PoolDoor; pin: string; parsed: string[] }> => {
   if (!DOORS.includes(door)) throw new Error(`${door}: SD04 opens only D19, D21, D23 and D24`);
 
   const syms = admit(symbols);
   const parts: SymDoor[] = [];
+  const parsed: string[] = []; // the symbol-doors parsed by this opening (the rest were memoized in this process)
 
-  for (const s of syms) parts.push(await symDoorOf(s, door));
+  for (const s of syms) parts.push(await symDoorOf(s, door, parsed));
 
   const d = poolDoorOf(doorNameOf(door, syms), parts, parts[0]!.history[0]!.date, DOOR_END[door]);
 
@@ -71,7 +73,7 @@ export const openSd04Door = async (
     doorLog,
     `${JSON.stringify({ t: new Date().toISOString(), door, name: d.name, symbols: syms, to: d.to, sessions: d.sessions, pin, purpose })}\n`
   );
-  return { door: d, pin };
+  return { door: d, pin, parsed };
 };
 
 export const doorPinsSha = () => sha256File(doorPinsFile);
