@@ -2,24 +2,36 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE (in progress)
 
-- **Updated:** 2026-12-12T21:24:09Z (clock, UTC). **Stage: AM4 preparation** (documents, code amendment A3, AM4 freeze, sizing-AM4),
-  nothing launched yet. No SD04 unit running (verified 2026-12-12T21:24:09Z).
-- **Brief:** owner upload `a3188798-D1_Multi_Security_Study_Prompt_SD04_AM4_Continuation.md`, 13,799 bytes, 50 newline-terminated
-  lines, sha256 `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`, read in full to §5 "Stop at Gate D3";
-  copy `security-discovery04/brief/CONTINUATION_AM4.md`. Owner words: "I’m not concerned about the time. Please proceed with
+- **Updated:** 2026-12-12T21:37:42Z (clock, UTC). **Stage: AM4 sealed, GO; next = campaign tooling** (controller `campaign.sh`, `recon.ts`
+  R1a/R1b/R2 checkpoints, analysis/export/ranking core + fixtures), then the tooling gates, then the campaign launch. No SD04
+  unit running.
+- **Brief:** owner upload `a3188798-D1_Multi_Security_Study_Prompt_SD04_AM4_Continuation.md`, 13,799 bytes, 50 lines, sha256
+  `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`, read in full to §5 "Stop at Gate D3"; copy
+  `security-discovery04/brief/CONTINUATION_AM4.md`. Owner words: "I’m not concerned about the time. Please proceed with
   creating and providing a downloadable prompt for Claude." AM4 = A1 modified: planning bound **53.0 GPU-job h** (hard 55 h,
-  36 M / 40 M unchanged); recompute `sizing-AM4.json` from the same sealed AM3 timing inputs (expected 40.439 / 45.695 /
-  binding 50.508 h, 32,945,057 requested); finish controller + analysis tools (fixture-tested) and the real-data risk
-  reconciliation checkpoints; then the full campaign C19 → C21 → C23 → C24 without routine approval; stop at Gate D3.
-- **Start state (verified):** branch `research/multi-security-d1-pool`, HEAD `e8a3af9d` = origin; working tree clean except
-  the five unrelated untracked dirs (never staged); SD04 ledger 23 sessions, 144,491 requested, 0.1645 GPU-job h; seals SD04
-  16/16, SD03 458/458; previous ZIPs `118d7e13…` (original STOP) and `0baf14e5…` (O1/AM3 STOP) preserved.
-- **Plan (in order):** AM4 section + `PROTOCOL-1.2.0.md` + code A3 (`PLAN_GPU_JOB_HOURS` 53, AM4 chain link `verifyAm4`,
-  `freeze-am4`, `size-am4`, sizing-AM4 reader, campaign guards on every stage incl. resume/reproject) → tests → commit →
-  `SD4 code-amendment --id A3` → commit → `SD4 freeze-am4` → commit → `SD4 size-am4` → commit → independent sizing check →
-  tools (controller `campaign.sh`, `recon.ts` reconciliation checkpoints, analysis core + fixtures) → gates → launch.
-- **Do-not-rerun:** every sealed SD04 record (pilot, AM3 timing, `size`, `size-am3`, freezes, A1/A2); never edit PROTOCOL.md
-  1.0.0 or PROTOCOL-1.1.0.md.
+  36 M / 40 M unchanged); full campaign C19 → C21 → C23 → C24 without routine approval; stop at Gate D3.
+- **Authority (sealed/committed):**
+
+  | item | commit | sha256 |
+  |---|---|---|
+  | AM4 + PROTOCOL-1.2.0.md + code A3 + tests | `5e0daf21` | PROTOCOL-1.2.0 `83d88f33038b952c…` |
+  | code amendment A3 (`600c3579` → `c7cb2a5c…`) | `4012937f` | `results/amendments/A3.json` `ab1846e3…` |
+  | AM4 freeze | `f58b5bc2` | `results/protocol-freeze-AM4.json` `397f71082d879e0a…` |
+  | AM4 sizing **GO** | `2b739199` | `results/plan/sizing-AM4.json` `87048b793337f951…` |
+
+  sizing-AM4: expected 40.439 h, evaluation × 1.25 45.695 h, **binding 50.508 h ≤ 53.0** (margin 2.49 h; 4.49 h to 55 h),
+  requested 32,945,057 ≤ 36 M; inputs/measurements/model/counts/spend identical to sizing-AM3 (ledger `3135f88c…`
+  unchanged). Independent check `evidence/am4/sizing-independent.json`: 90/90 OK (`sizing_check.py --record AM4`).
+- **Gates passed at A3 (pre-freeze):** SD04 tests am3+am4 36/36, sd04+reporting 32/32, policy 11/11, tsc 0, eslint 0,
+  preflight PASS (5.0.0 continuation), acceptance VERIFIED (gb14 `3bdfc8bd…`).
+- **Campaign order (PROTOCOL-1.2.0 §7):** per cutoff: A `--limit 1` → R1a (C21: + R2) → A rest → zstd → (C21+: replay-all of
+  the previous fold) → plan-b → B `--limit 1` until R1b subjects → R1b → B rest → zstd → plan-c → C → zstd → select →
+  reproject (exit 3 stop); commit after each step. Then chains, C24 export replays, analysis, reports, Gate D3.
+- **Spend:** 23 sessions, 144,491 requested, 0.1645 GPU-job h (unchanged). Free disk ≈ 234 GiB.
+- **Do-not-rerun:** every sealed SD04 record (pilot, AM3 timing, size, size-am3, size-am4, freezes incl. AM4, A1/A2/A3);
+  never edit PROTOCOL.md 1.0.0, PROTOCOL-1.1.0.md or PROTOCOL-1.2.0.md; AMENDMENTS.md append-only below its living head
+  paragraph. Do not edit `src/multi-security-d1-pool-sd04/*` or the study docs while the campaign runs (the dirty-code
+  guard fails the next job); commit any AMENDMENTS append immediately.
 
 ## Top screen (SD04 O1 continuation, AM3 — full exhaustive progressive screening) — INCOMPLETE: STOPPED at the AM3 sizing gate for owner review (binding 50.51 h > 49.5 h)
 

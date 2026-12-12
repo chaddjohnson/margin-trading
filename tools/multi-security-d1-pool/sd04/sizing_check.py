@@ -6,7 +6,13 @@
 # requested total and the decision under PROTOCOL-1.1.0.md §4, and compares each with the sealed values (|Δ| ≤ 1e-9
 # relative). It then quantifies alternatives for the owner — computed, NEVER applied (each needs the owner's approval).
 #
-#   python3 -I tools/multi-security-d1-pool/sd04/sizing_check.py <security-discovery04 dir> [--out <json>]
+#   python3 -I tools/multi-security-d1-pool/sd04/sizing_check.py <security-discovery04 dir> [--record AM3|AM4] [--out <json>]
+#
+# --record AM4 (PROTOCOL-1.2.0.md §3.5): the same independent recomputation compared with results/plan/sizing-AM4.json
+# under the AM4 planning bound 53.0 h (hard 55 h, 36 M / 40 M unchanged), plus: every input's sha256 against the hashes
+# pinned in sizing-AM3.json, the AM4 record's model, measurements, counts and totals equal to the AM3 record's, and its
+# margins. The owner alternatives of the AM3 STOP are not recomputed in this mode (the owner decided AM4).
+import hashlib
 import json
 import math
 import sys
@@ -14,11 +20,14 @@ from pathlib import Path
 
 base = Path(sys.argv[1])
 out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else None
+RECORD = sys.argv[sys.argv.index('--record') + 1] if '--record' in sys.argv else 'AM3'
+if RECORD not in ('AM3', 'AM4'):
+    sys.exit('--record AM3|AM4')
 R = base / 'results'
-sizing = json.loads((R / 'plan' / 'sizing-AM3.json').read_text())
+sizing = json.loads((R / 'plan' / f'sizing-{RECORD}.json').read_text())
 DOORS = ['D19', 'D21', 'D23', 'D24']
 CUT = {'C19': 'D19', 'C21': 'D21', 'C23': 'D23', 'C24': 'D24'}
-PLAN_H, PLAN_N, HARD_H, HARD_N = 49.5, 36_000_000, 55.0, 40_000_000
+PLAN_H, PLAN_N, HARD_H, HARD_N = (49.5 if RECORD == 'AM3' else 53.0), 36_000_000, 55.0, 40_000_000
 MUL, ALLOW = 1.25, 0.01
 GATE = 29
 JOBS_PER_ROUND = 462
@@ -174,6 +183,31 @@ for c in CUT:
     checks.append({'check': f'{c} jobs = 3 × 462; gates = jobs × 29', 'independent': [3 * 462, 3 * 462 * GATE], 'sealed': [n['jobs'], n['gateCharges']], 'ok': n['jobs'] == 1386 and n['gateCharges'] == 1386 * GATE})
 checks.append({'check': 'C24 census = 51 + 1,181 + 16,391 + 151,491 + 978,985', 'independent': 51 + 1181 + 16391 + 151491 + 978985, 'sealed': counts['C24']['census'], 'ok': counts['C24']['census'] == 51 + 1181 + 16391 + 151491 + 978985})
 
+# AM4 only: the same sealed inputs and identical model as the AM3 record; the AM4 identity and margins
+if RECORD == 'AM4':
+    am3 = json.loads((R / 'plan' / 'sizing-AM3.json').read_text())
+    repo = base.parents[2]
+    for x in am3['inputs']['originalPilot'] + am3['inputs']['timing']:
+        h = hashlib.sha256((repo / x['file']).read_bytes()).hexdigest()
+        checks.append({'check': f"input sha256 {x['file'].split('/')[-1]} = AM3 pin", 'independent': h, 'sealed': x['sha256'], 'ok': h == x['sha256']})
+    hl = hashlib.sha256((R / 'ledger.jsonl').read_bytes()).hexdigest()
+    checks.append({'check': 'ledger sha256 = the AM4 record input', 'independent': hl, 'sealed': sizing['inputs']['ledger']['sha256'], 'ok': hl == sizing['inputs']['ledger']['sha256']})
+    for k in ('measurements', 'model', 'counts', 'worstCaseRequestedBeforeAllowance', 'requested', 'scenarios'):
+        same = json.dumps(sizing[k], sort_keys=True) == json.dumps(am3[k], sort_keys=True)
+        checks.append({'check': f'AM4 {k} = AM3 {k}', 'independent': same, 'sealed': True, 'ok': same})
+    checks.append({'check': 'AM4 identity (amendment, plan bounds, ceilings)', 'independent': [sizing.get('amendment'), sizing.get('planBounds'), sizing.get('ceilings')],
+                   'sealed': ['AM4', {'evaluations': PLAN_N, 'gpuJobHours': 53}, {'evaluations': HARD_N, 'gpuJobHours': 55}],
+                   'ok': sizing.get('amendment') == 'AM4' and sizing.get('planBounds') == {'evaluations': PLAN_N, 'gpuJobHours': 53} and sizing.get('ceilings') == {'evaluations': HARD_N, 'gpuJobHours': 55}})
+    fz = R / 'protocol-freeze-AM4.json'
+    hf = hashlib.sha256(fz.read_bytes()).hexdigest()
+    checks.append({'check': 'freeze = sha256(protocol-freeze-AM4.json)', 'independent': hf, 'sealed': sizing.get('freeze'), 'ok': hf == sizing.get('freeze')})
+    bb = base_p['scenarios']['binding']['totalHours']
+    cmp('margin binding → planning bound (h)', PLAN_H - bb, sizing['margins']['bindingToPlanBoundHours'])
+    cmp('margin binding → hard ceiling (h)', HARD_H - bb, sizing['margins']['bindingToHardCeilingHours'])
+    cmp('margin requested → planning bound', PLAN_N - base_p['requested'], sizing['margins']['requestedToPlanBound'])
+    for k, v in (('plan', 'A' if base_p['decision'] == 'GO' else None), ('runnerUps', 1 if base_p['decision'] == 'GO' else 0), ('diagnosticDraws', 256 if base_p['decision'] == 'GO' else 0)):
+        checks.append({'check': f'AM4 {k}', 'independent': v, 'sealed': sizing.get(k), 'ok': v == sizing.get(k)})
+
 # ----- what drives the binding total (expected-model seconds, before multipliers) -----
 drivers = {}
 for c, d in CUT.items():
@@ -186,7 +220,7 @@ for c, d in CUT.items():
 p2_detail = {d: {'max': max(rates[f'p2 {d}']), 'argmax': rate_src[f'p2 {d}'][rates[f'p2 {d}'].index(max(rates[f'p2 {d}']))],
                  'batchedMax': max(r for r, s in zip(rates[f'p2 {d}'], rate_src[f'p2 {d}']) if not s.endswith('p2RunnerUp'))} for d in DOORS}
 
-# ----- alternatives (computed, NOT applied; every one needs the owner's explicit approval) -----
+# ----- alternatives (computed, NOT applied; every one needs the owner's explicit approval; AM3 mode only) -----
 alts = {}
 b = base_p['scenarios']['binding']['totalHours']
 alts['A1 planning bound raised (hard 55 h / 40 M unchanged)'] = {
@@ -227,10 +261,14 @@ ov_b = base_p['scenarios']['binding']['overheadHours'] * (1 + ALLOW)
 alts['A5 per-job overhead reduction needed (engineering; GPU enforcement change → acceptance STALE → parity checklist)'] = {
     'overshootHours': need, 'bindingOverheadHours': ov_b, 'requiredOverheadReductionShare': need / ov_b,
     'note': 'e.g. one gate per round process instead of per job, or a cached superset dataset: new GPU capability engineering, out of SD04 scope'}
+if RECORD == 'AM4':
+    alts = {}
 
 res = {
-    'purpose': 'diagnostic: independent recomputation of results/plan/sizing-AM3.json (no evaluation, no market data)',
-    'inputs': {p.name: p.stat().st_size for p in [R / 'plan' / 'sizing-AM3.json', R / 'ledger.jsonl'] + [R / 'pilot-am3' / f'timing-{d}.json' for d in DOORS] + [R / 'pilot' / f'pilot-{d}.json' for d in ('D19', 'D24')]},
+    'purpose': f'diagnostic: independent recomputation of results/plan/sizing-{RECORD}.json (no evaluation, no market data)',
+    'record': RECORD,
+    'planningBoundHours': PLAN_H,
+    'inputs': {p.name: p.stat().st_size for p in [R / 'plan' / f'sizing-{RECORD}.json', R / 'ledger.jsonl'] + [R / 'pilot-am3' / f'timing-{d}.json' for d in DOORS] + [R / 'pilot' / f'pilot-{d}.json' for d in ('D19', 'D24')]},
     'allOk': all(c['ok'] for c in checks),
     'checks': checks,
     'independent': base_p,
