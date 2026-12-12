@@ -39,6 +39,9 @@
   988,536 bytes, sha256 `0baf14e508dccf4119a897933f24c72030dca6010dae3aee3445d9e208fea57a`, built from `aed76110`, 158 files
   (manifest verified on three fresh extractions; `continuation-o1/DELIVERY.md`). The original ZIP `118d7e13…` (766,833
   bytes) is preserved unchanged. Push: see the line below (verified with `git ls-remote`).
+- **Pushed:** `8fa5274b` (ZIP + delivery record; deliverables `aed76110`) to `origin/research/multi-security-d1-pool`,
+  verified 2026-12-12T20:04:38Z with `git ls-remote` (remote = local `8fa5274ba3c39ce5…`); this checkpoint line is a later commit on the same
+  branch. `main` was not touched (no merge, no force-push).
 - **Brief:** owner upload `4efe8d6b-D1_Multi_Security_Study_Prompt_SD04_O1_Continuation.md`, 29,717 bytes, sha256
   `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`, read in full through §7; copy
   `security-discovery04/brief/CONTINUATION_O1_AM3.md`.
