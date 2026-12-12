@@ -35,8 +35,10 @@
   - `sizing_check.py`, `am3_tables.py`, `timing_chain.sh`, `bundle_sd04_o1.sh`.
 
   Not built: the campaign controller and the analysis/export/ranking tools.
-- **Delivery:** continuation ZIP `security-discovery04/bundle/multi-security-d1-pool-sd04-continuation-o1-handoff.zip`;
-  identity recorded in `continuation-o1/DELIVERY.md` after the build. The original ZIP `118d7e13…` is preserved.
+- **Delivery:** continuation ZIP `security-discovery04/bundle/multi-security-d1-pool-sd04-continuation-o1-handoff.zip`,
+  988,536 bytes, sha256 `0baf14e508dccf4119a897933f24c72030dca6010dae3aee3445d9e208fea57a`, built from `aed76110`, 158 files
+  (manifest verified on three fresh extractions; `continuation-o1/DELIVERY.md`). The original ZIP `118d7e13…` (766,833
+  bytes) is preserved unchanged. Push: see the line below (verified with `git ls-remote`).
 - **Brief:** owner upload `4efe8d6b-D1_Multi_Security_Study_Prompt_SD04_O1_Continuation.md`, 29,717 bytes, sha256
   `b6f7ab012ffeb3fe58a68af1643afd0ab3e80336d17731766a53e07ec2e4736c`, read in full through §7; copy
   `security-discovery04/brief/CONTINUATION_O1_AM3.md`.
