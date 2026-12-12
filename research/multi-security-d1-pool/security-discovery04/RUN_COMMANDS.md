@@ -46,3 +46,26 @@ SD4 reproject --cutoff C
 ```
 
 As run (with times, units and job counts): appended below as the stages complete.
+
+## As run (2026-12-12, UTC)
+
+| Step | Command (repository root) | Unit / time | Outcome |
+|---|---|---|---|
+| Freeze | `SD4 freeze` | interactive, before 16:05Z | sealed `results/protocol-freeze.json` (`c9430f05…`), commit `e2f13d76` |
+| Pilot chain, 1st | `tools/multi-security-d1-pool/launch.sh sd04-pilot <abs log> -- /bin/bash <abs>/tools/multi-security-d1-pool/sd04/pilot_chain.sh` | `sd04-pilot.service`, 16:05:29Z → 16:07:34Z | negative, pilot-D19 (21.9 s), pilot-D24 (42.9 s), D19-rerun (12.8 s), D24-rerun (25.8 s) sealed; pilot-D19-stop failed closed (incident I1, AM1) |
+| Code amendment | commit `7b1a5544` (AM1: stop test in calls of 64, job `sd04-pilot-D19-stop-r2`), then `SD4 code-amendment --id A1 --why "…"` | interactive 16:09:46Z | `results/amendments/A1.json` (code `3d21400c…` → `c75e7e0d…`), commit `cb2f47c3` |
+| Pilot chain, 2nd | `tools/multi-security-d1-pool/launch.sh sd04-pilot2 <abs log> -- /bin/bash <abs>/tools/multi-security-d1-pool/sd04/pilot_chain.sh` (sealed steps skipped) | `sd04-pilot2.service`, 16:09:50Z → 16:10:18Z | pilot-D19-stop sealed (stopped at 192 fresh, duplicate refused, resumed identical); `size` → **STOP** |
+| Compression at close | `python3 -I tools/multi-security-d1-pool/sd04/jobzstd_sd04.py compress --repo $PWD --prefix sd04-pilot --actions research/multi-security-d1-pool/security-discovery04/storage/JOB_ACTIONS.jsonl --scratch $PWD/.cache/msd1-sd04-restore` | interactive | 6 archives zstd, verified, restore-tested |
+| Diagnostics (no evaluation) | `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --max-old-space-size=12288 --experimental-transform-types --disable-warning=ExperimentalWarning tools/multi-security-d1-pool/sd04/door_timing.ts`; `… tools/multi-security-d1-pool/sd04/options.ts`; `… tools/multi-security-d1-pool/sd04/listings.ts` | interactive | `analysis/door-timing.json`, `analysis/options.json`, POOL_BANKS.md, RANKINGS.md, `analysis/subsets.csv`, `analysis/pool-banks.json` |
+| Campaign | — | — | **not launched** (sizing STOP; owner decision S4-1 in `NEXT.md`) |
+
+The pilot chain's log and status file are `logs/pilot-chain.log` and `logs/pilot-status.jsonl` (git-ignored); committed
+copies: `evidence/pilot/pilot-chain.log.txt`, `evidence/pilot/pilot-status.jsonl`.
+
+## Verification and handoff
+
+- Final checks: the commands in `VERIFY.md` §2 (logs in `evidence/final/`).
+- Study checksums: `sha256sum -c CHECKSUMS.sha256` inside `security-discovery04/` (every committed study file except
+  `CHECKSUMS.sha256` and `bundle/`).
+- Handoff ZIP: `tools/multi-security-d1-pool/sd04/bundle_sd04.sh <empty scratch dir> <commit>`, then copy the ZIP into
+  `bundle/` (its manifest is verified on two fresh extractions; a third check after the copy).

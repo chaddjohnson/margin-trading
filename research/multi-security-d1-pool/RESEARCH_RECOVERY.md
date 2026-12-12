@@ -2,24 +2,34 @@
 
 ## Top screen (SD04 — exhaustive progressive shared-capital screening) — INCOMPLETE (sizing STOP, nothing running)
 
-- **Updated:** 2026-12-12T16:15:08Z (clock, UTC). **Status: INCOMPLETE — sizing decision STOP (brief §6/G4: the exact design does not
+- **Updated:** 2026-12-12T16:33:35Z (clock, UTC). **Status: INCOMPLETE — sizing decision STOP (brief §6/G4: the exact design does not
   fit; stop with quantified options). No campaign job will be launched.** Preparation `edf49df5`; protocol freeze
   `e2f13d76` (`results/protocol-freeze.json` sha256 `c9430f05…`; PROTOCOL `69983a64…`); AM1 / code amendment A1
   (`7b1a5544`, sealed `cb2f47c3`; `results/amendments/A1.json` `db9669ba90b45595…`; code digest now `c75e7e0d…`).
 - **Pilot COMPLETE** (units `sd04-pilot` 16:05:29Z → failed at pilot-D19-stop, incident I1; `sd04-pilot2` 16:09:50Z →
   16:10:18Z, PILOT-CHAIN COMPLETE). Sealed: pilot-negative (9/9 refusals), pilot-D19, pilot-D24 (superset identity 5/5
   each), pilot-D19-rerun and pilot-D24-rerun (identical), pilot-D19-stop (job `sd04-pilot-D19-stop-r2`: stopped after
-  192 fresh, duplicate launch refused JOB_EXISTS, resume 89 fresh + 192 hits, identical). Pilot spend: 7 jobs (+1 failed
-  stop test counted), ledger `results/ledger.jsonl`.
+  192 fresh, duplicate launch refused JOB_EXISTS, resume 89 fresh + 192 hits, identical). Pilot spend: 7 job sessions
+  (6 job names, the failed first stop test I1 included), ledger `results/ledger.jsonl`.
 - **Sizing:** `results/plan/sizing.json` sha256 `425f0a180c918546…`: **STOP** — Plan A 32.81 M / 114.8 h, B 31.19 M / 113.3 h,
   C 31.17 M / 113.2 h (plan bound 36 M AND 21.6 h). Per-job overhead (gate + door) 11.5–25 s × 5,544 jobs ≈ 28.7 h alone.
 - **Diagnostics (no evaluation, purpose diagnostic):** `tools/multi-security-d1-pool/sd04/options.ts` →
   `security-discovery04/analysis/options.json` (quantified options O1–O8); `door_timing.ts` → `analysis/door-timing.json`
   (5-symbol door parse 4.7 s D19 / 10.6 s D24 in a fresh process; ~0 s memoized). Both opened D19/D24 only (doors.jsonl).
 - **Nothing is running** (`systemctl --user list-units 'sd04*'` empty after 16:10:18Z).
-- **Next:** commit pilot/sizing/diagnostics → write NEXT.md (options, recommendation), SUMMARY/REPORT/VERIFY/
-  DATA_BOUNDARY_AUDIT/RANKINGS (not produced: no scores)/POOL_BANKS → ROADMAP + owner-decision record → final verify →
-  commit → push → partial handoff ZIP → final checkpoint. **Do not launch C19 round A** (sizing STOP; owner decision).
+- **Committed:** `629dd932` (pilot, sizing STOP, options, door timing, archives compressed: 6 pilot archives zstd,
+  restore-tested, `storage/JOB_ACTIONS.jsonl`). Live code digest `c75e7e0d…` (199 files) = A1 `to`; `verify` 9/9 seals.
+  Spend: 7 job sessions (6 names), 12,959 requested, 0.0387 GPU-job h, 0 CPU replays. Disk free 236 GiB.
+- **Deliverables written (to be committed in the next commit):** AMENDMENTS AM2 (STOP + D-a–D-d); POOL_BANKS.md,
+  RANKINGS.md (no ranking; the 1,023-subset enumeration), NEXT.md (options O1–O9/E2, recommendation **O6**, owner
+  decisions S4-1–S4-5, SD05/A05 table), SUMMARY.md, REPORT.md, DATA_BOUNDARY_AUDIT.md, VERIFY.md, RUN_COMMANDS (as run);
+  `analysis/{options,door-timing,pool-banks}.json`, `analysis/subsets.csv`; `evidence/pilot/` (log copies),
+  `evidence/final/` (final checks 16:30:51Z → 16:32:28Z: tests 32/32, tsc 0, eslint 0, preflight PASS, acceptance
+  VERIFIED, entrypoints [], seal-protect 0 differences, seals SD03 458/458 + SD04 9/9 (0444), digest `c75e7e0d…`);
+  ROADMAP (Gate D2 resolved; SD04 stopped; owner decision row 2026-12-12); tools `listings.ts`, `bundle_sd04.sh`.
+- **Next:** study CHECKSUMS.sha256 → commit → push (`git ls-remote` equal) → `bundle_sd04.sh <empty scratch> <commit>`
+  → copy ZIP to `security-discovery04/bundle/` → commit ZIP + delivery record → push → final checkpoint (COMPLETE as a
+  stopped assignment: INCOMPLETE SD04 campaign, owner review). **Do not launch any SD04 round.**
 - **E1/E2 errata audit COMPLETE (read-only):** helper `src/multi-security-d1-pool-sd04/reporting.ts` (msd1-occupancy@1.0.0,
   msd1-exits@1.0.0; tests 12/12); audit `tools/multi-security-d1-pool/sd04/errata_audit.ts` → `security-discovery04/errata/`
   (A04C 896/896 rows reconciled, cap exits 896/896 agree; SD03 241/241 reconciled, AM2 occupancy exact, nps rounding ≤ $1.72;
