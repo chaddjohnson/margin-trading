@@ -363,15 +363,23 @@ const repeatItems = (name: RepeatName) => {
   };
 };
 
+// The interruption test (code amendment A1): its items run in sequential calls of STOP_CHUNK so that the requested stop
+// takes effect between calls (a single call whose items all fit one batch completes despite a stop: the first,
+// uninterrupted run `sd04-pilot-D19-stop` of 2026-12-12, disclosed in AMENDMENTS.md); the test's job is
+// `sd04-pilot-D19-stop-r2`. Chunking changes no record (each record depends on its own candidate only).
+const STOP_CHUNK = 64;
+const jobOfRepeat = (name: RepeatName) => (name === 'pilot-D19-stop' ? 'sd04-pilot-D19-stop-r2' : `sd04-${name}`);
+
 const runRepeat = async (name: RepeatName, resume: boolean, stopAfter?: number) => {
   const g = officialGuards(`pilot ${name}`);
   const R = repeatItems(name);
+  const chunk = name === 'pilot-D19-stop' ? STOP_CHUNK : R.items.length;
 
   return withSd4Job({
     stage: 'pilot',
-    job: `sd04-${name}`,
+    job: jobOfRepeat(name),
     resume,
-    definition: { pilot: name, freeze: g.freezeSha256 },
+    definition: { pilot: name, freeze: g.freezeSha256, ...(chunk < R.items.length ? { chunk } : {}) },
     door: R.sp.door,
     symbols: subsetByName(R.sp.superset).symbols,
     planned: R.items.length,
@@ -379,16 +387,25 @@ const runRepeat = async (name: RepeatName, resume: boolean, stopAfter?: number) 
     diskBytes: R.items.length * 4096,
     ...(stopAfter !== undefined ? { stopAfterFresh: stopAfter } : {}),
     body: async (lab) => {
-      const r = await timedEval(lab as never, R.items, `pilot ${name}`);
+      const recs: PRec[] = [];
+      let ms = 0;
 
+      for (let i = 0; i < R.items.length; i += chunk) {
+        const r = await timedEval(lab as never, R.items.slice(i, i + chunk), `pilot ${name}`);
+
+        recs.push(...r.recs);
+        ms += r.ms;
+      }
       return {
         pilot: name,
+        job: jobOfRepeat(name),
         resumed: resume,
-        n: r.n,
+        n: R.items.length,
+        chunk,
         fresh: lab.fresh,
         hits: lab.hits,
-        ms: r.ms,
-        hashes: Object.fromEntries(R.keys.map((k, i) => [k, canonHash(r.recs[i])]))
+        ms,
+        hashes: Object.fromEntries(R.keys.map((k, i) => [k, canonHash(recs[i])]))
       };
     }
   });
