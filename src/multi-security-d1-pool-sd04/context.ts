@@ -44,11 +44,16 @@ export {
 export const STUDY_ID = 'research/multi-security-d1-pool'; // the job / attestation study (SD04 is a continuation)
 export const PROTOCOL_ID = 'MSD1-SD04';
 // AM3 (owner-authorized O1 continuation, 2026-12-12): PROTOCOL.md 1.0.0 stays frozen and unchanged; PROTOCOL-1.1.0.md
-// replaces only its operational rules (ceilings, sizing, the supplemental timing pilot, reprojection, tooling). Records
-// and jobs written under the amendment carry 1.1.0; the original pilot's sealed records carry 1.0.0.
+// replaces only its operational rules (ceilings, sizing, the supplemental timing pilot, reprojection, tooling). The AM3
+// timing records and sizing record carry 1.1.0; the original pilot's sealed records carry 1.0.0.
+// AM4 (owner-authorized, 2026-12-12; code amendment A3): PROTOCOL-1.2.0.md changes ONLY the GPU-job planning bound
+// (49.5 → 53.0 h; the hard 55 h / 40,000,000 and the 36,000,000 planning bound unchanged) and adds the AM4 link of the
+// amendment chain, the AM4 sizing record and the campaign guard; every campaign job and record carries 1.2.0.
 export const PROTOCOL_BASE_VERSION = '1.0.0';
-export const PROTOCOL_VERSION = '1.1.0';
-export const AMENDMENT_ID = 'AM3';
+export const PROTOCOL_AM3_VERSION = '1.1.0';
+export const PROTOCOL_VERSION = '1.2.0';
+export const AMENDMENT_AM3 = 'AM3';
+export const AMENDMENT_ID = 'AM4';
 export const repoRoot = path.resolve(import.meta.dirname, '../..');
 export const researchDir = path.join(repoRoot, 'research', 'multi-security-d1-pool');
 export const sd03Dir = path.join(researchDir, 'security-discovery03');
@@ -59,9 +64,12 @@ export const datasetCacheOf = (door: DoorName) => path.join(cacheDir, 'datasets'
 export const sealsLog = path.join(resultsDir, 'seals.jsonl');
 export const freezeFile = path.join(resultsDir, 'protocol-freeze.json'); // the original 1.0.0 freeze (never rewritten)
 export const amendedProtocolFile = path.join(sd04Dir, 'PROTOCOL-1.1.0.md'); // AM3's amended operational rules
+export const amendedProtocolAm4File = path.join(sd04Dir, 'PROTOCOL-1.2.0.md'); // AM4's delta (the planning bound)
 export const freezeAm3File = path.join(resultsDir, 'protocol-freeze-AM3.json'); // AM3's freeze, chained to the original
+export const freezeAm4File = path.join(resultsDir, 'protocol-freeze-AM4.json'); // AM4's freeze, chained to AM3's
 export const sizingFile = path.join(resultsDir, 'plan', 'sizing.json'); // the original sizing decision (STOP; history)
-export const sizingAm3File = path.join(resultsDir, 'plan', 'sizing-AM3.json'); // the sizing decision in force (AM3)
+export const sizingAm3File = path.join(resultsDir, 'plan', 'sizing-AM3.json'); // the AM3 decision (STOP; history)
+export const sizingAm4File = path.join(resultsDir, 'plan', 'sizing-AM4.json'); // the sizing decision in force (AM4)
 export const reprojectionsFile = path.join(resultsDir, 'plan', 'reprojections.jsonl');
 export const codeDir = import.meta.dirname;
 
@@ -99,13 +107,17 @@ export const execution = {
 
 // ----- hard ceilings and the planning bounds (cumulative from the start of SD04; pilot, gates, failed and interrupted
 // work included). AM3 (owner decision S4-3, continuation brief §0): hard 55 GPU-job hours AND 40,000,000 requested
-// official evaluations; planning bounds 49.5 h AND 36,000,000 (the reserve is never an allocation to spend). The original
-// 1.0.0 values (24 h hard, 21.6 h planning) stay recorded in PROTOCOL.md and the original sizing record. -----
+// official evaluations; planning bounds 49.5 h AND 36,000,000. AM4 (owner decision, brief CONTINUATION_AM4.md §2): the
+// GPU-job planning bound 49.5 → 53.0 h (the original 10 % time reserve is superseded: 2 h remain between 53 and 55); the
+// hard ceilings and the 36,000,000 planning bound are unchanged; no further increase is authorized. The original 1.0.0
+// values (24 h hard, 21.6 h planning) stay recorded in PROTOCOL.md and the original sizing record, AM3's in
+// PROTOCOL-1.1.0.md and sizing-AM3.json. -----
 
 export const CEILING_EVALUATIONS = 40_000_000; // requested official evaluations (unchanged by AM3)
 export const CEILING_GPU_JOB_HOURS = 55; // Σ official job walls (open → release); AM3 (was 24 under 1.0.0)
 export const PLAN_EVALUATIONS = 36_000_000; // planning bound (unchanged by AM3)
-export const PLAN_GPU_JOB_HOURS = 49.5; // planning bound; AM3 (was 21.6 under 1.0.0)
+export const PLAN_GPU_JOB_HOURS = 53; // planning bound; AM4 (49.5 under AM3, 21.6 under 1.0.0)
+export const AM3_PLAN_GPU_JOB_HOURS = 49.5; // the AM3 planning bound (history: sizing-AM3.json STOP was decided against it)
 export const ORIGINAL_CEILINGS = {
   evaluations: 40_000_000,
   gpuJobHours: 24,

@@ -1,4 +1,25 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 O1 CONTINUATION (AM3) — INCOMPLETE (STOPPED at the AM3 sizing gate; owner decision S5-1); SD04 original STOP record, SD03 continuation COMPLETE; SD02, SD01, A04D, A04C, A04B, A04, A03, A02, A01 records below
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION (full O1 / Plan A campaign) — INCOMPLETE (in progress); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE (in progress)
+
+- **Updated:** 2026-12-12T21:24:09Z (clock, UTC). **Stage: AM4 preparation** (documents, code amendment A3, AM4 freeze, sizing-AM4),
+  nothing launched yet. No SD04 unit running (verified 2026-12-12T21:24:09Z).
+- **Brief:** owner upload `a3188798-D1_Multi_Security_Study_Prompt_SD04_AM4_Continuation.md`, 13,799 bytes, 50 newline-terminated
+  lines, sha256 `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`, read in full to §5 "Stop at Gate D3";
+  copy `security-discovery04/brief/CONTINUATION_AM4.md`. Owner words: "I’m not concerned about the time. Please proceed with
+  creating and providing a downloadable prompt for Claude." AM4 = A1 modified: planning bound **53.0 GPU-job h** (hard 55 h,
+  36 M / 40 M unchanged); recompute `sizing-AM4.json` from the same sealed AM3 timing inputs (expected 40.439 / 45.695 /
+  binding 50.508 h, 32,945,057 requested); finish controller + analysis tools (fixture-tested) and the real-data risk
+  reconciliation checkpoints; then the full campaign C19 → C21 → C23 → C24 without routine approval; stop at Gate D3.
+- **Start state (verified):** branch `research/multi-security-d1-pool`, HEAD `e8a3af9d` = origin; working tree clean except
+  the five unrelated untracked dirs (never staged); SD04 ledger 23 sessions, 144,491 requested, 0.1645 GPU-job h; seals SD04
+  16/16, SD03 458/458; previous ZIPs `118d7e13…` (original STOP) and `0baf14e5…` (O1/AM3 STOP) preserved.
+- **Plan (in order):** AM4 section + `PROTOCOL-1.2.0.md` + code A3 (`PLAN_GPU_JOB_HOURS` 53, AM4 chain link `verifyAm4`,
+  `freeze-am4`, `size-am4`, sizing-AM4 reader, campaign guards on every stage incl. resume/reproject) → tests → commit →
+  `SD4 code-amendment --id A3` → commit → `SD4 freeze-am4` → commit → `SD4 size-am4` → commit → independent sizing check →
+  tools (controller `campaign.sh`, `recon.ts` reconciliation checkpoints, analysis core + fixtures) → gates → launch.
+- **Do-not-rerun:** every sealed SD04 record (pilot, AM3 timing, `size`, `size-am3`, freezes, A1/A2); never edit PROTOCOL.md
+  1.0.0 or PROTOCOL-1.1.0.md.
 
 ## Top screen (SD04 O1 continuation, AM3 — full exhaustive progressive screening) — INCOMPLETE: STOPPED at the AM3 sizing gate for owner review (binding 50.51 h > 49.5 h)
 

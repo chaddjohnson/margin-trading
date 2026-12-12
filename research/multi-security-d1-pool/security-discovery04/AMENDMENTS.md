@@ -6,8 +6,10 @@ records) before it takes effect; a code change after the freeze also needs a sea
 (`results/amendments/A<n>.json`, chained from the frozen code digest). Disclosures of as-run events (incidents, retries,
 storage actions) are recorded here too.
 
-**Head: AM3** (PROTOCOL.md 1.0.0 unchanged; amended protocol `PROTOCOL-1.1.0.md` frozen by
-`results/protocol-freeze-AM3.json`).
+**Head: AM4** (living pointer: this paragraph is the only text of this file that is ever rewritten — it names the
+amendment in force; every section below it is append-only. PROTOCOL.md 1.0.0 and `PROTOCOL-1.1.0.md` unchanged; amended
+protocol `PROTOCOL-1.2.0.md` frozen by `results/protocol-freeze-AM4.json`, chained to `results/protocol-freeze-AM3.json`
+and through it to `results/protocol-freeze.json`.)
 
 ## AM1 — 2026-12-12 — incident I1 (the interruption test did not interrupt) and code amendment A1
 
@@ -107,3 +109,48 @@ storage actions) are recorded here too.
   pre-existing dataset was removed before the timing pilot (`storage/DATASET_ACTIONS.jsonl`). 2.0 GB of rebuildable
   superset datasets stay git-ignored in `cache/datasets/`. Free disk is 234 GiB.
 - **Incidents:** none.
+
+## AM4 — 2026-12-12T21:36:02Z — owner-authorized planning bound 53.0 h (PROTOCOL 1.2.0; code amendment A3)
+
+- **Authorization.** The owner reviewed the AM3 STOP handoff (`continuation-o1/`, ZIP `0baf14e5…`) and the recommendation
+  to keep O1, raise the GPU-job planning threshold to 53 hours, keep the 55-hour hard ceiling and proceed without further
+  timing pilots, and stated: **“I’m not concerned about the time. Please proceed with creating and providing a
+  downloadable prompt for Claude.”** The resulting brief `brief/CONTINUATION_AM4.md` (50 lines, 13,799 bytes, sha256
+  `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`) authorizes alternative A1 of `continuation-o1/NEXT.md`
+  **modified to 53.0 h** (A1 proposed 51.0 h).
+- **Interpretation.** An administrative resource amendment, not a scientific change: the owner does not want time
+  minimized at the expense of coverage, so the full O1 / Plan A screen proceeds (all 1,023 subsets, four cutoffs, every
+  frozen bank member, census 4,621,056, K = 1, 256 diagnostic draws). Only the GPU-job planning bound changes, 49.5 → 53.0
+  h. The hard ceilings (55 GPU-job h, 40,000,000 requested) and the 36,000,000 planning bound are unchanged; the original
+  10 % time reserve is superseded (2 h remain between 53 and 55); the evaluation reserve is unchanged; no further increase
+  is authorized. All figures stay cumulative from the start of SD04 (at AM4: 23 sessions, 144,491 requested, 0.1645 h;
+  `results/ledger.jsonl` unchanged since `size-am3`). A wall-clock delay or an expected-time forecast alone is not a stop.
+- **What changes** (`PROTOCOL-1.2.0.md`, a delta over 1.1.0): §2 the planning bound; §3 the AM4 sizing decision
+  `size-am4` (the same sealed inputs as `sizing-AM3.json`, hash-checked; the identical model, refused unless equal; GO only
+  at binding ≤ 53.0 h AND requested ≤ 36,000,000; expected figures 40.439 / 45.695 / binding 50.508 h, 32,945,057
+  requested); §4 every official stage verifies the AM3 and AM4 chain links, and every campaign stage (rounds incl.
+  `--resume`, plan-b, plan-c, select, reproject, the drift checks) also the sealed GO record bound to the AM4 freeze; the
+  reprojection rule is unchanged and compares with 53.0 h / 36 M; §5 code amendment A3; §6 the real-data CPU/GPU risk
+  reconciliation checkpoints the brief requires (R1a census whole-run metric values at the first round-A record of every
+  cutoff; R1b detail identity and metric values of the first P2 centres in round B; R2 slice-level envelope and chain
+  semantics at the first C21 round-A record; fail closed; ≤ 230 CPU subjects inside the 5,000-subject cap); §7 the
+  commands and the controller order.
+- **What does not change:** everything scientific (universe, banks with their emergency and hold-cap settings, economics,
+  risk policy, enumeration, census, strata, quotas, instruments, Q1–Q6, band/runner-up/promotion, selection, slices,
+  chains, diagnostics, CPU identity, causality, reporting), the sizing model, the reprojection mechanism, the storage rules.
+  No Plan B/C, no scope reduction, no new engineering of the evaluation or GPU capability, no COPX, technology or Growth
+  candidates, no cooldown. The AM3 timing records, both STOP sizings, the earlier freezes and amendments A1/A2 stay sealed
+  history and are not rerun.
+- **Code amendment A3** (`results/amendments/A3.json`, chained from A2's `600c3579…`): `PLAN_GPU_JOB_HOURS` 53 and the AM4
+  identity, the AM4 chain link, the AM4 sizing reader and validator, the campaign guard, `freeze-am4`/`size-am4`, tests
+  (PROTOCOL-1.2.0 §5). The AM4 freeze pins its digest and links from the AM3 freeze.
+- **Operational effect disclosed in advance.** The R1a/R1b checkpoints split round A (and round B) of each cutoff into a
+  one-job process and a process for the rest; each extra round process re-parses its first job's symbols (≤ 25 s per
+  process under the sealed model), a few minutes over the campaign, inside the projections.
+- **Budget effect:** none beyond the bound. The decision in force becomes `results/plan/sizing-AM4.json` once sealed.
+- **Deviations** (standard-relevant; `STANDARD_ADOPTION.json` not rewritten; retained pinned standard 5.0.0): **DV5** the
+  GPU-job planning bound 49.5 → 53.0 h by the owner's AM4 decision (the time reserve superseded), beside DV1–DV4.
+- **Living head pointer.** The head paragraph at the top of this file now names AM4. It is the only rewritten text; the
+  file is otherwise append-only. The AM3 freeze's `amendmentsLog.sha256AtFreeze` (`86fe8f50…`) is reproduced by restoring
+  the AM3 head paragraph and hashing the file's first 8,660 bytes (through the AM3 entry, before "AM3 as-run"; checked
+  2026-12-12, recorded in VERIFY.md).

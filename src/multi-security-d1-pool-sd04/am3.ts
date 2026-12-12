@@ -19,6 +19,8 @@
 //                     counts; three scenarios (expected; evaluation elapsed × 1.25; evaluation AND overhead elapsed ×
 //                     1.25 = BINDING), + 1 % interrupted-work allowance on the forecast, + the actual spend. GO only if the
 //                     binding total ≤ 49.5 GPU-job hours AND ≤ 36,000,000 requested. Sealed results/plan/sizing-AM3.json.
+//   (A3 / AM4: the AM3 commands above keep their AM3 identity and 49.5 h bound — their records are sealed history; the
+//   decision in force is am4.ts size-am4 against 53.0 h; reproject below checks the AM4 freeze and GO record.)
 //   reproject         actual use (ledger) + the conservative remaining forecast (exact remaining counts where plans are
 //                     sealed, worst case otherwise) at max(1.25, the observed drift) on evaluation and overhead, + 1 %;
 //                     appended to results/plan/reprojections.jsonl; `fits` false (exit 3) stops the chain at a safe point.
@@ -28,14 +30,16 @@ import zlib from 'node:zlib';
 import {
   type CutoffKey,
   type DoorName,
+  AM3_PLAN_GPU_JOB_HOURS,
+  AMENDMENT_AM3,
   AMENDMENT_ID,
   CEILING_EVALUATIONS,
   CEILING_GPU_JOB_HOURS,
   PLAN_EVALUATIONS,
   PLAN_GPU_JOB_HOURS,
+  PROTOCOL_AM3_VERSION,
   PROTOCOL_BASE_VERSION,
   PROTOCOL_ID,
-  PROTOCOL_VERSION,
   SLICE_DIAGNOSTICS_PER_FOLD,
   TIMING_PILOT_LIMITS,
   amendedProtocolFile,
@@ -82,6 +86,7 @@ import { doorNameOf, doorPinsSha } from './doors.ts';
 import {
   type Sizing,
   allowedCodeDigests,
+  campaignGuards,
   codeAmendments,
   configOf,
   continuationBriefFile,
@@ -90,7 +95,6 @@ import {
   officialGuards,
   pendingDoors,
   planFile,
-  readSizing,
   sliceOptions,
   recordFile,
   selectionFile,
@@ -150,7 +154,7 @@ export const freezeAm3 = () => {
 
   const record = {
     kind: 'MSD1-SD04 protocol amendment freeze (amendment chain link)',
-    amendment: AMENDMENT_ID,
+    amendment: AMENDMENT_AM3,
     base: {
       freeze: rel(freezeFile),
       freezeSha256: sha256File(freezeFile),
@@ -161,7 +165,7 @@ export const freezeAm3 = () => {
     amended: {
       protocol: rel(amendedProtocolFile),
       protocolSha256: sha256File(amendedProtocolFile),
-      version: PROTOCOL_VERSION
+      version: PROTOCOL_AM3_VERSION
     },
     brief: { file: rel(continuationBriefFile), sha256: sha256File(continuationBriefFile) },
     amendmentsLog: {
@@ -173,7 +177,7 @@ export const freezeAm3 = () => {
     acceptanceSha256: fz.acceptanceSha256,
     doorPinsSha256: fz.doorPinsSha256,
     ceilings: { evaluations: CEILING_EVALUATIONS, gpuJobHours: CEILING_GPU_JOB_HOURS },
-    planBounds: { evaluations: PLAN_EVALUATIONS, gpuJobHours: PLAN_GPU_JOB_HOURS },
+    planBounds: { evaluations: PLAN_EVALUATIONS, gpuJobHours: AM3_PLAN_GPU_JOB_HOURS },
     timingPilotLimits: TIMING_PILOT_LIMITS,
     head: headCommit(),
     branch: branchName(),
@@ -493,7 +497,7 @@ export const runTimingPilot = async (d: DoorName) => {
 
   const record = {
     study: 'MSD1-SD04',
-    protocol: `${PROTOCOL_ID} ${PROTOCOL_VERSION}`,
+    protocol: `${PROTOCOL_ID} ${PROTOCOL_AM3_VERSION}`,
     stage: 'pilot-am3 timing',
     label:
       'SUPPLEMENTAL TIMING CONFIRMATION (AM3) — counts, timings and storage only; no net, risk or rank is stored; never a selection, ranking or design input',
@@ -598,10 +602,13 @@ export const SCENARIOS = {
 } as const;
 
 // the whole-campaign projection: actual spend + the forecast at each scenario's multipliers + 1 % on the forecast
+export const AM3_BOUNDS = { gpuJobHours: AM3_PLAN_GPU_JOB_HOURS, evaluations: PLAN_EVALUATIONS } as const;
+export const AM4_BOUNDS = { gpuJobHours: PLAN_GPU_JOB_HOURS, evaluations: PLAN_EVALUATIONS } as const;
 export const project = (
   m: Measurements,
   spent: { requested: number; gpuJobHours: number },
-  countsOf: (c: CutoffKey) => Counts = worstCounts
+  countsOf: (c: CutoffKey) => Counts = worstCounts,
+  bounds: { gpuJobHours: number; evaluations: number } = AM4_BOUNDS
 ) => {
   const perCutoff = cutoffKeys.map((c) => {
     const d = cutoffs[c].door;
@@ -648,7 +655,8 @@ export const project = (
     forecastRequested,
     requested,
     scenarios,
-    decision: (b.totalHours <= PLAN_GPU_JOB_HOURS && requested <= PLAN_EVALUATIONS ? 'GO' : 'STOP') as 'GO' | 'STOP',
+    bounds,
+    decision: (b.totalHours <= bounds.gpuJobHours && requested <= bounds.evaluations ? 'GO' : 'STOP') as 'GO' | 'STOP',
     withinHardCeilings: b.totalHours <= CEILING_GPU_JOB_HOURS && requested <= CEILING_EVALUATIONS
   };
 };
@@ -759,6 +767,42 @@ export const dispersionOf = (m: Measurements) => {
 
 // ----- size-am3 -----
 
+// the binding model of a sizing record (the per-door maxima under the binding multipliers; shared by size-am3 and size-am4)
+export const sizingModelOf = (m: Measurements): Sizing['model'] => {
+  const B = SCENARIOS.binding;
+  const model: Sizing['model'] = {
+    secondsPerEvaluation: {},
+    sliceCallSeconds: {},
+    overheadSeconds: {},
+    parseSeconds: {},
+    multipliers: { evaluation: B.evaluation, overhead: B.overhead, allowance: ALLOWANCE }
+  };
+
+  for (const d of TIMING_DOORS) {
+    const dm = doorModel(m, d);
+
+    for (const mode of ['nominal', 'p1', 'p2'] as const)
+      model.secondsPerEvaluation[`${mode} ${d}`] = dm.secondsPerEvaluation[mode];
+    for (const mode of ['slice-detail', 'slice-diagnostics'] as const)
+      model.sliceCallSeconds[`${mode} ${d}`] = dm.sliceCallSeconds[mode];
+    model.overheadSeconds[`job ${d}`] = dm.jobOverheadSeconds;
+    model.overheadSeconds[`first ${d}`] = dm.firstJobSurplusSeconds;
+    model.parseSeconds[d] = dm.parse11Seconds;
+  }
+  return model;
+};
+// the timing confirmation's own spend (ledger end rows of stage pilot-am3; gate charges included)
+export const timingSpendOf = () =>
+  readLedger()
+    .filter((r) => r.stage === 'pilot-am3' && r.kind === 'end')
+    .reduce(
+      (a, r) => ({
+        requested: a.requested + (r.requested ?? 0) + (r.gateCharge ?? GATE_CHARGE),
+        hours: a.hours + (r.wallSeconds ?? 0) / 3600
+      }),
+      { requested: 0, hours: 0 }
+    );
+
 export const runSizeAm3 = () => {
   const g = officialGuards('size-am3');
 
@@ -771,42 +815,15 @@ export const runSizeAm3 = () => {
 
   if (u.unpaired.length) throw new Error(`size-am3: unpaired jobs ${u.unpaired.join(', ')}`);
 
-  const p = project(L.measurements, u);
-  const timingSpend = readLedger()
-    .filter((r) => r.stage === 'pilot-am3' && r.kind === 'end')
-    .reduce(
-      (a, r) => ({
-        requested: a.requested + (r.requested ?? 0) + (r.gateCharge ?? GATE_CHARGE),
-        hours: a.hours + (r.wallSeconds ?? 0) / 3600
-      }),
-      { requested: 0, hours: 0 }
-    );
-  const B = SCENARIOS.binding;
-  const model: Sizing['model'] = {
-    secondsPerEvaluation: {},
-    sliceCallSeconds: {},
-    overheadSeconds: {},
-    parseSeconds: {},
-    multipliers: { evaluation: B.evaluation, overhead: B.overhead, allowance: ALLOWANCE }
-  };
-
-  for (const d of TIMING_DOORS) {
-    const dm = doorModel(L.measurements, d);
-
-    for (const mode of ['nominal', 'p1', 'p2'] as const)
-      model.secondsPerEvaluation[`${mode} ${d}`] = dm.secondsPerEvaluation[mode];
-    for (const mode of ['slice-detail', 'slice-diagnostics'] as const)
-      model.sliceCallSeconds[`${mode} ${d}`] = dm.sliceCallSeconds[mode];
-    model.overheadSeconds[`job ${d}`] = dm.jobOverheadSeconds;
-    model.overheadSeconds[`first ${d}`] = dm.firstJobSurplusSeconds;
-    model.parseSeconds[d] = dm.parse11Seconds;
-  }
+  const p = project(L.measurements, u, worstCounts, AM3_BOUNDS);
+  const timingSpend = timingSpendOf();
+  const model = sizingModelOf(L.measurements);
 
   const record = {
     study: 'MSD1-SD04',
-    protocol: `${PROTOCOL_ID} ${PROTOCOL_VERSION}`,
+    protocol: `${PROTOCOL_ID} ${PROTOCOL_AM3_VERSION}`,
     stage: 'size-am3',
-    amendment: AMENDMENT_ID,
+    amendment: AMENDMENT_AM3,
     freeze: g.freezeSha256,
     head: g.head,
     rule: 'PROTOCOL-1.1.0.md §4 (frozen before the timing confirmation ran): per door the maximum observed seconds per fresh evaluation of the batched nominal (census), P1 and P2 call shapes (original pilot batched calls + AM3 timing calls; never a proxy across modes), the maximum observed elapsed seconds of one slice-detail call (charged to every round-A door of C21/C23/C24) and of one 256-draw slice-diagnostic call (charged 50 times per fold), the per-job in-process overhead (maximum over the non-first jobs; the job’s own symbol parse excluded) charged to EVERY job of every round, and per round process the 11-symbol parse plus the first-job surplus; exact worst-case counts (Plan A: K = 1, 256 diagnostic draws, 462 jobs per round, 29 gate charges per job); scenarios expected, evaluation elapsed × 1.25, and evaluation AND overhead elapsed × 1.25 (BINDING; 25 % longer elapsed time = throughput × 0.8); + 1 % interrupted-work allowance on the forecast; + the actual spend (ledger). GO only if the binding total ≤ 49.5 GPU-job hours AND requested ≤ 36,000,000.',
@@ -829,7 +846,7 @@ export const runSizeAm3 = () => {
     worstCaseRequestedBeforeAllowance: p.forecastRequested,
     requested: p.requested,
     scenarios: p.scenarios,
-    planBounds: { evaluations: PLAN_EVALUATIONS, gpuJobHours: PLAN_GPU_JOB_HOURS },
+    planBounds: { evaluations: AM3_BOUNDS.evaluations, gpuJobHours: AM3_BOUNDS.gpuJobHours },
     ceilings: { evaluations: CEILING_EVALUATIONS, gpuJobHours: CEILING_GPU_JOB_HOURS },
     decision: p.decision,
     plan: p.decision === 'GO' ? 'A' : null,
@@ -1060,7 +1077,8 @@ export const forecastOf = (
 };
 
 export const reprojectAm3 = (where: { cutoff: CutoffKey; round?: string; note?: string }) => {
-  const sz = readSizing(); // sealed, committed, GO and validated
+  // A3: the AM3 and AM4 chain links, the code digest, the acceptance, and the sealed, committed, validated AM4 GO record
+  const sz = campaignGuards(`reproject ${where.cutoff}${where.round ? ` ${where.round}` : ''}`).sizing;
   const u = usage();
   const drift = driftOf(sz);
   const f = forecastOf(

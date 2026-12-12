@@ -15,7 +15,12 @@
 //                                                   canonical order; AM3 reprojects every 25 jobs and after the round
 //                                                   (exit 3: stopped between jobs, the plan bounds would be exceeded)
 //   freeze-am3 | pilot-am3 timing --door D | size-am3   the AM3 amendment chain link, the supplemental timing
-//                                                   confirmation and the amended sizing decision (PROTOCOL-1.1.0.md)
+//                                                   confirmation and the amended sizing decision (PROTOCOL-1.1.0.md;
+//                                                   sealed history: each refuses once its record exists)
+//   freeze-am4 | size-am4                           A3: the AM4 chain link and the AM4 sizing decision (PROTOCOL-1.2.0.md;
+//                                                   same sealed inputs and model as size-am3, planning bound 53.0 h);
+//                                                   every campaign stage (round incl. --resume, plan-b, plan-c, select,
+//                                                   reproject) requires the AM4 freeze and the sealed GO record
 //   plan-b --cutoff C | plan-c --cutoff C | select --cutoff C   (no evaluation)
 // There is no validation command: SD04 never opens 2025-01-01 or later.
 import fs from 'node:fs';
@@ -38,7 +43,9 @@ import {
   cutoffKeys,
   freezeFile,
   freezeAm3File,
+  freezeAm4File,
   sizingAm3File,
+  sizingAm4File,
   sizingFile,
   repoRoot,
   sd03Dir,
@@ -60,6 +67,7 @@ import {
 } from './stages.ts';
 import { runPilot, runSize } from './pilot.ts';
 import { freezeAm3, reprojectAm3, runSizeAm3, runTimingPilot } from './am3.ts';
+import { freezeAm4, runSizeAm4 } from './am4.ts';
 import {
   branchName,
   codeDigest,
@@ -194,11 +202,8 @@ const codeAmendment = () => {
 
 const status = () => {
   const u = usage();
-  const sizing = fs.existsSync(sizingAm3File)
-    ? readJson<{ decision: unknown; plan: unknown }>(sizingAm3File)
-    : fs.existsSync(sizingFile)
-      ? readJson<{ decision: unknown; plan: unknown }>(sizingFile)
-      : null;
+  const sizingIn = [sizingAm4File, sizingAm3File, sizingFile].find((f) => fs.existsSync(f));
+  const sizing = sizingIn ? readJson<{ decision: unknown; plan: unknown }>(sizingIn) : null;
   const rounds: Record<string, Record<string, number>> = {};
 
   for (const c of cutoffKeys)
@@ -217,12 +222,13 @@ const status = () => {
         planBounds: { evaluations: PLAN_EVALUATIONS, gpuJobHours: PLAN_GPU_JOB_HOURS },
         sizing: sizing
           ? {
-              file: fs.existsSync(sizingAm3File) ? 'sizing-AM3.json' : 'sizing.json',
+              file: path.basename(sizingIn!),
               decision: sizing.decision,
               plan: sizing.plan
             }
           : null,
         am3Frozen: fs.existsSync(freezeAm3File),
+        am4Frozen: fs.existsSync(freezeAm4File),
         pendingDoors: rounds,
         seals: verifySeals()
       },
@@ -304,6 +310,21 @@ const main = async () => {
       console.log(JSON.stringify({ decision: r.decision, requested: r.requested, scenarios: r.scenarios }, null, 1));
       return;
     }
+    case 'freeze-am4':
+      freezeAm4();
+      return;
+    case 'size-am4': {
+      const r = runSizeAm4();
+
+      console.log(
+        JSON.stringify(
+          { decision: r.decision, requested: r.requested, scenarios: r.scenarios, margins: r.margins },
+          null,
+          1
+        )
+      );
+      return;
+    }
     case 'plan-b':
       runPlanB(cutoff());
       return;
@@ -315,7 +336,7 @@ const main = async () => {
       return;
     default:
       throw new Error(
-        `unknown command ${cmd} (plan | status | verify | freeze | code-amendment | pilot | size | reproject | round | plan-b | plan-c | select | freeze-am3 | pilot-am3 | size-am3)`
+        `unknown command ${cmd} (plan | status | verify | freeze | code-amendment | pilot | size | reproject | round | plan-b | plan-c | select | freeze-am3 | pilot-am3 | size-am3 | freeze-am4 | size-am4)`
       );
   }
 };

@@ -30,18 +30,27 @@ import { requireStandardAdoption } from '../research-standard/preflight.ts';
 import type { PoolEvalOptions } from '../d1-pools/config.ts';
 import { activeInputs } from '../multi-security-d1-pool-sd03/space.ts';
 import {
+  AMENDMENT_AM3,
+  AMENDMENT_ID,
+  CEILING_EVALUATIONS,
+  CEILING_GPU_JOB_HOURS,
   type CutoffKey,
   P1,
+  PLAN_EVALUATIONS,
+  PLAN_GPU_JOB_HOURS,
+  PROTOCOL_AM3_VERSION,
   PROTOCOL_BASE_VERSION,
   PROTOCOL_ID,
   PROTOCOL_VERSION,
   type Round,
   SLICE_DIAGNOSTICS_PER_FOLD,
+  amendedProtocolAm4File,
   amendedProtocolFile,
   ceiling,
   cutoffKeys,
   cutoffs,
   freezeAm3File,
+  freezeAm4File,
   freezeFile,
   log,
   r2,
@@ -49,7 +58,7 @@ import {
   resultsDir,
   sd04Dir,
   secondaryCeiling,
-  sizingAm3File
+  sizingAm4File
 } from './context.ts';
 import { banksOf } from './banks.ts';
 import {
@@ -118,10 +127,12 @@ export const amendmentsDir = path.join(resultsDir, 'amendments');
 export const studyDocs = [
   'research/multi-security-d1-pool/security-discovery04/PROTOCOL.md',
   'research/multi-security-d1-pool/security-discovery04/PROTOCOL-1.1.0.md',
+  'research/multi-security-d1-pool/security-discovery04/PROTOCOL-1.2.0.md',
   'research/multi-security-d1-pool/security-discovery04/AMENDMENTS.md',
   'research/multi-security-d1-pool/security-discovery04/STANDARD_ADOPTION.json'
 ];
 export const continuationBriefFile = path.join(sd04Dir, 'brief', 'CONTINUATION_O1_AM3.md');
+export const am4BriefFile = path.join(sd04Dir, 'brief', 'CONTINUATION_AM4.md'); // the owner's AM4 brief (A3)
 
 // ----- guards -----
 
@@ -180,14 +191,14 @@ export const verifyAm3 = (stage: string, codeNow: string) => {
   const fz = readJson<Freeze>(freezeFile);
   const problems: string[] = [];
 
-  if (a.amendment !== 'AM3') problems.push(`amendment ${a.amendment}`);
+  if (a.amendment !== AMENDMENT_AM3) problems.push(`amendment ${a.amendment}`);
   if (a.base.freezeSha256 !== sha256File(freezeFile)) problems.push('the original freeze differs from the AM3 link');
   if (
     a.base.protocolSha256 !== fz.protocol.sha256 ||
     a.base.protocolSha256 !== sha256File(path.join(sd04Dir, 'PROTOCOL.md'))
   )
     problems.push('PROTOCOL.md 1.0.0 differs from the AM3 link');
-  if (a.base.version !== PROTOCOL_BASE_VERSION || a.amended.version !== PROTOCOL_VERSION) problems.push('versions');
+  if (a.base.version !== PROTOCOL_BASE_VERSION || a.amended.version !== PROTOCOL_AM3_VERSION) problems.push('versions');
   if (!fs.existsSync(amendedProtocolFile) || a.amended.protocolSha256 !== sha256File(amendedProtocolFile))
     problems.push('PROTOCOL-1.1.0.md differs from the AM3 freeze');
   if (!fs.existsSync(continuationBriefFile) || a.brief.sha256 !== sha256File(continuationBriefFile))
@@ -206,6 +217,111 @@ export const verifyAm3 = (stage: string, codeNow: string) => {
     );
   if (problems.length) throw new Error(`${stage}: the AM3 amendment chain does not verify: ${problems.join('; ')}`);
   return { record: a, sha256: sha256File(freezeAm3File) };
+};
+
+// the AM4 freeze record (sealed by `freeze-am4`; code amendment A3): the chain link from the AM3 freeze to PROTOCOL-1.2.0
+export interface Am4Freeze {
+  kind: string;
+  amendment: string;
+  base: { freeze: string; freezeSha256: string; protocol: string; protocolSha256: string; version: string };
+  amended: { protocol: string; protocolSha256: string; version: string };
+  brief: { file: string; sha256: string };
+  codeDigest: string;
+  codeAmendments: { file: string; sha256: string }[];
+  acceptanceSha256: string;
+  doorPinsSha256: string;
+  ceilings: { evaluations: number; gpuJobHours: number };
+  planBounds: { evaluations: number; gpuJobHours: number };
+  head: string;
+  frozenAt: string;
+}
+// what the AM4 link is checked against (pure; fixture-tested): the files on disk as hashed now, the sealed AM3 freeze,
+// the original freeze's pins, the code-digest chain and the current digest
+export interface Am4Context {
+  am3FreezeSha256: string;
+  am3ProtocolSha256: string | null; // PROTOCOL-1.1.0.md now (null: missing)
+  am4ProtocolSha256: string | null; // PROTOCOL-1.2.0.md now
+  am4BriefSha256: string | null; // brief/CONTINUATION_AM4.md now
+  am3Record: { amended: { protocolSha256: string }; codeDigest: string };
+  acceptanceSha256: string;
+  doorPinsSha256: string;
+  codeAmendmentShas: Record<string, string | null>; // repo-relative file → its sha256 now (null: missing)
+  chain: readonly string[]; // allowedCodeDigests(original freeze digest)
+  codeNow: string;
+}
+export const am4Problems = (a: Am4Freeze, x: Am4Context): string[] => {
+  const p: string[] = [];
+  const fin = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+
+  if (a.amendment !== AMENDMENT_ID) p.push(`amendment ${String(a.amendment)} ≠ ${AMENDMENT_ID}`);
+  if (a.base?.freezeSha256 !== x.am3FreezeSha256) p.push('the AM3 freeze differs from the AM4 link');
+  if (a.base?.protocolSha256 !== x.am3Record.amended.protocolSha256 || a.base?.protocolSha256 !== x.am3ProtocolSha256)
+    p.push('PROTOCOL-1.1.0.md differs from the AM4 link');
+  if (a.base?.version !== PROTOCOL_AM3_VERSION || a.amended?.version !== PROTOCOL_VERSION) p.push('versions');
+  if (x.am4ProtocolSha256 === null || a.amended?.protocolSha256 !== x.am4ProtocolSha256)
+    p.push('PROTOCOL-1.2.0.md differs from the AM4 freeze');
+  if (x.am4BriefSha256 === null || a.brief?.sha256 !== x.am4BriefSha256)
+    p.push('the AM4 brief differs from the AM4 freeze');
+  if (a.acceptanceSha256 !== x.acceptanceSha256) p.push('acceptance');
+  if (a.doorPinsSha256 !== x.doorPinsSha256) p.push('door pins');
+  if (!Array.isArray(a.codeAmendments) || !a.codeAmendments.length) p.push('no code amendments pinned');
+  else
+    for (const c of a.codeAmendments)
+      if (x.codeAmendmentShas[c.file] == null || x.codeAmendmentShas[c.file] !== c.sha256)
+        p.push(`code amendment ${c.file}`);
+  // the AM4 digest must be the chain head at the freeze and AFTER the AM3 digest; the code may move on only through
+  // sealed code amendments chained after it
+  const i3 = x.chain.indexOf(x.am3Record.codeDigest);
+  const i4 = x.chain.indexOf(a.codeDigest);
+
+  if (i3 < 0 || i4 <= i3)
+    p.push(`the AM4 digest ${String(a.codeDigest).slice(0, 12)} is not chained after the AM3 digest`);
+  if (i4 < 0 || x.chain.indexOf(x.codeNow) < i4)
+    p.push(
+      `the code digest ${x.codeNow.slice(0, 12)} is not the AM4 digest ${String(a.codeDigest).slice(0, 12)} or a later amendment`
+    );
+  if (
+    !fin(a.planBounds?.gpuJobHours) ||
+    !fin(a.planBounds?.evaluations) ||
+    a.planBounds.gpuJobHours !== PLAN_GPU_JOB_HOURS ||
+    a.planBounds.evaluations !== PLAN_EVALUATIONS
+  )
+    p.push(`planBounds ${JSON.stringify(a.planBounds)} ≠ ${PLAN_GPU_JOB_HOURS} h / ${PLAN_EVALUATIONS}`);
+  if (
+    !fin(a.ceilings?.gpuJobHours) ||
+    !fin(a.ceilings?.evaluations) ||
+    a.ceilings.gpuJobHours !== CEILING_GPU_JOB_HOURS ||
+    a.ceilings.evaluations !== CEILING_EVALUATIONS
+  )
+    p.push(`ceilings ${JSON.stringify(a.ceilings)} ≠ ${CEILING_GPU_JOB_HOURS} h / ${CEILING_EVALUATIONS}`);
+  return p;
+};
+const shaOrNull = (f: string) => (fs.existsSync(f) ? sha256File(f) : null);
+// verifies the AM4 link of the chain (after the AM3 link); returns its record and sha256 (throws on any mismatch)
+export const verifyAm4 = (stage: string, codeNow: string, am3: { record: Am3Freeze; sha256: string }) => {
+  if (!isSealed(freezeAm4File))
+    throw new Error(`${stage}: the AM4 freeze is not sealed (results/protocol-freeze-AM4.json): run freeze-am4`);
+  assertCommitted(freezeAm4File);
+
+  const a = readJson<Am4Freeze>(freezeAm4File);
+  const fz = readJson<Freeze>(freezeFile);
+  const problems = am4Problems(a, {
+    am3FreezeSha256: am3.sha256,
+    am3ProtocolSha256: shaOrNull(amendedProtocolFile),
+    am4ProtocolSha256: shaOrNull(amendedProtocolAm4File),
+    am4BriefSha256: shaOrNull(am4BriefFile),
+    am3Record: am3.record,
+    acceptanceSha256: fz.acceptanceSha256,
+    doorPinsSha256: fz.doorPinsSha256,
+    codeAmendmentShas: Object.fromEntries(
+      (a.codeAmendments ?? []).map((c) => [c.file, shaOrNull(path.join(repoRoot, c.file))])
+    ),
+    chain: allowedCodeDigests(fz.codeDigest),
+    codeNow
+  });
+
+  if (problems.length) throw new Error(`${stage}: the AM4 amendment chain does not verify: ${problems.join('; ')}`);
+  return { record: a, sha256: sha256File(freezeAm4File) };
 };
 
 export const officialGuards = (stage: string) => {
@@ -233,21 +349,33 @@ export const officialGuards = (stage: string) => {
   if (dirty.length)
     throw new Error(`${stage}: uncommitted changes to the code or protocol: ${dirty.slice(0, 5).join('; ')}`);
 
-  const am3 = verifyAm3(stage, codeDigest());
+  const now = codeDigest();
+  const am3 = verifyAm3(stage, now);
+  const am4 = verifyAm4(stage, now, am3);
 
   return {
     freeze: fz,
     baseFreezeSha256: sha256File(freezeFile),
-    freezeSha256: am3.sha256, // the identity of every AM3 job and record: the AM3 freeze (chained to the original)
+    am3FreezeSha256: am3.sha256,
+    // the identity of every AM4 (campaign) job and record: the AM4 freeze, chained to AM3's and through it to the original
+    freezeSha256: am4.sha256,
     am3: am3.record,
+    am4: am4.record,
     head: headCommit(),
     branch: branchName()
   };
 };
 
-// the sizing decision in force (AM3: results/plan/sizing-AM3.json) must be sealed, committed and GO before any campaign job;
-// the original results/plan/sizing.json (STOP under 1.0.0) is history and never read by a campaign stage
+// the sizing decision in force (AM4: results/plan/sizing-AM4.json) must be sealed, committed, GO and bound to the AM4 freeze
+// before any campaign stage; the original results/plan/sizing.json (STOP under 1.0.0) and results/plan/sizing-AM3.json
+// (STOP under AM3) are history and never read by a campaign stage
 export interface Sizing {
+  amendment?: string;
+  freeze?: string;
+  planBounds?: { evaluations: number; gpuJobHours: number };
+  ceilings?: { evaluations: number; gpuJobHours: number };
+  requested?: number;
+  scenarios?: Record<string, { totalHours: number }>;
   decision: 'GO' | 'STOP';
   plan: string | null;
   runnerUps: number;
@@ -294,16 +422,46 @@ export const validateSizing = (s: Sizing): string[] => {
   if (m.multipliers?.allowance !== 0.01) bad.push(`multipliers.allowance ${m.multipliers?.allowance}`);
   return bad;
 };
-export const readSizing = (): Sizing => {
-  if (!isSealed(sizingAm3File)) throw new Error('no sealed AM3 sizing decision (results/plan/sizing-AM3.json)');
-  assertCommitted(sizingAm3File);
-
-  const s = readJson<Sizing>(sizingAm3File);
+// the AM4 record on top of validateSizing (A3): the AM4 identity, the freeze it was decided under, the amended bounds and
+// unchanged ceilings, and a finite binding total and request within the bounds (a GO that the bounds do not support refuses)
+export const validateSizingAm4 = (s: Sizing, am4FreezeSha256: string): string[] => {
   const bad = validateSizing(s);
+  const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  const binding = s.scenarios?.binding?.totalHours;
 
-  if (s.decision !== 'GO') throw new Error(`the AM3 sizing decision is ${s.decision}: no campaign job runs`);
-  if (bad.length) throw new Error(`the AM3 sizing record does not validate: ${bad.join('; ')}`);
+  if (s.amendment !== AMENDMENT_ID) bad.push(`amendment ${String(s.amendment)} ≠ ${AMENDMENT_ID}`);
+  if (s.freeze !== am4FreezeSha256)
+    bad.push(`freeze ${String(s.freeze).slice(0, 12)} ≠ the AM4 freeze ${am4FreezeSha256.slice(0, 12)}`);
+  if (s.planBounds?.gpuJobHours !== PLAN_GPU_JOB_HOURS || s.planBounds?.evaluations !== PLAN_EVALUATIONS)
+    bad.push(`planBounds ${JSON.stringify(s.planBounds)}`);
+  if (s.ceilings?.gpuJobHours !== CEILING_GPU_JOB_HOURS || s.ceilings?.evaluations !== CEILING_EVALUATIONS)
+    bad.push(`ceilings ${JSON.stringify(s.ceilings)}`);
+  if (!fin(binding) || binding <= 0 || binding > PLAN_GPU_JOB_HOURS) bad.push(`binding total ${String(binding)} h`);
+  if (!fin(s.requested) || !Number.isInteger(s.requested) || s.requested <= 0 || s.requested > PLAN_EVALUATIONS)
+    bad.push(`requested ${String(s.requested)}`);
+  return bad;
+};
+export const readSizing = (): Sizing => {
+  if (!isSealed(sizingAm4File))
+    throw new Error('no sealed AM4 sizing decision (results/plan/sizing-AM4.json): run size-am4');
+  assertCommitted(sizingAm4File);
+  if (!isSealed(freezeAm4File)) throw new Error('the AM4 freeze is not sealed (results/protocol-freeze-AM4.json)');
+
+  const s = readJson<Sizing>(sizingAm4File);
+  const bad = validateSizingAm4(s, sha256File(freezeAm4File));
+
+  if (s.decision !== 'GO') throw new Error(`the AM4 sizing decision is ${s.decision}: no campaign job runs`);
+  if (bad.length) throw new Error(`the AM4 sizing record does not validate: ${bad.join('; ')}`);
   return s;
+};
+// every campaign stage (round A/B/C incl. --resume, plan-b, plan-c, select, reproject and the drift checks): the official
+// guards with the AM3 and AM4 links of the chain, AND the sealed, committed, validated GO record of the AM4 freeze
+export const campaignGuards = (stage: string) => {
+  const g = officialGuards(stage);
+  const sizing = readSizing();
+
+  if (sizing.freeze !== g.freezeSha256) throw new Error(`${stage}: the sizing record is not bound to the AM4 freeze`);
+  return { ...g, sizing };
 };
 // the planning hours of one job under the sealed binding model (the launch guard; drift tracking); throws on a non-finite
 // result (a missing model entry) or a non-integer count
@@ -553,8 +711,8 @@ const roundAPlan = (c: CutoffKey, door: string) => {
 export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => {
   const file = recordFile(c, 'A', door);
   const stage = `A ${c} ${door}`;
-  const g = officialGuards(stage);
-  const sz = readSizing();
+  const g = campaignGuards(stage);
+  const sz = g.sizing;
 
   foldGuard(c, 'A', stage);
   if (fs.existsSync(file)) throw new Error(`${rel(file)} exists: sealed`);
@@ -782,7 +940,7 @@ export const runRoundA = async (c: CutoffKey, door: string, resume: boolean) => 
 
 export const runPlanB = (c: CutoffKey) => {
   const stage = `plan-B ${c}`;
-  const g = officialGuards(stage);
+  const g = campaignGuards(stage);
 
   foldGuard(c, 'A', stage);
 
@@ -917,8 +1075,8 @@ export const P1_CHUNK_ITEMS = 32_896;
 export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => {
   const file = recordFile(c, 'B', door);
   const stage = `B ${c} ${door}`;
-  const g = officialGuards(stage);
-  const sz = readSizing();
+  const g = campaignGuards(stage);
+  const sz = g.sizing;
 
   foldGuard(c, 'B', stage);
   if (fs.existsSync(file)) throw new Error(`${rel(file)} exists: sealed`);
@@ -1074,7 +1232,7 @@ export const runRoundB = async (c: CutoffKey, door: string, resume: boolean) => 
 
 export const runPlanC = (c: CutoffKey) => {
   const stage = `plan-C ${c}`;
-  const g = officialGuards(stage);
+  const g = campaignGuards(stage);
 
   foldGuard(c, 'B', stage);
 
@@ -1154,8 +1312,8 @@ export const runPlanC = (c: CutoffKey) => {
 export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => {
   const file = recordFile(c, 'C', door);
   const stage = `C ${c} ${door}`;
-  const g = officialGuards(stage);
-  const sz = readSizing();
+  const g = campaignGuards(stage);
+  const sz = g.sizing;
 
   foldGuard(c, 'C', stage);
   if (fs.existsSync(file)) throw new Error(`${rel(file)} exists: sealed`);
@@ -1234,7 +1392,7 @@ export const runRoundC = async (c: CutoffKey, door: string, resume: boolean) => 
 
 export const runSelect = (c: CutoffKey) => {
   const stage = `select ${c}`;
-  const g = officialGuards(stage);
+  const g = campaignGuards(stage);
 
   foldGuard(c, 'select', stage);
 

@@ -4,6 +4,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  AM3_PLAN_GPU_JOB_HOURS,
   CEILING_EVALUATIONS,
   CEILING_GPU_JOB_HOURS,
   ORIGINAL_CEILINGS,
@@ -40,9 +41,9 @@ const DOORS = ['D19', 'D21', 'D23', 'D24'] as const;
 const t = (s: number) => new Date(Date.UTC(2026, 11, 12, 0, 0, s)).toISOString();
 
 describe('AM3 constants (PROTOCOL-1.1.0.md §2)', () => {
-  it('raises the GPU-hour ceilings to 55 / 49.5 and keeps the evaluation ceilings', () => {
+  it('raises the GPU-hour ceilings to 55 / 49.5 and keeps the evaluation ceilings (AM3 history; AM4 bound in am4.test)', () => {
     assert.equal(CEILING_GPU_JOB_HOURS, 55);
-    assert.equal(PLAN_GPU_JOB_HOURS, 49.5);
+    assert.equal(AM3_PLAN_GPU_JOB_HOURS, 49.5);
     assert.equal(CEILING_EVALUATIONS, 40_000_000);
     assert.equal(PLAN_EVALUATIONS, 36_000_000);
     assert.deepEqual(ORIGINAL_CEILINGS, {
@@ -331,7 +332,7 @@ describe('worst-case counts (PROTOCOL.md §11.3, Plan A)', () => {
   });
 });
 
-describe('the GO rule: binding scenario ≤ 49.5 h AND ≤ 36,000,000 requested', () => {
+describe('the GO rule: binding scenario ≤ the planning bound (AM4 53.0 h; AM3 49.5 h) AND ≤ 36,000,000 requested', () => {
   const m = fixtureMeasurements();
   const zero: Counts = {
     census: 0,
@@ -463,13 +464,18 @@ describe('reprojection and drift (PROTOCOL-1.1.0.md §5)', () => {
         sz.model,
         [{ cutoff: 'C24', counts: n }],
         { evaluation: 1, overhead: 1 },
-        { requested: 0, gpuJobHours: 49.4 }
+        { requested: 0, gpuJobHours: PLAN_GPU_JOB_HOURS - 0.1 }
       ).fits,
       false
     );
     assert.equal(
-      forecastOf(sz.model, [], { evaluation: 1, overhead: 1 }, { requested: 0, gpuJobHours: 49.5 }).fits,
+      forecastOf(sz.model, [], { evaluation: 1, overhead: 1 }, { requested: 0, gpuJobHours: PLAN_GPU_JOB_HOURS }).fits,
       true
+    );
+    assert.equal(
+      forecastOf(sz.model, [], { evaluation: 1, overhead: 1 }, { requested: 0, gpuJobHours: PLAN_GPU_JOB_HOURS + 1e-9 })
+        .fits,
+      false
     );
     assert.equal(
       forecastOf(sz.model, [], { evaluation: 1, overhead: 1 }, { requested: 36_000_001, gpuJobHours: 0 }).fits,
