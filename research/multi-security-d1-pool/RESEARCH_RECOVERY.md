@@ -1,26 +1,73 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION (full O1 / Plan A campaign) — INCOMPLETE (in progress); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: STOPPED (exit 3, reprojection) after the first campaign job, for the owner's decision S6-1; SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
 
-## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE (in progress)
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: STOPPED for the owner (decision S6-1)
 
-- **Updated:** 2026-12-12T22:05:44Z (clock, UTC). **Stage: CAMPAIGN RUNNING** — controller unit **`sd04-campaign`** (systemd --user,
-  `msd1.slice`), launched 2026-12-12T22:05:15Z from `775e080c` (pushed), invocation `6d52699d80fe45b1af10c7478c132a65`,
-  main PID 1969678 (`/bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`). Log `security-discovery04/logs/campaign.log`
-  (git-ignored); status `security-discovery04/evidence/am4/campaign-status.jsonl`. Check before anything else:
-  `systemctl --user status sd04-campaign`; `tail -n 5 <status>`. **Never start a second controller while it is active.**
-- **Launch / resume command (repository root; only when the unit is NOT active):**
-  `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
-  Status: `security-discovery04/evidence/am4/campaign-status.jsonl` (JSON lines; committed with each step). Resume after any
-  stop or loss = the same command (sealed steps skipped; an unpaired job resumed with `--resume`). Exit 3 = reprojection
-  beyond 53 h / 36 M (owner); 4 = reconciliation mismatch (blocker, evidence sealed); 6 = checkpoint without subjects;
-  7 = disk below 100 GiB; 8 = commit did not verify; other = operational failure (inspect log, then rerun).
-- **Tooling (outside the code digest; `tools/multi-security-d1-pool/sd04/`):** `campaign.sh` (controller), `recon.ts` +
-  `recon_core.ts` (R1a/R1b/R2), `pending.ts`, `dataset_close.py`, `analysis_core.ts` (roles, Pareto, statuses, rankings,
-  attrition, Q tally, Spearman, E2 trade summaries, the predeclared ≤ 200 C24 export rule), `replay.ts` (cap + 230).
-  Real-data recon fixture on sealed pilot-D24 GPU evidence: census 6/6 rows bit-identical in every field, detail hash 4/4
-  (`evidence/am4/recon-fixture.json` `d260d643e8432e81…`, 20 CPU engine runs, not campaign subjects).
-- **Pre-campaign gates (`evidence/am4/gates/`):** SD04 tests 68/68, tool tests 80/80 (replay_core, recon_core 20,
-  campaign 9, analysis_core 19), policy 11/11, tsc 0 (src and tools), eslint 0, preflight PASS, acceptance VERIFIED (gb14),
-  entrypoints `[]`, seal-protect exit 0 (0 content differences), campaign.sh syntax OK, free 234 GiB.
+- **Updated:** 2026-12-12T22:17:56Z (clock, UTC). **Stage: STOPPED.** The controller unit `sd04-campaign` is **inactive**, `msd1.slice`
+  has 0 tasks and nothing is running. **Nothing may resume without the owner's decision S6-1**
+  (`security-discovery04/continuation-am4/NEXT.md` §3; recommended **D1: resume unchanged**). The stop handoff is in
+  `security-discovery04/continuation-am4/` (SUMMARY, NEXT, VERIFY, DATA_BOUNDARY_AUDIT, DELIVERY) with its ZIP
+  `security-discovery04/bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip` (see DELIVERY.md for its sha256).
+- **What happened.**
+  - **Launch:** the controller started 2026-12-12T22:05:15Z from `775e080c`.
+  - **First job:** step 1 `round --cutoff C19 --round A --limit 1 --resume --drop-datasets` sealed
+    `results/C19/A/DE_GDX_IBB_XME_XLB.json.gz` (`280473d9…`; 3,750 census rows, 7,334 evaluations, 16.7 s).
+  - **Stop:** the post-round reprojection (PROTOCOL-1.1.0 §5) gave **60.17 h > 53.0 h**, with requested 32,921,598 ≤ 36 M.
+    `round` exited 3, and the controller stopped at "A1 C19" (`3c823ce2`).
+  - **Cause:** a one-job drift sample whose overhead (wall − evaluation, 12.076 s vs model 6.890 s → 1.753) includes the
+    job's cold symbol parse (door phase 4.955 s). The model charges that parse per round process, not per job. On the
+    model's basis the drift is 1.034 → floor 1.25 → **50.49 h, which fits** (break-even overhead multiplier 1.380).
+    Independently recomputed: `tools/multi-security-d1-pool/sd04/stop_check.py` → `evidence/am4/stop/stop-check.log.txt`.
+  - **Disclosure:** AMENDMENTS "AM4 as-run".
+- **R1a C19 sealed** (after the stop, by the controller's own command):
+  - `results/recon/R1a-C19-DE_GDX_IBB_XME_XLB.json` (`b94852cb…`).
+  - 48/48 rows; 1,095/1,095 fields bit-identical, including the GPU envelope; max dollar difference $0.
+  - 96 CPU engine runs; 48 of the 5,000 subjects used.
+- **Commits after the launch:**
+  - `3c823ce2`: controller stop.
+  - `370a696a`: stale RUNNING checkpoint, superseded by this screen.
+  - `9d7ca316`: R1a, the C19 A1 attestation, and the controller fix that commits `sd04-*` GPU attestations
+    (controller test 10/10).
+  - `d35da0b8`: seal row.
+  - The stop-handoff commit, recorded in DELIVERY.md.
+- **Resume (ONLY after the owner chooses D1):**
+  1. Append the owner's words to `AMENDMENTS.md` (AM4 as-run) and commit.
+  2. Check `systemctl --user is-active sd04-campaign` (must not be active).
+  3. Run, unsandboxed:
+     `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
+
+  The controller skips the sealed A1 job and R1a and runs the remaining 461 C19 round-A jobs. Its first in-round drift
+  check is expected at ≈ 1.09 (floor 1.25 → ≈ 50.5 h).
+- **Exit codes:**
+  - 3: reprojection beyond 53 h / 36 M (owner).
+  - 4: reconciliation mismatch.
+  - 6: checkpoint without subjects.
+  - 7: disk below 100 GiB.
+  - 8: commit did not verify.
+  - Other: operational (inspect the log, then rerun).
+- **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
+  (git-ignored).
+- **Remaining work:**
+  - Campaign: the rest of C19 (A 461 → plan-B → B → plan-C → C → select → reproject), then C21, C23 and C24.
+  - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
+  - Replays: fold replays, chains, the C24 export replays.
+  - Tooling: the analysis I/O layer and the C24 export replay tool (to build and fixture-test).
+  - Delivery: reports, the final ZIP `bundle/multi-security-d1-pool-sd04-am4-handoff.zip` (name reserved for the completed
+    SD04), Gate D3.
+- **Tooling (outside the code digest; `tools/multi-security-d1-pool/sd04/`):**
+  - Controller: `campaign.sh`.
+  - Reconciliation: `recon.ts` + `recon_core.ts` (R1a/R1b/R2).
+  - Helpers: `pending.ts`, `dataset_close.py`.
+  - Analysis: `analysis_core.ts`.
+  - Replays: `replay.ts` (cap + 230).
+  - Stop handoff: `stop_check.py`, `bundle_sd04_am4.sh`.
+  - Tool tests: 81/81 (`evidence/am4/stop/`).
+  - Real-data recon fixture: `evidence/am4/recon-fixture.json` `d260d643e8432e81…`.
+- **Pre-campaign gates (`evidence/am4/gates/`):**
+  - Tests: SD04 68/68, tools 80/80, policy 11/11.
+  - Static checks: tsc 0, eslint 0, preflight PASS.
+  - Acceptance and entrypoints: acceptance VERIFIED (gb14), entrypoints `[]`.
+  - Seal-protect exit 0; free 234 GiB.
+- **Stop checks:** `evidence/am4/stop/`, summarized in `continuation-am4/VERIFY.md`.
 - **Brief:** owner upload `a3188798-D1_Multi_Security_Study_Prompt_SD04_AM4_Continuation.md`, 13,799 bytes, 50 lines, sha256
   `c531d6a8923f5dcf1901a7afcafeb14928151c1c381a98f2aed71738ca23969b`, read in full to §5 "Stop at Gate D3"; copy
   `security-discovery04/brief/CONTINUATION_AM4.md`. Owner words: "I’m not concerned about the time. Please proceed with
@@ -43,7 +90,7 @@
 - **Campaign order (PROTOCOL-1.2.0 §7):** per cutoff: A `--limit 1` → R1a (C21: + R2) → A rest → zstd → (C21+: replay-all of
   the previous fold) → plan-b → B `--limit 1` until R1b subjects → R1b → B rest → zstd → plan-c → C → zstd → select →
   reproject (exit 3 stop); commit after each step. Then chains, C24 export replays, analysis, reports, Gate D3.
-- **Spend:** 23 sessions, 144,491 requested, 0.1645 GPU-job h (unchanged). Free disk ≈ 234 GiB.
+- **Spend:** 24 sessions, 151,854 requested, 0.1691 GPU-job h (ledger `657a517f…`). Free disk 233.9 GiB.
 - **Do-not-rerun:** every sealed SD04 record (pilot, AM3 timing, size, size-am3, size-am4, freezes incl. AM4, A1/A2/A3);
   never edit PROTOCOL.md 1.0.0, PROTOCOL-1.1.0.md or PROTOCOL-1.2.0.md; AMENDMENTS.md append-only below its living head
   paragraph. Do not edit `src/multi-security-d1-pool-sd04/*` or the study docs while the campaign runs (the dirty-code

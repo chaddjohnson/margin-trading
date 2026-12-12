@@ -154,3 +154,49 @@ and through it to `results/protocol-freeze.json`.)
   file is otherwise append-only. The AM3 freeze's `amendmentsLog.sha256AtFreeze` (`86fe8f50…`) is reproduced by restoring
   the AM3 head paragraph and hashing the file's first 8,660 bytes (through the AM3 entry, before "AM3 as-run"; checked
   2026-12-12, recorded in VERIFY.md).
+
+### AM4 as-run (disclosures; no amendment) — recorded 2026-12-12T22:14:10Z
+
+- **Campaign launched and stopped by the frozen reprojection rule after one job.** The controller
+  (`tools/multi-security-d1-pool/sd04/campaign.sh`, unit `sd04-campaign`, 2026-12-12T22:05:15Z) ran PROTOCOL-1.2.0 §7
+  step 1, `round --round A --limit 1 --drop-datasets` at C19. The job `sd04-C19-A-DE_GDX_IBB_XME_XLB` completed and was
+  sealed: `results/C19/A/DE_GDX_IBB_XME_XLB.json.gz`, sha256 `280473d9…`, 3,750 census rows. It made 7,334 fresh
+  evaluations in 16.7 s wall. The reprojection that `round` runs after every round process (1.1.0 §5) then gave
+  **60.17 GPU-job h** against the 53.0 h bound. Requested was 32,921,598 ≤ 36,000,000. `round` therefore exited 3 and the
+  controller stopped at that safe point **for the owner** (1.1.0 §5), at 2026-12-12T22:05:36Z.
+- **Cause: a one-job drift sample that includes the cold symbol parse.** The drift is computed over completed campaign jobs
+  (1.1.0 §5; `am3.ts` `driftOf`). After this one job:
+  - **Evaluation:** 0.459 (4.624 s actual vs 10.078 s expected).
+  - **Overhead:** 1.753 (12.076 s vs 6.890 s). The 12.076 s is the job's wall time minus its evaluation calls, so it
+    includes the job's own **door phase of 4.955 s**: the cold parse of its five symbols. The sealed model does not count
+    that parse in the per-job overhead (6.890 s = the maximum over the timing jobs, parse excluded). It charges the parse
+    per round process instead (`parse D19` 10.19 s + `first D19` 0.303 s).
+  - **Like for like:** with the parse removed, the overhead drift is 1.034. Against the per-job overhead plus the
+    first-job surplus it is 0.990.
+
+  The multiplier max(1.25, 1.753) = 1.753 was applied to all 19.06 h of remaining modelled overhead. Under the same rule
+  with the overhead multiplier at its 1.25 floor, the projection is **50.49 h** (fits; margin 2.51 h). The overhead
+  multiplier that would just reach 53.0 h is 1.380.
+
+  The one-job process exists because of the AM4 checkpoint design (PROTOCOL-1.2.0 §7 step 1, for R1a). Every later
+  reprojection averages over hundreds of jobs, so the effect of a single cold parse is limited to this first sample. This
+  interaction was not anticipated: the controller fixtures stub the reprojection. The figures are recomputed in
+  `continuation-am4/NEXT.md`. No rule, model, bound or code is changed. The controller does not resume without the
+  owner's decision (`continuation-am4/NEXT.md`).
+- **R1a C19 reconciled** (PROTOCOL-1.2.0 §6; CPU, purpose `diagnostic`): 48/48 census rows of the sealed record (sizes 4
+  and 5; the five-symbol door's record holds the subsets of DE+GDX+IBB+XME+XLB that the canonical door assignment gives it).
+  1,095/1,095 compared fields are bit-identical, including the GPU whole-run envelope fields; the largest dollar difference
+  is $0. It took 96 CPU engine runs in 15.5 s. Record `results/recon/R1a-C19-DE_GDX_IBB_XME_XLB.json`, sha256
+  `b94852cb…`; CPU ledger `results/recon/cpu-ledger.jsonl`. 48 of the 5,000 CPU subjects are used. This is the first
+  real-data CPU/GPU envelope parity evidence on an official scored record. It is whole-run only; R1b and R2 are pending.
+- **Spend after the stop:** 24 job sessions (23 before AM4 + 1 campaign job), 151,854 requested (with gate charges),
+  0.1691 GPU-job h (`results/ledger.jsonl` sha256 `657a517f…`).
+- **Storage:** the job's 93,156,360-byte superset dataset was removed after sealing (`storage/DATASET_ACTIONS.jsonl`);
+  free space is 233.9 GiB. The round was not closed, so no zstd archive was written; the job's raw state stays
+  git-ignored.
+- **Tooling correction:** the controller now commits each campaign job's GPU attestation
+  (`results/gpu-attestations/sd04-*`, a directory shared with other studies; only `sd04-*` files). A fixture test was
+  added (10/10). The C19 A1 attestation was committed by hand in `9d7ca316`. The controller is outside the code digest;
+  no official stage was rerun.
+- **Incidents:** none. No CPU fallback. No data after 2024-12-31 (this job and R1a read only the D19 prefixes, last row
+  2019-12-31).

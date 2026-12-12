@@ -89,3 +89,21 @@ A` (the rest) → `jobzstd_sd04.py compress --prefix sd04-C-A-` + `results/C/A/j
 `round --round B` → close → `plan-c` → `round --round C` → close → `dataset_close.py --door D --cutoff C` → `select` →
 `reproject --cutoff C`; then `replay.ts chains`. Each step is committed (only the campaign paths) and verified before the
 next. Its exact source is `tools/multi-security-d1-pool/sd04/campaign.sh`.
+
+### AM4 stop and resume (2026-12-12, UTC)
+
+- **As run:** the controller started at 22:05:15Z. Its first step, `round --cutoff C19 --round A --limit 1 --resume
+  --drop-datasets`, sealed one job and then exited 3 at the post-round reprojection (60.17 h > 53.0 h). The controller
+  stopped at "A1 C19" (`evidence/am4/campaign-status.jsonl`). R1a was then run by hand with the controller's own command
+  (`GPU_POLICY_PURPOSE=diagnostic $NODE tools/multi-security-d1-pool/sd04/recon.ts r1a --cutoff C19`) and is sealed. A
+  relaunch treats it as done.
+- **Stop check:** `python3 -I -B tools/multi-security-d1-pool/sd04/stop_check.py $PWD` →
+  `evidence/am4/stop/stop-check.log.txt`. Other checks: `evidence/am4/stop/*.log.txt` (`continuation-am4/VERIFY.md`).
+- **Resume (only after the owner's decision D1, `continuation-am4/NEXT.md` §3):** record the owner's words in
+  `AMENDMENTS.md`, commit, check that `systemctl --user is-active sd04-campaign` is not active, then use the same command
+  as the first launch:
+  `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
+  (unsandboxed; it appends to the same log). The controller skips every sealed step and continues with the rest of C19
+  round A.
+- **Stop handoff ZIP:** `tools/multi-security-d1-pool/sd04/bundle_sd04_am4.sh <empty scratch dir> <commit>`, then copy the
+  ZIP into `bundle/` (`continuation-am4/DELIVERY.md`).
