@@ -453,7 +453,7 @@ export const renderCutoffTables = (per: readonly { cutoff: string; summary: Cuto
   const S = (f: (s: CutoffSummary) => string) => per.map((x) => f(x.summary));
   const cols = [['', 'l'] as const, ...per.map((x) => [x.cutoff, 'r'] as const)];
 
-  P('## The screen per cutoff (P0 → P2)', '');
+  P('### The screen per cutoff (P0 → P2)', '');
   P(
     ...table(cols, [
       ['P0 census rows', ...S((s) => num(s.counts.censusRows))],
@@ -541,7 +541,7 @@ export const renderCutoffTables = (per: readonly { cutoff: string; summary: Cuto
   for (const x of per) {
     const s = x.summary;
 
-    P(`## ${x.cutoff} — roles, Pareto set and composition-strata leaders (qualified P2 centres)`, '');
+    P(`### ${x.cutoff} — roles, Pareto set and composition-strata leaders (qualified P2 centres)`, '');
     P(
       ...table(
         [['Role', 'l'], ['Subset', 'l'], ...entryCols, ['Lots', 'r'], ['Cap exits', 'r'], ['Median hold (cal. d)', 'r']],
@@ -559,6 +559,12 @@ export const renderCutoffTables = (per: readonly { cutoff: string; summary: Cuto
     P(`Pareto set (centre net ↑, centre DD ↓, selection P10 ↑, selection P90 DD ↓): ${num(s.pareto.length)} centres.`, '');
     if (s.pareto.length)
       P(...table([['Subset', 'l'], ...entryCols], s.pareto.slice(0, 20).map((e) => [e.subset, ...entryCells(e)])), '');
+    P(
+      'Composition-strata leaders: the first three of each stratum in the robust order over all qualified centres of the ' +
+        'cutoff (the band R ≥ R* − 2 %·|R*| first, by selection P10; then the rest by R), so a lower R can precede a higher one ' +
+        'inside the band.',
+      ''
+    );
     P(
       ...table(
         [['Stratum', 'l'], ['#', 'r'], ['Subset', 'l'], ...entryCols],
