@@ -200,3 +200,20 @@ and through it to `results/protocol-freeze.json`.)
   no official stage was rerun.
 - **Incidents:** none. No CPU fallback. No data after 2024-12-31 (this job and R1a read only the D19 prefixes, last row
   2019-12-31).
+
+### AM4 owner decision S6-1 (D1: resume unchanged) — recorded 2026-12-13T06:30:33Z
+
+- **The owner's words** (chat, 2026-12-13, after the AM4 stop handoff `continuation-am4/`): "Resume the SD04 AM4 campaign
+  under D1. Complete the full O1 / Plan A campaign through Gate D3 without further routine approval requests. Preserve all
+  scientific requirements, reconciliation checkpoints, sealed evidence and authorized hard resource ceilings. Execution
+  time is not a primary concern. Prioritize correctness, research quality and completing the full campaign."
+- **Effect:** the controller is relaunched with its original command (`RUN_COMMANDS.md`, "AM4 stop and resume"). The
+  following are unchanged: the protocol (1.2.0), the code (A3 digest), the AM4 freeze, the sizing record
+  `sizing-AM4.json`, the planning bounds (53.0 h, 36,000,000), the hard ceilings (55 h, 40,000,000), the reprojection
+  and drift mechanism, the reconciliation checkpoints R1a/R1b/R2 and every scientific rule. Sealed steps are not rerun:
+  the C19 A1 record and R1a are reused.
+- **Live gates:** the reprojection still runs every 25 jobs, after every round process and at every cutoff boundary, with
+  max(1.25, observed drift). A projection beyond 53.0 h or 36 M still stops the controller at a safe point (exit 3) for
+  the owner. Only the exit-3 stop of 2026-12-12T22:05:36Z is resolved by this decision; any later exit 3 is a new stop.
+- **Not a protocol amendment.** This is an owner decision under PROTOCOL-1.1.0 §5 ("the controller stops at that safe
+  checkpoint for the owner"). No new freeze, no code amendment, no deviation.
