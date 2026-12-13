@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T08:24:44Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T08:27:48Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -74,7 +74,17 @@
   - **plan-B C19 sealed** 08:23:51Z (`0631fe7e`; `results/C19/plan-B.json`): 16,506 global-strata P1 centres, 585 already
     assessed, 15,921 remaining over 414 doors; superset identity 53/53 single-symbol census rows equal SD03's; cuts
     size 3/4/5 at $126,421.48 / $192,291.58 / $224,888.69 (top 5,000 + rescue 500 each).
-  - **R1b C19** pending (exit 5 at 08:23:52Z: no round-B record yet) → the controller runs "B1 C19" (one job) and retries.
+  - **R1b C19 sealed** 08:25:13Z (`9ff73cdc`; `results/recon/R1b-C19.json`): after one B1 job (`d5663468`,
+    `results/C19/B/DE_GDX_IBB_XME_XLB.json.gz` `fc03f298…`) the first record held **3 P2 centres** — PROTOCOL-1.2.0 R1b
+    takes "up to the first 6" — all 3 identical (detail hash and 84/84 fields bit-identical, max $0; 18 engine runs).
+    Round B C19 (the rest) started 08:25:13Z; reprojection after B1 49.203 h / 32,717,171, fits.
+  - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
+    `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
+    job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
+    guard). Dry run in a scratch shared sparse clone at `13a545fd`: 3.1 MB, 704 files, 465 pointers (463 sealed, 0
+    mismatches), checksums verified on two fresh extractions (not a deliverable).
+  - Cap accounting in TABLES: PROTOCOL-1.2.0 counts R2 once; `export_replay.ts`'s guard counts it again (stricter) —
+    both shown.
   - **Original stop reports preserved** `ec4d1d4e`: `security-discovery04/stop-original/` (8 reports + the stop's
     CHECKSUMS, byte-identical to `cde42143`; README with the verify command). The study-root reports may now be replaced
     at the final delivery.
@@ -97,7 +107,7 @@
 - **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
   (git-ignored).
 - **Remaining work:**
-  - Campaign: the rest of C19 (B1 → R1b → B → plan-C → C → select → reproject), then C21, C23 and C24.
+  - Campaign: the rest of C19 (B → plan-C → C → select → reproject), then C21, C23 and C24.
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
   - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
