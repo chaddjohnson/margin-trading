@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T18:17:23Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T21:35:48Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -113,6 +113,10 @@
     reproject 18:16:47Z (`137a76de`): **39.702 h, 31,891,044 requested — fits**. **C21 analysis** reproduces the sealed
     selection (`analysis/C21.json` `2c355771…`, `analysis/C21-tested.json.gz` `973b94de…`; committed). A1 C23 started
     18:16:47Z.
+  - **C23 round A** (clock UTC): A1 C23 18:16:47–18:17:21Z (`6996f7af`); **R1a C23 sealed** 18:17:48Z (`0dba4ba2`; 48 rows,
+    1,093/1,093 fields bit-identical, max $0, 96 engine runs); **round A C23 complete** 21:34:47Z, exit 0 (`2bd68227`):
+    reprojection **38.614 h, 31,844,864 requested — fits** (2,459 campaign jobs); free space 222 GiB (df); close (zstd)
+    started 21:34:48Z.
   - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
     `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
     job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
