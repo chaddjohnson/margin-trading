@@ -115,6 +115,7 @@ describe('reconciliation', () => {
     const r = reconOf(base);
 
     assert.equal(r.capUsed, 10 + 48 + 10);
+    assert.equal(r.capUsedProtocol, 10 + 48);
     assert.equal(r.engineRuns, 96 + 30);
     assert.equal(r.cpuHours, (15 + 3600) / 3600);
     assert.deepEqual(r.problems, []);
@@ -122,7 +123,7 @@ describe('reconciliation', () => {
 
     assert.match(md, /\| R1a \| C19 \| `results\/recon\/R1a-C19-X\.json` \(`ffffffffffffffff…`\) \| 48 \| 96 \| 1,095 \| 1,095 \| \$0\.00 \| yes \|/);
     assert.match(md, /\| C19 \| 2 \| 10 \| 10 \| 30 \| 10 \| 0 \| 0 \| 1\.000 \|/);
-    assert.match(md, /68 of 5,000 .* No problems\./);
+    assert.match(md, /58 of 5,000 as PROTOCOL-1\.2\.0 counts them .* conservatively: 68\. .* No problems\./);
   });
   it('reports a ledger/summary disagreement and a failed record', () => {
     const r = reconOf({ ...base, folds: [{ ...base.folds[0]!, subjects: 11 }], records: [{ ...base.records[0]!, ok: false }] });

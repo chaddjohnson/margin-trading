@@ -216,6 +216,8 @@ export const reconOf = (x: { recon: readonly CpuRow[]; replay: readonly CpuRow[]
     folds: x.folds,
     replayFiles: [...replayFiles.entries()].map(([fold, a]) => ({ fold, ...a })),
     capUsed: foldSubjects + checkSubjects,
+    // PROTOCOL-1.2.0 "Budget": R2 counted once (the fold replay reuses its sealed per-door file)
+    capUsedProtocol: foldSubjects + checks.filter((r) => r.check !== 'R2').reduce((a, r) => a + (r.subjects ?? 0), 0),
     cap: x.cap,
     engineRuns,
     cpuHours: hours(seconds),
@@ -406,7 +408,7 @@ export const renderRecon = (r: ReturnType<typeof reconOf>) => [
     })
   ),
   '',
-  `CPU subjects against the cap: ${num(r.capUsed)} of ${num(r.cap)} (fold summaries + checkpoint rows; R2 re-reads one replayed file and is counted again, conservatively). Engine runs: ${num(r.engineRuns)}; CPU time ${h2(r.cpuHours)} h.${r.problems.length ? ` **Problems:** ${r.problems.join('; ')}.` : ' No problems.'}`
+  `CPU subjects against the cap: ${num(r.capUsedProtocol)} of ${num(r.cap)} as PROTOCOL-1.2.0 counts them (fold summaries + checkpoint rows, R2 once: it re-reads one sealed fold-replay file); the tools’ own guard counts R2 again, conservatively: ${num(r.capUsed)}. Engine runs: ${num(r.engineRuns)}; CPU time ${h2(r.cpuHours)} h.${r.problems.length ? ` **Problems:** ${r.problems.join('; ')}.` : ' No problems.'}`
 ];
 export const renderStorage = (s: ReturnType<typeof storageOf>) => [
   ...table(
