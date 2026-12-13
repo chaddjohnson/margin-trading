@@ -24,6 +24,7 @@ import {
   wilson
 } from '../analysis_build.ts';
 import { overallRanking, statusOf } from '../analysis_core.ts';
+import { type BankView, renderPoolBanks, renderRankings, settingsOf, table } from '../report_render.ts';
 
 const COLS = ['key', 'id', 'net', 'dd', 'plLiq', 'bdLiq', 'plMarked', 'bdMarked', 'lots', 'wins', 'losses', 'interest', 'costs', 'held', 'sessions', 'riskPass', 'allFunded', 'bookLots', 'bookPrincipalDays'];
 const crow = (key: string, net: number, riskPass: boolean, dd = 10_000) => [key, `id-${key}`, net, dd, 1000, 2000, 0, 0, 5, 3, 2, 10, 5, 300, 1000, riskPass, true, '', ''];
@@ -317,5 +318,39 @@ describe('the final rankings document', () => {
 
     bad.chains[0]!.picks[1] = 'DE#0';
     assert.ok(rankingsDocOf({ rows, sels, chains: bad }).problems.some((p) => p.includes('chain pick C21')));
+  });
+  it('renders RANKINGS.md: every subset numbered once, consistent table widths, the top lists and separate rankings', () => {
+    const md = renderRankings(doc, { source: 'analysis/rankings.json', sha256: 'abc' });
+    const full = md.slice(md.indexOf('## The complete numbered ranking'));
+    const numbered = full.split('\n').filter((l) => /^\| \d+ \| /.test(l));
+
+    assert.deepEqual(numbered.map((l) => l.split(' | ')[1]), ['DE', 'EWA', 'GDX', 'XME']);
+    for (const l of md.split('\n').filter((x) => x.startsWith('|'))) assert.ok(!l.includes('undefined') && !l.includes('NaN'), l);
+    assert.ok(md.includes('| 1 | DE | qualified | `DE#0` |'));
+    assert.ok(md.includes('| Q1×1 Q3×2 |'));
+    assert.ok(md.includes('| Y Y Y Y | strict $9,000 / $20,000 |'));
+    assert.ok(md.includes('### Size 2\n\nNo subset of this size has a C24 selection.'));
+    assert.ok(md.includes('| nominal-only | 2 |'));
+  });
+  it('renders POOL_BANKS.md member ids from the configuration tuple and exact settings', () => {
+    const bank = (s: string, i: number): BankView => ({ index: i, label: `${s} L${i}`, id: `${s.toLowerCase()}-${i}`, roles: ['robust-leader'], plain: false, cap: i ? 15 : null, em: i === 0, centreNet: 1000, centreDd: 500, selectRobust: 900, settings: 'x=1' });
+    const banks = { C24: { DE: [bank('DE', 0), bank('DE', 1)], EWA: [bank('EWA', 0), bank('EWA', 1)] } };
+    const md = renderPoolBanks({
+      cutoffs: ['C24'],
+      symbols: ['DE', 'EWA'],
+      banks,
+      census: { C24: { bySize: [0, 4, 4], total: 8 } },
+      selected: { C24: [{ subset: 'DE+EWA', key: 'DE+EWA#1.0', id: 'pool-1', robust: 5000, p10: 100, p90Dd: 20_000 }] },
+      sources: 'fixtures'
+    });
+
+    assert.ok(md.includes('| DE+EWA | DE:1 EWA:0 | `de-1` `ewa-0` | `pool-1` | $5,000 | $100 | $20,000 |'));
+    assert.ok(md.includes('| DE | 0 | DE L0 | `de-0` | robust-leader | no | — | AND 975/1/100 |'));
+    assert.ok(md.includes('| C24 | 2 | 2 | 4 / 4 | 8 |'));
+    assert.equal(
+      settingsOf({ d1: { 'D1:DE': { a: 1, b: 2 } }, controls: { 'D1:DE': { gate: { mode: 'on', n: 4 } } }, emergency: null, cap: { books: { 'D1:DE': { days: 15 } } } }),
+      'a=1, b=2; controls: gate{mode=on, n=4}; cap: 15 d; emergency: OFF'
+    );
+    assert.throws(() => table([['a', 'l']], [['1', '2']]), /2 cells/);
   });
 });
