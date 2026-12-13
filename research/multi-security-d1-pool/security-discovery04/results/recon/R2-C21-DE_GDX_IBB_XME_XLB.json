@@ -1,0 +1,33 @@
+{
+ "stage": "R2 slice-level envelope and chain semantics (diagnostic)",
+ "purpose": "diagnostic: real-data CPU/GPU risk reconciliation checkpoint (PROTOCOL-1.2.0.md §6); never selection evidence",
+ "fold": "C19",
+ "roundA": {
+  "file": "research/multi-security-d1-pool/security-discovery04/results/C21/A/DE_GDX_IBB_XME_XLB.json.gz",
+  "sha256": "5c3fdada5bcdc2a111959ace7ced6a81dedf84d628eb8202bfd47c925f230b3f"
+ },
+ "replay": {
+  "file": "research/multi-security-d1-pool/security-discovery04/results/replay/C19/DE_GDX_IBB_XME_XLB.json.gz",
+  "sha256": "2e2475d8f74d01dcf478a94e3f6a638c941e6b9b7986477cb6d3a9b29df61335"
+ },
+ "rule": "every C19 slice row of the record replayed (legacy and flat start; A04C outer): id equal, detail hash and envelope reconciled field by field within $0.01 (replay_core reconcile), and the §4.1 semantics (chained marked DD, slice principal loss liq., boundary-reset banked DD liq.; continuous banked DD report-only) OK",
+ "sliceRows": 2,
+ "subjects": [
+  {
+   "key": "DE+GDX+IBB+XLB#1.0.0.3",
+   "ok": true,
+   "semanticsOk": true,
+   "idEqual": true
+  },
+  {
+   "key": "DE+GDX+IBB+XME+XLB#0.2.3.0.3",
+   "ok": true,
+   "semanticsOk": true,
+   "idEqual": true
+  }
+ ],
+ "engineRuns": 6,
+ "problems": [],
+ "ok": true,
+ "finished": "2026-12-13T11:09:14.975Z"
+}
