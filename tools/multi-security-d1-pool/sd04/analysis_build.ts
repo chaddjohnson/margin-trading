@@ -14,11 +14,17 @@ import {
   type Lot,
   type NominalBest,
   ROLES,
+  STATUSES,
   type SubsetRow,
+  attritionOf,
   failureTally,
+  overallRanking,
+  rankingsOf,
   rolesOf,
   spearman,
+  statusOf,
   strataLeaders,
+  topLists,
   tradeSummaryOf
 } from './analysis_core.ts';
 
@@ -476,3 +482,181 @@ export const stabilityOf = (a: SelectionRec, b: SelectionRec) => {
 };
 
 export const sortByNet = <T extends { net: number }>(xs: readonly T[]) => [...xs].sort((a, b) => cmp(b.net, a.net));
+
+// ----- the final rankings document (written by analysis.ts final; rendered by report_render.ts) -----
+
+export interface ChainPart {
+  fold: string;
+  id: string | null;
+  sliceNet: number;
+  sliceDd: number;
+  charge: number;
+  crossTerm: number;
+  sliceBankedDdLiq: number | null;
+  slicePrincipalLossLiq: number | null;
+}
+export interface ChainOut {
+  status: ChainStatus;
+  net: number;
+  markedDd: number;
+  drawdownAt: string | null;
+  charges: number;
+  within35: boolean;
+  parts: ChainPart[];
+  continuousBankedDdLiq: number | null;
+  abstained: number;
+  blocked: string[];
+}
+export interface ChainsRec {
+  counts: Record<string, number>;
+  chains: { subset: string; size: number; picks: (string | null)[]; legacy: ChainOut; flat: ChainOut }[];
+}
+const chainBrief = (c: ChainOut) => ({
+  status: c.status,
+  net: c.net,
+  markedDd: c.markedDd,
+  drawdownAt: c.drawdownAt,
+  within35: c.within35,
+  charges: c.charges,
+  continuousBankedDdLiq: c.continuousBankedDdLiq,
+  blocked: c.blocked,
+  parts: c.parts.map((p) => ({
+    fold: p.fold,
+    id: p.id,
+    sliceNet: p.sliceNet,
+    sliceDd: p.sliceDd,
+    sliceBankedDdLiq: p.sliceBankedDdLiq,
+    slicePrincipalLossLiq: p.slicePrincipalLossLiq
+  }))
+});
+// Q1–Q6 failures of a subset's tested, unqualified centres (a centre counts once per failed gate)
+export const failureCounts = (tested: readonly { qualified: boolean; failed: readonly string[] }[]) => {
+  const out: Record<string, number> = {};
+
+  for (const t of tested) if (!t.qualified) for (const g of t.failed) out[g] = (out[g] ?? 0) + 1;
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)));
+};
+const STATUS_LIST = ['strict', 'legacy', 'unsupported', 'incomplete', 'blocked'] as const;
+const FOLD_CUTS = ['C19', 'C21', 'C23'] as const;
+const SLICE_YEARS: Record<string, string> = { C19: '2020–2021', C21: '2022–2023', C23: '2024' };
+
+export const rankingsDocOf = (x: {
+  rows: readonly SubsetRow[]; // subsetRowsOf (selected: the C24 Tested centre)
+  sels: Record<Cut, SelectionRec>;
+  chains: ChainsRec;
+}) => {
+  const problems: string[] = [];
+  const ranked = overallRanking(x.rows);
+  const rk = rankingsOf(ranked);
+  const pos = (list: readonly string[]) => new Map(list.map((s, i) => [s, i + 1]));
+  const P = {
+    robust: pos(rk.robust),
+    nominal: pos(rk.nominal),
+    chronology: pos(rk.chronology),
+    risk: pos(rk.risk),
+    productivity: pos(rk.productivity),
+    size: new Map(Object.values(rk.bySize).flatMap((l) => l.map((s, i) => [s, i + 1] as const)))
+  };
+  const sel24 = new Map(x.sels.C24.subsets.map((s) => [s.subset, s]));
+  const chainOf = new Map(x.chains.chains.map((c) => [c.subset, c]));
+
+  // the chains must chain exactly the sealed fold selections
+  for (const c of x.chains.chains)
+    FOLD_CUTS.forEach((f, i) => {
+      const want = x.sels[f].subsets.find((s) => s.subset === c.subset)?.selected?.key ?? null;
+
+      if ((c.picks[i] ?? null) !== want) problems.push(`${c.subset}: chain pick ${f} ${c.picks[i] ?? 'none'} vs sealed ${want ?? 'none'}`);
+    });
+  if (x.chains.chains.length !== x.rows.length) problems.push(`chains ${x.chains.chains.length} vs subsets ${x.rows.length}`);
+  for (const r of ranked) {
+    const c = chainOf.get(r.subset);
+
+    if (c && r.chain && c.legacy.status !== r.chain.status) problems.push(`${r.subset}: chain status differs`);
+  }
+
+  const ranking = ranked.map((r) => {
+    const c = chainOf.get(r.subset);
+    const t = r.selected as Tested | null;
+
+    return {
+      rank: r.rank,
+      subset: r.subset,
+      size: r.size,
+      status: r.status,
+      censusRows: r.censusRows,
+      bestNominal: r.bestNominal,
+      bestAny: r.bestAny,
+      p1Centres: r.p1Centres,
+      tested: r.tested,
+      qualifiedCentres: r.qualifiedCentres,
+      selectedAt: r.selectedAt,
+      abstention: r.abstention,
+      failures: failureCounts(sel24.get(r.subset)?.tested ?? []),
+      selected: t ? entryOf(t) : null,
+      trades: t ? compactTrades(t.lots) : null,
+      chain: c ? { picks: c.picks, legacy: chainBrief(c.legacy), flat: chainBrief(c.flat) } : null,
+      positions: {
+        size: P.size.get(r.subset) ?? null,
+        robust: P.robust.get(r.subset) ?? null,
+        nominal: P.nominal.get(r.subset) ?? null,
+        chronology: P.chronology.get(r.subset) ?? null,
+        risk: P.risk.get(r.subset) ?? null,
+        productivity: P.productivity.get(r.subset) ?? null
+      }
+    };
+  });
+  const tops = topLists(ranked);
+  const chainStats = (pick: (c: ChainsRec['chains'][number]) => ChainOut) =>
+    Object.fromEntries(
+      STATUS_LIST.map((s) => {
+        const xs = x.chains.chains.filter((c) => pick(c).status === s).map(pick);
+
+        return [s, { count: xs.length, net: quantiles(xs.map((c) => c.net)), markedDd: quantiles(xs.map((c) => c.markedDd)) }];
+      })
+    );
+  const complete = x.chains.chains.filter((c) => c.legacy.status !== 'incomplete' && c.legacy.status !== 'blocked');
+  // per slice (2020–2021 holds the 2020 crash; 2022–2023 the 2022 decline): legacy slice net and marked DD over complete chains
+  const attribution = FOLD_CUTS.map((f, i) => {
+    const ps = complete.map((c) => c.legacy.parts[i]!);
+
+    return {
+      fold: f,
+      slice: SLICE_YEARS[f],
+      chains: ps.length,
+      negative: ps.filter((p) => p.sliceNet < 0).length,
+      sliceNet: quantiles(ps.map((p) => p.sliceNet)),
+      sliceDd: quantiles(ps.map((p) => p.sliceDd)),
+      maxDdHere: complete.filter((c) => (c.legacy.drawdownAt ?? '').startsWith(f)).length,
+      bankedDdOver25k: ps.filter((p) => (p.sliceBankedDdLiq ?? 0) > 25_000).length,
+      principalLossOver25k: ps.filter((p) => (p.slicePrincipalLossLiq ?? 0) > 25_000).length
+    };
+  });
+
+  return {
+    problems,
+    ranking,
+    rankings: rk,
+    top: {
+      overall: tops.overall.map((r) => r.subset),
+      bySize: Object.fromEntries(Object.entries(tops.bySize).map(([k, v]) => [k, v.map((r) => r.subset)]))
+    },
+    attrition: attritionOf(ranked),
+    statusCounts: Object.fromEntries(STATUSES.map((s) => [s, ranked.filter((r) => statusOf(r) === s).length])),
+    stability: [stabilityOf(x.sels.C19, x.sels.C21), stabilityOf(x.sels.C21, x.sels.C23), stabilityOf(x.sels.C23, x.sels.C24)],
+    chains: {
+      counts: x.chains.counts,
+      legacy: chainStats((c) => c.legacy),
+      flat: chainStats((c) => c.flat),
+      bySize: Object.fromEntries(
+        [1, 2, 3, 4, 5].map((k) => [
+          k,
+          Object.fromEntries(STATUS_LIST.map((s) => [s, x.chains.chains.filter((c) => c.size === k && c.legacy.status === s).length]))
+        ])
+      ),
+      within35: complete.filter((c) => c.legacy.within35).length,
+      continuousBankedDdOver25k: complete.filter((c) => (c.legacy.continuousBankedDdLiq ?? 0) > 25_000).length,
+      attribution
+    }
+  };
+};
+export type RankingsDoc = ReturnType<typeof rankingsDocOf>;

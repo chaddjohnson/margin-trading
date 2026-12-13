@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  type ChainOut,
+  type ChainsRec,
   type P1Row,
   type P1Stats,
   type P2Ev,
@@ -12,7 +14,9 @@ import {
   type Tested,
   cutoffSummary,
   foldCensus,
+  failureCounts,
   quantiles,
+  rankingsDocOf,
   selectionProblems,
   stabilityOf,
   subsetRowsOf,
@@ -245,5 +249,73 @@ describe('Wilson intervals and quantiles', () => {
     assert.equal(wilson(0, 20).lo, 0);
     assert.deepEqual(quantiles([3, 1, 2, NaN]), { n: 3, min: 1, p10: 1.2, p50: 2, p90: 2.8, max: 3 });
     assert.deepEqual(quantiles([]), { n: 0, min: null, p10: null, p50: null, p90: null, max: null });
+  });
+});
+
+describe('the final rankings document', () => {
+  const names = ['DE', 'EWA', 'GDX', 'XME'];
+  const t24 = [T('DE#0', 900, 50), T('EWA#0', 700, 20), T('GDX#0', 100, 5, { qualified: false, failed: ['Q1', 'Q3'] }), T('GDX#1', 90, 5, { qualified: false, failed: ['Q3'] })];
+  const sels = {
+    C19: selRec([T('DE#1', 500, 10), T('EWA#0', 400, 10)], names, 'C19'),
+    C21: selRec([T('DE#1', 600, 10), T('EWA#1', 300, 10)], names, 'C21'),
+    C23: selRec([T('DE#0', 800, 10)], names, 'C23'),
+    C24: selRec(t24, names, 'C24')
+  };
+  const part = (fold: string, id: string | null, net: number, dd: number, bdd = 1000, pl = 1000) => ({ fold, id, sliceNet: net, sliceDd: dd, charge: 0, crossTerm: 0, sliceBankedDdLiq: bdd, slicePrincipalLossLiq: pl });
+  const out = (status: ChainOut['status'], net: number, dd: number, parts: ChainOut['parts'], at = 'C19 (minute reset drawdown inside the slice)'): ChainOut => ({
+    status, net, markedDd: dd, drawdownAt: at, charges: 0, within35: dd <= 35_000, parts, continuousBankedDdLiq: 30_000, abstained: parts.filter((p) => !p.id).length, blocked: []
+  });
+  const chains: ChainsRec = {
+    counts: { subsets: 4, strict: 1, legacyOnly: 0, unsupported: 0, incomplete: 3, blocked: 0 },
+    chains: [
+      { subset: 'DE', size: 1, picks: ['DE#1', 'DE#1', 'DE#0'], legacy: out('strict', 9000, 20_000, [part('C19', 'a', -2000, 20_000), part('C21', 'a', 5000, 9000), part('C23', 'b', 6000, 3000)]), flat: out('legacy', 8000, 21_000, []) },
+      { subset: 'EWA', size: 1, picks: ['EWA#0', 'EWA#1', null], legacy: out('incomplete', 100, 5000, [part('C19', 'c', 50, 1), part('C21', 'd', 50, 1), part('C23', null, 0, 0)]), flat: out('incomplete', 0, 0, []) },
+      { subset: 'GDX', size: 1, picks: [null, null, null], legacy: out('incomplete', 0, 0, []), flat: out('incomplete', 0, 0, []) },
+      { subset: 'XME', size: 1, picks: [null, null, null], legacy: out('incomplete', 0, 0, []), flat: out('incomplete', 0, 0, []) }
+    ]
+  };
+  const census = new Map<string, SubsetCensus>(names.map((n, i) => [n, { rows: 4 - i, riskPass: 1, positive: 1, bestNominal: { key: `${n}#0`, net: 100 * (4 - i), dd: 1 }, bestAny: null }]));
+  const rows = subsetRowsOf({
+    subsets: names.map((n) => ({ name: n, size: 1, symbols: [n] })),
+    census,
+    selection: sels.C24,
+    tested: t24,
+    selectedAt: Object.fromEntries(Object.entries(sels).map(([c, s]) => [c, new Map(s.subsets.map((x) => [x.subset, Boolean(x.selected)]))])),
+    chains: new Map(chains.chains.map((c) => [c.subset, { subset: c.subset, picks: c.picks, legacy: c.legacy }]))
+  });
+  const doc = rankingsDocOf({ rows, sels, chains });
+
+  it('numbers every subset with its separate ranking positions, failures and chain detail', () => {
+    assert.deepEqual(doc.problems, []);
+    assert.deepEqual(doc.ranking.map((r) => [r.rank, r.subset, r.status]), [
+      [1, 'DE', 'qualified'],
+      [2, 'EWA', 'incomplete'],
+      [3, 'GDX', 'nominal-only'],
+      [4, 'XME', 'nominal-only']
+    ]);
+    assert.deepEqual(doc.ranking[0]!.positions, { size: 1, robust: 1, nominal: 1, chronology: 1, risk: 1, productivity: 1 });
+    assert.equal(doc.ranking[2]!.positions.robust, null);
+    assert.deepEqual(doc.ranking[2]!.failures, { Q1: 1, Q3: 2 });
+    assert.equal(doc.ranking[0]!.chain!.legacy.parts.length, 3);
+    assert.equal(doc.ranking[0]!.trades!.capExits, 1);
+    assert.deepEqual(failureCounts([{ qualified: true, failed: [] }]), {});
+  });
+  it('attributes slice results over complete chains and counts statuses', () => {
+    assert.equal(doc.chains.legacy.strict!.count, 1);
+    assert.equal(doc.chains.flat.legacy!.count, 1);
+    assert.deepEqual(doc.chains.bySize[1], { strict: 1, legacy: 0, unsupported: 0, incomplete: 3, blocked: 0 });
+    assert.equal(doc.chains.attribution[0]!.slice, '2020–2021');
+    assert.equal(doc.chains.attribution[0]!.chains, 1);
+    assert.equal(doc.chains.attribution[0]!.negative, 1);
+    assert.equal(doc.chains.attribution[0]!.maxDdHere, 1);
+    assert.equal(doc.chains.continuousBankedDdOver25k, 1);
+    assert.equal(doc.statusCounts.qualified, 1);
+    assert.equal(doc.stability.length, 3);
+  });
+  it('fails closed when a chain does not chain the sealed fold selections', () => {
+    const bad = structuredClone(chains);
+
+    bad.chains[0]!.picks[1] = 'DE#0';
+    assert.ok(rankingsDocOf({ rows, sels, chains: bad }).problems.some((p) => p.includes('chain pick C21')));
   });
 });

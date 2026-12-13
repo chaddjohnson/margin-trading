@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { decode as decodeStore } from '../../../src/growth140-vgt-s8m/store.ts';
 import { type CutoffKey, cutoffKeys, resultsDir, sd04Dir } from '../../../src/multi-security-d1-pool-sd04/context.ts';
 import { parseConfigKey, subsets } from '../../../src/multi-security-d1-pool-sd04/enumerate.ts';
 import { doorAssignment } from '../../../src/multi-security-d1-pool-sd04/plan.ts';
@@ -33,7 +34,7 @@ import {
 } from '../../../src/multi-security-d1-pool-sd04/stages.ts';
 import {
   type CensusPick,
-  type ChainRow,
+  type ChainsRec,
   type CutoffSummary,
   type P1Row,
   type P1Stats,
@@ -43,15 +44,13 @@ import {
   type Tested,
   columnIndex,
   cutoffSummary,
-  entryOf,
   foldCensus,
   pickOf,
-  quantiles,
-  stabilityOf,
+  rankingsDocOf,
   subsetRowsOf,
   testedOf
 } from './analysis_build.ts';
-import { attritionOf, exportSubjects, overallRanking, rankingsOf, statusOf, topLists } from './analysis_core.ts';
+import { exportSubjects, overallRanking } from './analysis_core.ts';
 
 if (process.env.GPU_POLICY_PURPOSE !== 'diagnostic') throw new Error('run with GPU_POLICY_PURPOSE=diagnostic (non-official)');
 
@@ -64,9 +63,10 @@ const chainsFile = path.join(resultsDir, 'chronology', 'chains.json.gz');
 const LABEL =
   'report-only analysis of sealed SD04 records (no evaluation; never a selection, qualification or ranking input of any official stage); chronology is conditional, discovery-informed historical evidence inside the development window, not validation';
 
-// deterministic JSON (sorted object keys; non-finite numbers as strings, never NaN)
+// deterministic JSON (sorted object keys; non-finite numbers in the store's "__Inf" / "__-Inf" / "__NaN" encoding, decoded
+// on read exactly as readSealed does)
 const stable = (v: unknown): unknown => {
-  if (typeof v === 'number') return Number.isFinite(v) ? v : String(v);
+  if (typeof v === 'number') return Number.isFinite(v) ? v : Number.isNaN(v) ? '__NaN' : v > 0 ? '__Inf' : '__-Inf';
   if (Array.isArray(v)) return v.map(stable);
   if (v && typeof v === 'object')
     return Object.fromEntries(
@@ -85,7 +85,8 @@ const write = (file: string, value: unknown) => {
   else fs.writeFileSync(file, text);
   console.log(`wrote ${rel(file)} (${fs.statSync(file).size} bytes)`);
 };
-const readGz = <T>(file: string): T => JSON.parse(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8')) as T;
+const readGz = <T>(file: string): T => decodeStore<T>(zlib.gunzipSync(fs.readFileSync(file)).toString('utf8'));
+const readText = <T>(file: string): T => decodeStore<T>(fs.readFileSync(file, 'utf8'));
 const cutoffArg = () => {
   const c = opt('cutoff') as CutoffKey;
 
@@ -213,17 +214,14 @@ const final = () => {
   if (!isSealed(chainsFile)) throw new Error(`${rel(chainsFile)} is not sealed`);
 
   const per = Object.fromEntries(
-    cutoffKeys.map((c) => [c, JSON.parse(fs.readFileSync(summaryFile(c), 'utf8')) as { census: Record<string, SubsetCensus>; summary: CutoffSummary }])
+    cutoffKeys.map((c) => [c, readText<{ census: Record<string, SubsetCensus>; summary: CutoffSummary }>(summaryFile(c))])
   ) as Record<CutoffKey, { census: Record<string, SubsetCensus>; summary: CutoffSummary }>;
   const sels = Object.fromEntries(cutoffKeys.map((c) => [c, readSealed<SelectionRec>(selectionFile(c))])) as Record<
     CutoffKey,
     SelectionRec
   >;
   const tested24 = readGz<{ tested: Tested[] }>(testedFile('C24')).tested;
-  const chainsRec = readSealed<{ counts: Record<string, number>; chains: (ChainRow & { flat: ChainRow['legacy']; size: number })[] }>(
-    chainsFile
-  );
-  const chains = new Map(chainsRec.chains.map((x) => [x.subset, x]));
+  const chainsRec = readSealed<ChainsRec>(chainsFile);
   const rows = subsetRowsOf({
     subsets: subsets().map((s) => ({ name: s.name, size: s.size, symbols: s.symbols })),
     census: new Map(Object.entries(per.C24.census)),
@@ -232,36 +230,16 @@ const final = () => {
     selectedAt: Object.fromEntries(
       cutoffKeys.map((c) => [c, new Map(sels[c].subsets.map((s) => [s.subset, Boolean(s.selected)]))])
     ),
-    chains
+    chains: new Map(chainsRec.chains.map((x) => [x.subset, { subset: x.subset, picks: x.picks, legacy: x.legacy }]))
   });
-  const ranked = overallRanking(rows);
-  const tops = topLists(ranked);
-  const compact = (r: (typeof ranked)[number]) => ({
-    rank: r.rank,
-    subset: r.subset,
-    size: r.size,
-    status: r.status,
-    censusRows: r.censusRows,
-    bestNominal: r.bestNominal,
-    bestAny: r.bestAny,
-    p1Centres: r.p1Centres,
-    tested: r.tested,
-    qualifiedCentres: r.qualifiedCentres,
-    selectedAt: r.selectedAt,
-    abstention: r.abstention,
-    selected: r.selected ? entryOf(r.selected as Tested) : null,
-    chain: r.chain
-  });
-  const ex = exportSubjects({ ranked, centres: tested24 });
-  const chainStats = (status: string) => {
-    const xs = chainsRec.chains.filter((x) => x.legacy.status === status);
+  const doc = rankingsDocOf({ rows, sels, chains: chainsRec });
 
-    return {
-      count: xs.length,
-      net: quantiles(xs.map((x) => x.legacy.net ?? NaN)),
-      markedDd: quantiles(xs.map((x) => x.legacy.markedDd ?? NaN))
-    };
-  };
+  if (doc.problems.length) {
+    console.error(doc.problems.slice(0, 20).join('\n'));
+    throw new Error(`final: ${doc.problems.length} consistency problems`);
+  }
+
+  const ex = exportSubjects({ ranked: overallRanking(rows), centres: tested24 });
 
   write(path.join(analysisDir, 'rankings.json'), {
     label: LABEL,
@@ -272,26 +250,7 @@ const final = () => {
       { file: rel(chainsFile), sha256: sha256File(chainsFile) },
       ...cutoffKeys.map((c) => ({ file: rel(selectionFile(c)), sha256: sha256File(selectionFile(c)) }))
     ],
-    ranking: ranked.map(compact),
-    rankings: rankingsOf(ranked),
-    top: {
-      overall: tops.overall.map((r) => r.subset),
-      bySize: Object.fromEntries(Object.entries(tops.bySize).map(([k, v]) => [k, v.map((r) => r.subset)]))
-    },
-    attrition: attritionOf(ranked),
-    statusCounts: Object.fromEntries(
-      ['qualified', 'unsupported', 'incomplete', 'nominal-only', 'not evaluated'].map((s) => [s, ranked.filter((r) => statusOf(r) === s).length])
-    ),
-    stability: [stabilityOf(sels.C19, sels.C21), stabilityOf(sels.C21, sels.C23), stabilityOf(sels.C23, sels.C24)],
-    chains: {
-      counts: chainsRec.counts,
-      strict: chainStats('strict'),
-      legacy: chainStats('legacy'),
-      unsupported: chainStats('unsupported'),
-      flatStartStatus: Object.fromEntries(
-        ['strict', 'legacy', 'unsupported', 'incomplete', 'blocked'].map((s) => [s, chainsRec.chains.filter((x) => x.flat.status === s).length])
-      )
-    }
+    ...doc
   });
   write(path.join(analysisDir, 'exports.json'), {
     label: LABEL,
@@ -304,7 +263,7 @@ const final = () => {
     }),
     omitted: ex.omitted
   });
-  console.log(`analysis final: ${ranked.length} subsets ranked; ${ex.subjects.length} export subjects (${ex.omitted} omitted)`);
+  console.log(`analysis final: ${doc.ranking.length} subsets ranked; ${ex.subjects.length} export subjects (${ex.omitted} omitted)`);
 };
 
 const cmd = args[0];
