@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T06:39:03Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T06:49:56Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -59,6 +59,17 @@
     after the chains), `export_replay.ts` (`run`, after `analysis/exports.json` is committed). All three run with
     `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --expose-gc --experimental-transform-types
     --disable-warning=ExperimentalWarning --max-old-space-size=12288 tools/multi-security-d1-pool/sd04/<file> <cmd>`.
+  - Report and verification tooling (all outside the code digest; tests in `tests/analysis_build.test.ts`, 17/17):
+    - `analysis_build.ts rankingsDocOf` (`56a8bcb7`): fails closed unless every chain chains the sealed fold selections.
+    - `report.ts rankings|banks --out <dir>` with `report_render.ts` (`f78b0aba`, `89ac870e`): RANKINGS.md,
+      POOL_BANKS.md (bank rows identical to `listings.ts`; exact pool-book settings) and the per-cutoff TABLES section.
+      Render into a scratch dir first; the root files only after the earlier STOP reports are preserved.
+    - `restore_check.py`, `boundary_check.py`, `final_checks.sh <abs out dir>` (`ef263e87`): independent zstd restore
+      (22/22 pre-campaign archives OK), door-log boundary (112/112 openings ≤ 2024-12-31), the final check runner
+      (run only after the controller completes; `git fetch` needs the unsandboxed shell).
+  - Comparator source for the report: `docs/integrations/2026-12-03-n-emergency/VERIFICATION.md` line 91
+    (sha256 `0b95ec0f3b335f6e…`): N/original = N/emergency $388,031.02 net, interest $61,479.45, costs $3,424.87,
+    marked DD $19,459.83, banked DD $10,335.73, principal loss $8,092.81 (A1 development, continuous).
 - **Exit codes:**
   - 3: reprojection beyond 53 h / 36 M (owner).
   - 4: reconciliation mismatch.
