@@ -16,7 +16,7 @@ g seals-amendments python3 -I -B $T/stop_check.py "$PWD"
 g restore python3 -I -B $T/restore_check.py "$PWD"
 g boundary python3 -I -B $T/boundary_check.py "$PWD"
 g tools-tests env GPU_POLICY_PURPOSE=diagnostic $NODE --test $T/tests/replay_core.test.ts $T/tests/recon_core.test.ts \
-  $T/tests/campaign.test.ts $T/tests/analysis_core.test.ts $T/tests/analysis_build.test.ts
+  $T/tests/campaign.test.ts $T/tests/analysis_core.test.ts $T/tests/analysis_build.test.ts $T/tests/tables_build.test.ts
 printf '{ "extends": "./tsconfig.json", "include": ["tools/multi-security-d1-pool/sd04/*.ts", "tools/multi-security-d1-pool/sd04/tests/*.ts"] }\n' > tsconfig.sd04-tools-check.json
 g tsc-tools npx tsc --noEmit -p tsconfig.sd04-tools-check.json
 rm -f tsconfig.sd04-tools-check.json
