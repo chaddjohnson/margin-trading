@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T06:31:16Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T06:39:03Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -50,6 +50,15 @@
   `dc705853…`). The commit of this line follows. ZIP: `bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip`,
   1,322,193 bytes, `7bd4adb069450e7c…`. `main` is unchanged (`256b8d3f…`).
 - **D1 resume done** 2026-12-13T06:30:37Z (see the top).
+- **Progress of the resumed run** (status file; each line clock UTC):
+  - R1a C19 (already sealed) exit 0 at 06:30:38Z (`5974c649`); round A C19 started 06:30:38Z.
+  - First in-round drift check (after 25/461 jobs, 26 campaign jobs): **50.435 h, 32,919,388 requested — fits**
+    (drift evaluation 0.498, overhead 1.084; both floored at 1.25). Warm per-job wall 10.7–19 s.
+  - Analysis tooling committed `7c0c0003`: `analysis_build.ts` (pure; 11/11 fixture tests), `analysis.ts`
+    (`cutoff --cutoff C` after each sealed selection, fail closed unless it reproduces the sealed selection; `final`
+    after the chains), `export_replay.ts` (`run`, after `analysis/exports.json` is committed). All three run with
+    `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --expose-gc --experimental-transform-types
+    --disable-warning=ExperimentalWarning --max-old-space-size=12288 tools/multi-security-d1-pool/sd04/<file> <cmd>`.
 - **Exit codes:**
   - 3: reprojection beyond 53 h / 36 M (owner).
   - 4: reconciliation mismatch.
@@ -63,7 +72,7 @@
   - Campaign: the rest of C19 (A 461 → plan-B → B → plan-C → C → select → reproject), then C21, C23 and C24.
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
-  - Tooling: the analysis I/O layer and the C24 export replay tool (to build and fixture-test).
+  - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
   - Delivery: reports, the final ZIP `bundle/multi-security-d1-pool-sd04-am4-handoff.zip` (name reserved for the completed
     SD04), Gate D3.
 - **Tooling (outside the code digest; `tools/multi-security-d1-pool/sd04/`):**
