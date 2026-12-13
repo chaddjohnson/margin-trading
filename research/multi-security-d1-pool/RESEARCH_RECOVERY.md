@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T17:43:50Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T18:17:23Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -106,6 +106,13 @@
     R1b C21 pending (exit 5) → B1 C21 (`ddc56079`) → **R1b C21 sealed** 14:15:28Z (`93c89800`; 4 P2 centres, 120/120
     fields bit-identical, max $0, 24 engine runs); **round B C21 complete** 17:42:58Z, exit 0 (`10374ec6`): reprojection
     **42.077 h, 31,957,211 requested — fits** (1,912 campaign jobs); close (zstd) started 17:42:59Z.
+  - **C21 complete** (clock UTC): round B closed 17:49:49Z (`1bb86e50`; 462 job records `594fe241…`); plan-C 17:49:59Z
+    (`feb9cb9d`); round C 17:50:00–18:15:51Z, exit 0 (`c3bc6851`), closed 18:16:36Z (`f1f75f3b`; 85 jobs `f851cca6…`);
+    datasets D21; **selection sealed 18:16:45Z** (`237e44f6`): **370 selected, 653 abstained** (all "no tested centre
+    passed Q1–Q6"), 466 qualified of 2,577 tested (21,231 P1 centres; 936,209 census rows, 573,165 risk-passing);
+    reproject 18:16:47Z (`137a76de`): **39.702 h, 31,891,044 requested — fits**. **C21 analysis** reproduces the sealed
+    selection (`analysis/C21.json` `2c355771…`, `analysis/C21-tested.json.gz` `973b94de…`; committed). A1 C23 started
+    18:16:47Z.
   - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
     `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
     job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
@@ -135,8 +142,8 @@
 - **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
   (git-ignored).
 - **Remaining work:**
-  - Campaign: C21 (A → plan-B → R1b → B → plan-C → C → select → reproject; after its selection `analysis.ts cutoff
-    --cutoff C21`), then C23 and C24, then the chains, `analysis.ts final`, `export_replay.ts run` and the reports.
+  - Campaign: C23 (A → plan-B → R1b → B → plan-C → C → select → reproject; after its selection `analysis.ts cutoff
+    --cutoff C23`), then C24, then the chains, `analysis.ts final`, `export_replay.ts run` and the reports.
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
   - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
