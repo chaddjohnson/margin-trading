@@ -1,12 +1,28 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: STOPPED (exit 3, reprojection) after the first campaign job, for the owner's decision S6-1; SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: CAMPAIGN RUNNING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
 
-## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: STOPPED for the owner (decision S6-1)
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-12T22:17:56Z (clock, UTC). **Stage: STOPPED.** The controller unit `sd04-campaign` is **inactive**, `msd1.slice`
-  has 0 tasks and nothing is running. **Nothing may resume without the owner's decision S6-1**
-  (`security-discovery04/continuation-am4/NEXT.md` §3; recommended **D1: resume unchanged**). The stop handoff is in
-  `security-discovery04/continuation-am4/` (SUMMARY, NEXT, VERIFY, DATA_BOUNDARY_AUDIT, DELIVERY) with its ZIP
-  `security-discovery04/bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip` (see DELIVERY.md for its sha256).
+- **Updated:** 2026-12-13T06:31:16Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+  - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
+    `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
+  - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
+    every step); log `security-discovery04/logs/campaign.log` (git-ignored; appended).
+  - **Check first:** `systemctl --user is-active sd04-campaign`, then `tail -n 5 <status>`. **Never start a second
+    controller while the unit is active.**
+- **Owner decision S6-1 = D1** (2026-12-13; words in `security-discovery04/AMENDMENTS.md`, "AM4 owner decision S6-1"):
+  - Resume unchanged and complete the full O1 / Plan A campaign through Gate D3 without routine approval requests.
+  - Preserve every scientific requirement, every reconciliation checkpoint, all sealed evidence and the hard ceilings.
+  - Correctness first; time is secondary.
+  - Only the 2026-12-12 exit-3 stop is resolved. **Any later exit 3 is a new stop for the owner.**
+- **Resume after an operational stop or a session loss** (exit other than 3, 4, 6, 7 or 8; the unit not active):
+  1. Inspect the log tail and the status file.
+  2. Rerun the same command (unsandboxed). The controller skips sealed steps and resumes an interrupted job with
+     `--resume`:
+     `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
+
+  Exits 3, 4, 6, 7 and 8 are genuine gates: deliver a verified partial handoff instead.
+- **Earlier AM4 stop** (resolved by S6-1). The stop handoff is in `security-discovery04/continuation-am4/`, with its ZIP
+  `bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip` (`7bd4adb0…`).
 - **What happened.**
   - **Launch:** the controller started 2026-12-12T22:05:15Z from `775e080c`.
   - **First job:** step 1 `round --cutoff C19 --round A --limit 1 --resume --drop-datasets` sealed
@@ -33,14 +49,7 @@
   `research/multi-security-d1-pool` was pushed and verified with `git ls-remote` at 2026-12-12T22:19:30Z (remote = local
   `dc705853…`). The commit of this line follows. ZIP: `bundle/multi-security-d1-pool-sd04-am4-stop-handoff.zip`,
   1,322,193 bytes, `7bd4adb069450e7c…`. `main` is unchanged (`256b8d3f…`).
-- **Resume (ONLY after the owner chooses D1):**
-  1. Append the owner's words to `AMENDMENTS.md` (AM4 as-run) and commit.
-  2. Check `systemctl --user is-active sd04-campaign` (must not be active).
-  3. Run, unsandboxed:
-     `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh`
-
-  The controller skips the sealed A1 job and R1a and runs the remaining 461 C19 round-A jobs. Its first in-round drift
-  check is expected at ≈ 1.09 (floor 1.25 → ≈ 50.5 h).
+- **D1 resume done** 2026-12-13T06:30:37Z (see the top).
 - **Exit codes:**
   - 3: reprojection beyond 53 h / 36 M (owner).
   - 4: reconciliation mismatch.
