@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T10:46:00Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T11:10:07Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -82,6 +82,21 @@
     `fa4075f4` "C19 round B"): post-round reprojection **46.34 h, 32,387,076 requested — fits** (drift evaluation 0.439,
     overhead 0.962 → floors 1.25; 947 campaign jobs, 3.525 GPU-job h so far); in-round drift checks all fit. Round close
     (zstd) started 10:45:04Z.
+  - **C19 complete** (controller commits, clock UTC): round B closed 10:51:38Z (`cc18371c`); plan-C 10:51:52Z (`cef36d7e`);
+    round C 10:51:53–11:07:16Z, exit 0 (`8c5e60b7`), closed 11:07:56Z (`5ce7ed86`; 64 jobs, job-records `7dcd9e80…`);
+    datasets D19; **selection sealed 11:08:08Z** (`b05c21ac`; `results/C19/selection.json`): **854 selected, 169
+    abstained** (all "no tested centre passed Q1–Q6"), 1,447 qualified of 2,213 tested P2 centres (22,187 P1 centres;
+    1,388,649 census rows); reproject 11:08:10Z (`40fdb7d7`): **44.865 h, 32,344,918 requested — fits**.
+  - **C19 analysis** (diagnostic, `analysis.ts cutoff --cutoff C19`, run in a `systemd-run --user --scope` with
+    MemoryMax=16G beside the campaign): **reproduces the sealed selection**; `analysis/C19.json` `990cc612…`,
+    `analysis/C19-tested.json.gz` `b5a8d5b3…`, committed `3b3e6550` (with a tables heading/robust-order note fix,
+    tests 26/26, tools typecheck clean). Real-data trial render of TABLES: scratch only.
+  - **C21 start:** A1 C21 11:08:10–11:08:42Z (`066a3b08`); **R1a C21 sealed** 11:09:05Z (`3b630d2b`;
+    `results/recon/R1a-C21-DE_GDX_IBB_XME_XLB.json`: 48 rows, 1,093/1,093 fields bit-identical, max $0, 96 engine runs);
+    **R2 sealed** 11:09:15Z (`0dc0068a`; replay `results/replay/C19/DE_GDX_IBB_XME_XLB.json.gz` `2e2475d8…` and
+    `results/recon/R2-C21-DE_GDX_IBB_XME_XLB.json`): the record held **2 C19 slice rows** — PROTOCOL-1.2.0 R2 replays
+    "every slice row of that record" — both ok (id equal, envelope within $0.01, §4.1 semantics OK; 6 engine runs in the
+    replay ledger). Round A C21 started 11:09:15Z.
   - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
     `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
     job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
@@ -111,7 +126,8 @@
 - **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
   (git-ignored).
 - **Remaining work:**
-  - Campaign: the rest of C19 (close B → plan-C → C → select → reproject), then C21, C23 and C24.
+  - Campaign: C21 (A → plan-B → R1b → B → plan-C → C → select → reproject; after its selection `analysis.ts cutoff
+    --cutoff C21`), then C23 and C24, then the chains, `analysis.ts final`, `export_replay.ts run` and the reports.
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
   - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
