@@ -24,7 +24,7 @@ import {
   wilson
 } from '../analysis_build.ts';
 import { overallRanking, statusOf } from '../analysis_core.ts';
-import { type BankView, renderPoolBanks, renderRankings, settingsOf, table } from '../report_render.ts';
+import { type BankView, renderCutoffTables, renderPoolBanks, renderRankings, settingsOf, table } from '../report_render.ts';
 
 const COLS = ['key', 'id', 'net', 'dd', 'plLiq', 'bdLiq', 'plMarked', 'bdMarked', 'lots', 'wins', 'losses', 'interest', 'costs', 'held', 'sessions', 'riskPass', 'allFunded', 'bookLots', 'bookPrincipalDays'];
 const crow = (key: string, net: number, riskPass: boolean, dd = 10_000) => [key, `id-${key}`, net, dd, 1000, 2000, 0, 0, 5, 3, 2, 10, 5, 300, 1000, riskPass, true, '', ''];
@@ -178,6 +178,17 @@ describe('tested centres and the selection self-check', () => {
     assert.equal(s.confirmation.qualified.p10.n, 3);
     assert.deepEqual(s.strataLeaders.plain!.map((x) => x.key), ['EWA#0']);
     assert.deepEqual(s.strataLeaders.other, []);
+  });
+  it('renders the per-cutoff tables (TABLES.md) without undefined or NaN cells', () => {
+    const p1: P1Row[] = tested.map((t) => ({ key: t.key, strata: t.strata, robust: t.robust, censusNet: t.net, riskPass: true, p90Dd: t.p90Dd }));
+    const s = cutoffSummary({ cutoff: 'C19', census: new Map(), censusBySize: {}, p1, tested, selection: sel });
+    const md = renderCutoffTables([{ cutoff: 'C19', summary: s }, { cutoff: 'C21', summary: s }]).join('\n');
+
+    for (const l of md.split('\n').filter((x) => x.startsWith('|'))) assert.ok(!l.includes('undefined') && !l.includes('NaN'), l);
+    assert.ok(md.includes('| P2 qualified centres | 3 | 3 |'));
+    assert.ok(md.includes('| Unqualified | 2 | 2 |'));
+    assert.ok(md.includes('| robust-profit | DE | `DE#0.1` |'));
+    assert.ok(md.includes('| other | — | none qualified |'));
   });
 });
 

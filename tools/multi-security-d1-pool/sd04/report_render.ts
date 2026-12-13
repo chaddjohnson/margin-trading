@@ -1,7 +1,7 @@
 // MSD1-SD04 report rendering (NON-OFFICIAL, report-only; PROTOCOL.md 1.0.0 §14: text, Markdown tables and JSON only).
 // Pure functions from the analysis documents (analysis.ts) to Markdown; `report.ts` does the I/O. No evaluation, no market
-// data, never an input of any official stage. Fixture-tested in tests/report_render.test.ts.
-import type { RankingsDoc } from './analysis_build.ts';
+// data, never an input of any official stage. Fixture-tested in tests/analysis_build.test.ts.
+import type { CutoffSummary, RankingsDoc } from './analysis_build.ts';
 
 type Row = RankingsDoc['ranking'][number];
 const DASH = '—';
@@ -415,4 +415,159 @@ export const settingsOf = (cand: {
     `cap: ${cand.cap?.books[book] ? `${cand.cap.books[book]!.days} d` : 'OFF'}`,
     `emergency: ${cand.emergency?.books[book] ? 'AND 975/1/100' : 'OFF'}`
   ].join('; ');
+};
+
+// ----- TABLES (the per-cutoff screen; REPORT.md's companion) -----
+
+const rho = (x: number | null) => (x === null ? DASH : x.toFixed(3));
+const wil = (w: { share: number | null; lo: number | null; hi: number | null }) =>
+  w.share === null ? DASH : `${pct(w.share)} [${pct(w.lo)}, ${pct(w.hi)}]`;
+const q3 = (q: { p10: number | null; p50: number | null; p90: number | null; n: number }) =>
+  q.n ? `${usd(q.p10)} / ${usd(q.p50)} / ${usd(q.p90)}` : DASH;
+type Entry = CutoffSummary['selected'][number];
+const entryCells = (e: Omit<Entry, 'trades'> | null) =>
+  e
+    ? [
+        `\`${e.key}\``,
+        usd(e.robust),
+        usd(e.p10),
+        usd(e.p90Dd),
+        usd(e.net),
+        usd(e.dd),
+        `${usd(e.confirm.p10)} / ${usd(e.confirm.p50)} / ${usd(e.confirm.p90)}`
+      ]
+    : [DASH, DASH, DASH, DASH, DASH, DASH, DASH];
+const entryCols = [
+  ['Centre (key)', 'l'],
+  ['Robust R', 'r'],
+  ['Sel. P10', 'r'],
+  ['Sel. P90 DD', 'r'],
+  ['Centre net', 'r'],
+  ['Centre DD', 'r'],
+  ['Confirm P10 / P50 / P90', 'r']
+] as const;
+
+export const renderCutoffTables = (per: readonly { cutoff: string; summary: CutoffSummary }[]) => {
+  const L: string[] = [];
+  const P = (...xs: string[]) => L.push(...xs);
+  const S = (f: (s: CutoffSummary) => string) => per.map((x) => f(x.summary));
+  const cols = [['', 'l'] as const, ...per.map((x) => [x.cutoff, 'r'] as const)];
+
+  P('## The screen per cutoff (P0 → P2)', '');
+  P(
+    ...table(cols, [
+      ['P0 census rows', ...S((s) => num(s.counts.censusRows))],
+      ['… risk-passing (nominal $40k / $25k / $25k)', ...S((s) => num(s.counts.censusRiskPass))],
+      ['… positive centre net', ...S((s) => num(s.counts.censusPositive))],
+      ['Subsets with census rows', ...S((s) => num(s.counts.subsetsWithCensus))],
+      ['P1 robustness centres', ...S((s) => num(s.counts.p1Centres))],
+      ['P2 centres tested', ...S((s) => num(s.counts.p2Tested))],
+      ['P2 qualified centres', ...S((s) => num(s.counts.qualifiedCentres))],
+      ['Subsets selected', ...S((s) => num(s.counts.selected))],
+      ['Subsets abstained', ...S((s) => num(s.counts.abstained))],
+      ['Qualified centres also within $35k (secondary)', ...S((s) => `${num(s.secondary35.alsoPass35k)} / ${num(s.secondary35.qualified)}`)]
+    ]),
+    ''
+  );
+  P('### P1 centres by stratum (a centre may hold several strata)', '');
+  P(...table(cols, ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'].map((k) => [k, ...S((s) => num(s.counts.p1ByStratum[k]))])), '');
+  P('### P2 tested / qualified by role', '');
+  const roles = [...new Set(per.flatMap((x) => Object.keys(x.summary.counts.p2ByRole)))].sort();
+
+  P(
+    ...table(
+      cols,
+      roles.map((r) => [r, ...S((s) => (s.counts.p2ByRole[r] ? `${num(s.counts.p2ByRole[r]!.tested)} / ${num(s.counts.p2ByRole[r]!.qualified)}` : DASH))])
+    ),
+    ''
+  );
+  P('### Abstentions by reason', '');
+  const reasons = [...new Set(per.flatMap((x) => Object.keys(x.summary.counts.abstentions)))].sort();
+
+  P(...(reasons.length ? table(cols, reasons.map((r) => [r, ...S((s) => num(s.counts.abstentions[r] ?? 0))])) : ['No abstention.']), '');
+  P('### Q1–Q6 failures of tested, unqualified centres (a centre counts once per failed gate)', '');
+  const gates = [...new Set(per.flatMap((x) => Object.keys(x.summary.failures.perGate)))].sort();
+
+  P(
+    ...table(cols, [
+      ['Unqualified', ...S((s) => num(s.failures.unqualified))],
+      ...gates.map((g) => [g, ...S((s) => num(s.failures.perGate[g] ?? 0))]),
+      ['Exactly one gate (near-miss)', ...S((s) => num(s.failures.single))],
+      ['Several gates', ...S((s) => num(s.failures.multiple))]
+    ]),
+    ''
+  );
+  P('### Confirmation over the qualified centres (P10 / P50 / P90 across centres; qualification only, never a rank)', '');
+  P(
+    ...table(cols, [
+      ['Confirmation P10 net', ...S((s) => q3(s.confirmation.qualified.p10))],
+      ['Confirmation median net', ...S((s) => q3(s.confirmation.qualified.p50))],
+      ['Confirmation P90 net', ...S((s) => q3(s.confirmation.qualified.p90))],
+      ['Selected: confirmation P10 net', ...S((s) => q3(s.confirmation.selected.p10))],
+      ['Selected: confirmation median net', ...S((s) => q3(s.confirmation.selected.p50))]
+    ]),
+    ''
+  );
+  P(
+    '### Rescue, control and plain probes (false-negative estimates)',
+    '',
+    'P1 plausible = selection robust > 0 and selection P90 marked DD ≤ $40,000 (a P1-level proxy, never a qualification); ' +
+      'P2 qualified share among the stratum\'s tested centres. Wilson 95 % intervals. S6 rescue = census ranks beyond the ' +
+      'nominal top 5,000 per size 3–5; S7 control = uniform draws from the whole size frame; S4 plain = all-plain configurations.',
+    ''
+  );
+  P(
+    ...table(
+      [['Stratum', 'l'], ['Cutoff', 'l'], ['P1', 'r'], ['P1 plausible', 'r'], ['P1 plausible share', 'r'], ['P2 tested', 'r'], ['P2 qualified', 'r'], ['P2 qualified share', 'r']],
+      ['S6', 'S7', 'S4', 'S3', 'S2', 'S1', 'S5'].flatMap((k) =>
+        per.map((x) => {
+          const p = x.summary.strataProbe[k]!;
+
+          return [k, x.cutoff, num(p.p1), num(p.p1Plausible), wil(p.p1PlausibleShare), num(p.p2Tested), num(p.p2Qualified), wil(p.p2QualifiedShare)];
+        })
+      )
+    ),
+    ''
+  );
+  P('### Rank correlations (Spearman ρ; report-only)', '');
+  P(
+    ...table(cols, [
+      ['Census centre net vs P1 robust R (all P1 centres)', ...S((s) => rho(s.correlations.censusNetVsRobustP1))],
+      ['P1 robust R vs centre net (P2 tested)', ...S((s) => rho(s.correlations.robustVsCentreNetTested))],
+      ['P1 robust R vs confirmation P10 (P2 tested)', ...S((s) => rho(s.correlations.robustVsConfirmP10Tested))]
+    ]),
+    ''
+  );
+  for (const x of per) {
+    const s = x.summary;
+
+    P(`## ${x.cutoff} — roles, Pareto set and composition-strata leaders (qualified P2 centres)`, '');
+    P(
+      ...table(
+        [['Role', 'l'], ['Subset', 'l'], ...entryCols, ['Lots', 'r'], ['Cap exits', 'r'], ['Median hold (cal. d)', 'r']],
+        Object.entries(s.roles).map(([r, e]) => [
+          r,
+          e?.subset ?? DASH,
+          ...entryCells(e),
+          num(e?.trades.lots),
+          num(e?.trades.capExits),
+          e?.trades.holdDays.median === null || e?.trades.holdDays.median === undefined ? DASH : e.trades.holdDays.median.toFixed(1)
+        ])
+      ),
+      ''
+    );
+    P(`Pareto set (centre net ↑, centre DD ↓, selection P10 ↑, selection P90 DD ↓): ${num(s.pareto.length)} centres.`, '');
+    if (s.pareto.length)
+      P(...table([['Subset', 'l'], ...entryCols], s.pareto.slice(0, 20).map((e) => [e.subset, ...entryCells(e)])), '');
+    P(
+      ...table(
+        [['Stratum', 'l'], ['#', 'r'], ['Subset', 'l'], ...entryCols],
+        Object.entries(s.strataLeaders).flatMap(([k, es]) =>
+          es.length ? es.map((e, i) => [k, String(i + 1), e.subset, ...entryCells(e)]) : [[k, DASH, 'none qualified', ...entryCells(null)]]
+        )
+      ),
+      ''
+    );
+  }
+  return L;
 };
