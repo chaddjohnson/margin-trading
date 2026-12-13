@@ -2,7 +2,7 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T13:50:58Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-13T17:43:50Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
     `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
@@ -100,6 +100,12 @@
   - **Round A C21 complete** 2026-12-13T13:50:36Z, exit 0 (462/462 doors; `46c3b3a5`): post-round reprojection
     **44.085 h, 32,302,284 requested — fits** (drift evaluation 0.510, overhead 0.969 → floors 1.25; 1,450 campaign
     jobs); in-round drift checks all fit. Round close (zstd) started 13:50:37Z.
+  - **C21 rounds A close → B** (clock UTC): round A closed 13:55:31Z (`8f2ed1c1`; 462 job records `21d02c1f…`);
+    **C19 fold replay** (`replay-all C19`, 13:55:31–14:11:45Z, `b81cf3d8`; `results/replay/C19.json`): 462 doors, **854
+    subjects reconciled, 0 blocked, 0 semantics failures**, 2,562 CPU engine runs; plan-B C21 14:14:10Z (`d76bc13c`);
+    R1b C21 pending (exit 5) → B1 C21 (`ddc56079`) → **R1b C21 sealed** 14:15:28Z (`93c89800`; 4 P2 centres, 120/120
+    fields bit-identical, max $0, 24 engine runs); **round B C21 complete** 17:42:58Z, exit 0 (`10374ec6`): reprojection
+    **42.077 h, 31,957,211 requested — fits** (1,912 campaign jobs); close (zstd) started 17:42:59Z.
   - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
     `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
     job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
