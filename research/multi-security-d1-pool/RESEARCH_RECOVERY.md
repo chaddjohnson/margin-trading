@@ -2,8 +2,8 @@
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN COMPLETE, POST-CAMPAIGN REPORTING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-14T16:19:28Z (clock, UTC). **Stage: CAMPAIGN COMPLETE (all official work done); post-campaign C24 export
-  replays running, then reports, final checks, ZIP.**
+- **Updated:** 2026-12-14T16:23:36Z (clock, UTC). **Stage: CAMPAIGN COMPLETE; export replays sealed; generated reports committed; prose
+  reports, final checks and the ZIP remain.**
   - **Controller complete** 2026-12-14T16:17:42Z (relaunch invocation `33c959b5c4d24c2dba96054278b259e8`: every cutoff
     skipped as sealed, chains present; `02b3738a` "controller complete"). **No official GPU work remains.** Never relaunch
     it for SD04 work again (it would only record another "complete").
@@ -13,13 +13,21 @@
   - **Final analysis** (`analysis.ts final`, diagnostic) committed `94f57060`: `analysis/rankings.json` `3694e9c1…` (1,023
     ranked; status qualified 8, nominal-only 44, unsupported 196, incomplete 775, not evaluated 0), `analysis/exports.json`
     `830ed188…` (93 export subjects, 0 omitted). Cutoff analyses C19/C21/C23/C24 all reproduce their sealed selections.
-  - **C24 export replays (running):** unit **`sd04-exports`** (msd1.slice) started 16:18:41Z, invocation
-    `50562076749e4d0b82d1e38b3fad79fd`, main PID 296378, log `security-discovery04/logs/exports.log` (git-ignored):
-    `tools/multi-security-d1-pool/launch.sh sd04-exports $PWD/research/multi-security-d1-pool/security-discovery04/logs/exports.log -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=12288 tools/multi-security-d1-pool/sd04/export_replay.ts run`
-    (resumable: `results/exports/C24-progress.jsonl`; sealed `results/exports/C24.json` at the end; exit 4 = mismatch, sealed
-    as it is → report as a blocker). **Next:** commit `results/exports/`, `results/recon/cpu-ledger.jsonl`,
-    `results/seals.jsonl`; then `report.ts rankings|banks|tables --out <scratch>` → review → the study root; the prose
-    reports; `final_checks.sh <abs dir under evidence/am4/final>`; the ZIP (`bundle_sd04_final.sh`); push; Gate D3.
+  - **C24 export replays sealed** (`df6515eb`; unit `sd04-exports` 16:18:41–16:20:13Z, Result=success):
+    `results/exports/C24.json` `edc97768…`: **93/93 identical** (detail hash and 3,069/3,069 fields bit-identical, max $0;
+    465 engine runs). CPU subjects against the cap: 2,009 of 5,000 (PROTOCOL-1.2.0 count; the tools' guard 2,011).
+  - **Generated reports committed** (`942951c9`): `RANKINGS.md` `7c1e15fc…`, `POOL_BANKS.md` `7a112c57…`, `TABLES.md`
+    `e93b6787…` (`report.ts rankings|banks|tables --out <study root>`; reviewed in scratch first; the renderer fix for the
+    fold summaries' blocked list is `e033cae6`, tests 26/26).
+  - **Findings to carry into the prose** (verified on the records): every census row is positive (bank members are
+    profitable standalone); member ids never repeat across cutoffs (banks re-derived per cutoff → "identical members 0"
+    by construction); for 6 of the 8 strict chains the C23 slice (2024) is EMPTY (no lots, 0 of 252 sessions held; e.g.
+    DE: whole-run net = boundary equity $187,456.38) — their strict support rests on the 2020–2021 and 2022–2023 slices;
+    zero-lot slice counts per fold are being computed (`slicelots.py`, scratch) for REPORT.
+  - **Next:** SUMMARY, REPORT, NEXT, DATA_BOUNDARY_AUDIT, RUN_COMMANDS (append), VERIFY (from `final_checks.sh <abs dir
+    under evidence/am4/final>`), ROADMAP; regenerate the study-root `CHECKSUMS.sha256` (every committed study file except
+    itself and `bundle/`, as at the original stop; that version is preserved in `stop-original/`); the ZIP
+    (`bundle_sd04_final.sh <empty dir> <HEAD>`); push; Gate D3.
   - **Recovery 2026-12-14 (new session):** the controller (`sd04-campaign`) ran C23 and C24 through "reproject C24"
     (11:39:27Z, `55c9980d`), then `replay.ts chains` aborted 11:51:25Z ("Ineffective mark-compacts near heap limit"; log
     `security-discovery04/logs/campaign.log`); the controller committed "stop at chains (exit 134)" (`c5358b60`) and
