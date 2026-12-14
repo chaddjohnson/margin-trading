@@ -1,8 +1,24 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: CAMPAIGN COMPLETE (controller complete 2026-12-14), POST-CAMPAIGN REPORTING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
 
-## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN COMPLETE, POST-CAMPAIGN REPORTING (resumed 2026-12-13)
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — COMPLETE, stopped at Gate D3
 
-- **Updated:** 2026-12-14T16:43:11Z (clock, UTC). **Stage: CAMPAIGN COMPLETE; final checks PASS; completed reports committed (`e3ef09a4`), study CHECKSUMS regenerated (`c6d9fc81`, 5,616 files, `a61ec0df…`); next: push, then the ZIP from that HEAD, DELIVERY_AM4_FINAL.md, final checkpoint (COMPLETE), push.**
+- **Updated:** 2026-12-14T16:45:21Z (clock, UTC). **Stage: COMPLETE — SD04 delivered; STOP at Gate D3 (owner review). Nothing is running; nothing
+  further is authorized (no SD05, A05, A06, validation or deployment).**
+  - **Deliverables** (study root `security-discovery04/`, committed `e3ef09a4`, checksums `c6d9fc81`): SUMMARY, REPORT
+    (+ TABLES `5d220970…`), RANKINGS `7c1e15fc…`, POOL_BANKS `7a112c57…`, VERIFY, NEXT, DATA_BOUNDARY_AUDIT, RUN_COMMANDS;
+    `analysis/` (rankings `3694e9c1…`, exports `830ed188…`, slices `8fd77d30…`); study `CHECKSUMS.sha256` `a61ec0df…`
+    (5,616 files); `ROADMAP.md` (S6-1 row, Gate D3 open). Earlier STOP reports preserved (`stop-original/`,
+    `continuation-o1/`, `continuation-am4/`).
+  - **Handoff ZIP** `security-discovery04/bundle/multi-security-d1-pool-sd04-am4-handoff.zip`: 26,492,072 bytes, sha256
+    `f15ad520a792e70a256c56da29b0279f1a727c0a777f7a4fe811147516777fe6`, built from `61f0463c` (pushed, remote verified
+    before the build); 4,297 files, 5,393 sealed pointers (0 mismatches); verified on four fresh extractions; record
+    `bundle/DELIVERY_AM4_FINAL.md`. Earlier ZIPs unchanged (`118d7e13…`, `0baf14e5…`, `7bd4adb0…`).
+  - **Delivery commit** (ZIP, delivery record, this checkpoint) follows; its push is verified with
+    `git ls-remote origin research/multi-security-d1-pool` and reported in the final chat report. `main` `256b8d3f…` unchanged.
+  - **Follow-up gate:** Gate D3 (`security-discovery04/NEXT.md` §7): accept SD04; SD05 shortlist A / B (recommended) / C;
+    A05A authorization and budget (recommended A05A-M, 50,000 per job, ceilings 30 M / 20 h after a pilot). **Do not
+    relaunch the controller or rerun any SD04 stage.**
+  - **History of this stage** (kept below for recovery):
   - **Controller complete** 2026-12-14T16:17:42Z (relaunch invocation `33c959b5c4d24c2dba96054278b259e8`: every cutoff
     skipped as sealed, chains present; `02b3738a` "controller complete"). **No official GPU work remains.** Never relaunch
     it for SD04 work again (it would only record another "complete").
@@ -36,7 +52,7 @@
   - **Reports committed** `e3ef09a4`: SUMMARY, REPORT, NEXT (SD05 shortlists A/B/C, A05/A06 budget alternatives —
     proposals only), VERIFY, DATA_BOUNDARY_AUDIT, RUN_COMMANDS (AM4 section appended), `ROADMAP.md` (S6-1 row; SD04 complete;
     Gate D3 open). Study `CHECKSUMS.sha256` `c6d9fc81`.
-  - **Next:** push (unsandboxed, `timeout 900`, retries; verify `git ls-remote`); then
+  - **Done (was next):** push (unsandboxed, `timeout 900`, retries; verify `git ls-remote`); then
     `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty scratch dir> <HEAD>` (unsandboxed so its remote line
     resolves) → copy to `security-discovery04/bundle/multi-security-d1-pool-sd04-am4-handoff.zip` (never over an existing
     ZIP); write `bundle/DELIVERY_AM4_FINAL.md`; verify from a fresh extraction; final checkpoint COMPLETE; commit; push; Gate D3.
