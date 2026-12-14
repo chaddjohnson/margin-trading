@@ -1,9 +1,25 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: ALL FOUR CUTOFFS SEALED, CHAINS RERUN RUNNING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: CAMPAIGN COMPLETE (controller complete 2026-12-14), POST-CAMPAIGN REPORTING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
 
-## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: ALL FOUR CUTOFFS SEALED, CHAINS RERUN RUNNING (resumed 2026-12-13)
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN COMPLETE, POST-CAMPAIGN REPORTING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-14T16:01:58Z (clock, UTC). **Stage: ALL FOUR CUTOFFS SEALED; the controller STOPPED at "chains" (exit 134,
-  operational: V8 heap out of memory at the 12,288 MB limit); the chains step is being rerun by hand with a larger heap.**
+- **Updated:** 2026-12-14T16:19:28Z (clock, UTC). **Stage: CAMPAIGN COMPLETE (all official work done); post-campaign C24 export
+  replays running, then reports, final checks, ZIP.**
+  - **Controller complete** 2026-12-14T16:17:42Z (relaunch invocation `33c959b5c4d24c2dba96054278b259e8`: every cutoff
+    skipped as sealed, chains present; `02b3738a` "controller complete"). **No official GPU work remains.** Never relaunch
+    it for SD04 work again (it would only record another "complete").
+  - **Chains sealed** 16:16:44Z by the hand rerun (`18490881`; `results/chronology/chains.json.gz` `4da7e75b…`): strict 8,
+    legacy-only 12, unsupported 184, incomplete 819, blocked 0. Disclosure: AMENDMENTS "AM4 as-run: chains heap" (`2281eba0`);
+    evidence `security-discovery04/evidence/am4/chains/`.
+  - **Final analysis** (`analysis.ts final`, diagnostic) committed `94f57060`: `analysis/rankings.json` `3694e9c1…` (1,023
+    ranked; status qualified 8, nominal-only 44, unsupported 196, incomplete 775, not evaluated 0), `analysis/exports.json`
+    `830ed188…` (93 export subjects, 0 omitted). Cutoff analyses C19/C21/C23/C24 all reproduce their sealed selections.
+  - **C24 export replays (running):** unit **`sd04-exports`** (msd1.slice) started 16:18:41Z, invocation
+    `50562076749e4d0b82d1e38b3fad79fd`, main PID 296378, log `security-discovery04/logs/exports.log` (git-ignored):
+    `tools/multi-security-d1-pool/launch.sh sd04-exports $PWD/research/multi-security-d1-pool/security-discovery04/logs/exports.log -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=12288 tools/multi-security-d1-pool/sd04/export_replay.ts run`
+    (resumable: `results/exports/C24-progress.jsonl`; sealed `results/exports/C24.json` at the end; exit 4 = mismatch, sealed
+    as it is → report as a blocker). **Next:** commit `results/exports/`, `results/recon/cpu-ledger.jsonl`,
+    `results/seals.jsonl`; then `report.ts rankings|banks|tables --out <scratch>` → review → the study root; the prose
+    reports; `final_checks.sh <abs dir under evidence/am4/final>`; the ZIP (`bundle_sd04_final.sh`); push; Gate D3.
   - **Recovery 2026-12-14 (new session):** the controller (`sd04-campaign`) ran C23 and C24 through "reproject C24"
     (11:39:27Z, `55c9980d`), then `replay.ts chains` aborted 11:51:25Z ("Ineffective mark-compacts near heap limit"; log
     `security-discovery04/logs/campaign.log`); the controller committed "stop at chains (exit 134)" (`c5358b60`) and
@@ -11,7 +27,7 @@
     (12.13 GB of JSON: C19 8.27, C21 3.17, C23 0.69 GB; parsed heap ≈ 1.04 × JSON, probe on the 8 largest files) — more
     than the controller's fixed 12,288 MB heap. Exit 134 is not a gate (3, 4, 6, 7, 8); rerunning the identical controller
     command would fail the same way.
-  - **Chains rerun (running):** the identical command and unchanged code with only `--max-old-space-size=24576`, inside
+  - **Chains rerun (done, see above):** the identical command and unchanged code with only `--max-old-space-size=24576`, inside
     `msd1.slice` (44G/48G, swap 0) via `launch.sh`, unit **`sd04-chains`** started 2026-12-14T16:01:22Z, invocation
     `a7d6a305822241c68de14c12f8e244bb`, main PID 290764, log `security-discovery04/logs/chains-rerun.log` (git-ignored):
     `tools/multi-security-d1-pool/launch.sh sd04-chains $PWD/research/multi-security-d1-pool/security-discovery04/logs/chains-rerun.log -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=24576 tools/multi-security-d1-pool/sd04/replay.ts chains`.
@@ -175,8 +191,7 @@
 - **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
   (git-ignored).
 - **Remaining work:**
-  - Campaign: the chains (rerun running, see the top), then `analysis.ts cutoff` for C23 and C24, `analysis.ts final`,
-    `export_replay.ts run` and the reports.
+  - Post-campaign: the C24 export replays (running), then the reports, the final checks and the ZIP (see the top).
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
   - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
