@@ -217,3 +217,25 @@ and through it to `results/protocol-freeze.json`.)
   the owner. Only the exit-3 stop of 2026-12-12T22:05:36Z is resolved by this decision; any later exit 3 is a new stop.
 - **Not a protocol amendment.** This is an owner decision under PROTOCOL-1.1.0 §5 ("the controller stops at that safe
   checkpoint for the owner"). No new freeze, no code amendment, no deviation.
+
+### AM4 as-run: chains heap (operational; no amendment) — recorded 2026-12-14T16:17:37Z
+
+- **What happened:** the controller completed C19, C21, C23 and C24 through "reproject C24" (2026-12-14T11:39:27Z,
+  `55c9980d`). Its next step, `replay.ts chains` (CPU, purpose diagnostic, no evaluation), aborted at 11:51:25Z with
+  "Ineffective mark-compacts near heap limit … JavaScript heap out of memory" (exit 134). The controller committed "stop
+  at chains (exit 134)" (`c5358b60`) and ended. No chronology output was written
+  (`evidence/am4/chains/chains-oom-excerpt.log.txt`).
+- **Cause (measured):** `chains` keeps every parsed fold replay file in memory for the whole run: 12,133,197,605 bytes of
+  JSON (C19 8.27 GB, C21 3.17 GB, C23 0.69 GB), parsed at about 1.04 bytes of heap per byte. That is about 12.6 GB,
+  above the controller's fixed `--max-old-space-size=12288` (`evidence/am4/chains/memory-probe.txt`). Exit 134 is not a
+  gate (3, 4, 6, 7, 8). Rerunning the identical controller command would have failed the same way.
+- **Rerun:** the identical command, with `replay.ts` unchanged and only `--max-old-space-size=24576`, run once as unit
+  `sd04-chains` inside `msd1.slice` (MemoryHigh 44G, MemoryMax 48G, MemorySwapMax 0, the authorized ceilings) from
+  2026-12-14T16:01:22Z to 16:16:51Z, Result=success. It sealed `results/chronology/chains.json.gz` (`4da7e75b…`,
+  committed `18490881`). Counts: strict 8, legacy-only 12, unsupported 184, incomplete 819, blocked 0
+  (`evidence/am4/chains/chains-rerun.log.txt`).
+- **Not an amendment.** The following are unchanged: every rule, input, sealed record and selection; the protocol; the
+  code digest (`replay.ts` is outside it); and every ceiling. The heap is an operational parameter of a diagnostic CPU
+  step, set inside the authorized memory ceiling. The relaunched controller skips "chains" because the sealed file
+  exists, and records "controller complete".
+- **Incidents:** none beyond this stop. No CPU fallback (chains evaluates nothing). No data after 2024-12-31.
