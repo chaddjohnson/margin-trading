@@ -357,6 +357,10 @@ Chain counts (sealed chains record): blocked 0, incomplete 819, legacyOnly 12, s
 | R1a | C21 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1a-C21-DE_GDX_IBB_XME_XLB.json` (`fdb4b5c36049ec46…`) | 48 | 96 | 1,093 | 1,093 | $0.00 | yes |
 | R1a | C23 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1a-C23-DE_GDX_IBB_XME_XLB.json` (`8f58d815d3c335a4…`) | 48 | 96 | 1,093 | 1,093 | $0.00 | yes |
 | R1a | C24 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1a-C24-DE_GDX_IBB_XME_XLB.json` (`2ab8bdafecedd2b9…`) | 48 | 96 | 1,093 | 1,093 | $0.00 | yes |
+| R1b | C19 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1b-C19.json` (`27632a00fde5a69d…`) | 3 | 18 | 84 | 84 | $0.00 | yes |
+| R1b | C21 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1b-C21.json` (`f3e21f5727eca23c…`) | 4 | 24 | 120 | 120 | $0.00 | yes |
+| R1b | C23 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1b-C23.json` (`b5ef6562f6b380f2…`) | 4 | 24 | 128 | 128 | $0.00 | yes |
+| R1b | C24 | `research/multi-security-d1-pool/security-discovery04/results/recon/R1b-C24.json` (`abfd39959d2becdb…`) | 4 | 24 | 132 | 132 | $0.00 | yes |
 | R2 | C21 (C19 slices) | `research/multi-security-d1-pool/security-discovery04/results/recon/R2-C21-DE_GDX_IBB_XME_XLB.json` (`f3cce7c83a86c6ce…`) | 2 | 6 | — | — | — | yes |
 | export | C24 | `research/multi-security-d1-pool/security-discovery04/results/exports/C24.json` (`edc97768b83045d8…`) | 93 | 465 | 3,069 | 3,069 | $0.00 | yes |
 

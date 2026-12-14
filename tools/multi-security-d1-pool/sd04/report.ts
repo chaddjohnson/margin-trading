@@ -213,7 +213,7 @@ const tables = () => {
   const records: CheckRecord[] = [];
 
   for (const name of fs.existsSync(reconDir) ? fs.readdirSync(reconDir).sort() : []) {
-    const m = /^(R1a|R1b|R2)-(C\d\d)-.*\.json$/.exec(name);
+    const m = /^(R1a|R1b|R2)-(C\d\d)(?:-.*)?\.json$/.exec(name); // R1b records are named R1b-<C>.json (no door)
 
     if (!m) continue;
     const f = path.join(reconDir, name);
