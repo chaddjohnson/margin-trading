@@ -164,9 +164,10 @@ export interface FoldSummary {
   subjects: number;
   engineRuns: number;
   reconciled?: number;
-  blocked?: number;
+  blocked?: number | readonly unknown[]; // the sealed fold summaries hold the list of blocked subjects
   semanticsFailures?: number;
 }
+const countOf = (x: number | readonly unknown[] | undefined) => (Array.isArray(x) ? x.length : (x as number | undefined));
 export interface CheckRecord {
   file: string;
   sha256: string;
@@ -404,7 +405,7 @@ export const renderRecon = (r: ReturnType<typeof reconOf>) => [
     r.folds.map((f) => {
       const a = r.replayFiles.find((x) => x.fold === f.fold);
 
-      return [f.fold, num(a?.files), num(a?.subjects), num(f.subjects), num(f.engineRuns), num(f.reconciled), num(f.blocked), num(f.semanticsFailures), h3(a ? hours(a.seconds) : null)];
+      return [f.fold, num(a?.files), num(a?.subjects), num(f.subjects), num(f.engineRuns), num(f.reconciled), num(countOf(f.blocked)), num(f.semanticsFailures), h3(a ? hours(a.seconds) : null)];
     })
   ),
   '',

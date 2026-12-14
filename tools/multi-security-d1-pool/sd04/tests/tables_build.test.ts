@@ -106,7 +106,7 @@ describe('reconciliation', () => {
       { t: 't', fold: 'C19', file: 'a', subjects: 6, engineRuns: 18, seconds: 3600, blocked: 0 },
       { t: 't', fold: 'C19', file: 'b', subjects: 4, engineRuns: 12, seconds: 0, blocked: 0 }
     ],
-    folds: [{ fold: 'C19', subjects: 10, engineRuns: 30, reconciled: 10, blocked: 0, semanticsFailures: 0 }],
+    folds: [{ fold: 'C19', subjects: 10, engineRuns: 30, reconciled: 10, blocked: [] as unknown[], semanticsFailures: 0 }], // the sealed form: a list
     records: [{ file: 'results/recon/R1a-C19-X.json', sha256: 'f'.repeat(64), check: 'R1a', cutoff: 'C19', subjects: 48, engineRuns: 96, ok: true, fieldsCompared: 1095, fieldsBitIdentical: 1095, maxDollarDelta: 0 }],
     cap: 5000
   };
