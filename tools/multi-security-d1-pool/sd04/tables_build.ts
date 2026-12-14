@@ -615,3 +615,217 @@ export const renderSteps = (steps: readonly StepRow[], spend: ReturnType<typeof 
     )
   ];
 };
+
+// ----- leader and representative detail (C24 P2 records of the sealed rounds B/C; the sealed chains) -----
+
+export interface P2Detail {
+  key: string;
+  subset: string;
+  centre: {
+    net: number;
+    dd: number;
+    envelope: { bankedDdLiquidation: number; principalLossLiquidation: number };
+    lots: number;
+    wins: number;
+    losses: number;
+    interest: number;
+    costs: number;
+    sessionsHeld: number;
+    sessions: number;
+    years: Record<string, number>;
+    topEpisodeShare: number | null;
+  };
+  stress: Record<string, { net: number; dd: number }>;
+  participation: Record<
+    string,
+    {
+      lots: number;
+      bookedShareOfPooledBooked: number | null;
+      principalDaysShare: number | null;
+      decisions: number;
+      granted: number;
+      refused: number;
+      wins: number;
+      losses: number;
+      status: string;
+    }
+  >;
+  detailLots: readonly { book: string; net: number; mae: number; reason: string; days: number }[];
+}
+interface ChainPart {
+  fold: string;
+  sliceNet: number;
+  sliceDd: number;
+  slicePrincipalLossLiq?: number;
+  sliceBankedDdLiq?: number;
+}
+interface ChainSide {
+  status: string;
+  net: number | null;
+  markedDd: number | null;
+  charges?: number;
+  continuousBankedDdLiq?: number | null;
+  within35?: boolean;
+  parts: readonly ChainPart[];
+}
+export interface LeaderRow {
+  rank: number;
+  subset: string;
+  size: number;
+  status: string;
+  selected: { key: string } | null;
+  trades?: { capExits?: number; reentryAfterCap?: { count: number; reentered: number; medianGapDays: number | null } } | null;
+  chain?: { legacy: ChainSide; flat: ChainSide } | null;
+}
+export interface LeaderPick {
+  key: string;
+  subset: string;
+  why: string[];
+  capExits?: number;
+  reentry?: { count: number; reentered: number; medianGapDays: number | null };
+}
+
+// the predeclared report set (report-only): the cutoff's role holders, the top 10 overall, every strict and every
+// legacy-only chain subset's C24 selection, then the first of each size; one entry per centre, reasons joined
+export const leaderPicksOf = (rows: readonly LeaderRow[], roles: Readonly<Record<string, { key: string; subset: string } | null | undefined>>) => {
+  const m = new Map<string, LeaderPick>();
+  const add = (key: string, subset: string, why: string, r?: LeaderRow) => {
+    const p = m.get(key) ?? { key, subset, why: [] };
+
+    if (r?.trades) {
+      p.capExits = r.trades.capExits;
+      p.reentry = r.trades.reentryAfterCap ?? undefined;
+    }
+    if (!p.why.includes(why)) p.why.push(why);
+    m.set(key, p);
+  };
+  const bySel = new Map(rows.filter((r) => r.selected).map((r) => [r.selected!.key, r]));
+
+  for (const [role, e] of Object.entries(roles)) if (e) add(e.key, e.subset, role, bySel.get(e.key));
+  for (const r of rows.filter((x) => x.selected).slice(0, 10)) add(r.selected!.key, r.subset, `top 10 (#${r.rank})`, r);
+  for (const r of rows) if (r.selected && r.chain?.legacy.status === 'strict') add(r.selected.key, r.subset, 'strict chain', r);
+  for (const r of rows) if (r.selected && r.chain?.legacy.status === 'legacy') add(r.selected.key, r.subset, 'legacy-only chain', r);
+  for (let k = 1; k <= 5; k++) {
+    const r = rows.find((x) => x.selected && x.size === k);
+
+    if (r) add(r.selected!.key, r.subset, `best of size ${k}`, r);
+  }
+  return [...m.values()];
+};
+
+const STRESS_ORDER = ['cost 0 bps', 'cost 2 bps', 'cost 10 bps', 'cost 20 bps', 'interest 14%', 'stop slippage +10 bps', 'stop slippage +25 bps', 'next-open stops'];
+const median = (xs: readonly number[]) => {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const h = Math.floor(s.length / 2);
+
+  return s.length % 2 ? s[h]! : (s[h - 1]! + s[h]!) / 2;
+};
+const nd = (a: number | null | undefined, b: number | null | undefined) => `${usd(a)} / ${usd(b)}`;
+
+export const renderLeaders = (picks: readonly LeaderPick[], details: ReadonlyMap<string, P2Detail>, rows: readonly LeaderRow[]) => {
+  const ps = picks.filter((p) => details.has(p.key));
+  const missing = picks.filter((p) => !details.has(p.key)).map((p) => p.key);
+  const D = (p: LeaderPick) => details.get(p.key)!;
+  const years = [...new Set(ps.flatMap((p) => Object.keys(D(p).centre.years)))].sort();
+  const L: string[] = [
+    `Leader set (predeclared report rule, \`leaderPicksOf\`): the C24 role holders, the top 10 overall, the C24 selection of every strict and every legacy-only chain subset, the best of each size — ${num(ps.length)} centres. Figures are the C24 P2 centre records (development 2016-01-04 → 2024-12-31, in-sample, nominal; continuous run on the D24 door) unless labelled otherwise; never validation.`,
+    ''
+  ];
+
+  if (missing.length) L.push(`**Missing P2 records:** ${missing.join(', ')}.`, '');
+  L.push(
+    '### Economics (centre)',
+    '',
+    ...table(
+      [['Centre (key)', 'l'], ['Why', 'l'], ['Net', 'r'], ['Interest charged', 'r'], ['Trading costs', 'r'], ['Marked DD', 'r'], ['Principal loss (liq.)', 'r'], ['Banked DD (liq.)', 'r'], ['Lots (W / L)', 'r'], ['Held / sessions', 'r'], ['Occupancy', 'r'], ['Net / held session', 'r'], ['Top episode share', 'r']],
+      ps.map((p) => {
+        const c = D(p).centre;
+
+        return [`\`${p.key}\``, p.why.join('; '), usd(c.net), usd(c.interest), usd(c.costs), usd(c.dd), usd(c.envelope.principalLossLiquidation), usd(c.envelope.bankedDdLiquidation), `${num(c.lots)} (${num(c.wins)} / ${num(c.losses)})`, `${num(c.sessionsHeld)} / ${num(c.sessions)}`, pct(c.sessionsHeld / c.sessions), c.sessionsHeld ? usd(c.net / c.sessionsHeld) : DASH, pct(c.topEpisodeShare)];
+      })
+    ),
+    '',
+    '### Stresses (net / marked DD; the SD03 set; only cost 10 bps is a gate, Q5)',
+    '',
+    ...table(
+      [['Centre (key)', 'l'], ...STRESS_ORDER.map((s) => [s, 'r'] as const)],
+      ps.map((p) => [`\`${p.key}\``, ...STRESS_ORDER.map((s) => (D(p).stress[s] ? nd(D(p).stress[s]!.net, D(p).stress[s]!.dd) : DASH))])
+    ),
+    '',
+    '### Annual marked net (calendar-year change of the daily marked equity) and concentration',
+    '',
+    ...table(
+      [['Centre (key)', 'l'], ...years.map((y) => [y, 'r'] as const), ['Best year share', 'r'], ['Negative years', 'r']],
+      ps.map((p) => {
+        const y = D(p).centre.years;
+        const vals = years.map((k) => y[k] ?? 0);
+        const net = D(p).centre.net;
+
+        return [`\`${p.key}\``, ...years.map((k) => usd(y[k] ?? null)), net > 0 ? pct(Math.max(...vals) / net) : DASH, num(vals.filter((v) => v < 0).length)];
+      })
+    ),
+    '',
+    '### Per-book contribution and contention (shares of the pooled booked net and of principal-days; refused = signals the shared capital could not fund)',
+    '',
+    ...table(
+      [['Centre (key)', 'l'], ['Book', 'l'], ['Status', 'l'], ['Lots', 'r'], ['W / L', 'r'], ['Booked share', 'r'], ['Principal-days share', 'r'], ['Decisions', 'r'], ['Granted', 'r'], ['Refused', 'r'], ['Cap exits', 'r'], ['Worst MAE', 'r']],
+      ps.flatMap((p) =>
+        Object.entries(D(p).participation).map(([b, v]) => {
+          const lots = D(p).detailLots.filter((l) => l.book === b);
+
+          return [`\`${p.key}\``, b, v.status, num(v.lots), `${num(v.wins)} / ${num(v.losses)}`, pct(v.bookedShareOfPooledBooked), pct(v.principalDaysShare), num(v.decisions), num(v.granted), num(v.refused), num(lots.filter((l) => l.reason === 'unconditional maximum hold').length), lots.length ? usd(Math.min(...lots.map((l) => l.mae))) : DASH];
+        })
+      )
+    ),
+    '',
+    '### Holds, adverse excursion and exits (detail lots; hold in calendar days)',
+    '',
+    ...table(
+      [['Centre (key)', 'l'], ['Lots', 'r'], ['Median / mean / max hold (cal. d)', 'r'], ['Median MAE', 'r'], ['Worst MAE', 'r'], ['Worst lot', 'r'], ['Cap exits', 'r'], ['Re-entered after cap (median gap, cal. d)', 'r'], ['Exits by reason', 'l']],
+      ps.map((p) => {
+        const ls = D(p).detailLots;
+        const days = ls.map((l) => l.days);
+        const reasons = new Map<string, number>();
+
+        for (const l of ls) reasons.set(l.reason, (reasons.get(l.reason) ?? 0) + 1);
+        return [
+          `\`${p.key}\``,
+          num(ls.length),
+          ls.length ? `${median(days)!.toFixed(1)} / ${(days.reduce((a, b) => a + b, 0) / days.length).toFixed(1)} / ${Math.max(...days)}` : DASH,
+          usd(median(ls.map((l) => l.mae))),
+          ls.length ? usd(Math.min(...ls.map((l) => l.mae))) : DASH,
+          ls.length ? usd(Math.min(...ls.map((l) => l.net))) : DASH,
+          num(p.capExits),
+          p.reentry ? `${num(p.reentry.reentered)} of ${num(p.reentry.count)} (${p.reentry.medianGapDays ?? DASH})` : DASH,
+          [...reasons.entries()].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ×${v}`).join('; ')
+        ];
+      })
+    ),
+    ''
+  );
+
+  const chained = rows.filter((r) => r.chain && (r.chain.legacy.status === 'strict' || r.chain.legacy.status === 'legacy'));
+
+  L.push(
+    '### Supported chains slice by slice (C19 → 2020–2021, C21 → 2022–2023, C23 → 2024; legacy rows, flat start alongside)',
+    '',
+    ...table(
+      [['Subset', 'l'], ['Label (legacy / flat)', 'l'], ['Fold', 'l'], ['Slice net', 'r'], ['Slice marked DD', 'r'], ['Slice principal loss (liq.)', 'r'], ['Slice banked DD (liq., reset)', 'r'], ['Flat slice net / DD', 'r']],
+      chained.flatMap((r) =>
+        r.chain!.legacy.parts.map((p, i) => {
+          const f = r.chain!.flat.parts[i];
+
+          return [r.subset, `${r.chain!.legacy.status} / ${r.chain!.flat.status}`, p.fold, usd(p.sliceNet), usd(p.sliceDd), usd(p.slicePrincipalLossLiq), usd(p.sliceBankedDdLiq), f ? nd(f.sliceNet, f.sliceDd) : DASH];
+        })
+      )
+    ),
+    '',
+    ...table(
+      [['Subset', 'l'], ['Overall #', 'r'], ['Legacy chain net / marked DD', 'r'], ['Flat chain net / marked DD', 'r'], ['Switch charges', 'r'], ['Continuous banked DD (report-only)', 'r'], ['Within $35k', 'l']],
+      chained.map((r) => [r.subset, num(r.rank), nd(r.chain!.legacy.net, r.chain!.legacy.markedDd), nd(r.chain!.flat.net, r.chain!.flat.markedDd), usd(r.chain!.legacy.charges), usd(r.chain!.legacy.continuousBankedDdLiq), r.chain!.legacy.within35 ? 'yes' : 'no'])
+    ),
+    ''
+  );
+  return L;
+};

@@ -9,7 +9,9 @@
 //   tables --out D     D/TABLES.md: per-cutoff tables (analysis/<C>.json), chains and fold stability (rankings.json),
 //                      real-data reconciliation (both CPU ledgers, the sealed R1a/R1b/R2/export records, the fold
 //                      summaries), spend (job ledger), reprojections, storage, comparators (N from the integration's
-//                      VERIFICATION.md A1 row, SD03's C24 bank leaders, SD04's C24 selections; nominal with nominal).
+//                      VERIFICATION.md A1 row, SD03's C24 bank leaders, SD04's C24 selections; nominal with nominal),
+//                      leader and representative detail (the C24 P2 records of the sealed rounds B/C for the predeclared
+//                      report set of tables_build.ts leaderPicksOf; the supported chains slice by slice).
 //                      A section whose inputs do not exist yet says so.
 //
 //   GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning \
@@ -24,13 +26,17 @@ import { censusSizes } from '../../../src/multi-security-d1-pool-sd04/enumerate.
 import { isSealed, readSealed, rel, sha256File } from '../../../src/multi-security-d1-pool-sd04/records.ts';
 import { selectionFile } from '../../../src/multi-security-d1-pool-sd04/stages.ts';
 import type { CutoffSummary, RankingsDoc, SelectionRec } from './analysis_build.ts';
-import { type BankView, renderCutoffTables, renderPoolBanks, renderRankings, settingsOf } from './report_render.ts';
+import { type BankView, num, renderCutoffTables, renderPoolBanks, renderRankings, settingsOf } from './report_render.ts';
 import {
   type CheckRecord,
   type ComparatorRow,
   type CpuRow,
   type FoldSummary,
+  type LeaderRow,
+  leaderPicksOf,
+  type P2Detail,
   reconOf,
+  renderLeaders,
   renderChains,
   renderComparators,
   renderRecon,
@@ -320,6 +326,42 @@ const tables = () => {
     'No claim is made across different economic, risk or chronology definitions: N is one continuous development run; SD03 rows are standalone one-symbol centres; SD04 rows are pool centres on the C24 door. Robust figures are shown only for SD04 (its own instrument).',
     ''
   );
+
+  // leader and representative detail (the C24 P2 records of rounds B and C; the sealed chains via rankings.json)
+  out.push('## 7. Leader and representative detail (C24 centres and supported chains)', '');
+  const c24 = path.join(sd04Dir, 'analysis', 'C24.json');
+
+  if (fs.existsSync(rk) && fs.existsSync(c24)) {
+    const doc = decodeStore<RankingsDoc>(fs.readFileSync(rk, 'utf8'));
+    const roles = decodeStore<{ summary: CutoffSummary }>(fs.readFileSync(c24, 'utf8')).summary.roles as unknown as Record<string, { key: string; subset: string } | null>;
+    const lrows = doc.ranking as unknown as LeaderRow[];
+    const picks = leaderPicksOf(lrows, roles);
+    const want = new Set(picks.map((p) => p.key));
+    const details = new Map<string, P2Detail>();
+    const files: string[] = [];
+
+    for (const round of ['B', 'C']) {
+      const dir = path.join(resultsDir, 'C24', round);
+
+      for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json.gz')).sort()) {
+        const file = path.join(dir, f);
+        const rec = readSealed<{ p2?: P2Detail[] }>(file);
+
+        for (const e of rec.p2 ?? [])
+          if (want.has(e.key)) {
+            if (details.has(e.key)) throw new Error(`leaders: ${e.key} has two P2 records`);
+            details.set(e.key, e);
+            files.push(rel(file));
+          }
+      }
+    }
+    out.push(
+      `Sources: ${src(rk)}, ${src(c24)}, the sealed C24 round-B/C records holding the ${num(details.size)} centres (${[...new Set(files)].length} files under \`results/C24/{B,C}/\`, each in \`results/seals.jsonl\`).`,
+      '',
+      ...renderLeaders(picks, details, lrows),
+      ''
+    );
+  } else missing('analysis/rankings.json and analysis/C24.json');
   put(path.join(outDir(), 'TABLES.md'), `${out.join('\n')}\n`);
 };
 

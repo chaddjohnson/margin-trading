@@ -1,11 +1,16 @@
 // MSD1-SD04 operational tables fixtures (tools/multi-security-d1-pool/sd04/tables_build.ts): spend grouping from the job
-// ledger, reprojection milestones, the CPU-cap accounting and its consistency checks, storage aggregation, comparators.
+// ledger, reprojection milestones, the CPU-cap accounting and its consistency checks, storage aggregation, comparators,
+// the leader set and its detail tables.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+  type LeaderRow,
   type LedgerRow,
+  type P2Detail,
   type ReprojRow,
   groupOfJob,
+  leaderPicksOf,
+  renderLeaders,
   reconOf,
   renderComparators,
   renderRecon,
@@ -233,5 +238,56 @@ describe('controller steps', () => {
 
     assert.match(md, /\| A C19 \| 2 \| 2 \| 0\.020 \| 0×1 3×1 \|/);
     assert.match(md, /\| C19 A \| 0\.020 \| 0\.020 \| 100 % \|/);
+  });
+});
+
+describe('leader detail', () => {
+  const part = (fold: string, net: number) => ({ fold, sliceNet: net, sliceDd: 1000, slicePrincipalLossLiq: 500, sliceBankedDdLiq: 600 });
+  const side = (status: string) => ({ status, net: 3000, markedDd: 2000, charges: 50, continuousBankedDdLiq: 700, within35: true, parts: [part('C19', 1000), part('C21', 2000), part('C23', 0)] });
+  const rows: LeaderRow[] = [
+    { rank: 1, subset: 'DE+GDX', size: 2, status: 'unsupported', selected: { key: 'DE+GDX#0.1' }, trades: { capExits: 3, reentryAfterCap: { count: 3, reentered: 2, medianGapDays: 40 } }, chain: { legacy: side('unsupported'), flat: side('unsupported') } },
+    { rank: 2, subset: 'DE', size: 1, status: 'qualified', selected: { key: 'DE#0' }, trades: { capExits: 0 }, chain: { legacy: side('strict'), flat: side('strict') } },
+    { rank: 3, subset: 'GDX', size: 1, status: 'unsupported', selected: { key: 'GDX#1' }, trades: null, chain: { legacy: side('legacy'), flat: side('unsupported') } },
+    { rank: 4, subset: 'XME', size: 1, status: 'nominal-only', selected: null, trades: null, chain: null }
+  ];
+  const roles = { 'robust-profit': { key: 'DE+GDX#0.1', subset: 'DE+GDX' }, 'actual-profit': { key: 'DE+GDX#2.2', subset: 'DE+GDX' }, balanced: null };
+  const det = (key: string, subset: string): P2Detail => ({
+    key,
+    subset,
+    centre: { net: 10000, dd: 4000, envelope: { bankedDdLiquidation: 3000, principalLossLiquidation: 2000 }, lots: 4, wins: 3, losses: 1, interest: 500, costs: 100, sessionsHeld: 100, sessions: 400, years: { '2016': 6000, '2017': -1000, '2018': 5000 }, topEpisodeShare: 0.4 },
+    stress: { 'cost 10 bps': { net: 9000, dd: 4100 } },
+    participation: { 'D1:DE': { lots: 4, bookedShareOfPooledBooked: 1, principalDaysShare: 1, decisions: 5, granted: 4, refused: 1, wins: 3, losses: 1, status: 'funded' } },
+    detailLots: [
+      { book: 'D1:DE', net: 4000, mae: -500, reason: 'unconditional maximum hold', days: 15 },
+      { book: 'D1:DE', net: -1000, mae: -1200, reason: 'protective stop', days: 3 },
+      { book: 'D1:DE', net: 3000, mae: -100, reason: 'unconditional maximum hold', days: 15 },
+      { book: 'D1:DE', net: 4000, mae: -300, reason: 'trailing stop', days: 31 }
+    ]
+  });
+
+  it('picks role holders, the top 10, strict and legacy-only chains and the best of each size once, reasons joined', () => {
+    const p = leaderPicksOf(rows, roles);
+
+    assert.deepEqual(p.map((x) => x.key), ['DE+GDX#0.1', 'DE+GDX#2.2', 'DE#0', 'GDX#1']);
+    assert.deepEqual(p[0]!.why, ['robust-profit', 'top 10 (#1)', 'best of size 2']);
+    assert.deepEqual(p[2]!.why, ['top 10 (#2)', 'strict chain', 'best of size 1']);
+    assert.deepEqual(p[3]!.why, ['top 10 (#3)', 'legacy-only chain']);
+    assert.equal(p[0]!.capExits, 3);
+    assert.equal(p[1]!.capExits, undefined); // a role holder that is not its subset's selection has no ranking trades
+  });
+  it('renders economics, stresses, annual net, books, holds and the supported chains', () => {
+    const p = leaderPicksOf(rows, roles);
+    const details = new Map(['DE+GDX#0.1', 'DE#0', 'GDX#1'].map((k) => [k, det(k, k.split('#')[0]!)]));
+    const md = renderLeaders(p, details, rows).join('\n');
+
+    for (const l of md.split('\n').filter((x) => x.startsWith('|'))) assert.ok(!l.includes('undefined') && !l.includes('NaN'), l);
+    assert.match(md, /\*\*Missing P2 records:\*\* DE\+GDX#2\.2\./);
+    assert.match(md, /\| `DE#0` \| top 10 \(#2\); strict chain; best of size 1 \| \$10,000 \| \$500 \| \$100 \| \$4,000 \| \$2,000 \| \$3,000 \| 4 \(3 \/ 1\) \| 100 \/ 400 \| 25\.0 % \| \$100 \| 40\.0 % \|/);
+    assert.match(md, /\| `DE#0` \| \$6,000 \| −\$1,000 \| \$5,000 \| 60\.0 % \| 1 \|/);
+    assert.match(md, /\| `DE#0` \| D1:DE \| funded \| 4 \| 3 \/ 1 \| 100\.0 % \| 100\.0 % \| 5 \| 4 \| 1 \| 2 \| −\$1,200 \|/);
+    assert.match(md, /\| `DE\+GDX#0\.1` \| 4 \| 15\.0 \/ 16\.0 \/ 31 \| −\$400 \| −\$1,200 \| −\$1,000 \| 3 \| 2 of 3 \(40\) \| unconditional maximum hold ×2; protective stop ×1; trailing stop ×1 \|/);
+    assert.match(md, /\| DE \| strict \/ strict \| C23 \| \$0 \| \$1,000 \| \$500 \| \$600 \| \$0 \/ \$1,000 \|/);
+    assert.match(md, /\| GDX \| 3 \| \$3,000 \/ \$2,000 \| \$3,000 \/ \$2,000 \| \$50 \| \$700 \| yes \|/);
+    assert.ok(!md.includes('| DE+GDX | unsupported'), 'unsupported chains are not in the supported-chain tables');
   });
 });
