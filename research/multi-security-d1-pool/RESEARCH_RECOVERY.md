@@ -1,10 +1,27 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: CAMPAIGN RUNNING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — INCOMPLETE: ALL FOUR CUTOFFS SEALED, CHAINS RERUN RUNNING (resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
 
-## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: CAMPAIGN RUNNING (resumed 2026-12-13)
+## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — INCOMPLETE: ALL FOUR CUTOFFS SEALED, CHAINS RERUN RUNNING (resumed 2026-12-13)
 
-- **Updated:** 2026-12-13T21:35:48Z (clock, UTC). **Stage: CAMPAIGN RUNNING.**
+- **Updated:** 2026-12-14T16:01:58Z (clock, UTC). **Stage: ALL FOUR CUTOFFS SEALED; the controller STOPPED at "chains" (exit 134,
+  operational: V8 heap out of memory at the 12,288 MB limit); the chains step is being rerun by hand with a larger heap.**
+  - **Recovery 2026-12-14 (new session):** the controller (`sd04-campaign`) ran C23 and C24 through "reproject C24"
+    (11:39:27Z, `55c9980d`), then `replay.ts chains` aborted 11:51:25Z ("Ineffective mark-compacts near heap limit"; log
+    `security-discovery04/logs/campaign.log`); the controller committed "stop at chains (exit 134)" (`c5358b60`) and
+    ended. No `results/chronology/` output was written. Cause measured: `chains` caches every parsed fold replay file
+    (12.13 GB of JSON: C19 8.27, C21 3.17, C23 0.69 GB; parsed heap ≈ 1.04 × JSON, probe on the 8 largest files) — more
+    than the controller's fixed 12,288 MB heap. Exit 134 is not a gate (3, 4, 6, 7, 8); rerunning the identical controller
+    command would fail the same way.
+  - **Chains rerun (running):** the identical command and unchanged code with only `--max-old-space-size=24576`, inside
+    `msd1.slice` (44G/48G, swap 0) via `launch.sh`, unit **`sd04-chains`** started 2026-12-14T16:01:22Z, invocation
+    `a7d6a305822241c68de14c12f8e244bb`, main PID 290764, log `security-discovery04/logs/chains-rerun.log` (git-ignored):
+    `tools/multi-security-d1-pool/launch.sh sd04-chains $PWD/research/multi-security-d1-pool/security-discovery04/logs/chains-rerun.log -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=24576 tools/multi-security-d1-pool/sd04/replay.ts chains`.
+    Finished cleanly when the unit is inactive, the log ends with "chains: strict …" and `results/chronology/chains.json.gz`
+    is sealed. **Next:** commit the chains record (only that path and `results/seals.jsonl`), append the as-run note to
+    AMENDMENTS (operational, heap only), then relaunch the controller with its usual command — it skips "chains" (the
+    file exists) and records "controller complete".
   - **Unit:** controller **`sd04-campaign`** (systemd --user, `msd1.slice`), relaunched 2026-12-13T06:30:37Z from
-    `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788.
+    `ef14325a` (the owner decision S6-1 commit), invocation `d006484b2b244d7ba9a3d3830c763642`, main PID 2121788 — **ended** after the exit-134 stop at "chains"
+    (2026-12-14T11:51:26Z); inactive.
   - **Status and log:** status `security-discovery04/evidence/am4/campaign-status.jsonl` (committed by the controller after
     every step); log `security-discovery04/logs/campaign.log` (git-ignored; appended).
   - **Check first:** `systemctl --user is-active sd04-campaign`, then `tail -n 5 <status>`. **Never start a second
@@ -117,6 +134,18 @@
     1,093/1,093 fields bit-identical, max $0, 96 engine runs); **round A C23 complete** 21:34:47Z, exit 0 (`2bd68227`):
     reprojection **38.614 h, 31,844,864 requested — fits** (2,459 campaign jobs); free space 222 GiB (df); close (zstd)
     started 21:34:48Z.
+  - **C23 complete** (controller): round A closed 21:39:35Z (`c6c35f0e`); C21 fold replay 21:39:35–21:44:12Z (`67a8f091`;
+    **370/370 reconciled, 0 blocked, 0 semantics failures**, 1,110 engine runs); plan-B (`19ffed63`); R1b pending → B1
+    (`0ca09db8`) → **R1b C23 sealed** 21:48:20Z (`7bd2ae23`; 4 centres, 128/128 bit-identical, max $0); round B ended
+    2026-12-14T02:05:35Z (closed `86688e86`); plan-C (`febf8d0a`); round C (closed `d8d61662`); **selection sealed 02:44:34Z**
+    (`9c4939be`): **485 selected, 538 abstained, 784 qualified**; reproject (`d2ed604b`), fits.
+  - **C24 complete** (controller): **R1a C24 sealed** 02:45:44Z (`0a21c7b5`; 48 rows, 1,093/1,093, max $0); round A ended
+    06:15:27Z (closed `4c722cbb`); C23 fold replay 06:19:45–06:22:07Z (`09e15b11`; **485/485 reconciled, 0 blocked, 0
+    semantics failures**, 1,455 engine runs); plan-B (`bd6d0271`); R1b pending → B1 (`9627ae25`) → **R1b C24 sealed**
+    06:26:13Z (`91febf66`; 4 centres, 132/132 bit-identical, max $0); round B ended 11:04:37Z (closed `831ee26f`); plan-C
+    (`b346fbc6`); round C 11:11:35–11:38:36Z (closed `42b2bdd2`); **selection sealed 11:39:25Z** (`261ce7a9`): **606
+    selected, 417 abstained, 895 qualified**; reproject 11:39:27Z (`55c9980d`): **23.223 h, 30,892,582 requested —
+    fits** (3,983 campaign jobs; drift evaluation 0.536, overhead 0.953).
   - **Final bundle script** `13a545fd`: `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty dir> <commit>` →
     `multi-security-d1-pool-sd04-am4-handoff.zip` (refuses an existing bundle/<name>.zip; per-door round records, round
     job-record tarballs and per-door replay files by SEALED POINTER (§14), checked against seals.jsonl; ZIP < 95 MB
@@ -146,8 +175,8 @@
 - **Status file:** `security-discovery04/evidence/am4/campaign-status.jsonl`. Log: `security-discovery04/logs/campaign.log`
   (git-ignored).
 - **Remaining work:**
-  - Campaign: C23 (A → plan-B → R1b → B → plan-C → C → select → reproject; after its selection `analysis.ts cutoff
-    --cutoff C23`), then C24, then the chains, `analysis.ts final`, `export_replay.ts run` and the reports.
+  - Campaign: the chains (rerun running, see the top), then `analysis.ts cutoff` for C23 and C24, `analysis.ts final`,
+    `export_replay.ts run` and the reports.
   - Reconciliation: R1a at three cutoffs, R1b at four, R2 at C21.
   - Replays: fold replays, chains, the C24 export replays.
   - Tooling: built (`7c0c0003`); validate `analysis.ts cutoff` on the real C19 records once C19 is selected.
