@@ -1,0 +1,22 @@
+[sd04 11:39:27Z] reproject C24: 23.22 h, 30892582 requested (bounds 53 h, 36000000); drift eval 0.536 overhead 0.953 → fits
+{"projected":{"evaluations":30892582,"gpuJobHours":23.223111111111102},"drift":{"jobs":3983,"evaluation":0.5364857138535154,"overhead":0.9533378751447764,"total":0.7121314367498118,"expectedSeconds":{"evaluation":67450.13905417897,"overhead":49116.96600000167},"actualSeconds":{"evaluation":36186.03600000009,"overhead":46825.06399999982}},"multipliers":{"evaluation":1.25,"overhead":1.25,"allowance"
+
+<--- Last few GCs --->
+
+[221026:0x238f1000]   710051 ms: Scavenge 10056.7 (10857.8) -> 10015.0 (10858.3) MB, pooled: 0 MB, 10.28 / 0.00 ms  (average mu = 0.154, current mu = 0.127) allocation failure; 
+[221026:0x238f1000]   716749 ms: Mark-Compact 10032.6 (10858.3) -> 9869.8 (10834.2) MB, pooled: 16 MB, 6639.81 / 0.00 ms  (+ 1.3 ms in 1 steps since start of marking, biggest step 1.3 ms, walltime since start of marking 6649 ms) (average mu = 0.127, curre
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x931db0  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 2: 0x75968e node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 3: 0xc70d60  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 4: 0xc70e4f  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 5: 0xf14725  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 6: 0xf14752  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 7: 0xf14a4a  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 8: 0xf2574a  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 9: 0xf29af0  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+10: 0x19c77d1  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+tools/multi-security-d1-pool/sd04/campaign.sh: line 49: 221026 Aborted                    (core dumped) GPU_POLICY_PURPOSE=diagnostic "$NODE" --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=12288 "$@"
+SD04-CAMPAIGN STOP at chains (exit 134)

@@ -1,0 +1,32 @@
+MSD1-SD04 AM4 — chains memory probe (diagnostic; reads sealed replay files only; recorded 2026-12-14T16:17:21Z)
+
+1. Decompressed JSON of the sealed fold replay files (results/replay/<fold>/*.json.gz; gzip -dc | wc -c, summed):
+   C19 462 files 8,269,047,237 bytes; C21 462 files 3,170,974,183 bytes; C23 462 files 693,176,185 bytes; total 12,133,197,605 bytes.
+   replay.ts chains caches every parsed file it touches for the whole run (the legacy equity path is up to ~8.6 MB of JSON per subject).
+
+2. Heap held per byte of parsed JSON (the 8 largest C19 files, node --no-maglev --expose-gc --max-old-space-size=8192):
+   files 8 raw 510829170 heap 531248416 ratio 1.040 rss 819150848
+   → about 12.6 GB of heap for the full cache, above the controller's fixed --max-old-space-size=12288 (exit 134, chains-oom-excerpt.log.txt).
+
+3. Rerun (chains-rerun.log.txt): the identical command and unchanged replay.ts with --max-old-space-size=24576, unit sd04-chains in msd1.slice
+   (MemoryHigh 44G, MemoryMax 48G, MemorySwapMax 0), 2026-12-14T16:01:22Z–16:16:51Z, Result=success, ExecMainStatus=0.
+
+Probe source (scratch file, reproduced verbatim):
+
+// diagnostic probe: heap held by parsed replay files (reads sealed files only)
+import fs from 'node:fs';
+import zlib from 'node:zlib';
+const files = process.argv.slice(2);
+const keep: unknown[] = [];
+const g = globalThis as unknown as { gc: () => void };
+g.gc();
+const h0 = process.memoryUsage().heapUsed;
+let raw = 0;
+for (const f of files) {
+  const s = zlib.gunzipSync(fs.readFileSync(f)).toString('utf8');
+  raw += s.length;
+  keep.push(JSON.parse(s));
+}
+g.gc();
+const h1 = process.memoryUsage().heapUsed;
+console.log(`files ${files.length} raw ${raw} heap ${h1 - h0} ratio ${((h1 - h0) / raw).toFixed(3)} rss ${process.memoryUsage().rss}`);
