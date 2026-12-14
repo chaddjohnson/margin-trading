@@ -1,65 +1,89 @@
-# MSD1-SD04 — summary (stopped at the frozen sizing decision; owner review)
+# MSD1-SD04 — summary (COMPLETE; stopped at Gate D3 for owner review)
 
-**Status:**
+**Status.** SD04 is complete. Every 1–5-security subset of the 11-security universe (1,023 subsets) was screened at
+every cutoff (C19, C21, C23, C24). That covered 4,621,056 exact pool configurations built from SD03's sealed banks,
+86,217 robustness centres and 9,733 independently confirmed P2 centres, with the fixed-subset chronology sealed.
 
-- **Stopped before the campaign**, as the brief requires when the exact design does not fit (§6, G4). No screening
-  round ran. Nothing is running.
-- **Complete:** the E1/E2 reporting-errata audit (read-only); the protocol freeze; the official timing pilot; the sizing
-  decision; quantified options with a recommendation; this partial handoff.
-- **Evidence category:** no strategy evidence was produced. The pilot measured throughput and correctness only.
+- **Method.** Every official evaluation ran on the attested GPU; there was no CPU fallback.
+- **Reconciliation and seals.** Every real-data CPU/GPU reconciliation is bit-identical, and every seal verifies.
+- **Data.** Nothing after 2024-12-31 was read.
+- **Evidence class.** All results are **in-sample, discovery-informed development evidence**: not validation and not
+  deployment-qualified.
+- **Earlier stop summaries** are preserved in `stop-original/`, `continuation-o1/` and `continuation-am4/`.
 
-## Why it stopped
+Written 2026-12-14 (UTC).
 
-- **The frozen sizing rule returned STOP.** Plan A needs 32.81 M requested and 114.8 GPU-job hours. Plans B and C need
-  ≈ 31.2 M and 113 h. The plan bound is ≤ 36 M AND ≤ 21.6 h; the ceiling is 24 h.
-- **The binding cost is the number of official jobs.** The accepted GPU capability allows at most five symbols per pool
-  door. So the 1,023 subsets need 462 five-symbol doors, and three rounds at four cutoffs make **5,544 jobs**.
-- **Even modelled as the runner actually works, the design needs ≈ 36.9 h:**
-  - ≈ 20.4 h of evaluation at the measured batched rates;
-  - ≈ 16.5 h of per-job gates (6.3–13.5 s each).
-- **The volume alone nearly fills the plan bound:** even a GPU capability with one 11-symbol dataset per cutoff would
-  leave ≈ 20.3 h of evaluation.
+## Results
 
-## What was verified
+**The final development selection (C24).** 606 subsets have an independently qualified selection; 417 abstained (no
+tested centre passed Q1–Q6). The role holders:
 
-| Item | Result |
-|---|---|
-| Official GPU acceptance | Phase 14 `76ff80fd…` VERIFIED; 7 official sessions, each 17/17 gate checks and 28/28 parity |
-| Superset-door identity (1-book rows equal SD03's sealed centres) | 5/5 on D19 and 5/5 on D24 |
-| Determinism across jobs (281 hashes) | identical on D19 and D24 |
-| Interruption, duplicate refusal, resume | stopped at 192, `JOB_EXISTS` refused, resumed identical |
-| Negative checks (0/6 books, duplicate, unknown, COPX, VGT, cooldown, unknown and FULL door) | 9/9 |
-| E1/E2 errata | reporting-only, no selection impact (A04C 896/896, SD03 241/241 reconciled) |
-| Data boundary | no row after 2024-12-31; D21 and D23 never opened (`DATA_BOUNDARY_AUDIT.md`) |
+| Role | Pool centre | Robust R | Centre net / marked DD | Confirmation P10 / P50 / P90 |
+|---|---|---:|---:|---:|
+| robust-profit | `DE+GDX+IBB+XME+KBE#3.3.3.2.0` | $466,763 | $496,701 / $31,344 | $449,435 / $481,892 / $508,281 |
+| balanced | `DE+GDX+IBB+XME+KBE#1.3.3.2.0` | $440,925 | $482,950 / $22,276 | $424,305 / $460,070 / $485,881 |
+| actual-profit | `DE+GDX+IBB+XME+XLV#0.2.0.2.4` | $415,005 | $528,806 / $31,010 | $395,501 / $444,990 / $488,339 |
+| lower-drawdown | `GDX+XME+SLV#3.0.0` | $306,417 | $327,792 / $18,016 | $293,916 / $323,878 / $350,734 |
 
-## Spend (counters never reset)
+**Nominal versus robust.** The best nominal census net is `DE+GDX+IBB+XME+ITB` at $552,305. It is not the robust leader.
+The robust order (R = ½ P50 + ½ P10 of 256 joint-neighbourhood draws) is confirmed by fresh draws: Spearman ρ with the
+confirmation P10 is 0.97–0.99.
 
-- 12,959 requested official evaluations (0.03 % of 40 M);
-- 0.0387 GPU-job hours (0.16 % of 24 h);
-- 0 CPU replays;
-- incident I1: a first interruption test that did not interrupt, counted (AMENDMENTS AM1).
+**Chronology: the decisive caveat.** Only **8 subsets** have strict three-cap support for their fixed-subset chain
+C19 → C21 → C23 (2020–2024). All are small:
 
-## Options and recommendation (`NEXT.md`)
+| Subset | Chained net / marked DD |
+|---|---:|
+| DE+SLV | $93,912 / $28,617 |
+| DE+XLB | $67,617 / $30,745 |
+| DE+XLB+SLV | $67,030 / $34,113 |
+| DE | $64,330 / $34,241 |
+| DE+XBI | $64,207 / $37,392 |
+| IBB+KBE | $28,930 / $30,747 |
+| EWA+SLV | $18,923 / $28,399 |
+| EWA | $14,551 / $20,623 |
 
-| Option | Scope | Requested | GPU-job h (realistic / +25 %) |
-|---|---|---:|---:|
-| **O6 (recommended)** | C24: all 1,023 subsets screened and qualified; C19/C21/C23: the 231 subsets of 1–3 securities with causal chains | 15.8 M | 16.8 / 19.4 |
-| O4 | ≤ 4 securities (561 subsets) at four cutoffs, chains for all | 19.4 M | 15.8 / 19.0 |
-| O8 | O4 + C24 census of the five-security tier (report-only) | 20.4 M | 18.1 / 21.4 |
-| O5 | ≤ 3 securities (231 subsets); fits even the unamended rule | 10.4 M | 7.9 / 9.6 |
-| frozen design | all 1,023 subsets, four cutoffs | 32.8 M | 36.9 / 41.9 (frozen rule 114.8) |
+- **12 more are legacy-only.** The best are GDX+KBE+ITB ($90,223) and GDX+EWA+SLV+KBE+ITB ($86,820).
+- **184 complete chains are unsupported**, mostly because pools selected before 2020 and 2022 drew down more than $40k
+  in the following slice. Median slice DD was $43,787 in 2020–2021 and $46,653 in 2022–2023, and 70–81 % of slice
+  neighbourhood draws breached $40k.
+- **819 subsets are incomplete** (abstained at a fold).
+- **The top C24 pools are unsupported or incomplete.** For 6 of the 8 strict chains the 2024 slice held no trade.
 
-A resumption needs the owner's decision S4-1 to S4-5:
+**Mechanics** (C24 selections):
 
-- the scope;
-- an amended sizing rule (GO only with a 25 % throughput margin);
-- the ceilings, unchanged;
-- no new GPU capability now;
-- SD05/A05 after a resumed SD04.
+- Median occupancy is 46 %, and net per held session is $310 at the median.
+- 56 % of exits are unconditional-hold-cap exits; 92 % of them are followed by a re-entry (cooldown OFF).
+- Shared capital refuses many signals. The most frequent qualification failures are the confirmation risk tail (Q3;
+  most frequent at C23 and C24) and a member that is never funded (Q6; most frequent at C19 and C21).
 
-**Comparisons with N/original and N/emergency ($388,031.02) and with SD03's leaders are not possible:** SD04 has no
-pool result.
+**False negatives.** The rescue sample beyond the nominal top 5,000 per size still qualifies at 0.44–0.81 of the top's
+rate. Roughly 35,000–218,000 qualifiable C24 configurations lie outside the nominal top (REPORT §7).
 
-## Stop
+**Comparators** (like with like; no superiority claim):
 
-SD04 stops here for owner review. SD05, A05, A06, validation and deployment are not started.
+- N/original = N/emergency is $388,031 / marked DD $19,460 (one continuous development run, same economics).
+- SD04's C24 centres are in-sample selections from 1.15 M configurations. Their nominal net is higher at a higher marked
+  DD; the balanced centre is close to N on net ÷ DD.
+- SD03's best standalone centre is DE, $187,294.
+
+## Spend, checks, state
+
+- **Spend.** 23.223 GPU-job hours (planning bound 53.0 h, hard ceiling 55 h) and 30,892,582 requested (36 M / 40 M), in
+  4,005 jobs. The AM4 forecast had been 40.4 h expected, 50.5 h binding.
+- **CPU.** 2,009 of 5,000 CPU replay subjects and 6,066 engine runs.
+- **Storage.** 4,005 archives, 120.4 GiB → 8.2 GiB zstd, all restore-verified; minimum free disk 225.7 GiB.
+- **Checks** (`VERIFY.md`):
+  - seals 5,414/5,414; AMENDMENTS append-only; code digest equal to the AM4 freeze;
+  - door openings 5,482/5,482 ≤ 2024-12-31;
+  - tests 68 + 11 + 109 pass; preflight PASS; acceptance VERIFIED;
+  - no units running; `main` unchanged.
+- **Disclosed incidents** (`AMENDMENTS.md`, REPORT §12):
+  - the AM4 one-job reprojection stop (resolved by owner decision S6-1, no rule changed);
+  - a heap exhaustion of the CPU chain tool (rerun unchanged with a larger heap);
+  - three report-renderer fixes and two post-campaign check fixes, all outside the evaluation code.
+
+## Gate D3 (owner review)
+
+`NEXT.md` proposes SD05 candidate selection and A05/A06 budget alternatives. **Nothing is authorized or started:** no SD05,
+A05, A06, validation or deployment.

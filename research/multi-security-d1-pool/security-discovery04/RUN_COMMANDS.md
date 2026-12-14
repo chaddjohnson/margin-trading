@@ -107,3 +107,33 @@ next. Its exact source is `tools/multi-security-d1-pool/sd04/campaign.sh`.
   round A.
 - **Stop handoff ZIP:** `tools/multi-security-d1-pool/sd04/bundle_sd04_am4.sh <empty scratch dir> <commit>`, then copy the
   ZIP into `bundle/` (`continuation-am4/DELIVERY.md`).
+
+## AM4 resumed campaign and completion (owner decision S6-1 = D1; 2026-12-13 → 2026-12-14, UTC)
+
+All commands run from the repository root. `$NODE` is as in the AM4 section above. Diagnostic tools run with
+`GPU_POLICY_PURPOSE=diagnostic` (never official, never scoring). Logs under `logs/` are git-ignored.
+
+| Step | Command | Output |
+|---|---|---|
+| Record the owner's decision | append the owner's words to `AMENDMENTS.md` ("AM4 owner decision S6-1"), commit `ef14325a` | `AMENDMENTS.md` |
+| Controller relaunch (2026-12-13T06:30:37Z) | `tools/multi-security-d1-pool/launch.sh sd04-campaign $PWD/research/multi-security-d1-pool/security-discovery04/logs/campaign.log -- /bin/bash tools/multi-security-d1-pool/sd04/campaign.sh` (unchanged; unit `sd04-campaign` in `msd1.slice`) | every C19–C24 round, reconciliation, compression, replay, selection and reprojection record; `evidence/am4/campaign-status.jsonl` |
+| Per-cutoff analysis (after each sealed selection) | `GPU_POLICY_PURPOSE=diagnostic $NODE tools/multi-security-d1-pool/sd04/analysis.ts cutoff --cutoff <C>` (inside `systemd-run --user --scope -q -p MemoryMax=16G -p MemorySwapMax=0`) | `analysis/<C>.json`, `analysis/<C>-tested.json.gz`; fails closed unless it reproduces the sealed selection |
+| Chains rerun (after the controller's exit 134, heap only; AMENDMENTS "AM4 as-run: chains heap") | `tools/multi-security-d1-pool/launch.sh sd04-chains $PWD/research/multi-security-d1-pool/security-discovery04/logs/chains-rerun.log -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=24576 tools/multi-security-d1-pool/sd04/replay.ts chains` | `results/chronology/chains.json.gz` (sealed) |
+| Controller relaunch (2026-12-14T16:17Z) | the same controller command as above | "controller complete" (every step skipped as sealed) |
+| Final analysis | `GPU_POLICY_PURPOSE=diagnostic $NODE tools/multi-security-d1-pool/sd04/analysis.ts final` | `analysis/rankings.json`, `analysis/exports.json` |
+| C24 export replays | `tools/multi-security-d1-pool/launch.sh sd04-exports <log> -- /usr/bin/env GPU_POLICY_PURPOSE=diagnostic <node> --no-maglev --expose-gc --experimental-transform-types --disable-warning=ExperimentalWarning --max-old-space-size=12288 tools/multi-security-d1-pool/sd04/export_replay.ts run` | `results/exports/C24.json` (sealed) |
+| Generated reports | `GPU_POLICY_PURPOSE=diagnostic $NODE tools/multi-security-d1-pool/sd04/report.ts rankings --out research/multi-security-d1-pool/security-discovery04` (likewise `banks`, `tables`; rendered into a scratch dir and reviewed first) | `RANKINGS.md`, `POOL_BANKS.md`, `TABLES.md` |
+| Slice report | `python3 -I tools/multi-security-d1-pool/sd04/slice_report.py $PWD` | `analysis/slices.json`; the two REPORT §6 slice tables on stdout |
+| Final checks | `bash tools/multi-security-d1-pool/sd04/final_checks.sh $PWD/research/multi-security-d1-pool/security-discovery04/evidence/am4/final` | `evidence/am4/final/*.log.txt` (VERIFY.md §1) |
+| Full archive restore | `python3 -I -B tools/multi-security-d1-pool/sd04/restore_check.py $PWD --all` | `evidence/am4/final/restore-all.log.txt` |
+| Code digest | `GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning tools/multi-security-d1-pool/sd04/digest_check.ts` (now part of `final_checks.sh`) | `evidence/am4/final/code-digest.log.txt` |
+| Study checksums | `git ls-files research/multi-security-d1-pool/security-discovery04` minus `CHECKSUMS.sha256` and `bundle/`, hashed with `sha256sum` from the study directory; verify with `sha256sum -c --quiet CHECKSUMS.sha256` | `CHECKSUMS.sha256` |
+| Completed handoff ZIP | `tools/multi-security-d1-pool/sd04/bundle_sd04_final.sh <empty scratch dir> <commit>`, then copy the ZIP to `bundle/` (never over an existing ZIP) | `bundle/multi-security-d1-pool-sd04-am4-handoff.zip`; `bundle/DELIVERY_AM4_FINAL.md` |
+
+**Never relaunch the controller for SD04 again.** Every step is sealed, and it would only record another "complete".
+**A replay of the study** starts from the recovery line in the ZIP's `EXCLUSIONS.txt`:
+
+1. Check out the commit.
+2. Regenerate the doors (they must match the pins).
+3. Restore the archives with `zstd -d`.
+4. Rerun a step only as a labelled rerun of its original command.

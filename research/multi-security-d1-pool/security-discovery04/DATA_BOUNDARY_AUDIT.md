@@ -1,70 +1,88 @@
-# MSD1-SD04 — data-boundary audit
+# MSD1-SD04 — data-boundary audit (final, full O1 / Plan A campaign)
 
-**Conclusion: no price row after 2024-12-31 was read by SD04.**
+**Conclusion: no price row after 2024-12-31 was read by any SD04 process, test or export.** Every one of the 5,482 logged
+door openings ends on or before 2024-12-31, and each later door was opened only after the previous cutoff's selection
+was sealed and committed.
 
-- **Doors:** no door later than D24 (ending 2024-12-31) was opened. No FULL, validation or post-validation door exists
-  in SD04's code. D21 and D23 were never opened.
-- **Market data:** the only market data read were SD03's pinned training prefix files, through the pinned-door opener.
-- **Tests:** no unrestricted test suite was run.
+- **Recheck.** `tools/multi-security-d1-pool/sd04/boundary_check.py`, run in the final checks
+  (`evidence/am4/final/boundary.log.txt`): 5,482/5,482 openings pass; latest last session 2024-12-31.
+- **Earlier versions.** The audit at the original stop is preserved in `stop-original/DATA_BOUNDARY_AUDIT.md` (15
+  openings, pilot only). The AM4-stop audit is preserved in `continuation-am4/DATA_BOUNDARY_AUDIT.md`.
+- **Times.** UTC throughout.
 
-## 1. Door openings (complete log `results/doors.jsonl`, 15 rows)
+## 1. Door openings (complete log `results/doors.jsonl`, 5,482 rows)
 
-| Door | Last date | Sessions | Openings | Purpose | Symbols read |
-|---|---|---:|---:|---|---|
-| D19 | 2019-12-31 | 1,006 | 5 official pilot sessions + 4 diagnostic | pilot jobs `sd04-pilot-D19`, `-rerun`, `-stop`, `-stop-r2` (two sessions); door timing (diagnostic) | DE, GDX, IBB, XME, XLB, EWA |
-| D24 | 2024-12-31 | 2,264 | 2 official pilot sessions + 4 diagnostic | pilot jobs `sd04-pilot-D24`, `-rerun`; door timing (diagnostic) | EWA, SLV, XLV, KBE, ITB, DE, GDX, IBB, XME, XLB |
-| D21, D23 | — | — | 0 | — | — |
+| Door | Last session (`to`) | Openings | Purposes |
+|---|---|---:|---|
+| D19 | 2019-12-31 | 1,003 | official rounds A/B/C C19 (462 / 462 / 64); R1a and R1b C19 (1 + 1); pilot jobs (5); AM3 timing (4); door timing, diagnostic (4) |
+| D21 | 2021-12-31 | 1,477 | official rounds A/B/C C21 (462 / 462 / 85); R1a and R1b C21 (1 + 1); AM3 timing (4); slice CPU replay of the C19 selections (462) |
+| D23 | 2023-12-29 | 1,472 | official rounds A/B/C C23 (462 / 462 / 80); R1a and R1b C23 (1 + 1); AM3 timing (4); slice CPU replay of the C21 selections (462) |
+| D24 | 2024-12-31 | 1,530 | official rounds A/B/C C24 (462 / 462 / 58); R1a and R1b C24 (1 + 1); pilot jobs (2); AM3 timing (4); door timing (4); slice CPU replay of the C23 selections (462); recon and replay fixtures (3); **C24 export replay (71 door openings for 93 subjects)** |
 
-XBI was not read at all.
+- **Last rows and time zones.** The `to` column is the last session date that the door opener checked. The canonical
+  minute files stamp rows in UTC, so a door's final rows can carry the next calendar day's UTC date. Example: the GDX D24
+  prefix ends at `2025-01-01T00:56:00Z`, which is 2024-12-31 19:56 in New York, an extended-hours row of the 2024-12-31
+  session. The prefixes are verified byte prefixes of the canonical files (size, sha256 and last row checked before
+  parsing).
+- **No other doors.** No FULL, validation, post-validation or prospective door exists in SD04's code, and none was
+  opened. The frozen formal windows (`config/research/date-ranges.json`, R1 validation 2025-01-01 → 2026-10-30) were not
+  touched.
 
-**Timestamps of last rows.** The pins of the canonical minute files stamp rows in UTC. For example, the GDX D24 prefix
-ends at `2025-01-01T00:56:00Z`, which is 2024-12-31 19:56 in New York (UTC−5), an extended-hours row of the
-2024-12-31 session. Every door's last session date is 2019-12-31 (D19) or 2024-12-31 (D24): the session dates checked
-by the door opener, and the `to` column of the log.
+## 2. Causal order (the fold doors)
 
-## 2. How each opening is guarded (code, frozen in digest `c75e7e0d…`)
+| Selection | Sealed | Committed | Next door's first scored opening | Order |
+|---|---|---|---|---|
+| C19 → D21 | 2026-12-13T11:08:08.242Z | `b05c21ac` 11:08:08Z | D21 2026-12-13T11:08:19.912Z (round A1 C21) | ok |
+| C21 → D23 | 2026-12-13T18:16:45.480Z | `237e44f6` 18:16:45Z | D23 2026-12-13T18:16:59.166Z | ok |
+| C23 → D24 | 2026-12-14T02:44:34.951Z | `9c4939be` 02:44:35Z | D24 2026-12-14T02:44:49.573Z | ok |
+| C24 | 2026-12-14T11:39:25.624Z | `261ce7a9` 11:39:25Z | none (final development selection) | — |
+
+**The only earlier openings of D21, D23 and D24** were by the AM3 timing confirmation (2026-12-12, namespace
+`results/pilot-am3/`, timing only) and the original pilot. Neither produced any score used for selection, ranking or
+design (PROTOCOL.md §11.1, PROTOCOL-1.1.0 §3).
+
+**How each fold's data was used:**
+
+- **Slice rows.** The C19, C21 and C23 selections were run on the following slice (2020–2021, 2022–2023, 2024) inside
+  the next cutoff's round A. That was only after their selection was sealed, and the slice rows never fed back into an
+  earlier selection.
+- **The C24 export replays** opened D24 only ("to":"2024-12-31").
+
+## 3. How each opening is guarded (code frozen in the AM4 digest; unchanged since)
 
 - **`src/multi-security-d1-pool-sd04/doors.ts openSd04Door`:**
   - refuses any door other than D19/D21/D23/D24;
-  - builds each symbol door through SD03's own spec (`doorSpecOf`, which refuses a door past 2024-12-31 before any byte
-    is read);
-  - requires SD03's already-verified prefix file to exist (SD04 never writes into SD03's cache);
-  - opens it with `src/d1-pools/door.ts openPinnedPoolDoor`: byte prefix of the canonical minute file, size + sha256 +
-    last row verified BEFORE parsing; pinned split ledger;
-  - checks the door's end date and every session date against 2024-12-31;
-  - logs every opening.
-- **Pins:** SD03's `security-discovery03/data/DOOR_PINS.json` sha256 `b3d62ac496f2f34778609ca11c099cb64bcacee69c77d26f5ae99fcfb6ea7967`
-  (pinned at the freeze, `results/protocol-freeze.json`). Seven distinct superset pool-door pins appear in the log.
-- **Datasets built** (official sessions; attestations in `research/multi-security-d1-pool/results/gpu-attestations/sd04-pilot-*`):
-  - D19 DE+GDX+IBB+XME+XLB, dataset sha256 `ecad7c5336b322da…`;
-  - D24 EWA+SLV+XLV+KBE+ITB, `af340ea6f5298c13…`.
-- **Negative checks** (sealed `results/pilot/pilot-negative.json`): 9/9 checks pass, among them the refusal of an unknown door and
-  of a FULL door.
-- **Targeted tests** (`src/multi-security-d1-pool-sd04/tests/`): door refusals; prefix mutation, append and
-  truncation invariance.
+  - builds each symbol door through SD03's spec (`doorSpecOf`, which refuses a door past 2024-12-31 before any byte is
+    read);
+  - requires SD03's verified prefix file;
+  - opens it with `src/d1-pools/door.ts openPinnedPoolDoor`, which verifies the byte prefix, size, sha256 and last row
+    before parsing and applies the pinned split ledger;
+  - checks the end date and every session date against 2024-12-31;
+  - logs every opening to `results/doors.jsonl`.
+- **The CPU tools** (`replay.ts`, `recon.ts`, `export_replay.ts`) open doors only through the same opener. The pins are
+  SD03's `security-discovery03/data/DOOR_PINS.json` (`b3d62ac4…`, pinned at the 1.0.0 freeze).
+- **Official GPU jobs** additionally carry the per-job superset identity gate and their GPU attestations
+  (`research/multi-security-d1-pool/results/gpu-attestations/sd04-*`).
 
-## 3. Other reads
+## 4. Other reads (no market data)
 
-- **E1/E2 errata audit** (`tools/multi-security-d1-pool/sd04/errata_audit.ts`): JSON records of A04C, A04D and SD03
-  only (ledgers, sealed records); no market data (`REPORTING_ERRATA.md`).
-- **Banks and listings** (`listings.ts`): SD03's sealed selection JSON files, verified against SD03's seal log; no
-  market data.
-- **Options** (`options.ts`): SD04's sealed pilot and sizing records and `analysis/door-timing.json`; no market data,
-  no scores.
+These read sealed JSON records only, never price rows:
 
-## 4. Tests run
+- the analysis, report and slice tools (`analysis.ts`, `report.ts`, `slice_report.py`);
+- the checks (`stop_check.py`, `restore_check.py`, `boundary_check.py`);
+- `errata_audit.ts`, `listings.ts` and `options.ts`.
 
-| Suite | Command | Result | Data |
-|---|---|---|---|
-| SD04 targeted | `GPU_POLICY_PURPOSE=diagnostic node --no-maglev … --test src/multi-security-d1-pool-sd04/tests/*.test.ts` | see `VERIFY.md` | fixtures and pinned training doors only |
-| Unrestricted `npm test` | not run | — | it reads post-2024 rows (brief §1; memory of the repository) |
+## 5. Tests run (all data-safe)
 
-## 5. Causality
+| Suite | Result (final checks) | Data |
+|---|---|---|
+| SD04 targeted `src/multi-security-d1-pool-sd04/tests/*.test.ts` | 68/68 pass | fixtures and pinned training doors only |
+| Policy merge gate `src/gpu-backend/tests/policy.test.ts` | 11/11 pass | none |
+| SD04 tools `tools/multi-security-d1-pool/sd04/tests/*.test.ts` | 109/109 pass | fixtures |
+| Unrestricted `npm test` | **not run** | it reads rows after 2024-12-31 |
 
-- **No selection was made, so no door transition happened.**
-- **The pilot was not a scored screen.** It evaluated D19 (C19 banks) and D24 (C24 banks). On D24 it also timed
-  the slice mode: legacy and flat-start detail runs with the C23 boundary, on C24-bank configurations. That is a
-  shape measurement, not a causal slice. No outcome of the pilot is used for any selection or design choice
-  (PROTOCOL.md §11.1).
-- **Disclosure:** earlier folds were examined in SD03 and earlier assignments (conditional, discovery-informed
-  evidence).
+## 6. Disclosure
+
+The fold chronology is conditional, discovery-informed history. The 11-security universe and SD03's banks were formed
+with knowledge of the same development years, so the slices 2020–2024 are not independent of the discovery process
+(REPORT.md §0, §6).

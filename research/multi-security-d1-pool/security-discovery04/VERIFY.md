@@ -1,86 +1,79 @@
-# MSD1-SD04 — verification record
+# MSD1-SD04 — verification record (final, full O1 / Plan A campaign)
 
-- **Final verification:** 2026-12-12, 16:30:51Z → 16:32:28Z (`date -u`; `evidence/final/started.txt`, `finished.txt`).
-- **Branch:** `research/multi-security-d1-pool`, verified at HEAD `629dd932` plus the uncommitted deliverables.
-- **Scope:** targeted and data-safe only. The full `npm test` suite was not run, because it reads post-2024 rows
-  (brief §1).
+**Result: every check passes.**
 
-## 1. Readiness (before any SD04 work)
+- **When.** The final checks ran 2026-12-14T16:31:21Z → 16:32:04Z at HEAD `f646a40c`
+  (`tools/multi-security-d1-pool/sd04/final_checks.sh`, logs in `evidence/am4/final/<check>.log.txt`, each ending
+  "exit <code>"). Two follow-ups were run after that pass; their logs sit beside the others:
+  - the full restore of every archive (16:32:39Z → 16:34:11Z);
+  - the code-digest check, now part of the script.
+- **One rerun.** The seal/amendment check first exited 1 on a division by zero. Its post-campaign projection divided by
+  the remaining overhead, which is 0 once the campaign is complete. The check was guarded (break-even multiplier `None`)
+  and rerun; the logged result is the rerun. Nothing else was changed to make a check pass.
+- **Earlier records** are preserved: `stop-original/VERIFY.md`, `continuation-o1/VERIFY.md` and
+  `continuation-am4/VERIFY.md`.
 
-| Check | Result | Evidence |
+## 1. Final checks
+
+| Check | What it verifies | Result |
 |---|---|---|
-| Brief read in full (114 lines, 30,846 bytes, final stop rule reached) | sha256 `9ada27a6df63c7e212861b06c324a343dd6a6edeb6dd01348edb45dc7396ef12` | `brief/BRIEF.md` |
-| SD03 checkpoint | study branch `61cd034f` = origin; SD03 seals 458/458; SD03 CHECKSUMS 1,083 OK; continuation ZIP sha256 `31321add…` matches; no live campaign | `RESEARCH_RECOVERY.md` (SD04 top screen) |
-| `main` | `origin/main` `256b8d3f` an ancestor of HEAD (no merge needed) | `git merge-base --is-ancestor` |
-| Optimization standard 5.0.0 | read in full 2026-12-12T15:09:57Z; adopted | `STANDARD_ADOPTION.json` |
+| seals-amendments (`stop_check.py`) | every row of `results/seals.jsonl` (sha256 and bytes of the file as it is now); `AMENDMENTS.md` at the AM4 freeze commit `f58b5bc2` hashes to the freeze pin `e90eaf9a…` and is a byte prefix of the current file (15,384 → 23,190 bytes); the last sealed reprojection reproduces (23.223 h) | **5,414/5,414 seals verify; append-only OK; reprojection reproduces** |
+| code-digest (`digest_check.ts`) | the evaluation code digest (import closure of `main.ts`) equals the AM4 freeze and code amendment A3 | **`c7cb2a5c…` = freeze = A3** |
+| restore (`restore_check.py`), first and last per group | streamed zstd decompression hashes to the recorded original sha256 and size | 46/46 |
+| restore-all (`restore_check.py --all`) | the same for every archive | **4,005/4,005** (34 groups) |
+| boundary (`boundary_check.py`) | every logged door opening ends on or before 2024-12-31 | **5,482/5,482**; latest last session 2024-12-31 |
+| tests | `src/multi-security-d1-pool-sd04/tests/*.test.ts` (E2: enumeration and counts, admission refusals, banks, candidates = SD03's, cap/emergency/no-cooldown, instrument determinism and CRN, sampling, door assignment, band rule, protected list, door refusals, prefix mutation/truncation, guards, AM3/AM4 constants) | **68 pass, 0 fail, 0 skipped** |
+| policy | `src/gpu-backend/tests/policy.test.ts`, including the merge gate (the recorded acceptance matches the tree) | **11 pass, 0 fail** |
+| tools-tests | `tools/multi-security-d1-pool/sd04/tests/*.test.ts` (controller, recon, replay, analysis, rendering, tables incl. the leader detail) | **109 pass, 0 fail** |
+| tsc / tsc-tools | the repository typecheck and the SD04 tools typecheck | clean |
+| eslint | `src/multi-security-d1-pool-sd04`, `tools/multi-security-d1-pool/sd04` | clean |
+| preflight | `npm run research-preflight -- --study …security-discovery04` | **PASS** (standard 5.0.0, scope continuation; GPU acceptance ACCEPTED `3bdfc8bd…` on `GPU-ae5f222c…`) |
+| entrypoints | `src/gpu-backend/entrypoints.ts` audit | clean (`[]`) |
+| verify-acceptance | `tools/gpu-backend/verify-acceptance.sh` (Phase 14 record; pinned files; binary `gb14` sha256) | **VERIFIED** |
+| seal-protect | repository-wide sealed-file protection, `--check` | 0 restored, 0 content differs. The 43 "untracked or modified" entries are pre-existing git-ignored `.cache/vg-d1-growth-joint/` pilot files of another study, with content equal to their seals; none is SD04's |
+| sd04-status | ledger 4,006 attempts, 23.223 GPU-job h, 30,892,582 requested; sizing GO (AM4, Plan A); AM3 and AM4 frozen; pending doors 0 at every cutoff and round; seals 5,414 OK | OK |
+| bash-syntax | `campaign.sh` | OK |
+| units | no `sd04*` unit, no official runner, no controller process; `msd1.slice` loaded with 0 tasks | **none running** |
+| main-unchanged | `main` and `origin/main` | `256b8d3f…` both, unchanged |
+| df | free space on `/` | 226 GiB |
 
-## 2. Final checks
+Every SD04 sealed file is mode 0444: 5,414 of 5,414.
 
-| Check | Result | Evidence (`evidence/final/`) |
-|---|---|---|
-| SD04 targeted tests (`GPU_POLICY_PURPOSE=diagnostic node --no-maglev --experimental-transform-types --disable-warning=ExperimentalWarning --test src/multi-security-d1-pool-sd04/tests/*.test.ts`) | **32 tests, 9 suites: 32 pass, 0 fail, 0 cancelled, 0 skipped, 0 todo** | `tests.log.txt` |
-| TypeScript, repository config (`npx tsc --noEmit -p tsconfig.json`, `src/**`) | **0 errors** | `tsc.log.txt` |
-| TypeScript, `src/**` + `tools/multi-security-d1-pool/sd04/*.ts` (a temporary config extending `tsconfig.json`) | **0 errors** | `tsc-tools.log.txt` |
-| ESLint (`src/multi-security-d1-pool-sd04`, `tools/multi-security-d1-pool/sd04`) | **0 problems** | `eslint.log.txt` |
-| Study preflight (`npm run research-preflight -- --study research/multi-security-d1-pool/security-discovery04`) | **PASS** (standard 5.0.0, scope continuation) | `preflight.log.txt` |
-| GPU acceptance (`tools/gpu-backend/verify-acceptance.sh`) | **VERIFIED**: 16/16 PASS (Phase 14 record `76ff80fd…`, pinned CPU/CUDA/host/policy groups, evidence, binary gb14 sha256) | `verify-acceptance.log.txt` |
-| Entrypoint audit (`src/gpu-backend/entrypoints.ts`) | `[]` (no unapproved official entrypoint) | `entrypoints.log.txt` |
-| `seal-protect --check` | 1,727 sealed files, 1,673 protected, **0 content differences**, 0 restored. The 11 absent, 43 untracked-or-modified and 12 for-review entries (`.cache/vg-d1-growth-joint`, other studies) are identical to the freeze-time check | `seal-protect.log.txt`; `evidence/freeze/seal-protect.log.txt` |
-| SD04 seals (`SD4 verify`) | **9/9** | `sd04-verify.log.txt` |
-| Independent seal check (sha256 and mode) | SD03 **458/458**, SD04 **9/9**, every file 0444 | `seals-independent.log.txt` |
-| Code digest (import closure of `main.ts`, 199 files) | `c75e7e0d…` = code amendment A1's `to`; no closure change after A1 | `code-digest.log.txt` |
-| Earlier studies (A02–A04D, SD01–SD03) | unchanged: `git diff --stat 61cd034f -- …assignment0* …security-discovery0[123]` is empty; no working-tree change | — |
-| Ledger | 7 sessions, all paired (no unpaired job); 12,959 requested; 0.0387 GPU-job hours; within the ceilings and the plan bound | `SD4 status` |
-| Data boundary | 15 door openings, D19 (to 2019-12-31) and D24 (to 2024-12-31) only | `DATA_BOUNDARY_AUDIT.md` |
-| Running jobs | none: no `sd04*` unit; `msd1.slice` idle; no SD04 process | `systemctl --user list-units`, `ps` |
-| Free disk | 236 GiB on `/` (reserve 100 GiB, warning 120 GiB) | `df -h` |
+## 2. Checks made during the campaign (sealed records)
 
-## 3. Sealed records (all 0444, in `results/seals.jsonl`)
+| Check | Rule | Result | Record |
+|---|---|---|---|
+| E3 per-job GPU gate | purpose, acceptance, server/binary/device, capability coverage, smoke kernel, memory, attested host path, pool parity subjects on the job's own door | every attempt passed its gate (4,006 attestations for 4,006 attempts, 4,005 jobs) | attestations `research/multi-security-d1-pool/results/gpu-attestations/sd04-*` |
+| Census identity | a centre re-requested in round B / P2 equals its census record (net; P2 also detail = centre and signature) | no failure | the round records |
+| R1a ×4 | ≤ 48 census rows of the first round-A record per cutoff: every census field CPU = GPU | 4 × 48 rows; 1,095 + 3 × 1,093 fields bit-identical; max $0 | `results/recon/R1a-*.json` |
+| R1b ×4 | the first ≤ 6 P2 centres: CPU detail hash = GPU and every centre metric equal | 3 / 4 / 4 / 4 centres; 84 / 120 / 128 / 132 fields bit-identical | `results/recon/R1b-*.json` |
+| R2 | every C19 slice row of the first C21 round-A record: detail hash and envelope within $0.01, chain semantics | 2 rows OK | `results/recon/R2-C21-*.json` |
+| §9.4 fold slice replays | every official slice row (legacy and flat): CPU detail hash = GPU | 854 + 370 + 485 subjects, 0 blocked, 0 semantics failures | `results/replay/C19|C21|C23.json` |
+| C24 export replays | 93 leaders and representatives against their P2 detail | 93/93 identical; 3,069/3,069 fields; max $0 | `results/exports/C24.json` (`edc97768…`) |
+| Reprojection and drift | after every round process, every 25 jobs and at every cutoff boundary: ≤ 53.0 h and ≤ 36 M | 23 reprojections and 154 drift checks after S6-1, all fitting (projected 23.26–50.43 h). The only stop is the AM4 one-job exit 3, resolved by S6-1 | `results/plan/reprojections.jsonl` |
+| CPU subject cap | ≤ 5,000 | 2,009 (protocol count; tools' guard 2,011) | TABLES §3 |
+| Resource ceilings | ≤ 55 GPU-job h and ≤ 40 M requested; disk reserve 100 GiB | 23.223 h; 30,892,582; minimum free 225.72 GiB | `results/ledger.jsonl`, `evidence/am4/campaign-status.jsonl` |
 
-| Record | sha256 | Commit |
-|---|---|---|
-| `PROTOCOL.md` 1.0.0 | `69983a643924d72f2fecc3d1dbf55a7f5b64a3f9cfe602704f15d989634d4ce5` | `edf49df5` (before any evaluation) |
-| `STANDARD_ADOPTION.json` | `9ff856d179dc2e652f4577898dee7e53e25a3393c51e6684851d5830c879dec7` | `edf49df5` |
-| `results/protocol-freeze.json` (code `3d21400c…`) | `c9430f05276dd2faf8e91f77c4423189840311ef50e8dbc40b8623fb4f651506` | `e2f13d76` (before the pilot) |
-| `results/pilot/pilot-negative.json` | `82a0b54d981fc5948bf9d250752578e3d174a17608b8558d2128ea03793fc1af` | `cb2f47c3` |
-| `results/pilot/pilot-D19.json` | `766678af91d817887d4b6e72527ab2d93ae2bbd4e500fd0e37b707716645e6a0` | `cb2f47c3` |
-| `results/pilot/pilot-D24.json` | `8715d3037dd86ae2b25a683103a8a28bf8d34e48dc2560d36233756931925e0d` | `cb2f47c3` |
-| `results/pilot/pilot-D19-rerun.json` | `fa92b2110653672f86b355a97bd5489cffccdc264ccf82a17cb8bfcb77db72d8` | `cb2f47c3` |
-| `results/pilot/pilot-D24-rerun.json` | `929c10e2a29320daedfaf65c407afe9331f1d3551970064f715482e8e164b526` | `cb2f47c3` |
-| `results/amendments/A1.json` (code `3d21400c…` → `c75e7e0d…`) | `db9669ba90b45595788f7722b3bcfbfc5ecd77ff5953edfd4bb1dfdc2de41be6` | `cb2f47c3` |
-| `results/pilot/pilot-D19-stop.json` | `fd54cfd318f4cd6413d175a06dd5654025b98f54f64129ff3e5b729df6be0e7a` | `629dd932` |
-| `results/plan/sizing.json` (decision STOP) | `425f0a180c918546d9a3d4ec1d230f6a9eb44145a6d18b8c3fb69024df037d69` | `629dd932` |
+## 3. Pre-campaign gates (AM4, 2026-12-12)
 
-**Sizing reproduced independently.** `tools/multi-security-d1-pool/sd04/options.ts` applies the frozen rule's rates
-and overheads to independently recomputed exact counts. It gives Plan A = 32,813,525 requested (identical) and
-114.78 GPU-job hours, against the sealed 114.77 h. The 0.01 h difference comes from the actual D21/D23 session counts
-(1,511 / 2,012) replacing the record's fallback 1,510 / 2,011 (AMENDMENTS AM2 D-a).
+`evidence/am4/gates/`:
 
-## 4. Official sessions (attestations in `research/multi-security-d1-pool/results/gpu-attestations/sd04-pilot-*`)
+- targeted tests 68/68, policy 11/11, tools tests 81/81;
+- tsc and eslint clean, preflight PASS, entrypoints clean;
+- acceptance VERIFIED, seal-protect clean.
 
-All 7 sessions passed the official gate:
+## 4. What could not be verified, and why
 
-- 17/17 checks: purpose official-optimization; Node v24.21.0 with Maglev disabled; acceptance ACCEPTED (Phase 14); and
-  the rest;
-- smoke kernel OK;
-- parity mini-set 28/28 identical on the session's own dataset (D19 `ecad7c53…`, D24 `af340ea6…`);
-- binary gb14 `3bdfc8bd…`, device `GPU-ae5f222c…`, host path parallel.
+- **The unrestricted `npm test`** was deliberately not run: it reads market data after 2024-12-31, which the brief
+  forbids for SD04. The targeted suites above cover SD04's code; the policy merge gate covers the GPU acceptance.
+- **Validation, holdout and prospective evidence** do not exist for any SD04 result. That is by design (Gate D3; the
+  standard's evidence categories).
+- **The superset datasets** removed after each job are not kept. They are rebuildable from the pinned doors and the
+  sealed job identities; their sha256 are in `storage/DATASET_ACTIONS.jsonl`.
 
-## 5. What could not be verified, and why
+## 5. Delivery
 
-- **The campaign checks were not exercisable.** The CPU detail-identity replays, chain assertions, per-cutoff
-  selection seals and reprojections belong to stages that did not run (sizing STOP). The tools for them were not built
-  (AMENDMENTS AM2 D-c).
-- **Counts.** Coverage and count assertions are verified at the enumeration level (targeted tests;
-  `RANKINGS.md` counts equal the brief's census 4,621,056).
-
-## 6. Delivery
-
-| Item | Value |
-|---|---|
-| Deliverables commit | `1a2308c5`; data-boundary note `3d1d7650`; both pushed by fast-forward to `origin/research/multi-security-d1-pool` (`git ls-remote` equal to HEAD after each push) |
-| Handoff ZIP | `bundle/multi-security-d1-pool-sd04-handoff.zip`: **766,833 bytes**, sha256 `118d7e13fbbc79cf6c99a973259f4624f04abbc1a825ce06885491e48640f6ea`; built from `3d1d7650` by `tools/multi-security-d1-pool/sd04/bundle_sd04.sh`; 90-file SHA-256 manifest verified on two fresh extractions by the script and a third after the copy; `unzip -t` clean; no archive, dataset, market-data, cache or credential file |
-| ZIP contents | IDENTITY.txt, EXCLUSIONS.txt (SD03 door pins of the symbol-doors read; SD04 datasets; compressed archives with restore commands; other git-ignored state), CHECKSUMS.sha256, the committed SD04 study tree, SD04 code, tools and tests, the SD04 attestations, the study ROADMAP and checkpoint |
-| Study checksums | `CHECKSUMS.sha256` (every committed study file except itself and `bundle/`) |
-| Free disk at delivery | 236G on `/` (2026-12-12T16:34:52Z) |
-| Running jobs at delivery | none (no `sd04*` unit, no SD04 process; `msd1.slice` idle; no watcher) |
+- Branch `research/multi-security-d1-pool`; push verified with `git ls-remote origin research/multi-security-d1-pool`.
+- `main` unchanged.
+- ZIP `bundle/multi-security-d1-pool-sd04-am4-handoff.zip`, verified from a fresh extraction.
+- The commit, path, size and sha256 are in `bundle/DELIVERY_AM4_FINAL.md` and in the final chat report.
