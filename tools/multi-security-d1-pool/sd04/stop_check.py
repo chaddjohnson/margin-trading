@@ -87,7 +87,8 @@ out['likeForLike'] = {
     'multipliers': {'evaluation': mE, 'overhead': max(MULT, drift['overheadParseExcluded'])},
     'projectedHours': lfl, 'fits': lfl <= BOUND_H and rp['projected']['evaluations'] <= BOUND_E,
     'marginToPlanHours': BOUND_H - lfl, 'marginToCeilingHours': 55.0 - lfl,
-    'breakEvenOverheadMultiplier': ((BOUND_H - spent) / (1 + ALLOW) - ev * mE) / ov
+    # None once no overhead remains (the campaign complete): no multiplier can reach the bound
+    'breakEvenOverheadMultiplier': ((BOUND_H - spent) / (1 + ALLOW) - ev * mE) / ov if ov > 0 else None
 }
 
 # seals

@@ -30,6 +30,7 @@ g entrypoints $NODE src/gpu-backend/entrypoints.ts
 g verify-acceptance bash tools/gpu-backend/verify-acceptance.sh
 g seal-protect $NODE tools/gpu-phase5/seal-protect.ts --check
 g sd04-status env GPU_POLICY_PURPOSE=diagnostic $NODE src/multi-security-d1-pool-sd04/main.ts status
+g code-digest env GPU_POLICY_PURPOSE=diagnostic $NODE $T/digest_check.ts
 g bash-syntax bash -n $T/campaign.sh
 g units bash -c 'systemctl --user list-units --all --no-legend "sd04*" "msd1*"; ps -eo pid=,comm=,args= | awk '"'"'($3 ~ /\/node$/ && $0 ~ /officialRunner\.ts/) || ($3 ~ /bash$/ && $0 ~ /sd04\/campaign\.sh/) {print; n++} END {if (!n) print "no official runner or controller process"}'"'"''
 g main-unchanged bash -c 'git rev-parse main origin/main; git fetch -q origin main 2>/dev/null; git rev-parse origin/main'

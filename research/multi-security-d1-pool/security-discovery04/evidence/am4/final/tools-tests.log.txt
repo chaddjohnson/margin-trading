@@ -1,0 +1,184 @@
+▶ census folding
+  ✔ keeps the best risk-passing row and the best row of any status per subset; ties keep the first (canonical) row (1.014528ms)
+  ✔ refuses a missing column and a non-finite net (0.257792ms)
+✔ census folding (1.765443ms)
+▶ tested centres and the selection self-check
+  ✔ builds the Rankable form from the selection statistics and the census row (0.119291ms)
+  ✔ reproduces the sealed selection exactly (no problems) (0.161051ms)
+  ✔ fails closed on a different selection, a missing tested centre, a changed verdict and a reordered ranking (0.370723ms)
+  ✔ summarizes a cutoff: roles, abstentions by reason, strata probes, failures, confirmation, selected trades (0.915637ms)
+  ✔ renders the per-cutoff tables (TABLES.md) without undefined or NaN cells (2.600269ms)
+✔ tested centres and the selection self-check (4.365252ms)
+▶ final rows, chains and stability
+  ✔ maps every subset with its census, selection, chain and per-cutoff selection flags (0.117521ms)
+  ✔ numbers them with the predeclared statuses (0.091601ms)
+  ✔ refuses a subset without a selection row (0.133951ms)
+  ✔ measures fold stability on the subsets selected at both cutoffs (0.139531ms)
+✔ final rows, chains and stability (0.630494ms)
+▶ Wilson intervals and quantiles
+  ✔ matches known values and handles empty inputs (0.09195ms)
+✔ Wilson intervals and quantiles (0.127891ms)
+▶ the final rankings document
+  ✔ numbers every subset with its separate ranking positions, failures and chain detail (0.109231ms)
+  ✔ attributes slice results over complete chains and counts statuses (0.04581ms)
+  ✔ fails closed when a chain does not chain the sealed fold selections (0.368253ms)
+  ✔ renders RANKINGS.md: every subset numbered once, consistent table widths, the top lists and separate rankings (0.571424ms)
+  ✔ renders POOL_BANKS.md member ids from the configuration tuple and exact settings (0.388813ms)
+✔ the final rankings document (1.600621ms)
+▶ roles and the Pareto set
+  ✔ no qualified centre: every role empty (an abstaining cutoff) (1.074628ms)
+  ✔ one centre holds every role (duplicate roles are all listed) (0.190602ms)
+  ✔ distinct holders by their own statistics; confirmation never ranks (0.158651ms)
+  ✔ ties break on the robust order (0.077601ms)
+  ✔ balanced: P90 DD 0 is +∞ for a positive R; the lower-drawdown floor keeps a non-positive holder eligible (0.088381ms)
+  ✔ Pareto: dominated centres out, identical points all kept, in the robust order (0.130471ms)
+✔ roles and the Pareto set (2.325017ms)
+▶ composition strata
+  ✔ memberships (several allowed); other only when none applies (0.144071ms)
+  ✔ empty strata stay empty; leaders in the robust order; unqualified excluded (0.148151ms)
+✔ composition strata (0.403753ms)
+▶ subset status (the chronology column)
+  ✔ every precedence case (0.128051ms)
+✔ subset status (the chronology column) (0.196381ms)
+▶ rankings
+  ✔ numbers every subset once: selections in the robust order, then nominal, then name (0.119181ms)
+  ✔ the separate rankings (0.200542ms)
+  ✔ top lists hold selected subsets only (0.144661ms)
+  ✔ attrition P0 → P3 and the status counts (0.168672ms)
+✔ rankings (0.737786ms)
+▶ failures and correlations
+  ✔ Q1–Q6 tally: per gate, single (near-miss) and multiple; qualified centres excluded (0.124431ms)
+  ✔ Spearman with average ranks; undefined cases are null (0.384543ms)
+✔ failures and correlations (0.587014ms)
+▶ trades (E2: the corrected exit counting)
+  ✔ cap exits by the exact reason only; the D1 maximum hold is not a cap exit; open lots apart (0.309623ms)
+  ✔ no lots: empty summary without NaN (0.05453ms)
+✔ trades (E2: the corrected exit counting) (0.423623ms)
+▶ the predeclared C24 export subjects
+  ✔ groups in priority order, deduplicated with every reason, all-plain and near-misses, capped with the omitted count (0.454733ms)
+  ✔ nothing qualified: only near-misses, deterministic (0.147711ms)
+✔ the predeclared C24 export subjects (0.656785ms)
+▶ campaign controller (stub stages)
+  ✔ runs the whole campaign in the protocol order and commits every step (1014.366984ms)
+  ✔ a rerun after completion runs no stage again (915.538529ms)
+  ✔ an operational failure stops with its exit; the rerun resumes without repeating sealed steps (946.630477ms)
+  ✔ a reconciliation mismatch stops (exit 4) before any further campaign work, its evidence committed (356.904179ms)
+  ✔ a reprojection beyond the bounds stops (exit 3) at the safe point; the rerun resumes there (911.4837ms)
+  ✔ an in-round drift stop (exit 3) stops the controller (94.800266ms)
+  ✔ a checkpoint that never gets subjects stops (exit 6) (415.998433ms)
+  ✔ commits every SD04 GPU attestation and none of another study (226.988536ms)
+  ✔ never commits a change staged outside the campaign paths (227.53804ms)
+  ✔ free space below the reserve stops (exit 7) before the round (251.540806ms)
+✔ campaign controller (stub stages) (5362.817968ms)
+▶ compareValue
+  ✔ exact: equal strings/arrays pass; numbers must be finite and identical (0.655845ms)
+  ✔ dollar: within one cent passes, beyond fails; non-finite and missing fail (0.119781ms)
+  ✔ share: within 1e-9 (0.0646ms)
+  ✔ deep-dollar: leaf by leaf, length and key sets must match (0.140581ms)
+✔ compareValue (1.567692ms)
+▶ R1a census rows
+  ✔ every CENSUS_COLUMNS name has a kind (the order is evidence.ts) (0.835287ms)
+  ✔ identical rows pass, bit-identical in every field (0.154531ms)
+  ✔ dollar fields tolerate one cent; counts, ids, flags and per-book lots do not (0.151551ms)
+  ✔ a short row, an unknown column or a non-finite value fails closed (0.094931ms)
+  ✔ subject choice: deterministic, canonical order, every size present, ≤ 48 (0.546264ms)
+  ✔ subject choice: a small record is taken whole; empty gives none (0.259182ms)
+✔ R1a census rows (2.278407ms)
+▶ R1b P2 centres
+  ✔ identical evidence passes (0.425033ms)
+  ✔ the hash alone is never accepted: a value mismatch fails with equal hashes (0.191631ms)
+  ✔ a hash mismatch fails with equal values (0.127271ms)
+  ✔ every compared field fails closed (1.23636ms)
+  ✔ a failed or missing GPU cost-10-bps stress fails (0.131721ms)
+  ✔ within a cent passes (0.093341ms)
+✔ R1b P2 centres (2.398428ms)
+▶ R2 slice replay
+  ✔ complete and reconciled passes (0.185402ms)
+  ✔ missing, extra or duplicate rows fail (0.09507ms)
+  ✔ identity, envelope or semantics failures fail (0.11452ms)
+✔ R2 slice replay (0.485884ms)
+▶ the subject cap
+  ✔ 230 reconciliation subjects; worst case 3 slice folds × 1,023 + 200 (1.0.0 §9.4: 3,269) + 230 within 5,000 (0.118571ms)
+✔ the subject cap (0.169481ms)
+▶ §4.1 banked DD (liquidation) reset at the boundary
+  ✔ the boundary point is the last point at or before the close; the gap counts an under-water carried lot (0.922797ms)
+  ✔ the independent recomputation equals the canonical bankedDrawdown(pts, liquidation, boundary) (0.087411ms)
+  ✔ the slice value differs from the whole-run value (the pre-boundary high 20,000 → the trough −18,000 = 38,000) (0.063221ms)
+  ✔ a reset that ignored the boundary gap would understate the carried lot (regression guard) (0.07996ms)
+  ✔ no carried lot (gap 0) and a flat path: 0 (0.054221ms)
+✔ §4.1 banked DD (liquidation) reset at the boundary (1.790273ms)
+▶ §4.1 identity and envelope reconciliation
+  ✔ equal hash and equal values: ok (0.153611ms)
+  ✔ a hash mismatch fails even with equal values (0.089861ms)
+  ✔ equal hash but an envelope value 0.02 apart fails (hash equality is not risk equality) (0.09525ms)
+  ✔ an envelope swap of marked and liquidation fields is caught (field alias guard) (0.07289ms)
+  ✔ a CPU run without a hash never reconciles (0.085811ms)
+  ✔ the GPU envelope is the WHOLE-RUN envelope: it is compared with the CPU whole run, never with the slice (0.057161ms)
+✔ §4.1 identity and envelope reconciliation (0.723106ms)
+▶ §4.1 semantics of one replayed slice
+  ✔ canonical slice figures: ok, distinct from the whole run (0.118481ms)
+  ✔ a slice banked DD that is not the reset value (e.g. the whole-run value) fails the independent check (0.05184ms)
+  ✔ a slice principal loss above the whole-run maximum fails (sign/alias guard) (0.05025ms)
+  ✔ liquidation banked DD below the marked one fails (0.03247ms)
+  ✔ a negative (sign-flipped) slice figure fails (0.031151ms)
+  ✔ without a path (flat-start run) the independent check is skipped, not passed by accident (0.02686ms)
+✔ §4.1 semantics of one replayed slice (0.397533ms)
+▶ chains (A04C chainOfRows): support labels
+  ✔ complete, positive, every slice inside the caps: strict (0.401383ms)
+  ✔ a slice principal loss (liq.) of $25,000.01: legacy only (strict fails at the cap) (0.182902ms)
+  ✔ a slice banked DD (liq., reset) of $25,000.01: legacy only (0.104481ms)
+  ✔ an abstained fold: incomplete (no support of any kind) (0.06987ms)
+  ✔ a CPU/GPU identity or semantics failure: blocked (never strict) (0.070261ms)
+  ✔ chained net ≤ 0: unsupported (0.05009ms)
+  ✔ chained marked DD above $40,000 (a slice minute reset drawdown): unsupported; exactly $40,000: supported (0.122861ms)
+  ✔ the cross-boundary term: an earlier peak and a later slice minimum chain into the drawdown (0.060661ms)
+✔ chains (A04C chainOfRows): support labels (1.192159ms)
+▶ chains: switch charges (5 bps of $100,000 per open lot closed or adopted)
+  ✔ a switch with one lot open at the previous end and one adopted at the boundary: 2 × $50 (0.096391ms)
+  ✔ the same id continuing never charges, even with open lots (no double counting) (0.0435ms)
+✔ chains: switch charges (5 bps of $100,000 per open lot closed or adopted) (0.186561ms)
+▶ continuous banked DD across boundaries (no reset; report-only)
+  ✔ a later slice falling below an earlier banked high counts across the boundary (0.093611ms)
+  ✔ chainOfSubset reports it only when every fold has a legacy path; strict status unaffected (0.091751ms)
+✔ continuous banked DD across boundaries (no reset; report-only) (0.228102ms)
+▶ slice occupancy (funded book 0, flat −1) and exact cap exits
+  ✔ book 0 counts as held; flat closes do not (0.056621ms)
+  ✔ the carried lot exiting inside the slice is a cap exit; the pre-slice D1 maximum hold is not counted (0.02544ms)
+  ✔ an all-flat slice: productivity N/A (0.03908ms)
+✔ slice occupancy (funded book 0, flat −1) and exact cap exits (0.169341ms)
+▶ spend
+  ✔ groups campaign jobs by cutoff and round, others by stage (0.359543ms)
+  ✔ sums the end rows, counts distinct jobs and interrupted attempts, measures the wall span (9.935463ms)
+✔ spend (10.829829ms)
+▶ reprojections
+  ✔ lists milestones, summarizes drift checks, separates earlier amendments (0.515894ms)
+✔ reprojections (0.633865ms)
+▶ reconciliation
+  ✔ accounts the cap like export_replay.ts and sums engine runs and CPU time (0.559164ms)
+  ✔ reports a ledger/summary disagreement and a failed record (0.189921ms)
+✔ reconciliation (0.881436ms)
+▶ storage
+  ✔ aggregates archives by round, dataset actions by kind and door, free space (0.484793ms)
+✔ storage (0.591624ms)
+▶ comparators
+  ✔ renders nominal figures with dashes for what a source does not give (0.142461ms)
+✔ comparators (0.205042ms)
+▶ chains and stability
+  ✔ renders counts, label quantiles, sizes, slice attribution and fold stability (0.702845ms)
+✔ chains and stability (0.752665ms)
+▶ controller steps
+  ✔ pairs start/end rows across controller runs and sets round wall time against GPU-job hours (0.428423ms)
+✔ controller steps (0.479554ms)
+▶ leader detail
+  ✔ picks role holders, the top 10, strict and legacy-only chains and the best of each size once, reasons joined (0.275732ms)
+  ✔ renders economics, stresses, annual net, books, holds and the supported chains (0.916677ms)
+✔ leader detail (1.27028ms)
+ℹ tests 109
+ℹ suites 33
+ℹ pass 109
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5474.445357
+exit 0
