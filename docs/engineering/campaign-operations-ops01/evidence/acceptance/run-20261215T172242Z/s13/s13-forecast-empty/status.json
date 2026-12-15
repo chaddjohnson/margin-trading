@@ -1,0 +1,158 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s13-forecast-empty",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "forecast": {
+  "advice": "ok",
+  "attempt": 1,
+  "bestProjectedSeconds": 608.7999999999998,
+  "drift": {
+   "evaluation": null,
+   "naiveOverhead": 1.752685050798258,
+   "overhead": null
+  },
+  "hardCapSeconds": 198000,
+  "multipliers": {
+   "evaluation": 1.25,
+   "overhead": 1.25
+  },
+  "planBoundSeconds": 190800,
+  "projectedSeconds": 608.7999999999998,
+  "samples": 1,
+  "spentSeconds": 608.7999999999998,
+  "stage": "gpu-like",
+  "t": "2026-12-15T17:22:51.672Z",
+  "warmSamples": 0,
+  "zeroRemaining": true
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-15T17:22:53.801Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gpu-like": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 66524,
+      "lastCpu": 1797355370.627657,
+      "lastLog": 1797355369.626653,
+      "lastProgress": null,
+      "peakMemory": 25616384,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--job-seconds",
+      "2",
+      "--output",
+      "out/s13-forecast-empty.json",
+      "--samples",
+      "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s13/samples.json",
+      "--remaining",
+      "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s13/zero.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s13-forecast-empty-gpu-like-a1.service",
+     "endedAt": "2026-12-15T17:22:52.689Z",
+     "exit": {
+      "childPid": 777965,
+      "cpuUsageUsec": 74245,
+      "exitCode": 0,
+      "memoryPeakBytes": 25616384,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:51.652Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3693b35152af49a897556a6ebc66c12e",
+     "lastProgressAt": "2026-12-15T17:22:51.658Z",
+     "mainPid": "777953",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 25616384,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:49.541Z",
+     "state": "ended",
+     "unit": "mtcacc-s13-forecast-empty-gpu-like-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:22:52.748Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-15T17:22:49.397Z",
+ "state": "complete",
+ "stateAt": "2026-12-15T17:22:53.847Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "15da34fbfe444b67bcf18911c62a6699",
+  "pid": 777942,
+  "startedAt": "2026-12-15T17:22:49.488Z",
+  "unit": "mtcacc-s13-forecast-empty-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-15T17:22:53.801Z",
+  "budget": {
+   "caps": {
+    "gpuJobSeconds": 198000
+   },
+   "committed": {
+    "gpuJobSeconds": 608.7999999999998
+   },
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "gpuJobSeconds": 197391.2
+   },
+   "reserved": {},
+   "spent": {
+    "gpuJobSeconds": 608.7999999999998
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-15T17:22:53.847Z",
+ "withoutWatchdog": false
+}

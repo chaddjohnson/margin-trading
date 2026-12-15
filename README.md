@@ -333,6 +333,9 @@ GPU_POLICY_PURPOSE=cpu-reference npm run manual-eval -- --list                  
 - New optimization studies follow [docs/research/OPTIMIZATION_STANDARD.md](docs/research/OPTIMIZATION_STANDARD.md)
   (development 2016–2024, validation 2025–2026 of frozen selections only; adoption preflight
   `npm run research-preflight`). Research priorities: [docs/research/ROADMAP.md](docs/research/ROADMAP.md).
+- Long-running or multi-stage work (optimization campaigns, replays, exports, reports, delivery) runs as a supervised
+  campaign under [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md) with
+  `python3 tools/campaign/campaign.py` (status, logs, pause, stop, resume; [reference](tools/campaign/README.md)).
 
 ### Legacy research inputs and reproducibility
 

@@ -1,0 +1,374 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s05-heap",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-15T17:22:53.052Z",
+  "attempt": 1,
+  "class": "heap-oom",
+  "detail": "SIGABRT with \"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\"",
+  "stage": "legacy"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "bounded": {
+   "attempts": [
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=96",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "bounded",
+      "--cache",
+      "4",
+      "--out",
+      "out/bounded.json",
+      "--metrics",
+      "out/bounded.metrics.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-heap-bounded-a1.service",
+     "endedAt": "2026-12-15T17:22:49.784Z",
+     "exit": {
+      "childPid": 777891,
+      "cpuUsageUsec": 1211850,
+      "exitCode": 0,
+      "memoryPeakBytes": 155107328,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:49.611Z"
+     },
+     "heapMiB": 96,
+     "invocationId": "9c2a9fcf363942aa9b3c9e06bbf56458",
+     "mainPid": "777883",
+     "memoryHigh": "768M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 155107328,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:48.724Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-heap-bounded-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:22:49.848Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "compare": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/cmp",
+      "out/bounded.json",
+      "out/legacy.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-heap-compare-a1.service",
+     "endedAt": "2026-12-15T17:22:58.434Z",
+     "exit": {
+      "childPid": 778552,
+      "cpuUsageUsec": 46728,
+      "exitCode": 0,
+      "memoryPeakBytes": 16732160,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:57.463Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2aa168f0a49b4878bfe14012218e5324",
+     "mainPid": "778542",
+     "memoryHigh": "64M",
+     "memoryMax": "128M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 16732160,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:57.369Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-heap-compare-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:22:58.496Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-15T17:22:59.546Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gen": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 1108376,
+      "lastCpu": 1797355366.5624433,
+      "lastLog": 1797355365.4316742,
+      "lastProgress": null,
+      "peakMemory": 74661888,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "gen",
+      "--dir",
+      "files",
+      "--files",
+      "36",
+      "--records",
+      "40000",
+      "--seed",
+      "7"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-heap-gen-a1.service",
+     "endedAt": "2026-12-15T17:22:47.607Z",
+     "exit": {
+      "childPid": 777649,
+      "cpuUsageUsec": 1682827,
+      "exitCode": 0,
+      "memoryPeakBytes": 82382848,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:47.193Z"
+     },
+     "heapMiB": null,
+     "invocationId": "0865f4f5d066403990f7bcfd806d11a9",
+     "mainPid": "777619",
+     "memoryHigh": "512M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 82382848,
+      "peakVramMiB": 0,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:45.350Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-heap-gen-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:22:47.672Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "legacy": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 865231,
+      "lastCpu": 1797355371.9707065,
+      "lastLog": 1797355371.411515,
+      "lastProgress": null,
+      "peakMemory": 179208192,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=96",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/legacy.json",
+      "--metrics",
+      "out/legacy.metrics.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-heap-legacy-a1.service",
+     "endedAt": "2026-12-15T17:22:52.992Z",
+     "exit": {
+      "childPid": 778147,
+      "cpuUsageUsec": 871456,
+      "exitCode": null,
+      "memoryPeakBytes": 179208192,
+      "oomKill": 0,
+      "signal": 6,
+      "t": "2026-12-15T17:22:52.473Z"
+     },
+     "heapMiB": 96,
+     "invocationId": "e1f25754d782476b83a6a6f2140202c2",
+     "mainPid": "778143",
+     "memoryHigh": "768M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry-memory",
+      "backoffSeconds": 2,
+      "class": "heap-oom",
+      "code": null,
+      "detail": "SIGABRT with \"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\"",
+      "memory": {
+       "heapMiB": 512,
+       "memoryHigh": "1G",
+       "memoryMax": "2G"
+      },
+      "peakMemoryBytes": 179208192,
+      "peakVramMiB": 0,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": 6,
+      "signature": "4025248fa52a2133",
+      "step": 0,
+      "why": "heap-oom: bounded memory retry with preapproved step 1 of 1"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:50.900Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-heap-legacy-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=512",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/legacy.json",
+      "--metrics",
+      "out/legacy.metrics.json"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-heap-legacy-a2.service",
+     "endedAt": "2026-12-15T17:22:56.229Z",
+     "exit": {
+      "childPid": 778467,
+      "cpuUsageUsec": 843365,
+      "exitCode": 0,
+      "memoryPeakBytes": 294981632,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:55.711Z"
+     },
+     "heapMiB": 512,
+     "invocationId": "96a38813f6c0473da04fc5e664cfc957",
+     "mainPid": "778464",
+     "memoryHigh": "1G",
+     "memoryMax": "2G",
+     "memoryStep": 1,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 294981632,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:55.152Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-heap-legacy-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:22:56.283Z",
+   "memoryStep": 1,
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-15T17:22:45.059Z",
+ "state": "complete",
+ "stateAt": "2026-12-15T17:22:59.592Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "fba869f6110542439cd4ca1afabf97ed",
+  "pid": 777497,
+  "startedAt": "2026-12-15T17:22:45.251Z",
+  "unit": "mtcacc-s05-heap-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-15T17:22:59.546Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-15T17:22:59.592Z",
+ "withoutWatchdog": false
+}

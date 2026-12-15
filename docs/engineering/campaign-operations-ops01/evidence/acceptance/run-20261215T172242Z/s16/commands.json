@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.734Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s16",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s16.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.843Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/s16-success.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s16-success under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/root\n  manifest sha256 fc71e6dbd7337f752c3dd34cb691bf59cb47e95021babf2cb83b27c4803e7cee\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s16-success  then  mt-campaign start s16-success\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.994Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s16-success"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.98 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 2 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s16/root\npreflight: 0 error(s), 2 warning(s)\ns16-success: supervisor started; heartbeat seen\nwatch: mt-campaign status s16-success\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:54.270Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s16",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s16.timer\n",
+  "stderr": ""
+ }
+]

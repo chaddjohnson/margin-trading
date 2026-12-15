@@ -1,0 +1,356 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s04-stall-vs-slow",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-15T17:22:55.789Z",
+  "attempt": 1,
+  "class": "stall",
+  "detail": "no progress, log growth or CPU during the stage stall window: stopped by the supervisor",
+  "stage": "hang"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "busy": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 19254629,
+      "lastCpu": 1797355423.9022377,
+      "lastLog": 1797355404.7078695,
+      "lastProgress": null,
+      "peakMemory": 25604096,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--busy",
+      "22",
+      "--job-seconds",
+      "0",
+      "--output",
+      "out/busy.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s04-stall-vs-slow-busy-a1.service",
+     "endedAt": "2026-12-15T17:23:46.957Z",
+     "exit": {
+      "childPid": 779948,
+      "cpuUsageUsec": 22070390,
+      "exitCode": 0,
+      "memoryPeakBytes": 25604096,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:23:46.729Z"
+     },
+     "heapMiB": null,
+     "invocationId": "8f6b617272254486af88eb685c3bcb3a",
+     "lastProgressAt": "2026-12-15T17:23:46.947Z",
+     "mainPid": "779945",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 25604096,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:24.622Z",
+     "state": "ended",
+     "unit": "mtcacc-s04-stall-vs-slow-busy-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:23:46.990Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-15T17:23:48.018Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "hang": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 96054,
+      "lastCpu": 1797355366.5425177,
+      "lastLog": 1797355366.0332012,
+      "lastProgress": 1797355366.5424376,
+      "peakMemory": 25751552,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/hang.json",
+      "--fail",
+      "1:1:hang"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s04-stall-vs-slow-hang-a1.service",
+     "endedAt": "2026-12-15T17:22:55.756Z",
+     "exit": {
+      "childPid": 777658,
+      "cpuUsageUsec": 96730,
+      "exitCode": null,
+      "memoryPeakBytes": 25751552,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-15T17:22:54.742Z"
+     },
+     "heapMiB": null,
+     "invocationId": "b07b541e3027414f8f2abf2183565642",
+     "lastProgressAt": "2026-12-15T17:22:46.542Z",
+     "mainPid": "777617",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "stall",
+      "code": null,
+      "detail": "no progress, log growth or CPU during the stage stall window: stopped by the supervisor",
+      "peakMemoryBytes": 25751552,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:45.368Z",
+     "state": "ended",
+     "stopReason": "stall",
+     "stopRequestedAt": "2026-12-15T17:22:54.720Z",
+     "unit": "mtcacc-s04-stall-vs-slow-hang-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 67806,
+      "lastCpu": 1797355378.9326696,
+      "lastLog": 1797355378.4475899,
+      "lastProgress": 1797355378.9325793,
+      "peakMemory": 25608192,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/hang.json",
+      "--fail",
+      "1:1:hang"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s04-stall-vs-slow-hang-a2.service",
+     "endedAt": "2026-12-15T17:23:00.001Z",
+     "exit": {
+      "childPid": 778579,
+      "cpuUsageUsec": 79379,
+      "exitCode": 0,
+      "memoryPeakBytes": 25608192,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:59.476Z"
+     },
+     "heapMiB": null,
+     "invocationId": "204122a0f0ee45c88365bc68601c2bcc",
+     "lastProgressAt": "2026-12-15T17:22:59.981Z",
+     "mainPid": "778576",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 25608192,
+      "peakVramMiB": 0,
+      "progressMark": "4/job-0003",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:57.845Z",
+     "state": "ended",
+     "unit": "mtcacc-s04-stall-vs-slow-hang-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:23:00.067Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  },
+  "slow": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 65308,
+      "lastCpu": 1797355382.2361052,
+      "lastLog": 1797355381.25962,
+      "lastProgress": 1797355399.486937,
+      "peakMemory": 25600000,
+      "peakVramMiB": 0,
+      "progressOffset": 855
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--slow",
+      "22",
+      "--job-seconds",
+      "0",
+      "--output",
+      "out/slow.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s04-stall-vs-slow-slow-a1.service",
+     "endedAt": "2026-12-15T17:23:23.546Z",
+     "exit": {
+      "childPid": 778878,
+      "cpuUsageUsec": 74182,
+      "exitCode": 0,
+      "memoryPeakBytes": 25636864,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:23:23.278Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a4367c301b5e46a9a0c81c5e8e3659d1",
+     "lastProgressAt": "2026-12-15T17:23:23.534Z",
+     "mainPid": "778871",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 25636864,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:01.165Z",
+     "state": "ended",
+     "unit": "mtcacc-s04-stall-vs-slow-slow-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:23:23.580Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-15T17:22:45.049Z",
+ "state": "complete",
+ "stateAt": "2026-12-15T17:23:48.054Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "ed4dce1096154dfd90abe7effd5d8a47",
+  "pid": 777496,
+  "startedAt": "2026-12-15T17:22:45.252Z",
+  "unit": "mtcacc-s04-stall-vs-slow-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-15T17:23:48.018Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-15T17:23:48.054Z",
+ "withoutWatchdog": false
+}

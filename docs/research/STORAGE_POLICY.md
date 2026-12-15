@@ -60,6 +60,15 @@ refusals); this policy adds the campaign-level reserve in front of them.
   the current job; resume from the archive; sealed stages refuse reruns). This policy adds no process killer and no
   automatic deletion.
 - Record `df -B1 /` at every checkpoint update in the task's `RESEARCH_RECOVERY.md` / `WORK_RECOVERY.md`.
+- **Supervised campaigns** ([CAMPAIGN_OPERATIONS.md](CAMPAIGN_OPERATIONS.md) §7) apply these thresholds automatically,
+  reading them from `tools/storage/storage_preflight.py`:
+  - `campaign.py preflight` refuses to start below the reserve;
+  - before every stage attempt, admission subtracts the stage's declared `diskPeakGiB` and blocks the campaign if the
+    result would cut into the 100 GiB reserve;
+  - under 120 GiB it sends a resource warning.
+
+  Declare each stage's peak temporary disk use, including compression and restore temporaries, in its manifest. The
+  campaign tool deletes nothing.
 
 ## 5. After each job batch and at the end
 

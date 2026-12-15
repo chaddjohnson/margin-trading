@@ -1,0 +1,152 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.728Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s12",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s12.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.839Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/s12-input-altered.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s12-input-altered under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\n  manifest sha256 8d1371ad76c5a05f624c81151a1381e52f3b33480dc02330df2b886076a60900\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s12-input-altered  then  mt-campaign start s12-input-altered\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.976Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s12-input-altered"
+  ],
+  "exit": 0,
+  "stdout": "15T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.98 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: pinned input                        /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work/in/pinned.json\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: pinned input                        /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work/in/pinned.json\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 0 error(s), 2 warning(s)\ns12-input-altered: supervisor started; heartbeat seen\nwatch: mt-campaign status s12-input-altered\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:51.241Z",
+  "argv": [
+   "campaign.py",
+   "preflight",
+   "s12-input-altered"
+  ],
+  "exit": 1,
+  "stdout": "/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.96 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  ERROR  a: pinned input                        /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work/in/pinned.json sha256 differs from the pin\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  ERROR  b: pinned input                        /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work/in/pinned.json sha256 differs from the pin\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 2 error(s), 2 warning(s)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:51.300Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/s12-output-altered.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s12-output-altered under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\n  manifest sha256 a6ff3f40744a46654d7d4bef7c8e560ffcb96067043b1068ebf57e63c3956020\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s12-output-altered  then  mt-campaign start s12-output-altered\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:51.388Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s12-output-altered"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.96 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 0 error(s), 2 warning(s)\ns12-output-altered: supervisor started; heartbeat seen\nwatch: mt-campaign status s12-output-altered\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:01.487Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/s12-missing-seal.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s12-missing-seal under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\n  manifest sha256 b34b293007e53429e3f0089e26059f8007c854feede80f1d6c7c12d330df2ce8\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, gate\nnext: mt-campaign preflight s12-missing-seal  then  mt-campaign start s12-missing-seal\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:01.573Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s12-missing-seal"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 0 error(s), 1 warning(s)\ns12-missing-seal: supervisor started; heartbeat seen\nwatch: mt-campaign status s12-missing-seal\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:03.167Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/s12-parity.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s12-parity under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\n  manifest sha256 a9c3410f30a6c9276af6d42065597e55dbe709cda0f87d6aa1653ef3850f46e1\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: parity, gate\nnext: mt-campaign preflight s12-parity  then  mt-campaign start s12-parity\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:03.253Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s12-parity"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     parity: command executable             /usr/bin/bash\n  OK     parity: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   parity: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 0 error(s), 1 warning(s)\ns12-parity: supervisor started; heartbeat seen\nwatch: mt-campaign status s12-parity\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:04.847Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/s12-data-boundary.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s12-data-boundary under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\n  manifest sha256 a7245dbe16f2744aeb9a78cecc81082c73777bd69c38fda5e47a271e62930b62\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: replay, gate\nnext: mt-campaign preflight s12-data-boundary  then  mt-campaign start s12-data-boundary\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:04.934Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s12-data-boundary"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     replay: command executable             /usr/bin/python3.14\n  OK     replay: precondition development data door executable /usr/bin/python3.14\n  OK     replay: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   replay: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 5 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/root\npreflight: 0 error(s), 1 warning(s)\ns12-data-boundary: supervisor started; heartbeat seen\nwatch: mt-campaign status s12-data-boundary\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:05.575Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s12",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s12.timer\n",
+  "stderr": ""
+ }
+]

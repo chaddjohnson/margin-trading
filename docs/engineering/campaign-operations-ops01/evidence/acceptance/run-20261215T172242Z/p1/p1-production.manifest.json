@@ -1,0 +1,62 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "p1-production",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/p1/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 5,
+  "heartbeatSeconds": 15,
+  "resourceSampleSeconds": 30,
+  "heartbeatStaleSeconds": 300,
+  "heartbeatRestartSeconds": 600,
+  "watchdogIntervalSeconds": 60
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "work",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "20",
+    "--job-seconds",
+    "10",
+    "--output",
+    "out/p1.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ]
+}

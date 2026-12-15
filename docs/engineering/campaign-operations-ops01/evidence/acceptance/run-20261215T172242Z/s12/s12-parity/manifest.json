@@ -1,0 +1,110 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "s12-parity",
+ "env": {},
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "echo \"fixture: parity mismatch CPU 1.2345 vs GPU 1.2346 (synthetic)\" >&2; exit 70"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "70": "integrity"
+   },
+   "id": "parity",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "stallCpuSeconds": 5
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate ACCEPTANCE",
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s12/work"
+}

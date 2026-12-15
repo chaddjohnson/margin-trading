@@ -1,0 +1,133 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s04-stall-vs-slow",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s04/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "hang",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "4",
+    "--job-seconds",
+    "0.5",
+    "--output",
+    "out/hang.json",
+    "--fail",
+    "1:1:hang"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "timeouts": {
+    "stallSeconds": 8
+   },
+   "outputs": [
+    {
+     "path": "out/hang.json"
+    }
+   ]
+  },
+  {
+   "id": "slow",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "1",
+    "--slow",
+    "22",
+    "--job-seconds",
+    "0",
+    "--output",
+    "out/slow.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "timeouts": {
+    "stallSeconds": 8
+   },
+   "outputs": [
+    {
+     "path": "out/slow.json"
+    }
+   ]
+  },
+  {
+   "id": "busy",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "1",
+    "--busy",
+    "22",
+    "--job-seconds",
+    "0",
+    "--output",
+    "out/busy.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "timeouts": {
+    "stallSeconds": 8
+   },
+   "progress": {
+    "stallCpuSeconds": 2
+   },
+   "outputs": [
+    {
+     "path": "out/busy.json"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ]
+}
