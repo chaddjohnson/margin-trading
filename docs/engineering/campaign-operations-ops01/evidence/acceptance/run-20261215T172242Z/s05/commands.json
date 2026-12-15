@@ -1,0 +1,97 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.725Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s05",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s05.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.838Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/s05-heap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s05-heap under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\n  manifest sha256 9138e1781998bb91ea9e555632954ca428eef08f85fbaada9268ada35d8c83a2\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: gen, bounded, legacy, compare, gate\nnext: mt-campaign preflight s05-heap  then  mt-campaign start s05-heap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.972Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s05-heap"
+  ],
+  "exit": 0,
+  "stdout": "   gen: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     bounded: command executable            /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node\n  OK     bounded: memory                        MemoryHigh 768M / MemoryMax 1G / heap 96 MiB\n  WARN   bounded: hard duration                 no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     legacy: command executable             /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node\n  OK     legacy: memory                         MemoryHigh 768M / MemoryMax 1G / heap 96 MiB\n  OK     legacy: memory step 1                  MemoryHigh 1G / MemoryMax 2G / heap 512 MiB\n  WARN   legacy: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     compare: command executable            /usr/bin/cmp\n  OK     compare: memory                        MemoryHigh 64M / MemoryMax 128M / heap None MiB\n  WARN   compare: hard duration                 no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\npreflight: 0 error(s), 4 warning(s)\ns05-heap: supervisor started; heartbeat seen\nwatch: mt-campaign status s05-heap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:59.725Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/s05-no-step.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s05-no-step under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\n  manifest sha256 731b515c6c9350057fc2b3d13d2f4bfd4b927f6cf186c3c045e175678a326a42\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: legacy, gate\nnext: mt-campaign preflight s05-no-step  then  mt-campaign start s05-no-step\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:59.810Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s05-no-step"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     legacy: command executable             /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node\n  OK     legacy: memory                         MemoryHigh 768M / MemoryMax 1G / heap 96 MiB\n  WARN   legacy: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 5 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\npreflight: 0 error(s), 1 warning(s)\ns05-no-step: supervisor started; heartbeat seen\nwatch: mt-campaign status s05-no-step\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:02.425Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/s05-cgroup-oom.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s05-cgroup-oom under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\n  manifest sha256 a7110a0ab1a4cad0a47c31d239b34e2ec1d77912610dd1011e77d53eb9618f5e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: legacy, gate\nnext: mt-campaign preflight s05-cgroup-oom  then  mt-campaign start s05-cgroup-oom\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:02.510Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s05-cgroup-oom"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     legacy: command executable             /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node\n  OK     legacy: memory                         MemoryHigh 160M / MemoryMax 160M / heap 140 MiB\n  OK     legacy: memory step 1                  MemoryHigh 900M / MemoryMax 1G / heap 512 MiB\n  WARN   legacy: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s05/root\npreflight: 0 error(s), 1 warning(s)\ns05-cgroup-oom: supervisor started; heartbeat seen\nwatch: mt-campaign status s05-cgroup-oom\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:08.606Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s05",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s05.timer\n",
+  "stderr": ""
+ }
+]

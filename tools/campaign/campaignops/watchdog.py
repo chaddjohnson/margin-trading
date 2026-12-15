@@ -1,0 +1,260 @@
+"""The watchdog: an independent, short-lived pass over every campaign under a root, run by a systemd user timer.
+
+Production: the installed units `mt-campaign-watchdog.timer` / `.service` in ~/.config/systemd/user (OnBootSec=60s,
+OnUnitActiveSec=60s, AccuracySec=1s), running from a read-only tool snapshot. They survive logout (Linger=yes),
+terminal disconnects and agent context loss, and start again after a host restart. Acceptance tests use a transient
+timer on a temporary root (`watchdog --transient`), never the production units.
+
+One pass, for each campaign whose persisted state is active (running | retry-wait | waiting):
+  supervisor unit not running          → restart it (bounded: monitor.supervisorRestartLimit per window), notify;
+                                         beyond the bound → the campaign FAILS closed (a crash loop needs a human)
+  heartbeat older than heartbeatStale  → investigate (unit state, main PID state, CPU) and notify; never kill yet
+  heartbeat older than heartbeatRestart→ the supervisor is alive but hung: stop its unit (workers are separate units
+                                         and are not touched) and restart it, counted like a restart
+Then `<root>/watchdog.json` is written (time, boot id, linger, user-manager state) so supervisors can tell that the
+watchdog is alive. A pass never starts a campaign that is not already active, never touches worker units, never
+deletes anything, and never raises a cap. Monitoring cannot run while the host is powered off: after a restart the
+timer's first pass (OnBootSec) and the supervisor's reconciliation take over.
+"""
+import os
+import time
+import traceback
+
+from . import notify as N
+from . import systemd as S
+from .store import ACTIVE, Store, campaigns
+from .util import FileLock, LockBusy, atomic_write_json, boot_id, iso_of, read_json, ts_of, utcnow
+
+UNIT = 'mt-campaign-watchdog'
+UNIT_DIR = os.path.expanduser('~/.config/systemd/user')
+
+
+def _proc_state(pid):
+    try:
+        with open(f'/proc/{int(pid)}/stat') as f:
+            s = f.read()
+        return s[s.rindex(')') + 2:].split()[0]  # R, S, D, T (stopped), Z …
+    except (OSError, ValueError):
+        return None
+
+
+def _notify(store, m, kind, title, message, key, rate_key=''):
+    try:
+        N.enqueue(store.dir, store.root, store.cid, kind, f'[{store.cid}] {title}', message, key=key,
+                  rate_limit_s=m['notifications'].get('rateLimitSeconds', 600), rate_key=rate_key)
+        N.deliver(store.dir, event=store.event)
+    except Exception as e:  # notifications never break a pass
+        try:
+            store.event('notification-error', detail=f'{type(e).__name__}: {e}')
+        except Exception:
+            pass
+
+
+def _restart_allowed(store, m, now):
+    """Bounded restarts: at most supervisorRestartLimit within supervisorRestartWindowSeconds (persisted)."""
+    mon = m['monitor']
+    s = store.status() or {}
+    recent = [t for t in (s.get('watchdog') or {}).get('restarts', [])
+              if now - (ts_of(t) or 0) < mon['supervisorRestartWindowSeconds']]
+    return len(recent) < mon['supervisorRestartLimit'], recent
+
+
+def _record_restart(store, now, recent, why):
+    def fn(x):
+        w = x.setdefault('watchdog', {})
+        w['restarts'] = recent + [iso_of(now)]
+        w['lastRestart'] = {'at': iso_of(now), 'why': why}
+        c = x.setdefault('counters', {})
+        c['watchdogRestarts'] = c.get('watchdogRestarts', 0) + 1
+    store.update(fn)
+
+
+def check_campaign(store, now, launch):
+    """One campaign; returns a short action string for the pass log."""
+    from .supervisor import launch_supervisor  # late import: supervisor imports this package's other modules
+    s = store.status()
+    if not s or s.get('state') not in ACTIVE:
+        return 'idle'
+    m = store.manifest()
+    mon = m['monitor']
+    unit = store.supervisor_unit()
+    props = S.show(unit)
+    hb = store.read_heartbeat()
+    hb_age = None if not hb else now - (ts_of(hb.get('t')) or 0)
+    if not S.is_running(props):
+        ok, recent = _restart_allowed(store, m, now)
+        why = f'supervisor unit {unit} not running (ActiveState={props.get("ActiveState")}, ' \
+              f'Result={props.get("Result")}) while the campaign is {s["state"]}; heartbeat age ' \
+              f'{None if hb_age is None else int(hb_age)} s'
+        if not ok:
+            store.event('watchdog-escalation', why=f'{why}; restart limit {mon["supervisorRestartLimit"]} per '
+                                                   f'{mon["supervisorRestartWindowSeconds"]} s reached')
+
+            def fn(x):
+                x['state'] = 'failed'
+                x['stateReason'] = (f'unknown: the supervisor keeps dying ({len(recent)} restarts within '
+                                    f'{mon["supervisorRestartWindowSeconds"]} s): needs a human; see supervisor.log.txt')
+                x['stateAt'] = utcnow()
+                x['lastFailure'] = {'stage': None, 'class': 'unknown', 'detail': x['stateReason'], 'at': utcnow()}
+            store.update(fn)
+            store.event('campaign-state', state='failed', reason='supervisor crash loop (watchdog)')
+            _notify(store, m, 'blocker', 'FAILED: supervisor crash loop', why, key=f'crashloop-{int(now // 3600)}')
+            return 'escalated'
+        if not launch:
+            return 'would-restart'
+        store.event('watchdog-restart', why=why, previousResult=props.get('Result'))
+        r = launch_supervisor(store, f'watchdog: {why}')
+        _record_restart(store, now, recent, why)
+        _notify(store, m, 'supervisor-restarted', 'supervisor restarted by the watchdog', why,
+                key=f'restart-{len(recent) + 1}-{int(now)}', rate_key='restart')
+        return f'restarted ({r})'
+    # running: liveness of the supervisor itself (heartbeat), not the worker's progress
+    if hb_age is not None and hb_age > mon['heartbeatStaleSeconds']:
+        pid = props.get('MainPID')
+        pstate = _proc_state(pid) if pid and pid != '0' else None
+        info = {'heartbeatAgeSeconds': round(hb_age, 1), 'mainPid': pid, 'procState': pstate,
+                'unitState': f'{props.get("ActiveState")}/{props.get("SubState")}',
+                'invocationId': props.get('InvocationID')}
+        if hb_age > mon['heartbeatRestartSeconds']:
+            ok, recent = _restart_allowed(store, m, now)
+            if not ok:
+                store.event('watchdog-escalation', why='hung supervisor and restart limit reached', **info)
+                _notify(store, m, 'blocker', 'supervisor hung; restart limit reached',
+                        f'heartbeat {int(hb_age)} s old; process state {pstate}', key=f'hung-limit-{int(now // 3600)}')
+                return 'escalated'
+            if not launch:
+                return 'would-restart-hung'
+            store.event('watchdog-hung-supervisor', action='stop-and-restart', **info)
+            S.stop(unit, timeout=120)
+            S.reset_failed(unit)
+            r = launch_supervisor(store, f'watchdog: hung supervisor (heartbeat {int(hb_age)} s, state {pstate})')
+            _record_restart(store, now, recent, 'hung supervisor')
+            _notify(store, m, 'supervisor-restarted', 'hung supervisor restarted',
+                    f'heartbeat {int(hb_age)} s old, process state {pstate}: unit stopped and restarted (workers '
+                    'untouched)', key=f'hung-{int(now)}', rate_key='restart')
+            return f'restarted-hung ({r})'
+        store.event('heartbeat-stale', **info)
+        _notify(store, m, 'heartbeat-stale', 'supervisor heartbeat stale',
+                f'heartbeat {int(hb_age)} s old (stale after {mon["heartbeatStaleSeconds"]} s); process state {pstate}; '
+                f'restart after {mon["heartbeatRestartSeconds"]} s', key=f'stale-{int(now // 600)}', rate_key='stale')
+        return 'stale'
+    return 'ok'
+
+
+def run_pass(root, launch=True, unit_name=None):
+    """One watchdog pass over `root`. Never raises for one campaign's problem."""
+    root = os.path.abspath(root)
+    os.makedirs(root, exist_ok=True)
+    try:
+        lock = FileLock(os.path.join(root, 'watchdog.lock'), timeout=0).acquire()
+    except LockBusy:
+        return {'skipped': 'another watchdog pass is running'}
+    try:
+        now = time.time()
+        actions = {}
+        for cid in campaigns(root):
+            st = Store(root, cid)
+            try:
+                actions[cid] = check_campaign(st, now, launch)
+            except Exception as e:
+                actions[cid] = f'error: {type(e).__name__}: {e}'
+                try:
+                    st.event('watchdog-error', error=f'{type(e).__name__}: {e}', traceback=traceback.format_exc()[-3000:])
+                except Exception:
+                    pass
+        prev = read_json(os.path.join(root, 'watchdog.json')) or {}
+        rec = {'t': utcnow(), 'pid': os.getpid(), 'unit': unit_name or os.environ.get('MT_WATCHDOG_UNIT') or UNIT,
+               'bootId': boot_id(), 'linger': S.linger(), 'userManager': S.user_manager_state(),
+               'passes': (prev.get('passes') or 0) + 1, 'actions': actions}
+        atomic_write_json(os.path.join(root, 'watchdog.json'), rec)
+        return rec
+    finally:
+        lock.release()
+
+
+def watchdog_age(root, now=None):
+    w = read_json(os.path.join(root, 'watchdog.json'))
+    if not w:
+        return None, None
+    return (now or time.time()) - (ts_of(w.get('t')) or 0), w
+
+
+# ----------------------------------------------------------------------------------- production installation ------
+def unit_texts(python, tool, root, path_env, interval_s=60):
+    svc = f"""# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog pass (margin-trading campaign supervision)
+Documentation=file:docs/research/CAMPAIGN_OPERATIONS.md
+
+[Service]
+Type=oneshot
+Slice=mtcctl.slice
+Environment=MT_CAMPAIGN_ROOT={root}
+Environment=PATH={path_env}
+Environment=MT_WATCHDOG_UNIT={UNIT}.service
+ExecStart={python} -I -B {tool} watchdog --root {root}
+TimeoutStartSec=180
+MemoryMax=512M
+MemorySwapMax=0
+StandardOutput=append:{root}/watchdog.log.txt
+StandardError=append:{root}/watchdog.log.txt
+"""
+    tmr = f"""# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog timer (every {interval_s} s; starts after boot through the lingering user manager)
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec={interval_s}s
+AccuracySec=1s
+Unit={UNIT}.service
+
+[Install]
+WantedBy=timers.target
+"""
+    return svc, tmr
+
+
+def install(python, tool, root, path_env, interval_s=60):
+    """Write and enable the production units (idempotent; replaces only this tool's own two unit files)."""
+    os.makedirs(UNIT_DIR, exist_ok=True)
+    os.makedirs(root, exist_ok=True)
+    svc, tmr = unit_texts(python, tool, root, path_env, interval_s)
+    paths = {}
+    for name, text in ((f'{UNIT}.service', svc), (f'{UNIT}.timer', tmr)):
+        p = os.path.join(UNIT_DIR, name)
+        if os.path.exists(p):
+            with open(p) as f:
+                old = f.read()
+            if not old.startswith('# Installed by tools/campaign/campaign.py install-watchdog'):
+                raise RuntimeError(f'{p} exists and was not written by this tool: refusing to overwrite it')
+        tmp = p + '.tmp'
+        with open(tmp, 'w') as f:
+            f.write(text)
+        os.replace(tmp, p)
+        paths[name] = p
+    S.daemon_reload()
+    S._run([S.SYSTEMCTL, '--user', 'enable', '--now', f'{UNIT}.timer'], timeout=60)
+    return paths
+
+
+def uninstall():
+    S._run([S.SYSTEMCTL, '--user', 'disable', '--now', f'{UNIT}.timer'], timeout=60, check=False)
+    removed = []
+    for name in (f'{UNIT}.service', f'{UNIT}.timer'):
+        p = os.path.join(UNIT_DIR, name)
+        if os.path.exists(p):
+            with open(p) as f:
+                if not f.read().startswith('# Installed by tools/campaign/campaign.py install-watchdog'):
+                    continue
+            os.unlink(p)
+            removed.append(p)
+    S.daemon_reload()
+    return removed
+
+
+def installed_state():
+    t = S.show(f'{UNIT}.timer', ('LoadState', 'ActiveState', 'UnitFileState', 'NextElapseUSecMonotonic',
+                                 'LastTriggerUSec'))
+    sv = S.show(f'{UNIT}.service', ('LoadState', 'ActiveState', 'Result', 'ExecMainStatus'))
+    return {'timer': t, 'service': sv}

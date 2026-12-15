@@ -46,7 +46,8 @@ next command. Everything else follows below it, in this order (omit sections tha
 5. **Constants:** random seeds or seed derivations, budgets, data-access cutoffs (which dates or files each stage may
    read), thresholds — or a pointer to the frozen file that defines them.
 6. **Running work:** for each background process, its PID and/or harness task ID, command, start time, log path,
-   expected outputs and how to tell whether it finished cleanly.
+   expected outputs and how to tell whether it finished cleanly. Long-running work runs as a supervised campaign
+   (§5); record its campaign ID, manifest path and sha256, campaign root and the gate it ends at.
 7. **On disk versus in memory:** what exists only in the conversation (decisions not yet written, partial analysis)
    and must be written before it can be relied on.
 8. **Guards:** an explicit **do-not-rerun** list (completed or sealed stages, data that must not be reopened) and the
@@ -128,8 +129,9 @@ Before writing anything:
 
 1. Explicitly reread `CLAUDE.md` and this guide, the task's checkpoint, the authoritative protocol with its amendments,
    and the sealed stage manifests/records the next stage depends on.
-2. Check background work: harness task IDs, `ps -p <pid>`, log tails, lock files and partial outputs. **If a process
-   may still be running, inspect it before launching anything that could duplicate it.**
+2. Check background work: `python3 tools/campaign/campaign.py status` (every supervised campaign; §5), harness task
+   IDs, `ps -p <pid>`, log tails, lock files and partial outputs. **If a process may still be running, inspect it
+   before launching anything that could duplicate it.**
 3. Validate the recorded hashes and stage statuses against the files on disk.
 4. Resume **only the next authorised incomplete stage**, respecting freezes and every data-access door (training,
    validation, holdout). If a stage cannot resume mid-way and must rerun, rerun it with its original exact
@@ -198,3 +200,52 @@ docs/claude/context-recovery.md` and committing).
   push the task's branch without routine confirmation; never force-push, merge into `main`, deploy or publish outside
   the repository without separate authorization). Broker access always needs the user's explicit request.
 - If work happens in another `git worktree`, record its path in the checkpoint; `git worktree list` shows them.
+
+## 5. Supervised campaigns: recovery commands
+
+Long-running, background or multi-stage work runs as a campaign under
+[docs/research/CAMPAIGN_OPERATIONS.md](../research/CAMPAIGN_OPERATIONS.md). The campaign keeps its own execution state
+on disk, so a new session or a compacted context recovers from it, never from memory. The task checkpoint (§1) names
+the campaign; the campaign's files say where it stands.
+
+**Where things are.**
+
+| What | Where |
+|---|---|
+| Campaign state (status, events, attempts, budget, notifications) | `~/.local/state/margin-trading/campaigns/<id>/` (outside Git; tool reference: `tools/campaign/README.md`) |
+| Supervisor log | `<id>/supervisor.log.txt` |
+| An attempt's stdout and stderr | `<id>/stages/<stage>/a<n>/output.txt` (`exit.json` holds its exit) |
+| Watchdog | `systemctl --user status mt-campaign-watchdog.timer`; last pass in `<root>/watchdog.json` |
+| Units | `systemctl --user list-units 'mtc*'`; `journalctl --user -u <unit>` |
+
+**Session restoration, in order.**
+1. `python3 tools/campaign/campaign.py status` lists every campaign with its state, stage and heartbeat age.
+   `status <id>` adds the supervisor and watchdog, the identity, the current attempt and its progress, every stage's
+   attempts and retries (with the next retry time), the budget, the forecast, the last failure, notifications and a
+   next-step hint; `--json` gives the machine-readable view.
+2. `campaign.py events <id> -n 50` shows what happened since the checkpoint was last written. Copy anything the task
+   needs (failures, recoveries, the gate) into the checkpoint.
+3. `campaign.py watchdog-status` shows whether the watchdog is installed and passing (a last pass under 2 minutes ago).
+4. Act on the state:
+   - `running`, `waiting` or `retry-wait`: **do nothing**. The campaign continues without the session. Never start
+     its stages by hand, never `start` it again, never kill its units.
+   - `paused` or `stopped`: the owner's or an agent's decision. `resume <id> --note "<reason>"` only when that
+     decision is within the task's authorization.
+   - `blocked` (hard cap, protocol stop, resource, forecast says impossible): an owner decision. Report the narrow
+     blocker with `status`/`events` evidence. Never raise a cap or change a frozen rule to unblock it.
+   - `failed`: diagnose from the attempt's `output.txt`, `exit.json` and `diagnostics.txt` and the events. A repair is
+     a normal versioned change within scope (tests, then `resume <id> --note …`; `--reset-retries` only with a
+     reason). Integrity and data-boundary failures stop the work for the owner.
+   - `complete`: the assignment reached its gate. Verify the deliverables and the push evidence, update the checkpoint
+     to COMPLETE, and stop. Nothing further starts.
+
+**After a host restart.** Linger starts the user manager at boot. The watchdog runs 60 s later and relaunches the
+supervisor of every active campaign; reconciliation classifies the interrupted attempt and retries it from its
+checkpoint (or pauses, with `afterReboot: "hold"`). If `status` shows an active campaign whose supervisor is not
+running, run `campaign.py reconcile <id>`: it is idempotent and only starts a missing supervisor.
+
+**Escalation.**
+- The campaign itself notifies the local outbox (and any owner-configured sink, policy §10) of failures, blockers and
+  completion.
+- An agent that finds a failure reports it with the campaign ID, stage, attempt, class and the evidence paths. It never
+  restarts work outside the campaign.

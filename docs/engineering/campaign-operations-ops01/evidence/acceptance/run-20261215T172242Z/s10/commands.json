@@ -1,0 +1,192 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.727Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s10",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s10.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.835Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/s10-pause.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s10-pause under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\n  manifest sha256 a5eba4c4aeb95d6836c3a6b1b5bd707308a673a870df36dac282d027218ef573\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s10-pause  then  mt-campaign start s10-pause\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.974Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s10-pause"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.98 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\npreflight: 0 error(s), 2 warning(s)\ns10-pause: supervisor started; heartbeat seen\nwatch: mt-campaign status s10-pause\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:45.734Z",
+  "argv": [
+   "campaign.py",
+   "pause",
+   "s10-pause",
+   "--note",
+   "acceptance"
+  ],
+  "exit": 0,
+  "stdout": "s10-pause: pause requested (at the next stage boundary); supervisor already-running\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:55.322Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s10-pause",
+   "--note",
+   "acceptance"
+  ],
+  "exit": 0,
+  "stdout": "s10-pause: resumed from paused; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:57.921Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/s10-pause-now.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s10-pause-now under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\n  manifest sha256 5168dcdc9180381d31575f86e0128b1549f12dc6fe2d5d06f964380a8426b802\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s10-pause-now  then  mt-campaign start s10-pause-now\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:58.026Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s10-pause-now"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\npreflight: 0 error(s), 2 warning(s)\ns10-pause-now: supervisor started; heartbeat seen\nwatch: mt-campaign status s10-pause-now\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:01.621Z",
+  "argv": [
+   "campaign.py",
+   "pause",
+   "s10-pause-now",
+   "--now"
+  ],
+  "exit": 0,
+  "stdout": "s10-pause-now: pause requested (now: the running attempt is interrupted); supervisor already-running\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:03.701Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s10-pause-now"
+  ],
+  "exit": 0,
+  "stdout": "s10-pause-now: resumed from paused; supervisor already-running; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:14.322Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/s10-stop.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s10-stop under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\n  manifest sha256 f0c6c472be040a0396cbde363582681b656b9021686b9a794550b6c5ecb5f508\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, b, gate\nnext: mt-campaign preflight s10-stop  then  mt-campaign start s10-stop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:14.408Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s10-stop"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.95 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s10/root\npreflight: 0 error(s), 2 warning(s)\ns10-stop: supervisor started; heartbeat seen\nwatch: mt-campaign status s10-stop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:18.011Z",
+  "argv": [
+   "campaign.py",
+   "stop",
+   "s10-stop"
+  ],
+  "exit": 0,
+  "stdout": "s10-stop: stop requested (the running attempt, if any, is interrupted and charged); supervisor already-running\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:22.107Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s10-stop"
+  ],
+  "exit": 0,
+  "stdout": "s10-stop: resumed from stopped; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:23:34.220Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s10-stop",
+   "--note",
+   "x"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: s10-stop is complete at its gate: a later assignment is a new campaign, never a resume\n"
+ },
+ {
+  "t": "2026-12-15T17:23:34.282Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s10-stop"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: s10-stop is complete: `start` is only for a new campaign (use `resume` or `status`)\n"
+ },
+ {
+  "t": "2026-12-15T17:23:34.345Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s10",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s10.timer\n",
+  "stderr": ""
+ }
+]

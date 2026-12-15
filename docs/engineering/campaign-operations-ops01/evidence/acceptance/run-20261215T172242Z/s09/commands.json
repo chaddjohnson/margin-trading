@@ -1,0 +1,110 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.726Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s09",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s09.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.834Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/s09-duplicate.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s09-duplicate under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root\n  manifest sha256 b191b794279c5b764b0f8d55b14a68a03fe07e16ec3f3932f9fe1cdf1de51e68\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: work, gate\nnext: mt-campaign preflight s09-duplicate  then  mt-campaign start s09-duplicate\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.973Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s09-duplicate"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.98 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root\npreflight: 0 error(s), 1 warning(s)\ns09-duplicate: supervisor started; heartbeat seen\nwatch: mt-campaign status s09-duplicate\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:45.730Z",
+  "argv": [
+   "campaign.py",
+   "supervise",
+   "s09-duplicate"
+  ],
+  "exit": 73,
+  "stdout": "mt-campaign: another supervisor owns s09-duplicate: exiting 73\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:45.798Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s09-duplicate"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: s09-duplicate is running: `start` is only for a new campaign (use `resume` or `status`)\n"
+ },
+ {
+  "t": "2026-12-15T17:22:45.856Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s09-duplicate"
+  ],
+  "exit": 0,
+  "stdout": "s09-duplicate is already running; supervisor already-running\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:45.917Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/s09-duplicate.changed.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: campaign s09-duplicate already exists under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s09/root with a different manifest: a changed assignment is a new campaign id (manifests are immutable)\n"
+ },
+ {
+  "t": "2026-12-15T17:22:49.987Z",
+  "argv": [
+   "campaign.py",
+   "stop",
+   "s09-duplicate",
+   "--note",
+   "acceptance cleanup"
+  ],
+  "exit": 0,
+  "stdout": "s09-duplicate: stopped (it was failed; nothing was running)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:50.093Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s09",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s09.timer\n",
+  "stderr": ""
+ }
+]

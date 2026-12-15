@@ -68,6 +68,26 @@
 - For any substantial multi-stage task, follow @docs/claude/context-recovery.md and, at session start and after any context compaction, reread that guide and the task's on-disk recovery checkpoint before executing work.
 - Task state (results, hashes, commands, process IDs, next steps) belongs in the task's own checkpoint — `research/<study>/RESEARCH_RECOVERY.md` or `WORK_RECOVERY.md` — never in this file or the guide.
 
+## Long-running work runs as a supervised campaign (MANDATORY — campaign operations policy 1.0.0)
+
+> Before launching any detached or background work, anything expected to outlive the session or to take over 30
+> minutes, or any multi-stage processing (optimization, official GPU jobs, replay/chains, analysis, exports, reports,
+> verification, archive/restore, commit/push), read and follow
+> [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md). Run it through `tools/campaign/`
+> (systemd user units, an independent 60 s watchdog): one manifest for the **whole authorized assignment**, ending in
+> its terminal owner gate. Never launch a later assignment automatically.
+
+- The opt-out covers only short, interactive work watched to its end in the same session. Long work has no opt-out
+  without the owner's written approval, recorded in the task's checkpoint.
+- Execution state comes from `python3 tools/campaign/campaign.py status` / `events`, never from guessing or polling
+  from a session. Never relaunch a campaign that `status` shows active, and never kill its units directly: use
+  `pause`/`stop`/`resume --note`.
+- Only classified, scientifically neutral failures are retried (at most 3; backoff 60/120/300 s); anything else fails
+  closed for diagnosis. A supervisor never raises a hard cap or memory beyond the manifest's preapproved steps, and it
+  never edits code.
+- An assignment is complete only at its gate, with every deliverable verified, delivery evidence (push verified by
+  `ls-remote`) and no unit left running.
+
 ## Optimization research — read the standard first (mandatory)
 
 - Before any new optimization study, or any material continuation of one (a new search, lane, budget, cutoff, validation or selectable candidate), read in full `docs/research/OPTIMIZATION_STANDARD.md` (its current version is registered in `docs/research/optimization-standard.versions.json`) and the study's own `PROTOCOL.md` and `AMENDMENTS.md`. This applies to bounded diagnostics of frozen selections too (scope `diagnostic`).

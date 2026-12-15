@@ -7,6 +7,9 @@ Claude Code. Read it first, and the documents it links:
 - [docs/research/OPTIMIZATION_STANDARD.md](docs/research/OPTIMIZATION_STANDARD.md) — mandatory before any
   optimization study or material continuation (and bounded diagnostics of frozen selections): record
   `research/<study>/STANDARD_ADOPTION.json` and pass `npm run research-preflight -- --study research/<study>`.
+- [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md) — mandatory before launching
+  long-running, background or multi-stage work: it runs as a supervised campaign (`tools/campaign/`, systemd user
+  units, independent watchdog) for the whole authorized assignment, up to its owner gate.
 - [docs/research/ROADMAP.md](docs/research/ROADMAP.md) — the research priorities and their status.
 - [CLAUDE.md § Delivery](CLAUDE.md#delivery-commit-and-push-at-completion-standing-preference) — at completion,
   commit task-related work and push the task's branch without routine confirmation (no force-push, merge into main,

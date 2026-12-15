@@ -1,0 +1,161 @@
+{
+ "schema": "mt-campaign-forecast-fixture/1",
+ "purpose": "Timing-only regression fixture for the OPS01 forecast correction: the SD04 AM4 first reprojection (C19 round A, one cold job) whose overhead drift counted the one-time cold door load as recurring overhead. No prices, no strategy results: sizing-model seconds, evaluation counts and one job's timings.",
+ "provenance": {
+  "branch": "research/multi-security-d1-pool",
+  "commit": "2b73919911d56d2347cf2326a32345f5fc339aec",
+  "sources": [
+   {
+    "path": "research/multi-security-d1-pool/security-discovery04/results/plan/sizing-AM4.json",
+    "sha256": "87048b793337f95101d38418b25fa02fc041150db4f3fbf3bd09b5283e8741d5",
+    "used": "model (secondsPerEvaluation, sliceCallSeconds, overheadSeconds, parseSeconds)"
+   },
+   {
+    "path": "research/multi-security-d1-pool/security-discovery04/results/plan/reprojections.jsonl",
+    "line": 1,
+    "lineSha256": "a68584b95744ca344bfd8e1705a6d578e9e47b4b5771c35a3fb64b894c4245c1",
+    "used": "remaining work per cutoff, spent, recorded drift and projection"
+   },
+   {
+    "path": "research/multi-security-d1-pool/security-discovery04/results/plan/job-timing.jsonl",
+    "line": 1,
+    "lineSha256": "e7207d48e07f9f2d7c369cf968c14c80d299d1c7b692e96906b90c475ca01554",
+    "used": "the first job's evaluation-call timings"
+   },
+   {
+    "path": "research/multi-security-d1-pool/security-discovery04/results/ledger.jsonl",
+    "line": 48,
+    "lineSha256": "dee376c474d11595d2f54a1a53d85d9ba07faf32b606b05d502122f259ee806e",
+    "used": "the first job's wall seconds and cold door phase"
+   }
+  ],
+  "derivation": "model: secondsPerUnit = secondsPerEvaluation ∪ sliceCallSeconds; jobOverheadSeconds = overheadSeconds[\"job Dxx\"]; firstJobSurplusSeconds = overheadSeconds[\"first Dxx\"]; processLoadSeconds = parseSeconds. remaining: per cutoff Cxx → Dxx: census→\"nominal Dxx\", p1Evaluations→\"p1 Dxx\", p2Evaluations→\"p2 Dxx\", sliceDetailCalls, sliceDiagnosticCalls; jobs; roundProcesses. sample: job-timing census/p1 (n, ms) + ledger wallSeconds and phases.door."
+ },
+ "model": {
+  "secondsPerUnit": {
+   "nominal D19": 0.0009945000000000002,
+   "p1 D19": 0.001771484375,
+   "p2 D19": 0.004055979643765904,
+   "nominal D21": 0.0013713333333333333,
+   "p1 D21": 0.0009622784262862085,
+   "p2 D21": 0.00594147582697201,
+   "nominal D23": 0.0012944,
+   "p1 D23": 0.0012215737137916125,
+   "p2 D23": 0.006582697201017812,
+   "nominal D24": 0.0016776079136690647,
+   "p1 D24": 0.002548828125,
+   "p2 D24": 0.007409669211195929,
+   "slice-detail D19": 0,
+   "slice-diagnostics D19": 0,
+   "slice-detail D21": 2.029,
+   "slice-diagnostics D21": 2.399,
+   "slice-detail D23": 2.573,
+   "slice-diagnostics D23": 2.944,
+   "slice-detail D24": 1.917,
+   "slice-diagnostics D24": 2.583
+  },
+  "jobOverheadSeconds": {
+   "D19": 6.890000000000001,
+   "D21": 10.718,
+   "D23": 14.975000000000001,
+   "D24": 16.761999999999997
+  },
+  "processLoadSeconds": {
+   "D19": 10.1937,
+   "D21": 16.192,
+   "D23": 21.8119,
+   "D24": 24.6213
+  },
+  "firstJobSurplusSeconds": {
+   "D19": 0.3030000000000008,
+   "D21": 0.4049999999999976,
+   "D23": 0.30999999999999694,
+   "D24": 0.14300000000000068
+  }
+ },
+ "remaining": {
+  "parts": {
+   "nominal D19": 1384899,
+   "p1 D19": 5863811,
+   "p2 D19": 1180424,
+   "slice-detail D19": 0,
+   "slice-diagnostics D19": 0,
+   "nominal D21": 936209,
+   "p1 D21": 5649283,
+   "p2 D21": 1180424,
+   "slice-detail D21": 462,
+   "slice-diagnostics D21": 50,
+   "nominal D23": 1148099,
+   "p1 D23": 5844099,
+   "p2 D23": 1180424,
+   "slice-detail D23": 462,
+   "slice-diagnostics D23": 50,
+   "nominal D24": 1148099,
+   "p1 D24": 5543811,
+   "p2 D24": 1180424,
+   "slice-detail D24": 462,
+   "slice-diagnostics D24": 50
+  },
+  "jobs": {
+   "D19": 1385,
+   "D21": 1386,
+   "D23": 1386,
+   "D24": 1386
+  },
+  "processes": {
+   "D19": 3,
+   "D21": 3,
+   "D23": 3,
+   "D24": 3
+  }
+ },
+ "samples": [
+  {
+   "job": "sd04-C19-A-DE_GDX_IBB_XME_XLB",
+   "overheadKey": "D19",
+   "firstInProcess": true,
+   "parts": {
+    "nominal D19": {
+     "units": 3750,
+     "seconds": 2.431
+    },
+    "p1 D19": {
+     "units": 3584,
+     "seconds": 2.193
+    }
+   },
+   "wallSeconds": 16.7,
+   "loadSeconds": 4.955
+  }
+ ],
+ "spentSeconds": 608.7999999999998,
+ "policy": {
+  "floor": {
+   "evaluation": 1.25,
+   "overhead": 1.25
+  },
+  "allowance": 0.01
+ },
+ "recorded": {
+  "driftEvaluation": 0.45880412268842935,
+  "driftOverhead": 1.7526850507982583,
+  "expectedSeconds": {
+   "evaluation": 10.078375000000001,
+   "overhead": 6.890000000000001
+  },
+  "actualSeconds": {
+   "evaluation": 4.624,
+   "overhead": 12.076
+  },
+  "projectedGpuJobHours": 60.16944675527505,
+  "boundGpuJobHours": 53,
+  "ceilingGpuJobHours": 55,
+  "remainingEvaluationHours": 20.80349647756175,
+  "remainingOverheadHours": 19.057561027777776
+ },
+ "expected": {
+  "legacyProjectedGpuJobHours": 60.1694,
+  "correctedProjectedGpuJobHours": 50.4937,
+  "note": "corrected = spent + (remaining evaluation × 1.25 + remaining overhead × 1.25) × 1.01: one cold job is not a representative overhead sample, so both parts stay at the 1.25 floor"
+ }
+}

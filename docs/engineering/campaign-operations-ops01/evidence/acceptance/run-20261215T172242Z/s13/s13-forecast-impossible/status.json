@@ -1,0 +1,140 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s13-forecast-impossible",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "forecast": {
+  "advice": "impossible",
+  "attempt": 1,
+  "bestProjectedSeconds": 144108.60701922225,
+  "drift": {
+   "evaluation": null,
+   "naiveOverhead": 1.752685050798258,
+   "overhead": null
+  },
+  "hardCapSeconds": 144000,
+  "multipliers": {
+   "evaluation": 1.25,
+   "overhead": 1.25
+  },
+  "planBoundSeconds": 190800,
+  "projectedSeconds": 181777.3063617681,
+  "samples": 2,
+  "spentSeconds": 608.7999999999998,
+  "stage": "gpu-like",
+  "t": "2026-12-15T17:22:58.473Z",
+  "warmSamples": 0,
+  "zeroRemaining": false
+ },
+ "forecastStop": "completion is impossible within the hard cap: best estimate 40.03 h > cap",
+ "lastFailure": {
+  "at": "2026-12-15T17:22:58.592Z",
+  "class": "protocol-stop",
+  "detail": "protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+  "stage": "gpu-like"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "gpu-like": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 65742,
+      "lastCpu": 1797355375.3518887,
+      "lastLog": 1797355374.3575463,
+      "lastProgress": null,
+      "peakMemory": 25604096,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "2",
+      "--output",
+      "out/s13-forecast-impossible.json",
+      "--samples",
+      "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s13/samples.json",
+      "--remaining",
+      "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s13/remaining.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s13-forecast-impossible-gpu-like-a1.service",
+     "endedAt": "2026-12-15T17:22:58.551Z",
+     "exit": {
+      "childPid": 778370,
+      "cpuUsageUsec": 77383,
+      "exitCode": 76,
+      "memoryPeakBytes": 25604096,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:22:58.380Z"
+     },
+     "heapMiB": null,
+     "invocationId": "48bd07e29af747e1bce879f0f1685552",
+     "lastProgressAt": "2026-12-15T17:22:58.457Z",
+     "mainPid": "778364",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "protocol-stop",
+      "code": 76,
+      "detail": "exit 76 → declared class protocol-stop",
+      "peakMemoryBytes": 25604096,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "0fe82b46655cae41",
+      "why": "protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:54.268Z",
+     "state": "ended",
+     "unit": "mtcacc-s13-forecast-impossible-gpu-like-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "protocol-stop: protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-15T17:22:54.105Z",
+ "state": "blocked",
+ "stateAt": "2026-12-15T17:22:58.607Z",
+ "stateReason": "protocol-stop: protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+ "supervisor": {
+  "invocationId": "ab424385468940f1814ab8a98ed91667",
+  "pid": 778333,
+  "startedAt": "2026-12-15T17:22:54.201Z",
+  "unit": "mtcacc-s13-forecast-impossible-supervisor"
+ },
+ "updatedAt": "2026-12-15T17:22:58.607Z",
+ "withoutWatchdog": false
+}

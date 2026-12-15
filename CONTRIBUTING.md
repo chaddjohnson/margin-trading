@@ -30,6 +30,10 @@ The TypeScript/CPU engine is the **authoritative reference** and Strategy Lab's 
 - CPU evaluation: only with an explicit non-official purpose, e.g. `GPU_POLICY_PURPOSE=cpu-reference npm run <script>`.
   Such results are never official optimization evidence.
 - Operations (build, server, preflight, telemetry, troubleshooting): [docs/gpu/README.md](docs/gpu/README.md).
+- Long-running, background or multi-stage work (an optimization campaign, replays, exports, reports, delivery) runs as
+  a supervised campaign: [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md), tool
+  [`tools/campaign/`](tools/campaign/README.md). Changes to the tool keep its unit tests and the acceptance runner
+  (`tools/campaign/acceptance/run_acceptance.py`) passing.
 
 ## Frozen research
 

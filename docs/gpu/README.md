@@ -73,6 +73,14 @@ tools/gpu-backend/verify-acceptance.sh --rebuild --device       # the record, th
 - **Containment:** long jobs run as transient systemd user units in one slice (MemoryHigh 44G, MemoryMax 48G, swap 0):
   `tools/gpu-phase2/launch.sh <unit> <absolute log> [--wait] -- <command…>`. The GPU server is a child of the job and
   lives in the same unit.
+- **Supervision (from 2026-12-15):** an official study's whole assignment (its GPU search and every later stage up to
+  the owner gate) runs as a campaign under [docs/research/CAMPAIGN_OPERATIONS.md](../research/CAMPAIGN_OPERATIONS.md).
+  - The official runner stays the stage command, unchanged (`openOfficialGpuSession`, `openJob`, its own resume), and
+    each attempt is its own unit in the campaign's work slice.
+  - The supervisor admits a GPU stage only when `nvidia-smi` reports its declared VRAM plus headroom. With no GPU it
+    blocks; there is no CPU fallback.
+  - A stale acceptance record or a parity failure is a declared `integrity` exit, never retried.
+  - `launch.sh` remains for single, watched commands.
 
 - **Risk-envelope delivery (GPU Phase 7, `research/gpu-phase7/RISK_METRIC_INTEGRATION_SPEC.md`):** an `EvalLab.evalMany`
   item with `risk: true` is evaluated with the device's risk-envelope inputs and archived under its own key (`…|risk`)
