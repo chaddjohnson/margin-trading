@@ -1,4 +1,21 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate D3 RESOLVED (2026-12-15); OPS01 complete (on `main`, Gate OPS01 open); SD05 next — NOT STARTED. SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+
+## Top screen (after Gate D3) — nothing running; SD05 not started
+
+- **Updated:** 2026-12-15T17:31:36Z (clock, UTC), by OPS01 (an engineering assignment on `main`; no MSD1 research stage ran).
+- **Gate D3 resolved** by the OPS01 brief (`ROADMAP.md` owner-decision row 2026-12-15): SD04 accepted (conditional,
+  discovery-informed development screening only); OPS01 before SD05/A05; SD05 = a modified broad shortlist of 60
+  compositions; A05A direction (720 search jobs, ≈ 37.3 M requested, ceilings 50 M / 40 GPU-job h) recorded, not run.
+- **OPS01:** `main` (`eff9eb95`) merged into this branch: `tools/campaign/` and
+  `docs/research/CAMPAIGN_OPERATIONS.md` are available here. Long-running MSD1 work (SD05, A05A) must run as a supervised
+  campaign: a manifest covering every authorized stage up to its gate, recorded in this checkpoint before `start`
+  (`python3 tools/campaign/campaign.py status` is the execution state). Gate OPS01 (owner review) is open.
+- **Next authorized step: none.** SD05 needs its own brief. Do not relaunch the SD04 controller or rerun any SD04 stage;
+  SD04's sealed records, checksums and handoff ZIP (`f15ad520…`) are unchanged. Checked after the merge (`fcc719e0`):
+  no file under `research/`, `src/`, `config/` or `package.json` changed; `seal-protect.ts --check` restored 0, content
+  differs 0 (1,673 protected; the 43 untracked entries are git-ignored `.cache` files with matching content, mode 0444);
+  `security-discovery04/CHECKSUMS.sha256` 5,616/5,616 OK; SD04 code digest `c7cb2a5c…` = AM4 freeze = A3
+  (`tools/multi-security-d1-pool/sd04/digest_check.ts`).
 
 ## Top screen (SD04 AM4 continuation — full O1 / Plan A campaign) — COMPLETE, stopped at Gate D3
 
