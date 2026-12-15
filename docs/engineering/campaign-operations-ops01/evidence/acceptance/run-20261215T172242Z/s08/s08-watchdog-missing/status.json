@@ -1,0 +1,114 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-watchdog-missing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-15T17:25:00.564Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 65847,
+      "lastCpu": 1797355399.1165133,
+      "lastLog": 1797355497.4273045,
+      "lastProgress": 1797355497.4273045,
+      "peakMemory": 26185728,
+      "peakVramMiB": 0,
+      "progressOffset": 17229
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "100",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/b.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-watchdog-missing-work-a1.service",
+     "endedAt": "2026-12-15T17:24:59.491Z",
+     "exit": {
+      "childPid": 779720,
+      "cpuUsageUsec": 442508,
+      "exitCode": 0,
+      "memoryPeakBytes": 26185728,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:24:59.097Z"
+     },
+     "heapMiB": null,
+     "invocationId": "940932eaafe340238e65fffc2c9db63d",
+     "lastProgressAt": "2026-12-15T17:24:59.479Z",
+     "mainPid": "779717",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 26185728,
+      "peakVramMiB": 0,
+      "progressMark": "100/job-0099",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0099",
+      "done": 100,
+      "total": 100,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:18.034Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-watchdog-missing-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:24:59.525Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-15T17:23:17.885Z",
+ "state": "complete",
+ "stateAt": "2026-12-15T17:25:00.588Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "124defc2d1f04c78900daa0eb628fe01",
+  "pid": 779701,
+  "startedAt": "2026-12-15T17:23:17.977Z",
+  "unit": "mtcacc-s08-watchdog-missing-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-15T17:25:00.564Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-15T17:25:00.588Z",
+ "withoutWatchdog": false
+}

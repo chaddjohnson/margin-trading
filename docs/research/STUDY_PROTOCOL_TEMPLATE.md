@@ -179,6 +179,15 @@ Consideration never relabels a gate, changes a sealed outcome, approves deployme
 
 - **Containment:** the slice with MemoryHigh 44G / MemoryMax 48G / swap 0; units one at a time, or under that aggregate
   cap.
+- **Campaign supervision** ([CAMPAIGN_OPERATIONS.md](CAMPAIGN_OPERATIONS.md)):
+  - the campaign manifest (path, campaign ID) covering every authorized stage, from the first expensive stage to
+    commit/push, ending in this study's owner gate;
+  - per-stage resources (`memoryHigh`/`memoryMax`, `heapMiB` sized from the pilot, preapproved `memoryRetry` steps,
+    `diskPeakGiB`, VRAM);
+  - stall windows for legitimately quiet phases;
+  - exit-code classes for the runner's stop codes;
+  - the hard caps as `budget.caps`;
+  - whether a planning forecast is binding (default: advisory).
 - **Execution settings:** workers, caches, the pressure threshold and the gc cadence.
 - **Pilot:** the benchmark (optimization studies) and the interruption tests (graceful, unit kill, worker kill).
 - **GPU (from 3.0.0):** batch size, VRAM budget, batch timeout and the server inside the slice; the benchmark measures

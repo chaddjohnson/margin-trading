@@ -1,0 +1,103 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-crash-loop",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 3,
+  "watchdogRestarts": 2
+ },
+ "current": {
+  "attempt": 1,
+  "stage": "work"
+ },
+ "lastFailure": {
+  "at": "2026-12-15T17:25:20.524Z",
+  "class": "unknown",
+  "detail": "unknown: the supervisor keeps dying (2 restarts within 3600 s): needs a human; see supervisor.log.txt",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 64600,
+      "lastCpu": 1797355502.4172912,
+      "lastLog": 1797355514.5630393,
+      "lastProgress": 1797355514.800696,
+      "peakMemory": 25759744,
+      "peakVramMiB": 0,
+      "progressOffset": 2269
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "120",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/c.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-crash-loop-work-a1.service",
+     "heapMiB": null,
+     "invocationId": "3bfdcd855ec14fbbb0771ed3691e9ec7",
+     "lastProgressAt": "2026-12-15T17:25:14.800Z",
+     "mainPid": "784195",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0012",
+      "done": 13,
+      "total": 120,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:25:01.358Z",
+     "state": "running",
+     "stopReason": "owner-stop",
+     "stopRequestedAt": "2026-12-15T17:25:20.828Z",
+     "unit": "mtcacc-s08-crash-loop-work-a1"
+    }
+   ],
+   "retriesUsed": 0,
+   "state": "running"
+  }
+ },
+ "startedAt": "2026-12-15T17:25:01.215Z",
+ "state": "stopped",
+ "stateAt": "2026-12-15T17:25:20.857Z",
+ "stateReason": "owner stop while failed: acceptance: owner stop after the crash-loop escalation",
+ "supervisor": {
+  "invocationId": "0600ea6ed5d04d9888da58b9ec6c0253",
+  "pid": 784796,
+  "startedAt": "2026-12-15T17:25:14.743Z",
+  "unit": "mtcacc-s08-crash-loop-supervisor"
+ },
+ "updatedAt": "2026-12-15T17:25:20.857Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-15T17:25:14.657Z",
+   "why": "supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+  },
+  "restarts": [
+   "2026-12-15T17:25:08.653Z",
+   "2026-12-15T17:25:14.657Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

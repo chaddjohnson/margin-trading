@@ -1,0 +1,169 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s05-cgroup-oom",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-15T17:23:03.869Z",
+  "attempt": 1,
+  "class": "cgroup-oom",
+  "detail": "the kernel OOM killer acted inside the unit's cgroup (1 kill(s))",
+  "stage": "legacy"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-15T17:23:08.163Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "legacy": {
+   "attempts": [
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=140",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/cg.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-cgroup-oom-legacy-a1.service",
+     "endedAt": "2026-12-15T17:23:03.800Z",
+     "exit": {
+      "childPid": 779007,
+      "cpuUsageUsec": 637622,
+      "exitCode": null,
+      "memoryPeakBytes": 167772160,
+      "oomKill": 1,
+      "signal": 9,
+      "t": "2026-12-15T17:23:03.138Z"
+     },
+     "heapMiB": 140,
+     "invocationId": "b7c1bf97841547c8ac699d70e284bac8",
+     "mainPid": "778997",
+     "memoryHigh": "160M",
+     "memoryMax": "160M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry-memory",
+      "backoffSeconds": 2,
+      "class": "cgroup-oom",
+      "code": null,
+      "detail": "the kernel OOM killer acted inside the unit's cgroup (1 kill(s))",
+      "memory": {
+       "heapMiB": 512,
+       "memoryHigh": "900M",
+       "memoryMax": "1G"
+      },
+      "peakMemoryBytes": 167772160,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "oom-kill",
+      "signal": 9,
+      "signature": "4ae9915b0222a4f4",
+      "step": 0,
+      "why": "cgroup-oom: bounded memory retry with preapproved step 1 of 1"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:02.713Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-cgroup-oom-legacy-a1",
+     "unitResult": "oom-kill"
+    },
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=512",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/cg.json"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-cgroup-oom-legacy-a2.service",
+     "endedAt": "2026-12-15T17:23:07.048Z",
+     "exit": {
+      "childPid": 779210,
+      "cpuUsageUsec": 836574,
+      "exitCode": 0,
+      "memoryPeakBytes": 288829440,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:23:06.519Z"
+     },
+     "heapMiB": 512,
+     "invocationId": "83fb9b348eb94e47a07c9e88f69fa79f",
+     "mainPid": "779207",
+     "memoryHigh": "900M",
+     "memoryMax": "1G",
+     "memoryStep": 1,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 288829440,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:05.961Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-cgroup-oom-legacy-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-15T17:23:07.081Z",
+   "memoryStep": 1,
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-15T17:23:02.567Z",
+ "state": "complete",
+ "stateAt": "2026-12-15T17:23:08.211Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "4da3e674f94e42b8a9a3984310dc9cee",
+  "pid": 778956,
+  "startedAt": "2026-12-15T17:23:02.653Z",
+  "unit": "mtcacc-s05-cgroup-oom-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-15T17:23:08.163Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-15T17:23:08.211Z",
+ "withoutWatchdog": false
+}

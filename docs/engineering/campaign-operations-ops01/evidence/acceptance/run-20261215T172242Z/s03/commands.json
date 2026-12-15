@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-15T17:22:42.725Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s03",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s03.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.832Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/s03-worker-exit.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s03-worker-exit under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/root\n  manifest sha256 fb728045fc1ddc1761922be8c9417f6b38f4bedfcf1967a2119b39d3892ac23b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: work, gate\nnext: mt-campaign preflight s03-worker-exit  then  mt-campaign start s03-worker-exit\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:44.965Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s03-worker-exit"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   219.98 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261215T172242Z/s03/root\npreflight: 0 error(s), 1 warning(s)\ns03-worker-exit: supervisor started; heartbeat seen\nwatch: mt-campaign status s03-worker-exit\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-15T17:22:53.304Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s03",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s03.timer\n",
+  "stderr": ""
+ }
+]

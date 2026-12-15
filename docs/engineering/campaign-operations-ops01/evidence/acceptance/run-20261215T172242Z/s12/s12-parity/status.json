@@ -1,0 +1,89 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s12-parity",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-15T17:23:04.655Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "parity"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "parity": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "echo \"fixture: parity mismatch CPU 1.2345 vs GPU 1.2346 (synthetic)\" >&2; exit 70"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s12-parity-parity-a1.service",
+     "endedAt": "2026-12-15T17:23:04.592Z",
+     "exit": {
+      "childPid": 779041,
+      "cpuUsageUsec": 45767,
+      "exitCode": 70,
+      "memoryPeakBytes": 17260544,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-15T17:23:03.567Z"
+     },
+     "heapMiB": null,
+     "invocationId": "5a9c26f7360b4629af8a6772efb78d16",
+     "mainPid": "779039",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 17260544,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:23:03.456Z",
+     "state": "ended",
+     "unit": "mtcacc-s12-parity-parity-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-15T17:23:03.310Z",
+ "state": "failed",
+ "stateAt": "2026-12-15T17:23:04.675Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "10963ea0cd694691bcd6aeb667e85f52",
+  "pid": 779030,
+  "startedAt": "2026-12-15T17:23:03.393Z",
+  "unit": "mtcacc-s12-parity-supervisor"
+ },
+ "updatedAt": "2026-12-15T17:23:04.675Z",
+ "withoutWatchdog": false
+}

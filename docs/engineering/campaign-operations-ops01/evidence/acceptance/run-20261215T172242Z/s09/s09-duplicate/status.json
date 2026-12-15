@@ -1,0 +1,86 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s09-duplicate",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": {
+  "attempt": 1,
+  "stage": "work"
+ },
+ "lastFailure": {
+  "at": "2026-12-15T17:22:49.926Z",
+  "class": "integrity",
+  "detail": "orphan unit mtcacc-s09-duplicate-intruder.service of this campaign is running: duplicate work is never started next to it",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "40",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/d.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s09-duplicate-work-a1.service",
+     "heapMiB": null,
+     "invocationId": "059f2fb8561546dab3c2b22e77b74ca2",
+     "mainPid": "777627",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-15T17:22:45.364Z",
+     "state": "running",
+     "stopReason": "owner-stop",
+     "stopRequestedAt": "2026-12-15T17:22:50.033Z",
+     "unit": "mtcacc-s09-duplicate-work-a1"
+    }
+   ],
+   "retriesUsed": 0,
+   "state": "running"
+  }
+ },
+ "startedAt": "2026-12-15T17:22:45.056Z",
+ "state": "stopped",
+ "stateAt": "2026-12-15T17:22:50.073Z",
+ "stateReason": "owner stop while failed: acceptance cleanup",
+ "supervisor": {
+  "invocationId": "fd835909910a4a63b61dcd5340592457",
+  "pid": 778041,
+  "startedAt": "2026-12-15T17:22:49.830Z",
+  "unit": "mtcacc-s09-duplicate-supervisor"
+ },
+ "updatedAt": "2026-12-15T17:22:50.073Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-15T17:22:49.689Z",
+   "why": "supervisor unit mtcacc-s09-duplicate-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 4 s"
+  },
+  "restarts": [
+   "2026-12-15T17:22:49.689Z"
+  ]
+ },
+ "withoutWatchdog": false
+}
