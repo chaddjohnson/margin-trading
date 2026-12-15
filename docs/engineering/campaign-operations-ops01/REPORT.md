@@ -200,6 +200,10 @@ GPU compat digest stays `21bd4272…`, and the policy merge gate passes 11/11 (`
   idles shows CPU from its server process within the same unit.
 - **What a stage does is unchanged.** Official GPU jobs keep `openJob` and their own job ledgers. The supervisor works
   one level up and never evaluates strategies or relabels results.
+- **The installed service's `Documentation=` line is ignored.** It holds a relative `file:` URL, which systemd
+  rejects at unit load ("Invalid URL, ignoring"). This is cosmetic: the line is skipped and the watchdog runs normally.
+  It was found after acceptance; the fix (an absolute URL or none) belongs in the tool's next version, with
+  re-acceptance.
 - **Notification titles are ASCII.** HTTP header values cannot carry UTF-8 here, so a character such as "→" in a
   title arrives as "?" (s15's local sink shows `complete ? Gate ACCEPTANCE`). The message body is UTF-8 and unchanged.
 - **Non-goals:** no new orchestration platform, always-on LLM, SaaS, container stack, npm script or `src/` code; no

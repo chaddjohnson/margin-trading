@@ -2,11 +2,14 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-15T17:28Z (UTC, clock).
+- **Updated:** 2026-12-15T17:32Z (UTC, clock).
 - **Stage:** acceptance COMPLETE — official run 4 `evidence/acceptance/run-20261215T172242Z` (tool digest
   `2ea226df…`): **17/17 PASS, 92/92 checks**, exit 0, no units left; example campaign rerun on the final digest
-  (COMPLETE); unit tests 26 OK; policy test 11/11; compat digest unchanged. VERIFY/SUMMARY written. **Committing now**
-  (commit A on `engineering/campaign-operations`).
+  (COMPLETE); unit tests 26 OK; policy test 11/11; compat digest unchanged. VERIFY/SUMMARY written. Commit A `4b28034d` pushed
+  (ls-remote equal); merged into `main` as `eff9eb95` (`--no-ff`, policy gate 11/11), `main` pushed (ls-remote
+  equal). (3) watchdog installed (2 passes OK, `evidence/checks/watchdog-install.log.txt`); (4) research branch: `main`
+  merged `fcc719e0`, checks OK, MSD1 docs `f84eec5e`, pushed (ls-remote equal); (5) branch fast-forwarded to `main`,
+  VERIFY/SUMMARY/REPORT filled → commit B. **Next: ZIP from commit B, then commit C.**
 - **Authority:** the owner's OPS01 assignment (chat upload `D1_Multi_Security_Study_Prompt_OPS01.md`, copied to
   `brief/OPS01_BRIEF.md`); plan `PLAN.md` (this directory).
 - **Running work:** none.
@@ -53,7 +56,7 @@
 | Unit tests | complete: `python3 -I -B -W error::ResourceWarning -m unittest discover -v -s tools/campaign/tests` 26 OK |
 | Acceptance on Apollo | **complete**: run 4 `run-20261215T172242Z` 17/17, 92/92 (17:22:42–17:26:11Z); runs 1–3 archived non-official (see top screen) |
 | Docs/policy | written: policy 1.0.0, tool README, entry points, roadmap; SUMMARY, REPORT, VERIFY, NEXT |
-| Merge to main, push | not started |
-| Research branch roadmap/recovery | not started |
-| Watchdog install (production) | not started |
+| Merge to main, push | complete: `eff9eb95` (merge of `4b28034d` into `256b8d3f`), pushed, verified |
+| Research branch roadmap/recovery | complete: merge `fcc719e0`, docs `f84eec5e`, pushed, verified |
+| Watchdog install (production) | complete: enabled, snapshot `2ea226df…`, passes 17:29:31Z / 17:30:32Z |
 | Handoff ZIP | not started |
