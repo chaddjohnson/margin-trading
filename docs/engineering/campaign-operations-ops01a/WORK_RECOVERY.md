@@ -1,14 +1,12 @@
-# OPS01A — campaign reliability hardening + permanent handoff policy: WORK RECOVERY (INCOMPLETE)
+# OPS01A — campaign reliability hardening + permanent handoff policy: WORK RECOVERY (COMPLETE)
 
-**Updated:** 2026-12-16T09:52:53Z (UTC) · **Stage:** S1–S7 COMPLETE (verification, reports, `main` `12cc9711`, research `d7cf580c`, watchdog `efc24c8304ad1f1d` deployed); S8 handoff ZIP next
+**Updated:** 2026-12-16T09:54:05Z (UTC) · **Stage:** COMPLETE — S1–S8 done; stopped at **Gate OPS01A** (owner review). Nothing is running.
 **Brief (authoritative):** `brief/OPS01A_BRIEF.md` sha256 `6c657dc5a9330896f1a883c01c82cc2772fd8f0028b6217bc843d7d98a0f48cb` (115 lines, complete)
 **Plan:** `PLAN.md` (gap analysis + regression plan, written before any change)
 **Running work:** none (no `mtcacc*`/`mtcex*` unit; `~/.cache/mt-campaign-acceptance/` holds only `ops01a-baseline-tool`, the
 baseline tool export used by the reproducers: remove it at the end).
-**Next step:** commit + push the reports; build the ZIP from that commit
-(`python3 -I -B docs/engineering/campaign-operations-ops01a/bundle/build_handoff_zip.py --repo . --commit HEAD --base f6500133c --out docs/engineering/campaign-operations-ops01a/bundle/campaign-operations-ops01a-handoff.zip`),
-write `bundle/DELIVERY.md`, commit + push, attach the ZIP in the conversation (hash verified), remove the worktree and
-`~/.cache/mt-campaign-acceptance/ops01a-baseline-tool`.
+**Next step:** none authorized. Gate OPS01A (owner review, `NEXT.md`); SD05 only under its own brief. The worktree is
+removed after this commit is pushed (all work is on `origin/engineering/campaign-operations-hardening`).
 **Stop gate:** Gate OPS01A — do not begin SD05, A05A or anything else.
 
 ## Environment
@@ -34,7 +32,7 @@ write `bundle/DELIVERY.md`, commit + push, attach the ZIP in the conversation (h
 | S5 verification (unit, 17+new scenarios, e2e, p1, policy, digests, seals) | **complete** — official run `evidence/acceptance/run-20261216T093845Z/` (runId 20261216T093848Z, repo HEAD `9fb6513c`, tool digest `efc24c8304ad1f1d…`, 25 scenarios in parallel: 25/25 PASS, 158 checks, 0 failed, units left none; matrix sha256 `ce1f0ef945dac338b3bc76c95066795d528a8a47981160bfcbde18136ef78118`); unit 61/61 (`evidence/checks/unit-tests.log.txt`); example COMPLETE at Gate EXAMPLE; policy test 11/11; compat digest `21bd4272…` unchanged; pinned files OK; no diff under src/config/package*/tsconfig/research; static check 0 findings; F1 probe on the final tool 0 defective; 1.0.0 snapshot accepts all 28 2.0.0 manifests. Earlier — trials 1–3 kept in `evidence/trials/` (non-official). Product fixes from trials: gate event `handoffKind`; budget settle/charge list opened incidents (replay verifies); supervisor closes notifications in local-only mode and queues terminal notifications before publishing the terminal state; disk breach recorded at attempt end (`disk-stop`). Superseded trials are kept as non-official evidence. |
 | S6 policy/docs/handoff section + reports | **complete** — policy 2.0.0 §15–§17 (incl. §16 handoff), pointers; SUMMARY, REPORT, VERIFY, NEXT, TRACEABILITY, ROLLBACK, README (provenance for `main`), IDENTITY.json |
 | S7 commits, push, main integration, research merge, watchdog deployment | **complete** — task branch pushed (`22dd70d9`, then later commits); `main` `12cc9711` (fast-forward from `f6500133`, 27 reusable files; OPS01 ZIP unchanged `53e02ffd…`), merged back (`1e50170e`); research branch merge `d7dc04b2` + roadmap/recovery `d7cf580c` (pushed, `ls-remote` equal; seal-protect 0 differences, SD04 5,616/5,616, study 1,253/1,253, SD04 code digest = AM4 freeze); watchdog `install-watchdog` 09:48:34Z → snapshot `efc24c8304ad1f1d`, passes 09:49:20/09:50:21/09:51:22Z, rollback `ROLLBACK.md` |
-| S8 handoff ZIP + conversation attachment | not started |
+| S8 handoff ZIP + conversation attachment | **complete** — `bundle/campaign-operations-ops01a-handoff.zip` 4,042,726 B, sha256 `947aabc0bed0f0e48827574311b44e61ef66fabaff8a01d3612a815d63112c1e`, built from `39b1345a`, verified twice on fresh extractions, committed `3f28e4af`; attached in the conversation from the pushed blob (hash verified; `bundle/DELIVERY.md`) |
 
 ## Guards
 - Never touch real campaign state with invalid records; tests use temp roots under `~/.cache/mt-campaign-acceptance/`.

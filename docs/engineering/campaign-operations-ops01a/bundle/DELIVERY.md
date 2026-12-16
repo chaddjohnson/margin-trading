@@ -27,9 +27,14 @@
 
 ## Conversation delivery (policy 2.0.0 §16)
 
-- **Status: ready and verified, not yet attached.**
-- The final OPS01A response attaches the ZIP. The attached bytes are read from the pushed git blob and hash-checked
-  against the SHA-256 above. The result is recorded below.
+- **Status: attached in the conversation** (2026-12-16T09:54:05Z).
+- The bytes were read from the pushed blob
+  (`git show origin/engineering/campaign-operations-hardening:docs/engineering/campaign-operations-ops01a/bundle/campaign-operations-ops01a-handoff.zip`)
+  into a fresh file: 4,042,726 bytes, sha256 `947aabc0bed0f0e48827574311b44e61ef66fabaff8a01d3612a815d63112c1e`, equal to
+  the recorded hash.
+- That exact file was attached as a downloadable file with the conversation's file-delivery tool (delivery id
+  `8fb9980a-c9ed-4900-88a4-69caacd94222`). It was re-hashed after sending, with the same SHA-256.
+- No campaign was involved, so there is no `handoff-pending.json` to mark.
 
 OPS01's ZIP is untouched on `main`: `docs/engineering/campaign-operations-ops01/bundle/campaign-operations-ops01-handoff.zip`,
 1,228,534 bytes, sha256 `53e02ffde88f3aaa0065dfb644fbebad9aca45186f514a1be8b93bbf53c9f142`.
