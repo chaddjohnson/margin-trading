@@ -1,4 +1,30 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate D3 RESOLVED (2026-12-15); OPS01 complete (on `main`, Gate OPS01 open); SD05 next — NOT STARTED. SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate OPS01 RESOLVED (2026-12-16); OPS01A complete (reusable result on `main`, Gate OPS01A open); SD05 next — NOT STARTED. Gate D3 RESOLVED (2026-12-15). SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+
+## Top screen (after OPS01A) — nothing running; SD05 not started
+
+- **Updated:** 2026-12-16T09:48:02Z (clock, UTC), by OPS01A (an engineering assignment; no MSD1 research stage ran, no market data, no
+  GPU evaluation).
+- **Gate OPS01 resolved** by the OPS01A brief (`ROADMAP.md` owner-decision row 2026-12-16). OPS01 was accepted subject
+  to the corrections F1–F6. No reboot test: actual host-reboot recovery is unverified. Off-host notifications are
+  deferred. Every handoff ZIP is attached in the conversation (`docs/research/CAMPAIGN_OPERATIONS.md` §16). The SD05 and
+  A05A plan is unchanged.
+- **OPS01A:** `main` (`12cc9711`) merged into this branch (`d7dc04b2`), bringing campaign operations policy **2.0.0**
+  and the hardened `tools/campaign/` (tool digest `efc24c8304ad1f1d…`). SD05 and A05A manifests must declare
+  `checkpoint.verify`, `progress.milestoneSeconds` and `timeouts.maxSeconds` (policy §15, §17). Job adapters must
+  integrate with the budget CLI's exit codes and `helper disk-admit`, each with its own integration test before its
+  campaign starts. Gate **OPS01A** (owner review) is open; its reports and handoff ZIP are on branch
+  `engineering/campaign-operations-hardening`.
+- **Checked after the merge** (`d7dc04b2`):
+  - no file under `research/`, `src/`, `config/` or `package.json` changed;
+  - `seal-protect.ts --check`: restored 0, content differs 0, matches-an-earlier-seal-only 0, 1,673 protected; 43
+    untracked-or-modified entries are git-ignored `.cache` files at mode 0444; 11 absent, none of them a tracked file;
+  - `security-discovery04/CHECKSUMS.sha256`: 5,616/5,616 OK;
+  - the study's `CHECKSUMS.sha256`: 1,253/1,253 OK. `CHECKSUMS.external.sha256` lists market-data files and was not
+    read;
+  - SD04 code digest `c7cb2a5c…` = AM4 freeze = A3, `ok: true`;
+  - GPU compat digest `21bd4272…` unchanged.
+- **Next authorized step: none.** SD05 needs its own brief after Gate OPS01A. Do not relaunch the SD04 controller or
+  rerun any SD04 stage.
 
 ## Top screen (after Gate D3) — nothing running; SD05 not started
 
