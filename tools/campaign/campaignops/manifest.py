@@ -3,12 +3,21 @@
 A manifest declares the WHOLE authorized assignment as ordered stages (optimization, replay, analysis, exports, reports,
 verification, archive/restore, commit/push …) ending in exactly one `gate` stage (the owner-review gate). Reference:
 tools/campaign/README.md §Manifest.
+
+Policy 2.0.0 (OPS01A) added, within the same additive object schema:
+- `budget.counters` (counter → integer | real) and strict validation of caps and stage reservations (F1);
+- `stages[].checkpoint.verify.command`, required for `resume: "continue"` (F2);
+- `stages[].progress.milestoneSeconds` / `startupSeconds` / `maxPhaseSeconds` and `timeouts.maxSeconds`, required for
+  continue, GPU and budgeted stages (F5);
+- `monitor.safeStopGraceSeconds` (F3/F6) and the gate's `handoff` {path, kind} (the handoff-delivery policy, §16).
+A manifest valid under 1.0.0 that declares a continue, GPU or budgeted stage without these contracts is refused.
 """
 import copy
 import os
 import re
 
 from . import SCHEMA
+from . import budget as B
 from .util import canonical, parse_size, sha256_bytes
 
 CAMPAIGN_ID = re.compile(r'^[a-z0-9][a-z0-9-]{1,47}$')
@@ -19,7 +28,9 @@ VAR = re.compile(r'\$\{(MT_[A-Z_]+)\}')
 
 # placeholders a stage command may use (substituted by the supervisor; argv is executed directly, never by a shell)
 VARIABLES = ('MT_CAMPAIGN_ID', 'MT_CAMPAIGN_DIR', 'MT_STAGE', 'MT_STAGE_DIR', 'MT_ATTEMPT', 'MT_ATTEMPT_DIR',
-             'MT_CHECKPOINT_DIR', 'MT_PROGRESS_FILE', 'MT_HEAP_MIB', 'MT_RESUME', 'MT_TOOL', 'MT_PYTHON', 'MT_WORKDIR')
+             'MT_CHECKPOINT_DIR', 'MT_PROGRESS_FILE', 'MT_HEAP_MIB', 'MT_RESUME', 'MT_TOOL', 'MT_PYTHON', 'MT_WORKDIR',
+             'MT_STAGE_SHA256', 'MT_MANIFEST_SHA256', 'MT_VERIFY_PHASE')
+HANDOFF_KINDS = ('final', 'partial', 'blocked')
 
 # failure classes (classify.py); the first five are the only ones that may ever be retried automatically
 RETRYABLE = ('transient', 'worker-lost', 'stall', 'heap-oom', 'cgroup-oom')
@@ -33,12 +44,12 @@ DEFAULTS = {
     'monitor': {'pollSeconds': 5, 'heartbeatSeconds': 15, 'resourceSampleSeconds': 30,
                 'heartbeatStaleSeconds': 300, 'heartbeatRestartSeconds': 600, 'watchdogIntervalSeconds': 60,
                 'supervisorRestartLimit': 5, 'supervisorRestartWindowSeconds': 3600,
-                'memoryWarnFraction': 0.9},
+                'memoryWarnFraction': 0.9, 'safeStopGraceSeconds': 300},
     'resources': {'hostMemoryReserve': '4G', 'diskReserveGiB': 100, 'diskWarnGiB': 120, 'diskPath': None,
                   'gpuHeadroomMiB': 3072, 'admissionWaitSeconds': 3600, 'admissionRecheckSeconds': 60},
     'retry': {'max': 3, 'backoffSeconds': [60, 120, 300], 'classes': list(RETRYABLE),
               'escalateIdenticalNoProgress': 2},
-    'budget': {'caps': {}, 'warnFraction': 0.9},
+    'budget': {'caps': {}, 'warnFraction': 0.9, 'counters': {}},
     'forecast': None,
     'afterReboot': 'resume',
     'notifications': {'rateLimitSeconds': 600},
@@ -52,7 +63,9 @@ STAGE_DEFAULTS = {
                   'cpuQuota': None},
     'memoryRetry': [],
     'timeouts': {'stallSeconds': 1800, 'maxSeconds': None},
-    'progress': {'cpuIsProgress': True, 'logIsProgress': True, 'stallCpuSeconds': 5},
+    'progress': {'cpuIsProgress': True, 'logIsProgress': True, 'stallCpuSeconds': 5, 'milestoneSeconds': None,
+                 'startupSeconds': None, 'maxPhaseSeconds': None},
+    'checkpoint': None,
     'retry': None,  # None → the campaign's retry policy
     'exitCodes': {},
     'inputs': [],
@@ -130,7 +143,7 @@ def normalize(raw):
     _size(u.get('supervisorMemoryMax'), 'units.supervisorMemoryMax', p)
     mon = m['monitor']
     for k in ('pollSeconds', 'heartbeatSeconds', 'heartbeatStaleSeconds', 'heartbeatRestartSeconds',
-              'watchdogIntervalSeconds', 'resourceSampleSeconds'):
+              'watchdogIntervalSeconds', 'resourceSampleSeconds', 'safeStopGraceSeconds'):
         if not isinstance(mon.get(k), (int, float)) or mon[k] <= 0:
             p.append(f'monitor.{k}: a positive number is required')
     if isinstance(mon.get('heartbeatSeconds'), (int, float)) and mon['heartbeatSeconds'] > 60:
@@ -145,8 +158,19 @@ def normalize(raw):
     if m['afterReboot'] not in ('resume', 'hold'):
         p.append("afterReboot: 'resume' or 'hold'")
     caps = m['budget'].get('caps') or {}
-    if not isinstance(caps, dict) or not all(isinstance(v, (int, float)) and v >= 0 for v in caps.values()):
+    counters = m['budget'].get('counters') or {}
+    if not isinstance(counters, dict) or not all(isinstance(k, str) and v in B.COUNTER_KINDS
+                                                 for k, v in counters.items()):
+        p.append(f'budget.counters: a map of counter → {" | ".join(B.COUNTER_KINDS)}')
+        counters = {}
+    if not isinstance(caps, dict):
         p.append('budget.caps: a map of counter → non-negative hard cap')
+        caps = {}
+    for k, v in caps.items():
+        if B.check_value(k, v, counters) is None:
+            p.append(f'budget.caps.{k}: {v!r} is not a finite non-negative {B.counter_kind(k, counters)} amount '
+                     '(never NaN, Infinity or a boolean; evaluation counts are whole numbers)')
+    allowed = set(caps) | set(counters)
     if m.get('git') is not None:
         g = m['git']
         if not isinstance(g, dict) or not isinstance(g.get('requireBranch'), str):
@@ -179,8 +203,14 @@ def normalize(raw):
         if kind == 'gate':
             if not isinstance(s.get('gate'), str) or not s['gate']:
                 p.append(f'{where}.gate: the gate name is required (e.g. "Gate OPS01")')
+            h = s.get('handoff')
+            if h is not None and not (isinstance(h, dict) and isinstance(h.get('path'), str) and h['path'] and
+                                      h.get('kind', 'final') in HANDOFF_KINDS):
+                p.append(f'{where}.handoff: {{"path": <the handoff ZIP>, "kind": {" | ".join(HANDOFF_KINDS)}}}')
+            elif h is not None:
+                h = {'path': h['path'], 'kind': h.get('kind', 'final')}
             stages.append({'id': sid, 'kind': 'gate', 'gate': s.get('gate'), 'description': s.get('description', ''),
-                           'deliverables': s.get('deliverables', [])})
+                           'deliverables': s.get('deliverables', []), 'handoff': h})
             for j, d in enumerate(s.get('deliverables', []) or []):
                 if not isinstance(d, dict) or not isinstance(d.get('path'), str):
                     p.append(f'{where}.deliverables[{j}].path is required')
@@ -269,8 +299,16 @@ def normalize(raw):
                 _argv(st['verify'].get('command'), f'{where}.verify.command', p)
         if st['budget'] is not None:
             rv = (st['budget'] or {}).get('reserve')
-            if not isinstance(rv, dict) or not all(isinstance(v, (int, float)) and v >= 0 for v in rv.values()):
+            if not isinstance(rv, dict):
                 p.append(f'{where}.budget.reserve: a map of counter → amount reserved before the attempt')
+            else:
+                for k, v in rv.items():
+                    if k not in allowed:
+                        p.append(f'{where}.budget.reserve.{k}: not a declared counter (budget.caps or budget.counters)')
+                    elif B.check_value(k, v, counters) is None:
+                        p.append(f'{where}.budget.reserve.{k}: {v!r} is not a finite non-negative '
+                                 f'{B.counter_kind(k, counters)} amount')
+        _contracts(st, where, p)
         stages.append(st)
     if stages:
         gates = [i for i, s in enumerate(stages) if s.get('kind') == 'gate']
@@ -284,6 +322,47 @@ def normalize(raw):
         m['resources']['diskPath'] = m['workdir']
     return m
 
+
+
+def _positive_or_none(v):
+    return v is None or (isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0)
+
+
+def _contracts(st, where, p):
+    """Policy 2.0.0: checkpoint verification (F2) and the meaningful-progress contract (F5)."""
+    ck = st.get('checkpoint')
+    if ck is not None:
+        if not isinstance(ck, dict) or not isinstance(ck.get('verify'), dict):
+            p.append(f'{where}.checkpoint: {{"verify": {{"command": [...]}}}}')
+        else:
+            _argv(ck['verify'].get('command'), f'{where}.checkpoint.verify.command', p)
+            t = ck['verify'].get('timeoutSeconds', 300)
+            if not _positive_or_none(t) or t is None:
+                p.append(f'{where}.checkpoint.verify.timeoutSeconds: a positive number')
+            ck['verify']['timeoutSeconds'] = t
+    pr = st['progress']
+    for k in ('milestoneSeconds', 'startupSeconds', 'maxPhaseSeconds'):
+        if not _positive_or_none(pr.get(k)):
+            p.append(f'{where}.progress.{k}: a positive number of seconds or null')
+    if pr.get('milestoneSeconds') is None and (pr.get('startupSeconds') or pr.get('maxPhaseSeconds')):
+        p.append(f'{where}.progress.milestoneSeconds: required when startupSeconds or maxPhaseSeconds is set')
+    needs = []
+    if st['resume'] == 'continue':
+        needs.append('resume "continue"')
+        if ck is None:
+            p.append(f'{where}.checkpoint.verify: required for resume "continue" (a continuation starts only from a '
+                     'checkpoint that its stage verifier accepts; policy §4.2)')
+    if (st['resources'] or {}).get('gpu') is not None:
+        needs.append('a GPU stage')
+    if st.get('budget') is not None:
+        needs.append('a budgeted stage')
+    if needs:
+        why = ', '.join(needs)
+        if pr.get('milestoneSeconds') is None:
+            p.append(f'{where}.progress.milestoneSeconds: required for {why} (a monotonic milestone deadline; CPU and '
+                     'log activity are not progress; policy §4.5)')
+        if st['timeouts'].get('maxSeconds') is None:
+            p.append(f'{where}.timeouts.maxSeconds: required for {why} (a maximum attempt duration)')
 
 def _retry(r, where, p):
     if not isinstance(r.get('max'), int) or r['max'] < 0 or r['max'] > 10:

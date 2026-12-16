@@ -12,15 +12,30 @@ One pass, for each campaign whose persisted state is active (running | retry-wai
   heartbeat older than heartbeatRestart→ the supervisor is alive but hung: stop its unit (workers are separate units
                                          and are not touched) and restart it, counted like a restart
 Then `<root>/watchdog.json` is written (time, boot id, linger, user-manager state) so supervisors can tell that the
-watchdog is alive. A pass never starts a campaign that is not already active, never touches worker units, never
-deletes anything, and never raises a cap. Monitoring cannot run while the host is powered off: after a restart the
-timer's first pass (OnBootSec) and the supervisor's reconciliation take over.
+watchdog is alive. A pass never starts a campaign that is not already active, never deletes anything, and never raises
+a cap. Monitoring cannot run while the host is powered off: after a restart the timer's first pass (OnBootSec) and the
+supervisor's reconciliation take over.
+
+Policy 2.0.0 (OPS01A F3, F4):
+  * A heartbeat counts only for the supervisor unit's current InvocationID. A supervisor that has not written its first
+    heartbeat is timed from its recorded launch (status.supervisorLaunch; else the unit's activation time): after
+    heartbeatStaleSeconds `heartbeat-missing-initial` is investigated, after heartbeatRestartSeconds a recognized unit
+    (its InvocationID matches the launch or the supervisor record) is stopped and restarted like a hung one. An
+    unrecognized one is never stopped: the campaign enters the unresolved CRITICAL state (campaignops/safestop.py).
+  * No unsupervised worker: when the restart allowance is exhausted (crash loop, or hung at the limit), the campaign
+    fails AND its still-running attempt is brought to a bounded, ownership-verified safe stop (safestop.py); the same
+    holds for any non-active campaign that is left with a running attempt and no supervisor. A pending safe stop or
+    critical state is driven by every pass, whatever the campaign's state, and resumes after any interruption.
+  * Notifications are only queued during the checks; delivery runs once per pass, after watchdog.json is written and
+    the pass lock is released, bounded by the configuration's deliveryPassSeconds, across every campaign of the root,
+    terminal ones included (notify.deliver_root). A slow or dead sink can never delay a heartbeat check or a restart.
 """
 import os
 import time
 import traceback
 
 from . import notify as N
+from . import safestop as SS
 from . import systemd as S
 from .store import ACTIVE, Store, campaigns
 from .util import FileLock, LockBusy, atomic_write_json, boot_id, iso_of, read_json, ts_of, utcnow
@@ -42,7 +57,6 @@ def _notify(store, m, kind, title, message, key, rate_key=''):
     try:
         N.enqueue(store.dir, store.root, store.cid, kind, f'[{store.cid}] {title}', message, key=key,
                   rate_limit_s=m['notifications'].get('rateLimitSeconds', 600), rate_key=rate_key)
-        N.deliver(store.dir, event=store.event)
     except Exception as e:  # notifications never break a pass
         try:
             store.event('notification-error', detail=f'{type(e).__name__}: {e}')
@@ -69,17 +83,71 @@ def _record_restart(store, now, recent, why):
     store.update(fn)
 
 
+def _launch_time(store, s, props, inv, now):
+    """(seconds since this supervisor invocation was launched, recognized?) — recognized when the InvocationID is the
+    one recorded at launch or by the supervisor itself (a foreign process under the unit name is not)."""
+    rec = s.get('supervisorLaunch') or {}
+    sup = s.get('supervisor') or {}
+    if inv and rec.get('invocationId') == inv:
+        return now - (ts_of(rec.get('at')) or now), True, 'launch record'
+    if inv and sup.get('invocationId') == inv:
+        return now - (ts_of(sup.get('startedAt')) or now), True, 'supervisor record'
+    mono = S.show(store.supervisor_unit(), ('ActiveEnterTimestampMonotonic',)).get('ActiveEnterTimestampMonotonic')
+    try:
+        age = time.monotonic() - int(mono) / 1e6 if mono and int(mono) > 0 else 0.0
+    except ValueError:
+        age = 0.0
+    return age, False, 'unit activation time'
+
+
+def _fail(store, reason, cls='unknown'):
+    def fn(x):
+        x['state'] = 'failed'
+        x['stateReason'] = reason
+        x['stateAt'] = utcnow()
+        x['lastFailure'] = {'stage': None, 'class': cls, 'detail': reason, 'at': utcnow()}
+    store.update(fn)
+
+
+def _unsupervised(store, m, s, now, launch):
+    """A non-active campaign: is an attempt still running without a supervisor? Bring it to a safe stop."""
+    cur = s.get('current')
+    if not cur or s.get('state') in ('created', 'complete'):
+        return 'idle'
+    att = s['stages'][cur['stage']]['attempts'][-1]
+    if att.get('state') == 'ended':
+        return 'idle'
+    if S.is_running(S.show(store.supervisor_unit())):
+        return 'idle'  # its supervisor is still finishing (it exits once it has finalized)
+    settle = m['monitor']['heartbeatStaleSeconds']
+    if now - (ts_of(s.get('stateAt')) or now) < settle:
+        return 'unsupervised-settling'
+    if not launch:
+        return 'would-safe-stop'
+    return SS.request(store, m, f'the campaign is {s["state"]} ({s.get("stateReason")}) and no supervisor runs, '
+                                f'but attempt {att["attempt"]} of {cur["stage"]} has not ended', now)
+
+
 def check_campaign(store, now, launch):
     """One campaign; returns a short action string for the pass log."""
     from .supervisor import launch_supervisor  # late import: supervisor imports this package's other modules
     s = store.status()
-    if not s or s.get('state') not in ACTIVE:
+    if not s:
         return 'idle'
     m = store.manifest()
+    if (s.get('critical') or {}).get('state') == 'unresolved':
+        return SS.check_critical(store, m, now) if launch else 'critical-unresolved'
+    if (s.get('safeStop') or {}).get('phase') in SS.ACTIVE_PHASES:
+        return SS.advance(store, m, now) if launch else 'would-advance-safe-stop'
+    if s.get('state') not in ACTIVE:
+        return _unsupervised(store, m, s, now, launch)
     mon = m['monitor']
     unit = store.supervisor_unit()
     props = S.show(unit)
+    inv = props.get('InvocationID') or ''
     hb = store.read_heartbeat()
+    if hb and inv and hb.get('invocationId') and hb.get('invocationId') != inv:
+        hb = None  # a heartbeat of an earlier invocation says nothing about this one
     hb_age = None if not hb else now - (ts_of(hb.get('t')) or 0)
     if not S.is_running(props):
         ok, recent = _restart_allowed(store, m, now)
@@ -89,16 +157,12 @@ def check_campaign(store, now, launch):
         if not ok:
             store.event('watchdog-escalation', why=f'{why}; restart limit {mon["supervisorRestartLimit"]} per '
                                                    f'{mon["supervisorRestartWindowSeconds"]} s reached')
-
-            def fn(x):
-                x['state'] = 'failed'
-                x['stateReason'] = (f'unknown: the supervisor keeps dying ({len(recent)} restarts within '
-                                    f'{mon["supervisorRestartWindowSeconds"]} s): needs a human; see supervisor.log.txt')
-                x['stateAt'] = utcnow()
-                x['lastFailure'] = {'stage': None, 'class': 'unknown', 'detail': x['stateReason'], 'at': utcnow()}
-            store.update(fn)
+            _fail(store, f'unknown: the supervisor keeps dying ({len(recent)} restarts within '
+                         f'{mon["supervisorRestartWindowSeconds"]} s): needs a human; see supervisor.log.txt')
             store.event('campaign-state', state='failed', reason='supervisor crash loop (watchdog)')
             _notify(store, m, 'blocker', 'FAILED: supervisor crash loop', why, key=f'crashloop-{int(now // 3600)}')
+            if launch:  # no worker may outlive its supervision: an ownership-verified safe stop
+                return f'escalated; {SS.request(store, m, "supervisor crash loop: restart allowance exhausted", now)}'
             return 'escalated'
         if not launch:
             return 'would-restart'
@@ -108,36 +172,63 @@ def check_campaign(store, now, launch):
         _notify(store, m, 'supervisor-restarted', 'supervisor restarted by the watchdog', why,
                 key=f'restart-{len(recent) + 1}-{int(now)}', rate_key='restart')
         return f'restarted ({r})'
-    # running: liveness of the supervisor itself (heartbeat), not the worker's progress
+    # running: liveness of the supervisor itself (heartbeat of this invocation), not the worker's progress
+    initial = hb_age is None
+    recognized, source = True, 'heartbeat'
+    if initial:
+        hb_age, recognized, source = _launch_time(store, s, props, inv, now)
     if hb_age is not None and hb_age > mon['heartbeatStaleSeconds']:
         pid = props.get('MainPID')
         pstate = _proc_state(pid) if pid and pid != '0' else None
         info = {'heartbeatAgeSeconds': round(hb_age, 1), 'mainPid': pid, 'procState': pstate,
-                'unitState': f'{props.get("ActiveState")}/{props.get("SubState")}',
-                'invocationId': props.get('InvocationID')}
+                'unitState': f'{props.get("ActiveState")}/{props.get("SubState")}', 'invocationId': inv,
+                'initial': initial, 'measuredFrom': source, 'recognized': recognized}
+        if initial and (s.get('watchdog') or {}).get('initialMissingFor') != inv:
+            store.update(lambda x: x.setdefault('watchdog', {}).update({'initialMissingFor': inv}))
+            store.event('heartbeat-missing-initial', **info,
+                        note='no heartbeat yet from this supervisor invocation: never treated as healthy')
+            _notify(store, m, 'heartbeat-stale', 'supervisor has not written its first heartbeat',
+                    f'{int(hb_age)} s since its launch ({source}); restart after {mon["heartbeatRestartSeconds"]} s',
+                    key=f'initial-{inv}', rate_key='stale')
         if hb_age > mon['heartbeatRestartSeconds']:
+            what = 'no first heartbeat (initial)' if initial else 'heartbeat stale'
+            if not recognized:
+                return SS.critical(store, m, f'supervisor unit {unit} runs InvocationID {inv}, which this campaign '
+                                             f'never launched, and has written no heartbeat for {int(hb_age)} s: '
+                                             'foreign or unverifiable process, never stopped', unit, props) \
+                    if launch else 'would-critical'
             ok, recent = _restart_allowed(store, m, now)
             if not ok:
-                store.event('watchdog-escalation', why='hung supervisor and restart limit reached', **info)
+                store.event('watchdog-escalation', why=f'hung supervisor ({what}) and restart limit reached', **info)
                 _notify(store, m, 'blocker', 'supervisor hung; restart limit reached',
-                        f'heartbeat {int(hb_age)} s old; process state {pstate}', key=f'hung-limit-{int(now // 3600)}')
-                return 'escalated'
+                        f'{what}: {int(hb_age)} s; process state {pstate}', key=f'hung-limit-{int(now // 3600)}')
+                if not launch:
+                    return 'escalated'
+                _fail(store, f'unknown: the supervisor is hung ({what}, {int(hb_age)} s) and its restart allowance '
+                             'is exhausted: needs a human')
+                store.event('campaign-state', state='failed', reason='hung supervisor at the restart limit (watchdog)')
+                S.stop(unit, timeout=120)  # the recognized, hung supervisor (its InvocationID was verified above)
+                S.reset_failed(unit)
+                return f'escalated; {SS.request(store, m, "hung supervisor at the restart limit", now)}'
             if not launch:
                 return 'would-restart-hung'
-            store.event('watchdog-hung-supervisor', action='stop-and-restart', **info)
+            store.event('watchdog-hung-supervisor', action='stop-and-restart', why=f'{what} for {int(hb_age)} s',
+                        **info)
             S.stop(unit, timeout=120)
             S.reset_failed(unit)
-            r = launch_supervisor(store, f'watchdog: hung supervisor (heartbeat {int(hb_age)} s, state {pstate})')
-            _record_restart(store, now, recent, 'hung supervisor')
+            r = launch_supervisor(store, f'watchdog: hung supervisor ({what}: {int(hb_age)} s, state {pstate})')
+            _record_restart(store, now, recent, f'hung supervisor ({what})')
             _notify(store, m, 'supervisor-restarted', 'hung supervisor restarted',
-                    f'heartbeat {int(hb_age)} s old, process state {pstate}: unit stopped and restarted (workers '
+                    f'{what}: {int(hb_age)} s, process state {pstate}: unit stopped and restarted (workers '
                     'untouched)', key=f'hung-{int(now)}', rate_key='restart')
             return f'restarted-hung ({r})'
-        store.event('heartbeat-stale', **info)
-        _notify(store, m, 'heartbeat-stale', 'supervisor heartbeat stale',
-                f'heartbeat {int(hb_age)} s old (stale after {mon["heartbeatStaleSeconds"]} s); process state {pstate}; '
-                f'restart after {mon["heartbeatRestartSeconds"]} s', key=f'stale-{int(now // 600)}', rate_key='stale')
-        return 'stale'
+        if not initial:
+            store.event('heartbeat-stale', **info)
+            _notify(store, m, 'heartbeat-stale', 'supervisor heartbeat stale',
+                    f'heartbeat {int(hb_age)} s old (stale after {mon["heartbeatStaleSeconds"]} s); process state '
+                    f'{pstate}; restart after {mon["heartbeatRestartSeconds"]} s', key=f'stale-{int(now // 600)}',
+                    rate_key='stale')
+        return 'stale-initial' if initial else 'stale'
     return 'ok'
 
 
@@ -165,11 +256,27 @@ def run_pass(root, launch=True, unit_name=None):
         prev = read_json(os.path.join(root, 'watchdog.json')) or {}
         rec = {'t': utcnow(), 'pid': os.getpid(), 'unit': unit_name or os.environ.get('MT_WATCHDOG_UNIT') or UNIT,
                'bootId': boot_id(), 'linger': S.linger(), 'userManager': S.user_manager_state(),
-               'passes': (prev.get('passes') or 0) + 1, 'actions': actions}
+               'passes': (prev.get('passes') or 0) + 1, 'actions': actions,
+               'lastDelivery': prev.get('lastDelivery')}
         atomic_write_json(os.path.join(root, 'watchdog.json'), rec)
-        return rec
     finally:
         lock.release()
+    # notification delivery: after the checks and outside the pass lock, bounded (F4)
+    if launch:
+        try:
+            d = N.deliver_root(root)
+        except Exception as e:  # delivery never breaks a pass
+            d = {'error': f'{type(e).__name__}: {e}'}
+        rec['lastDelivery'] = {'t': utcnow(), **{k: v for k, v in d.items() if k != 'errors'},
+                               'errors': (d.get('errors') or [])[-5:] if isinstance(d.get('errors'), list)
+                               else d.get('errors')}
+        try:
+            cur = read_json(os.path.join(root, 'watchdog.json')) or {}
+            if cur.get('pid') == rec['pid'] and cur.get('t') == rec['t']:
+                atomic_write_json(os.path.join(root, 'watchdog.json'), rec)
+        except Exception:
+            pass
+    return rec
 
 
 def watchdog_age(root, now=None):

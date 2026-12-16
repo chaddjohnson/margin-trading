@@ -4,7 +4,8 @@ Only explicitly classified, scientifically neutral failures are retried, from a 
 retry policy (default: at most 3 retries, backoff 60/120/300 s, counters persisted in status.json):
   transient    a declared transient exit code (75 = EX_TEMPFAIL by default)
   worker-lost  the worker was killed by a signal nobody requested, or vanished (host restart, unit lost)
-  stall        the supervisor stopped it: no progress, no log growth and no CPU for the stage's stall window
+  stall        the supervisor stopped it: no progress, no log growth and no CPU for the stage's stall window, or (policy
+               2.0.0) no new monotonic milestone before its deadline (stop reason no-progress)
   heap-oom     a Node/V8 heap exhaustion (exit 134 / SIGABRT + the V8 message): retried ONLY with the next preapproved
                larger heap and only if the host has the headroom; otherwise escalated
   cgroup-oom   the unit hit its MemoryMax (the kernel OOM-killed it inside its cgroup): retried only with a preapproved
@@ -12,6 +13,12 @@ retry policy (default: at most 3 retries, backoff 60/120/300 s, counters persist
 Never retried: integrity (seal/pin mismatch, parity failure), data-boundary, protocol-stop (a frozen rule stopped for the
 owner), resource (disk reserve, memory headroom), budget (hard cap), unknown exits, owner stop/pause. A terminal owner
 gate is success.
+
+Supervisor stop reasons added by policy 2.0.0 (OPS01A): no-progress → stall; disk-reserve (a runtime breach of the disk
+reserve) → resource; budget-incident (an overrun, malformed telemetry or a cap breach in the ledger) → budget;
+ledger-integrity (the ledger does not replay) → integrity; safe-stop (an unsupervised worker stopped by the watchdog
+after its supervisor could not be restarted) → safe-stopped, which fails the campaign for a human. An attempt that still
+exits 0 after such a request completed its work and is classified success.
 """
 import re
 
@@ -26,7 +33,17 @@ DEFAULT_EXIT_CODES = {'0': 'success', '75': 'transient'}
 TERMINAL_OF = {'integrity': 'failed', 'data-boundary': 'failed', 'unknown': 'failed', 'timeout': 'failed',
                'heap-oom': 'failed', 'cgroup-oom': 'failed', 'transient': 'failed', 'worker-lost': 'failed',
                'stall': 'failed', 'protocol-stop': 'blocked', 'resource': 'blocked', 'budget': 'blocked',
-               'forecast-stop': 'blocked', 'owner-stop': 'stopped', 'owner-pause': 'paused'}
+               'forecast-stop': 'blocked', 'owner-stop': 'stopped', 'owner-pause': 'paused',
+               'safe-stopped': 'failed'}
+SAFE_STOP_REASONS = {'no-progress': ('stall', 'no new monotonic progress milestone before its deadline (CPU and log '
+                                               'activity are not progress): stopped by the supervisor'),
+                     'disk-reserve': ('resource', 'free disk space fell below the hard reserve during the stage: '
+                                                  'stopped at a safe point; nothing was deleted'),
+                     'budget-incident': ('budget', 'a budget incident (overrun, malformed telemetry or cap breach) '
+                                                   'stopped the stage for the owner'),
+                     'ledger-integrity': ('integrity', 'the budget ledger does not replay: stopped (fail closed)'),
+                     'safe-stop': ('safe-stopped', 'an unsupervised worker was brought to a safe stop after its '
+                                                   'supervisor could not be restarted')}
 
 
 def classify(stage, exit_rec, unit_props, stop_reason, log_tail, oom_kills=0, runtime_guard=None):
@@ -52,6 +69,8 @@ def classify(stage, exit_rec, unit_props, stop_reason, log_tail, oom_kills=0, ru
         return out(stop_reason, f'stopped at the owner\'s request ({stop_reason})')
     if stop_reason == 'stall':
         return out('stall', 'no progress, log growth or CPU during the stage stall window: stopped by the supervisor')
+    if stop_reason in SAFE_STOP_REASONS and code != 0:
+        return out(*SAFE_STOP_REASONS[stop_reason])
     if stop_reason == 'forecast-stop' and code not in (0,):
         return out('forecast-stop', 'stopped at a safe point by the forecast rule')
     if result == 'timeout' or stop_reason == 'timeout':

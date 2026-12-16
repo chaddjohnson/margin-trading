@@ -1,0 +1,84 @@
+# Production watchdog installation (OPS01), 2026-12-15T17:30:50Z
+$ PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 -I -B tools/campaign/campaign.py install-watchdog   # in the main checkout of eff9eb95 (worktree ops01)
+installed and enabled mt-campaign-watchdog.timer (every 60 s, OnBootSec=60s) running snapshot 2ea226df9112d422 on /home/chad/.local/state/margin-trading/campaigns
+  /home/chad/.config/systemd/user/mt-campaign-watchdog.service
+  /home/chad/.config/systemd/user/mt-campaign-watchdog.timer
+
+$ python3 -I -B tools/campaign/campaign.py watchdog-status   # after the first pass
+{
+ "installed": {
+  "timer": {
+   "LoadState": "loaded",
+   "ActiveState": "active",
+   "UnitFileState": "enabled",
+   "NextElapseUSecMonotonic": "1w 6d 23h 48min 9.696824s",
+   "LastTriggerUSec": "Tue 2026-12-15 18:29:31 CET"
+  },
+  "service": {
+   "LoadState": "loaded",
+   "ActiveState": "inactive",
+   "Result": "success",
+   "ExecMainStatus": "0"
+  }
+ },
+ "root": "/home/chad/.local/state/margin-trading/campaigns",
+ "lastPassAgeSeconds": 3.665544033050537,
+ "lastPass": {
+  "actions": {},
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "linger": "yes",
+  "passes": 1,
+  "pid": 800089,
+  "t": "2026-12-15T17:29:31.735Z",
+  "unit": "mt-campaign-watchdog.service",
+  "userManager": "running"
+ },
+ "linger": "yes"
+}
+
+$ cat ~/.config/systemd/user/mt-campaign-watchdog.timer
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog timer (every 60 s; starts after boot through the lingering user manager)
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=mt-campaign-watchdog.service
+
+[Install]
+WantedBy=timers.target
+
+$ cat ~/.config/systemd/user/mt-campaign-watchdog.service
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog pass (margin-trading campaign supervision)
+Documentation=file:docs/research/CAMPAIGN_OPERATIONS.md
+
+[Service]
+Type=oneshot
+Slice=mtcctl.slice
+Environment=MT_CAMPAIGN_ROOT=/home/chad/.local/state/margin-trading/campaigns
+Environment=PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=MT_WATCHDOG_UNIT=mt-campaign-watchdog.service
+ExecStart=/usr/bin/python3.14 -I -B /home/chad/.local/state/margin-trading/campaigns/.tools/2ea226df9112d422/campaign.py watchdog --root /home/chad/.local/state/margin-trading/campaigns
+TimeoutStartSec=180
+MemoryMax=512M
+MemorySwapMax=0
+StandardOutput=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt
+StandardError=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt
+
+$ cat <root>/watchdog.log.txt   # two scheduled passes, 60.9 s apart
+{"t": "2026-12-15T17:29:31.735Z", "actions": {}, "skipped": null}
+{"t": "2026-12-15T17:30:32.655Z", "actions": {}, "skipped": null}
+
+$ journalctl --user -u mt-campaign-watchdog.service --since -5min
+2026-12-15T18:29:31+01:00 apollo systemd[7296]: /home/chad/.config/systemd/user/mt-campaign-watchdog.service:4: Invalid URL, ignoring: file:docs/research/CAMPAIGN_OPERATIONS.md
+2026-12-15T18:29:31+01:00 apollo systemd[7296]: Starting mt-campaign-watchdog.service - mt-campaign watchdog pass (margin-trading campaign supervision)...
+2026-12-15T18:29:31+01:00 apollo systemd[7296]: Finished mt-campaign-watchdog.service - mt-campaign watchdog pass (margin-trading campaign supervision).
+2026-12-15T18:30:32+01:00 apollo systemd[7296]: Starting mt-campaign-watchdog.service - mt-campaign watchdog pass (margin-trading campaign supervision)...
+2026-12-15T18:30:32+01:00 apollo systemd[7296]: Finished mt-campaign-watchdog.service - mt-campaign watchdog pass (margin-trading campaign supervision).
+
+$ loginctl show-user chad -p Linger
+Linger=yes

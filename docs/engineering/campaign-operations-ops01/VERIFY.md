@@ -303,7 +303,17 @@ Run 2026-12-15T17:26:41Z → 17:27:11Z on tool snapshot `2ea226df9112d422` (mani
   empty).
 - No scientific code, study file, sealed record or SD04 archive was modified. SD04's code digest covers its import
   closure, `package.json` and its study files (`src/multi-security-d1-pool-sd04/records.ts`), none of which changed.
-- Research-branch integration (merge of `main`, seal modes, study checksums): *pending: recorded in the delivery commit after the integration.*
+- **Research-branch integration** (run independently in the main checkout after `git merge --no-ff main` →
+  `fcc719e0` on `research/multi-security-d1-pool`):
+  - the merge changed no file under `research/`, `src/`, `config/` or `package.json`;
+  - `node --no-maglev --experimental-transform-types tools/gpu-phase5/seal-protect.ts --check`: restored 0,
+    content differs 0, matches-an-earlier-seal-only 0, 1,673 protected. The 43 "untracked or modified" entries are
+    git-ignored `.cache` files whose content matches their seal, mode 0444;
+  - `sha256sum -c security-discovery04/CHECKSUMS.sha256`: 5,616/5,616 OK;
+  - SD04 code digest (`tools/multi-security-d1-pool/sd04/digest_check.ts`, read-only, purpose `diagnostic`):
+    `c7cb2a5c…` = AM4 freeze = code amendment A3, `ok: true`.
+  - Then only the living `ROADMAP.md` and `RESEARCH_RECOVERY.md` were edited (`f84eec5e`). Neither is in any
+    `CHECKSUMS` file.
 
 ## 8. Clean fixture shutdown
 
@@ -318,12 +328,30 @@ Run 2026-12-15T17:26:41Z → 17:27:11Z on tool snapshot `2ea226df9112d422` (mani
 - Tool digest (`campaignops/release.py`: `campaign.py`, `campaignops/*.py`, `tools/storage/storage_preflight.py`):
   `2ea226df9112d42256970f0713762b344ec64765ac5d044f3843a1eac329b20d`.
 - sha256 of every tool, fixture, example, test and runner file at acceptance:
-  `evidence/checks/tool-files-at-acceptance.sha256.txt`. After the commit, `sha256sum -c` on it passes:
-  *pending: recorded in the delivery commit*.
+  `evidence/checks/tool-files-at-acceptance.sha256.txt`. Each of the 23 files' committed blob in `4b28034d` (and so
+  in `main`) equals its acceptance-time hash: 23 checked, 0 mismatches.
 - The matrix records `repoHead 256b8d3f` (the branch base), because acceptance ran on the then-uncommitted tree. The
   digest and the file hashes tie it to the committed code.
 
-## 10. Evidence hashes
+## 10. Production watchdog installed (after the merge)
+
+```bash
+PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 -I -B tools/campaign/campaign.py install-watchdog
+python3 -I -B tools/campaign/campaign.py watchdog-status
+```
+
+Evidence: `evidence/checks/watchdog-install.log.txt`.
+- `mt-campaign-watchdog.timer` is enabled and active, running snapshot `2ea226df9112d422` on the default root
+  `~/.local/state/margin-trading/campaigns`.
+- Two scheduled passes, 17:29:31Z and 17:30:32Z, both `Result=success`; Linger=yes.
+- The PATH was set explicitly so that no per-shell directory is written into a permanent unit.
+- **Cosmetic finding:** at unit load, systemd logs "Invalid URL, ignoring" for the service's
+  `Documentation=file:docs/research/CAMPAIGN_OPERATIONS.md` (the field needs an absolute URL). The line is ignored and
+  nothing else is affected. It is recorded as a limitation (`REPORT.md` §6) and left unchanged, since changing the
+  tool would alter the accepted digest.
+- Remove with `python3 tools/campaign/campaign.py uninstall-watchdog`.
+
+## 11. Evidence hashes
 
 | File | Bytes | sha256 |
 |---|---|---|
@@ -337,6 +365,7 @@ Run 2026-12-15T17:26:41Z → 17:27:11Z on tool snapshot `2ea226df9112d422` (mani
 | `evidence/checks/pinned-files-after.sha256.txt` | 283 | `ad67ac281097ca595a1765aa7accd07385dc339e60bc9f3228baeddb6df0e329` |
 | `evidence/checks/policy-test.log.txt` | 1,545 | `9cf37943be19b77562a9d8c2b6bdff718bc90e4ec0abd4980e8fe657b1f1f904` |
 | `evidence/checks/tool-files-at-acceptance.sha256.txt` | 2,421 | `0661bd5f9c56c132198a8f78f8939de785cd8a12c141087649a29c8cd59e0421` |
+| `evidence/checks/watchdog-install.log.txt` | 3,820 | `fe4a3be810e8a74e33c5d50e03c2b340b65da63b568ace59dbf7714b3e64d7a1` |
 | `evidence/checks/unit-tests.log.txt` | 3,000 | `ec1ec11a92f253e8bdb87caca7a41ebd878a5768d1ffe1dc5f3514430792b06a` |
 | `evidence/baseline/compat-digest-before.txt` | 65 | `beebc820cb6c37a272316bab78b4fbb6e1030b253a032fabc3b9f7395db53438` |
 | `evidence/baseline/pinned-files-before.sha256.txt` | 283 | `ad67ac281097ca595a1765aa7accd07385dc339e60bc9f3228baeddb6df0e329` |

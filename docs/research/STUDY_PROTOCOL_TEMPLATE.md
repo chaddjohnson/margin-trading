@@ -187,7 +187,11 @@ Consideration never relabels a gate, changes a sealed outcome, approves deployme
   - stall windows for legitimately quiet phases;
   - exit-code classes for the runner's stop codes;
   - the hard caps as `budget.caps`;
-  - whether a planning forecast is binding (default: advisory).
+  - whether a planning forecast is binding (default: advisory);
+  - for `continue` stages: the checkpoint verifier (`checkpoint.verify`), the milestone contract
+    (`progress.milestoneSeconds`) and `timeouts.maxSeconds`; per-job `helper disk-admit` for disk-heavy batches;
+  - the handoff ZIP (`bundle/<study>-handoff.zip`, the gate's `handoff`), attached in the conversation at the gate or
+    at any partial or blocked stop ([CAMPAIGN_OPERATIONS.md](CAMPAIGN_OPERATIONS.md) §16).
 - **Execution settings:** workers, caches, the pressure threshold and the gc cadence.
 - **Pilot:** the benchmark (optimization studies) and the interruption tests (graceful, unit kill, worker kill).
 - **GPU (from 3.0.0):** batch size, VRAM budget, batch timeout and the server inside the slice; the benchmark measures

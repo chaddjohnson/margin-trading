@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OPS01 acceptance matrix on Apollo: the real supervisor, watchdog and systemd user units on disposable fixtures.
+"""OPS01/OPS01A acceptance matrix on Apollo: the real supervisor, watchdog and systemd user units on disposable fixtures.
 
 Every scenario gets its own temporary campaign root, its own transient watchdog timer and its own unit names
 (prefix `mtcacc`, slices mtcaccwork/mtcaccctl[.slice]); workers are tools/campaign/fixtures/* only (synthetic data, no
@@ -11,6 +11,14 @@ watchdog 5 s, stale 8 s, restart 16 s); the P1 demo uses the production interval
 
 Writes DIR/acceptance-matrix.json and per-scenario evidence (status, events, budget, forecasts, notifications, attempt
 records and logs as .txt). Stops its own units and removes its own temporary data unless --keep.
+
+OPS01A (policy 2.0.0) added s17–s24 (F2 checkpoints, F1 budget, F3 unsupervised workers and the first heartbeat, F4
+terminal notification delivery, F5 meaningful progress, F6 runtime disk reserve, the handoff marker) and replaced s08's
+"leftover worker keeps running" expectation by the stronger terminal invariant (the product safe-stops it). Stages that
+continue from a checkpoint (s03, s08 reboot, s10 pause-now) declare the 2.0.0 contracts (checkpoint.verify, a progress
+milestone deadline, a maximum duration); their assertions are unchanged. The test-only overrides
+MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS (a supervisor that is slow to beat) and MT_CAMPAIGN_TEST_DISK_FILE (an injected
+free-space metric) are used only on these temporary roots; the production reserve values (100/120 GiB) are unchanged.
 """
 import argparse
 import concurrent.futures
@@ -33,6 +41,7 @@ CAMPAIGN = os.path.join(TOOL_DIR, 'campaign.py')
 FIX = os.path.join(TOOL_DIR, 'fixtures')
 sys.path.insert(0, TOOL_DIR)
 
+from campaignops import SCHEMA  # noqa: E402
 from campaignops import budget as B  # noqa: E402
 from campaignops import forecast as F  # noqa: E402
 from campaignops import release  # noqa: E402
@@ -91,7 +100,7 @@ class Ctx:
         return cp
 
     def manifest(self, cid, stages, name=None, **over):
-        m = {'schema': 'mt-campaign/1', 'campaign': cid, 'workdir': self.work,
+        m = {'schema': SCHEMA, 'campaign': cid, 'workdir': self.work,
              'units': {'prefix': PREFIX, 'workSlice': WORK_SLICE, 'controlSlice': CTL_SLICE, 'sliceMemoryHigh': '6G',
                        'sliceMemoryMax': '8G', 'supervisorMemoryMax': '256M', 'stopTimeoutSeconds': 10},
              'monitor': dict(FAST), 'retry': {'backoffSeconds': [2, 3, 4]},
@@ -231,6 +240,30 @@ def gate():
     return {'id': 'gate', 'kind': 'gate', 'gate': 'Gate ACCEPTANCE'}
 
 
+def cont(c, worker_args, milestone=30, stall=30, max_s=180):
+    """The policy 2.0.0 contract of a stage that continues from its own checkpoint: the fixture's checkpoint verifier,
+    a progress milestone deadline and a maximum attempt duration."""
+    return {'resume': 'continue', 'checkpoint': {'verify': {'command': c.worker(*worker_args, '--verify-checkpoint')}},
+            'progress': {'milestoneSeconds': milestone}, 'timeouts': {'stallSeconds': stall, 'maxSeconds': max_s}}
+
+
+def ledger(root, cid):
+    """The campaign's budget ledger reader (the tool under test)."""
+    d = Store(root, cid).dir
+    if hasattr(B.Budget, 'for_campaign'):
+        return B.Budget.for_campaign(d)
+    m = read_json(os.path.join(d, 'manifest.json'))
+    return B.Budget(d, m['budget']['caps'], m['budget'].get('warnFraction', 0.9))
+
+
+def free_port():
+    s_ = socket.socket()
+    s_.bind(('127.0.0.1', 0))
+    port = s_.getsockname()[1]
+    s_.close()
+    return port
+
+
 # ================================================================================================ scenarios ========
 def s01_disconnect(c):
     """The launching shell/session ends right after `start`: the campaign lives in user units, not in that session."""
@@ -301,9 +334,9 @@ def s02_supervisor_killed(c):
 def s03_worker_exit(c):
     cid = 's03-worker-exit'
     c.watchdog()
-    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 6, '--job-seconds', 0.5, '--output', 'out/s03.json',
-                                                    '--fail', '1:3:kill'),
-                  'resources': {'memoryHigh': '256M', 'memoryMax': '512M'}, 'timeouts': {'stallSeconds': 30},
+    wa = ['--jobs', 6, '--job-seconds', 0.5, '--output', 'out/s03.json']
+    c.init(cid, [{'id': 'work', 'command': c.worker(*wa, '--fail', '1:3:kill'),
+                  'resources': {'memoryHigh': '256M', 'memoryMax': '512M'}, **cont(c, wa),
                   'outputs': [{'path': 'out/s03.json'}]}, gate()])
     c.cli('start', cid)
     s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
@@ -527,7 +560,7 @@ def s08_restart(c):
     cid = 's08-crash-loop'
     c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 120, '--job-seconds', 1, '--output', 'out/c.json'),
                   'resources': mem, 'timeouts': {'stallSeconds': 60}}, gate()],
-           monitor={**FAST, 'supervisorRestartLimit': 2})
+           monitor={**FAST, 'supervisorRestartLimit': 2, 'safeStopGraceSeconds': 6})
     c.cli('start', cid)
     c.wait_event(cid, 'attempt-start')
     for i in range(3):
@@ -542,15 +575,29 @@ def s08_restart(c):
     c.check('crash loop escalated: campaign failed after the restart limit (2) was used',
             s['state'] == 'failed' and 'keeps dying' in s['stateReason'] and len(c.events(cid, 'watchdog-restart')) == 2,
             s['stateReason'])
-    w_unit = c.attempts(cid, 'work')[-1]['unit']
-    c.check('the worker kept running (never killed blindly)', S.is_running(S.show(w_unit)), w_unit)
-    c.cli('stop', cid, '--note', 'acceptance: owner stop after the crash-loop escalation')
-    c.check('owner stop of a failed campaign stops its leftover worker', not S.is_running(S.show(w_unit)), w_unit)
+    att = c.attempts(cid, 'work')[-1]
+    w_unit = att['unit']
+    # OPS01A (owner-approved stronger invariant, replacing "the worker kept running" and the harness's own stop): the
+    # product itself brings the now-unsupervised worker to a safe stop, after verifying that it owns it
+    req = c.wait_event(cid, 'safe-stop-requested', 30)
+    done = c.wait_event(cid, 'safe-stop-complete', 60)
+    c.check('never killed blindly: ownership (unit, InvocationID, boot id) verified before the stop request',
+            req.get('ownership', {}).get('ok') is True and req.get('invocationId') == att['invocationId'], req)
+    c.check('leftover worker brought to a safe stop by the product (STOP_REQUESTED → safe point), no harness stop',
+            not S.is_running(S.show(w_unit)) and done.get('method') == 'safe-point' and
+            not [x for x in c.commands if x['argv'][1:2] == ['stop']], done)
+    a_end = c.attempts(cid, 'work')[-1]
+    log = open(Store(c.root, cid).p('stages', 'work', f'a{att["attempt"]}', 'output.txt')).read()
+    c.check('attempt finalized with evidence preserved (outcome recorded, log kept, campaign stays failed)',
+            a_end.get('state') == 'ended' and (a_end.get('outcome') or {}).get('class') == 'safe-stopped' and
+            'STOP_REQUESTED seen' in log and c.status(cid)['state'] == 'failed' and not c.status(cid).get('current'),
+            a_end.get('outcome'))
     # (d) simulated host restart: every unit SIGKILLed (no exit records), new boot id seen by the restarted watchdog
     for variant, after in (('resume', 'complete'), ('hold', 'paused')):
         cid = f's08-reboot-{variant}'
-        c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 12, '--job-seconds', 1, '--output', f'out/{cid}.json'),
-                      'resources': mem, 'timeouts': {'stallSeconds': 60}}, gate()], afterReboot=variant)
+        wa = ['--jobs', 12, '--job-seconds', 1, '--output', f'out/{cid}.json']
+        c.init(cid, [{'id': 'work', 'command': c.worker(*wa), 'resources': mem, **cont(c, wa, stall=60)}, gate()],
+               afterReboot=variant)
         c.cli('start', cid)
         c.wait(lambda: (c.attempts(cid, 'work')[-1].get('progress') or {}).get('done', 0) >= 3, 60, '3 jobs done')
         c.stop_watchdog()
@@ -625,8 +672,8 @@ def s10_pause_stop_gate(c):
     mem = {'memoryHigh': '256M', 'memoryMax': '512M'}
 
     def two(cid, jobs=6):
-        return c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', jobs, '--job-seconds', 1, '--output', f'out/{cid}-a.json'),
-                             'resources': mem, 'timeouts': {'stallSeconds': 60}},
+        wa = ['--jobs', jobs, '--job-seconds', 1, '--output', f'out/{cid}-a.json']
+        return c.init(cid, [{'id': 'a', 'command': c.worker(*wa), 'resources': mem, **cont(c, wa, stall=60)},
                             {'id': 'b', 'command': c.worker('--jobs', 2, '--job-seconds', 0.3, '--output', f'out/{cid}-b.json'),
                              'resources': mem}, gate()])
     cid = 's10-pause'
@@ -691,7 +738,8 @@ def s11_caps_and_resources(c):
             t['committed']['requestedEvaluations'] <= 350, f'{s["stateReason"]}; spent {t["spent"]}')
     cid = 's11-time-cap'
     c.init(cid, [{'id': 'search', 'command': c.worker('--jobs', 30, '--job-seconds', 1, '--output', 'out/t.json'),
-                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem}, gate()],
+                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem,
+                  'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 60}}, gate()],
            budget={'caps': {'gpuJobSeconds': 6}})
     c.cli('start', cid)
     s = c.wait_state(cid, ('blocked', 'failed', 'complete'), 60)
@@ -702,7 +750,8 @@ def s11_caps_and_resources(c):
             t['spent'].get('gpuJobSeconds') == 6, f'{a["outcome"]}; spent {t["spent"]}')
     cid = 's11-unknown-counter'
     c.init(cid, [{'id': 'search', 'command': c.worker('--jobs', 1, '--output', 'out/u.json'),
-                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem}, gate()],
+                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem,
+                  'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 60}}, gate()],
            budget={'caps': {'gpuJobSeconds': 60, 'requestedEvaluations': 1000}})
     cp = c.cli('start', cid, check=False)
     c.check('a reservation that omits a capped counter fails closed at preflight (nothing launched)',
@@ -888,6 +937,7 @@ def s14_pipeline(c):
          'command': c.worker('--jobs', 6, '--job-seconds', 0.5, '--output', 'out/search.json', '--seal',
                              '--reserve', 'gpuJobSeconds=2', '--reserve', 'requestedEvaluations=1000'),
          'resources': {**mem, 'gpu': {'vramMiB': 256}}, 'exitCodes': {'3': 'budget'},
+         'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 1800, 'maxSeconds': 120},
          'outputs': [{'path': 'out/search.json', 'seal': 'sidecar'}]},
         {'id': 'replay', 'command': c.worker('--jobs', 4, '--job-seconds', 0.3, '--output', 'out/replay.json', '--seal'),
          'resources': mem, 'outputs': [{'path': 'out/replay.json', 'seal': 'sidecar'}]},
@@ -1082,6 +1132,604 @@ def p1_production_intervals(c):
             len(s['stages']['work']['attempts']) == 1 and ad, s['stateReason'])
 
 
+# ================================================================================================ OPS01A scenarios ==
+MEM = {'memoryHigh': '256M', 'memoryMax': '512M'}
+
+
+def s17_checkpoint(c):
+    """F2: a continuation needs a checkpoint that verifies; a corrupt one fails closed before any attempt resumes."""
+    c.watchdog()
+    caps = {'caps': {'requestedEvaluations': 1000}}
+
+    def stage(cid, fail):
+        wa = ['--jobs', 6, '--job-seconds', 0.4, '--output', f'out/{cid}.json', '--reserve', 'requestedEvaluations=10']
+        return {'id': 'work', 'command': c.worker(*wa, '--fail', fail), **cont(c, wa),
+                'exitCodes': {'70': 'integrity', '3': 'budget'}, 'resources': MEM,
+                'outputs': [{'path': f'out/{cid}.json'}]}
+
+    def post(cid):
+        return {'id': 'post', 'command': c.worker('--jobs', 1, '--output', f'out/{cid}-post.json'), 'resources': MEM}
+    modes = ('identity', 'hash', 'missing', 'duplicate', 'config', 'counters', 'wipe')
+    cids = ['s17-valid'] + [f's17-{m}' for m in modes]
+    for cid in cids:
+        fail = '1:3:kill' if cid == 's17-valid' else f'1:3:corrupt-{cid[4:]}'
+        c.init(cid, [stage(cid, fail), post(cid), gate()], budget=caps)
+        c.cli('start', cid)
+    res = {cid: c.wait_state(cid, ('complete', 'failed', 'blocked'), 150) for cid in cids}
+    s = res['s17-valid']
+    a = s['stages']['work']['attempts']
+    log2 = open(Store(c.root, 's17-valid').p('stages', 'work', 'a2', 'output.txt')).read() if len(a) > 1 else ''
+    ref = worker_digest(c.base, 6)
+    out = read_json(os.path.join(c.work, 'out/s17-valid.json')) or {}
+    ver = c.events('s17-valid', 'checkpoint-verified')
+    c.check('valid interrupted job: checkpoint verified by the stage verifier before the continuation, then resumed',
+            len(a) == 2 and a[1]['resume'] is True and any(v.get('phase') == 'resume' for v in ver), ver)
+    c.check('valid resume: no checkpointed job recomputed, output identical to an uninterrupted run',
+            all(f'job {j} done' not in log2 for j in (0, 1, 2)) and out.get('digest') == ref, out.get('digest'))
+    ents = ledger(c.root, 's17-valid').entries()
+    res_ids = [e['id'] for e in ents if e.get('kind') == 'reserve']
+    settles = [e for e in ents if e.get('kind') == 'settle']
+    c.check('valid resume: exactly one reservation and one settlement per job (no duplicate work or charge)',
+            len(res_ids) == 6 and len(settles) == 6 and len({e['job'] for e in settles}) == 6,
+            f'{len(res_ids)} reservations, {len(settles)} settlements')
+    c.check('valid resume: final checkpoint verification passed before the stage was accepted',
+            any(v.get('phase') == 'final' for v in ver) and s['state'] == 'complete', s['stateReason'])
+    for m in modes:
+        cid = f's17-{m}'
+        s = res[cid]
+        a = s['stages']['work']['attempts']
+        rej = c.events(cid, 'checkpoint-rejected')
+        c.check(f'{m}: corrupt checkpoint → fail closed (integrity) before any continuation, no next stage, no output',
+                s['state'] == 'failed' and s['stateReason'].startswith('integrity') and 'checkpoint' in s['stateReason']
+                and len(a) == 1 and not s['stages']['post']['attempts'] and rej and
+                not os.path.exists(os.path.join(c.work, f'out/{cid}.json')), f'{len(a)} attempt(s); {s["stateReason"]}')
+    c.note('Injected corruptions (fixture only, then SIGKILL of the fixture): wrong job identity, altered result hash, '
+           'missing job, duplicate job record, altered configuration hash, checkpoint charge ≠ ledger charge, and a '
+           'checkpoint wiped although the first attempt reported checkpoints.')
+
+
+def adapter(cid, *extra, jobs=3, evals=90, gate_evals=30, job_seconds=0.3):
+    return {'id': 'search', 'command': [PY, '-I', '-B', os.path.join(FIX, 'job_adapter.py'), '--jobs', str(jobs),
+                                        '--evals', str(evals), '--gate-evals', str(gate_evals), '--job-seconds',
+                                        str(job_seconds), '--output', f'out/{cid}.json'] + [str(x) for x in extra],
+            'exitCodes': {'3': 'budget', '70': 'integrity'}, 'resources': MEM,
+            'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 120}}
+
+
+def s18_budget(c):
+    """F1: hard caps enforced at every job boundary through the real budget CLI; truthful, append-only accounting."""
+    c.watchdog()
+    E = 'requestedEvaluations'
+
+    def caps(n):
+        return {'caps': {E: n}}
+    runs = {'s18-boundary': ([], 300), 's18-crash': (['--fail', '1:1:crash-before-settle'], 500),
+            's18-overrun': (['--fail', '1:1:overrun=50'], 1000), 's18-cap-breach': (['--fail', '1:2:overrun=40'], 300),
+            's18-malformed': (['--fail', '1:0:malformed'], 1000), 's18-missing': (['--fail', '1:0:missing'], 1000),
+            's18-retry': (['--fail', '1:1:job-fail'], 1000), 's18-corrupt': ([], 1000)}
+    for cid, (extra, cap) in runs.items():
+        c.init(cid, [adapter(cid, *extra, job_seconds=2.0 if cid == 's18-corrupt' else 0.3), gate()], budget=caps(cap))
+        c.cli('start', cid)
+    # corrupt the (temporary) ledger of s18-corrupt between two jobs
+    c.wait(lambda: (c.attempts('s18-corrupt', 'search') or [{}])[-1].get('progress'), 60, 's18-corrupt first job')
+    lp = Store(c.root, 's18-corrupt').p('budget.jsonl')
+    with open(lp, 'a') as f:
+        f.write('{"kind": "reserve", "id": "garbled\n')
+    corrupt_bytes = open(lp, 'rb').read()
+    res = {cid: c.wait_state(cid, ('complete', 'failed', 'blocked'), 150) for cid in runs}
+    t = ledger(c.root, 's18-boundary').totals()
+    cp = c.cli('budget', 'reserve', 's18-boundary', '--job', 'one-more', '--amount', f'{E}=1', check=False)
+    c.check('exact boundary: 3 × 90 + gate 30 = cap 300 admitted and completed; one more evaluation refused (exit 3)',
+            res['s18-boundary']['state'] == 'complete' and t['spent'].get(E) == 300 and t['committed'].get(E) == 300
+            and cp.returncode == 3, f'spent {t["spent"]}; extra reserve exit {cp.returncode}')
+    t = ledger(c.root, 's18-crash').totals()
+    ents = ledger(c.root, 's18-crash').entries()
+    rec = [e for e in ents if e.get('kind') == 'reconcile']
+    c.check('crash before settlement: the reservation is charged in full exactly once, never released, retry completes',
+            res['s18-crash']['state'] == 'complete' and len(rec) == 1 and rec[0]['charged'] == {E: 90} and
+            t['spent'].get(E) == 480 and not t['open'], f'spent {t["spent"]}; reconciles {len(rec)}')
+    ents = ledger(c.root, 's18-retry').entries()
+    t = ledger(c.root, 's18-retry').totals()
+    c.check('a failed job is settled with what it consumed and its retry reserves again (retry cost recorded)',
+            res['s18-retry']['state'] == 'complete' and t['spent'].get(E) == 390 and
+            len([e for e in ents if e.get('kind') == 'reserve']) == 5, f'spent {t["spent"]}')
+    st = res['s18-overrun']
+    ents = ledger(c.root, 's18-overrun').entries()
+    over = [e for e in ents if e.get('kind') == 'settle' and (e.get('charged') or {}).get(E) == 140]
+    t = ledger(c.root, 's18-overrun').totals()
+    c.check('overrun (actual 140 > reserved 90): recorded truthfully, incident opened, no further job admitted, blocked',
+            st['state'] == 'blocked' and over and t.get('incidents') and 'incident' in st['stateReason'] and
+            t['spent'].get(E) == 230, f'{st["stateReason"]}; spent {t["spent"]}')
+    inc = [i['id'] for i in (t.get('incidents') or [])]
+    for i in inc:
+        c.cli('budget', 'acknowledge', 's18-overrun', '--incident', i, '--note', 'acceptance: owner reviewed the overrun')
+    c.cli('resume', 's18-overrun', '--note', 'acceptance: incident acknowledged')
+    s = c.wait_state('s18-overrun', ('complete', 'failed', 'blocked'), 90)
+    t = ledger(c.root, 's18-overrun').totals()
+    c.check('after the owner acknowledgement the campaign resumes; spend never reduced (230 + 300 = 530)',
+            s['state'] == 'complete' and t['spent'].get(E) == 530 and not t.get('incidents'), t['spent'])
+    st = res['s18-cap-breach']
+    t = ledger(c.root, 's18-cap-breach').totals()
+    c.check('valid actual beyond the cap: recorded (310 > 300), incidents (overrun, cap), gate job refused, blocked',
+            st['state'] == 'blocked' and t['spent'].get(E) == 310 and
+            {i['reason'] for i in t.get('incidents') or []} >= {'overrun', 'cap-exceeded'}, t.get('incidents'))
+    for i in [i['id'] for i in (t.get('incidents') or [])]:
+        c.cli('budget', 'acknowledge', 's18-cap-breach', '--incident', i, '--note', 'acceptance: owner reviewed')
+    c.cli('resume', 's18-cap-breach', '--note', 'acceptance: acknowledged; the cap still binds')
+    s = c.wait_state('s18-cap-breach', ('complete', 'failed', 'blocked'), 90)
+    t = ledger(c.root, 's18-cap-breach').totals()
+    c.check('an acknowledgement never creates headroom: the next reservation is refused by the cap (blocked again)',
+            s['state'] == 'blocked' and 'cap' in s['stateReason'] and t['spent'].get(E) >= 310, s['stateReason'])
+    st = res['s18-malformed']
+    ents = ledger(c.root, 's18-malformed').entries()
+    se = [e for e in ents if e.get('kind') == 'settle']
+    t = ledger(c.root, 's18-malformed').totals()
+    c.check('malformed telemetry ("abc"): reservation charged, recorded as malformed (not missing), incident, blocked',
+            st['state'] == 'blocked' and se and se[0].get('telemetry') == 'malformed' and se[0]['charged'] == {E: 90}
+            and t.get('incidents'), se[:1])
+    st = res['s18-missing']
+    se = [e for e in ledger(c.root, 's18-missing').entries() if e.get('kind') == 'settle']
+    c.check('missing telemetry: the reservation is charged and recorded explicitly as missing; no incident; complete',
+            st['state'] == 'complete' and se and se[0].get('telemetry') == 'missing' and se[0]['charged'] == {E: 90},
+            se[:1])
+    st = res['s18-corrupt']
+    chk = c.cli('budget', 'check', 's18-corrupt', check=False)
+    c.check('corrupted ledger: the next reservation fails closed (integrity), the ledger is never repaired',
+            st['state'] == 'failed' and st['stateReason'].startswith('integrity') and chk.returncode == 4 and
+            open(lp, 'rb').read() == corrupt_bytes, f'{st["stateReason"]}; check exit {chk.returncode}')
+    # concurrent contention through the CLI: 6 processes, 30 each, cap 100 → exactly 3 admitted
+    cid = 's18-contention'
+    c.init(cid, [adapter(cid), gate()], budget=caps(100))
+    env = dict(os.environ, **c.env)
+    procs = [subprocess.Popen([PY, '-I', '-B', CAMPAIGN, '--root', c.root, 'budget', 'reserve', cid, '--job', f'race-{i}',
+                               '--amount', f'{E}=30'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
+             for i in range(6)]
+    codes = sorted(p.wait(timeout=60) for p in procs)
+    for p in procs:
+        p.stdout.close()
+        p.stderr.close()
+    t = ledger(c.root, cid).totals()
+    c.check('concurrent contention: 6 CLI reservations of 30 against cap 100 → exactly 3 admitted, 3 refused',
+            codes == [0, 0, 0, 3, 3, 3] and t['committed'].get(E) == 90, f'exits {codes}; {t["committed"]}')
+    # supervisor-level stage reservation settled from the worker's usage report
+    for cid, usage, want in (('s18-stage-ok', [f'{E}=80'], 'complete'), ('s18-stage-over', [f'{E}=150'], 'blocked'),
+                             ('s18-stage-bad', [f'{E}=abc'], 'blocked'), ('s18-stage-none', [], 'complete')):
+        args = ['--jobs', 2, '--job-seconds', 0.2, '--output', f'out/{cid}.json']
+        for u in usage:
+            args += ['--usage', u]
+        c.init(cid, [{'id': 'work', 'command': c.worker(*args), 'budget': {'reserve': {E: 100}}, 'resources': MEM,
+                      'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 60}},
+                     {'id': 'next', 'command': c.worker('--jobs', 1, '--output', f'out/{cid}-n.json'),
+                      'resources': MEM}, gate()], budget=caps(1000))
+        c.cli('start', cid)
+        s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+        se = [e for e in ledger(c.root, cid).entries() if e.get('kind') == 'settle']
+        c.check(f'{cid}: stage reservation settled from the usage report → {want}',
+                s['state'] == want and se and (want == 'complete' or not s['stages']['next']['attempts']),
+                f'{s["stateReason"]}; {se[:1]}')
+
+
+def s19_unsupervised(c):
+    """F3: the first heartbeat, ownership-verified safe stops, pending cleanup across interruptions, critical state."""
+    c.watchdog()
+    # (a) a supervisor that never writes its first heartbeat
+    cid = 's19-no-first-heartbeat'
+    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 6, '--job-seconds', 1, '--output', 'out/a.json'),
+                  'resources': MEM}, gate()])
+    t0 = time.time()
+    c.cli('start', cid, env={'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS': '300'})
+    ev1 = c.wait_event(cid, 'heartbeat-missing-initial', 45)
+    ev2 = c.wait_event(cid, 'watchdog-hung-supervisor', 60)
+    s = c.wait_state(cid, 'complete', 120)
+    c.check('no first heartbeat: investigated after the stale threshold (8 s), never treated as healthy',
+            8 <= ts_of(ev1['t']) - t0 <= 8 + WD_INTERVAL + 25, round(ts_of(ev1['t']) - t0, 1))
+    c.check('no first heartbeat: the supervisor restarted after the restart threshold (16 s), campaign completed',
+            ts_of(ev2['t']) - t0 >= 16 and 'initial' in ev2.get('why', '') and s['state'] == 'complete' and
+            s['counters'].get('supervisorStarts') == 2, ev2)
+    # (b) a legitimately slow start (4 s < stale 8 s) is not disturbed
+    cid = 's19-slow-start'
+    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 4, '--job-seconds', 1, '--output', 'out/b.json'),
+                  'resources': MEM}, gate()])
+    c.cli('start', cid, env={'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS': '4'})
+    s = c.wait_state(cid, 'complete', 90)
+    c.check('legitimate startup (first heartbeat after 4 s): no investigation, no restart',
+            not c.events(cid, 'heartbeat-missing-initial') and not c.events(cid, 'watchdog-hung-supervisor') and
+            s['counters'].get('supervisorStarts') == 1, s['counters'])
+    # (c) restart allowance exhausted while an owned worker runs and ignores STOP_REQUESTED; the cleanup survives a
+    #     watchdog interruption in its grace period
+    cid = 's19-exhausted'
+    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 300, '--job-seconds', 1, '--output', 'out/c.json',
+                                                    '--ignore-stop', '--reserve', 'requestedEvaluations=1'),
+                  'exitCodes': {'3': 'budget'}, 'resources': MEM, 'timeouts': {'stallSeconds': 60}}, gate()],
+           monitor={**FAST, 'supervisorRestartLimit': 1, 'safeStopGraceSeconds': 6},
+           budget={'caps': {'requestedEvaluations': 100000}})
+    c.cli('start', cid)
+    c.wait_event(cid, 'attempt-start')
+    att = c.attempts(cid, 'work')[0]
+    for i in range(2):
+        c.wait(lambda: c.sup_pid(cid) not in (None, '0'), 30, 'supervisor running')
+        time.sleep(1)
+        S.kill(Store(c.root, cid).supervisor_unit(), 'SIGKILL', 'all')
+        if i == 0:
+            c.wait(lambda: len(c.events(cid, 'watchdog-restart')) >= 1, 30, 'restart 1')
+    c.wait_event(cid, 'watchdog-escalation', 30)
+    req = c.wait_event(cid, 'safe-stop-requested', 30)
+    c.stop_watchdog()  # the cleanup is interrupted in its grace period
+    time.sleep(10)
+    ss = (c.status(cid).get('safeStop') or {})
+    c.check('cleanup state persisted while the watchdog is away (worker untouched meanwhile)',
+            ss.get('phase') in ('grace', 'requested') and S.is_running(S.show(att['unit'])), ss.get('phase'))
+    c.watchdog()
+    done = c.wait_event(cid, 'safe-stop-complete', 90)
+    t = ledger(c.root, cid).totals()
+    c.check('worker ignoring STOP_REQUESTED: after the grace, the exact owned unit is stopped (verified end)',
+            not S.is_running(S.show(att['unit'])) and done.get('method') in ('stop', 'kill') and
+            req.get('ownership', {}).get('ok') is True, done)
+    c.check('pending cleanup resumed after the watchdog interruption: one request, no duplicate actions',
+            len(c.events(cid, 'safe-stop-requested')) == 1 and len(c.events(cid, 'safe-stop-complete')) == 1,
+            [e['kind'] for e in c.events(cid) if e['kind'].startswith('safe-stop')])
+    c.check('after the verified termination the in-flight reservation is charged; nothing left open',
+            not t['open'] and t['spent'].get('requestedEvaluations', 0) >= 1, t['spent'])
+    kinds = [n['kind'] for n in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0] if n.get('state') == 'queued']
+    c.check('safe stop notified locally; campaign failed (needs a human); evidence kept',
+            'blocker' in kinds and c.status(cid)['state'] == 'failed' and
+            os.path.exists(Store(c.root, cid).p('stages', 'work', 'a1', 'output.txt')), kinds)
+    # (d) ownership mismatch: a foreign unit holds the attempt's unit name → never touched, unresolved critical state
+    cid = 's19-foreign-worker'
+    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 60, '--job-seconds', 1, '--output', 'out/d.json'),
+                  'resources': MEM}, gate()])
+    c.cli('start', cid)
+    c.wait_event(cid, 'attempt-start')
+    att = c.attempts(cid, 'work')[0]
+    c.stop_watchdog()
+    S.kill(Store(c.root, cid).supervisor_unit(), 'SIGKILL', 'all')
+    S.stop(att['unit'])
+    S.reset_failed(att['unit'])
+    subprocess.run([S.SYSTEMD_RUN, '--user', f'--unit={att["unit"]}', f'--slice={WORK_SLICE}', '--quiet', '--',
+                    '/usr/bin/sleep', '600'], check=True)
+    c.watchdog()
+    crit = c.wait_event(cid, 'critical-unresolved', 60)
+    time.sleep(2 * WD_INTERVAL)
+    cp = c.cli('resume', cid, '--note', 'acceptance: should be refused', check=False)
+    c.check('ownership mismatch: unresolved critical state, the foreign unit is never stopped or killed',
+            S.is_running(S.show(att['unit'])) and (c.status(cid).get('critical') or {}).get('state') == 'unresolved'
+            and not c.events(cid, 'safe-stop-action'), crit)
+    c.check('while critical: resume refused, campaign failed (no completion, no new work)',
+            cp.returncode == 2 and 'critical' in cp.stderr and c.status(cid)['state'] == 'failed', cp.stderr[-300:])
+    S.stop(att['unit'])
+    res = c.wait_event(cid, 'critical-resolved', 60)
+    c.check('critical state resolved by the watchdog once the foreign unit is gone (owner then decides)',
+            not (c.status(cid).get('critical') or {}).get('state') == 'unresolved' and res, res)
+    # (e) a foreign process occupies the supervisor's unit name and never beats
+    cid = 's19-foreign-supervisor'
+    c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 2, '--output', 'out/e.json'), 'resources': MEM}, gate()])
+    Store(c.root, cid).update(lambda x: x.update({'state': 'running', 'stateReason': 'acceptance: simulated active',
+                                                  'stateAt': utcnow()}))
+    sup = Store(c.root, cid).supervisor_unit()
+    subprocess.run([S.SYSTEMD_RUN, '--user', f'--unit={sup}', f'--slice={CTL_SLICE}', '--quiet', '--',
+                    '/usr/bin/sleep', '600'], check=True)
+    crit = c.wait_event(cid, 'critical-unresolved', 60)
+    c.check('no heartbeat from an unrecognized supervisor unit: investigated, never stopped (unverified ownership)',
+            S.is_running(S.show(sup)) and c.events(cid, 'heartbeat-missing-initial') and
+            c.status(cid)['state'] == 'failed', crit)
+    S.stop(sup)
+    c.wait_event(cid, 'critical-resolved', 60)
+
+
+class _Sink2(http.server.BaseHTTPRequestHandler):
+    # OPS01A amendment A3: each scenario uses its own subclass (_sink_class), so concurrently running scenarios (s20,
+    # s21) never share `received` or `delay`; the class attributes below are only the defaults
+    received = []
+    delay = 0
+
+    def do_POST(self):  # noqa: N802
+        n = int(self.headers.get('Content-Length', 0))
+        body = self.rfile.read(n).decode()
+        if type(self).delay:
+            time.sleep(type(self).delay)
+        type(self).received.append({'t': utcnow(), 'path': self.path, 'title': self.headers.get('Title'),
+                                'event': self.headers.get('X-Event-Id'), 'body': body})
+        try:
+            self.send_response(200)
+            self.end_headers()
+        except OSError:
+            pass
+
+    def log_message(self, *a):
+        pass
+
+
+def _sink_class(delay):
+    return type('_Sink2Scenario', (_Sink2,), {'received': [], 'delay': delay})
+
+
+def _notify_cfg(c, sinks, pass_s):
+    cfg = os.path.join(c.base, 'notify.json')
+    with open(cfg, 'w') as f:
+        json.dump({'deliveryPassSeconds': pass_s, 'sinks': sinks}, f)
+    os.chmod(cfg, 0o600)
+    c.env['MT_CAMPAIGN_NOTIFY_CONFIG'] = cfg
+
+
+def s20_notify_terminal(c):
+    """F4: notifications queued at or after the terminal state are delivered later, bounded, once, or finally failed."""
+    late, dead = free_port(), free_port()
+    _notify_cfg(c, [{'name': 'late', 'type': 'ntfy', 'url': f'http://127.0.0.1:{late}/late', 'attempts': 12,
+                     'backoffScale': 0.02, 'timeoutSeconds': 1},
+                    {'name': 'dead', 'type': 'ntfy', 'url': f'http://127.0.0.1:{dead}/dead', 'attempts': 3,
+                     'backoffScale': 0.02, 'timeoutSeconds': 1}], 3)
+    Sink = _sink_class(0)
+    srv = None
+    try:
+        c.watchdog()
+        c.init('s20-complete', [{'id': 'work', 'command': c.worker('--jobs', 2, '--output', 'out/a.json'),
+                                 'resources': MEM}, gate()])
+        c.init('s20-critical', [{'id': 'work', 'command': c.worker('--jobs', 2, '--output', 'out/b.json', '--fail',
+                                                                   '1:1:exit=1'), 'resources': MEM}, gate()])
+        for cid in ('s20-complete', 's20-critical'):
+            c.cli('start', cid)
+        sc = c.wait_state('s20-complete', 'complete', 90)
+        sf = c.wait_state('s20-critical', 'failed', 90)
+        t_end = max(ts_of(sc['stateAt']), ts_of(sf['stateAt']))
+        time.sleep(4)
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', late), Sink)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        t_up = time.time()
+
+        # OPS01A amendment A5: a received message is identified by its X-Event-Id (the stable id of the queued
+        # notification of that kind), not by a title substring: the ntfy Title header is ASCII (non-ASCII → '?')
+        def got(cid, kind):
+            want = {r['id'] for r in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]
+                    if r.get('kind') == kind and r.get('state') == 'queued'}
+            return [r for r in Sink.received if r['path'] == '/late' and r['event'] in want]
+        c.wait(lambda: got('s20-complete', 'delivery-complete') and got('s20-critical', 'blocker'), 90,
+               'late delivery of completion and failure')
+
+        def finals():
+            out = {}
+            for cid in ('s20-complete', 's20-critical'):
+                for r in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]:
+                    if r.get('state') == 'delivery-error' and r.get('sink') == 'dead' and r.get('final'):
+                        out.setdefault(cid, []).append(r['kind'])
+            return out
+        f = c.wait(lambda: (lambda x: x if 'delivery-complete' in x.get('s20-complete', []) and 'blocker' in
+                            x.get('s20-critical', []) else None)(finals()), 120, 'final failures on the dead sink')
+        time.sleep(3 * WD_INTERVAL)  # more passes: nothing is sent twice
+        ids = [r['event'] for r in Sink.received]
+        c.check('endpoint down at the finish, up afterwards: completion and critical failure delivered after the end',
+                all(ts_of(r['t']) >= t_up for r in got('s20-complete', 'delivery-complete') +
+                    got('s20-critical', 'blocker')) and t_up > t_end,
+                [(r['title'], r['t']) for r in Sink.received])
+        c.check('repeated passes deliver each logical notification once (stable event ids, no duplicates)',
+                len(ids) == len(set(ids)) and len(ids) >= 4, ids)
+        tries = {}
+        for cid in ('s20-complete', 's20-critical'):
+            for r in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]:
+                if r.get('state') == 'delivery-error' and r.get('sink') == 'dead':
+                    tries[(cid, r['id'])] = tries.get((cid, r['id']), 0) + 1
+        c.check('permanently unavailable endpoint: bounded tries (3) then a recorded final failure, outbox emptied',
+                f and all(v == 3 for v in tries.values()) and
+                not any(os.listdir(Store(c.root, x).p('outbox')) for x in ('s20-complete', 's20-critical')), tries)
+        c.check('terminal campaigns stay terminal: delivery never changed a state', c.status('s20-complete')['state'] ==
+                'complete' and c.status('s20-critical')['state'] == 'failed')
+        c.metrics['lateSinkMessages'] = [{k: r[k] for k in ('t', 'title', 'event')} for r in Sink.received]
+    finally:
+        if srv:
+            srv.shutdown()
+            srv.server_close()
+
+
+def s21_notify_slow(c):
+    """F4: a slow endpoint never delays heartbeats or watchdog recovery (delivery is bounded and off the monitor path)."""
+    Sink = _sink_class(30)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Sink)
+    srv.daemon_threads = True
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        _notify_cfg(c, [{'name': 'slow', 'type': 'ntfy', 'url': f'http://127.0.0.1:{srv.server_address[1]}/slow',
+                         'attempts': 3, 'backoffScale': 0.01, 'timeoutSeconds': 1.5}], 2)
+        c.watchdog()
+        cid = 's21-slow-sink'
+        c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 30, '--job-seconds', 1, '--output', 'out/s.json'),
+                      'resources': MEM, 'timeouts': {'stallSeconds': 60}}, gate()])
+        c.cli('start', cid)
+        st = Store(c.root, cid)
+        beats, t_end = [], time.time() + 20
+        while time.time() < t_end:
+            hb = read_json(st.p('heartbeat.json'))
+            if hb and (not beats or beats[-1] != hb['t']):
+                beats.append(hb['t'])
+            time.sleep(0.25)
+        gaps = [round(ts_of(b) - ts_of(a), 1) for a, b in zip(beats, beats[1:])]
+        c.metrics['heartbeatGapsSeconds'] = gaps
+        c.check('heartbeats keep their cadence (≤ 2 s + one 1 s poll + 1 s) while every delivery times out',
+                gaps and max(gaps) <= 4.5, gaps)
+        t_kill = time.time()
+        S.kill(st.supervisor_unit(), 'SIGKILL', 'all')
+        ev = c.wait_event(cid, 'watchdog-restart', 40)
+        lat = ts_of(ev['t']) - t_kill
+        c.metrics['restartLatencySeconds'] = round(lat, 2)
+        c.check('watchdog recovery not delayed by delivery (restart ≤ interval 5 s + delivery bound 2 s + 3 s)',
+                lat <= WD_INTERVAL + 2 + 3, f'{lat:.2f} s')
+        s = c.wait_state(cid, 'complete', 120)
+        errs = [r for r in read_jsonl(st.p('notifications.jsonl'))[0] if r.get('state') == 'delivery-error']
+        c.check('slow endpoint: bounded per-request timeouts recorded as delivery errors; campaign complete',
+                s['state'] == 'complete' and errs and any('timed out' in (r.get('detail') or '') for r in errs),
+                len(errs))
+    finally:
+        Sink.delay = 0
+        srv.shutdown()
+        srv.server_close()
+
+
+def s22_progress(c):
+    """F5: only monotonic milestones are progress; CPU, logs and repeated or decreasing values are not."""
+    c.watchdog()
+    contract = {'progress': {'milestoneSeconds': 6, 'startupSeconds': 6, 'maxPhaseSeconds': 20},
+                'timeouts': {'stallSeconds': 60, 'maxSeconds': 40}, 'retry': {'max': 0}}
+    cases = {'s22-spin': ['--fail', '1:2:spin'], 's22-spam': ['--fail', '1:2:spam'],
+             's22-repeat': ['--fail', '1:2:repeat'], 's22-regress': ['--fail', '1:2:regress'],
+             's22-quiet-phase': ['--quiet-phase', '2:15'], 's22-healthy': []}
+    for cid, extra in cases.items():
+        c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 5, '--job-seconds', 0.5, '--output', f'out/{cid}.json',
+                                                        *extra), 'resources': MEM, **contract}, gate()])
+        c.cli('start', cid)
+    res = {cid: c.wait_state(cid, ('complete', 'failed', 'blocked'), 90) for cid in cases}
+    for cid in ('s22-spin', 's22-spam', 's22-repeat', 's22-regress'):
+        s = res[cid]
+        a = s['stages']['work']['attempts']
+        dl = c.events(cid, 'progress-deadline')
+        lag = None
+        if dl and a:
+            lag = round(ts_of(dl[0]['t']) - ts_of(dl[0].get('lastMilestoneAt') or a[0]['startedAt']), 1)
+        c.check(f'{cid[4:]}: stopped by the 6 s milestone deadline (CPU/log activity is not progress)',
+                dl and a and a[0]['outcome']['class'] == 'stall' and lag is not None and 6 <= lag <= 6 + 4,
+                f'lag {lag}; {a[0]["outcome"] if a else None}')
+        if cid in ('s22-repeat', 's22-regress'):
+            c.check(f'{cid[4:]}: repeated/decreasing progress values recorded as non-monotonic, never as progress',
+                    c.events(cid, 'progress-nonmonotonic'), len(c.events(cid, 'progress-nonmonotonic')))
+    for cid in ('s22-quiet-phase', 's22-healthy'):
+        s = res[cid]
+        c.check(f'{cid[4:]}: completes in one attempt, never stopped',
+                s['state'] == 'complete' and len(s['stages']['work']['attempts']) == 1 and
+                not c.events(cid, 'progress-deadline') and not c.events(cid, 'stall-detected'), s['stateReason'])
+    c.check('quiet bounded phase declared and honoured (15 s ≤ maxPhaseSeconds 20, above the 6 s milestone deadline)',
+            c.events('s22-quiet-phase', 'phase-declared'))
+
+
+def s23_disk(c):
+    """F6: the 100/120 GiB reserve at stage and job/batch boundaries and during a stage (injected free-space metric)."""
+    disk = os.path.join(c.base, 'disk.json')
+
+    def setdisk(gib):
+        tmp = disk + '.tmp'
+        with open(tmp, 'w') as f:
+            json.dump({'availableBytes': int(gib * 2 ** 30), 'note': 'OPS01A test metric (no real filesystem change)'},
+                      f)
+        os.replace(tmp, disk)
+    setdisk(150)
+    c.env['MT_CAMPAIGN_TEST_DISK_FILE'] = disk
+    c.watchdog()
+    # (a) warning band
+    setdisk(110)
+    cid = 's23-warning'
+    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 3, '--output', 'out/w.json', '--disk-admit-peak-gib', 1),
+                  'resources': MEM, 'exitCodes': {'77': 'resource'}}, gate()])
+    c.cli('start', cid)
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    nk = [n for n in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0] if n.get('kind') == 'resource-warning']
+    c.check('110 GiB (< 120 warning, > 100 reserve): warning notified, work continues to completion',
+            s['state'] == 'complete' and nk, s['stateReason'])
+    # (b) start refused below the reserve
+    setdisk(90)
+    cid = 's23-start-refused'
+    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 1, '--output', 'out/r.json'), 'resources': MEM}, gate()])
+    cp = c.cli('start', cid, check=False)
+    c.check('90 GiB: preflight refuses the start (nothing launched)', cp.returncode == 2 and 'ERROR  disk' in cp.stdout,
+            cp.stdout[-300:])
+    # (c) a later stage whose declared peak would cut into the reserve is not admitted
+    # OPS01A amendment A4: the preflight at `start` refuses a declared peak that does not fit at that moment (1.0.0
+    # behaviour, kept), so the space shrinks to 125 GiB while stage a runs; stage b's own admission must then refuse it
+    setdisk(150)
+    cid = 's23-stage-refused'
+    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 4, '--job-seconds', 1, '--output', 'out/a.json'),
+                  'resources': MEM},
+                 {'id': 'b', 'command': c.worker('--jobs', 2, '--output', 'out/b.json'),
+                  'resources': {**MEM, 'diskPeakGiB': 30}}, gate()])
+    c.cli('start', cid)
+    c.wait_event(cid, 'attempt-start')
+    setdisk(125)
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    c.check('stage admission: 125 GiB − declared peak 30 GiB < reserve → blocked before stage b, a completed',
+            s['state'] == 'blocked' and s['stages']['a']['state'] == 'complete' and not s['stages']['b']['attempts']
+            and 'disk' in s['stateReason'], s['stateReason'])
+    # (d) runtime breach during a long stage: safe stop at the next job boundary, checkpoint preserved, resumable
+    setdisk(150)
+    cid = 's23-runtime'
+    wa = ['--jobs', 30, '--job-seconds', 1, '--output', 'out/long.json', '--disk-admit-peak-gib', 1]
+    c.init(cid, [{'id': 'long', 'command': c.worker(*wa), **cont(c, wa), 'resources': MEM,
+                  'exitCodes': {'77': 'resource'}},
+                 {'id': 'post', 'command': c.worker('--jobs', 1, '--output', 'out/p.json'), 'resources': MEM}, gate()],
+           monitor={**FAST, 'safeStopGraceSeconds': 6})
+    c.cli('start', cid)
+    c.wait(lambda: ((c.attempts(cid, 'long') or [{}])[-1].get('progress') or {}).get('done', 0) >= 3, 60, '3 jobs')
+    setdisk(95)
+    t_b = time.time()
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    a = s['stages']['long']['attempts']
+    ck = Store(c.root, cid).checkpoint_dir('long')
+    files = sorted(os.listdir(ck)) if os.path.isdir(ck) else []
+    log1 = open(Store(c.root, cid).p('stages', 'long', 'a1', 'output.txt')).read()
+    started_after = [ln for ln in log1.splitlines() if ln.startswith('job ') and ' done in ' in ln]
+    c.check('runtime breach (95 GiB): attempt stopped at a safe point, classified resource, campaign blocked',
+            s['state'] == 'blocked' and a and a[0]['outcome']['class'] == 'resource' and
+            a[0]['outcome'].get('code') in (76, 77) and c.events(cid, 'disk-stop') and
+            ts_of(a[0]['endedAt']) - t_b <= 3 + 2 + 6, f'{a[0]["outcome"] if a else None}')
+    done_at_end = (a[0].get('progress') or {}).get('done', 0)
+    c.check('no further job or stage after the breach; checkpoint preserved (one verified record per finished job)',
+            not s['stages']['post']['attempts'] and len(files) == done_at_end == len(started_after) and
+            done_at_end <= 30, f'{len(files)} files, done {done_at_end}')
+    setdisk(150)
+    c.cli('resume', cid, '--note', 'acceptance: owner freed space (test metric back to 150 GiB)')
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    a = s['stages']['long']['attempts']
+    log2 = open(Store(c.root, cid).p('stages', 'long', f'a{len(a)}', 'output.txt')).read()
+    c.check('after the owner resume the verified checkpoint is continued (no recomputation) and the campaign completes',
+            s['state'] == 'complete' and a[-1]['resume'] is True and 'job 0 done' not in log2, s['stateReason'])
+    # (e) a worker that ignores the stop request is escalated by the supervisor after the grace
+    setdisk(150)
+    cid = 's23-escalate'
+    c.init(cid, [{'id': 'long', 'command': c.worker('--jobs', 3, '--slow', 40, '--job-seconds', 0, '--output',
+                                                    'out/e.json', '--ignore-stop'),
+                  'resources': MEM, 'timeouts': {'stallSeconds': 60}}, gate()],
+           monitor={**FAST, 'safeStopGraceSeconds': 4})
+    c.cli('start', cid)
+    c.wait_event(cid, 'attempt-start')
+    time.sleep(3)
+    setdisk(95)
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    a = s['stages']['long']['attempts']
+    c.check('stop ignored: escalated to a controlled stop of the exact unit after the 4 s grace; blocked (resource)',
+            s['state'] == 'blocked' and a[0]['outcome']['class'] == 'resource' and
+            c.events(cid, 'safe-stop-escalated'), a[0]['outcome'])
+    c.note('Free space was injected through MT_CAMPAIGN_TEST_DISK_FILE (test-only); the real filesystem was not filled '
+           'and the production thresholds (reserve 100 GiB, warning 120 GiB) were used unchanged.')
+
+
+def s24_handoff(c):
+    """Handoff policy: a ready, verified handoff ZIP is recorded with a pending conversation-delivery marker."""
+    c.watchdog()
+    cid = 's24-handoff'
+    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/a.json'), 'resources': MEM,
+                  'outputs': [{'path': 'out/a.json'}]},
+                 {'id': 'zip', 'command': [PY, '-I', '-B', '-m', 'zipfile', '-c', 'out/handoff.zip', 'out/a.json'],
+                  'resources': MEM, 'outputs': [{'path': 'out/handoff.zip'}]},
+                 {'id': 'gate', 'kind': 'gate', 'gate': 'Gate ACCEPTANCE', 'deliverables': [{'path': 'out/a.json'}],
+                  'handoff': {'path': 'out/handoff.zip', 'kind': 'final'}}])
+    c.cli('start', cid)
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    z = os.path.join(c.work, 'out', 'handoff.zip')
+    term = read_json(Store(c.root, cid).p('terminal.json')) or {}
+    h = term.get('handoff') or {}
+    c.check('gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record',
+            s['state'] == 'complete' and h.get('sha256') == sha256_file(z) and h.get('bytes') == os.path.getsize(z)
+            and h.get('kind') == 'final', h)
+    st = c.cli('handoff', 'status', cid, check=False)
+    c.check('pending conversation-delivery marker: "ready, not yet attached in the conversation"',
+            st.returncode == 0 and 'not yet attached' in st.stdout, st.stdout[-300:])
+    bad = c.cli('handoff', 'mark-delivered', cid, '--sha256', '0' * 64, '--note', 'x', check=False)
+    ok = c.cli('handoff', 'mark-delivered', cid, '--sha256', sha256_file(z), '--note',
+               'acceptance: attached in the conversation (simulated)', check=False)
+    st2 = c.cli('handoff', 'status', cid, check=False)
+    c.check('delivery is recorded only for the verified bytes (wrong hash refused)',
+            bad.returncode == 2 and ok.returncode == 0 and 'attached in the conversation' in st2.stdout,
+            (bad.stderr[-200:], st2.stdout[-200:]))
+    log = read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]
+    c.check('local-only notifications (no sink configured): closed locally, outbox empty, no network',
+            any(r.get('state') == 'closed' for r in log) and not os.listdir(Store(c.root, cid).p('outbox')),
+            len(log))
+
+
 SCENARIOS = [
     ('s01', 'terminal/agent disconnect', '§5.1 disconnect', s01_disconnect),
     ('s02', 'controller (supervisor) killed', '§5.2 controller killed', s02_supervisor_killed),
@@ -1101,6 +1749,16 @@ SCENARIOS = [
     ('s16', 'successful completion', '§5.16 successful completion', s16_success),
     ('p1', 'production-interval demonstration (heartbeat 15 s, watchdog 60 s)', '§5 production-interval demo',
      p1_production_intervals),
+    ('s17', 'checkpoint verification before any continuation', 'OPS01A F2 verified checkpoint recovery', s17_checkpoint),
+    ('s18', 'hard caps at job boundaries; ledger integrity', 'OPS01A F1 budget ledger and caps', s18_budget),
+    ('s19', 'first heartbeat; safe stop of unsupervised workers; ownership', 'OPS01A F3 no unsupervised worker',
+     s19_unsupervised),
+    ('s20', 'terminal notifications: late, failed, deduplicated', 'OPS01A F4 terminal notification retry',
+     s20_notify_terminal),
+    ('s21', 'slow notification endpoint off the monitoring path', 'OPS01A F4 bounded delivery', s21_notify_slow),
+    ('s22', 'meaningful progress milestones', 'OPS01A F5 meaningful progress', s22_progress),
+    ('s23', 'runtime disk reserve at stage, job and run time', 'OPS01A F6 runtime disk reserve', s23_disk),
+    ('s24', 'handoff ZIP marker; local-only notifications', 'OPS01A handoff policy', s24_handoff),
 ]
 
 
@@ -1143,7 +1801,7 @@ def main():
     specs = [s for s in SCENARIOS if not a.only or s[0] in a.only.split(',')]
     head = subprocess.run(['/usr/bin/git', '-C', REPO, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     t0 = utcnow()
-    print(f'[{t0}] OPS01 acceptance {run_id}: {len(specs)} scenario(s), base {base}', flush=True)
+    print(f'[{t0}] OPS01/OPS01A acceptance {run_id}: {len(specs)} scenario(s), base {base}', flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.parallel) as ex:
         results = list(ex.map(lambda s: run_one(s, base, evidence), specs))
     for sl in (WORK_SLICE, CTL_SLICE, f'{PREFIX}bigwork.slice'):

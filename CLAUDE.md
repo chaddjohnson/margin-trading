@@ -88,6 +88,15 @@
 - An assignment is complete only at its gate, with every deliverable verified, delivery evidence (push verified by
   `ls-remote`) and no unit left running.
 
+## Handoff delivery: a downloadable ZIP in the conversation (MANDATORY — CAMPAIGN_OPERATIONS.md §16)
+
+> Every assignment — final, partial or blocked, campaign or not — ends with one verified handoff ZIP attached in the
+> conversation as a directly downloadable file, with its SHA-256 confirmed after attachment. A repository path, commit
+> or link is not a substitute. Rules: [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md) §16.
+
+- A detached campaign only marks its ZIP "ready, not yet attached in the conversation"; the agent attaches it and
+  records it with `campaign.py handoff mark-delivered`. Task ZIPs stay on task branches, never merged into `main`.
+
 ## Optimization research — read the standard first (mandatory)
 
 - Before any new optimization study, or any material continuation of one (a new search, lane, budget, cutoff, validation or selectable candidate), read in full `docs/research/OPTIMIZATION_STANDARD.md` (its current version is registered in `docs/research/optimization-standard.versions.json`) and the study's own `PROTOCOL.md` and `AMENDMENTS.md`. This applies to bounded diagnostics of frozen selections too (scope `diagnostic`).

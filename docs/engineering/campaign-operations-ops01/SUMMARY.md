@@ -50,7 +50,13 @@ market data, no sealed evidence touched.
 
 ## Integration
 
-*Pending: recorded in the delivery commit (merge into `main`, research-branch integration, installed watchdog).*
+| Item | State (verified) |
+|---|---|
+| `engineering/campaign-operations` | the OPS01 work, commit `4b28034d`; then fast-forwarded to `main` for the delivery commits (pushed; `git ls-remote` equal) |
+| `main` | `--no-ff` merge `eff9eb95` of `4b28034d` into `256b8d3f`; policy merge gate 11/11 on the merge; pushed; `git ls-remote` equal. Main is unprotected, with no rulesets and no CI workflows, so a local merge plus push is the normal workflow (nothing bypassed). The delivery commits that follow it are fast-forwarded onto `main` (see `WORK_RECOVERY.md` for the final refs) |
+| `research/multi-security-d1-pool` | `main` merged as `fcc719e0` (clean; no file under `research/`, `src/`, `config/` or `package.json` changed; seals, SD04 checksums and code digest verified); MSD1 `ROADMAP.md` (Gate D3 decisions, OPS01 row, SD05/A05A rows) and `RESEARCH_RECOVERY.md` updated in `f84eec5e`; pushed; `git ls-remote` equal |
+| Production watchdog | installed and enabled (`mt-campaign-watchdog.timer`, snapshot `2ea226df…`, default root); two scheduled passes succeeded (`VERIFY.md` §10) |
+| SD05 / A05 | **not started**; direction recorded only |
 
 ## Documents
 
