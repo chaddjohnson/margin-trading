@@ -12,6 +12,14 @@ supervisor runs it at attempt boundaries (MT_VERIFY_PHASE=resume before a contin
 stage); the worker runs the same check itself before it reuses anything (MT_RESUME=1). A checkpoint is reused only if
 it verifies; anything else fails closed (exit 70 in the worker, exit 1 in the verifier).
 
+Policy 2.1.0 (OPS01B B4): each job runs reserve → work (timed with time.monotonic(), never clipped to the reservation)
+→ checkpoint record (bound to that job's reservation) → settle → progress. The verifier binds the checkpoint to the
+ledger both ways: every record's reservation is that job's own and is closed in the ledger (a settlement whose charge
+matches the record, or a conservative reconcile in full); every reservation of this stage's jobs that the ledger
+settled as complete has its record (a lost tail is never silently re-run); no job is completed twice; and the record
+count reaches the campaign's high-water mark MT_CHECKPOINT_EXPECT_DONE when the supervisor gives one. Its JSON result
+line reports "done" (the verified count), as the supervisor's 2.1.0 contract requires.
+
 Failures are injected only when asked, and only into this synthetic process:
   --fail ATTEMPTS:JOB:MODE   on the listed attempts (1 or 1,2 or *), at job JOB, MODE is one of
         exit=<code>          exit with that code              kill       SIGKILL itself (unrequested signal)
@@ -19,13 +27,17 @@ Failures are injected only when asked, and only into this synthetic process:
         corrupt-identity | corrupt-hash | corrupt-missing | corrupt-duplicate | corrupt-config | corrupt-counters
                              damage job 1's checkpoint in that way, then SIGKILL (the next attempt must not resume)
         corrupt-wipe         remove the whole checkpoint after reporting it, then SIGKILL
+        kill-after-reserve   reserve job JOB's budget, then SIGKILL (interrupted: no record, reservation open)
+        kill-after-record    reserve, work and write job JOB's record, then SIGKILL before its settlement
         spin                 burn CPU forever, no log, no progress           spam   log lines forever, no progress
         repeat               the same progress value forever                 regress  decreasing progress values forever
   --slow SECONDS             a genuinely slow job: progress lines keep coming every few seconds
   --busy SECONDS             a quiet job that only burns CPU (no log, no progress)
   --quiet-phase JOB:SECONDS  declare a bounded quiet phase (kind "phase", expectSeconds) and stay silent that long
-  --disk-admit-peak-gib X    before each job ask `campaign.py helper disk-admit --peak-gib X` (exit 77 → stop)
-  --ignore-stop              ignore STOP_REQUESTED and disk refusals (escalation tests)   --ignore-term  ignore SIGTERM
+  --disk-admit-peak-gib X    before each job ask `campaign.py helper disk-admit --peak-gib X`: 77 → stop at a safe point
+                             (77); any other nonzero result (invalid input, a helper error) → stop as integrity (70)
+  --ignore-stop              ignore STOP_REQUESTED and disk REFUSALS (77) only (escalation tests); invalid input and
+                             helper errors still stop the worker      --ignore-term  ignore SIGTERM
   --usage COUNTER=VALUE      report a usage record at the end (stage-level reservations; VALUE kept raw if not numeric)
 Exit codes: 0 done · 3 budget refused · 70 checkpoint/ledger integrity · 76 stopped at a safe point (STOP_REQUESTED) ·
 77 disk admission refused at a safe point.
@@ -121,6 +133,16 @@ def config_hash(a):
                                      'reserve': sorted(a.reserve or [])}).encode()).hexdigest()
 
 
+def same_amounts(x, y):
+    """Two amount dicts are the same charge (numerically equal per counter, same counters)."""
+    if not isinstance(x, dict) or not isinstance(y, dict) or set(x) != set(y):
+        return x == y
+    try:
+        return all(float(x[k]) == float(y[k]) for k in x)
+    except (TypeError, ValueError):
+        return False
+
+
 def make_record(cid, stage, job, cfg, h, rid, charged):
     rec = {'format': FORMAT, 'campaign': cid, 'stage': stage, 'job': job, 'config': cfg, 'hash': h,
            'reservation': rid, 'charged': charged}
@@ -195,22 +217,49 @@ def verify(ckpt, a, phase):
             problems.append(f'missing work: job(s) {gaps} absent while job {k - 1} is checkpointed')
         if k > a.jobs:
             problems.append(f'{k} jobs checkpointed, the stage has {a.jobs}')
-    if a.reserve and recs:
+    expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
+    if expect and expect.strip().isdigit() and len(recs) < int(expect):
+        problems.append(f'{len(recs)} job(s) checkpointed, the campaign recorded {int(expect)}: a lost checkpoint tail '
+                        'is never resumed')
+    if a.reserve:
         try:
             ents = budget().entries()
-            settled = {e['id']: e for e in ents if e.get('kind') in ('settle', 'reconcile')}
+            closed = {e['id']: e for e in ents if e.get('kind') in ('settle', 'reconcile')}
         except Exception as e:  # a corrupt ledger is itself a verification failure
             problems.append(f'budget ledger unreadable: {type(e).__name__}: {e}')
-            settled = None
-        if settled is not None:
+            closed = None
+        if closed is not None:
+            prefix = f'{stage}-job-'
+            bound = {}
             for j, rec in sorted(recs.items()):
-                s = settled.get(rec.get('reservation'))
+                rid = rec.get('reservation')
+                s = closed.get(rid)
+                if rid in bound:
+                    problems.append(f'job {j}: its record names reservation {rid}, already bound to job {bound[rid]} '
+                                    '(inconsistent record)')
+                    continue
+                bound[rid] = j
                 if s is None:
-                    problems.append(f'job {j}: its reservation {rec.get("reservation")} is not settled in the ledger '
+                    problems.append(f'job {j}: its reservation {rid} is not settled in the ledger '
                                     '(inconsistent counters)')
-                elif canonical(s.get('charged')) != canonical(rec.get('charged')):
+                elif s.get('job') != f'{prefix}{j}':
+                    problems.append(f'job {j}: its record is bound to reservation {rid} of {s.get("job")!r}, not '
+                                    f'{prefix}{j} (inconsistent record)')
+                elif s.get('kind') == 'settle' and not same_amounts(s.get('charged'), rec.get('charged')):
                     problems.append(f'job {j}: checkpoint charge {rec.get("charged")} ≠ ledger charge '
                                     f'{s.get("charged")} (inconsistent counters)')
+            completed = {}
+            for e in ents:
+                if e.get('kind') == 'settle' and e.get('outcome') == 'complete' and \
+                        str(e.get('job', '')).startswith(prefix):
+                    completed.setdefault(e['job'], []).append(e['id'])
+            for job, rids in sorted(completed.items()):
+                if len(rids) > 1:
+                    problems.append(f'{job} completed {len(rids)} times in the ledger ({rids}): duplicate work')
+                for rid in rids:
+                    if rid not in bound:
+                        problems.append(f'{job}: the ledger settled reservation {rid} as complete but no checkpoint '
+                                        'record holds it (a lost checkpoint record: never re-run silently)')
     if phase == 'final':
         if len(recs) != a.jobs:
             problems.append(f'final: {len(recs)} of {a.jobs} jobs checkpointed')
@@ -287,7 +336,7 @@ def disk_admit(peak):
     tool, py = os.environ.get('MT_TOOL'), os.environ.get('MT_PYTHON') or sys.executable
     if not tool:
         return 0, 'no MT_TOOL'
-    cp = subprocess.run([py, '-I', '-B', tool, 'helper', 'disk-admit', '--peak-gib', str(peak)], capture_output=True,
+    cp = subprocess.run([py, '-I', '-B', tool, 'helper', 'disk-admit', f'--peak-gib={peak}'], capture_output=True,
                         text=True, timeout=60)
     return cp.returncode, (cp.stdout + cp.stderr).strip()
 
@@ -307,7 +356,7 @@ def main():
     ap.add_argument('--remaining', help='JSON file: the remaining work by shape (for the forecast)')
     ap.add_argument('--verify-checkpoint', action='store_true')
     ap.add_argument('--quiet-phase')
-    ap.add_argument('--disk-admit-peak-gib', type=float)
+    ap.add_argument('--disk-admit-peak-gib')  # passed to the helper as given: the helper validates it (B5)
     ap.add_argument('--ignore-stop', action='store_true')
     ap.add_argument('--ignore-term', action='store_true')
     ap.add_argument('--usage', action='append')
@@ -317,7 +366,8 @@ def main():
     if a.verify_checkpoint:
         phase = os.environ.get('MT_VERIFY_PHASE', 'resume')
         problems, recs = verify(ckpt, a, phase)
-        print(json.dumps({'ok': not problems, 'phase': phase, 'jobs': len(recs), 'problems': problems}))
+        print(json.dumps({'ok': not problems, 'phase': phase, 'jobs': len(recs), 'done': len(recs),
+                          'problems': problems}))
         return 1 if problems else 0
     if a.ignore_term:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
@@ -357,6 +407,10 @@ def main():
             if rc == 77 and not a.ignore_stop:
                 print(f'disk admission refused before job {j}: {out[-300:]}: stopping at a safe point', flush=True)
                 sys.exit(77)
+            if rc not in (0, 77):  # invalid input or a helper error is never a permission to continue
+                print(f'disk admission did not answer before job {j} (exit {rc}): {out[-300:]}: stopping (integrity)',
+                      flush=True)
+                sys.exit(70)
         mode = fails.get(j)
         if mode == 'crash-after-output':
             pass
@@ -374,6 +428,8 @@ def main():
             corrupt(ckpt, mode)
         elif mode in ('spin', 'spam', 'repeat', 'regress'):
             pathology(mode, j)
+        elif mode and mode not in ('kill-after-reserve', 'kill-after-record'):
+            raise SystemExit(f'unknown failure mode {mode}')
         rid = None
         if b:
             tool_modules()
@@ -386,7 +442,10 @@ def main():
             except Exception as e:  # a corrupt or conflicting ledger: integrity
                 print(f'budget ledger error before job {j}: {type(e).__name__}: {e}', flush=True)
                 sys.exit(70)
-        t0 = time.time()
+        if mode == 'kill-after-reserve':
+            print(f'injected: SIGKILL after reserving job {j} ({rid}), before its work', flush=True)
+            os.kill(os.getpid(), signal.SIGKILL)
+        t0 = time.monotonic()  # elapsed time is measured, never derived from the reservation (B7)
         if qp and qp[0] == j:
             # the declaration covers the whole quiet span until the next milestone: the silence, then this job
             progress({'kind': 'phase', 'name': 'quiet merge', 'expectSeconds': qp[1] + a.job_seconds + 1.5})
@@ -403,18 +462,27 @@ def main():
                 x = (x * 1103515245 + 12345) & 0x7FFFFFFF
         time.sleep(a.job_seconds)
         h = work(j, a.rounds)
-        wall = time.time() - t0
-        charged = None
+        wall = time.monotonic() - t0
+        amt = None
+        if b:  # the real elapsed time, even beyond the reservation: the ledger records the overrun (B7)
+            amt = {k: (v if k != 'gpuJobSeconds' else round(wall, 6)) for k, v in reserve.items()}
+        # the record is durable before the settlement: a kill in between leaves a record whose open reservation is
+        # reconciled in full, never a settled job without its record (B4)
+        atomic(os.path.join(ckpt, f'job-{j:04d}.json'),
+               json.dumps(make_record(cid, stage, j, cfg, h, rid, amt)).encode())
+        if mode == 'kill-after-record':
+            print(f'injected: SIGKILL after job {j}\'s record, before its settlement', flush=True)
+            os.kill(os.getpid(), signal.SIGKILL)
         if b:
-            amt = {k: (v if k != 'gpuJobSeconds' else min(v, round(wall, 3))) for k, v in reserve.items()}
             try:
                 e = b.settle(rid, amt, 'complete')
             except Exception as e2:
                 print(f'budget settlement error after job {j}: {type(e2).__name__}: {e2}', flush=True)
                 sys.exit(70)
-            charged = (e.get('charged') if isinstance(e, dict) else None) or amt
-        atomic(os.path.join(ckpt, f'job-{j:04d}.json'),
-               json.dumps(make_record(cid, stage, j, cfg, h, rid, charged)).encode())
+            e = e.get('entry', e) if isinstance(e, dict) and e.get('already') else e
+            if isinstance(e, dict) and e.get('charged') is not None and not same_amounts(e['charged'], amt):
+                print(f'the ledger charged {e["charged"]} for job {j}, its record says {amt}: integrity', flush=True)
+                sys.exit(70)
         results.append(h)
         rec = {'kind': 'job', 'job': j}
         if samples:

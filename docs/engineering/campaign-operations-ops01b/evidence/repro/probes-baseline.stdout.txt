@@ -1,0 +1,14 @@
+Tool efc24c8304ad1f1dcd4baa84ac18b68438c6427b19ccf9fbf04da1d914ea1a78
+F1 contradiction ('ok', '') new reservation 100 accepted {'requestedEvaluations': 100}
+F1 empty ('ok', '') new reservation 100 accepted {'requestedEvaluations': 100}
+F1 missing ('ok', '') new reservation 100 accepted {'requestedEvaluations': 100}
+F1 duplicate CLI amount 0 ('ok', '') {'requestedEvaluations': 0}
+F6 0 77 disk-admit: REFUSED: 95.00 GiB available (injected test metric) − batch peak 0 B would leave less than the 100 GiB hard reserve on /tmp 
+F6 -10 0 disk-admit: WARN: 95.00 GiB available (injected test metric); 105.00 GiB after the batch peak (reserve 100 GiB, warning 120 GiB) 
+F6 nan 0 disk-admit: OK: 95.00 GiB available (injected test metric); nan B after the batch peak (reserve 100 GiB, warning 120 GiB) 
+F2 missing tail checkpoint, gate result True True
+F2 final verifier (True, '{"ok": true, "phase": "final", "jobs": 6, "problems": []}') spent {'requestedEvaluations': 70} jobs ['work-job-0', 'work-job-1', 'work-job-2', 'work-job-2', 'work-job-3', 'work-job-4', 'work-job-5']
+F3 ambiguous launch failed current None spent {'requestedEvaluations': 0} watchdog idle unit queries 0
+F3 restart limit 5 failed launches 7 state running restart history None critical None last action {'review': 'error: SystemdError: synthetic start failure'}
+F1 isolated gate complete ledger incident remaining {'requestedEvaluations': -20}
+F1 fixture time clipping 0 ['job 0 done in 0.20 s: c0f1975edf7e3afa'] reported {'gpuJobSeconds': 0.05} check ok

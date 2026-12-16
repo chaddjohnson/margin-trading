@@ -27,10 +27,12 @@ Internal (units call these)
   supervise CAMPAIGN · run-attempt --attempt-dir D -- ARGV · watchdog [--root R] · watchdog-transient …
 Stage helpers
   helper progress … · helper seal FILE · helper git-push --repo R --branch B [--remote origin] [--evidence OUT]
-  helper disk-admit --peak-gib X   inside a stage: may the next job/batch start? (0 yes, 77 no: stop at a safe point)
+  helper disk-admit --peak-gib X   inside a stage: may the next job/batch start? (0 yes, 77 no: stop at a safe point;
+                                   2 invalid input — a negative, non-finite or non-numeric peak: stop as an integrity error)
 
-Exit codes: 0 ok · 2 refused or invalid input · 3 budget refused / open incident · 4 ledger integrity · 5 budget conflict
-· 77 disk admission refused.
+Exit codes: 0 ok · 2 refused or invalid input · 3 budget refused / open incident / closed ledger · 4 ledger integrity ·
+5 budget conflict · 77 disk admission refused. JSON input (manifests, ledgers, usage, progress) with a duplicate key is
+invalid (policy 2.1.0).
 """
 import argparse
 import json
@@ -56,7 +58,7 @@ from campaignops import systemd as S  # noqa: E402
 from campaignops import watchdog as W  # noqa: E402
 from campaignops.store import ACTIVE, Store, campaigns, default_root  # noqa: E402
 from campaignops.util import (GiB, age, append_jsonl, atomic_write_bytes, atomic_write_json, boot_id,  # noqa: E402
-                              fmt_bytes, human_age, parse_size, read_jsonl, sha256_file, ts_of, utcnow)
+                              fmt_bytes, human_age, loads_strict, parse_size, read_jsonl, sha256_file, ts_of, utcnow)
 
 EXIT_REFUSED = 2
 EXIT_BUDGET_REFUSED, EXIT_LEDGER, EXIT_CONFLICT, EXIT_DISK = 3, 4, 5, 77
@@ -84,14 +86,24 @@ def refuse_if_critical(st, what):
 
 
 # =========================================================================================== init / preflight ======
-def cmd_init(args):
-    root = os.path.abspath(args.root or default_root())
-    with open(args.manifest) as f:
-        raw = json.load(f)
+def load_manifest_file(path):
+    """A manifest file, strictly: duplicate keys and NaN/Infinity are invalid input (exit 2), then normalized."""
     try:
-        m = M.normalize(raw)
+        with open(path, 'rb') as f:
+            raw = loads_strict(f.read())
+    except OSError as e:
+        die(f'{path}: {e}')
+    except ValueError as e:
+        die(f'{path}: invalid JSON: {e}')
+    try:
+        return M.normalize(raw)
     except M.ManifestError as e:
         die(str(e))
+
+
+def cmd_init(args):
+    root = os.path.abspath(args.root or default_root())
+    m = load_manifest_file(args.manifest)
     st = Store(root, m['campaign'])
     if st.exists():
         if M.manifest_sha256(st.manifest()) == M.manifest_sha256(m):
@@ -114,7 +126,8 @@ def cmd_init(args):
     except (OSError, subprocess.TimeoutExpired):
         pass
     atomic_write_json(st.p('manifest.json'), m, mode=0o444)
-    ident = {'campaign': m['campaign'], 'manifestSha256': M.manifest_sha256(m),
+    B.init_witness(st.dir)  # policy 2.1.0: the ledger is witnessed from birth (before the identity names it)
+    ident = {'campaign': m['campaign'], 'manifestSha256': M.manifest_sha256(m), 'ledgerWitness': 1,
              'manifestSource': os.path.abspath(args.manifest), 'manifestSourceSha256': sha256_file(args.manifest),
              'toolDigest': digest, 'toolDir': tool_dir, 'python': os.path.realpath(sys.executable),
              'pythonVersion': sys.version.split()[0], 'env': {'PATH': os.environ.get('PATH', '/usr/bin:/bin'),
@@ -155,6 +168,10 @@ def preflight(m, root, ident=None):
     slice_max = parse_size(m['units']['sliceMemoryMax'])
     add('OK' if slice_max <= host['totalBytes'] - reserve else 'ERROR', 'work slice MemoryMax',
         f'{m["units"]["sliceMemoryMax"]} vs host {fmt_bytes(host["totalBytes"])} − reserve {fmt_bytes(reserve)}')
+    bad = M.disk_limits_problem(m['resources'])
+    if bad:
+        add('ERROR', 'disk limits', f'invalid input: {bad}')
+        return out
     lvl, d = R.disk_level(m['resources']['diskPath'], m['resources']['diskReserveGiB'], m['resources']['diskWarnGiB'])
     add({'OK': 'OK', 'WARN': 'WARN', 'STOP': 'ERROR'}[lvl], 'disk',
         f'{fmt_bytes(d["availableBytes"])} available on {d["mount"]} (reserve {m["resources"]["diskReserveGiB"]} GiB, '
@@ -190,7 +207,11 @@ def preflight(m, root, ident=None):
             ok = mx <= slice_max and mx <= host['totalBytes'] - reserve
             add('OK' if ok else 'ERROR', f'{sid}: memory' + (f' step {i}' if i else ''),
                 f'MemoryHigh {r["memoryHigh"]} / MemoryMax {r["memoryMax"]} / heap {r.get("heapMiB")} MiB')
-        peak = (res.get('diskPeakGiB') or 0) * GiB
+        bad = M.disk_peak_problem(res.get('diskPeakGiB', 0))
+        if bad:
+            add('ERROR', f'{sid}: disk peak', f'invalid input: {bad}')
+            continue
+        peak = res['diskPeakGiB'] * GiB if res.get('diskPeakGiB') else 0
         if peak:
             ok = d['availableBytes'] - peak >= m['resources']['diskReserveGiB'] * GiB
             add('OK' if ok else 'ERROR', f'{sid}: disk peak', f'{res["diskPeakGiB"]} GiB declared')
@@ -240,11 +261,7 @@ def print_preflight(rows):
 def cmd_preflight(args):
     root = os.path.abspath(args.root or default_root())
     if os.path.isfile(args.target):
-        with open(args.target) as f:
-            try:
-                m = M.normalize(json.load(f))
-            except M.ManifestError as e:
-                die(str(e))
+        m = load_manifest_file(args.target)
         ident = None
     else:
         st = Store(root, args.target)
@@ -670,7 +687,9 @@ def cmd_watchdog_transient(args):
                         **({'MT_CAMPAIGN_NOTIFY_CONFIG': os.environ['MT_CAMPAIGN_NOTIFY_CONFIG']}
                            if os.environ.get('MT_CAMPAIGN_NOTIFY_CONFIG') else {}),
                         **({'MT_CAMPAIGN_TEST_DISK_FILE': os.environ['MT_CAMPAIGN_TEST_DISK_FILE']}
-                           if os.environ.get('MT_CAMPAIGN_TEST_DISK_FILE') else {})},
+                           if os.environ.get('MT_CAMPAIGN_TEST_DISK_FILE') else {}),
+                        **({'MT_CAMPAIGN_TEST_FAULTS': os.environ['MT_CAMPAIGN_TEST_FAULTS']}
+                           if os.environ.get('MT_CAMPAIGN_TEST_FAULTS') else {})},
                    log=os.path.join(root, 'watchdog.log.txt'), description=f'mt-campaign transient watchdog {root}',
                    slice_name=args.slice)
     print(f'started {unit}.timer every {args.interval} s on {root} (snapshot {digest[:16]})')
@@ -721,9 +740,19 @@ def _parse_number(raw):
 
 
 def _amounts(pairs, counters, strict):
-    """--amount counter=value pairs. strict (reserve): any invalid value refuses the request (exit 2). Not strict
-    (settle): an unparsable value is passed through as text, which the ledger records as malformed telemetry."""
-    out = {}
+    """--amount counter=value pairs → (amounts, conflicts). strict (reserve): any invalid value or a counter given twice
+    refuses the request (exit 2, nothing recorded). Not strict (settle): an unparsable value is passed through as text,
+    which the ledger records as malformed telemetry; a counter given more than once is a conflict (all its values are
+    kept: the ledger records malformed telemetry charged at least the largest valid one, and the CLI exits 2)."""
+    out, seen = {}, {}
+    for p in pairs or []:
+        if '=' in p:
+            seen.setdefault(p.split('=', 1)[0], []).append(p.split('=', 1)[1])
+    dups = {k: v for k, v in seen.items() if len(v) > 1}
+    if strict and dups:
+        die('--amount: ' + '; '.join(f'{k} given {len(v)} times ({", ".join(map(repr, v))})' for k, v in dups.items())
+            + ': a counter is stated once (nothing was recorded)')
+    conflicts = {}
     for p in pairs or []:
         if '=' not in p:
             die(f'--amount {p!r}: expected counter=value')
@@ -739,7 +768,9 @@ def _amounts(pairs, counters, strict):
             out[k] = nv
         else:
             out[k] = raw if v is None else v
-    return out
+            if k in dups:
+                conflicts.setdefault(k, []).append(raw if v is None else v)
+    return out, conflicts
 
 
 def cmd_budget(args):
@@ -762,7 +793,7 @@ def cmd_budget(args):
         if args.action == 'reserve':
             if not args.job:
                 die('budget reserve: --job is required')
-            amounts = _amounts(args.amount, b.counters, strict=True)
+            amounts, _c = _amounts(args.amount, b.counters, strict=True)
             if not amounts:
                 die('budget reserve: at least one --amount counter=value')
             rid, _t = b.reserve(args.job, amounts, owner={'stage': stage, 'attempt': attempt})
@@ -771,9 +802,15 @@ def cmd_budget(args):
         if args.action == 'settle':
             if not args.reservation:
                 die('budget settle: --reservation is required')
-            actual = _amounts(args.amount, b.counters, strict=False) if args.amount else None
-            e = b.settle(args.reservation, actual, args.outcome)
+            actual, conflicts = _amounts(args.amount, b.counters, strict=False) if args.amount else (None, {})
+            e = b.settle(args.reservation, actual, args.outcome, conflicts=conflicts or None)
             print(json.dumps(e))
+            if conflicts:
+                print(f'{TOOL}: budget settle: conflicting --amount values ' + '; '.join(
+                    f'{k}: {", ".join(map(str, v))}' for k, v in conflicts.items()) + ' — recorded as malformed '
+                    'telemetry, charged at least the reservation and the largest valid value; an incident is open',
+                    file=sys.stderr)
+                return EXIT_REFUSED
             return 0
         if args.action == 'acknowledge':
             if not args.incident or not args.note:
@@ -837,10 +874,19 @@ def cmd_handoff(args):
         if not args.path or args.kind not in M.HANDOFF_KINDS:
             die(f'handoff register: --path and --kind {"|".join(M.HANDOFF_KINDS)} are required')
         path = os.path.abspath(args.path)
+        bad = SUP.handoff_name_problem(path, args.kind)
+        if bad:
+            die(f'handoff register: {bad}')
         ok, why, n = SUP.verify_zip(path)
         if not ok:
             die(f'handoff register: {path}: {why}')
-        h = {'path': path, 'sha256': sha256_file(path), 'bytes': os.path.getsize(path), 'kind': args.kind,
+        cur = sha256_file(path)
+        for d in read_jsonl(st.p('handoff-deliveries.jsonl'))[0]:
+            if d.get('path') == path and d.get('sha256') != cur:
+                die(f'handoff register refused: {path} was delivered at {d.get("t")} with sha256 {d.get("sha256")}; '
+                    f'it now has {cur}. A delivered handoff is never overwritten: build the next one under a new name '
+                    '(…-partial-handoff-2.zip) and keep the delivered file')
+        h = {'path': path, 'sha256': cur, 'bytes': os.path.getsize(path), 'kind': args.kind,
              'entries': n, 'readyAt': utcnow()}
         SUP.write_handoff_pending(st, h, 'register')
         st.event('handoff-ready', path=h['path'], sha256=h['sha256'], bytes=h['bytes'], handoffKind=h['kind'],
@@ -902,7 +948,12 @@ def cmd_helper(args):
         pf = args.file or os.environ.get('MT_PROGRESS_FILE')
         if not pf:
             die('helper progress: MT_PROGRESS_FILE is not set (run inside a stage) and no --file')
-        rec = json.loads(args.json) if args.json else {}
+        try:
+            rec = loads_strict(args.json) if args.json else {}
+        except ValueError as e:
+            die(f'helper progress --json: invalid JSON ({e}): nothing recorded')
+        if not isinstance(rec, dict):
+            die('helper progress --json: not a JSON object: nothing recorded')
         rec.setdefault('kind', args.kind)
         for k in ('done', 'total', 'unit', 'checkpoint', 'id'):
             v = getattr(args, k)
@@ -928,18 +979,32 @@ def cmd_helper(args):
 def disk_admit(args):
     """Inside a stage, before a job or batch: does free disk minus the batch's peak stay above the campaign's hard
     reserve? 0 yes (a WARN is reported), 77 no — the stage stops at this safe point (nothing is ever deleted)."""
-    from campaignops.util import read_json
+    from campaignops.util import read_json_strict
+
+    def invalid(why):  # bad input is not a resource refusal: exit 2, the stage stops as an integrity error
+        print(f'disk-admit: INVALID INPUT: {why} (nothing admitted; a negative, non-finite or non-numeric peak is never '
+              'read as zero)', flush=True)
+        return EXIT_REFUSED
+    peak_gib, why = M.parse_disk_peak(args.peak_gib)
+    if why:
+        return invalid(f'--peak-gib {args.peak_gib!r}: {why}')
     cdir = args.campaign_dir or os.environ.get('MT_CAMPAIGN_DIR')
-    m = read_json(os.path.join(cdir, 'manifest.json')) if cdir else None
+    try:
+        m = read_json_strict(os.path.join(cdir, 'manifest.json')) if cdir else None
+    except ValueError as e:
+        return invalid(f'manifest: {e}')
     if not m:
         die('helper disk-admit: run inside a stage (MT_CAMPAIGN_DIR) or give --campaign-dir')
     r = m['resources']
+    bad = M.disk_limits_problem(r)
+    if bad:
+        return invalid(f'manifest disk limits: {bad}')
     try:
         lvl, d = R.disk_level(r['diskPath'], r['diskReserveGiB'], r['diskWarnGiB'])
     except OSError as e:
         print(f'disk-admit: REFUSED: free space cannot be measured ({e})', flush=True)
         return EXIT_DISK
-    peak = (args.peak_gib or 0) * GiB
+    peak = peak_gib * GiB
     left = d['availableBytes'] - peak
     tag = ' (injected test metric)' if d.get('injected') else ''
     if left < r['diskReserveGiB'] * GiB:
@@ -1099,8 +1164,13 @@ def main(argv=None):
     h.add_argument('--attempts', type=int, default=4)
     h.add_argument('--evidence')
     h = hs.add_parser('disk-admit')
-    h.add_argument('--peak-gib', type=float, default=0)
+    h.add_argument('--peak-gib', default='0', help='the batch\'s peak in GiB: a finite number ≥ 0 (strictly parsed)')
     h.add_argument('--campaign-dir')
+
+    def disk_admit_usage_error(message):  # argparse errors here are invalid input too (exit 2, never a refusal)
+        print(f'disk-admit: INVALID INPUT: {message}', flush=True)
+        sys.exit(EXIT_REFUSED)
+    h.error = disk_admit_usage_error
     args = ap.parse_args(argv)
     if not hasattr(args, 'root'):
         args.root = None

@@ -15,11 +15,16 @@ class SystemdError(RuntimeError):
     pass
 
 
+class SystemdTimeout(SystemdError):
+    """The client timed out: whether the request took effect is UNKNOWN (policy 2.1.0, OPS01B B2) — never read as a
+    definite failure."""
+
+
 def _run(argv, timeout=60, check=True):
     try:
         cp = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as e:
-        raise SystemdError(f'timeout after {timeout}s: {" ".join(argv)}') from e
+        raise SystemdTimeout(f'timeout after {timeout}s: {" ".join(argv)}') from e
     if check and cp.returncode != 0:
         raise SystemdError(f'{" ".join(argv[:4])}… exit {cp.returncode}: {cp.stderr.strip()[:500]}')
     return cp
@@ -48,9 +53,10 @@ def is_running(props):
     return props.get('ActiveState') in ('active', 'activating', 'reloading', 'deactivating')
 
 
-def launch(unit, argv, *, slice_name=None, properties=None, env=None, cwd=None, log=None, description=None,
-           collect=False):
-    """Start argv as a transient service unit; returns its properties after the start job (InvocationID, MainPID)."""
+def start(unit, argv, *, slice_name=None, properties=None, env=None, cwd=None, log=None, description=None,
+          collect=False):
+    """Start argv as a transient service unit (systemd-run only; no property read). Raises SystemdError for a definite
+    client error and SystemdTimeout when the outcome is unknown."""
     cmd = [SYSTEMD_RUN, '--user', f'--unit={unit}', '--quiet']
     if collect:
         cmd.append('--collect')
@@ -71,6 +77,12 @@ def launch(unit, argv, *, slice_name=None, properties=None, env=None, cwd=None, 
         cmd += ['-E', f'{k}={v}']
     cmd += ['--'] + list(argv)
     _run(cmd, timeout=120)
+
+
+def launch(unit, argv, **kw):
+    """start() then show(): the unit's properties after the start job (InvocationID, MainPID). A failure of either is
+    raised; callers that must tell the two apart (OPS01B B1/B2) call start() and show() themselves."""
+    start(unit, argv, **kw)
     return show(unit)
 
 
