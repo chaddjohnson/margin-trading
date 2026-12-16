@@ -21,3 +21,7 @@ Delivery history (append-only):
   `sha256sum` (expected `f6e60432c274ff6a13db6a9c8ca54ac182dd1ac339fcb325e3d272baf66157c7`). OPS01B ran no campaign, so
   there is no `campaign.py handoff mark-delivered` record; this file is the delivery record.
 - 2026-12-16T18:32:15Z: this record updated and pushed.
+- 2026-12-16T20:17:07Z: at the owner's request ("Make the zip file downloadable here") the same file was **sent again** with
+  SendUserFile from `.cache/handoff/campaign-operations-ops01b-handoff.zip`, this time with the default display (the
+  first send used display "attach"); the tool reported "1 file delivered to user". SHA-256 confirmed after the re-send:
+  `f6e60432c274ff6a13db6a9c8ca54ac182dd1ac339fcb325e3d272baf66157c7`, 2,983,826 bytes (unchanged).
