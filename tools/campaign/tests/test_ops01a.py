@@ -577,7 +577,7 @@ class HandoffPolicyTests(unittest.TestCase):
 
     def test_policy_section_is_authoritative_and_complete(self):
         t = self.read('docs/research/CAMPAIGN_OPERATIONS.md')
-        self.assertIn('Version 2.0.0', t)
+        self.assertIn('Version 2.1.0', t)  # OPS01B amendment A1: the policy's current version (was 'Version 2.0.0')
         self.assertIn('## 16. Handoff delivery', t)
         sec = t.split('## 16. Handoff delivery', 1)[1].split('\n## ', 1)[0]
         for phrase in ('every assignment', 'partial', 'blocked', 'SHA-256', 'fresh extraction',

@@ -26,6 +26,14 @@ Policy 2.0.0 (OPS01A F3, F4):
     fails AND its still-running attempt is brought to a bounded, ownership-verified safe stop (safestop.py); the same
     holds for any non-active campaign that is left with a running attempt and no supervisor. A pending safe stop or
     critical state is driven by every pass, whatever the campaign's state, and resumes after any interruption.
+
+Policy 2.1.0 (OPS01B B1): every supervisor relaunch is recorded in status.watchdog.restartAttempts BEFORE systemd-run
+({id, at, why, state: launching}) and then marked started or failed (with the error). A launch that raises is a failed
+relaunch, never an escaped exception that leaves nothing behind; a `launching` entry a later pass finds is a pass that
+died mid-launch (`interrupted`). Every entry — failed and interrupted included — counts toward
+supervisorRestartLimit within supervisorRestartWindowSeconds, on the dead and the hung path alike, so a launch that
+keeps failing is escalated (campaign failed, blocker notification, ownership-verified safe stop or critical state)
+exactly like a crash loop. The legacy `restarts` list is kept for older readers.
   * Notifications are only queued during the checks; delivery runs once per pass, after watchdog.json is written and
     the pass lock is released, bounded by the configuration's deliveryPassSeconds, across every campaign of the root,
     terminal ones included (notify.deliver_root). A slow or dead sink can never delay a heartbeat check or a restart.
@@ -34,6 +42,7 @@ import os
 import time
 import traceback
 
+from . import faults as FX
 from . import notify as N
 from . import safestop as SS
 from . import systemd as S
@@ -64,23 +73,78 @@ def _notify(store, m, kind, title, message, key, rate_key=''):
             pass
 
 
-def _restart_allowed(store, m, now):
-    """Bounded restarts: at most supervisorRestartLimit within supervisorRestartWindowSeconds (persisted)."""
-    mon = m['monitor']
+def _close_interrupted(store):
+    """A `launching` relaunch entry left behind belongs to a pass that died mid-launch (the root pass lock rules out a
+    concurrent one): it is marked interrupted, and it keeps counting toward the limit."""
     s = store.status() or {}
-    recent = [t for t in (s.get('watchdog') or {}).get('restarts', [])
-              if now - (ts_of(t) or 0) < mon['supervisorRestartWindowSeconds']]
+    tries = (s.get('watchdog') or {}).get('restartAttempts') or []
+    stale = [t.get('id') for t in tries if t.get('state') == 'launching']
+    if not stale:
+        return
+
+    def fn(x):
+        for t in x['watchdog']['restartAttempts']:
+            if t.get('id') in stale and t.get('state') == 'launching':
+                t.update({'state': 'interrupted', 'finishedAt': utcnow(),
+                          'error': 'the watchdog pass that launched it ended before recording the result'})
+    store.update(fn)
+    for i in stale:
+        store.event('watchdog-restart-interrupted', restartId=i)
+
+
+def _restart_allowed(store, m, now):
+    """Bounded relaunches: at most supervisorRestartLimit within supervisorRestartWindowSeconds, counting every
+    persisted relaunch attempt (started, failed, interrupted) and any legacy `restarts` entry not covered by one."""
+    mon = m['monitor']
+    _close_interrupted(store)
+    s = store.status() or {}
+    w = s.get('watchdog') or {}
+    win = mon['supervisorRestartWindowSeconds']
+    tries = [t for t in w.get('restartAttempts') or [] if now - (ts_of(t.get('at')) or 0) < win]
+    covered = {t.get('at') for t in w.get('restartAttempts') or []}
+    legacy = [t for t in w.get('restarts', []) if t not in covered and now - (ts_of(t) or 0) < win]
+    recent = [t.get('at') for t in tries] + legacy
     return len(recent) < mon['supervisorRestartLimit'], recent
 
 
-def _record_restart(store, now, recent, why):
-    def fn(x):
+def _relaunch(store, m, now, why, recent):
+    """Persist the attempt, launch, record the result. Returns (ok, detail); never raises an Exception."""
+    from .supervisor import launch_supervisor  # late import: supervisor imports this package's other modules
+    rid = f'r{int(now * 1000)}-{os.urandom(3).hex()}'
+    entry = {'id': rid, 'at': iso_of(now), 'why': why[:600], 'state': 'launching'}
+
+    def rec(x):
         w = x.setdefault('watchdog', {})
-        w['restarts'] = recent + [iso_of(now)]
-        w['lastRestart'] = {'at': iso_of(now), 'why': why}
+        w['restartAttempts'] = (w.get('restartAttempts') or [])[-49:] + [entry]
         c = x.setdefault('counters', {})
         c['watchdogRestarts'] = c.get('watchdogRestarts', 0) + 1
-    store.update(fn)
+    store.update(rec)
+    if FX.hit('watchdog-after-record', store) == 'exit':
+        os._exit(75)  # test-only: the pass dies after recording, before the launch
+    try:
+        r = launch_supervisor(store, f'watchdog: {why}')
+    except Exception as e:
+        err = f'{type(e).__name__}: {e}'[:600]
+
+        def failed(x):
+            for t in x['watchdog']['restartAttempts']:
+                if t.get('id') == rid:
+                    t.update({'state': 'failed', 'error': err, 'finishedAt': utcnow()})
+        store.update(failed)
+        store.event('watchdog-restart-failed', restartId=rid, why=why, error=err)
+        _notify(store, m, 'blocker', 'supervisor relaunch FAILED', f'{why}; launch error: {err}',
+                key=f'restart-failed-{rid}', rate_key='restart-failed')
+        return False, err
+
+    def started(x):
+        w = x['watchdog']
+        for t in w['restartAttempts']:
+            if t.get('id') == rid:
+                t.update({'state': 'started', 'finishedAt': utcnow(), 'result': r})
+        w['restarts'] = [a for a in recent if isinstance(a, str)] + [iso_of(now)]
+        w['lastRestart'] = {'at': iso_of(now), 'why': why}
+    store.update(started)
+    return True, r
 
 
 def _launch_time(store, s, props, inv, now):
@@ -110,7 +174,9 @@ def _fail(store, reason, cls='unknown'):
 
 
 def _unsupervised(store, m, s, now, launch):
-    """A non-active campaign: is an attempt still running without a supervisor? Bring it to a safe stop."""
+    """A non-active campaign: is an attempt still running without a supervisor? Bring it to a safe stop. An attempt
+    whose launch was never confirmed (starting/uncertain, B2) is included: safestop.request proves its identity from its
+    launch evidence or declares the critical state."""
     cur = s.get('current')
     if not cur or s.get('state') in ('created', 'complete'):
         return 'idle'
@@ -130,7 +196,6 @@ def _unsupervised(store, m, s, now, launch):
 
 def check_campaign(store, now, launch):
     """One campaign; returns a short action string for the pass log."""
-    from .supervisor import launch_supervisor  # late import: supervisor imports this package's other modules
     s = store.status()
     if not s:
         return 'idle'
@@ -156,9 +221,12 @@ def check_campaign(store, now, launch):
               f'{None if hb_age is None else int(hb_age)} s'
         if not ok:
             store.event('watchdog-escalation', why=f'{why}; restart limit {mon["supervisorRestartLimit"]} per '
-                                                   f'{mon["supervisorRestartWindowSeconds"]} s reached')
-            _fail(store, f'unknown: the supervisor keeps dying ({len(recent)} restarts within '
-                         f'{mon["supervisorRestartWindowSeconds"]} s): needs a human; see supervisor.log.txt')
+                                                   f'{mon["supervisorRestartWindowSeconds"]} s reached',
+                        restartAttempts=[t.get('state') for t in (store.status().get('watchdog') or {})
+                                         .get('restartAttempts') or []][-mon['supervisorRestartLimit']:])
+            _fail(store, f'unknown: the supervisor keeps dying or cannot be relaunched ({len(recent)} relaunch '
+                         f'attempts within {mon["supervisorRestartWindowSeconds"]} s): needs a human; see '
+                         'supervisor.log.txt and status.watchdog.restartAttempts')
             store.event('campaign-state', state='failed', reason='supervisor crash loop (watchdog)')
             _notify(store, m, 'blocker', 'FAILED: supervisor crash loop', why, key=f'crashloop-{int(now // 3600)}')
             if launch:  # no worker may outlive its supervision: an ownership-verified safe stop
@@ -167,8 +235,9 @@ def check_campaign(store, now, launch):
         if not launch:
             return 'would-restart'
         store.event('watchdog-restart', why=why, previousResult=props.get('Result'))
-        r = launch_supervisor(store, f'watchdog: {why}')
-        _record_restart(store, now, recent, why)
+        ok, r = _relaunch(store, m, now, why, recent)
+        if not ok:
+            return f'restart-failed ({r})'
         _notify(store, m, 'supervisor-restarted', 'supervisor restarted by the watchdog', why,
                 key=f'restart-{len(recent) + 1}-{int(now)}', rate_key='restart')
         return f'restarted ({r})'
@@ -216,8 +285,9 @@ def check_campaign(store, now, launch):
                         **info)
             S.stop(unit, timeout=120)
             S.reset_failed(unit)
-            r = launch_supervisor(store, f'watchdog: hung supervisor ({what}: {int(hb_age)} s, state {pstate})')
-            _record_restart(store, now, recent, f'hung supervisor ({what})')
+            ok, r = _relaunch(store, m, now, f'hung supervisor ({what}: {int(hb_age)} s, state {pstate})', recent)
+            if not ok:
+                return f'restart-failed-hung ({r})'
             _notify(store, m, 'supervisor-restarted', 'hung supervisor restarted',
                     f'{what}: {int(hb_age)} s, process state {pstate}: unit stopped and restarted (workers '
                     'untouched)', key=f'hung-{int(now)}', rate_key='restart')

@@ -1,8 +1,9 @@
 # Campaign operations policy — supervised long-running work on Apollo
 
-**Version 2.0.0, effective 2026-12-16** (OPS01A reliability hardening and the handoff-delivery policy:
-`docs/engineering/campaign-operations-ops01a/`, the owner's brief in its `brief/OPS01A_BRIEF.md`; version 1.0.0 of
-2026-12-15 was adopted by OPS01, `docs/engineering/campaign-operations-ops01/`). This is the repository's **only
+**Version 2.1.0, effective 2026-12-16** (OPS01B reliability closure B1–B8 and the completed handoff-delivery policy:
+`docs/engineering/campaign-operations-ops01b/`, the owner's brief in its `brief/OPS01B_BRIEF.md`; version 2.0.0 of
+2026-12-16 was adopted by OPS01A, `docs/engineering/campaign-operations-ops01a/`, and version 1.0.0 of 2026-12-15 by
+OPS01, `docs/engineering/campaign-operations-ops01/`). This is the repository's **only
 authoritative** policy for running long work. It binds **every agent** (Claude Code, Codex or any other) and human
 operators alike. The tool is [`tools/campaign/`](../../tools/campaign/README.md) (its README is the technical reference:
 manifest fields, the progress protocol, the stage adapters). Changes to this policy need the owner's agreement and a
@@ -409,11 +410,12 @@ Unit view: `systemctl --user list-units 'mtc*'` and `journalctl --user -u <unit>
   resources, and its handoff ZIP (§16).
 - `CONTRIBUTING.md` and `tools/campaign/README.md`: point to this policy, including §16.
 
-## 15. Reliability guarantees (2.0.0)
+## 15. Reliability guarantees (2.0.0, 2.1.0)
 
-These guarantees were added by OPS01A after an independent review found six gaps in 1.0.0 (F1–F6). Each is enforced
-by the tool and covered by a unit test and a real-unit acceptance scenario (`tools/campaign/tests/test_ops01a.py`,
-`tools/campaign/acceptance/` s17–s24).
+These guarantees were added by OPS01A after an independent review found six gaps in 1.0.0 (F1–F6), and closed by
+OPS01B after a second independent review found eight more (B1–B8, §15.7). Each is enforced by the tool and covered by
+unit tests and real-unit acceptance scenarios (`tools/campaign/tests/test_ops01a.py`, `test_ops01b.py`;
+`tools/campaign/acceptance/` s17–s28).
 
 ### 15.1 Budget ledger integrity (F1)
 
@@ -487,34 +489,105 @@ increasing `done` after each job or batch; declare a bounded quiet phase only fo
 - **Sampling limit:** between two measurements a stage can write more than the margin; `diskPeakGiB` and per-batch
   admission must therefore cover a batch's peak. A root filesystem that fills completely can still stop state writes.
 
+### 15.7 Reliability closure (2.1.0, OPS01B B1–B7)
+
+- **B1 Bounded relaunches.** The watchdog persists every supervisor relaunch in `status.watchdog.restartAttempts`
+  *before* `systemd-run` (`launching`), then marks it `started` or `failed` (with the error); a `launching` entry found
+  by a later pass is `interrupted` (the pass died mid-launch). Every entry counts toward `supervisorRestartLimit` within
+  `supervisorRestartWindowSeconds`, on the dead and on the hung path: a supervisor that cannot be launched is escalated
+  (campaign failed, `watchdog-escalation`, blocker notification, ownership-verified safe stop or critical state) exactly
+  like a crash loop. No exception escapes a pass without its record.
+- **B2 Uncertain launches.** An attempt is `starting` until systemd confirms its unit, and `uncertain` after a client
+  timeout, an unreadable property query or the supervisor's own death before it recorded the unit's identity. It stays
+  `current`, its reservation stays open and nothing else starts. The attempt's wrapper writes **launch evidence**
+  (`started.json`: the supervisor's launch id, the unit's `InvocationID`, the boot id, campaign/stage/attempt) before
+  the stage command starts. Resolution uses only systemd and that evidence: running with matching evidence → adopted
+  (`attempt-adopted`); ended with evidence → finalized once (its own usage report, else charged in full); running
+  without matching evidence after `monitor.launchGraceSeconds` (default 60 s) or under another `InvocationID` →
+  critical, never touched; no unit and no evidence (at once after a definite systemd error, else after the grace) →
+  proven non-execution, the reservation is released at zero (`attempt-not-started`). Property reads that keep failing
+  are bounded by `monitor.launchQueryFailSeconds` (default 600 s), then critical. **Ownership is never inferred from a
+  unit name, prefix or PID**; a safe stop of an unsupervised attempt first recovers its `InvocationID` from verified
+  launch evidence (`attempt-identity-recovered`) or declares the critical state.
+- **B3 Ledger meaning and lost history.** Replay checks the accounting relationships, not only the syntax: a
+  reservation names every capped counter and keeps its job; a settlement's charge, telemetry and reserved-for counters
+  must equal what the rule derives from the reservation and the reported values; a reconciliation charges exactly the
+  reservation; nothing follows the gate's `close` record; duplicate JSON keys are corruption. A small independent
+  **witness** (`budget.witness.json`: the ledger's size, SHA-256, record count and last id, written atomically after
+  every append) detects deletion, emptying, zeroing and rollback to an older valid boundary. Exactly one complete record
+  beyond the witness (an interruption between the two writes) is caught up deterministically and logged (`catchUps`);
+  anything else fails closed (exit 4). A campaign created by 2.1.0 `init` requires the witness (`ledgerWitness: 1` in
+  its identity); a ledger created before 2.1.0 stays usable as **legacy** (never silently witnessed or migrated).
+- **B4 Checkpoint tails.** A continue stage's checkpoint must reach the campaign's **high-water mark** of checkpointed
+  units (attempt progress that names a checkpoint, `checkpointDone`, the stage's `verifiedDone`). The supervisor
+  passes it to the verifier and the worker as `MT_CHECKPOINT_EXPECT_DONE`; the verifier must print a JSON line with its
+  verified count `"done"`, and fewer (or no count while a mark exists) fails closed before any reservation. Job
+  adapters write a job's record **before** its settlement and bind it to that job's reservation; the verifier checks
+  both directions (every record's reservation is its own job's and closed; every reservation the ledger settled as
+  complete has its record; no job completed twice). An interrupted charge (reconciled in full) is never proof of
+  completion: the job runs again and its cost is kept.
+- **B5 Unambiguous inputs.** The budget CLI refuses a counter given twice (`--amount a=120 --amount a=0`, exit 2,
+  nothing recorded); a usage report with a duplicated counter is malformed telemetry (charged at least the largest
+  valid value); JSON at budget boundaries (manifests, `helper progress --json`, usage records) refuses duplicate keys.
+  `diskPeakGiB`, `diskReserveGiB` and `diskWarnGiB` must be finite, non-negative numbers (not booleans or text), with
+  `diskReserveGiB` ≥ 100 and `diskWarnGiB` ≥ 120 and ≥ the reserve; `init`/`preflight` refuse otherwise, stage
+  admission fails a stored invalid value closed as **invalid input** (never as a resource refusal and never read as
+  zero), and `helper disk-admit` exits **2** for invalid input, **77** for a refusal. Only exit 0 permits the next job:
+  an adapter stops on any other result.
+- **B6 Terminal gate.** Immediately before terminal publication the gate refuses unless no launch, attempt, safe stop
+  or critical state is unresolved, every attempt's reservation is present and closed in a ledger that replays, nothing
+  is open (reservations, incidents) and no cap is exceeded — an acknowledgement neither erases a breach nor raises a
+  cap. Then, under the ledger lock, it appends the ledger's **`close`** record; any later reserve, charge or settlement
+  is refused (`LedgerClosed`), so nothing can change the accounting behind a published outcome. On rejection there is
+  no `terminal.json`, no handoff-ready state and no success notification; the owner is pointed to a partial or blocked
+  handoff (§16).
+- **B7 Measured time.** Elapsed time is measured with a monotonic clock and reported as measured, never clipped to its
+  reservation; a real overrun is charged and opens its incident.
+
 ## 16. Handoff delivery
 
 **Scope.** This applies to **every assignment** — research, engineering, maintenance, documentation and negative
 results alike — and to every handoff it produces: the final one at its gate, a **partial** one (work stopped early or
-interrupted) and a **blocked** one (stopped for an owner decision). Agents must apply it without being reminded.
+interrupted, including an interim delivery while work continues) and a **blocked** one (stopped for an owner decision).
+Agents must apply it without being reminded; it is pointed to from `CLAUDE.md`, `AGENTS.md`, the context-recovery
+guide, `CONTRIBUTING.md`, the study protocol template and the tool's README.
 
-1. **One verified ZIP.** Each handoff is a single ZIP (`bundle/<assignment>-handoff.zip` in the task directory): the
-   summary, report, verification, next steps, evidence and commands, with an identity record and a manifest that
-   lists every member with its SHA-256 and size (e.g. `SHA256SUMS` + `MANIFEST.tsv`). No credentials, licensed market
-   data or unnecessary bulk archives.
-2. **Verified before delivery.** The ZIP is tested (`zipfile` CRC check), its SHA-256 and size are recorded, and a
-   **fresh extraction** into an empty directory is compared member by member with the manifest.
-3. **Attached in the conversation.** The agent attaches the exact verified file so that it is
+1. **One verified ZIP per handoff.** Each handoff is a single ZIP in the task directory: the summary, report,
+   verification, next steps, evidence and commands, with an identity record and a **manifest** beside the files that
+   lists every member with its SHA-256 (`SHA256SUMS`, and/or `MANIFEST.tsv` with `path`, `bytes`, `sha256`). No
+   credentials, licensed market data or unnecessary bulk archives.
+2. **Distinct names, never overwritten.** Final: `<assignment>-handoff.zip`. Partial: `<assignment>-partial-handoff.zip`,
+   then `-partial-handoff-2.zip`, `-partial-handoff-3.zip` … for each further interim delivery. Blocked:
+   `<assignment>-blocked-handoff.zip`, then `-blocked-handoff-2.zip` …. A delivered archive is **never overwritten** or
+   rebuilt in place: a changed handoff gets the next name, and earlier ones stay as evidence. The tool enforces the
+   names (`handoff register --kind`, the gate's `handoff` {path, kind}) and refuses to register a different file at a
+   path that already has a delivery record.
+3. **Verified before delivery.** A CRC check alone does **not** establish integrity. The ZIP's members must have safe
+   relative names, and a **fresh extraction** into an empty directory must match the archive's own manifest: every
+   listed file present with its SHA-256 (and size), nothing unlisted, nothing missing (`verify_zip`, used by the gate and
+   by `handoff register`). Its SHA-256 and size are recorded.
+4. **Attached in the conversation.** The agent attaches the exact verified file so that it is
    **directly downloadable** in the Claude conversation, then confirms that the attached file's SHA-256 equals the
-   recorded one.
-   A repository path, a commit, a branch or a link is **not a substitute** for the attachment. Final, partial and
-   blocked handoffs are all attached.
-4. **Ready is not attached.** A detached campaign cannot attach anything. Its gate (`handoff` {path, kind}) verifies the
-   ZIP and records it as **ready** (`terminal.json`, `handoff-pending.json`, a `handoff-ready` event, a notification).
-   The pending marker stays until the agent has attached the file and recorded it:
-   `campaign.py handoff mark-delivered <id> --sha256 <hash> --note "…"` (refused for any other hash). Only then does
-   `handoff status` say **attached in the conversation**. A partial or blocked handoff built outside a gate is
-   registered with `campaign.py handoff register <id> --path … --kind partial|blocked`.
-5. **Where ZIPs live.** A task's ZIP is committed on its **task branch** (with its delivery record). Only reusable code
+   recorded one. A repository path, a commit, a branch, Git delivery or a link is **not a substitute**, and
+   attachment is never claimed on the strength of a push. The owner is never asked to fetch a branch or to use an
+   unapproved external host. Final, partial and blocked handoffs are all attached.
+5. **When attaching is not possible.** If the Claude surface genuinely cannot attach a ZIP, or limits its size, the
+   agent reports the **exact limitation** (the error or stated limit), keeps the verified archive and its **pending**
+   status (it is *not* attached), and offers the nearest supported direct download — for example verified
+   **smaller parts** (a split archive, each part with its own SHA-256, and the whole archive's SHA-256 to check
+   after joining), each attached and confirmed in the same way. The pending marker stays until the whole handoff has been attached.
+6. **Ready is not attached.** A detached campaign cannot attach anything. Its gate verifies the ZIP and records it as
+   **ready** (`terminal.json`, `handoff-pending.json`, a `handoff-ready` event, a notification). The pending marker
+   stays until the agent has attached the file and recorded it: `campaign.py handoff mark-delivered <id> --sha256
+   <hash> --note "…"` (refused for any other hash). Only then does `handoff status` say **attached in the conversation**.
+   A partial or blocked handoff built outside a gate is registered with `campaign.py handoff register <id> --path …
+   --kind partial|blocked`. A gate that refuses (§15.7 B6) records no ready handoff: the owner gets a partial or
+   blocked one instead.
+7. **Where ZIPs live.** A task's ZIP is committed on its **task branch** (with its delivery record). Only reusable code
    and documentation are integrated into `main`; a task ZIP is never merged into `main`. ZIPs that are already on
    `main` (OPS01's) are never removed.
-6. **Reporting.** The final message names the ZIP, its size and SHA-256, and says that it is attached; the task's
-   checkpoint records the same.
+8. **Reporting.** The final message names the ZIP, its size and SHA-256, and says that it is attached (or, under 5, why
+   it is not and what was attached instead); the task's checkpoint records the same.
 
 ## 17. Change log and migration
 
@@ -522,6 +595,7 @@ interrupted) and a **blocked** one (stopped for an owner decision). Agents must 
 |---|---|---|
 | 1.0.0 | 2026-12-15 | First version (OPS01): scope and opt-out, rules, architecture, states, watchdog thresholds, failure classes and retries, admission, hard caps, advisory forecasts, notifications, restart limits, agent duties, quick start. |
 | 2.0.0 | 2026-12-16 | OPS01A: budget ledger integrity, incidents and strict values (F1); verified checkpoint recovery (F2); no unsupervised worker: ownership-verified safe stop, critical state, first-heartbeat rule (F3); notification delivery after terminal states (F4); milestone progress contract (F5); runtime disk reserve (F6); handoff delivery policy (§16). Rules 14–15; §15–§17. |
+| 2.1.0 | 2026-12-16 | OPS01B: persisted, bounded supervisor relaunches (B1); uncertain launches kept under control with launch evidence, never adopted by name (B2); ledger meaning checks, witness and `close` record (B3, B6); checkpoint high-water mark and record/reservation binding (B4); duplicate keys and invalid disk inputs refused (B5); terminal gate re-checks accounting and closes the ledger (B6); measured elapsed time (B7); §16 completed: distinct non-overwriting names, manifest verification on fresh extraction, attachment limits (B8). §15.7. |
 
 **Migration from 1.0.0** (incompatible for some manifests; hence a major version):
 - The manifest schema id stays `mt-campaign/1`; existing campaigns keep the tool snapshot they were started with.
@@ -533,3 +607,19 @@ interrupted) and a **blocked** one (stopped for an owner decision). Agents must 
   `helper disk-admit` as a safe-point stop.
 - After the merge, reinstall the watchdog (`install-watchdog`) so it runs the 2.0.0 snapshot; rollback is the same
   command run from the 1.0.0 snapshot (OPS01A `ROLLBACK.md`).
+
+**Migration from 2.0.0** (compatible for valid manifests; hence a minor version):
+- Existing campaigns keep their tool snapshot. Their ledgers have no witness and stay usable as legacy ledgers (§15.7
+  B3); only campaigns created by 2.1.0 `init` require one. Whenever 2.1.0 code reads a 2.0.0 ledger (`campaign.py
+  budget`, `status`), it checks meaning on replay: a ledger with contradictory records fails closed (exit 4) instead of
+  being used.
+- A checkpoint verifier of a continue stage must print its verified count as a JSON line with `"done"` (the fixture's
+  `--verify-checkpoint` does); job adapters write a job's record before its settlement and bind it
+  to the job's reservation (§15.7 B4). The SD05 and A05 adapters must be written to this contract.
+- Adapters treat any nonzero `helper disk-admit` exit as a stop (77 refused, 2 invalid input); manifests with an
+  invalid or out-of-range disk value are refused by `init`/`preflight`.
+- `handoff register` and the gate check the ZIP's name against its kind and verify its manifest on extraction: a
+  handoff ZIP needs `SHA256SUMS` and/or `MANIFEST.tsv` beside its files.
+- New optional monitor keys: `launchGraceSeconds` (60) and `launchQueryFailSeconds` (600).
+- After the merge, reinstall the watchdog (`install-watchdog`) from the 2.1.0 snapshot; rollback is the same command run
+  from the 2.0.0 snapshot (OPS01B `ROLLBACK.md`).

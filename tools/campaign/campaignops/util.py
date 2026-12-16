@@ -81,6 +81,41 @@ def read_json(path, default=None):
         return default
 
 
+class DuplicateKey(ValueError):
+    """A JSON object names the same key twice (policy 2.1.0, OPS01B B5): never resolved by "last value wins"."""
+
+
+def _no_duplicates(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise DuplicateKey(f'duplicate key {k!r} in a JSON object')
+        out[k] = v
+    return out
+
+
+def _no_constant(c):
+    raise ValueError(f'non-finite constant {c} is not JSON')
+
+
+def loads_strict(text, finite=True):
+    """json.loads that refuses duplicate object keys (DuplicateKey) and, with `finite`, NaN/Infinity (ValueError)."""
+    if isinstance(text, (bytes, bytearray)):
+        text = text.decode('utf-8')
+    if finite:
+        return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+    return json.loads(text, object_pairs_hook=_no_duplicates)
+
+
+def read_json_strict(path, default=None, finite=True):
+    """read_json with loads_strict (duplicate keys and non-finite constants refused)."""
+    try:
+        with open(path, 'rb') as f:
+            return loads_strict(f.read(), finite=finite)
+    except FileNotFoundError:
+        return default
+
+
 def append_jsonl(path, obj):
     """Append one JSON line with a single write(2) on an O_APPEND descriptor, then fsync (append-only logs)."""
     line = (json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
