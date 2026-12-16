@@ -1,0 +1,106 @@
+{
+ "tool": "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign",
+ "toolDigest": "7f278393690e6ce638f60a2e995fec10f671d8765f4ffa8c6bd3fb758e7eb642",
+ "python": "3.14.4",
+ "cases": [
+  {
+   "case": "reserve NaN",
+   "expectedSound": "refused (NaN is not an amount)",
+   "observed": "BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=nan (a finite non-negative integer)",
+   "defective": false
+  },
+  {
+   "case": "reserve boolean",
+   "expectedSound": "refused (a boolean is not a count)",
+   "observed": "BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=True (a finite non-negative integer)",
+   "defective": false
+  },
+  {
+   "case": "reserve fractional evaluation count",
+   "expectedSound": "refused (evaluation counts are integral)",
+   "observed": "BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=0.5 (a finite non-negative integer)",
+   "defective": false
+  },
+  {
+   "case": "reserve unexpected counter",
+   "expectedSound": "refused (counter outside the declared schema)",
+   "observed": "BudgetRefused: reservation for 'j': unexpected counter 'bogusCounter' (allowed: requestedEvaluations)",
+   "defective": false
+  },
+  {
+   "case": "cap Infinity",
+   "expectedSound": "refused (a cap must be finite)",
+   "observed": "raised BudgetConfigError: budget.caps.requestedEvaluations: inf is not a finite non-negative integer amount",
+   "defective": null
+  },
+  {
+   "case": "settle actual > reservation and > cap",
+   "expectedSound": "recorded truthfully AND a fail-closed incident",
+   "observed": "settle returned charged={'requestedEvaluations': 120}; committed {'requestedEvaluations': 120} cap {'requestedEvaluations': 100}; incident recorded: True",
+   "defective": false
+  },
+  {
+   "case": "conflicting duplicate settlement",
+   "expectedSound": "refused as a conflict",
+   "observed": "BudgetConflict: reservation e77b8d50767d514d is already closed with a different settlement",
+   "defective": false
+  },
+  {
+   "case": "settle with malformed telemetry vs missing telemetry",
+   "expectedSound": "distinguished (malformed = incident)",
+   "observed": "missing \u2192 {'t': '2026-12-16T09:32:36.725Z', 'kind': 'settle', 'id': 'c92ba5c2b9a12336', 'job': 'a', 'outcome': 'success', 'actual': None, 'charged': {'requestedEvaluations': 10}, 'chargedReservedFor': ['requestedEvaluations'], 'telemetry': 'missing'}; malformed \u2192 {'t': '2026-12-16T09:32:36.725Z', 'kind': 'settle', 'id': '12d7e6c031c4fc21', 'job': 'b', 'outcome': 'success', 'actual': {}, 'charged':",
+   "defective": false
+  },
+  {
+   "case": "negative charge",
+   "expectedSound": "refused (spend can never be reduced)",
+   "observed": "BudgetInvalid: charge 'x': invalid amount requestedEvaluations=-60 (a finite non-negative integer)",
+   "defective": false
+  },
+  {
+   "case": "NaN charge creates headroom",
+   "expectedSound": "refused",
+   "observed": "BudgetInvalid: charge 'x': invalid amount requestedEvaluations=nan (a finite non-negative integer)",
+   "defective": false
+  },
+  {
+   "case": "malformed line in the middle of the ledger",
+   "expectedSound": "fail closed (ledger corrupt)",
+   "observed": "LedgerCorrupt: /tmp/ops01a-f1-o7rl0r2x/budget.jsonl line 2: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26))",
+   "defective": false
+  },
+  {
+   "case": "truncated final record",
+   "expectedSound": "fail closed (ledger corrupt)",
+   "observed": "LedgerCorrupt: /tmp/ops01a-f1-kxbo2s4v/budget.jsonl: the final record is truncated (no newline at the end)",
+   "defective": false
+  },
+  {
+   "case": "unknown record kind",
+   "expectedSound": "fail closed",
+   "observed": "LedgerCorrupt: /tmp/ops01a-f1-m2g1291j/budget.jsonl line 1: unknown record kind 'refund'",
+   "defective": false
+  },
+  {
+   "case": "duplicate reservation id",
+   "expectedSound": "fail closed",
+   "observed": "raised LedgerCorrupt: /tmp/ops01a-f1-udzm22_a/budget.jsonl line 2: duplicate reservation id dup",
+   "defective": null
+  },
+  {
+   "case": "settlement of an unknown reservation in the ledger",
+   "expectedSound": "fail closed",
+   "observed": "LedgerCorrupt: /tmp/ops01a-f1-iu12cdun/budget.jsonl line 1: settle of an unknown reservation nope",
+   "defective": false
+  },
+  {
+   "case": "absent ledger (control)",
+   "expectedSound": "admitted (absent = empty, not corrupt)",
+   "observed": "admitted 100 of 100 on an absent ledger",
+   "defective": false
+  }
+ ],
+ "defective": 0,
+ "sound": 14,
+ "unknown": 2
+}

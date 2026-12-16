@@ -1,0 +1,140 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-wipe",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:28:04.860Z",
+  "class": "integrity",
+  "detail": "checkpoint: the checkpoint of work is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 94950,
+      "lastCpu": 1797413281.7048674,
+      "lastLog": 1797413281.5948756,
+      "lastProgress": 1797413281.7047853,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413281.705014,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413280.627
+      },
+      "nonmono": 0,
+      "peakMemory": 34127872,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-wipe.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-wipe"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-wipe-work-a1.service",
+     "endedAt": "2026-12-16T09:28:02.766Z",
+     "exit": {
+      "childPid": 1202243,
+      "cpuUsageUsec": 99794,
+      "exitCode": null,
+      "memoryPeakBytes": 34127872,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:28:02.017Z"
+     },
+     "heapMiB": null,
+     "invocationId": "7c127c8e619e4d1a98f5336301e44562",
+     "lastProgressAt": "2026-12-16T09:28:02.753Z",
+     "mainPid": "1202236",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 34127872,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:28:00.627Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-wipe-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T09:28:04.800Z",
+   "reason": "integrity: checkpoint: the checkpoint of work is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:28:00.426Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:28:04.884Z",
+ "stateReason": "integrity: checkpoint: the checkpoint of work is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+ "supervisor": {
+  "invocationId": "72f9b7ad1c2a4c8cbde5eccd0a92dc9d",
+  "pid": 1202209,
+  "startedAt": "2026-12-16T09:28:00.536Z",
+  "unit": "mtcacc-s17-wipe-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:28:00.463Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "72f9b7ad1c2a4c8cbde5eccd0a92dc9d",
+  "reason": "start",
+  "unit": "mtcacc-s17-wipe-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:28:04.884Z",
+ "withoutWatchdog": false
+}

@@ -1417,15 +1417,17 @@ def s19_unsupervised(c):
 
 
 class _Sink2(http.server.BaseHTTPRequestHandler):
+    # OPS01A amendment A3: each scenario uses its own subclass (_sink_class), so concurrently running scenarios (s20,
+    # s21) never share `received` or `delay`; the class attributes below are only the defaults
     received = []
     delay = 0
 
     def do_POST(self):  # noqa: N802
         n = int(self.headers.get('Content-Length', 0))
         body = self.rfile.read(n).decode()
-        if _Sink2.delay:
-            time.sleep(_Sink2.delay)
-        _Sink2.received.append({'t': utcnow(), 'path': self.path, 'title': self.headers.get('Title'),
+        if type(self).delay:
+            time.sleep(type(self).delay)
+        type(self).received.append({'t': utcnow(), 'path': self.path, 'title': self.headers.get('Title'),
                                 'event': self.headers.get('X-Event-Id'), 'body': body})
         try:
             self.send_response(200)
@@ -1435,6 +1437,10 @@ class _Sink2(http.server.BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+
+def _sink_class(delay):
+    return type('_Sink2Scenario', (_Sink2,), {'received': [], 'delay': delay})
 
 
 def _notify_cfg(c, sinks, pass_s):
@@ -1452,7 +1458,7 @@ def s20_notify_terminal(c):
                      'backoffScale': 0.02, 'timeoutSeconds': 1},
                     {'name': 'dead', 'type': 'ntfy', 'url': f'http://127.0.0.1:{dead}/dead', 'attempts': 3,
                      'backoffScale': 0.02, 'timeoutSeconds': 1}], 3)
-    _Sink2.received, _Sink2.delay = [], 0
+    Sink = _sink_class(0)
     srv = None
     try:
         c.watchdog()
@@ -1466,13 +1472,18 @@ def s20_notify_terminal(c):
         sf = c.wait_state('s20-critical', 'failed', 90)
         t_end = max(ts_of(sc['stateAt']), ts_of(sf['stateAt']))
         time.sleep(4)
-        srv = http.server.ThreadingHTTPServer(('127.0.0.1', late), _Sink2)
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', late), Sink)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         t_up = time.time()
 
-        def got(kind_word):
-            return [r for r in _Sink2.received if r['path'] == '/late' and kind_word in (r['title'] or '')]
-        c.wait(lambda: got('complete — Gate') and got('FAILED'), 90, 'late delivery of completion and failure')
+        # OPS01A amendment A5: a received message is identified by its X-Event-Id (the stable id of the queued
+        # notification of that kind), not by a title substring: the ntfy Title header is ASCII (non-ASCII → '?')
+        def got(cid, kind):
+            want = {r['id'] for r in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]
+                    if r.get('kind') == kind and r.get('state') == 'queued'}
+            return [r for r in Sink.received if r['path'] == '/late' and r['event'] in want]
+        c.wait(lambda: got('s20-complete', 'delivery-complete') and got('s20-critical', 'blocker'), 90,
+               'late delivery of completion and failure')
 
         def finals():
             out = {}
@@ -1484,10 +1495,11 @@ def s20_notify_terminal(c):
         f = c.wait(lambda: (lambda x: x if 'delivery-complete' in x.get('s20-complete', []) and 'blocker' in
                             x.get('s20-critical', []) else None)(finals()), 120, 'final failures on the dead sink')
         time.sleep(3 * WD_INTERVAL)  # more passes: nothing is sent twice
-        ids = [r['event'] for r in _Sink2.received]
+        ids = [r['event'] for r in Sink.received]
         c.check('endpoint down at the finish, up afterwards: completion and critical failure delivered after the end',
-                all(ts_of(r['t']) >= t_up for r in got('complete — Gate') + got('FAILED')) and t_up > t_end,
-                [(r['title'], r['t']) for r in _Sink2.received])
+                all(ts_of(r['t']) >= t_up for r in got('s20-complete', 'delivery-complete') +
+                    got('s20-critical', 'blocker')) and t_up > t_end,
+                [(r['title'], r['t']) for r in Sink.received])
         c.check('repeated passes deliver each logical notification once (stable event ids, no duplicates)',
                 len(ids) == len(set(ids)) and len(ids) >= 4, ids)
         tries = {}
@@ -1500,7 +1512,7 @@ def s20_notify_terminal(c):
                 not any(os.listdir(Store(c.root, x).p('outbox')) for x in ('s20-complete', 's20-critical')), tries)
         c.check('terminal campaigns stay terminal: delivery never changed a state', c.status('s20-complete')['state'] ==
                 'complete' and c.status('s20-critical')['state'] == 'failed')
-        c.metrics['lateSinkMessages'] = [{k: r[k] for k in ('t', 'title', 'event')} for r in _Sink2.received]
+        c.metrics['lateSinkMessages'] = [{k: r[k] for k in ('t', 'title', 'event')} for r in Sink.received]
     finally:
         if srv:
             srv.shutdown()
@@ -1509,8 +1521,8 @@ def s20_notify_terminal(c):
 
 def s21_notify_slow(c):
     """F4: a slow endpoint never delays heartbeats or watchdog recovery (delivery is bounded and off the monitor path)."""
-    _Sink2.received, _Sink2.delay = [], 30
-    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), _Sink2)
+    Sink = _sink_class(30)
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Sink)
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
@@ -1545,7 +1557,7 @@ def s21_notify_slow(c):
                 s['state'] == 'complete' and errs and any('timed out' in (r.get('detail') or '') for r in errs),
                 len(errs))
     finally:
-        _Sink2.delay = 0
+        Sink.delay = 0
         srv.shutdown()
         srv.server_close()
 
@@ -1616,12 +1628,17 @@ def s23_disk(c):
     c.check('90 GiB: preflight refuses the start (nothing launched)', cp.returncode == 2 and 'ERROR  disk' in cp.stdout,
             cp.stdout[-300:])
     # (c) a later stage whose declared peak would cut into the reserve is not admitted
-    setdisk(125)
+    # OPS01A amendment A4: the preflight at `start` refuses a declared peak that does not fit at that moment (1.0.0
+    # behaviour, kept), so the space shrinks to 125 GiB while stage a runs; stage b's own admission must then refuse it
+    setdisk(150)
     cid = 's23-stage-refused'
-    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/a.json'), 'resources': MEM},
+    c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 4, '--job-seconds', 1, '--output', 'out/a.json'),
+                  'resources': MEM},
                  {'id': 'b', 'command': c.worker('--jobs', 2, '--output', 'out/b.json'),
                   'resources': {**MEM, 'diskPeakGiB': 30}}, gate()])
     c.cli('start', cid)
+    c.wait_event(cid, 'attempt-start')
+    setdisk(125)
     s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
     c.check('stage admission: 125 GiB − declared peak 30 GiB < reserve → blocked before stage b, a completed',
             s['state'] == 'blocked' and s['stages']['a']['state'] == 'complete' and not s['stages']['b']['attempts']

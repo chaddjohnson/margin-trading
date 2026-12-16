@@ -1,0 +1,140 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-identity",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:28:00.432Z",
+  "class": "integrity",
+  "detail": "checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 1, \"problems\": [\"duplicate records for job 2: ['job-0001.json', 'job-0002.json'] (duplicate work)\"]}",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 94384,
+      "lastCpu": 1797413277.1773605,
+      "lastLog": 1797413277.0408278,
+      "lastProgress": 1797413277.1772823,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413277.1775103,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413276.086
+      },
+      "nonmono": 0,
+      "peakMemory": 34099200,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-identity.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-identity"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-identity-work-a1.service",
+     "endedAt": "2026-12-16T09:27:58.250Z",
+     "exit": {
+      "childPid": 1201761,
+      "cpuUsageUsec": 101150,
+      "exitCode": null,
+      "memoryPeakBytes": 34099200,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:27:57.481Z"
+     },
+     "heapMiB": null,
+     "invocationId": "fa0e8b82d8fc4d9f889b7839c3fb2a63",
+     "lastProgressAt": "2026-12-16T09:27:58.232Z",
+     "mainPid": "1201758",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 34099200,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:27:56.086Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-identity-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T09:28:00.311Z",
+   "reason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 1, \"problems\": [\"duplicate records for job 2: ['job-0001.json', 'job-0002.json'] (duplicate work)\"]}",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:27:55.899Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:28:00.461Z",
+ "stateReason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 1, \"problems\": [\"duplicate records for job 2: ['job-0001.json', 'job-0002.json'] (duplicate work)\"]}",
+ "supervisor": {
+  "invocationId": "514b41f7b2644772aa747f112730379b",
+  "pid": 1201728,
+  "startedAt": "2026-12-16T09:27:55.997Z",
+  "unit": "mtcacc-s17-identity-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:27:55.928Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "514b41f7b2644772aa747f112730379b",
+  "reason": "start",
+  "unit": "mtcacc-s17-identity-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:28:00.461Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,200 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-cap-breach",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:30:14.426Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 439565,
+      "lastCpu": 1797413401.9040875,
+      "lastLog": 1797413401.858138,
+      "lastProgress": 1797413401.904006,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413401.9042377,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413400.812
+      },
+      "nonmono": 0,
+      "peakMemory": 53796864,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-cap-breach.json",
+      "--fail",
+      "1:2:overrun=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-cap-breach-search-a1.service",
+     "endedAt": "2026-12-16T09:30:03.066Z",
+     "exit": {
+      "childPid": 1203633,
+      "cpuUsageUsec": 620446,
+      "exitCode": 3,
+      "memoryPeakBytes": 53796864,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:02.395Z"
+     },
+     "heapMiB": null,
+     "invocationId": "ebcce104ee5444568d9e6ebdd545f363",
+     "lastProgressAt": "2026-12-16T09:30:03.047Z",
+     "mainPid": "1203631",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; open budget incident(s): overrun-065bc29107a161e8 (overrun): requestedEvaluations: charged 130 > reserved 90; cap-requestedEvaluations-065bc29107a161e8 (cap-exceeded): requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40)",
+      "peakMemoryBytes": 53796864,
+      "peakVramMiB": 0,
+      "progressMark": "3/2",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-065bc29107a161e8 (overrun): requestedEvaluations: charged 130 > reserved 90; cap-requestedEvaluations-065bc29107a161e8 (cap-exceeded): requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "2",
+      "done": 3,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:30:00.812Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-cap-breach-search-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-cap-breach.json",
+      "--fail",
+      "1:2:overrun=40"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-cap-breach-search-a2.service",
+     "endedAt": "2026-12-16T09:30:14.390Z",
+     "exit": {
+      "childPid": 1204029,
+      "cpuUsageUsec": 150977,
+      "exitCode": 3,
+      "memoryPeakBytes": 52281344,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:13.473Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3f7cd1fe7c964ff1a56d20ba4f81a1bb",
+     "mainPid": "1204026",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300",
+      "peakMemoryBytes": 52281344,
+      "peakVramMiB": null,
+      "progressMark": "3/2",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:30:13.296Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-cap-breach-search-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "previousReasons": [
+    "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-065bc29107a161e8 (overrun): requestedEvaluations: charged 130 > reserved 90; cap-requestedEvaluations-065bc29107a161e8 (cap-exceeded): requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40))"
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T09:30:00.621Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:30:14.440Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)",
+ "supervisor": {
+  "invocationId": "79f66ab437524868b7a0ebce682e5ff5",
+  "pid": 1204001,
+  "startedAt": "2026-12-16T09:30:13.207Z",
+  "unit": "mtcacc-s18-cap-breach-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:30:13.142Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "79f66ab437524868b7a0ebce682e5ff5",
+  "reason": "owner resume from blocked",
+  "unit": "mtcacc-s18-cap-breach-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:30:14.440Z",
+ "withoutWatchdog": false
+}

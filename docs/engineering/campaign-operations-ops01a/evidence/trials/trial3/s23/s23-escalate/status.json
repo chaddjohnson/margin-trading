@@ -1,0 +1,130 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s23-escalate",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "diskStop": "95.00 GiB at 2026-12-16T09:35:44.679Z",
+ "lastFailure": {
+  "at": "2026-12-16T09:35:49.864Z",
+  "class": "resource",
+  "detail": "resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted)",
+  "stage": "long"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "long": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 83847,
+      "lastCpu": 1797413741.6081855,
+      "lastLog": 1797413740.660695,
+      "lastProgress": 1797413746.772631,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413740.549
+      },
+      "nonmono": 0,
+      "peakMemory": 32280576,
+      "peakVramMiB": 0,
+      "progressOffset": 285
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--slow",
+      "40",
+      "--job-seconds",
+      "0",
+      "--output",
+      "out/e.json",
+      "--ignore-stop"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s23-escalate-long-a1.service",
+     "endedAt": "2026-12-16T09:35:49.828Z",
+     "exit": {
+      "childPid": 1209191,
+      "cpuUsageUsec": 84961,
+      "exitCode": null,
+      "memoryPeakBytes": 32280576,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T09:35:48.822Z"
+     },
+     "heapMiB": null,
+     "invocationId": "7c7e0cba16d94d55af6d5006d6608074",
+     "mainPid": "1209189",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "resource",
+      "code": null,
+      "detail": "free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted",
+      "peakMemoryBytes": 32280576,
+      "peakVramMiB": 0,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "5457ecdb57eeebb4",
+      "why": "resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "safeStopUntil": "2026-12-16T09:35:48.694Z",
+     "startedAt": "2026-12-16T09:35:40.549Z",
+     "state": "ended",
+     "stopEscalatedAt": "2026-12-16T09:35:48.805Z",
+     "stopReason": "disk-reserve",
+     "stopRequestedAt": "2026-12-16T09:35:44.703Z",
+     "unit": "mtcacc-s23-escalate-long-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "resource: resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T09:35:40.395Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:35:49.902Z",
+ "stateReason": "resource: resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted)",
+ "supervisor": {
+  "invocationId": "e87bea0a275f41319914d146a3853817",
+  "pid": 1209182,
+  "startedAt": "2026-12-16T09:35:40.496Z",
+  "unit": "mtcacc-s23-escalate-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:35:40.420Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "e87bea0a275f41319914d146a3853817",
+  "reason": "start",
+  "unit": "mtcacc-s23-escalate-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:35:49.902Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,159 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-retry",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:30:07.268Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 434626,
+      "lastCpu": 1797413404.1375403,
+      "lastLog": 1797413404.0941615,
+      "lastProgress": 1797413404.1374557,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797413404.1377103,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413403.046
+      },
+      "nonmono": 0,
+      "peakMemory": 52654080,
+      "peakVramMiB": 0,
+      "progressOffset": 110
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-retry.json",
+      "--fail",
+      "1:1:job-fail"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-retry-search-a1.service",
+     "endedAt": "2026-12-16T09:30:06.196Z",
+     "exit": {
+      "childPid": 1203795,
+      "cpuUsageUsec": 865478,
+      "exitCode": 0,
+      "memoryPeakBytes": 53080064,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:05.502Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e3985e06ddff4f5f86c4f68b6f5f6d39",
+     "lastProgressAt": "2026-12-16T09:30:06.185Z",
+     "mainPid": "1203792",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 53080064,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:30:03.046Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-retry-search-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:06.230Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:30:02.842Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:30:07.297Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "90a4f3f5dbeb49cba85f9a1b6fd03c80",
+  "pid": 1203780,
+  "startedAt": "2026-12-16T09:30:02.955Z",
+  "unit": "mtcacc-s18-retry-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:30:02.881Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "90a4f3f5dbeb49cba85f9a1b6fd03c80",
+  "reason": "start",
+  "unit": "mtcacc-s18-retry-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:30:07.268Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 390
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 610
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 390
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:30:07.297Z",
+ "withoutWatchdog": false
+}

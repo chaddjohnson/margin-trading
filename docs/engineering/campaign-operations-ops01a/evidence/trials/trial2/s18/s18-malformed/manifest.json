@@ -1,0 +1,133 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 1000
+  },
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "s18-malformed",
+ "env": {},
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/20261216T092956Z/s18/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+    "--jobs",
+    "3",
+    "--evals",
+    "90",
+    "--gate-evals",
+    "30",
+    "--job-seconds",
+    "0.3",
+    "--output",
+    "out/s18-malformed.json",
+    "--fail",
+    "1:0:malformed"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "3": "budget",
+    "70": "integrity"
+   },
+   "id": "search",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 30,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 120,
+    "stallSeconds": 30
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate ACCEPTANCE",
+   "handoff": null,
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T092956Z/s18/work"
+}

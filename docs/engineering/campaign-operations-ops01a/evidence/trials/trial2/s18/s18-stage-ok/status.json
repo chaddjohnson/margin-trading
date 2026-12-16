@@ -1,0 +1,204 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-ok",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:30:19.716Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "next": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--output",
+      "out/s18-stage-ok-n.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-next-a1.service",
+     "endedAt": "2026-12-16T09:30:18.644Z",
+     "exit": {
+      "childPid": 1204101,
+      "cpuUsageUsec": 92804,
+      "exitCode": 0,
+      "memoryPeakBytes": 31883264,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:18.223Z"
+     },
+     "heapMiB": null,
+     "invocationId": "52c870ec7ec64b2eb475416229ef385b",
+     "lastProgressAt": "2026-12-16T09:30:18.634Z",
+     "mainPid": "1204099",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 31883264,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:30:17.597Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-next-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:18.679Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-ok.json",
+      "--usage",
+      "requestedEvaluations=80"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-work-a1.service",
+     "endedAt": "2026-12-16T09:30:16.516Z",
+     "exit": {
+      "childPid": 1204083,
+      "cpuUsageUsec": 96152,
+      "exitCode": 0,
+      "memoryPeakBytes": 31924224,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:15.964Z"
+     },
+     "heapMiB": null,
+     "invocationId": "31379d2f375240e08ec03df4771a7cf3",
+     "lastProgressAt": "2026-12-16T09:30:16.500Z",
+     "mainPid": "1204080",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 31924224,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "0ae3563d8820a47a",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T09:30:15.429Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:16.550Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:30:15.280Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:30:19.741Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "3c10feb938984603b530d01d4577e0df",
+  "pid": 1204073,
+  "startedAt": "2026-12-16T09:30:15.372Z",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:30:15.305Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "3c10feb938984603b530d01d4577e0df",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:30:19.716Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 80
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 920
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 80
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:30:19.741Z",
+ "withoutWatchdog": false
+}

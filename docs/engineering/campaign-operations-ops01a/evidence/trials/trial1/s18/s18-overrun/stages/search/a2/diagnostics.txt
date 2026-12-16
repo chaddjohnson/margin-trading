@@ -1,0 +1,19 @@
+class: unknown
+detail: exit 1 has no declared class: escalated, never retried blindly
+action: failed
+why: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)
+--- log tail ---
+job adapter: attempt 2, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:28:06.949Z", "kind": "settle", "id": "4b87e278de11cb84", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 1 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:28:07.420Z", "kind": "settle", "id": "0a5cf3d069394f10", "job": "search-1-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 2 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:28:07.885Z", "kind": "settle", "id": "77d4148254b744e4", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job gate try 1: exit 0, reported 30, settled {"t": "2026-12-16T09:28:08.352Z", "kind": "settle", "id": "369fc0de9942884f", "job": "search-gate-t1", "outcome": "complete", "actual": {"requestedEvaluations": 30}, "charged": {"requestedEvaluations": 30}, "chargedReservedFor": [], "telemetry": "reported"}
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py", line 158, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py", line 151, in main
+    with open(a.output, 'w') as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'out/s18-overrun.json'
+

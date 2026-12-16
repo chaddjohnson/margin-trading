@@ -1,0 +1,203 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s24-handoff",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 87481,
+      "lastCpu": 1797413399.7004883,
+      "lastLog": 1797413399.2261105,
+      "lastProgress": 1797413399.7004058,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413398.613
+      },
+      "nonmono": 0,
+      "peakMemory": 32116736,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s24-handoff-a-a1.service",
+     "endedAt": "2026-12-16T09:30:00.772Z",
+     "exit": {
+      "childPid": 1203512,
+      "cpuUsageUsec": 95538,
+      "exitCode": 0,
+      "memoryPeakBytes": 32116736,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:29:59.753Z"
+     },
+     "heapMiB": null,
+     "invocationId": "4cf3da5c35404d0fafe8a0e509a49f81",
+     "lastProgressAt": "2026-12-16T09:30:00.755Z",
+     "mainPid": "1203501",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 32116736,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:29:58.613Z",
+     "state": "ended",
+     "unit": "mtcacc-s24-handoff-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:00.833Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:30:04.060Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "zip": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "-m",
+      "zipfile",
+      "-c",
+      "out/handoff.zip",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s24-handoff-zip-a1.service",
+     "endedAt": "2026-12-16T09:30:02.946Z",
+     "exit": {
+      "childPid": 1203704,
+      "cpuUsageUsec": 83659,
+      "exitCode": 0,
+      "memoryPeakBytes": 30363648,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:01.992Z"
+     },
+     "heapMiB": null,
+     "invocationId": "d16c28db4dcd4c2b887208ed139a07b6",
+     "mainPid": "1203692",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 30363648,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:30:01.885Z",
+     "state": "ended",
+     "unit": "mtcacc-s24-handoff-zip-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:03.010Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:29:58.387Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:30:04.105Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "0c214fd8c4c0478a9e295cb2f2ca1ab7",
+  "pid": 1203477,
+  "startedAt": "2026-12-16T09:29:58.516Z",
+  "unit": "mtcacc-s24-handoff-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:29:58.458Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "0c214fd8c4c0478a9e295cb2f2ca1ab7",
+  "reason": "start",
+  "unit": "mtcacc-s24-handoff-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:30:04.060Z",
+  "budget": null,
+  "deliverables": [
+   {
+    "bytes": 254,
+    "path": "/home/chad/.cache/mt-campaign-acceptance/20261216T092956Z/s24/work/out/a.json",
+    "sha256": "03d59fc824ebc836fbdaa06ec790602376b813dec04bf4e162e1b96bcbc8576e"
+   }
+  ],
+  "gate": "Gate ACCEPTANCE",
+  "handoff": {
+   "bytes": 290,
+   "entries": 1,
+   "kind": "final",
+   "path": "/home/chad/.cache/mt-campaign-acceptance/20261216T092956Z/s24/work/out/handoff.zip",
+   "readyAt": "2026-12-16T09:30:04.060Z",
+   "sha256": "50c021dba105c6b7d51d39b8a404518e623f61c42f983d42e227a0a672c38c12"
+  },
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:30:04.105Z",
+ "withoutWatchdog": false
+}

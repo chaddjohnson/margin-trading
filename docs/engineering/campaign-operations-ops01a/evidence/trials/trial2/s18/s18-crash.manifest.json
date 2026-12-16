@@ -1,0 +1,84 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s18-crash",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T092956Z/s18/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "search",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+    "--jobs",
+    "3",
+    "--evals",
+    "90",
+    "--gate-evals",
+    "30",
+    "--job-seconds",
+    "0.3",
+    "--output",
+    "out/s18-crash.json",
+    "--fail",
+    "1:1:crash-before-settle"
+   ],
+   "exitCodes": {
+    "3": "budget",
+    "70": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "progress": {
+    "milestoneSeconds": 30
+   },
+   "timeouts": {
+    "stallSeconds": 30,
+    "maxSeconds": 120
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 500
+  }
+ }
+}

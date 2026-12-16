@@ -1,0 +1,131 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-healthy",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:28:03.289Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 87950,
+      "lastCpu": 1797413280.127028,
+      "lastLog": 1797413279.6588552,
+      "lastProgress": 1797413280.1269257,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797413280.1272116,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413279.035
+      },
+      "nonmono": 0,
+      "peakMemory": 31858688,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-healthy.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-healthy-work-a1.service",
+     "endedAt": "2026-12-16T09:28:02.203Z",
+     "exit": {
+      "childPid": 1202063,
+      "cpuUsageUsec": 106950,
+      "exitCode": 0,
+      "memoryPeakBytes": 31858688,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:28:01.710Z"
+     },
+     "heapMiB": null,
+     "invocationId": "8ced489285dc4cbb9cc28ddcf6bd365f",
+     "lastProgressAt": "2026-12-16T09:28:02.186Z",
+     "mainPid": "1202049",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 31858688,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T09:27:59.035Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-healthy-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:28:02.251Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:27:58.844Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:28:03.313Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "a1d57c9d57774cb39e50ceac3a58de11",
+  "pid": 1202021,
+  "startedAt": "2026-12-16T09:27:58.944Z",
+  "unit": "mtcacc-s22-healthy-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:27:58.876Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "a1d57c9d57774cb39e50ceac3a58de11",
+  "reason": "start",
+  "unit": "mtcacc-s22-healthy-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:28:03.289Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:28:03.313Z",
+ "withoutWatchdog": false
+}

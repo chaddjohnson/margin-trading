@@ -1,0 +1,75 @@
+[
+ {
+  "t": "2026-12-16T09:37:21.926Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s20",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s20.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root (snapshot efc24c8304ad1f1d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:37:24.003Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/s20-complete.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s20-complete under /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root\n  manifest sha256 a23a4c995978d9c85d42e9dfbab36ad6a7ac5cde1e929f93def52416084c7223\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s20-complete  then  mt-campaign start s20-complete\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:37:24.139Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/s20-critical.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s20-critical under /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root\n  manifest sha256 324cbddbdc90b33072dee286650e4845bb126d561cf3270ee2adaeebf2cee343\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s20-critical  then  mt-campaign start s20-critical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:37:24.268Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s20-complete"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.90 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root\npreflight: 0 error(s), 1 warning(s)\ns20-complete: supervisor started; heartbeat seen\nwatch: mt-campaign status s20-complete\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:37:24.905Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s20-critical"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.90 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s20/root\npreflight: 0 error(s), 1 warning(s)\ns20-critical: supervisor started; heartbeat seen\nwatch: mt-campaign status s20-critical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:37:54.968Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s20",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s20.timer\n",
+  "stderr": ""
+ }
+]

@@ -1,0 +1,331 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T092753Z",
+ "startedAt": "2026-12-16T09:27:53.352Z",
+ "endedAt": "2026-12-16T09:28:32.075Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "f6500133cd2433520309b7bbe128bb23e7bc7c87",
+ "toolDigest": "e1e294a90d08735e210fadfd2d962c04ecb20a7bac42348105ce3085b8e01010",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 4,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 2,
+  "fail": 2,
+  "checks": 39,
+  "checksFailed": 6
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s17",
+   "title": "checkpoint verification before any continuation",
+   "briefItem": "OPS01A F2 verified checkpoint recovery",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:27:53Z",
+   "endedAt": "2026-12-16T09:28:05.701Z",
+   "durationSeconds": 12.3,
+   "campaigns": [
+    "s17-valid",
+    "s17-identity",
+    "s17-hash",
+    "s17-missing",
+    "s17-duplicate",
+    "s17-config",
+    "s17-counters",
+    "s17-wipe"
+   ],
+   "checks": [
+    {
+     "check": "valid interrupted job: checkpoint verified by the stage verifier before the continuation, then resumed",
+     "ok": true,
+     "detail": "[{'attempt': 2, 'campaign': 's17-valid', 'detail': '{\"ok\": true, \"phase\": \"resume\", \"jobs\": 3, \"problems\": []}', 'kind': 'checkpoint-verified', 'phase': 'resume', 'stage': 'work', 't': '2026-12-16T09:27:59.665Z'}, {'attempt': 2, 'campaign': 's17-valid', 'detail': '{\"ok\": true, \"phase\": \"final\", \"jobs\": 6, \"problems\": []}', 'kind': 'checkpoint-verified', 'phase': 'final', 'stage': 'work', 't': '2026-12-16T09:28:01.895Z'}]"
+    },
+    {
+     "check": "valid resume: no checkpointed job recomputed, output identical to an uninterrupted run",
+     "ok": true,
+     "detail": "92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0"
+    },
+    {
+     "check": "valid resume: exactly one reservation and one settlement per job (no duplicate work or charge)",
+     "ok": true,
+     "detail": "6 reservations, 6 settlements"
+    },
+    {
+     "check": "valid resume: final checkpoint verification passed before the stage was accepted",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "identity: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 1, \"problems\": [\"duplicate records for job 2: ['job-0001.json', 'job-0002.json'] (duplicate work)\"]}"
+    },
+    {
+     "check": "hash: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"problems\": [\"job-0001.json: record check mismatch (result hash or fields altered)\", \"missing work: job(s) [1] absent while job 2 is checkpointed\"]}"
+    },
+    {
+     "check": "missing: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"problems\": [\"missing work: job(s) [1] absent while job 2 is checkpointed\"]}"
+    },
+    {
+     "check": "duplicate: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"problems\": [\"duplicate records for job 1: ['job-0001-retry.json', 'job-0001.json'] (duplicate work)\", \"missing work: job(s) [1] absent while job 2 is checkpointed\"]}"
+    },
+    {
+     "check": "config: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 0, \"problems\": [\"job-0000.json: configuration hash c5d22e5ebdcb \\u2260 the stage's f1738ac0ee0e (altered configuration)\", \"job-0001.json: configuration hash c5d22e5ebdcb \\u2260 the stage's f1738ac0ee0e (altered configuration)\", \"job-0002.json: configuration hash c5d22e5ebdcb \\u2260 the stage's f1738ac0ee0e (altered configuration)\"]}"
+    },
+    {
+     "check": "counters: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"problems\": [\"job 1: checkpoint charge {'requestedEvaluations': 11} \\u2260 ledger charge {'requestedEvaluations': 10} (inconsistent counters)\"]}"
+    },
+    {
+     "check": "wipe: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint: the checkpoint of work is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)"
+    }
+   ],
+   "notes": [
+    "Injected corruptions (fixture only, then SIGKILL of the fixture): wrong job identity, altered result hash, missing job, duplicate job record, altered configuration hash, checkpoint charge \u2260 ledger charge, and a checkpoint wiped although the first attempt reported checkpoints."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s18",
+   "title": "hard caps at job boundaries; ledger integrity",
+   "briefItem": "OPS01A F1 budget ledger and caps",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:27:53Z",
+   "endedAt": "2026-12-16T09:28:25.930Z",
+   "durationSeconds": 32.6,
+   "campaigns": [
+    "s18-boundary",
+    "s18-crash",
+    "s18-overrun",
+    "s18-cap-breach",
+    "s18-malformed",
+    "s18-missing",
+    "s18-retry",
+    "s18-corrupt",
+    "s18-contention",
+    "s18-stage-ok",
+    "s18-stage-over",
+    "s18-stage-bad",
+    "s18-stage-none"
+   ],
+   "checks": [
+    {
+     "check": "exact boundary: 3 \u00d7 90 + gate 30 = cap 300 admitted and completed; one more evaluation refused (exit 3)",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 300}; extra reserve exit 3"
+    },
+    {
+     "check": "crash before settlement: the reservation is charged in full exactly once, never released, retry completes",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 480}; reconciles 1"
+    },
+    {
+     "check": "a failed job is settled with what it consumed and its retry reserves again (retry cost recorded)",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 390}"
+    },
+    {
+     "check": "overrun (actual 140 > reserved 90): recorded truthfully, incident opened, no further job admitted, blocked",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-109e713d379a7c64 (overrun): requestedEvaluations: charged 140 > reserved 90); spent {'requestedEvaluations': 230}"
+    },
+    {
+     "check": "after the owner acknowledgement the campaign resumes; spend never reduced (230 + 300 = 530)",
+     "ok": false,
+     "detail": "{'requestedEvaluations': 530}"
+    },
+    {
+     "check": "valid actual beyond the cap: recorded (310 > 300), incidents (overrun, cap), gate job refused, blocked",
+     "ok": true,
+     "detail": "[{'id': 'overrun-343b9ba21e1f314e', 't': '2026-12-16T09:27:59.135Z', 'reason': 'overrun', 'reservation': '343b9ba21e1f314e', 'job': 'search-2-t1', 'detail': 'requestedEvaluations: charged 130 > reserved 90'}, {'id': 'cap-requestedEvaluations-343b9ba21e1f314e', 't': '2026-12-16T09:27:59.135Z', 'reason': 'cap-exceeded', 'reservation': None, 'job': 'search-2-t1', 'detail': 'requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40)'}]"
+    },
+    {
+     "check": "an acknowledgement never creates headroom: the next reservation is refused by the cap (blocked again)",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)"
+    },
+    {
+     "check": "malformed telemetry (\"abc\"): reservation charged, recorded as malformed (not missing), incident, blocked",
+     "ok": true,
+     "detail": "[{'actual': {}, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '0d6797097bbf2d37', 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:27:58.902Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "missing telemetry: the reservation is charged and recorded explicitly as missing; no incident; complete",
+     "ok": false,
+     "detail": "[{'actual': None, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '620593bd0a00c940', 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:27:59.667Z', 'telemetry': 'missing'}]"
+    },
+    {
+     "check": "corrupted ledger: the next reservation fails closed (integrity), the ledger is never repaired",
+     "ok": true,
+     "detail": "integrity: integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T092753Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired)); check exit 4"
+    },
+    {
+     "check": "concurrent contention: 6 CLI reservations of 30 against cap 100 \u2192 exactly 3 admitted, 3 refused",
+     "ok": true,
+     "detail": "exits [0, 0, 0, 3, 3, 3]; {'requestedEvaluations': 90}"
+    },
+    {
+     "check": "s18-stage-ok: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 80}, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': [], 'id': '27295b84a90f21b2', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:28:12.320Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-over: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): overrun-58d764a980056632 (overrun): requestedEvaluations: charged 150 > reserved 100 \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {'requestedEvaluations': 150}, 'charged': {'requestedEvaluations': 150}, 'chargedReservedFor': [], 'id': '58d764a980056632', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:28:17.056Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-bad: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): telemetry-852b12ba3ff4eff6 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {}, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '852b12ba3ff4eff6', 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:28:19.767Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "s18-stage-none: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': None, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '223180f6a9a49bda', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:28:22.480Z', 'telemetry': 'missing'}]"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s22",
+   "title": "meaningful progress milestones",
+   "briefItem": "OPS01A F5 meaningful progress",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:27:53Z",
+   "endedAt": "2026-12-16T09:28:18.024Z",
+   "durationSeconds": 24.7,
+   "campaigns": [
+    "s22-spin",
+    "s22-spam",
+    "s22-repeat",
+    "s22-regress",
+    "s22-quiet-phase",
+    "s22-healthy"
+   ],
+   "checks": [
+    {
+     "check": "spin: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.1; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 31399936, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "spam: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.1; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 31727616, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "repeat: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.3; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 32100352, 'peakVramMiB': 0, 'progressMark': '2/None', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "repeat: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": true,
+     "detail": "15"
+    },
+    {
+     "check": "regress: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.3; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 31924224, 'peakVramMiB': 0, 'progressMark': '0/None', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "regress: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": true,
+     "detail": "15"
+    },
+    {
+     "check": "quiet-phase: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "healthy: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "quiet bounded phase declared and honoured (15 s \u2264 maxPhaseSeconds 20, above the 6 s milestone deadline)",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s24",
+   "title": "handoff ZIP marker; local-only notifications",
+   "briefItem": "OPS01A handoff policy",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:27:53Z",
+   "endedAt": "2026-12-16T09:28:32.066Z",
+   "durationSeconds": 38.7,
+   "campaigns": [
+    "s24-handoff"
+   ],
+   "checks": [
+    {
+     "check": "gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record",
+     "ok": false,
+     "detail": "{'bytes': 290, 'entries': 1, 'kind': 'final', 'path': '/home/chad/.cache/mt-campaign-acceptance/20261216T092753Z/s24/work/out/handoff.zip', 'readyAt': '2026-12-16T09:28:25.896Z', 'sha256': 'c0d366fcdda665b58f417852a3c70a883132af2447d52e3e7a43b3c251346de5'}"
+    },
+    {
+     "check": "pending conversation-delivery marker: \"ready, not yet attached in the conversation\"",
+     "ok": true,
+     "detail": "s24-handoff: handoff ready, not yet attached in the conversation: /home/chad/.cache/mt-campaign-acceptance/20261216T092753Z/s24/work/out/handoff.zip (290 B, final, sha256 c0d366fcdda665b58f417852a3c70a883132af2447d52e3e7a43b3c251346de5)\n"
+    },
+    {
+     "check": "delivery is recorded only for the verified bytes (wrong hash refused)",
+     "ok": true,
+     "detail": "('the registered c0d366fcdda665b58f417852a3c70a883132af2447d52e3e7a43b3c251346de5 and the file on disk (c0d366fcdda665b58f417852a3c70a883132af2447d52e3e7a43b3c251346de5): record only the verified bytes\\n', 'sation at 2026-12-16T09:28:31.911Z: /home/chad/.cache/mt-campaign-acceptance/20261216T092753Z/s24/work/out/handoff.zip (290 B, sha256 c0d366fcdda665b58f417852a3c70a883132af2447d52e3e7a43b3c251346de5)\\n')"
+    },
+    {
+     "check": "local-only notifications (no sink configured): closed locally, outbox empty, no network",
+     "ok": true,
+     "detail": "10"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ]
+}

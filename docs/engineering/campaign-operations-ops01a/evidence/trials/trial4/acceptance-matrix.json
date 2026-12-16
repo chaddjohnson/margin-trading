@@ -1,0 +1,302 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T093721Z",
+ "startedAt": "2026-12-16T09:37:21.925Z",
+ "endedAt": "2026-12-16T09:38:23.892Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "ea7976a2b0a1e20f1bd949d979b4d92f30f1865c",
+ "toolDigest": "efc24c8304ad1f1dcd4baa84ac18b68438c6427b19ccf9fbf04da1d914ea1a78",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 4,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 4,
+  "fail": 0,
+  "checks": 30,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s18",
+   "title": "hard caps at job boundaries; ledger integrity",
+   "briefItem": "OPS01A F1 budget ledger and caps",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:37:21Z",
+   "endedAt": "2026-12-16T09:37:55.804Z",
+   "durationSeconds": 33.9,
+   "campaigns": [
+    "s18-boundary",
+    "s18-crash",
+    "s18-overrun",
+    "s18-cap-breach",
+    "s18-malformed",
+    "s18-missing",
+    "s18-retry",
+    "s18-corrupt",
+    "s18-contention",
+    "s18-stage-ok",
+    "s18-stage-over",
+    "s18-stage-bad",
+    "s18-stage-none"
+   ],
+   "checks": [
+    {
+     "check": "exact boundary: 3 \u00d7 90 + gate 30 = cap 300 admitted and completed; one more evaluation refused (exit 3)",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 300}; extra reserve exit 3"
+    },
+    {
+     "check": "crash before settlement: the reservation is charged in full exactly once, never released, retry completes",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 480}; reconciles 1"
+    },
+    {
+     "check": "a failed job is settled with what it consumed and its retry reserves again (retry cost recorded)",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 390}"
+    },
+    {
+     "check": "overrun (actual 140 > reserved 90): recorded truthfully, incident opened, no further job admitted, blocked",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-53a2b19a7224d9ac (overrun): requestedEvaluations: charged 140 > reserved 90); spent {'requestedEvaluations': 230}"
+    },
+    {
+     "check": "after the owner acknowledgement the campaign resumes; spend never reduced (230 + 300 = 530)",
+     "ok": true,
+     "detail": "{'requestedEvaluations': 530}"
+    },
+    {
+     "check": "valid actual beyond the cap: recorded (310 > 300), incidents (overrun, cap), gate job refused, blocked",
+     "ok": true,
+     "detail": "[{'id': 'overrun-955732ba5b97e79d', 't': '2026-12-16T09:37:28.125Z', 'reason': 'overrun', 'reservation': '955732ba5b97e79d', 'job': 'search-2-t1', 'detail': 'requestedEvaluations: charged 130 > reserved 90'}, {'id': 'cap-requestedEvaluations-955732ba5b97e79d', 't': '2026-12-16T09:37:28.125Z', 'reason': 'cap-exceeded', 'reservation': None, 'job': 'search-2-t1', 'detail': 'requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40)'}]"
+    },
+    {
+     "check": "an acknowledgement never creates headroom: the next reservation is refused by the cap (blocked again)",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)"
+    },
+    {
+     "check": "malformed telemetry (\"abc\"): reservation charged, recorded as malformed (not missing), incident, blocked",
+     "ok": true,
+     "detail": "[{'actual': {}, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '94e4d80c11e843e8', 'incidents': ['telemetry-94e4d80c11e843e8'], 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:27.852Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "missing telemetry: the reservation is charged and recorded explicitly as missing; no incident; complete",
+     "ok": true,
+     "detail": "[{'actual': None, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '79ffe5ecada49f92', 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:28.653Z', 'telemetry': 'missing'}]"
+    },
+    {
+     "check": "corrupted ledger: the next reservation fails closed (integrity), the ledger is never repaired",
+     "ok": true,
+     "detail": "integrity: integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired)); check exit 4"
+    },
+    {
+     "check": "concurrent contention: 6 CLI reservations of 30 against cap 100 \u2192 exactly 3 admitted, 3 refused",
+     "ok": true,
+     "detail": "exits [0, 0, 0, 3, 3, 3]; {'requestedEvaluations': 90}"
+    },
+    {
+     "check": "s18-stage-ok: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 80}, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': [], 'id': '5ae9bccdaefe7548', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:42.258Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-over: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): overrun-34f45a72d363d59e (overrun): requestedEvaluations: charged 150 > reserved 100 \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {'requestedEvaluations': 150}, 'charged': {'requestedEvaluations': 150}, 'chargedReservedFor': [], 'id': '34f45a72d363d59e', 'incidents': ['overrun-34f45a72d363d59e'], 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:46.975Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-bad: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): telemetry-4c17a2475c1b265a (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {}, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '4c17a2475c1b265a', 'incidents': ['telemetry-4c17a2475c1b265a'], 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:49.695Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "s18-stage-none: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': None, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '8baaeb56fde75abb', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:37:52.383Z', 'telemetry': 'missing'}]"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s20",
+   "title": "terminal notifications: late, failed, deduplicated",
+   "briefItem": "OPS01A F4 terminal notification retry",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:37:21Z",
+   "endedAt": "2026-12-16T09:37:55.023Z",
+   "durationSeconds": 33.1,
+   "campaigns": [
+    "s20-complete",
+    "s20-critical"
+   ],
+   "checks": [
+    {
+     "check": "endpoint down at the finish, up afterwards: completion and critical failure delivered after the end",
+     "ok": true,
+     "detail": "[('[s20-complete] campaign started', '2026-12-16T09:37:33.811Z'), ('[s20-critical] campaign started', '2026-12-16T09:37:33.856Z'), ('[s20-critical] FAILED (needs a human): unknown', '2026-12-16T09:37:33.900Z'), ('[s20-complete] complete ? Gate ACCEPTANCE', '2026-12-16T09:37:33.944Z')]"
+    },
+    {
+     "check": "repeated passes deliver each logical notification once (stable event ids, no duplicates)",
+     "ok": true,
+     "detail": "['fdbeec8dca2c3029', 'af8b1edf251cf73e', '3f87d9aa12f7c58d', '724c7785afc4ea06']"
+    },
+    {
+     "check": "permanently unavailable endpoint: bounded tries (3) then a recorded final failure, outbox emptied",
+     "ok": true,
+     "detail": "{('s20-complete', 'fdbeec8dca2c3029'): 3, ('s20-complete', '724c7785afc4ea06'): 3, ('s20-critical', 'af8b1edf251cf73e'): 3, ('s20-critical', '3f87d9aa12f7c58d'): 3}"
+    },
+    {
+     "check": "terminal campaigns stay terminal: delivery never changed a state",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "lateSinkMessages": [
+     {
+      "t": "2026-12-16T09:37:33.811Z",
+      "title": "[s20-complete] campaign started",
+      "event": "fdbeec8dca2c3029"
+     },
+     {
+      "t": "2026-12-16T09:37:33.856Z",
+      "title": "[s20-critical] campaign started",
+      "event": "af8b1edf251cf73e"
+     },
+     {
+      "t": "2026-12-16T09:37:33.900Z",
+      "title": "[s20-critical] FAILED (needs a human): unknown",
+      "event": "3f87d9aa12f7c58d"
+     },
+     {
+      "t": "2026-12-16T09:37:33.944Z",
+      "title": "[s20-complete] complete ? Gate ACCEPTANCE",
+      "event": "724c7785afc4ea06"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s23",
+   "title": "runtime disk reserve at stage, job and run time",
+   "briefItem": "OPS01A F6 runtime disk reserve",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:37:21Z",
+   "endedAt": "2026-12-16T09:38:23.883Z",
+   "durationSeconds": 62.0,
+   "campaigns": [
+    "s23-warning",
+    "s23-start-refused",
+    "s23-stage-refused",
+    "s23-runtime",
+    "s23-escalate"
+   ],
+   "checks": [
+    {
+     "check": "110 GiB (< 120 warning, > 100 reserve): warning notified, work continues to completion",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "90 GiB: preflight refuses the start (nothing launched)",
+     "ok": true,
+     "detail": "rvation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s23/root\npreflight: 1 error(s), 1 warning(s)\n"
+    },
+    {
+     "check": "stage admission: 125 GiB \u2212 declared peak 30 GiB < reserve \u2192 blocked before stage b, a completed",
+     "ok": true,
+     "detail": "resource: disk: 125.00 GiB available \u2212 stage peak 30.00 GiB would leave less than the 100 GiB hard reserve"
+    },
+    {
+     "check": "runtime breach (95 GiB): attempt stopped at a safe point, classified resource, campaign blocked",
+     "ok": true,
+     "detail": "{'action': 'blocked', 'class': 'resource', 'code': 77, 'detail': 'exit 77 \u2192 declared class resource; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long', 'peakMemoryBytes': 56479744, 'peakVramMiB': 0, 'progressMark': '4/job-0003', 'result': 'exit-code', 'signal': None, 'signature': 'c49d65c020e1efe9', 'why': 'resource: never retried automatically (exit 77 \u2192 declared class resource; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long)'}"
+    },
+    {
+     "check": "no further job or stage after the breach; checkpoint preserved (one verified record per finished job)",
+     "ok": true,
+     "detail": "4 files, done 4"
+    },
+    {
+     "check": "after the owner resume the verified checkpoint is continued (no recomputation) and the campaign completes",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "stop ignored: escalated to a controlled stop of the exact unit after the 4 s grace; blocked (resource)",
+     "ok": true,
+     "detail": "{'action': 'blocked', 'class': 'resource', 'code': None, 'detail': 'free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long', 'peakMemoryBytes': 32894976, 'peakVramMiB': 0, 'progressMark': 'none', 'result': 'exit-code', 'signal': 15, 'signature': '5457ecdb57eeebb4', 'why': 'resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted; disk reserve: 95.00 GiB available on / \u2264 the 100"
+    }
+   ],
+   "notes": [
+    "Free space was injected through MT_CAMPAIGN_TEST_DISK_FILE (test-only); the real filesystem was not filled and the production thresholds (reserve 100 GiB, warning 120 GiB) were used unchanged."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s24",
+   "title": "handoff ZIP marker; local-only notifications",
+   "briefItem": "OPS01A handoff policy",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:37:21Z",
+   "endedAt": "2026-12-16T09:37:30.649Z",
+   "durationSeconds": 8.7,
+   "campaigns": [
+    "s24-handoff"
+   ],
+   "checks": [
+    {
+     "check": "gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record",
+     "ok": true,
+     "detail": "{'bytes': 290, 'entries': 1, 'kind': 'final', 'path': '/home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s24/work/out/handoff.zip', 'readyAt': '2026-12-16T09:37:29.884Z', 'sha256': '0cc3d3f97fc71516321b6b64e22312e4f944b69c3b4a77227814f51ea2430378'}"
+    },
+    {
+     "check": "pending conversation-delivery marker: \"ready, not yet attached in the conversation\"",
+     "ok": true,
+     "detail": "s24-handoff: handoff ready, not yet attached in the conversation: /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s24/work/out/handoff.zip (290 B, final, sha256 0cc3d3f97fc71516321b6b64e22312e4f944b69c3b4a77227814f51ea2430378)\n"
+    },
+    {
+     "check": "delivery is recorded only for the verified bytes (wrong hash refused)",
+     "ok": true,
+     "detail": "('the registered 0cc3d3f97fc71516321b6b64e22312e4f944b69c3b4a77227814f51ea2430378 and the file on disk (0cc3d3f97fc71516321b6b64e22312e4f944b69c3b4a77227814f51ea2430378): record only the verified bytes\\n', 'sation at 2026-12-16T09:37:30.475Z: /home/chad/.cache/mt-campaign-acceptance/20261216T093721Z/s24/work/out/handoff.zip (290 B, sha256 0cc3d3f97fc71516321b6b64e22312e4f944b69c3b4a77227814f51ea2430378)\\n')"
+    },
+    {
+     "check": "local-only notifications (no sink configured): closed locally, outbox empty, no network",
+     "ok": true,
+     "detail": "4"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ]
+}

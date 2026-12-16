@@ -1,6 +1,6 @@
 # OPS01A — campaign reliability hardening + permanent handoff policy: WORK RECOVERY (INCOMPLETE)
 
-**Updated:** 2026-12-16T09:31:26Z (UTC) · **Stage:** S4 implementation done (unit tests 61/61 except none), S5 trial acceptance runs in progress
+**Updated:** 2026-12-16T09:37:31Z (UTC) · **Stage:** S4 implementation done (unit tests 61/61 pass), S5 trial acceptance runs in progress (trial 4: s18, s20, s23, s24)
 **Brief (authoritative):** `brief/OPS01A_BRIEF.md` sha256 `6c657dc5a9330896f1a883c01c82cc2772fd8f0028b6217bc843d7d98a0f48cb` (115 lines, complete)
 **Plan:** `PLAN.md` (gap analysis + regression plan, written before any change)
 **Running work:** trial acceptance runs only (harness `--keep`, prefix `mtcacc`, roots `~/.cache/mt-campaign-acceptance/<run>/`,
@@ -27,9 +27,9 @@ evidence in the session scratchpad — not deliverables). Never two harness runs
 |---|---|
 | S1 read + baseline + plan | complete |
 | S2 baseline reproduction (F1–F6) | complete — `evidence/repro/` (F1 15/16 defects; F2, F6 reproduced; baseline acceptance s17–s24 0/9 pass, 42/57 checks failed; unit baseline 61 tests, 8 failures, 23 errors) |
-| S3 frozen tests + scenarios | complete — `evidence/frozen-expectations/` (freeze 09:04:42Z, rev 2 09:06:36Z before any implementation change; amendments A1 worker quiet-phase declaration, A2 adapter output dir, both in `AMENDMENTS.md`, no assertion weakened) |
+| S3 frozen tests + scenarios | complete — `evidence/frozen-expectations/` (freeze 09:04:42Z, rev 2 09:06:36Z before any implementation change; amendments A1 worker quiet-phase declaration, A2 adapter output dir, A3 per-scenario sink class, A4 s23(c) disk drop after start, A5 s20 match by event id; all in `AMENDMENTS.md`, no assertion weakened) |
 | S4 implementation | complete (uncommitted until the WIP commit): budget, manifest, progress, classify, resources, notify, safestop, supervisor, watchdog, campaign.py; docs 2.0.0 §15–§17 and §16 pointers |
-| S5 verification (unit, 17+new scenarios, e2e, p1, policy, digests, seals) | not started |
+| S5 verification (unit, 17+new scenarios, e2e, p1, policy, digests, seals) | running — trials 1–3 kept in `evidence/trials/` (non-official). Product fixes from trials: gate event `handoffKind`; budget settle/charge list opened incidents (replay verifies); supervisor closes notifications in local-only mode and queues terminal notifications before publishing the terminal state; disk breach recorded at attempt end (`disk-stop`). Official full matrix not yet run |
 | S6 policy/docs/handoff section | not started |
 | S7 commits, push, main integration, research merge, watchdog deployment | not started |
 | S8 handoff ZIP + conversation attachment | not started |

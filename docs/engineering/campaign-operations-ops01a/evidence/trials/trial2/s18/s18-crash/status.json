@@ -1,0 +1,237 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-crash",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:30:00.459Z",
+  "attempt": 1,
+  "class": "worker-lost",
+  "detail": "killed by SIGKILL (not requested by the supervisor)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:30:05.818Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-crash.json",
+      "--fail",
+      "1:1:crash-before-settle"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-crash-search-a1.service",
+     "endedAt": "2026-12-16T09:30:00.426Z",
+     "exit": {
+      "childPid": 1203551,
+      "cpuUsageUsec": 325789,
+      "exitCode": null,
+      "memoryPeakBytes": 52973568,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:30:00.294Z"
+     },
+     "heapMiB": null,
+     "invocationId": "732eee62add147c1a2ddaacda0b03932",
+     "lastProgressAt": "2026-12-16T09:30:00.398Z",
+     "mainPid": "1203548",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 52973568,
+      "peakVramMiB": null,
+      "progressMark": "1/0",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "0",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:29:59.332Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-crash-search-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 447065,
+      "lastCpu": 1797413403.6082304,
+      "lastLog": 1797413403.558156,
+      "lastProgress": 1797413403.6081438,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413403.6083758,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413402.517
+      },
+      "nonmono": 0,
+      "peakMemory": 53190656,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-crash.json",
+      "--fail",
+      "1:1:crash-before-settle"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-crash-search-a2.service",
+     "endedAt": "2026-12-16T09:30:04.722Z",
+     "exit": {
+      "childPid": 1203736,
+      "cpuUsageUsec": 714527,
+      "exitCode": 0,
+      "memoryPeakBytes": 53190656,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:30:04.495Z"
+     },
+     "heapMiB": null,
+     "invocationId": "d9327ccf22e444c88396fb2c7223a7ca",
+     "lastProgressAt": "2026-12-16T09:30:04.712Z",
+     "mainPid": "1203734",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 53190656,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:30:02.517Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-crash-search-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:30:04.756Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:29:59.159Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:30:05.852Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "84ab9f9fd4fa49619aa20840a9706657",
+  "pid": 1203538,
+  "startedAt": "2026-12-16T09:29:59.260Z",
+  "unit": "mtcacc-s18-crash-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:29:59.194Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "84ab9f9fd4fa49619aa20840a9706657",
+  "reason": "start",
+  "unit": "mtcacc-s18-crash-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:30:05.818Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 500
+   },
+   "committed": {
+    "requestedEvaluations": 480
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 20
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 480
+   },
+   "warnings": [
+    "requestedEvaluations: 480 of 500 committed (96.0 %)"
+   ]
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:30:05.852Z",
+ "withoutWatchdog": false
+}

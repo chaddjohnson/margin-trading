@@ -1,0 +1,117 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-malformed",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:37:28.438Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-94e4d80c11e843e8 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-malformed.json",
+      "--fail",
+      "1:0:malformed"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-malformed-search-a1.service",
+     "endedAt": "2026-12-16T09:37:28.374Z",
+     "exit": {
+      "childPid": 1210333,
+      "cpuUsageUsec": 308605,
+      "exitCode": 3,
+      "memoryPeakBytes": 55160832,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:37:27.936Z"
+     },
+     "heapMiB": null,
+     "invocationId": "1a98cef513dd4573b42db9e83df3548c",
+     "lastProgressAt": "2026-12-16T09:37:28.354Z",
+     "mainPid": "1210330",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; open budget incident(s): telemetry-94e4d80c11e843e8 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged",
+      "peakMemoryBytes": 55160832,
+      "peakVramMiB": null,
+      "progressMark": "1/0",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-94e4d80c11e843e8 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "0",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:37:27.296Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-malformed-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-94e4d80c11e843e8 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T09:37:27.148Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:37:28.505Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-94e4d80c11e843e8 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+ "supervisor": {
+  "invocationId": "73c1c3fffd054b89949d00fdee8be7fa",
+  "pid": 1210321,
+  "startedAt": "2026-12-16T09:37:27.239Z",
+  "unit": "mtcacc-s18-malformed-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:37:27.173Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "73c1c3fffd054b89949d00fdee8be7fa",
+  "reason": "start",
+  "unit": "mtcacc-s18-malformed-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:37:28.505Z",
+ "withoutWatchdog": false
+}

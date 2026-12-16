@@ -1,0 +1,228 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-overrun",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:28:08.522Z",
+  "class": "unknown",
+  "detail": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 434292,
+      "lastCpu": 1797413277.9407268,
+      "lastLog": 1797413277.8988369,
+      "lastProgress": 1797413277.9406312,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413277.9409041,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413276.856
+      },
+      "nonmono": 0,
+      "peakMemory": 52584448,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-overrun.json",
+      "--fail",
+      "1:1:overrun=50"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-overrun-search-a1.service",
+     "endedAt": "2026-12-16T09:27:59.066Z",
+     "exit": {
+      "childPid": 1201833,
+      "cpuUsageUsec": 462327,
+      "exitCode": 3,
+      "memoryPeakBytes": 52584448,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:27:57.967Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2dad409496b446a0a550f9d3a9565356",
+     "lastProgressAt": "2026-12-16T09:27:57.940Z",
+     "mainPid": "1201829",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-109e713d379a7c64 (overrun): requestedEvaluations: charged 140 > reserved 90",
+      "peakMemoryBytes": 52584448,
+      "peakVramMiB": 0,
+      "progressMark": "2/1",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-109e713d379a7c64 (overrun): requestedEvaluations: charged 140 > reserved 90)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "1",
+      "done": 2,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "safeStopUntil": "2026-12-16T09:32:57.957Z",
+     "startedAt": "2026-12-16T09:27:56.856Z",
+     "state": "ended",
+     "stopReason": "budget-incident",
+     "stopRequestedAt": "2026-12-16T09:27:57.966Z",
+     "unit": "mtcacc-s18-overrun-search-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 413443,
+      "lastCpu": 1797413287.4400191,
+      "lastLog": 1797413287.429937,
+      "lastProgress": 1797413287.439921,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413287.440176,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413286.377
+      },
+      "nonmono": 0,
+      "peakMemory": 52981760,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-overrun.json",
+      "--fail",
+      "1:1:overrun=50"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-overrun-search-a2.service",
+     "endedAt": "2026-12-16T09:28:08.487Z",
+     "exit": {
+      "childPid": 1202422,
+      "cpuUsageUsec": 744846,
+      "exitCode": 1,
+      "memoryPeakBytes": 53043200,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:28:08.392Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3ec08b5e40ae454dba605b0c82e3e4ed",
+     "lastProgressAt": "2026-12-16T09:28:08.474Z",
+     "mainPid": "1202420",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "unknown",
+      "code": 1,
+      "detail": "exit 1 has no declared class: escalated, never retried blindly",
+      "peakMemoryBytes": 53043200,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "c44540de5f01c41a",
+      "why": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:28:06.377Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-overrun-search-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "previousReasons": [
+    "budget: budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-109e713d379a7c64 (overrun): requestedEvaluations: charged 140 > reserved 90)"
+   ],
+   "reason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:27:56.662Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:28:08.536Z",
+ "stateReason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+ "supervisor": {
+  "invocationId": "e980cebe88444a27856ca5cb6f4fe07c",
+  "pid": 1202413,
+  "startedAt": "2026-12-16T09:28:06.309Z",
+  "unit": "mtcacc-s18-overrun-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:28:06.238Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "e980cebe88444a27856ca5cb6f4fe07c",
+  "reason": "owner resume from blocked",
+  "unit": "mtcacc-s18-overrun-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:28:08.536Z",
+ "withoutWatchdog": false
+}

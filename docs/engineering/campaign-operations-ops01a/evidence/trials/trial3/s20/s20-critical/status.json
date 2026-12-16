@@ -1,0 +1,111 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s20-critical",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:34:52.935Z",
+  "class": "unknown",
+  "detail": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--output",
+      "out/b.json",
+      "--fail",
+      "1:1:exit=1"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s20-critical-work-a1.service",
+     "endedAt": "2026-12-16T09:34:52.901Z",
+     "exit": {
+      "childPid": 1208512,
+      "cpuUsageUsec": 92262,
+      "exitCode": 1,
+      "memoryPeakBytes": 31924224,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:34:52.449Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e1590c7a31db4dab88ca3ecddff3810b",
+     "lastProgressAt": "2026-12-16T09:34:52.887Z",
+     "mainPid": "1208510",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "unknown",
+      "code": 1,
+      "detail": "exit 1 has no declared class: escalated, never retried blindly",
+      "peakMemoryBytes": 31924224,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "c44540de5f01c41a",
+      "why": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:34:51.829Z",
+     "state": "ended",
+     "unit": "mtcacc-s20-critical-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:34:51.682Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:34:52.950Z",
+ "stateReason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+ "supervisor": {
+  "invocationId": "bc4dc7aa04ed421ab5fcd501912ff489",
+  "pid": 1208502,
+  "startedAt": "2026-12-16T09:34:51.776Z",
+  "unit": "mtcacc-s20-critical-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:34:51.708Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "bc4dc7aa04ed421ab5fcd501912ff489",
+  "reason": "start",
+  "unit": "mtcacc-s20-critical-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:34:52.950Z",
+ "withoutWatchdog": false
+}

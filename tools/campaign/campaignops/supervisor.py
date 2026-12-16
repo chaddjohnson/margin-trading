@@ -109,6 +109,18 @@ class Supervisor:
                       rate_limit_s=self.m['notifications'].get('rateLimitSeconds', 600), rate_key=rate_key)
         except Exception as e:  # never fatal
             self.event('notification-error', detail=f'{type(e).__name__}: {e}')
+        self.deliver_local()
+
+    def deliver_local(self):
+        """Local-only mode (no enabled sink): close queued entries at once — no network, so it cannot block. With a
+        sink configured, delivery is only the watchdog's bounded pass (F4), never the supervisor's."""
+        try:
+            cfg = N.load_config()
+            if any(x.get('enabled', True) for x in cfg.get('sinks', [])) or not N._pending(self.st.dir):
+                return
+            N.deliver(self.st.dir, config=cfg, event=self.event)
+        except Exception as e:  # never fatal
+            self.event('notification-error', detail=f'{type(e).__name__}: {e}')
 
     def budget_relevant(self):
         return bool(self.budget.caps) or os.path.exists(self.budget.path)
@@ -174,9 +186,11 @@ class Supervisor:
             while True:
                 self.loop += 1
                 self.heartbeat()
+                self.deliver_local()
                 self.check_watchdog()
                 s = self.status()
                 if s['state'] not in ACTIVE:
+                    self.deliver_local()
                     self.heartbeat(force=True)
                     self.event('supervisor-exit', state=s['state'], reason=s.get('stateReason'))
                     return 0
@@ -821,6 +835,29 @@ class Supervisor:
             keep['nonmono'] = a.get('nonmono', 0)
         self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'activity': keep}))
 
+    def record_disk_stop(self, st, d):
+        """The runtime reserve is breached: record it once (status.diskStop + event `disk-stop`); no further stage starts
+        until the owner resumes. Returns the reason text."""
+        r = self.m['resources']
+        why = (f'{fmt_bytes(d.get("availableBytes"))} available on {d.get("mount")} ≤ the '
+               f'{r["diskReserveGiB"]} GiB hard reserve during {st["id"]}')
+        if not self.status().get('diskStop'):
+            self.st.update(lambda x: x.update({'diskStop': f'{fmt_bytes(d.get("availableBytes"))} at {utcnow()}'}))
+            self.event('disk-stop', available=d.get('availableBytes'), stage=st['id'],
+                       injected=bool(d.get('injected')))
+        return why
+
+    def disk_breach_at_end(self, st):
+        """One disk sample when an attempt ends unsuccessfully: a worker that refused its next job through `helper
+        disk-admit` (or failed for lack of space) can end between two supervisor samples, so the breach is recorded
+        here as well. Returns the reason, or None."""
+        r = self.m['resources']
+        try:
+            lvl, d = R.disk_level(r['diskPath'], r['diskReserveGiB'], r['diskWarnGiB'])
+        except OSError:
+            return None
+        return self.record_disk_stop(st, d) if lvl == 'STOP' else None
+
     def sample_resources(self, st, att, a, cg):
         r = self.m['resources']
         try:
@@ -833,12 +870,7 @@ class Supervisor:
                         f'(reserve {r["diskReserveGiB"]} GiB, warning {r["diskWarnGiB"]} GiB)', key=f'disk-{lvl}',
                         rate_key='disk')
         if lvl == 'STOP':
-            why = (f'{fmt_bytes(d.get("availableBytes"))} available on {d.get("mount")} ≤ the '
-                   f'{r["diskReserveGiB"]} GiB hard reserve during {st["id"]}')
-            if not self.status().get('diskStop'):
-                self.st.update(lambda x: x.update({'diskStop': f'{fmt_bytes(d.get("availableBytes"))} at {utcnow()}'}))
-                self.event('disk-stop', available=d.get('availableBytes'), stage=st['id'],
-                           injected=bool(d.get('injected')))
+            why = self.record_disk_stop(st, d)
             # stop at the next safe point; nothing is ever deleted to make room (STORAGE_POLICY §4)
             self.request_safe_stop(st['id'], att, 'disk-reserve', why)
         if self.budget_relevant():
@@ -1023,6 +1055,10 @@ class Supervisor:
                          runtime_guard=att.get('runtimeGuard'))
         if host_restart and exit_rec is None:
             cls = {**cls, 'class': 'worker-lost', 'detail': 'host restart: the unit did not survive it'}
+        if cls['class'] != 'success':
+            dwhy = self.disk_breach_at_end(st)
+            if dwhy:
+                cls = {**cls, 'detail': f'{cls["detail"]}; disk reserve: {dwhy}'}
         if props.get('LoadState') == 'loaded':
             S.reset_failed(att['unit'])
         atts = self.status()['stages'][sid]['attempts']
@@ -1226,12 +1262,13 @@ class Supervisor:
             x['terminal'] = term
         self.st.update(fn)
         self.event('gate-reached', gate=st['gate'], deliverables=dels)
-        self.set_campaign('complete', f'stopped at {st["gate"]} for owner review (terminal success; nothing further '
-                                      'is started)')
+        # queued (and, in local-only mode, closed) before the terminal state is published
         self.notify('delivery-complete', f'complete — {st["gate"]}', f'all stages complete; {len(dels)} '
                     f'deliverable(s) verified; stopped at {st["gate"]} for owner review' +
                     (f'; handoff ZIP ready ({handoff["bytes"]} B, sha256 {handoff["sha256"][:16]}…) — not yet '
                      'attached in the conversation' if handoff else ''), key='gate')
+        self.set_campaign('complete', f'stopped at {st["gate"]} for owner review (terminal success; nothing further '
+                                      'is started)')
 
     def fail_closed(self, sid, cls, why):
         def fn(x):
@@ -1241,8 +1278,8 @@ class Supervisor:
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
         self.st.update(fn)
         self.event('fail-closed', stage=sid, cls=cls, why=why)
-        self.set_campaign('failed', f'{cls}: {why}')
         self.notify('blocker', f'FAILED (needs a human): {cls}', f'{sid or "campaign"}: {why}', key=f'fail-{sid}-{cls}')
+        self.set_campaign('failed', f'{cls}: {why}')
 
     def block(self, sid, cls, why):
         def fn(x):
@@ -1252,9 +1289,9 @@ class Supervisor:
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
         self.st.update(fn)
         self.event('blocked', stage=sid, cls=cls, why=why)
-        self.set_campaign('blocked', f'{cls}: {why}')
         self.notify('blocker', f'BLOCKED (owner decision): {cls}', f'{sid or "campaign"}: {why}',
                     key=f'block-{sid}-{cls}')
+        self.set_campaign('blocked', f'{cls}: {why}')
 
     def check_watchdog(self):
         now = time.time()

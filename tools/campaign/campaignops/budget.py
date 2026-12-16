@@ -26,7 +26,9 @@ Policy 2.0.0 (OPS01A F1) made the ledger self-validating:
 - Open incidents refuse every further admission until the owner acknowledges them (`acknowledge`). An acknowledgement
   never changes a total and never creates headroom: the cap still binds.
 
-Ledger lines (budget.jsonl): reserve | settle | reconcile | charge | incident | acknowledge.
+Ledger lines (budget.jsonl): reserve | settle | reconcile | charge | incident | acknowledge. A settle or charge
+record that opens incidents (overrun, malformed telemetry, cap exceeded) lists their ids in its own `incidents` field;
+the replay derives them again and refuses a record whose declared list differs (LedgerCorrupt).
 """
 import json
 import math
@@ -183,11 +185,14 @@ class Budget:
             out.append(rec)
         return out
 
-    def _replay(self):
+    def _replay(self, extra=None):
+        """The strict replay of the ledger (plus `extra`, records not yet written: used to compute the incidents a
+        new record opens before it is appended)."""
         L = _Ledger()
-        for i, e in enumerate(self._read(), 1):
+        for i, e in enumerate(self._read() + list(extra or []), 1):
             where = f'{self.path} line {i}'
             k, rid = e.get('kind'), e.get('id')
+            opened_before = set(L.incidents)
             if k not in KINDS:
                 raise LedgerCorrupt(f'{where}: unknown record kind {k!r}')
             if not isinstance(rid, str) or not rid:
@@ -256,8 +261,17 @@ class Budget:
                     raise LedgerCorrupt(f'{where}: incident {inc} acknowledged twice')
                 L.ack_ids.add(rid)
                 L.acked[inc] = e
+            if 'incidents' in e:  # the incidents a settle/charge record declares it opened must be exactly the derived
+                opened = sorted(set(L.incidents) - opened_before)
+                if not isinstance(e['incidents'], list) or sorted(e['incidents']) != opened:
+                    raise LedgerCorrupt(f'{where}: the record declares incidents {e["incidents"]!r}, the replay '
+                                        f'derives {opened!r}')
             L.entries.append(e)
         return L
+
+    def _opened_by(self, L, e):
+        """The incident ids a new record would open (written into the record itself, so the ledger line says so)."""
+        return sorted(set(self._replay(extra=[e]).incidents) - set(L.incidents))
 
     def _committed(self, L):
         open_ids = L.open_ids()
@@ -418,6 +432,9 @@ class Budget:
                                f'{prev.get("telemetry")}); a different settlement (charged {charged}, {tel}, {outcome}) '
                                'was refused', rid, res['job'])
                 raise BudgetConflict(f'reservation {rid} is already closed with a different settlement')
+            opened = self._opened_by(L, e)
+            if opened:
+                e['incidents'] = opened
             self._append(e)
             return e
 
@@ -431,8 +448,11 @@ class Budget:
                 self._incident('invalid-charge', '; '.join(bad) + f' (raw {str(amounts)[:200]})', job=reason)
                 raise BudgetInvalid('; '.join(bad), self._totals(L))
             cid = stable_id('charge', reason, utcnow(), os.urandom(4).hex())
-            self._append({'t': utcnow(), 'kind': 'charge', 'id': cid, 'reason': reason, 'amounts': amt,
-                          'owner': owner or {}})
+            e = {'t': utcnow(), 'kind': 'charge', 'id': cid, 'reason': reason, 'amounts': amt, 'owner': owner or {}}
+            opened = self._opened_by(L, e)
+            if opened:
+                e['incidents'] = opened
+            self._append(e)
             return cid
 
     def acknowledge(self, incident, by, note):

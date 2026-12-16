@@ -1,0 +1,15 @@
+job adapter: attempt 1, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:28:00.467Z", "kind": "settle", "id": "3ff768d025b863fe", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 1: injected failure after doing the work
+job 1 try 1: exit 1, reported 90, settled {"t": "2026-12-16T09:28:00.938Z", "kind": "settle", "id": "a75472b50d9dac72", "job": "search-1-t1", "outcome": "failed", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 1 try 2: exit 0, reported 90, settled {"t": "2026-12-16T09:28:01.405Z", "kind": "settle", "id": "444c55a0159e787d", "job": "search-1-t2", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 2 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:28:01.876Z", "kind": "settle", "id": "21ccd3869bcdaa2a", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job gate try 1: exit 0, reported 30, settled {"t": "2026-12-16T09:28:02.346Z", "kind": "settle", "id": "f638e932d50bcb54", "job": "search-gate-t1", "outcome": "complete", "actual": {"requestedEvaluations": 30}, "charged": {"requestedEvaluations": 30}, "chargedReservedFor": [], "telemetry": "reported"}
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py", line 158, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py", line 151, in main
+    with open(a.output, 'w') as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'out/s18-retry.json'
