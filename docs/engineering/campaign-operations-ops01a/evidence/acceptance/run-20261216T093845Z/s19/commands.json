@@ -1,0 +1,201 @@
+[
+ {
+  "t": "2026-12-16T09:38:48.636Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s19.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root (snapshot efc24c8304ad1f1d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:51.290Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/s19-no-first-heartbeat.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-no-first-heartbeat under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\n  manifest sha256 efe4f8a55a38ee12e29aaf738927007ac8837aa440b66ab7f99c16a45c1fb36b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s19-no-first-heartbeat  then  mt-campaign start s19-no-first-heartbeat\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:51.443Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s19-no-first-heartbeat"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.88 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\npreflight: 0 error(s), 1 warning(s)\ns19-no-first-heartbeat: supervisor started; heartbeat seen\nwatch: mt-campaign status s19-no-first-heartbeat\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:18.681Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/s19-slow-start.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-slow-start under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\n  manifest sha256 23847c4626a343ace4d9bdec324767ddd70e5be198c8c36af671cad432db46a5\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s19-slow-start  then  mt-campaign start s19-slow-start\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:18.796Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s19-slow-start"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\npreflight: 0 error(s), 1 warning(s)\ns19-slow-start: supervisor started; heartbeat seen\nwatch: mt-campaign status s19-slow-start\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:29.413Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/s19-exhausted.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-exhausted under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\n  manifest sha256 66c6b81700780d2ee48bb1f55c551d9627ee7934efda76d8ac012d796cd49dc1\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s19-exhausted  then  mt-campaign start s19-exhausted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:29.514Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s19-exhausted"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\npreflight: 0 error(s), 1 warning(s)\ns19-exhausted: supervisor started; heartbeat seen\nwatch: mt-campaign status s19-exhausted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:36.648Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s19.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:46.723Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s19.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root (snapshot efc24c8304ad1f1d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:53.297Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/s19-foreign-worker.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-foreign-worker under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\n  manifest sha256 8452f149e6e071f5be7038919ec991340de8e7177dfc60ac7b0f03632c30d33b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s19-foreign-worker  then  mt-campaign start s19-foreign-worker\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:53.399Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s19-foreign-worker"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\npreflight: 0 error(s), 1 warning(s)\ns19-foreign-worker: supervisor started; heartbeat seen\nwatch: mt-campaign status s19-foreign-worker\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:54.010Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s19.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:54.102Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s19.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root (snapshot efc24c8304ad1f1d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:40:05.671Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s19-foreign-worker",
+   "--note",
+   "acceptance: should be refused"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: s19-foreign-worker: resume refused: unresolved critical state since 2026-12-16T09:39:55.468Z \u2014 unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 184cd250f8144c7db3528a313bd2c903, not the recorded 21f6c5476f4941e9919d94bbce650e57: foreign or duplicate work \u2014 not touched (unit mtcacc-s19-foreign-worker-work-a1). Investigate that process; the watchdog records the resolution once it is gone. Nothing starts while it is critical.\n"
+ },
+ {
+  "t": "2026-12-16T09:40:06.252Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/s19-foreign-supervisor.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-foreign-supervisor under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root\n  manifest sha256 7eaf7b65da42aaf8451b59d3a0c28b2bd89fa4dfa545dbe3ac68b00c8e8992b5\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s19/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: work, gate\nnext: mt-campaign preflight s19-foreign-supervisor  then  mt-campaign start s19-foreign-supervisor\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:40:31.885Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s19.timer\n",
+  "stderr": ""
+ }
+]

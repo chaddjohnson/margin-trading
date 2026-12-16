@@ -1,0 +1,119 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-over",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:39:16.620Z",
+  "class": "budget",
+  "detail": "open budget incident(s): overrun-82f6b651f1910545 (overrun): requestedEvaluations: charged 150 > reserved 100 — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+  "stage": "next"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "next": {
+   "attempts": [],
+   "reason": "budget: open budget incident(s): overrun-82f6b651f1910545 (overrun): requestedEvaluations: charged 150 > reserved 100 — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-over.json",
+      "--usage",
+      "requestedEvaluations=150"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-over-work-a1.service",
+     "endedAt": "2026-12-16T09:39:15.499Z",
+     "exit": {
+      "childPid": 1214464,
+      "cpuUsageUsec": 96612,
+      "exitCode": 0,
+      "memoryPeakBytes": 33787904,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:14.934Z"
+     },
+     "heapMiB": null,
+     "invocationId": "b9a658e8504c4dd7b81e9a4e14a64348",
+     "lastProgressAt": "2026-12-16T09:39:15.485Z",
+     "mainPid": "1214457",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 33787904,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "82f6b651f1910545",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T09:39:14.381Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-over-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:39:15.562Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:39:14.187Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:39:16.659Z",
+ "stateReason": "budget: open budget incident(s): overrun-82f6b651f1910545 (overrun): requestedEvaluations: charged 150 > reserved 100 — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+ "supervisor": {
+  "invocationId": "a82e1664764b4167ba9e4a4370962c20",
+  "pid": 1214434,
+  "startedAt": "2026-12-16T09:39:14.294Z",
+  "unit": "mtcacc-s18-stage-over-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:39:14.218Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "a82e1664764b4167ba9e4a4370962c20",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-over-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:39:16.659Z",
+ "withoutWatchdog": false
+}

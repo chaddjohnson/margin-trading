@@ -1,0 +1,159 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-missing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:38:58.484Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 433870,
+      "lastCpu": 1797413936.3312953,
+      "lastLog": 1797413936.3312042,
+      "lastProgress": 1797413936.3312042,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797413936.3314524,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413935.23
+      },
+      "nonmono": 0,
+      "peakMemory": 54972416,
+      "peakVramMiB": 0,
+      "progressOffset": 110
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-missing.json",
+      "--fail",
+      "1:0:missing"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-missing-search-a1.service",
+     "endedAt": "2026-12-16T09:38:57.391Z",
+     "exit": {
+      "childPid": 1212784,
+      "cpuUsageUsec": 764700,
+      "exitCode": 0,
+      "memoryPeakBytes": 55910400,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:38:57.287Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e4e6126f44794f11a7c1f9f6de089760",
+     "lastProgressAt": "2026-12-16T09:38:57.381Z",
+     "mainPid": "1212773",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 55910400,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:38:55.230Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-missing-search-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:38:57.434Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:38:55.039Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:38:58.577Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "e75c1c2e52e0430f922443d66a5c766e",
+  "pid": 1212752,
+  "startedAt": "2026-12-16T09:38:55.143Z",
+  "unit": "mtcacc-s18-missing-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:38:55.073Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "e75c1c2e52e0430f922443d66a5c766e",
+  "reason": "start",
+  "unit": "mtcacc-s18-missing-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:38:58.484Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 300
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 700
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 300
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:38:58.577Z",
+ "withoutWatchdog": false
+}

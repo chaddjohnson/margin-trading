@@ -1,0 +1,136 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-corrupt",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:39:02.223Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired))",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 176378,
+      "lastCpu": 1797413937.9592137,
+      "lastLog": 1797413940.000882,
+      "lastProgress": 1797413940.000882,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797413940.000916,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413936.868
+      },
+      "nonmono": 0,
+      "peakMemory": 55771136,
+      "peakVramMiB": 0,
+      "progressOffset": 110
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "2.0",
+      "--output",
+      "out/s18-corrupt.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-corrupt-search-a1.service",
+     "endedAt": "2026-12-16T09:39:02.157Z",
+     "exit": {
+      "childPid": 1213145,
+      "cpuUsageUsec": 413092,
+      "exitCode": 70,
+      "memoryPeakBytes": 55771136,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:01.330Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a284372259a44d2fb4e16c0f44280288",
+     "lastProgressAt": "2026-12-16T09:39:00.000Z",
+     "mainPid": "1213126",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired)",
+      "peakMemoryBytes": 55771136,
+      "peakVramMiB": 0,
+      "progressMark": "1/0",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "0",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "safeStopUntil": "2026-12-16T09:44:01.037Z",
+     "startedAt": "2026-12-16T09:38:56.868Z",
+     "state": "ended",
+     "stopReason": "ledger-integrity",
+     "stopRequestedAt": "2026-12-16T09:39:01.056Z",
+     "unit": "mtcacc-s18-corrupt-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired))",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:38:56.655Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:39:02.299Z",
+ "stateReason": "integrity: integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired))",
+ "supervisor": {
+  "invocationId": "49df909607f74f469b10db823af1d05e",
+  "pid": 1213088,
+  "startedAt": "2026-12-16T09:38:56.765Z",
+  "unit": "mtcacc-s18-corrupt-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:38:56.697Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "49df909607f74f469b10db823af1d05e",
+  "reason": "start",
+  "unit": "mtcacc-s18-corrupt-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:39:02.299Z",
+ "withoutWatchdog": false
+}

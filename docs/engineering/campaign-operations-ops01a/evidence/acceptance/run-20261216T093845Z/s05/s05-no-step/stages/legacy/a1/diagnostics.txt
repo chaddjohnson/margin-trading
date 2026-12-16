@@ -1,0 +1,22 @@
+class: heap-oom
+detail: SIGABRT with "FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory"
+action: failed
+why: heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely
+--- log tail ---
+
+<--- Last few GCs --->
+mu[1213901:0x2bafe000]      388 ms: Mark-Compact (reduce) 94.3 (95.5) -> 94.3 (96.3) MB, pooled: 0 MB, 31.74 / 0.00 ms  (+ 0.0 ms in 11 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 37 ms) (average mu = 0.265, current mu[1213901:0x2bafe000]      427 ms: Mark-Compact (reduce) 95.3 (96.3) -> 95.3 (97.3) MB, pooled: 0 MB, 33.28 / 0.00 ms  (+ 0.1 ms in 15 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 35 ms) (average mu = 0.198, current mu
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x931db0  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 2: 0x75968e node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 3: 0xc70d60  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 4: 0xc70e4f  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 5: 0xf14725  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 6: 0xf14752  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 7: 0xf14a4a  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 8: 0xf2574a  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+ 9: 0xf29af0  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+10: 0x19c77d1  [/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node]
+

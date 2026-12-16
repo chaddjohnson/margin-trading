@@ -1,0 +1,119 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-bad",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:39:19.254Z",
+  "class": "budget",
+  "detail": "open budget incident(s): telemetry-15dc0e52b1fe1360 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+  "stage": "next"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "next": {
+   "attempts": [],
+   "reason": "budget: open budget incident(s): telemetry-15dc0e52b1fe1360 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-bad.json",
+      "--usage",
+      "requestedEvaluations=abc"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-bad-work-a1.service",
+     "endedAt": "2026-12-16T09:39:18.184Z",
+     "exit": {
+      "childPid": 1214592,
+      "cpuUsageUsec": 96903,
+      "exitCode": 0,
+      "memoryPeakBytes": 33501184,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:17.643Z"
+     },
+     "heapMiB": null,
+     "invocationId": "dad32ca4afb04d69a3df751e1584f772",
+     "lastProgressAt": "2026-12-16T09:39:18.168Z",
+     "mainPid": "1214590",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 33501184,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "15dc0e52b1fe1360",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T09:39:17.102Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-bad-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:39:18.219Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:39:16.934Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:39:19.312Z",
+ "stateReason": "budget: open budget incident(s): telemetry-15dc0e52b1fe1360 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+ "supervisor": {
+  "invocationId": "c02c19c1b5f3420dbc42828f41b93ef6",
+  "pid": 1214581,
+  "startedAt": "2026-12-16T09:39:17.042Z",
+  "unit": "mtcacc-s18-stage-bad-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:39:16.971Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "c02c19c1b5f3420dbc42828f41b93ef6",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-bad-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:39:19.312Z",
+ "withoutWatchdog": false
+}

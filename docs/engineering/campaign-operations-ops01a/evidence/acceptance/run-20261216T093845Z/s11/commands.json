@@ -1,0 +1,163 @@
+[
+ {
+  "t": "2026-12-16T09:38:48.628Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s11",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s11.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root (snapshot efc24c8304ad1f1d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:50.768Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-eval-cap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-eval-cap under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 adb6645d366d84655751c225b999ae81708723e173d79cec8a1e026c21b6c8bf\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: search, gate\nnext: mt-campaign preflight s11-eval-cap  then  mt-campaign start s11-eval-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:50.941Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s11-eval-cap"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.89 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   search: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\npreflight: 0 error(s), 1 warning(s)\ns11-eval-cap: supervisor started; heartbeat seen\nwatch: mt-campaign status s11-eval-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:54.187Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-time-cap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-time-cap under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 27493f5d46115f60f154d43ed4ae6b642ad278a2ad129fb26029bb2c92afdbc3\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: search, gate\nnext: mt-campaign preflight s11-time-cap  then  mt-campaign start s11-time-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:38:54.318Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s11-time-cap"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     search: budget reservation             {'gpuJobSeconds': 6}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\npreflight: 0 error(s), 0 warning(s)\ns11-time-cap: supervisor started; heartbeat seen\nwatch: mt-campaign status s11-time-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:01.456Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-unknown-counter.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-unknown-counter under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 dad95ee1544b0c837fb9155c744d0c61ceafe8b69dc54f89f776689db0ed6826\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: search, gate\nnext: mt-campaign preflight s11-unknown-counter  then  mt-campaign start s11-unknown-counter\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:01.592Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s11-unknown-counter"
+  ],
+  "exit": 2,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  ERROR  search: budget reservation             missing capped counters ['requestedEvaluations'] (would fail closed) {'gpuJobSeconds': 6}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\npreflight: 1 error(s), 0 warning(s)\n",
+  "stderr": "mt-campaign: preflight failed: not started (fix the errors above; nothing was launched)\n"
+ },
+ {
+  "t": "2026-12-16T09:39:01.667Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-disk-reserve.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-disk-reserve under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 10ad7a7d3afd32bafed5b05794077396bb7fc6a53bd632bc283fb60d6cede2a0\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: x, gate\nnext: mt-campaign preflight s11-disk-reserve  then  mt-campaign start s11-disk-reserve\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:01.796Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s11-disk-reserve"
+  ],
+  "exit": 2,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  ERROR  disk                                   217.86 GiB available on / (reserve 267 GiB, warning 287 GiB)\n  OK     x: command executable                  /usr/bin/python3.14\n  OK     x: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   x: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\npreflight: 1 error(s), 1 warning(s)\n",
+  "stderr": "mt-campaign: preflight failed: not started (fix the errors above; nothing was launched)\n"
+ },
+ {
+  "t": "2026-12-16T09:39:01.867Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-disk-peak.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-disk-peak under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 ba2a36714d7a60fc0263ac57a42ba6baa80ed386b5aa062459679250c8ff696e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: x, gate\nnext: mt-campaign preflight s11-disk-peak  then  mt-campaign start s11-disk-peak\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:02.014Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-memory.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s11-memory under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\n  manifest sha256 b4e5c5c4b0bc61d707a40d15dd39ad9dd10979fc44c056c0683da6184514549c\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d (efc24c8304ad1f1d)\n  stages: x, gate\nnext: mt-campaign preflight s11-memory  then  mt-campaign start s11-memory\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:02.149Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s11-memory"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root/.tools/efc24c8304ad1f1d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   55G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     x: command executable                  /usr/bin/python3.14\n  OK     x: memory                              MemoryHigh 55G / MemoryMax 55G / heap None MiB\n  WARN   x: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/root\npreflight: 0 error(s), 1 warning(s)\ns11-memory: supervisor started; heartbeat seen\nwatch: mt-campaign status s11-memory\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:39:10.790Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/s11/s11-too-big.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.memoryMax above the work slice MemoryMax\n"
+ },
+ {
+  "t": "2026-12-16T09:39:10.867Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s11",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s11.timer\n",
+  "stderr": ""
+ }
+]

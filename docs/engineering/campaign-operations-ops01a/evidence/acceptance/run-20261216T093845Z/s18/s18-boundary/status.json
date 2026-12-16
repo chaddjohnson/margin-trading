@@ -1,0 +1,159 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-boundary",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:38:54.771Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 473714,
+      "lastCpu": 1797413932.5819616,
+      "lastLog": 1797413932.5627103,
+      "lastProgress": 1797413932.581854,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413932.5821545,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413931.446
+      },
+      "nonmono": 0,
+      "peakMemory": 55341056,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-boundary.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-boundary-search-a1.service",
+     "endedAt": "2026-12-16T09:38:53.655Z",
+     "exit": {
+      "childPid": 1212214,
+      "cpuUsageUsec": 779597,
+      "exitCode": 0,
+      "memoryPeakBytes": 55394304,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:38:53.513Z"
+     },
+     "heapMiB": null,
+     "invocationId": "8217d3377bc84ae9b94362ad77ccf13f",
+     "lastProgressAt": "2026-12-16T09:38:53.638Z",
+     "mainPid": "1212164",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 55394304,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:38:51.446Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-boundary-search-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:38:53.721Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:38:51.086Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:38:54.863Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "4d2816dcf2b34a4daefbfb641a298ba7",
+  "pid": 1212024,
+  "startedAt": "2026-12-16T09:38:51.294Z",
+  "unit": "mtcacc-s18-boundary-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:38:51.237Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "4d2816dcf2b34a4daefbfb641a298ba7",
+  "reason": "start",
+  "unit": "mtcacc-s18-boundary-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:38:54.771Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 300
+   },
+   "committed": {
+    "requestedEvaluations": 300
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 0
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 300
+   },
+   "warnings": [
+    "requestedEvaluations: 300 of 300 committed (100.0 %)"
+   ]
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:38:54.863Z",
+ "withoutWatchdog": false
+}

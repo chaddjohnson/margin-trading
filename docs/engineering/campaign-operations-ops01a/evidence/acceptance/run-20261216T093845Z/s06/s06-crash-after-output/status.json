@@ -1,0 +1,309 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s06-crash-after-output",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:38:58.893Z",
+  "attempt": 1,
+  "class": "worker-lost",
+  "detail": "killed by SIGKILL (not requested by the supervisor)",
+  "stage": "unsealed"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:39:04.436Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "sealed": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 104727,
+      "lastCpu": 1797413932.4282048,
+      "lastLog": 1797413931.9627042,
+      "lastProgress": 1797413932.4281063,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413931.255
+      },
+      "nonmono": 0,
+      "peakMemory": 33247232,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--output",
+      "out/sealed.json",
+      "--seal",
+      "--fail",
+      "1:0:crash-after-output"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s06-crash-after-output-sealed-a1.service",
+     "endedAt": "2026-12-16T09:38:53.490Z",
+     "exit": {
+      "childPid": 1212131,
+      "cpuUsageUsec": 112497,
+      "exitCode": null,
+      "memoryPeakBytes": 33382400,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:38:53.007Z"
+     },
+     "heapMiB": null,
+     "invocationId": "dfeddaa75c1f4210a5052024a8247536",
+     "lastProgressAt": "2026-12-16T09:38:53.472Z",
+     "mainPid": "1212084",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 33382400,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:38:51.255Z",
+     "state": "ended",
+     "unit": "mtcacc-s06-crash-after-output-sealed-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "completedAt": "2026-12-16T09:38:55.648Z",
+   "recoveredFromOutputs": true,
+   "retriesUsed": 1,
+   "state": "complete"
+  },
+  "unsealed": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 87896,
+      "lastCpu": 1797413937.773108,
+      "lastLog": 1797413937.3247604,
+      "lastProgress": 1797413937.7730324,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413936.702
+      },
+      "nonmono": 0,
+      "peakMemory": 33357824,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--output",
+      "out/unsealed.json",
+      "--fail",
+      "1:0:crash-after-output"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s06-crash-after-output-unsealed-a1.service",
+     "endedAt": "2026-12-16T09:38:58.828Z",
+     "exit": {
+      "childPid": 1213107,
+      "cpuUsageUsec": 95994,
+      "exitCode": null,
+      "memoryPeakBytes": 33357824,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:38:58.358Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2daabe0622424ead8945ca35760e5c58",
+     "lastProgressAt": "2026-12-16T09:38:58.811Z",
+     "mainPid": "1213097",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 33357824,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:38:56.702Z",
+     "state": "ended",
+     "unit": "mtcacc-s06-crash-after-output-unsealed-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 88285,
+      "lastCpu": 1797413942.0968943,
+      "lastLog": 1797413942.096802,
+      "lastProgress": 1797413942.096802,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413940.975
+      },
+      "nonmono": 0,
+      "peakMemory": 33759232,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--output",
+      "out/unsealed.json",
+      "--fail",
+      "1:0:crash-after-output"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s06-crash-after-output-unsealed-a2.service",
+     "endedAt": "2026-12-16T09:39:03.144Z",
+     "exit": {
+      "childPid": 1213495,
+      "cpuUsageUsec": 99997,
+      "exitCode": 0,
+      "memoryPeakBytes": 33759232,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:02.633Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e0c74586b27c43b0804649f2a7d497ec",
+     "lastProgressAt": "2026-12-16T09:39:03.134Z",
+     "mainPid": "1213487",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 33759232,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:39:00.975Z",
+     "state": "ended",
+     "unit": "mtcacc-s06-crash-after-output-unsealed-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:39:03.270Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:38:51.004Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:39:04.531Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "a4fd8a6a1d9b420eb80f445bb4ab519c",
+  "pid": 1211908,
+  "startedAt": "2026-12-16T09:38:51.147Z",
+  "unit": "mtcacc-s06-crash-after-output-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:38:51.049Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "a4fd8a6a1d9b420eb80f445bb4ab519c",
+  "reason": "start",
+  "unit": "mtcacc-s06-crash-after-output-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:39:04.436Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:39:04.531Z",
+ "withoutWatchdog": false
+}

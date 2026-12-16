@@ -6,9 +6,10 @@ Derived from OPS01's builder (docs/engineering/campaign-operations-ops01/bundle/
       --base f6500133c --out docs/engineering/campaign-operations-ops01a/bundle/campaign-operations-ops01a-handoff.zip
 
 Contents: the handoff directory (reports, brief, plan, checkpoint, evidence incl. the archived non-official runs), the
-policy, the tool source, the documentation diff against the base, IDENTITY.json, EXCLUSIONS.md and SHA256SUMS. The
-archive is written deterministically (sorted names, fixed timestamps) and then verified by a fresh extraction into a
-new temporary directory: every file's sha256 against SHA256SUMS and against the committed blob.
+policy, the tool source, the documentation diff against the base, IDENTITY.json, EXCLUSIONS.md, MANIFEST.tsv (every
+member's path, size and sha256; policy 2.0.0 §16) and SHA256SUMS. The archive is written deterministically (sorted
+names, fixed timestamps) and then verified by a fresh extraction into a new temporary directory: every file's sha256
+against SHA256SUMS, its size and sha256 against MANIFEST.tsv, and every repository file against the committed blob.
 Standard library only.
 """
 import argparse
@@ -67,7 +68,7 @@ def main():
     ident = {'schema': 'ops01a-handoff/1', 'assignment': 'OPS01A', 'gate': 'Gate OPS01A',
              'repository': 'margin-trading', 'commit': commit, 'base': base,
              'branch': 'engineering/campaign-operations-hardening', 'builtAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-             'paths': PATHS, 'files': len(files) + 2}
+             'paths': PATHS, 'files': len(files) + 3}
     files['IDENTITY.json'] = (json.dumps(ident, indent=1, sort_keys=True) + '\n').encode()
     files['EXCLUSIONS.md'] = (
         '# Excluded from this archive\n\n'
@@ -80,7 +81,9 @@ def main():
         f'- `{BUNDLE}*.zip` and `{BUNDLE}DELIVERY.md`: the ZIP itself and its delivery record (written after it).\n'
         '- Nothing large: the acceptance evidence is the harness JSON matrices, attempt logs and event extracts\n'
         '  (text); the disposable campaign roots were removed after each run.\n'
-        '\nVerify: `sha256sum -c SHA256SUMS` in the extracted directory.\n').encode()
+        '\nVerify: `sha256sum -c SHA256SUMS` in the extracted directory (`MANIFEST.tsv` adds each size).\n').encode()
+    files['MANIFEST.tsv'] = ('path\tbytes\tsha256\n' + ''.join(
+        f'{n}\t{len(files[n])}\t{sha(files[n])}\n' for n in sorted(files))).encode()
     sums = ''.join(f'{sha(files[n])}  {n}\n' for n in sorted(files))
     files['SHA256SUMS'] = sums.encode()
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
@@ -114,6 +117,17 @@ def main():
             with open(os.path.join(root, n), 'rb') as f:
                 if sha(f.read()) != h:
                     sys.exit(f'sha256 mismatch after extraction: {n}')
+        man = {}
+        with open(os.path.join(root, 'MANIFEST.tsv')) as f:
+            next(f)
+            for line in f:
+                n, size, h = line.rstrip('\n').split('\t')
+                man[n] = (int(size), h)
+        if set(man) != set(listed) - {'MANIFEST.tsv'}:
+            sys.exit('MANIFEST.tsv does not list exactly the members of SHA256SUMS (besides itself)')
+        for n, (size, h) in man.items():
+            if os.path.getsize(os.path.join(root, n)) != size or listed[n] != h:
+                sys.exit(f'MANIFEST.tsv mismatch after extraction: {n}')
         for n in listed:
             if n.startswith('repo/'):
                 blob = git(a.repo, 'show', f'{commit}:{n[5:]}', binary=True)
@@ -123,7 +137,8 @@ def main():
     with open(a.out, 'rb') as f:
         data = f.read()
     print(json.dumps({'zip': os.path.abspath(a.out), 'bytes': len(data), 'sha256': sha(data), 'files': len(listed) + 1,
-                      'commit': commit, 'verified': 'fresh extraction: CRC, SHA256SUMS, committed blobs'}, indent=1))
+                      'commit': commit,
+                      'verified': 'fresh extraction: CRC, SHA256SUMS, MANIFEST.tsv sizes, committed blobs'}, indent=1))
 
 
 if __name__ == '__main__':

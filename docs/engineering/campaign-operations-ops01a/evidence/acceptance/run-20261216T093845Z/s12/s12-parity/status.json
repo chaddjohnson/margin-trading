@@ -1,0 +1,97 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s12-parity",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:39:11.246Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "parity"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "parity": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "echo \"fixture: parity mismatch CPU 1.2345 vs GPU 1.2346 (synthetic)\" >&2; exit 70"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s12-parity-parity-a1.service",
+     "endedAt": "2026-12-16T09:39:11.184Z",
+     "exit": {
+      "childPid": 1214159,
+      "cpuUsageUsec": 62544,
+      "exitCode": 70,
+      "memoryPeakBytes": 22642688,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:10.213Z"
+     },
+     "heapMiB": null,
+     "invocationId": "468845c951eb4d32aef7a74400e0e483",
+     "mainPid": "1214153",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 22642688,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:39:10.110Z",
+     "state": "ended",
+     "unit": "mtcacc-s12-parity-parity-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:39:09.931Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:39:11.317Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "532afae5c37f4dcba50f44c346902d3e",
+  "pid": 1214145,
+  "startedAt": "2026-12-16T09:39:10.031Z",
+  "unit": "mtcacc-s12-parity-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:39:09.958Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "532afae5c37f4dcba50f44c346902d3e",
+  "reason": "start",
+  "unit": "mtcacc-s12-parity-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:39:11.317Z",
+ "withoutWatchdog": false
+}

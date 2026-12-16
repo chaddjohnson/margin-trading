@@ -1,0 +1,47 @@
+{
+ "argv": [
+  "/usr/bin/bash",
+  "-c",
+  "set -euo pipefail; cp -r report export repo/ && cd repo && /usr/bin/git add -A && { /usr/bin/git diff --cached --quiet || /usr/bin/git -c user.name=\"mt-campaign fixture\" -c user.email=fixture@example.invalid -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m \"fixture delivery\"; } && /usr/bin/git rev-parse HEAD > ../delivery-commit.txt"
+ ],
+ "attempt": 1,
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-commit-a1.service",
+ "endedAt": "2026-12-16T09:39:16.486Z",
+ "exit": {
+  "childPid": 1214493,
+  "cpuUsageUsec": 67778,
+  "exitCode": 0,
+  "memoryPeakBytes": 24739840,
+  "oomKill": 0,
+  "signal": null,
+  "t": "2026-12-16T09:39:15.547Z"
+ },
+ "heapMiB": null,
+ "invocationId": "5afdfa78446a457a968d41cb0ecca1d9",
+ "mainPid": "1214486",
+ "memoryHigh": "256M",
+ "memoryMax": "512M",
+ "memoryStep": 0,
+ "outcome": {
+  "action": "complete",
+  "class": "success",
+  "code": 0,
+  "detail": "exit 0 → declared class success",
+  "peakMemoryBytes": 24739840,
+  "peakVramMiB": null,
+  "progressMark": "none",
+  "result": "success",
+  "signal": null,
+  "signature": "bfab46c5b4499cdf"
+ },
+ "preexistingSeals": {},
+ "reservation": null,
+ "resume": false,
+ "runtimeGuard": null,
+ "runtimeMaxSec": null,
+ "startedAt": "2026-12-16T09:39:15.451Z",
+ "state": "ended",
+ "unit": "mtcacc-s14-pipeline-commit-a1",
+ "unitResult": "success"
+}

@@ -1,0 +1,17 @@
+SOUND  reserve NaN: BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=nan (a finite non-negative integer)
+SOUND  reserve boolean: BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=True (a finite non-negative integer)
+SOUND  reserve fractional evaluation count: BudgetRefused: reservation for 'j': invalid amount requestedEvaluations=0.5 (a finite non-negative integer)
+SOUND  reserve unexpected counter: BudgetRefused: reservation for 'j': unexpected counter 'bogusCounter' (allowed: requestedEvaluations)
+UNKNOWN  cap Infinity: raised BudgetConfigError: budget.caps.requestedEvaluations: inf is not a finite non-negative integer amount
+SOUND  settle actual > reservation and > cap: settle returned charged={'requestedEvaluations': 120}; committed {'requestedEvaluations': 120} cap {'requestedEvaluations': 100}; incident recorded: T
+SOUND  conflicting duplicate settlement: BudgetConflict: reservation 25d13c4f1c972be3 is already closed with a different settlement
+SOUND  settle with malformed telemetry vs missing telemetry: missing → {'t': '2026-12-16T09:43:42.268Z', 'kind': 'settle', 'id': '92a83ba98b4a4293', 'job': 'a', 'outcome': 'success', 'actual': None, 'charged': {
+SOUND  negative charge: BudgetInvalid: charge 'x': invalid amount requestedEvaluations=-60 (a finite non-negative integer)
+SOUND  NaN charge creates headroom: BudgetInvalid: charge 'x': invalid amount requestedEvaluations=nan (a finite non-negative integer)
+SOUND  malformed line in the middle of the ledger: LedgerCorrupt: /tmp/ops01a-f1-2y2jq92q/budget.jsonl line 2: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26))
+SOUND  truncated final record: LedgerCorrupt: /tmp/ops01a-f1-l9ryx15h/budget.jsonl: the final record is truncated (no newline at the end)
+SOUND  unknown record kind: LedgerCorrupt: /tmp/ops01a-f1-r6knk6_e/budget.jsonl line 1: unknown record kind 'refund'
+UNKNOWN  duplicate reservation id: raised LedgerCorrupt: /tmp/ops01a-f1-ked66hbt/budget.jsonl line 2: duplicate reservation id dup
+SOUND  settlement of an unknown reservation in the ledger: LedgerCorrupt: /tmp/ops01a-f1-gp4itv57/budget.jsonl line 1: settle of an unknown reservation nope
+SOUND  absent ledger (control): admitted 100 of 100 on an absent ledger
+tool efc24c8304ad1f1d: 0 defective, 14 sound, 2 unknown

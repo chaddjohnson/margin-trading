@@ -494,8 +494,9 @@ results alike — and to every handoff it produces: the final one at its gate, a
 interrupted) and a **blocked** one (stopped for an owner decision). Agents must apply it without being reminded.
 
 1. **One verified ZIP.** Each handoff is a single ZIP (`bundle/<assignment>-handoff.zip` in the task directory): the
-   summary, report, verification, next steps, evidence and commands, with a `MANIFEST` that lists every member with
-   its SHA-256 and size. No credentials, licensed market data or unnecessary bulk archives.
+   summary, report, verification, next steps, evidence and commands, with an identity record and a manifest that
+   lists every member with its SHA-256 and size (e.g. `SHA256SUMS` + `MANIFEST.tsv`). No credentials, licensed market
+   data or unnecessary bulk archives.
 2. **Verified before delivery.** The ZIP is tested (`zipfile` CRC check), its SHA-256 and size are recorded, and a
    **fresh extraction** into an empty directory is compared member by member with the manifest.
 3. **Attached in the conversation.** The agent attaches the exact verified file so that it is

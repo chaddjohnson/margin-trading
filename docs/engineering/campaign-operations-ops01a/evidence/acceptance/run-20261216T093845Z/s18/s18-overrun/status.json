@@ -1,0 +1,270 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-overrun",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:38:55.245Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-46992d3229f2864e (overrun): requestedEvaluations: charged 140 > reserved 90)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:39:06.282Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 436355,
+      "lastCpu": 1797413934.01996,
+      "lastLog": 1797413933.9884627,
+      "lastProgress": 1797413934.0198748,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413934.0201216,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413932.927
+      },
+      "nonmono": 0,
+      "peakMemory": 55783424,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-overrun.json",
+      "--fail",
+      "1:1:overrun=50"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-overrun-search-a1.service",
+     "endedAt": "2026-12-16T09:38:55.185Z",
+     "exit": {
+      "childPid": 1212468,
+      "cpuUsageUsec": 475940,
+      "exitCode": 3,
+      "memoryPeakBytes": 55783424,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:38:54.059Z"
+     },
+     "heapMiB": null,
+     "invocationId": "bd38e64e809647febe5baf33e7d65018",
+     "lastProgressAt": "2026-12-16T09:38:54.020Z",
+     "mainPid": "1212460",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-46992d3229f2864e (overrun): requestedEvaluations: charged 140 > reserved 90",
+      "peakMemoryBytes": 55783424,
+      "peakVramMiB": 0,
+      "progressMark": "2/1",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-46992d3229f2864e (overrun): requestedEvaluations: charged 140 > reserved 90)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "1",
+      "done": 2,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "safeStopUntil": "2026-12-16T09:43:54.045Z",
+     "startedAt": "2026-12-16T09:38:52.927Z",
+     "state": "ended",
+     "stopReason": "budget-incident",
+     "stopRequestedAt": "2026-12-16T09:38:54.064Z",
+     "unit": "mtcacc-s18-overrun-search-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 404917,
+      "lastCpu": 1797413944.137988,
+      "lastLog": 1797413944.1298318,
+      "lastProgress": 1797413944.1378512,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797413944.1381514,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797413943.079
+      },
+      "nonmono": 0,
+      "peakMemory": 55709696,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-overrun.json",
+      "--fail",
+      "1:1:overrun=50"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-overrun-search-a2.service",
+     "endedAt": "2026-12-16T09:39:05.194Z",
+     "exit": {
+      "childPid": 1213701,
+      "cpuUsageUsec": 717445,
+      "exitCode": 0,
+      "memoryPeakBytes": 55980032,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:39:05.072Z"
+     },
+     "heapMiB": null,
+     "invocationId": "05fb0945a82b48deac59fc84d06a213a",
+     "lastProgressAt": "2026-12-16T09:39:05.184Z",
+     "mainPid": "1213698",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 55980032,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:39:03.079Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-overrun-search-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:39:05.230Z",
+   "previousReasons": [
+    "budget: budget: never retried automatically (a budget incident (overrun, malformed telemetry or cap breach) stopped the stage for the owner; open budget incident(s): overrun-46992d3229f2864e (overrun): requestedEvaluations: charged 140 > reserved 90)"
+   ],
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:38:52.738Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:39:06.332Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "51cc10510e904c9d9d3d6e6054a0de37",
+  "pid": 1213687,
+  "startedAt": "2026-12-16T09:39:03.026Z",
+  "unit": "mtcacc-s18-overrun-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T09:39:02.952Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "51cc10510e904c9d9d3d6e6054a0de37",
+  "reason": "owner resume from blocked",
+  "unit": "mtcacc-s18-overrun-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:39:06.282Z",
+  "budget": {
+   "acknowledgedIncidents": [
+    {
+     "acknowledgedAt": "2026-12-16T09:39:02.857Z",
+     "by": "chad",
+     "detail": "requestedEvaluations: charged 140 > reserved 90",
+     "id": "overrun-46992d3229f2864e",
+     "job": "search-1-t1",
+     "note": "acceptance: owner reviewed the overrun",
+     "reason": "overrun",
+     "reservation": "46992d3229f2864e",
+     "t": "2026-12-16T09:38:53.976Z"
+    }
+   ],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 530
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 470
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 530
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:39:06.332Z",
+ "withoutWatchdog": false
+}

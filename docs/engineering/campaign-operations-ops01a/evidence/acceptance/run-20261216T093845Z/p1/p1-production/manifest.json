@@ -1,0 +1,122 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {},
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "p1-production",
+ "env": {},
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 600,
+  "heartbeatSeconds": 15,
+  "heartbeatStaleSeconds": 300,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 5,
+  "resourceSampleSeconds": 30,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 60
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/p1/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01a/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "20",
+    "--job-seconds",
+    "10",
+    "--output",
+    "out/p1.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "work",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate ACCEPTANCE",
+   "handoff": null,
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T093848Z/p1/work"
+}
