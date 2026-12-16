@@ -20,6 +20,12 @@ restart) resumes it without repeating an action. If ownership cannot be verified
 campaign enters an unresolved CRITICAL state (`critical`): the process is never touched, completion, resume and new work
 are refused, and the watchdog escalates hourly until the unit is gone, which it then records as resolved (the owner
 decides what follows).
+
+Policy 2.1.0 (OPS01B B2): an attempt whose launch was never confirmed (no InvocationID recorded) is never stopped by
+its unit name. Its identity is recovered only from its own launch evidence (started.json: the attempt's launch id, the
+unit's InvocationID, this boot, this campaign/stage/attempt) matching the running unit; otherwise ownership fails and
+the critical state applies. An attempt finalized here is charged from its own usage report when it made one (the same
+rule as the supervisor's), else its open reservations are charged in full.
 """
 import os
 import time
@@ -27,6 +33,7 @@ import time
 from . import classify as C
 from . import notify as N
 from . import systemd as S
+from .attempt import launch_evidence, read_usage
 from .budget import Budget, BudgetError
 from .manifest import stage_by_id
 from .util import atomic_write_json, boot_id, iso_of, read_json, ts_of, utcnow
@@ -139,6 +146,8 @@ def request(store, m, why, now=None):
         if att.get('state') != 'ended':
             return finalize(store, m, att, props, 'ended-unsupervised', why)
         return 'nothing-running'
+    if not att.get('invocationId'):
+        att = recover_identity(store, sid, att, props)
     ok, owhy = ownership(store.unit_prefix(), att, props, boot_id())
     if not ok:
         return critical(store, m, f'an unsupervised worker could not be verified as this campaign\'s attempt: {owhy}',
@@ -159,6 +168,23 @@ def request(store, m, why, now=None):
             f'{why}; STOP_REQUESTED written, grace {grace} s, then a controlled stop of {att["unit"]}',
             key=f'safe-stop-{sid}-a{att["attempt"]}')
     return 'safe-stop-requested'
+
+
+def recover_identity(store, sid, att, props):
+    """The attempt record with its InvocationID recovered from verified launch evidence (B2), else unchanged."""
+    ev, problem = launch_evidence(store.attempt_dir(sid, att['attempt']), att)
+    inv = props.get('InvocationID') or ''
+    boot = boot_id()
+    if problem or not ev or not inv:
+        return att
+    checks = {'invocationId': inv, 'bootId': boot, 'campaign': store.cid, 'stage': sid, 'attempt': att['attempt']}
+    if any(ev.get(k) != v for k, v in checks.items()) or (att.get('bootId') and att['bootId'] != boot):
+        return att
+    upd = {'invocationId': inv, 'bootId': att.get('bootId') or boot, 'identityFrom': 'launch evidence (started.json)'}
+    store.update(lambda x: x['stages'][sid]['attempts'][-1].update(upd))
+    store.event('attempt-identity-recovered', stage=sid, attempt=att['attempt'], unit=att['unit'], invocationId=inv,
+                launchId=att.get('launchId'), note='InvocationID proven by the attempt\'s own launch evidence')
+    return {**att, **upd}
 
 
 def advance(store, m, now):
@@ -242,8 +268,14 @@ def finalize(store, m, att, props, method, why):
     store.update(fn)
     atomic_write_json(os.path.join(adir, 'attempt.json'), store.status()['stages'][sid]['attempts'][-1])
     try:
-        charged = Budget.for_campaign(store.dir).reconcile(
-            lambda o: (o.get('stage'), o.get('attempt')) != (sid, n))
+        b = Budget.for_campaign(store.dir)
+        rid = att.get('reservation')
+        usage, conflicts = read_usage(adir)
+        if rid and usage is not None and rid in b.totals()['open']:
+            b.settle(rid, usage, 'complete' if cls['class'] == 'success' else 'interrupted',
+                     conflicts=conflicts or None)
+            store.event('budget-settled-from-usage', reservation=rid, note='the attempt\'s own usage report')
+        charged = b.reconcile(lambda o: (o.get('stage'), o.get('attempt')) != (sid, n))
         if charged:
             store.event('budget-reconciled', charged=charged, note='open reservations of the stopped attempt charged '
                                                                    'in full')

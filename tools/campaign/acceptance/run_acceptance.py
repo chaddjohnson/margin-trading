@@ -19,6 +19,13 @@ continue from a checkpoint (s03, s08 reboot, s10 pause-now) declare the 2.0.0 co
 milestone deadline, a maximum duration); their assertions are unchanged. The test-only overrides
 MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS (a supervisor that is slow to beat) and MT_CAMPAIGN_TEST_DISK_FILE (an injected
 free-space metric) are used only on these temporary roots; the production reserve values (100/120 GiB) are unchanged.
+
+OPS01B (policy 2.1.0) added s25–s28 (B1 persisted relaunch bound, B2 uncertain launches, B4 checkpoint tails, B5/B6/B7
+inputs, terminal gate accounting and measured time; docs/engineering/campaign-operations-ops01b/ACCEPTANCE_MATRIX.md)
+and amended s24 (amendment A2: the handoff ZIP carries SHA256SUMS/MANIFEST.tsv, and a CRC-valid ZIP with a mismatching
+manifest must fail the gate). Faults are injected only through MT_CAMPAIGN_TEST_FAULTS (campaignops/faults.py), a file
+on the scenario's own temporary root; every hit is a `test-fault-injected` event and is counted in the file's
+.state.json (copied to the evidence).
 """
 import argparse
 import concurrent.futures
@@ -190,7 +197,8 @@ class Ctx:
             cdst = os.path.join(out, cid)
             os.makedirs(cdst, exist_ok=True)
             for f in ('manifest.json', 'identity.json', 'status.json', 'events.jsonl', 'budget.jsonl', 'forecast.jsonl',
-                      'notifications.jsonl', 'heartbeat.json', 'terminal.json', 'supervisor.log.txt'):
+                      'notifications.jsonl', 'heartbeat.json', 'terminal.json', 'supervisor.log.txt',
+                      'budget.witness.json', 'handoff-pending.json', 'handoff-deliveries.jsonl'):
                 if os.path.exists(st.p(f)):
                     shutil.copyfile(st.p(f), os.path.join(cdst, f))
             sroot = st.p('stages')
@@ -211,6 +219,17 @@ class Ctx:
                         for f in sorted(files):
                             p = os.path.join(dirpath, f)
                             fh.write(f'{sha256_file(p)}  {os.path.relpath(p, q)}\n')
+        for f in ('faults.json', 'faults.json.state.json'):  # OPS01B: the injected faults and their hit counts
+            if os.path.exists(os.path.join(self.base, f)):
+                shutil.copyfile(os.path.join(self.base, f), os.path.join(out, f))
+        for cid in self.campaigns:
+            for dirpath, _dirs, files in os.walk(Store(self.root, cid).p('stages')):
+                if 'checkpoint-verify.jsonl' in files:
+                    rel = os.path.relpath(dirpath, Store(self.root, cid).p('stages'))
+                    d = os.path.join(out, cid, 'stages', rel)
+                    os.makedirs(d, exist_ok=True)
+                    shutil.copyfile(os.path.join(dirpath, 'checkpoint-verify.jsonl'),
+                                    os.path.join(d, 'checkpoint-verify.jsonl'))
         with open(os.path.join(out, 'commands.json'), 'w') as fh:
             json.dump(self.commands, fh, indent=1)
         for name in os.listdir(self.base):
@@ -1702,10 +1721,19 @@ def s24_handoff(c):
     cid = 's24-handoff'
     c.init(cid, [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/a.json'), 'resources': MEM,
                   'outputs': [{'path': 'out/a.json'}]},
-                 {'id': 'zip', 'command': [PY, '-I', '-B', '-m', 'zipfile', '-c', 'out/handoff.zip', 'out/a.json'],
+                 # OPS01B amendment A2: the handoff carries the manifest its fresh extraction is verified against (B8)
+                 {'id': 'zip', 'command': [PY, '-I', '-B', MAKE_HANDOFF, '--out', 'out/handoff.zip', 'out/a.json'],
                   'resources': MEM, 'outputs': [{'path': 'out/handoff.zip'}]},
                  {'id': 'gate', 'kind': 'gate', 'gate': 'Gate ACCEPTANCE', 'deliverables': [{'path': 'out/a.json'}],
                   'handoff': {'path': 'out/handoff.zip', 'kind': 'final'}}])
+    c.init('s24-bad-manifest', [
+        {'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/b.json'), 'resources': MEM,
+         'outputs': [{'path': 'out/b.json'}]},
+        {'id': 'zip', 'command': [PY, '-I', '-B', MAKE_HANDOFF, '--out', 'out/bad-handoff.zip', '--corrupt',
+                                  'out/b.json'], 'resources': MEM, 'outputs': [{'path': 'out/bad-handoff.zip'}]},
+        {'id': 'gate', 'kind': 'gate', 'gate': 'Gate ACCEPTANCE', 'deliverables': [{'path': 'out/b.json'}],
+         'handoff': {'path': 'out/bad-handoff.zip', 'kind': 'final'}}])
+    c.cli('start', 's24-bad-manifest')
     c.cli('start', cid)
     s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
     z = os.path.join(c.work, 'out', 'handoff.zip')
@@ -1728,7 +1756,408 @@ def s24_handoff(c):
     c.check('local-only notifications (no sink configured): closed locally, outbox empty, no network',
             any(r.get('state') == 'closed' for r in log) and not os.listdir(Store(c.root, cid).p('outbox')),
             len(log))
+    bad = 's24-bad-manifest'
+    s = c.wait_state(bad, ('complete', 'failed', 'blocked'), 60)
+    zb = os.path.join(c.work, 'out', 'bad-handoff.zip')
+    import zipfile as _zf
+    with _zf.ZipFile(zb) as z:
+        crc_ok = z.testzip() is None
+    c.check('B8: a CRC-valid ZIP whose SHA256SUMS does not match its file fails the gate (integrity) on fresh '
+            'extraction; no terminal record and no handoff state', crc_ok and s['state'] == 'failed' and
+            (s.get('lastFailure') or {}).get('class') == 'integrity' and 'manifest' in s['stateReason'] and
+            not os.path.exists(Store(c.root, bad).p('terminal.json')) and
+            not os.path.exists(Store(c.root, bad).p('handoff-pending.json')), s['stateReason'][:300])
 
+
+
+# ======================================================================================== OPS01B (policy 2.1.0) ====
+EV = 'requestedEvaluations'
+MAKE_HANDOFF = os.path.join(FIX, 'make_handoff.py')
+
+
+def fault_file(c):
+    """The scenario's test-only fault file (MT_CAMPAIGN_TEST_FAULTS): set before any unit starts, inert until armed."""
+    p = os.path.join(c.base, 'faults.json')
+    c.env['MT_CAMPAIGN_TEST_FAULTS'] = p
+    return p
+
+
+def arm(c, *faults):
+    """Append faults to the scenario's fault file (indices stay stable); returns their indices."""
+    lst = c.__dict__.setdefault('fault_list', [])
+    first = len(lst)
+    lst.extend(faults)
+    p = fault_file(c)
+    with open(p + '.tmp', 'w') as f:
+        json.dump({'faults': lst, 'note': 'OPS01B test-only fault injection on a temporary acceptance root'}, f,
+                  indent=1)
+    os.replace(p + '.tmp', p)
+    c.note(f'INJECTED faults armed at {utcnow()}: {json.dumps(list(faults))}')
+    return list(range(first, len(lst)))
+
+
+def hits(c, i):
+    st = read_json(os.path.join(c.base, 'faults.json.state.json')) or {}
+    return (st.get(str(i)) or {}).get('hits', 0)
+
+
+def tries(c, cid):
+    return ((c.status(cid) or {}).get('watchdog') or {}).get('restartAttempts') or []
+
+
+def notes_of(c, cid, kind):
+    return [n for n in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0] if n.get('kind') == kind]
+
+
+def closes(c, cid, rid):
+    return [e for e in ledger(c.root, cid).entries() if e.get('kind') in ('settle', 'reconcile') and e.get('id') == rid]
+
+
+def s25_relaunch_bound(c):
+    """B1 (INJECTED launch failures): every supervisor relaunch is persisted before systemd-run and counted."""
+    fault_file(c)
+    c.watchdog()
+    long_worker = lambda out: c.worker('--jobs', 400, '--job-seconds', 0.5, '--output', out,  # noqa: E731
+                                       '--reserve', f'{EV}=1')
+    c.init('s25a-fail', [{'id': 'work', 'command': long_worker('out/a.json'), 'resources': MEM,
+                          'exitCodes': {'3': 'budget'}, 'timeouts': {'stallSeconds': 120}}, gate()],
+           monitor={**FAST, 'safeStopGraceSeconds': 6}, budget={'caps': {EV: 100000}})
+    for cid in ('s25b-transient', 's25c-interrupted'):
+        c.init(cid, [{'id': 'work', 'command': c.worker('--jobs', 90, '--job-seconds', 0.5, '--output',
+                                                        f'out/{cid}.json'),
+                      'resources': MEM, 'timeouts': {'stallSeconds': 60}}, gate()])
+    c.init('s25d-hung', [{'id': 'work', 'command': c.worker('--jobs', 3, '--output', 'out/d.json'), 'resources': MEM},
+                         gate()])
+    for cid in ('s25a-fail', 's25b-transient', 's25c-interrupted'):
+        c.cli('start', cid)
+    # `start` waits for the first heartbeat, which a stalled supervisor never writes: started in the background, and
+    # its fault is armed only after the start's own launch (the fault is for the watchdog's relaunches)
+    env_d = {**os.environ, **c.env, 'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS': '600'}
+    start_d = subprocess.Popen([PY, '-I', '-B', CAMPAIGN, '--root', c.root, 'start', 's25d-hung'], env=env_d,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    for cid in ('s25a-fail', 's25b-transient', 's25c-interrupted'):
+        c.wait_event(cid, 'attempt-start')
+    c.wait_event('s25d-hung', 'test-supervisor-stall')
+    time.sleep(1)
+    fa, fb, fc, fd = arm(c, {'point': 'supervisor-launch', 'action': 'fail', 'campaign': 's25a-fail', 'count': 100},
+                         {'point': 'supervisor-launch', 'action': 'fail', 'campaign': 's25b-transient', 'count': 2},
+                         {'point': 'watchdog-after-record', 'action': 'exit', 'campaign': 's25c-interrupted',
+                          'count': 1},
+                         {'point': 'supervisor-launch', 'action': 'fail', 'campaign': 's25d-hung', 'count': 100})
+    att_a = c.attempts('s25a-fail', 'work')[0]
+    for cid in ('s25a-fail', 's25b-transient', 's25c-interrupted'):
+        S.kill(Store(c.root, cid).supervisor_unit(), 'SIGKILL', 'all')
+    c.note(f'SIGKILL to the supervisors of s25a/b/c at {utcnow()} (REAL units); worker units untouched')
+    out_d, _ = start_d.communicate(timeout=120)
+    c.commands.append({'t': utcnow(), 'argv': ['campaign.py', 'start', 's25d-hung'], 'exit': start_d.returncode,
+                       'stdout': out_d[-1500:], 'stderr': '', 'note': 'background start (stalled supervisor)'})
+    # (a) every relaunch fails: bounded at 5, escalated, the owned worker safe-stopped
+    s = c.wait(lambda: (lambda x: x if (x.get('safeStop') or {}).get('phase') == 'done' else None)(
+        c.status('s25a-fail')), 150, 's25a safe stop done')
+    time.sleep(3 * WD_INTERVAL)  # three more passes: no sixth relaunch
+    s = c.status('s25a-fail')
+    t = tries(c, 's25a-fail')
+    c.check('s25a: exactly 5 relaunch attempts recorded failed (with their errors) and 5 injected launch failures; no '
+            'sixth relaunch', [x.get('state') for x in t] == ['failed'] * 5 and all(x.get('error') for x in t) and
+            hits(c, fa) == 5, ([x.get('state') for x in t], hits(c, fa)))
+    req = c.events('s25a-fail', 'safe-stop-requested')
+    c.check('s25a: escalated (watchdog-escalation), blocker notified, campaign failed',
+            c.events('s25a-fail', 'watchdog-escalation') and notes_of(c, 's25a-fail', 'blocker') and
+            s['state'] == 'failed', s.get('stateReason'))
+    c.check('s25a: safe stop requested with verified ownership and completed; the worker unit is gone; no open '
+            'reservation', req and req[0]['ownership']['ok'] and c.events('s25a-fail', 'safe-stop-complete') and
+            not c.units('s25a-fail') and ledger(c.root, 's25a-fail').totals()['open'] == [] and
+            req[0]['invocationId'] == att_a['invocationId'], (req[:1], c.units('s25a-fail')))
+    # (b) two failures, then a successful relaunch that adopts the running worker
+    s = c.wait_state('s25b-transient', ('complete', 'failed', 'blocked'), 120)
+    t = tries(c, 's25b-transient')
+    c.check('s25b: attempts failed, failed, started; no escalation; the worker adopted; campaign complete',
+            [x.get('state') for x in t] == ['failed', 'failed', 'started'] and hits(c, fb) == 2 and
+            not c.events('s25b-transient', 'watchdog-escalation') and c.events('s25b-transient', 'attempt-adopted')
+            and s['state'] == 'complete', ([x.get('state') for x in t], s['state']))
+    # (c) the first relaunching pass dies after persisting its attempt
+    s = c.wait_state('s25c-interrupted', ('complete', 'failed', 'blocked'), 120)
+    t = tries(c, 's25c-interrupted')
+    c.check('s25c: the pass that died after recording is counted (interrupted), the next pass relaunches (started); '
+            'campaign complete', [x.get('state') for x in t] == ['interrupted', 'started'] and hits(c, fc) == 1 and
+            s['state'] == 'complete', ([x.get('state') for x in t], s['state']))
+    # (d) a supervisor that never beats is recognized, stopped; every relaunch fails
+    s = c.wait_state('s25d-hung', ('failed',), 150)
+    time.sleep(2 * WD_INTERVAL)
+    t = tries(c, 's25d-hung')
+    c.check('s25d: the recognized hung supervisor stopped; 5 failed relaunches (the first for the hung unit); '
+            'escalated; failed; no unit left',
+            c.events('s25d-hung', 'watchdog-hung-supervisor') and [x.get('state') for x in t] == ['failed'] * 5 and
+            'hung' in (t[0].get('why') or '') and hits(c, fd) == 5 and c.events('s25d-hung', 'watchdog-escalation')
+            and c.status('s25d-hung')['state'] == 'failed' and not c.units('s25d-hung'),
+            ([x.get('state') for x in t], t[0].get('why', '')[:80] if t else None, c.units('s25d-hung')))
+
+
+def s26_uncertain_launch(c):
+    """B2 (INJECTED at the launch boundary): uncertain launches keep the attempt and its reservation until evidence."""
+    fault_file(c)
+    c.watchdog()
+    st_budget = {'caps': {EV: 1000}}
+
+    def stage(cid, *wa):
+        return [{'id': 'work', 'command': c.worker(*wa), 'resources': MEM, 'budget': {'reserve': {EV: 50}},
+                 'progress': {'milestoneSeconds': 60}, 'timeouts': {'stallSeconds': 120, 'maxSeconds': 600}}, gate()]
+    # a worker that outlives the injected window (adoption while it runs) and one that ends inside it (s26f)
+    run = lambda cid: ('--jobs', 30, '--job-seconds', 0.5, '--output', f'out/{cid}.json', '--usage', f'{EV}=40')  # noqa: E731
+    short = lambda cid: ('--jobs', 4, '--job-seconds', 0.5, '--output', f'out/{cid}.json', '--usage', f'{EV}=40')  # noqa: E731
+    fa, fb, fc, fd, fe, ff = arm(
+        c, {'point': 'attempt-show', 'action': 'fail', 'campaign': 's26a-query', 'seconds': 6},
+        {'point': 'attempt-start', 'action': 'bad-property', 'campaign': 's26b-nonstart', 'count': 1},
+        {'point': 'attempt-after-start', 'action': 'timeout', 'campaign': 's26c-timeout', 'count': 1},
+        {'point': 'attempt-after-start', 'action': 'exit', 'campaign': 's26d-sup-dies', 'count': 1},
+        {'point': 'attempt-show', 'action': 'fail', 'campaign': 's26e-foreign', 'seconds': 20},
+        {'point': 'attempt-show', 'action': 'fail', 'campaign': 's26f-ended', 'seconds': 15})
+    for cid in ('s26a-query', 's26b-nonstart', 's26c-timeout', 's26d-sup-dies'):
+        c.init(cid, stage(cid, *run(cid)), budget=st_budget)
+    c.init('s26f-ended', stage('s26f-ended', *short('s26f-ended')), budget=st_budget)
+    c.init('s26e-foreign', stage('s26e-foreign', '--jobs', 400, '--job-seconds', 0.5, '--output', 'out/e.json'),
+           budget=st_budget)
+    for cid in ('s26a-query', 's26b-nonstart', 's26c-timeout', 's26d-sup-dies', 's26e-foreign', 's26f-ended'):
+        c.cli('start', cid)
+    # (e) runs alongside: while property reads fail, the real worker is stopped and a foreign unit takes its name
+    cid = 's26e-foreign'
+    c.wait_event(cid, 'attempt-launch-uncertain')
+    att_e = c.attempts(cid, 'work')[0]
+    adir_e = Store(c.root, cid).attempt_dir('work', 1)
+    c.wait(lambda: (read_json(os.path.join(adir_e, 'started.json')) or {}).get('invocationId'), 30, 'evidence')
+    real_inv = read_json(os.path.join(adir_e, 'started.json'))['invocationId']
+    S.stop(att_e['unit'], timeout=60)
+    S.reset_failed(att_e['unit'])
+    S.start(att_e['unit'], ['/usr/bin/sleep', '600'], slice_name=WORK_SLICE,
+            description='OPS01B s26e FOREIGN unit under the attempt name (test)')
+    foreign_inv = S.show(att_e['unit']).get('InvocationID')
+    c.note(f'REAL worker {att_e["unit"]} (InvocationID {real_inv}) stopped by the harness; a FOREIGN unit '
+           f'(InvocationID {foreign_inv}) started under its name at {utcnow()}')
+    # (a) property reads fail for 6 s after the start
+    cid = 's26a-query'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    a = s['stages']['work']['attempts'][0]
+    ev = read_json(os.path.join(Store(c.root, cid).attempt_dir('work', 1), 'started.json')) or {}
+    unc = c.events(cid, 'attempt-launch-uncertain')
+    ad = c.events(cid, 'attempt-adopted')
+    cl = closes(c, cid, a.get('reservation'))
+    c.check('s26a: the post-start property read failed (injected): attempt kept as uncertain with its launch id, then '
+            'adopted from its launch evidence (InvocationID equal)', hits(c, fa) >= 1 and unc and a.get('launchId') and
+            ad and ad[0]['invocationId'] == ev.get('invocationId') == a.get('invocationId') and
+            ev.get('launchId') == a.get('launchId'), (len(unc), ad[:1], ev.get('invocationId')))
+    c.check('s26a: the reservation stayed open while uncertain and was closed once, after the adoption, with the '
+            'reported usage; campaign complete', ad and len(cl) == 1 and cl[0]['charged'] == {EV: 40} and
+            ts_of(cl[0]['t']) >= ts_of(ad[0]['t']) and s['state'] == 'complete', (cl, s['state']))
+    # (b) definite non-start
+    cid = 's26b-nonstart'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    a = s['stages']['work']['attempts'][0]
+    adir = Store(c.root, cid).attempt_dir('work', 1)
+    cl = closes(c, cid, a.get('reservation'))
+    c.check('s26b: systemd refused the unit (injected bad property): no unit, no launch evidence; released at 0 '
+            '(not-started); campaign failed (launch)', hits(c, fb) == 1 and not c.units(cid) and
+            not os.path.exists(os.path.join(adir, 'started.json')) and len(cl) == 1 and cl[0]['charged'] == {EV: 0}
+            and cl[0]['outcome'] == 'not-started' and s['state'] == 'failed' and
+            (s.get('lastFailure') or {}).get('class') == 'launch' and c.events(cid, 'attempt-not-started'),
+            (cl, s.get('lastFailure')))
+    # (c) client timeout after a real start
+    cid = 's26c-timeout'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    a = s['stages']['work']['attempts'][0]
+    cl = closes(c, cid, a.get('reservation'))
+    c.check('s26c: client timeout after the start (injected) → uncertain, then adopted from evidence; complete; one '
+            'settlement', hits(c, fc) == 1 and c.events(cid, 'attempt-launch-uncertain') and
+            c.events(cid, 'attempt-adopted') and len(cl) == 1 and cl[0]['charged'] == {EV: 40} and
+            s['state'] == 'complete', (cl, s['state']))
+    # (d) the supervisor dies right after systemd-run
+    cid = 's26d-sup-dies'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    a = s['stages']['work']['attempts'][0]
+    cl = closes(c, cid, a.get('reservation'))
+    ad = c.events(cid, 'attempt-adopted')
+    c.check('s26d: the supervisor died before identity capture (injected); the watchdog relaunched it; the attempt was '
+            'adopted from its launch evidence; complete; one settlement', hits(c, fd) == 1 and
+            c.events(cid, 'watchdog-restart') and ad and 'evidence' in (ad[0].get('source') or '') and
+            len(s['stages']['work']['attempts']) == 1 and len(cl) == 1 and s['state'] == 'complete',
+            (ad[:1], cl, s['state']))
+    # (f) reads fail for 15 s while the worker finishes
+    cid = 's26f-ended'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    a = s['stages']['work']['attempts'][0]
+    cl = closes(c, cid, a.get('reservation'))
+    c.check('s26f: the worker ended while reads failed (injected): finalized from its exit evidence; complete; one '
+            'settlement with the reported usage', hits(c, ff) >= 1 and c.events(cid, 'attempt-identity-recovered')
+            and s['stages']['work']['state'] == 'complete' and s['state'] == 'complete' and len(cl) == 1 and
+            cl[0]['charged'] == {EV: 40}, (cl, s['state']))
+    # (e) the foreign replacement: critical, untouched, resume refused; resolved after the owner stops it
+    cid = 's26e-foreign'
+    c.wait_event(cid, 'critical-unresolved', 60)
+    time.sleep(2 * WD_INTERVAL)
+    p = S.show(att_e['unit'])
+    cp = c.cli('resume', cid, '--note', 'acceptance: must be refused while critical', check=False)
+    c.check('s26e: a foreign InvocationID under the attempt name → critical unresolved; the foreign unit never stopped '
+            'or killed by the tool; resume refused', hits(c, fe) >= 1 and
+            c.status(cid)['critical']['state'] == 'unresolved' and S.is_running(p) and
+            p.get('InvocationID') == foreign_inv and not c.events(cid, 'safe-stop-action') and cp.returncode == 2,
+            (p.get('ActiveState'), cp.returncode))
+    S.stop(att_e['unit'], timeout=60)
+    S.reset_failed(att_e['unit'])
+    c.note(f'the owner (harness) stopped the foreign unit at {utcnow()}')
+    c.wait_event(cid, 'critical-resolved', 60)
+    time.sleep(2)
+    s = c.status(cid)
+    a = s['stages']['work']['attempts'][0]
+    cl = closes(c, cid, a.get('reservation'))
+    c.check('s26e: after the owner stopped it the critical state is resolved; the attempt finalized, its reservation '
+            'charged once (in full: no usage report); campaign stays failed', s['critical']['state'] == 'resolved' and
+            a.get('state') == 'ended' and len(cl) == 1 and cl[0]['charged'] == {EV: 50} and s['state'] == 'failed',
+            (cl, a.get('state'), s['state']))
+
+
+def s27_checkpoint_tail(c):
+    """B4 (REAL units; the test deletes one checkpoint record): a lost checkpoint tail is never resumed."""
+    c.watchdog()
+    caps = {'caps': {EV: 1000}}
+    wa = lambda cid: ['--jobs', 6, '--job-seconds', 0.5, '--output', f'out/{cid}.json', '--reserve', f'{EV}=10']  # noqa: E731
+
+    def stage(cid):
+        return {'id': 'work', 'command': c.worker(*wa(cid), '--fail', '1:3:exit=75'), **cont(c, wa(cid)),
+                'exitCodes': {'70': 'integrity', '3': 'budget'}, 'resources': MEM,
+                'outputs': [{'path': f'out/{cid}.json'}]}
+    c.init('s27a-tail-lost', [stage('s27a-tail-lost'), gate()], budget=caps, retry={'backoffSeconds': [30, 30, 30]})
+    c.init('s27b-valid', [stage('s27b-valid'), gate()], budget=caps)
+    for cid in ('s27a-tail-lost', 's27b-valid'):
+        c.cli('start', cid)
+    cid = 's27a-tail-lost'
+    c.wait(lambda: (c.status(cid)['stages']['work']['state'] == 'retry-wait'), 60, 'attempt 1 ended, retry-wait')
+    ck = Store(c.root, cid).checkpoint_dir('work')
+    before = sorted(os.listdir(ck))
+    os.unlink(os.path.join(ck, 'job-0002.json'))
+    c.note(f'TEST DAMAGE at {utcnow()}: the newest checkpoint record job-0002.json deleted during the 30 s backoff '
+           f'(checkpoint before: {before})')
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 90)
+    led = ledger(c.root, cid)
+    ents = led.entries()
+    ver = read_jsonl(os.path.join(Store(c.root, cid).stage_dir('work'), 'checkpoint-verify.jsonl'))[0]
+    c.check('s27a: the supervisor fails closed before attempt 2 (integrity) with the verifier\'s evidence: no attempt '
+            '2, 3 reservations, spent 30',
+            s['state'] == 'failed' and (s.get('lastFailure') or {}).get('class') == 'integrity' and
+            len(s['stages']['work']['attempts']) == 1 and len([e for e in ents if e['kind'] == 'reserve']) == 3 and
+            led.totals()['spent'].get(EV) == 30 and ver and ver[-1]['exit'] != 0 and ver[-1].get('expectDone') == 3,
+            (s.get('stateReason', '')[:300], ver[-1] if ver else None))
+    cid = 's27b-valid'
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 120)
+    ents = ledger(c.root, cid).entries()
+    done = sorted(e['job'] for e in ents if e['kind'] == 'settle' and e['outcome'] == 'complete')
+    a = s['stages']['work']['attempts']
+    c.check('s27b: attempt 2 resumes the verified checkpoint; 6 distinct jobs settled complete once; spent 60; '
+            'complete; the ledger closed by the gate',
+            s['state'] == 'complete' and len(a) == 2 and a[1].get('resume') is True and
+            done == [f'work-job-{j}' for j in range(6)] and ledger(c.root, cid).totals()['spent'].get(EV) == 60 and
+            ents[-1]['kind'] == 'close', (done, ents[-1]['kind'] if ents else None))
+
+
+def s28_inputs_gate_time(c):
+    """B5/B6/B7 (REAL units): invalid disk inputs, measured time and the terminal gate's accounting."""
+    disk = os.path.join(c.base, 'disk.json')
+    with open(disk, 'w') as f:
+        json.dump({'availableBytes': 250 * 2 ** 30, 'note': 'OPS01B test metric (no real filesystem change)'}, f)
+    c.env['MT_CAMPAIGN_TEST_DISK_FILE'] = disk
+    c.watchdog()
+    # (a) an invalid declared peak is refused at init
+    p = c.manifest('s28a-bad-peak', [{'id': 'a', 'command': c.worker('--jobs', 1, '--output', 'out/a.json'),
+                                      'resources': {**MEM, 'diskPeakGiB': -10}}, gate()])
+    cp = c.cli('init', p, check=False)
+    c.check('s28a: diskPeakGiB −10 → init refused (exit 2, invalid input), nothing created',
+            cp.returncode == 2 and not os.path.exists(Store(c.root, 's28a-bad-peak').dir), (cp.stdout + cp.stderr)[-300:])
+    # (b) job-level admission with an invalid peak: the helper says invalid input, the worker stops
+    c.init('s28b-job-peak', [{'id': 'a', 'command': c.worker('--jobs', 3, '--output', 'out/b.json',
+                                                             '--disk-admit-peak-gib=-10'),
+                              'resources': MEM, 'exitCodes': {'70': 'integrity', '77': 'resource'}}, gate()])
+    # (c) measured time beyond a 0.2 s reservation
+    c.init('s28c-overrun', [{'id': 'a', 'command': c.worker('--jobs', 3, '--job-seconds', 1.0, '--output', 'out/c.json',
+                                                            '--reserve', 'gpuJobSeconds=0.2'),
+                             'resources': MEM, 'exitCodes': {'3': 'budget'}}, gate()],
+           budget={'caps': {'gpuJobSeconds': 100}})
+    # (d) exact cap
+    c.init('s28d-exact-cap', [{'id': 'a', 'command': c.worker('--jobs', 6, '--job-seconds', 0.2, '--output',
+                                                              'out/d.json', '--reserve', f'{EV}=10'),
+                               'resources': MEM, 'exitCodes': {'3': 'budget'}}, gate()], budget={'caps': {EV: 60}})
+    # (e) malformed telemetry; (f) a real overrun beyond the cap
+    c.init('s28e-malformed', [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/e.json', '--usage',
+                                                              f'{EV}=abc'),
+                               'resources': MEM, 'budget': {'reserve': {EV: 50}}, 'progress': {'milestoneSeconds': 60},
+                               'timeouts': {'maxSeconds': 300}}, gate()], budget={'caps': {EV: 100}})
+    c.init('s28f-cap-breach', [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/f.json', '--usage',
+                                                               f'{EV}=80'),
+                                'resources': MEM, 'budget': {'reserve': {EV: 50}}, 'progress': {'milestoneSeconds': 60},
+                                'timeouts': {'maxSeconds': 300}}, gate()], budget={'caps': {EV: 60}})
+    cids = ('s28b-job-peak', 's28c-overrun', 's28d-exact-cap', 's28e-malformed', 's28f-cap-breach')
+    for cid in cids:
+        c.cli('start', cid)
+    res = {cid: c.wait_state(cid, ('complete', 'failed', 'blocked'), 90) for cid in cids}
+    cid = 's28b-job-peak'
+    s = res[cid]
+    a = s['stages']['a']['attempts']
+    out = open(Store(c.root, cid).p('stages', 'a', 'a1', 'output.txt')).read()
+    c.check('s28b: disk-admit with peak −10 at 250 GiB → helper exit 2 (INVALID INPUT, not a refusal), worker exit 70, '
+            'no job done; failed (integrity), not retried',
+            s['state'] == 'failed' and (s.get('lastFailure') or {}).get('class') == 'integrity' and len(a) == 1 and
+            a[0]['outcome'].get('code') == 70 and 'exit 2' in out and 'INVALID INPUT' in out and 'job 0 done' not in out,
+            (a[0].get('outcome'), out[-300:]))
+    cid = 's28c-overrun'
+    s = res[cid]
+    led = ledger(c.root, cid)
+    se = [e for e in led.entries() if e['kind'] == 'settle']
+    out = open(Store(c.root, cid).p('stages', 'a', 'a1', 'output.txt')).read()
+    c.check('s28c: 1.0 s jobs, 0.2 s reserved: the measured time (≥ 1.0 s) is settled and charged, an overrun incident '
+            'opens, job 1 is refused (exit 3); blocked (budget); no terminal record',
+            len(se) == 1 and se[0]['actual']['gpuJobSeconds'] >= 1.0 and
+            se[0]['charged']['gpuJobSeconds'] == se[0]['actual']['gpuJobSeconds'] and
+            'overrun' in {i['reason'] for i in led.totals()['incidents']} and 'budget refused before job 1' in out and
+            s['state'] == 'blocked' and not os.path.exists(Store(c.root, cid).p('terminal.json')),
+            (se, s.get('stateReason', '')[:200]))
+    cid = 's28d-exact-cap'
+    s = res[cid]
+    ents = ledger(c.root, cid).entries()
+    cp = c.cli('budget', 'reserve', cid, '--job', 'after-the-gate', '--amount', f'{EV}=1', check=False)
+    term = read_json(Store(c.root, cid).p('terminal.json')) or {}
+    c.check('s28d: complete at exactly the cap (60 of 60); the gate\'s close is the last ledger record; a later '
+            'reservation is refused (exit 3)', s['state'] == 'complete' and
+            ledger(c.root, cid).totals()['spent'].get(EV) == 60 and ents[-1]['kind'] == 'close' and
+            cp.returncode == 3 and term.get('ledgerClose') == ents[-1]['id'], (ents[-1], cp.returncode, cp.stderr[-200:]))
+    cid = 's28e-malformed'
+    s = res[cid]
+    st = Store(c.root, cid)
+    c.check('s28e: malformed usage ("abc") → the gate is blocked (budget): no terminal record, no delivery-complete, no '
+            'handoff state', s['state'] == 'blocked' and 'budget' in s['stateReason'] and
+            not os.path.exists(st.p('terminal.json')) and not notes_of(c, cid, 'delivery-complete') and
+            not os.path.exists(st.p('handoff-pending.json')) and not c.events(cid, 'gate-reached'), s['stateReason'][:300])
+    for i in ledger(c.root, cid).totals()['incidents']:
+        c.cli('budget', 'acknowledge', cid, '--incident', i['id'], '--note', 'acceptance: owner reviewed the telemetry')
+    c.cli('resume', cid, '--note', 'acceptance: malformed telemetry acknowledged (charged the reservation)')
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    term = read_json(st.p('terminal.json')) or {}
+    c.check('s28e: after the owner acknowledgement and resume: complete, the acknowledged incident named in the '
+            'terminal record, 50 charged', s['state'] == 'complete' and
+            (term.get('budget') or {}).get('acknowledgedIncidents') and
+            ledger(c.root, cid).totals()['spent'].get(EV) == 50, term.get('budget'))
+    cid = 's28f-cap-breach'
+    s = res[cid]
+    t = ledger(c.root, cid).totals()
+    c.check('s28f: usage 80 against reserve 50 and cap 60 → recorded truthfully (80), incidents, gate blocked',
+            s['state'] == 'blocked' and t['spent'].get(EV) == 80 and
+            {i['reason'] for i in t['incidents']} >= {'overrun', 'cap-exceeded'}, (t['incidents'], s['stateReason']))
+    for i in t['incidents']:
+        c.cli('budget', 'acknowledge', cid, '--incident', i['id'], '--note', 'acceptance: owner reviewed the breach')
+    c.cli('resume', cid, '--note', 'acceptance: acknowledged; the cap still binds')
+    s = c.wait_state(cid, ('complete', 'failed', 'blocked'), 60)
+    time.sleep(2)
+    s = c.status(cid)
+    c.check('s28f: acknowledging both incidents does not erase the breach: still blocked (cap), no terminal record, '
+            'spend 80', s['state'] == 'blocked' and 'cap' in s['stateReason'] and
+            not os.path.exists(Store(c.root, cid).p('terminal.json')) and
+            ledger(c.root, cid).totals()['spent'].get(EV) == 80, s['stateReason'][:300])
 
 SCENARIOS = [
     ('s01', 'terminal/agent disconnect', '§5.1 disconnect', s01_disconnect),
@@ -1758,7 +2187,12 @@ SCENARIOS = [
     ('s21', 'slow notification endpoint off the monitoring path', 'OPS01A F4 bounded delivery', s21_notify_slow),
     ('s22', 'meaningful progress milestones', 'OPS01A F5 meaningful progress', s22_progress),
     ('s23', 'runtime disk reserve at stage, job and run time', 'OPS01A F6 runtime disk reserve', s23_disk),
-    ('s24', 'handoff ZIP marker; local-only notifications', 'OPS01A handoff policy', s24_handoff),
+    ('s24', 'handoff ZIP marker and manifest verification; local-only notifications',
+     'OPS01A handoff policy; OPS01B B8 (amended)', s24_handoff),
+    ('s25', 'bounded, persisted supervisor relaunches', 'OPS01B B1 relaunch bound', s25_relaunch_bound),
+    ('s26', 'uncertain worker launches', 'OPS01B B2 uncertain launch', s26_uncertain_launch),
+    ('s27', 'checkpoint tail against completed work', 'OPS01B B4 checkpoint tail', s27_checkpoint_tail),
+    ('s28', 'invalid disk input, measured time, terminal gate accounting', 'OPS01B B5/B6/B7', s28_inputs_gate_time),
 ]
 
 
@@ -1801,7 +2235,7 @@ def main():
     specs = [s for s in SCENARIOS if not a.only or s[0] in a.only.split(',')]
     head = subprocess.run(['/usr/bin/git', '-C', REPO, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
     t0 = utcnow()
-    print(f'[{t0}] OPS01/OPS01A acceptance {run_id}: {len(specs)} scenario(s), base {base}', flush=True)
+    print(f'[{t0}] OPS01/OPS01A/OPS01B acceptance {run_id}: {len(specs)} scenario(s), base {base}', flush=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.parallel) as ex:
         results = list(ex.map(lambda s: run_one(s, base, evidence), specs))
     for sl in (WORK_SLICE, CTL_SLICE, f'{PREFIX}bigwork.slice'):

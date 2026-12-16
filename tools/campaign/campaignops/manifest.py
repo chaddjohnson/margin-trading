@@ -11,8 +11,14 @@ Policy 2.0.0 (OPS01A) added, within the same additive object schema:
   continue, GPU and budgeted stages (F5);
 - `monitor.safeStopGraceSeconds` (F3/F6) and the gate's `handoff` {path, kind} (the handoff-delivery policy, §16).
 A manifest valid under 1.0.0 that declares a continue, GPU or budgeted stage without these contracts is refused.
+
+Policy 2.1.0 (OPS01B B5) validates the disk inputs: `resources.diskPeakGiB` must be a finite number ≥ 0 (never a
+boolean, null, NaN, Infinity or a negative number), `resources.diskReserveGiB` a finite number ≥ 100 and
+`resources.diskWarnGiB` a finite number ≥ max(120, diskReserveGiB). Manifest JSON with a duplicate key is refused by
+the loaders (util.loads_strict).
 """
 import copy
+import math
 import os
 import re
 
@@ -44,7 +50,8 @@ DEFAULTS = {
     'monitor': {'pollSeconds': 5, 'heartbeatSeconds': 15, 'resourceSampleSeconds': 30,
                 'heartbeatStaleSeconds': 300, 'heartbeatRestartSeconds': 600, 'watchdogIntervalSeconds': 60,
                 'supervisorRestartLimit': 5, 'supervisorRestartWindowSeconds': 3600,
-                'memoryWarnFraction': 0.9, 'safeStopGraceSeconds': 300},
+                'memoryWarnFraction': 0.9, 'safeStopGraceSeconds': 300,
+                'launchGraceSeconds': 60, 'launchQueryFailSeconds': 600},
     'resources': {'hostMemoryReserve': '4G', 'diskReserveGiB': 100, 'diskWarnGiB': 120, 'diskPath': None,
                   'gpuHeadroomMiB': 3072, 'admissionWaitSeconds': 3600, 'admissionRecheckSeconds': 60},
     'retry': {'max': 3, 'backoffSeconds': [60, 120, 300], 'classes': list(RETRYABLE),
@@ -75,6 +82,47 @@ STAGE_DEFAULTS = {
     'budget': None,
     'resumeCommand': None,
 }
+
+
+DISK_RESERVE_MIN_GIB = 100  # the storage policy's hard reserve (docs/research/STORAGE_POLICY.md); never lowered
+DISK_WARN_MIN_GIB = 120
+_PEAK_TEXT = re.compile(r'^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$')
+
+
+def _finite_nonneg(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v >= 0
+
+
+def disk_peak_problem(v):
+    """None, or why `v` is not a valid diskPeakGiB (a finite number ≥ 0)."""
+    if not _finite_nonneg(v):
+        return f'{v!r} is not a finite number ≥ 0 (GiB; never negative, NaN, Infinity, a boolean or null)'
+    return None
+
+
+def parse_disk_peak(text):
+    """(GiB, None) or (None, why) for a command-line peak (`helper disk-admit --peak-gib`): strictly a finite decimal
+    number ≥ 0."""
+    s = str(text).strip()
+    if not s:
+        return None, 'empty'
+    if not _PEAK_TEXT.match(s):
+        return None, 'not a finite decimal number ≥ 0'
+    v = float(s)
+    if not math.isfinite(v):
+        return None, 'not finite'
+    return v, None
+
+
+def disk_limits_problem(res):
+    """None, or why the campaign's disk reserve/warning are invalid (reserve ≥ 100 GiB, warning ≥ max(120, reserve))."""
+    out = []
+    rv, wv = res.get('diskReserveGiB'), res.get('diskWarnGiB')
+    if not _finite_nonneg(rv) or rv < DISK_RESERVE_MIN_GIB:
+        out.append(f'diskReserveGiB {rv!r}: a finite number ≥ {DISK_RESERVE_MIN_GIB} (the hard reserve is never lowered)')
+    if not _finite_nonneg(wv) or wv < DISK_WARN_MIN_GIB or (_finite_nonneg(rv) and wv < rv):
+        out.append(f'diskWarnGiB {wv!r}: a finite number ≥ max({DISK_WARN_MIN_GIB}, diskReserveGiB)')
+    return '; '.join(out) or None
 
 
 class ManifestError(ValueError):
@@ -143,8 +191,10 @@ def normalize(raw):
     _size(u.get('supervisorMemoryMax'), 'units.supervisorMemoryMax', p)
     mon = m['monitor']
     for k in ('pollSeconds', 'heartbeatSeconds', 'heartbeatStaleSeconds', 'heartbeatRestartSeconds',
-              'watchdogIntervalSeconds', 'resourceSampleSeconds', 'safeStopGraceSeconds'):
-        if not isinstance(mon.get(k), (int, float)) or mon[k] <= 0:
+              'watchdogIntervalSeconds', 'resourceSampleSeconds', 'safeStopGraceSeconds', 'launchGraceSeconds',
+              'launchQueryFailSeconds'):
+        if not isinstance(mon.get(k), (int, float)) or isinstance(mon.get(k), bool) or mon[k] <= 0 or \
+                not math.isfinite(mon[k]):
             p.append(f'monitor.{k}: a positive number is required')
     if isinstance(mon.get('heartbeatSeconds'), (int, float)) and mon['heartbeatSeconds'] > 60:
         p.append('monitor.heartbeatSeconds: at most 60 (policy)')
@@ -153,6 +203,9 @@ def normalize(raw):
             p.append('monitor.heartbeatStaleSeconds: at least 3 × heartbeatSeconds')
         if mon['heartbeatRestartSeconds'] < mon['heartbeatStaleSeconds']:
             p.append('monitor.heartbeatRestartSeconds: at least heartbeatStaleSeconds')
+    bad = disk_limits_problem(m['resources'])
+    if bad:
+        p.append(f'resources: {bad}')
     r = m['retry']
     _retry(r, 'retry', p)
     if m['afterReboot'] not in ('resume', 'hold'):
@@ -240,6 +293,9 @@ def normalize(raw):
                 p.append(f'{where}.resources.heapMiB: a positive integer (MiB)')
             elif mx and heap * 2 ** 20 > mx:
                 p.append(f'{where}.resources.heapMiB: the heap does not fit in memoryMax')
+        bad = disk_peak_problem(res.get('diskPeakGiB'))
+        if bad:
+            p.append(f'{where}.resources.diskPeakGiB: {bad}')
         if res.get('gpu') is not None and not (isinstance(res['gpu'], dict) and isinstance(res['gpu'].get('vramMiB'), int)):
             p.append(f'{where}.resources.gpu: {{"vramMiB": <int>}} or null')
         for j, step in enumerate(st['memoryRetry'] or []):
