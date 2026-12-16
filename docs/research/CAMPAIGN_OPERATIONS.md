@@ -1,6 +1,8 @@
 # Campaign operations policy — supervised long-running work on Apollo
 
-**Version 2.1.0, effective 2026-12-16** (OPS01B reliability closure B1–B8 and the completed handoff-delivery policy:
+**Version 2.1.1, effective 2026-12-17** (SD05 corrections F1–F3 of the OPS01B tool, authorized by §3 of the MSD1-SD05
+brief: `docs/engineering/campaign-operations-sd05-f1f3/`, the brief in its `brief/BRIEF.md`; version 2.1.0
+of 2026-12-16 was adopted by OPS01B's reliability closure B1–B8 and the completed handoff-delivery policy,
 `docs/engineering/campaign-operations-ops01b/`, the owner's brief in its `brief/OPS01B_BRIEF.md`; version 2.0.0 of
 2026-12-16 was adopted by OPS01A, `docs/engineering/campaign-operations-ops01a/`, and version 1.0.0 of 2026-12-15 by
 OPS01, `docs/engineering/campaign-operations-ops01/`). This is the repository's **only
@@ -156,6 +158,15 @@ and restarts it like a hung one. A unit whose `InvocationID` the campaign never 
 - Measured at production intervals: 49.6 s from the kill to the restart (acceptance `p1`, OPS01 run 2026-12-15T17:22Z; the check allows one 60 s interval + 1 s).
 - The restarted supervisor reconciles from disk and adopts or finalizes the attempt.
 - Neither path depends on any Claude session, terminal or login.
+
+**Supervision failures (2.1.1).** The watchdog's own liveness (`<root>/watchdog.json`, one record per pass) is not
+evidence that any campaign was checked. Each campaign keeps its **last successful check** separately
+(`status.supervision`, mirrored per campaign in `watchdog.json`). A check that cannot be made — the supervisor's
+properties cannot be read, the user manager does not answer — starts or extends a persisted failure streak (onset,
+count, last reason; across passes and watchdog restarts). It is never a relaunch attempt, and nothing is launched,
+stopped or signalled on an unknown status. The first pass at or after `monitor.launchQueryFailSeconds` (default 600 s)
+from the streak's onset escalates to the unresolved critical state (§15.8 F1). `status` shows the condition as
+**DEGRADED** from the first failed check.
 
 ## 6. Failures, retries and recovery
 
@@ -410,7 +421,7 @@ Unit view: `systemctl --user list-units 'mtc*'` and `journalctl --user -u <unit>
   resources, and its handoff ZIP (§16).
 - `CONTRIBUTING.md` and `tools/campaign/README.md`: point to this policy, including §16.
 
-## 15. Reliability guarantees (2.0.0, 2.1.0)
+## 15. Reliability guarantees (2.0.0, 2.1.0, 2.1.1)
 
 These guarantees were added by OPS01A after an independent review found six gaps in 1.0.0 (F1–F6), and closed by
 OPS01B after a second independent review found eight more (B1–B8, §15.7). Each is enforced by the tool and covered by
@@ -544,6 +555,36 @@ increasing `done` after each job or batch; declare a bounded quiet phase only fo
 - **B7 Measured time.** Elapsed time is measured with a monotonic clock and reported as measured, never clipped to its
   reservation; a real overrun is charged and opens its incident.
 
+### 15.8 Corrections (2.1.1, SD05 F1–F3)
+
+- **F1 Lost supervision is bounded.** A failed watchdog check of a campaign (§5) is persisted in `status.supervision`
+  (`failingSince`, `failures`, `lastError`, `lastFailureAt`, `boundSeconds`) and recorded once as
+  `supervision-check-failed`; a later successful check ends the streak (`supervision-check-recovered`, the streak kept
+  under `previous`). The bound is `monitor.launchQueryFailSeconds` (default 600 s), measured from the first failed
+  pass; the first pass at or after it records `watchdog-escalation` (`cause: supervision-lost`) and enters the
+  unresolved critical state on the supervisor unit: the campaign fails, a rate-limited local blocker notification is
+  queued (hourly reminders while checks keep failing), and admission, launches, duplicate launches, `resume`,
+  `reconcile`, `start`, job admission (every reservation, by the CLI or in-process: `budget.py` reads the campaign's
+  status beside the ledger; `helper disk-admit`) and the gate are refused. Open reservations stay open. When visibility
+  returns, the existing rules decide: the critical state resolves only once the supervisor unit is verifiably gone, the
+  campaign stays failed for the owner, and a worker left running gets the ownership-verified safe stop (§15.3). A
+  supervisor that reads a status written before the escalation never launches from it (it re-checks the critical
+  state before each step and before admission).
+- **F2 Unit enumeration is authoritative or unknown.** `systemctl --user list-units` is accepted only when it exits 0
+  in time and every line is usable (four fields, a name under the campaign's prefix, a known active state); anything
+  else — a non-zero exit even with partial output, a timeout, an unusable line — is **unknown**, never empty.
+  `reloading` counts as running, like `active`, `activating` and `deactivating`. An unknown listing blocks admission,
+  orphan clearance, the reconciliation of reservations, the ledger's `close`, terminal publication and delivery; it is
+  persisted in `status.enumeration` (`unit-enumeration-failed` / `-recovered`), retried every poll, and escalates to
+  the critical state at the same bound. Both entry points (startup reconciliation and the terminal gate) use it.
+- **F3 Ambiguous usage telemetry is charged conservatively.** The attempt's usage records are inspected for
+  duplicate fields **before** one is selected: a counter given twice, a repeated `amounts` object, a conflicting
+  `kind` (either order) or a malformed usage record after a valid one makes the report ambiguous. It is settled as
+  malformed telemetry: the charge is at least the reservation and at least the largest valid value of each conflicting
+  counter, and a resulting cap breach opens its incident (an acknowledgement neither erases it nor lets the gate
+  pass). Distinct valid reports keep the last-record rule; fractional time, integer counters, missing telemetry (the
+  reservation is charged) and idempotent retries are unchanged. The ledger format is unchanged.
+
 ## 16. Handoff delivery
 
 **Scope.** This applies to **every assignment** — research, engineering, maintenance, documentation and negative
@@ -595,6 +636,7 @@ guide, `CONTRIBUTING.md`, the study protocol template and the tool's README.
 |---|---|---|
 | 1.0.0 | 2026-12-15 | First version (OPS01): scope and opt-out, rules, architecture, states, watchdog thresholds, failure classes and retries, admission, hard caps, advisory forecasts, notifications, restart limits, agent duties, quick start. |
 | 2.0.0 | 2026-12-16 | OPS01A: budget ledger integrity, incidents and strict values (F1); verified checkpoint recovery (F2); no unsupervised worker: ownership-verified safe stop, critical state, first-heartbeat rule (F3); notification delivery after terminal states (F4); milestone progress contract (F5); runtime disk reserve (F6); handoff delivery policy (§16). Rules 14–15; §15–§17. |
+| 2.1.1 | 2026-12-17 | SD05 F1–F3 (corrections, no new feature): watchdog liveness separated from each campaign's last successful check; a persistent check failure escalates to the critical state at `launchQueryFailSeconds` and every admission path honours it (F1); failed or unusable unit listings are unknown, `reloading` is running, both reconcile and gate wait or escalate (F2); ambiguous usage telemetry is detected before record selection and charged conservatively (F3). §5, §15.8. |
 | 2.1.0 | 2026-12-16 | OPS01B: persisted, bounded supervisor relaunches (B1); uncertain launches kept under control with launch evidence, never adopted by name (B2); ledger meaning checks, witness and `close` record (B3, B6); checkpoint high-water mark and record/reservation binding (B4); duplicate keys and invalid disk inputs refused (B5); terminal gate re-checks accounting and closes the ledger (B6); measured elapsed time (B7); §16 completed: distinct non-overwriting names, manifest verification on fresh extraction, attachment limits (B8). §15.7. |
 
 **Migration from 1.0.0** (incompatible for some manifests; hence a major version):
@@ -623,3 +665,11 @@ guide, `CONTRIBUTING.md`, the study protocol template and the tool's README.
 - New optional monitor keys: `launchGraceSeconds` (60) and `launchQueryFailSeconds` (600).
 - After the merge, reinstall the watchdog (`install-watchdog`) from the 2.1.0 snapshot; rollback is the same command run
   from the 2.0.0 snapshot (OPS01B `ROLLBACK.md`).
+
+**Migration from 2.1.0** (compatible; hence a patch version):
+- Manifests, ledgers and identities are unchanged; existing campaigns keep their tool snapshot.
+- New status fields `supervision` and `enumeration`; `watchdog.json` gains `campaigns`. Older readers ignore them.
+- A worker's reservation is refused (exit 3 at the CLI, `BudgetRefused` in-process) while its campaign is critical;
+  adapters already stop on it.
+- After the merge, reinstall the watchdog (`install-watchdog`) from the 2.1.1 snapshot; rollback is the same command run
+  from the 2.1.0 snapshot `e566dae3817bd59c` (`docs/engineering/campaign-operations-sd05-f1f3/ROLLBACK.md`).

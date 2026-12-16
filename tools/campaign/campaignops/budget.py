@@ -50,6 +50,11 @@ Policy 2.1.0 (OPS01B B3, B5, B6) adds meaning and continuity:
   reservation exists and is closed, no reservation is open, no incident is open and no capped counter is beyond its cap
   (an acknowledged cap breach still refuses). The close record carries the final totals; afterwards every reserve,
   settle, charge and acknowledgement is refused (LedgerClosed) and the replay refuses any record after it.
+
+Policy 2.1.1 (SD05 F1): a reservation is refused (BudgetRefused) while the campaign beside the ledger is in the unresolved
+critical state (its status.json; an unreadable status refuses too): every job admission — the CLI's `budget reserve`
+and a worker using this module in-process — honours an escalation. Settlements, charges and acknowledgements are not
+affected: reservations already open stay open and are charged when their owner settles or is reconciled.
 """
 import hashlib
 import json
@@ -97,6 +102,20 @@ class LedgerClosed(BudgetRefused):
 
 class BudgetConfigError(ValueError):
     """Invalid caps or counter declarations (a manifest error)."""
+
+
+def _critical(cdir):
+    """The unresolved critical state of the campaign whose directory holds this ledger (SD05 F1), else None. A ledger
+    without a status beside it (a standalone ledger) has none; an unreadable status is treated as critical."""
+    try:
+        with open(os.path.join(cdir, 'status.json'), 'rb') as f:
+            s = json.loads(f.read())
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as e:
+        return {'state': 'unresolved', 'since': None, 'why': f'the campaign status is unreadable ({e})'}
+    crit = (s.get('critical') if isinstance(s, dict) else None) or {}
+    return crit if crit.get('state') == 'unresolved' else None
 
 
 def counter_kind(name, counters=None):
@@ -172,6 +191,7 @@ class _Ledger:
 
 class Budget:
     def __init__(self, cdir, caps, warn_fraction=0.9, counters=None, witness=None):
+        self.dir = cdir
         self.path = os.path.join(cdir, 'budget.jsonl')
         self.lockfile = os.path.join(cdir, 'budget.lock')
         self.witness_path = os.path.join(cdir, WITNESS)
@@ -572,6 +592,10 @@ class Budget:
             if L.closed_by is not None:
                 raise LedgerClosed(f'the ledger was closed by the terminal gate ({L.closed_by["id"]}): no reservation '
                                    f'for {job!r}', t)
+            crit = _critical(self.dir)
+            if crit:
+                raise BudgetRefused(f'unresolved critical state since {crit.get("since")}: no job is admitted until '
+                                    f'the owner has investigated ({str(crit.get("why"))[:300]})', t)
             amt, bad = self._amounts(amounts, f'reservation for {job!r}')
             if bad:
                 raise BudgetRefused('; '.join(bad), t)

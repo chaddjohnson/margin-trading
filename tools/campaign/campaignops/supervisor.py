@@ -135,6 +135,9 @@ class Supervisor:
         self.last_watchdog_check = 0
         self.prog_offset = {}
         self.act = None  # in-memory activity tracking of the running attempt
+        # startup reconciliation could not list this campaign's units authoritatively (F2): no step runs until it can
+        self.reconcile_pending = False
+        self.pending_host_restart = False
         # systemd gives every service process its own InvocationID; the property read is only a fallback
         self.invocation = os.environ.get('INVOCATION_ID') or S.show(self.unit, ('InvocationID',)).get('InvocationID', '')
 
@@ -233,7 +236,10 @@ class Supervisor:
                     self.heartbeat(force=True)
                     self.event('supervisor-exit', state=s['state'], reason=s.get('stateReason'))
                     return 0
-                self.step(s)
+                if self.reconcile_pending:  # F2: retried (bounded by reconcile_units' escalation) before any step
+                    self.reconcile_units()
+                else:
+                    self.step(s)
                 time.sleep(self.mon['pollSeconds'])
         except Exception as e:
             tb = traceback.format_exc()
@@ -294,17 +300,29 @@ class Supervisor:
                 return
             else:
                 self.finalize(st, att, props, host_restart=host_restart)
-        # orphans: any running unit of this campaign that is neither the supervisor nor the adopted attempt
+        self.pending_host_restart = host_restart
+        return self.reconcile_units()
+
+    def reconcile_units(self):
+        """The rest of reconciliation, retried while the units cannot be listed (F2): orphans — only from an
+        authoritative listing; a failed or unusable one is UNKNOWN, so nothing is admitted, no orphan is cleared and no
+        reservation is charged or released until it succeeds (bounded: list_campaign_units escalates) — then the
+        reservations of attempts that are not live."""
+        host_restart = self.pending_host_restart
         s = self.status()
         cur = s.get('current')
         keep = {self.unit}
         if cur:
             keep.add(s['stages'][cur['stage']]['attempts'][-1]['unit'])
-        for name, active, _sub in S.list_units(self.st.unit_prefix()):
-            if name.endswith('.service') and name[:-8] not in keep and active in ('active', 'activating',
-                                                                                     'deactivating'):
-                return self.fail_closed(None, 'integrity', f'orphan unit {name} of this campaign is running: '
-                                                           'duplicate work is never started next to it')
+        units = self.list_campaign_units('reconcile')
+        if units is None:
+            self.reconcile_pending = True
+            return
+        self.reconcile_pending = False
+        for name, active, _sub in units:
+            if name.endswith('.service') and name[:-8] not in keep and S.is_running_state(active):
+                return self.fail_closed(None, 'integrity', f'orphan unit {name} of this campaign is running '
+                                                           f'({active}): duplicate work is never started next to it')
         # reservations whose owner attempt is not live are charged in full
         live = None
         if cur:
@@ -318,6 +336,55 @@ class Supervisor:
             self.event('budget-reconciled', charged=charged)
         if host_restart and self.m['afterReboot'] == 'hold' and self.status()['state'] in ACTIVE:
             self.set_campaign('paused', 'host restart with afterReboot=hold: resume by hand after checking')
+
+    # ----- unit enumeration (F2) -----
+    def list_campaign_units(self, where):
+        """This campaign's units from an authoritative listing, or None when the listing failed or was unusable (an
+        UNKNOWN answer, never an empty one). The uncertainty is persisted (status.enumeration: onset, count, last
+        reason) and bounded by monitor.launchQueryFailSeconds (the existing query-failure bound): at the first check at
+        or after it, the campaign enters the unresolved critical state."""
+        try:
+            if FX.hit('list-units', self.st, where=where) == 'fail':  # acceptance tests only (faults.py)
+                raise S.SystemdEnumerationError(f'systemctl --user list-units {self.st.unit_prefix()}*: injected '
+                                                'failure (test-only)')
+            units = S.list_units(self.st.unit_prefix())
+        except S.SystemdError as e:
+            self.enumeration_failed(where, e)
+            return None
+        en = self.status().get('enumeration') or {}
+        if en.get('failingSince'):
+            now = time.time()
+            rec = {'failingSince': None, 'failures': 0, 'lastSuccessAt': iso_of(now),
+                   'previous': {k: en.get(k) for k in ('failingSince', 'failures', 'lastError', 'where')}}
+            self.st.update(lambda x: x.update({'enumeration': rec}))
+            self.event('unit-enumeration-recovered', where=where, failingSince=en.get('failingSince'),
+                       failures=en.get('failures'))
+        return units
+
+    def enumeration_failed(self, where, err):
+        now = time.time()
+        en = dict(self.status().get('enumeration') or {})
+        first = en.get('failingSince') or iso_of(now)
+        n = (en.get('failures') or 0) + 1
+        limit = self.mon.get('launchQueryFailSeconds', 600)
+        en.update({'failingSince': first, 'failures': n, 'lastError': str(err)[:500], 'lastFailureAt': iso_of(now),
+                   'where': where, 'boundSeconds': limit})
+        self.st.update(lambda x: x.update({'enumeration': en}))
+        if n == 1:
+            self.event('unit-enumeration-failed', where=where, error=str(err)[:500], boundSeconds=limit,
+                       note='which units of this campaign run is unknown: nothing is admitted, cleared, released or '
+                            'published until a listing succeeds')
+        elapsed = now - (ts_of(first) or now)
+        if elapsed >= limit:
+            SS.critical(self.st, self.m, f'the units of this campaign could not be listed for {int(elapsed)} s ({n} '
+                                         f'failed listings since {first}, {where}; last: {str(err)[:300]}): orphan or '
+                                         'duplicate work can be neither ruled out nor confirmed',
+                        self.unit, {'InvocationID': self.invocation})
+            return 'critical'
+        return 'unknown'
+
+    def critical_unresolved(self):
+        return ((self.status().get('critical') or {}).get('state')) == 'unresolved'
 
     def verify_marker(self, st):
         mk = read_json(os.path.join(self.st.stage_dir(st['id']), 'complete.json'))
@@ -333,6 +400,10 @@ class Supervisor:
 
     # ----- one loop step -----
     def step(self, s):
+        if self.reconcile_pending:  # F2: startup reconciliation has not had an authoritative unit listing yet
+            return
+        if self.critical_unresolved():  # F1: an escalation since `s` was read (a stale view never launches anything)
+            return
         cur = s.get('current')
         if cur:
             st = self.stage(cur['stage'])
@@ -423,7 +494,9 @@ class Supervisor:
         ok, resume = self.checkpoint_gate(st, ss, n)
         if not ok:
             return
-        # 8. budget (hard caps; stage-level reservation)
+        # 8. budget (hard caps; stage-level reservation) — never while the campaign is critical (F1)
+        if self.critical_unresolved():
+            return
         rid = None
         guard, guard_kind = st['timeouts'].get('maxSeconds'), 'stage'
         if st.get('budget'):
@@ -1294,6 +1367,11 @@ class Supervisor:
         ledger_problem = None
         if self.budget_relevant() or att.get('reservation'):
             usage, conflicts = read_usage(adir)
+            if conflicts:
+                self.event('usage-telemetry-ambiguous', stage=sid, attempt=n, reservation=att.get('reservation'),
+                           conflicts={k: [str(v)[:200] for v in vs][:20] for k, vs in list(conflicts.items())[:20]},
+                           note='malformed telemetry: charged at least the reservation and the largest valid value; '
+                                'the raw progress.jsonl is kept in the attempt directory')
             try:
                 if att.get('reservation'):
                     self.budget.settle(att['reservation'], usage, 'complete' if cls['class'] == 'success' else
@@ -1455,6 +1533,15 @@ class Supervisor:
         why = self.unresolved(s)
         if why:
             return self.fail_closed(st['id'], 'integrity', f'gate: {why} — {PARTIAL_HINT}')
+        # no worker unit of this campaign may still run: only an authoritative listing says so (F2); an unknown one
+        # publishes nothing and is retried (bounded by list_campaign_units' escalation)
+        units = self.list_campaign_units('gate')
+        if units is None:
+            return
+        others = [n for n, act, _ in units if n.endswith('.service') and n[:-8] != self.unit
+                  and S.is_running_state(act)]
+        if others:
+            return self.fail_closed(st['id'], 'integrity', f'gate: units still running: {others}')
         for x in self.m['stages']:
             if x['kind'] == 'command':
                 ok, why = self.verify_marker(x)
@@ -1469,10 +1556,6 @@ class Supervisor:
             if d.get('sha256') and h != d['sha256']:
                 return self.fail_closed(st['id'], 'integrity', f'gate: deliverable {path} sha256 {h} ≠ {d["sha256"]}')
             dels.append({'path': path, 'sha256': h, 'bytes': os.path.getsize(path)})
-        others = [n for n, act, _ in S.list_units(self.st.unit_prefix())
-                  if n.endswith('.service') and n[:-8] != self.unit and act in ('active', 'activating', 'deactivating')]
-        if others:
-            return self.fail_closed(st['id'], 'integrity', f'gate: units still running: {others}')
         handoff = None
         if st.get('handoff'):
             path = resolve(self.m, st['handoff']['path'])

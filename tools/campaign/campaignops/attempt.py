@@ -49,37 +49,67 @@ def _keep_dups(pairs):
     return out
 
 
+def _all_values(obj, key):
+    """Every value `obj` gives `key` (a duplicated field keeps all of them, in order); [] when absent."""
+    if isinstance(obj, _Dups) and obj.dups and key in obj.dups:
+        return list(obj.dups[key])
+    return [obj[key]] if key in obj else []
+
+
 def read_usage(attempt_dir):
-    """(amounts, conflicts) of the attempt's last usage report: amounts None when it reported none (missing telemetry);
-    conflicts maps a counter given more than once in that report to all its values (malformed telemetry, charged at
-    least the largest valid value), or names a duplicated record field."""
+    """(amounts, conflicts) of the attempt's usage report: amounts None when it reported none (missing telemetry).
+
+    Normal case: every record that may be a usage report is unambiguous — the last one is the report (distinct valid
+    reports keep their meaning). Ambiguity is detected BEFORE a record is selected or discarded (policy 2.1.1, SD05
+    F3): a record any of whose `kind` values is "usage" is a possible usage report, so a duplicated or conflicting
+    `kind` in either order, a repeated enclosing `amounts` object, a counter given twice, an `amounts` that is not an
+    object, or a complete line that does not parse but names "usage" — anywhere in the file, before or after a valid
+    report — makes the whole report malformed. Then nothing is read last-key-wins: amounts is {} and `conflicts` holds,
+    per counter, every value any possible usage record gave it (charged at least the reservation and the largest valid
+    value) plus `_record`, the reasons. The raw progress.jsonl stays in the attempt directory as the evidence."""
     path = os.path.join(attempt_dir, 'progress.jsonl')
     try:
         with open(path, 'rb') as f:
             data = f.read()
     except FileNotFoundError:
         return None, {}
-    last = None
+    cands = []  # (amounts objects, reasons) of every possible usage record, in file order
     for raw in data[:data.rfind(b'\n') + 1].split(b'\n'):
         if not raw.strip():
             continue
         try:
             r = json.loads(raw.decode('utf-8'), object_pairs_hook=_keep_dups)
         except (ValueError, UnicodeDecodeError):
+            if b'"usage"' in raw:
+                cands.append(([], [f'a complete line that does not parse names "usage": {raw[:120]!r}']))
             continue
-        if isinstance(r, dict) and r.get('kind') == 'usage':
-            last = r
-    if last is None:
+        if not isinstance(r, dict) or 'usage' not in _all_values(r, 'kind'):
+            continue
+        why = []
+        if r.dups:
+            why.append(f'duplicate field(s) {sorted(r.dups)}'
+                       + (f' (kind values {r.dups["kind"]})' if 'kind' in r.dups else ''))
+        objs = _all_values(r, 'amounts')
+        for o in objs:
+            if not isinstance(o, dict):
+                why.append(f'amounts is not an object: {str(o)[:80]}')
+            elif isinstance(o, _Dups) and o.dups:
+                why.append(f'counter(s) given more than once: {sorted(o.dups)}')
+        cands.append((objs, why))
+    if not cands:
         return None, {}
-    conflicts = {}
-    if last.dups:
-        conflicts['_record'] = [f'duplicate field(s) {sorted(last.dups)} in the usage record']
-    amounts = last.get('amounts')
-    if isinstance(amounts, _Dups) and amounts.dups:
-        conflicts.update({k: list(v) for k, v in amounts.dups.items()})
-    if isinstance(amounts, _Dups):
-        amounts = dict(amounts)
-    return amounts, conflicts
+    if not any(why for _o, why in cands):
+        amounts = cands[-1][0][0] if cands[-1][0] else None
+        return (dict(amounts) if isinstance(amounts, dict) else amounts), {}
+    conflicts = {'_record': []}
+    for i, (objs, why) in enumerate(cands, 1):
+        if why:
+            conflicts['_record'].append(f'usage record {i} of {len(cands)}: ' + '; '.join(why))
+        for o in objs:
+            if isinstance(o, dict):
+                for k in o:
+                    conflicts.setdefault(k, []).extend(_all_values(o, k))
+    return {}, conflicts
 
 
 def run_attempt(attempt_dir, argv):

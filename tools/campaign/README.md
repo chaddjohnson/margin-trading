@@ -30,7 +30,7 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `campaignops/budget.py` | hard caps: strict replay and values, reserve / settle / charge / reconcile with atomic admission, telemetry states, incidents and acknowledgements (2.0.0); meaning checks on replay, the witness `budget.witness.json`, `gate_close` and the `close` record (2.1.0) |
 | `campaignops/progress.py` | the milestone contract: monotonic milestones, deadlines, one bounded quiet phase per milestone (2.0.0) |
 | `campaignops/safestop.py` | ownership verification (unit, InvocationID, boot ID), the bounded safe stop of an unsupervised worker, the critical state (2.0.0); identity recovery only from launch evidence, usage-aware finalization (2.1.0) |
-| `campaignops/faults.py` | test-only fault points (`MT_CAMPAIGN_TEST_FAULTS`; inert without it): launch failures, a dying watchdog pass, refused or timed-out attempt starts, failed property reads (2.1.0 acceptance) |
+| `campaignops/faults.py` | test-only fault points (`MT_CAMPAIGN_TEST_FAULTS`; inert without it): launch failures, a dying watchdog pass, refused or timed-out attempt starts, failed property reads (2.1.0 acceptance); a failed watchdog check and a failed unit listing (2.1.1, SD05) |
 | `campaignops/forecast.py` | the reusable runtime estimator (advisory; SD04 regression) |
 | `campaignops/notify.py` | outbox, stable IDs, dedupe, rate limits, the local log, the optional ntfy sink, and the bounded root-wide delivery pass (`deliver_root`) |
 | `campaignops/resources.py` | host memory, cgroup samples, read-only `nvidia-smi` telemetry, disk thresholds (from `tools/storage/storage_preflight.py`) |
@@ -41,8 +41,8 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `fixtures/sd04-forecast-regression.json` | SD04's recorded timing numbers (timing only), with provenance |
 | `examples/example-campaign.template.json`, `examples/run_example.py` | a small end-to-end campaign using the same API |
 | `fixtures/make_handoff.py` | builds a handoff-shaped ZIP with `SHA256SUMS` and `MANIFEST.tsv` (`--corrupt`: a CRC-valid ZIP whose manifest does not match) |
-| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B) |
-| `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 16 scenarios + `p1`, OPS01A's s17–s24, OPS01B's s25–s28) |
+| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py`, `tests/test_sd05_f1f3.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B, 31 from SD05 F1–F3) |
+| `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 16 scenarios + `p1`, OPS01A's s17–s24, OPS01B's s25–s28, SD05's s29–s30) |
 
 ## The campaign directory
 
@@ -65,7 +65,9 @@ terminal.json                             # the gate record (0444) once complete
 
 The root also holds:
 - `.tools/<digest16>/`, the read-only tool snapshots;
-- `watchdog.json` and `watchdog.log.txt`, one JSON line per pass;
+- `watchdog.json` and `watchdog.log.txt`, one JSON line per pass; `watchdog.json` is the watchdog's own liveness and
+  also carries, per campaign, the outcome of that pass's check (`campaigns`: last successful check, failure count and
+  onset — policy 2.1.1, mirrored in each campaign's `status.supervision`);
 - the root `notifications.jsonl`.
 
 Attempt logs are named `output.txt` because the repository's `.gitignore` ignores `log.txt` and `*.log`. Evidence
@@ -87,7 +89,7 @@ JSON object. Unknown top-level keys are kept but unused. Defaults are in `campai
 | `units.sliceMemoryHigh` / `sliceMemoryMax` | `44G` / `48G` | the work slice ceiling (the repository's containment convention) |
 | `units.supervisorMemoryMax` | `1G` | |
 | `units.stopTimeoutSeconds` | 120 | `TimeoutStopSec` for attempts (graceful stop before SIGKILL) |
-| `monitor.*` | poll 5, heartbeat 15, sample 30, stale 300, restart 600, watchdog 60, restart limit 5 per 3,600 s, `safeStopGraceSeconds` 300, `launchGraceSeconds` 60, `launchQueryFailSeconds` 600 | policy §5, §15.7; heartbeat ≤ 60 is enforced |
+| `monitor.*` | poll 5, heartbeat 15, sample 30, stale 300, restart 600, watchdog 60, restart limit 5 per 3,600 s, `safeStopGraceSeconds` 300, `launchGraceSeconds` 60, `launchQueryFailSeconds` 600 | policy §5, §15.7, §15.8; heartbeat ≤ 60 is enforced; `launchQueryFailSeconds` also bounds failed watchdog checks and failed unit listings (2.1.1) |
 | `resources.hostMemoryReserve` | `4G` | kept free on the host beyond a stage's `MemoryHigh` |
 | `resources.diskReserveGiB` / `diskWarnGiB` | 100 / 120 | the storage policy; `diskPath` defaults to `workdir` |
 | `resources.gpuHeadroomMiB` | 3072 | VRAM kept free beyond a GPU stage's `vramMiB` |
@@ -296,9 +298,9 @@ tested example is `examples/example-campaign.template.json`.
 ## Tests
 
 ```bash
-python3 -I -B -m unittest discover -s tools/campaign/tests                    # 115 unit tests, ~12 s
+python3 -I -B -m unittest discover -s tools/campaign/tests                    # 146 unit tests, ~13 s
 python3 -I -B tools/campaign/examples/run_example.py                          # a complete small campaign (~1 min)
-python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 29 scenarios on real units
+python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 31 scenarios on real units
 ```
 
 The acceptance runner:
