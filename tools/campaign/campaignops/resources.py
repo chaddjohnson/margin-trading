@@ -138,9 +138,29 @@ def gpu_state(timeout=15):
         return None
 
 
+TEST_DISK_ENV = 'MT_CAMPAIGN_TEST_DISK_FILE'
+
+
 def disk(path):
-    """Available bytes on the filesystem holding `path` (the storage helper's statvfs measure)."""
-    return storage.measure(path)
+    """Available bytes on the filesystem holding `path` (the storage helper's statvfs measure).
+
+    Acceptance tests only: when MT_CAMPAIGN_TEST_DISK_FILE names a JSON file {"availableBytes": n}, that value replaces
+    the measured free space (marked `injected`), so the reserve rules are exercised without filling a real filesystem.
+    The production watchdog unit and the supervisors it launches never carry this variable."""
+    m = dict(storage.measure(path))
+    f = os.environ.get(TEST_DISK_ENV)
+    if f:
+        import json
+        try:
+            with open(f, 'rb') as fh:
+                v = json.loads(fh.read().decode('utf-8'))['availableBytes']
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            raise OSError(f'{TEST_DISK_ENV}={f}: unreadable test metric ({e})') from None
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+            raise OSError(f'{TEST_DISK_ENV}={f}: availableBytes must be a non-negative integer')
+        m.update({'availableBytes': v, 'measuredBytes': m.get('availableBytes'), 'injected': True,
+                  'injectedFrom': f})
+    return m
 
 
 def disk_level(path, reserve_gib=DEFAULT_RESERVE_GIB, warn_gib=DEFAULT_WARN_GIB):

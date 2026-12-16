@@ -1,8 +1,10 @@
 # mt-campaign — the campaign supervisor (technical reference)
 
-**Policy (authoritative): [docs/research/CAMPAIGN_OPERATIONS.md](../../docs/research/CAMPAIGN_OPERATIONS.md).** This
-file is the reference for writing manifests and stage adapters. It covers the files, the manifest fields, the variables
-a stage receives, the progress protocol, exit codes, the helpers and the tests. Built by OPS01 (2026-12-15).
+**Policy (authoritative): [docs/research/CAMPAIGN_OPERATIONS.md](../../docs/research/CAMPAIGN_OPERATIONS.md) 2.0.0.**
+This file is the reference for writing manifests and stage adapters. It covers the files, the manifest fields, the
+variables a stage receives, the progress protocol, exit codes, the helpers and the tests. Built by OPS01 (2026-12-15);
+hardened by OPS01A (2026-12-16: ledger integrity, verified checkpoints, safe stops, delivery after the end, milestones,
+runtime disk reserve, and the handoff commands of CAMPAIGN_OPERATIONS.md §16).
 
 Requirements: Python 3 (standard library only), a systemd user manager and `systemd-run --user` (systemd ≥ 250 has
 been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unattended operation.
@@ -22,17 +24,20 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `campaignops/watchdog.py` | the independent watchdog pass and the installed timer |
 | `campaignops/attempt.py` | the attempt wrapper: runs the stage command, forwards signals, writes `exit.json` (exit code or signal, cgroup memory peak, CPU, OOM kills) |
 | `campaignops/classify.py` | failure classes and the retry decision |
-| `campaignops/budget.py` | hard caps: reserve / settle / charge / reconcile with atomic admission |
+| `campaignops/budget.py` | hard caps: strict replay and values, reserve / settle / charge / reconcile with atomic admission, telemetry states, incidents and acknowledgements (2.0.0) |
+| `campaignops/progress.py` | the milestone contract: monotonic milestones, deadlines, one bounded quiet phase per milestone (2.0.0) |
+| `campaignops/safestop.py` | ownership verification (unit, InvocationID, boot ID), the bounded safe stop of an unsupervised worker, the critical state (2.0.0) |
 | `campaignops/forecast.py` | the reusable runtime estimator (advisory; SD04 regression) |
-| `campaignops/notify.py` | outbox, stable IDs, dedupe, rate limits, the local log and the optional ntfy sink |
+| `campaignops/notify.py` | outbox, stable IDs, dedupe, rate limits, the local log, the optional ntfy sink, and the bounded root-wide delivery pass (`deliver_root`) |
 | `campaignops/resources.py` | host memory, cgroup samples, read-only `nvidia-smi` telemetry, disk thresholds (from `tools/storage/storage_preflight.py`) |
 | `campaignops/systemd.py` | thin `systemctl --user` / `systemd-run --user` wrappers |
 | `campaignops/store.py`, `util.py`, `release.py` | the campaign directory, atomic JSON, locks; the content-addressed tool snapshot |
-| `fixtures/worker.py`, `fixtures/downstream.mjs` | synthetic deterministic workers for tests and acceptance (no market data, no strategy code) |
+| `fixtures/worker.py`, `fixtures/downstream.mjs` | synthetic deterministic workers for tests and acceptance (no market data, no strategy code); `worker.py` has a verifiable checkpoint format (`mt-fixture-checkpoint/2`, `--verify-checkpoint`) and injectable pathologies |
+| `fixtures/job_adapter.py` | a synthetic capped-job adapter through the real budget CLI (reference for SD05/A05 adapters) |
 | `fixtures/sd04-forecast-regression.json` | SD04's recorded timing numbers (timing only), with provenance |
 | `examples/example-campaign.template.json`, `examples/run_example.py` | a small end-to-end campaign using the same API |
-| `tests/test_campaignops.py` | unit tests (26) |
-| `acceptance/run_acceptance.py` | the OPS01 acceptance matrix on real systemd units (17 scenarios) |
+| `tests/test_campaignops.py`, `tests/test_ops01a.py` | unit tests (26 from OPS01, 35 from OPS01A) |
+| `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 17 scenarios + `p1`, OPS01A's s17–s24) |
 
 ## The campaign directory
 
@@ -41,10 +46,12 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 ```
 manifest.json  identity.json              # immutable (0444): normalized manifest; its sha256, tool digest, Git, host, boot
 status.json  heartbeat.json               # atomic snapshots (status written only under state.lock)
-events.jsonl  budget.jsonl  forecast.jsonl  notifications.jsonl  outbox/
+events.jsonl  budget.jsonl  forecast.jsonl  notifications.jsonl  outbox/  outbox.lock
+handoff-pending.json  handoff-deliveries.jsonl  # the handoff ZIP: ready, then attached in the conversation (§16)
 supervisor.log.txt
 stages/<stage>/complete.json              # completion marker with output hashes (0444)
 stages/<stage>/checkpoint/                # the stage's own checkpoint directory (kept across attempts)
+stages/<stage>/checkpoint-verify.jsonl    # every checkpoint verification (phase, exit, output)
 stages/<stage>/a<n>/{output.txt, progress.jsonl, started.json, exit.json, attempt.json, diagnostics.txt}
 quarantine/                               # unsealed partial outputs moved aside (never deleted)
 terminal.json                             # the gate record (0444) once complete
@@ -74,13 +81,14 @@ JSON object. Unknown top-level keys are kept but unused. Defaults are in `campai
 | `units.sliceMemoryHigh` / `sliceMemoryMax` | `44G` / `48G` | the work slice ceiling (the repository's containment convention) |
 | `units.supervisorMemoryMax` | `1G` | |
 | `units.stopTimeoutSeconds` | 120 | `TimeoutStopSec` for attempts (graceful stop before SIGKILL) |
-| `monitor.*` | poll 5, heartbeat 15, sample 30, stale 300, restart 600, watchdog 60, restart limit 5 per 3,600 s | policy §5; heartbeat ≤ 60 is enforced |
+| `monitor.*` | poll 5, heartbeat 15, sample 30, stale 300, restart 600, watchdog 60, restart limit 5 per 3,600 s, `safeStopGraceSeconds` 300 | policy §5; heartbeat ≤ 60 is enforced |
 | `resources.hostMemoryReserve` | `4G` | kept free on the host beyond a stage's `MemoryHigh` |
 | `resources.diskReserveGiB` / `diskWarnGiB` | 100 / 120 | the storage policy; `diskPath` defaults to `workdir` |
 | `resources.gpuHeadroomMiB` | 3072 | VRAM kept free beyond a GPU stage's `vramMiB` |
 | `resources.admissionWaitSeconds` / `admissionRecheckSeconds` | 3600 / 60 | waiting for a busy resource, then blocked |
 | `retry` | max 3, backoff [60, 120, 300], classes transient, worker-lost, stall, heap-oom, cgroup-oom; escalateIdenticalNoProgress 2 | policy §6; `timeout` may be added; nothing else can be |
 | `budget.caps` | `{}` | counter → hard cap (e.g. `{"evaluations": 50000000, "gpuJobSeconds": 144000}`) |
+| `budget.counters` | `{}` | uncapped counters, or the kind of a capped one: `"integer"` / `"real"` (default: real for names ending in `Seconds`/`Hours`, otherwise integer) |
 | `budget.warnFraction` | 0.9 | |
 | `forecast` | null | `{"model": <sealed sizing model>, "budgetKey": "gpuJobSeconds", "planBoundSeconds": …, "policy": {…}, "binding": false}` (see `forecast.py`) |
 | `afterReboot` | `resume` | `resume` or `hold` (pause for the owner after a host restart) |
@@ -95,27 +103,36 @@ JSON object. Unknown top-level keys are kept but unused. Defaults are in `campai
 |---|---|---|
 | `id` | — | `[a-z0-9][a-z0-9-]{0,31}` |
 | `command` | — | argv list; `argv[0]` absolute. It is executed directly, **never through a shell**; use `["/usr/bin/bash", "-c", "…"]` explicitly if a shell is needed. `${MT_*}` placeholders are substituted |
-| `resume` | `restart` | `restart`: quarantine unsealed outputs and rerun. `continue`: rerun with `MT_RESUME=1` and the stage's checkpoint (optional `resumeCommand`) |
+| `resume` | `restart` | `restart`: quarantine unsealed outputs and the checkpoint, rerun with `MT_RESUME=0`. `continue`: rerun with `MT_RESUME=1` and the stage's checkpoint (optional `resumeCommand`), only after `checkpoint.verify` accepts it |
+| `checkpoint.verify` | null | `{"command": argv, "timeoutSeconds": 300}`; required for `continue`. Run with `MT_VERIFY_PHASE=resume` before a continuation and `final` before the stage is accepted; non-zero → `integrity` |
 | `resources` | memoryHigh 6G, memoryMax 8G | plus `heapMiB` (exported as `MT_HEAP_MIB`), `diskPeakGiB`, `gpu: {"vramMiB": n}`, `cpuQuota` (e.g. `"800%"`) |
 | `memoryRetry` | `[]` | preapproved steps `{"heapMiB", "memoryHigh", "memoryMax"}`, each inside the slice ceiling; used one at a time after `heap-oom`/`cgroup-oom`, only with host headroom |
 | `timeouts.stallSeconds` | 1800 | no progress, log growth or CPU for this long → stall |
-| `timeouts.maxSeconds` | null | hard duration (`RuntimeMaxSec`) |
-| `progress` | cpuIsProgress, logIsProgress true; stallCpuSeconds 5 | which signals count as progress (CPU must advance by ≥ 5 s in the window) |
+| `timeouts.maxSeconds` | null | hard duration (`RuntimeMaxSec`); required for `continue`, GPU and budgeted stages |
+| `progress` | cpuIsProgress, logIsProgress true; stallCpuSeconds 5 | which signals count as progress for the stall rule (CPU must advance by ≥ 5 s in the window) |
+| `progress.milestoneSeconds` / `startupSeconds` / `maxPhaseSeconds` | null / = milestone / = milestone | the milestone contract (policy §4, §15.5): a strictly increasing `done` before each deadline; required for `continue`, GPU and budgeted stages |
 | `retry` | campaign policy | per-stage override (merged) |
 | `exitCodes` | `{"0": "success", "75": "transient"}` | code → `success`, `transient`, `worker-lost`, `protocol-stop`, `integrity`, `data-boundary`, `resource`, `budget`; anything undeclared is `unknown` (failed) |
 | `inputs` | `[]` | `{"path", "sha256"}` pins, verified at preflight and before launch (`integrity`) |
 | `preconditions` | `[]` | `{"command": argv, "class": "integrity" \| "data-boundary" \| "resource" \| "protocol-stop"}`; a non-zero exit fails closed with that class, before launch |
 | `outputs` | `[]` | `{"path", "seal": "record" \| "sidecar"}`. `record`: hashed into the completion marker. `sidecar`: the stage writes `<path>.sha256` (`helper seal`), which allows recovery without a rerun |
 | `verify` | null | `{"command": argv}` run after a successful exit; non-zero → `integrity` |
-| `budget.reserve` | null | counters reserved before each attempt (all capped counters must be named), settled from the attempt's report or charged in full |
+| `budget.reserve` | null | counters reserved before each attempt (all capped counters must be named; only declared counters), settled from the attempt's `usage` report (`reported` / `partial` / `missing` / `malformed`) |
 | `env` | `{}` | stage environment |
 
-**Gate stage:** `{"id": "gate", "kind": "gate", "gate": "Gate SD05", "description": "…", "deliverables": [{"path": …}]}`.
-The supervisor:
+**Gate stage:** `{"id": "gate", "kind": "gate", "gate": "Gate SD05", "description": "…", "deliverables": [{"path": …}],
+"handoff": {"path": "…/bundle/<task>-handoff.zip", "kind": "final"}}`. The supervisor:
 - hashes the deliverables;
 - re-verifies every completed stage's outputs (a change is `integrity`);
-- writes `terminal.json` (0444) and notifies `delivery-complete`;
+- verifies the handoff ZIP (CRC of every member) and records its path, size, SHA-256 and kind in `terminal.json`;
+- writes `terminal.json` (0444), the pending-delivery marker `handoff-pending.json` ("ready, not yet attached in the
+  conversation") and notifies `delivery-complete`;
 - exits.
+
+The agent then attaches the ZIP in the conversation and records it: `campaign.py handoff mark-delivered <id> --sha256
+<hash> --note "…"` (refused unless the hash equals the registered one and the file on disk). `handoff status <id>` says
+"ready, not yet attached" or "attached in the conversation" (policy §16). A partial or blocked handoff is registered
+with `handoff register <id> --path ZIP --kind partial|blocked`.
 
 Nothing after a gate exists or runs.
 
@@ -134,6 +151,8 @@ Nothing after a gate exists or runs.
 | `MT_RESUME` | `1` on a resumed attempt |
 | `MT_TOOL`, `MT_PYTHON` | the snapshot's `campaign.py` and the Python to run it with |
 | `MT_WORKDIR` | the workdir |
+| `MT_STAGE_SHA256`, `MT_MANIFEST_SHA256` | the identity of the stage definition and of the campaign manifest (a checkpoint records and checks them) |
+| `MT_VERIFY_PHASE` | `resume` or `final` (only in the checkpoint verifier) |
 
 Also exported: `MT_CAMPAIGN_ROOT` and `MT_STOP_FILE` (the attempt's `STOP_REQUESTED` path).
 
@@ -150,15 +169,24 @@ Also exported: `MT_CAMPAIGN_ROOT` and `MT_STOP_FILE` (the attempt's `STOP_REQUES
 | `checkpoint` | `checkpoint` (an ID), `done`, `total` | progress, and the last verified checkpoint shown by `status` |
 | `job` | `sample` (forecast timing sample: `job`, `overheadKey`, `parts`, `wallSeconds`, `loadSeconds`, `firstInProcess`) | counts a job; feeds the forecast |
 | `remaining` | `remaining` (`parts`, `jobs`, `processes`) | the remaining work for the forecast |
+| `milestone` | `done` | a milestone without other meaning (progress and checkpoint records with `done` are milestones too) |
+| `phase` | `name`, `expectSeconds` | one bounded quiet phase per milestone: the deadline moves to now + min(expectSeconds, maxPhaseSeconds) |
+| `usage` | `amounts` | the attempt's actual use of its stage reservation (settled at the end; absent = missing telemetry) |
+
+A milestone's `done` must increase strictly; a repeated or decreasing value is recorded (`progress-nonmonotonic`) and does
+not move the deadline.
 
 `python3 "$MT_TOOL" helper progress --done 12 --total 720 --unit jobs` appends a line. Any program may append JSON lines
 directly; append whole lines, because a partial last line is ignored until it is complete.
 
 ### Safe-point stop
 
-When the forecast says completion is impossible within a hard cap, the supervisor writes `$MT_STOP_FILE`. A stage that
-checks it between jobs should exit with a declared `protocol-stop` code; the fixture uses 76. An unaware stage keeps
-running until it ends, and its hard caps still bound it.
+The supervisor writes `$MT_STOP_FILE` (JSON: `reason`, `why`) when the forecast says completion is impossible within a
+hard cap, when free disk falls below the hard reserve during the stage (`disk-reserve`), when a budget incident opens
+or the ledger turns corrupt (`budget-incident`, `ledger-integrity`); the watchdog writes it for an unsupervised worker
+(`safe-stop`). A stage that checks it between jobs exits with a non-zero code (the fixture uses 76); the class follows
+the reason (`resource`, `budget`, `integrity`, `stall`, `safe-stopped`). After `monitor.safeStopGraceSeconds` the
+exact unit is stopped, then SIGKILLed after `units.stopTimeoutSeconds` + 15 s.
 
 ### Helpers
 
@@ -168,18 +196,30 @@ running until it ends, and its hard caps still bound it.
   - verifies by `git ls-remote` that the remote ref equals the local commit;
   - exit 0 when verified, 75 when the network failure persists (transient), 65 when the push is rejected
     (protection, non-fast-forward: an owner decision, never retried).
-- `budget reserve <id> --job J --amount k=v…` / `budget settle <id> --reservation R --amount k=v…`: per-job hard-cap
-  admission from inside a stage. Refused → exit 3.
+- `budget reserve <id> --job J --amount k=v…` / `budget settle <id> --reservation R [--amount k=v…]`: per-job hard-cap
+  admission from inside a stage (`--stage`/`--attempt` default to `$MT_STAGE`/`$MT_ATTEMPT`). Exit codes: 0 ok, 2
+  invalid amount (a reservation takes only finite, non-negative values; integers for integer counters), 3 refused (cap
+  or open incident), 4 ledger integrity (fail closed), 5 conflicting settlement (incident recorded). A settlement
+  without `--amount` records missing telemetry (charged in full); an unparsable value records malformed telemetry.
+- `budget check <id>`: 0 ok, 3 open incident, 4 corrupt. `budget acknowledge <id> --incident I --note …`: the owner's
+  acknowledgement after review (never changes a total).
+- `helper disk-admit --peak-gib X`: before a job or batch, whether free disk minus X stays above the hard reserve
+  (0 yes, 77 no: stop at this safe point).
+- `notify-deliver`: one bounded delivery pass over every campaign's outbox (the watchdog runs it after each pass).
 
 ## Stage adapters (writing a manifest for a study)
 
 - **Official GPU jobs:** keep `openOfficialGpuSession`/`openJob` and the study's runner exactly as they are. The stage
   command is the runner:
-  - `resume: "continue"`; the runner's own job ledger provides the resume;
+  - `resume: "continue"`; the runner's own job ledger provides the resume, and `checkpoint.verify` names a command that
+    verifies that ledger (identity, record hashes, completed jobs) without evaluating anything;
   - `resources.gpu.vramMiB`;
-  - `budget.reserve` or per-job `budget reserve`;
+  - `budget.reserve` or per-job `budget reserve` (an integration test of the adapter through the real CLI first; the
+    reference is `fixtures/job_adapter.py`);
   - `exitCodes` for the runner's own stop codes;
-  - a progress line per job.
+  - a checkpoint line with a strictly increasing `done` per job, `progress.milestoneSeconds` above the longest job and
+    `timeouts.maxSeconds`;
+  - `helper disk-admit` before a disk-heavy batch.
 
   The campaign tool never evaluates strategies.
 - **Existing study controllers** (e.g. SD04's `campaign.sh` exit contract: 3 owner stop, 4 mismatch, 7 disk): map them
@@ -211,8 +251,10 @@ running until it ends, and its hard caps still bound it.
                                  "research/<study>"],
    "exitCodes": {"1": "protocol-stop"}, "resources": {"memoryHigh": "2G", "memoryMax": "4G"}},
   {"id": "search", "command": ["/usr/bin/bash", "-c", "…the study's official runner…"], "resume": "continue",
-   "resources": {"memoryHigh": "20G", "memoryMax": "24G", "gpu": {"vramMiB": 12000}},
-   "timeouts": {"stallSeconds": 3600}, "exitCodes": {"3": "protocol-stop", "4": "integrity", "7": "resource"}},
+   "checkpoint": {"verify": {"command": ["/abs/path/to/node", "--no-maglev", "…ledger verifier…"]}},
+   "progress": {"milestoneSeconds": 7200}, "resources": {"memoryHigh": "20G", "memoryMax": "24G", "gpu": {"vramMiB": 12000}},
+   "timeouts": {"stallSeconds": 3600, "maxSeconds": 144000},
+   "exitCodes": {"3": "protocol-stop", "4": "integrity", "7": "resource"}},
   {"id": "chains", "command": ["/abs/path/to/node", "--no-maglev", "--max-old-space-size=${MT_HEAP_MIB}", "…"],
    "resources": {"memoryHigh": "14G", "memoryMax": "18G", "heapMiB": 12288},
    "memoryRetry": [{"heapMiB": 24576, "memoryHigh": "28G", "memoryMax": "32G"}],
@@ -222,7 +264,8 @@ running until it ends, and its hard caps still bound it.
   {"id": "commit", "command": ["/usr/bin/bash", "-c", "git add research/<study> && git commit -m '…'"]},
   {"id": "push", "command": ["/usr/bin/python3", "-I", "-B", "${MT_TOOL}", "helper", "git-push", "--repo", ".",
                              "--branch", "research/<study-branch>", "--evidence", "research/<study>/evidence/push.json"]},
-  {"id": "gate", "kind": "gate", "gate": "Gate A05A", "deliverables": [{"path": "research/<study>/REPORT.md"}]}]}
+  {"id": "gate", "kind": "gate", "gate": "Gate A05A", "deliverables": [{"path": "research/<study>/REPORT.md"}],
+   "handoff": {"path": "research/<study>/bundle/<study>-handoff.zip", "kind": "final"}}]}
 ```
 
 `argv[0]` must be an absolute path (a placeholder such as `${MT_PYTHON}` is refused there); `${MT_TOOL}` points the
@@ -232,9 +275,9 @@ tested example is `examples/example-campaign.template.json`.
 ## Tests
 
 ```bash
-python3 -I -B -m unittest discover -s tools/campaign/tests                    # 26 unit tests, ~2 s
+python3 -I -B -m unittest discover -s tools/campaign/tests                    # 61 unit tests, ~10 s
 python3 -I -B tools/campaign/examples/run_example.py                          # a complete small campaign (~1 min)
-python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 17 scenarios on real units (~4 min)
+python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 25 scenarios on real units
 ```
 
 The acceptance runner:

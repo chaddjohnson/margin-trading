@@ -8,10 +8,18 @@ while it was gone, verifying completed stages' outputs, charging unsettled reser
   → launch the attempt unit → monitor (progress, log, CPU, memory, disk, GPU, stall, hard time, forecast)
   → classify the end → complete (outputs verified, marker written) | retry (bounded, persisted) | escalate.
 It never edits code, never raises a cap, never starts another assignment, and stops at the terminal gate.
+
+Policy 2.0.0 (OPS01A): it verifies a continue stage's checkpoint with the stage's own verifier before any continuation
+and before accepting the stage (F2); it validates the budget ledger at every admission and while a stage runs, and stops
+at a safe point on an incident or a corrupt ledger (F1); it enforces monotonic progress milestones (F5) and stops a stage
+at a safe point when free disk falls below the reserve during the stage (F6). It only enqueues notifications: delivery is
+the watchdog's bounded pass (F4). It records every launch of itself (status.supervisorLaunch) so the watchdog can tell a
+missing first heartbeat from a legitimate start (F3).
 """
 import glob
 import os
 import shutil
+import zipfile
 import subprocess
 import sys
 import time
@@ -20,16 +28,23 @@ import traceback
 from . import classify as C
 from . import forecast as F
 from . import notify as N
+from . import progress as P
 from . import resources as R
+from . import safestop as SS
 from . import systemd as S
-from .budget import Budget, BudgetRefused
-from .manifest import resolve
+from .budget import Budget, BudgetError, BudgetRefused
+from .manifest import manifest_sha256, resolve
 from .store import ACTIVE
-from .util import (GiB, MiB, FileLock, LockBusy, atomic_write_json, boot_id, fmt_bytes, iso_of, parse_size, read_json,
-                   read_jsonl, sha256_file, ts_of, utcnow)
+from .util import (GiB, MiB, FileLock, LockBusy, append_jsonl, atomic_write_json, boot_id, canonical, fmt_bytes,
+                   iso_of, parse_size, read_json, read_jsonl, sha256_bytes, sha256_file, ts_of, utcnow)
 
 EXIT_DUPLICATE = 73
 EXIT_INTERNAL = 70
+# environment passed from the launching process to the supervisor (tests only, except the notification config path)
+PASS_ENV = ('MT_CAMPAIGN_TEST_BOOT_ID', 'MT_CAMPAIGN_NOTIFY_CONFIG', 'MT_CAMPAIGN_TEST_DISK_FILE',
+            'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS')
+# supervisor stop reasons that first ask for a safe point (STOP_REQUESTED) and escalate only after the grace period
+SAFE_STOP_REASONS = ('disk-reserve', 'budget-incident', 'ledger-integrity')
 
 
 # ----------------------------------------------------------------------------------------------- launching ----------
@@ -48,18 +63,22 @@ def launch_supervisor(store, reason, env_extra=None):
         raise RuntimeError(f'the pinned tool snapshot {ident["toolDir"]} is missing: reinstall it (campaign.py '
                            'reinstall-tool) — refusing to run another version')
     env = {'PATH': ident['env']['PATH'], 'HOME': ident['env']['HOME'], 'MT_CAMPAIGN_ROOT': store.root}
-    for k in ('MT_CAMPAIGN_TEST_BOOT_ID', 'MT_CAMPAIGN_NOTIFY_CONFIG'):
+    for k in PASS_ENV:
         if os.environ.get(k):
             env[k] = os.environ[k]
     env.update(env_extra or {})
     S.set_slice(m['units']['controlSlice'], None, None)
-    S.launch(unit, [ident['python'], '-I', '-B', tool, 'supervise', '--root', store.root, store.cid],
-             slice_name=m['units']['controlSlice'],
-             properties={'MemoryMax': m['units']['supervisorMemoryMax'], 'MemorySwapMax': '0', 'KillMode': 'mixed',
-                         'TimeoutStopSec': '30', 'Restart': 'no'},
-             env=env, cwd=store.dir, log=store.p('supervisor.log.txt'),
-             description=f'mt-campaign supervisor {store.cid}', collect=True)
-    store.event('supervisor-launched', unit=unit, reason=reason)
+    p = S.launch(unit, [ident['python'], '-I', '-B', tool, 'supervise', '--root', store.root, store.cid],
+                 slice_name=m['units']['controlSlice'],
+                 properties={'MemoryMax': m['units']['supervisorMemoryMax'], 'MemorySwapMax': '0',
+                             'KillMode': 'mixed', 'TimeoutStopSec': '30', 'Restart': 'no'},
+                 env=env, cwd=store.dir, log=store.p('supervisor.log.txt'),
+                 description=f'mt-campaign supervisor {store.cid}', collect=True)
+    # the launch record lets the watchdog recognize this exact unit invocation and time its first heartbeat (F3)
+    rec = {'at': utcnow(), 'unit': unit, 'invocationId': (p or {}).get('InvocationID'), 'bootId': boot_id(),
+           'reason': reason}
+    store.update(lambda x: x.update({'supervisorLaunch': rec}))
+    store.event('supervisor-launched', unit=unit, reason=reason, invocationId=rec['invocationId'])
     return 'started'
 
 
@@ -70,7 +89,7 @@ class Supervisor:
         self.m = store.manifest()
         self.ident = store.identity()
         self.mon = self.m['monitor']
-        self.budget = Budget(store.dir, self.m['budget']['caps'], self.m['budget'].get('warnFraction', 0.9))
+        self.budget = Budget.for_campaign(store.dir)
         self.unit = os.environ.get('MT_SUPERVISOR_UNIT') or store.supervisor_unit()
         self.loop = 0
         self.last_hb = 0
@@ -90,9 +109,31 @@ class Supervisor:
                       rate_limit_s=self.m['notifications'].get('rateLimitSeconds', 600), rate_key=rate_key)
         except Exception as e:  # never fatal
             self.event('notification-error', detail=f'{type(e).__name__}: {e}')
+        self.deliver_local()
 
-    def deliver(self):
-        N.deliver(self.st.dir, event=self.event)
+    def deliver_local(self):
+        """Local-only mode (no enabled sink): close queued entries at once — no network, so it cannot block. With a
+        sink configured, delivery is only the watchdog's bounded pass (F4), never the supervisor's."""
+        try:
+            cfg = N.load_config()
+            if any(x.get('enabled', True) for x in cfg.get('sinks', [])) or not N._pending(self.st.dir):
+                return
+            N.deliver(self.st.dir, config=cfg, event=self.event)
+        except Exception as e:  # never fatal
+            self.event('notification-error', detail=f'{type(e).__name__}: {e}')
+
+    def budget_relevant(self):
+        return bool(self.budget.caps) or os.path.exists(self.budget.path)
+
+    def budget_summary(self):
+        try:
+            t = self.budget.totals()
+        except BudgetError as e:
+            return f'ledger unreadable: {e.reason}'
+        parts = [f'{k} committed {t["committed"].get(k, 0)} of cap {cap}' for k, cap in t['caps'].items()]
+        if t['incidents']:
+            parts.append('open incident(s): ' + ', '.join(f'{i["id"]} ({i["reason"]})' for i in t['incidents']))
+        return '; '.join(parts) or 'no caps'
 
     def status(self):
         return self.st.status()
@@ -132,16 +173,24 @@ class Supervisor:
                 {'supervisorStarts': s.get('counters', {}).get('supervisorStarts', 0) + 1}))
             self.event('supervisor-start', pid=os.getpid(), unit=self.unit, invocationId=self.invocation,
                        bootId=boot_id())
+            stall = os.environ.get('MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS')
+            if stall:  # acceptance tests only: a supervisor that is slow to write its first heartbeat
+                self.event('test-supervisor-stall', seconds=float(stall))
+                time.sleep(float(stall))
             self.heartbeat(force=True)
+            crit = (self.status().get('critical') or {})
+            if crit.get('state') == 'unresolved':
+                self.event('supervisor-refused-critical', why=crit.get('why'))
+                return 0
             self.reconcile()
             while True:
                 self.loop += 1
                 self.heartbeat()
-                self.deliver()
+                self.deliver_local()
                 self.check_watchdog()
                 s = self.status()
                 if s['state'] not in ACTIVE:
-                    self.deliver()
+                    self.deliver_local()
                     self.heartbeat(force=True)
                     self.event('supervisor-exit', state=s['state'], reason=s.get('stateReason'))
                     return 0
@@ -197,10 +246,12 @@ class Supervisor:
                 self.event('attempt-adopted', stage=st['id'], attempt=att['attempt'], unit=att['unit'],
                            invocationId=att.get('invocationId'), mainPid=props.get('MainPID'))
             elif S.is_running(props):
-                return self.fail_closed(st['id'], 'integrity',
-                                        f'unit {att["unit"]} is running with InvocationID {props.get("InvocationID")}, '
-                                        f'not the recorded {att.get("invocationId")}: foreign or duplicate work — not '
-                                        'touched')
+                # never stopped: what runs under the attempt's name is not verifiably this campaign's (F3)
+                SS.critical(self.st, self.m, f'unit {att["unit"]} is running with InvocationID '
+                                             f'{props.get("InvocationID")}, not the recorded {att.get("invocationId")}'
+                                             + (' (recorded in an earlier boot)' if host_restart else '') +
+                                             ': foreign or duplicate work — not touched', att['unit'], props)
+                return
             else:
                 self.finalize(st, att, props, host_restart=host_restart)
         # orphans: any running unit of this campaign that is neither the supervisor nor the adopted attempt
@@ -219,7 +270,10 @@ class Supervisor:
         if cur:
             a = s['stages'][cur['stage']]['attempts'][-1]
             live = (cur['stage'], a['attempt'])
-        charged = self.budget.reconcile(lambda o: live is not None and (o.get('stage'), o.get('attempt')) == live)
+        try:
+            charged = self.budget.reconcile(lambda o: live is not None and (o.get('stage'), o.get('attempt')) == live)
+        except BudgetError as e:
+            return self.fail_closed(None, 'integrity', f'budget ledger: {e.reason}')
         if charged:
             self.event('budget-reconciled', charged=charged)
         if host_restart and self.m['afterReboot'] == 'hold' and self.status()['state'] in ACTIVE:
@@ -313,7 +367,19 @@ class Supervisor:
         if s.get('state') == 'waiting' or ss.get('waitingSince'):
             self.event('admission-granted', stage=sid, waitedSince=ss.get('waitingSince'))
             self.st.update(lambda x: [x['stages'][sid].pop(k, None) for k in ('waitingSince', 'nextAdmissionAt')])
-        # 6. budget (hard caps; stage-level reservation)
+        # 6. the budget ledger: it must replay (else fail closed) and carry no open incident (else the owner decides)
+        if self.budget_relevant():
+            bstate, bdetail = self.budget.check()
+            if bstate == 'corrupt':
+                return self.fail_closed(sid, 'integrity', f'budget ledger: {bdetail} (never repaired automatically)')
+            if bstate == 'incident':
+                return self.block(sid, 'budget', f'open budget incident(s): {bdetail} — acknowledge with campaign.py '
+                                                 'budget acknowledge after review; the caps still bind')
+        # 7. the checkpoint a continuation would start from (F2)
+        ok, resume = self.checkpoint_gate(st, ss, n)
+        if not ok:
+            return
+        # 8. budget (hard caps; stage-level reservation)
         rid = None
         guard, guard_kind = st['timeouts'].get('maxSeconds'), 'stage'
         if st.get('budget'):
@@ -322,17 +388,94 @@ class Supervisor:
                                                owner={'stage': sid, 'attempt': n})
             except BudgetRefused as e:
                 return self.block(sid, 'budget', f'admission refused: {e.reason}')
+            except BudgetError as e:
+                return self.fail_closed(sid, 'integrity', f'budget ledger: {e.reason}')
             gs = st['budget']['reserve'].get('gpuJobSeconds')
             if gs is not None and (guard is None or gs < guard):
                 guard, guard_kind = gs, 'budget'
         elif st['resources'].get('gpu') and 'gpuJobSeconds' in self.budget.caps:
-            rem = self.budget.totals()['remaining']['gpuJobSeconds']
+            try:
+                rem = self.budget.totals()['remaining']['gpuJobSeconds']
+            except BudgetError as e:
+                return self.fail_closed(sid, 'integrity', f'budget ledger: {e.reason}')
             if rem <= 0:
                 return self.block(sid, 'budget', 'the GPU-job-time cap is exhausted')
             if guard is None or rem < guard:
                 guard, guard_kind = rem, 'budget'
-        # 7. launch
-        self.launch_attempt(st, n, mem, rid, guard, guard_kind)
+        # 9. launch
+        self.launch_attempt(st, n, mem, rid, guard, guard_kind, resume)
+
+    # ----- checkpoints (F2) -----
+    def stage_vars(self, st, n, resume=False, mem=None):
+        sid = st['id']
+        adir = self.st.attempt_dir(sid, n)
+        return {'MT_CAMPAIGN_ID': self.st.cid, 'MT_CAMPAIGN_DIR': self.st.dir, 'MT_STAGE': sid,
+                'MT_STAGE_DIR': self.st.stage_dir(sid), 'MT_ATTEMPT': n, 'MT_ATTEMPT_DIR': adir,
+                'MT_CHECKPOINT_DIR': self.st.checkpoint_dir(sid),
+                'MT_PROGRESS_FILE': os.path.join(adir, 'progress.jsonl'),
+                'MT_HEAP_MIB': (mem or {}).get('heapMiB') or '', 'MT_RESUME': '1' if resume else '0',
+                'MT_TOOL': os.path.join(self.ident['toolDir'], 'campaign.py'), 'MT_PYTHON': self.ident['python'],
+                'MT_WORKDIR': self.m['workdir'], 'MT_STAGE_SHA256': sha256_bytes(canonical(st).encode('utf-8')),
+                'MT_MANIFEST_SHA256': self.ident['manifestSha256']}
+
+    def verify_checkpoint(self, st, phase, n):
+        """Run the stage's checkpoint verifier (phase resume | final). Returns (ok, detail); records the result."""
+        sid = st['id']
+        v = st['checkpoint']['verify']
+        vars_ = {**self.stage_vars(st, n), 'MT_VERIFY_PHASE': phase}
+        env = {'PATH': self.ident['env']['PATH'], 'HOME': self.ident['env']['HOME'], 'MT_CAMPAIGN_ROOT': self.st.root}
+        env.update({k: str(x) for k, x in vars_.items()})
+        env.update(self.m.get('env') or {})
+        env.update(st.get('env') or {})
+        argv = self.subst(v['command'], vars_)
+        try:
+            cp = subprocess.run(argv, cwd=self.m['workdir'], capture_output=True, text=True, env=env,
+                                timeout=v.get('timeoutSeconds') or 300)
+            code, out = cp.returncode, (cp.stdout + cp.stderr).strip()
+        except subprocess.TimeoutExpired:
+            code, out = 124, f'checkpoint verifier timed out after {v.get("timeoutSeconds") or 300} s'
+        except OSError as e:
+            code, out = 127, f'checkpoint verifier could not run: {e}'
+        append_jsonl(os.path.join(self.st.stage_dir(sid), 'checkpoint-verify.jsonl'),
+                     {'t': utcnow(), 'stage': sid, 'attempt': n, 'phase': phase, 'exit': code, 'output': out[-4000:]})
+        if code == 0:
+            self.event('checkpoint-verified', stage=sid, attempt=n, phase=phase, detail=out[-300:])
+            return True, out
+        self.event('checkpoint-rejected', stage=sid, attempt=n, phase=phase, exit=code, detail=out[-600:])
+        return False, f'verifier exit {code}: {out[-400:]}'
+
+    def checkpoint_gate(self, st, ss, n):
+        """(ok, resume) before attempt n. A restart stage starts clean (its checkpoint is quarantined, never deleted;
+        charges are kept). A continue stage continues only from a checkpoint its verifier accepts; a checkpoint that
+        an earlier attempt reported but that is now missing fails closed; none at all is a fresh start."""
+        sid = st['id']
+        ckpt = self.st.checkpoint_dir(sid)
+        os.makedirs(ckpt, exist_ok=True)
+        files = sorted(os.listdir(ckpt))
+        if st['resume'] != 'continue':
+            if files:
+                q = self.st.p('quarantine', f'{sid}-a{n}-checkpoint-{int(time.time())}')
+                os.makedirs(q, exist_ok=True)
+                for f in files:
+                    shutil.move(os.path.join(ckpt, f), os.path.join(q, f))
+                self.event('checkpoint-quarantined', stage=sid, attempt=n, files=len(files), quarantine=q,
+                           why='resume "restart": an idempotent rerun from a clean state (charges are kept)')
+            return True, False
+        reported = [h['attempt'] for h in ss['attempts']
+                    if (h.get('progress') or {}).get('checkpoint') or ((h.get('progress') or {}).get('done') or 0) > 0]
+        if not files:
+            if reported:
+                why = (f'the checkpoint of {sid} is missing although attempt(s) {reported} reported checkpointed '
+                       'progress: a continuation requires it (never silently restarted)')
+                self.event('checkpoint-rejected', stage=sid, attempt=n, phase='resume', detail=why)
+                self.fail_closed(sid, 'integrity', f'checkpoint: {why}')
+                return False, False
+            return True, False
+        ok, detail = self.verify_checkpoint(st, 'resume', n)
+        if not ok:
+            self.fail_closed(sid, 'integrity', f'checkpoint verification failed before attempt {n}: {detail}')
+            return False, False
+        return True, True
 
     def git_guard(self, g):
         repo = g.get('repo') or self.m['workdir']
@@ -389,6 +532,12 @@ class Supervisor:
         if len(present) == len(outs) and len(verified) == len(outs):
             v = st.get('verify')
             if v is None or self.run_check(v['command'], 'verify').returncode == 0:
+                if st.get('checkpoint'):
+                    ok, detail = self.verify_checkpoint(st, 'final', n)
+                    if not ok:
+                        self.fail_closed(st['id'], 'integrity', f'outputs present but the final checkpoint '
+                                                                f'verification failed: {detail}')
+                        return 'failed'
                 self.complete_stage(st, None, recovered=True)
                 return 'complete'
         self.pre_seals = {p: sha256_file(p) for p in verified}
@@ -493,24 +642,19 @@ class Supervisor:
             out.append(a)
         return out
 
-    def launch_attempt(self, st, n, mem, rid, guard, guard_kind):
+    def launch_attempt(self, st, n, mem, rid, guard, guard_kind, resume=False):
         sid = st['id']
         adir = self.st.attempt_dir(sid, n)
         os.makedirs(adir, exist_ok=True)
-        ckpt = self.st.checkpoint_dir(sid)
-        os.makedirs(ckpt, exist_ok=True)
-        resume = n > 1 or bool(os.listdir(ckpt))
-        vars_ = {'MT_CAMPAIGN_ID': self.st.cid, 'MT_CAMPAIGN_DIR': self.st.dir, 'MT_STAGE': sid,
-                 'MT_STAGE_DIR': self.st.stage_dir(sid), 'MT_ATTEMPT': n, 'MT_ATTEMPT_DIR': adir,
-                 'MT_CHECKPOINT_DIR': ckpt, 'MT_PROGRESS_FILE': os.path.join(adir, 'progress.jsonl'),
-                 'MT_HEAP_MIB': mem.get('heapMiB') or '', 'MT_RESUME': '1' if resume else '0',
-                 'MT_TOOL': os.path.join(self.ident['toolDir'], 'campaign.py'), 'MT_PYTHON': self.ident['python'],
-                 'MT_WORKDIR': self.m['workdir']}
+        os.makedirs(self.st.checkpoint_dir(sid), exist_ok=True)
+        vars_ = self.stage_vars(st, n, resume, mem)
         cmd = st['resumeCommand'] if (resume and st['resume'] == 'continue' and st.get('resumeCommand')) \
             else st['command']
         argv = self.subst(cmd, vars_)
         env = {'PATH': self.ident['env']['PATH'], 'HOME': self.ident['env']['HOME'],
                'MT_CAMPAIGN_ROOT': self.st.root, 'MT_STOP_FILE': os.path.join(adir, 'STOP_REQUESTED')}
+        if os.environ.get('MT_CAMPAIGN_TEST_DISK_FILE'):  # acceptance tests only (the injected free-space metric)
+            env['MT_CAMPAIGN_TEST_DISK_FILE'] = os.environ['MT_CAMPAIGN_TEST_DISK_FILE']
         env.update({k: str(v) for k, v in vars_.items()})
         env.update(self.m.get('env') or {})
         env.update(st.get('env') or {})
@@ -533,7 +677,7 @@ class Supervisor:
                'memoryMax': mem['memoryMax'], 'runtimeMaxSec': unit_props.get('RuntimeMaxSec'),
                'runtimeGuard': guard_kind if guard is not None else None, 'reservation': rid,
                'memoryStep': self.status()['stages'][sid].get('memoryStep', 0),
-               'preexistingSeals': getattr(self, 'pre_seals', {}) or {}}
+               'preexistingSeals': getattr(self, 'pre_seals', {}) or {}, 'bootId': boot_id()}
 
         def pre(x):
             x['stages'][sid]['attempts'].append(rec)
@@ -551,7 +695,10 @@ class Supervisor:
             self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'state': 'ended', 'launchError': str(e)}))
             self.st.update(lambda x: x.update({'current': None}))
             if rid:
-                self.budget.settle(rid, {k: 0 for k in st['budget']['reserve']}, 'not-started')
+                try:
+                    self.budget.settle(rid, {k: 0 for k in st['budget']['reserve']}, 'not-started')
+                except BudgetError as e2:
+                    self.event('budget-error', detail=e2.reason)
             return self.fail_closed(sid, 'unknown', f'launch failed: {e}')
         self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update(
             {'state': 'running', 'invocationId': p.get('InvocationID'), 'mainPid': p.get('MainPID'),
@@ -574,8 +721,9 @@ class Supervisor:
         props = S.show(att['unit'])
         running = S.is_running(props)
         if running and props.get('InvocationID') != att.get('invocationId'):
-            return self.fail_closed(sid, 'integrity', f'unit {att["unit"]} now has InvocationID '
-                                                      f'{props.get("InvocationID")} ≠ {att.get("invocationId")}')
+            SS.critical(self.st, self.m, f'unit {att["unit"]} now has InvocationID {props.get("InvocationID")} ≠ '
+                                         f'{att.get("invocationId")}: not touched', att['unit'], props)
+            return
         if not running:
             return self.finalize(st, att, props)
         now = time.time()
@@ -586,6 +734,18 @@ class Supervisor:
         # progress lines
         if self.drain_progress(st, att, a, adir):
             a['lastProgress'] = now
+        # a supervisor-requested safe stop (disk reserve, budget incident, ledger) escalates after its grace period
+        if att.get('stopReason') in SAFE_STOP_REASONS:
+            self.escalate_safe_stop(st, att, now)
+        # meaningful progress: a monotonic milestone before each deadline (F5)
+        ms = a.get('ms')
+        if ms is not None and ms.overdue(now) and not att.get('stopReason'):
+            self.event('progress-deadline', stage=sid, attempt=att['attempt'], deadline=iso_of(ms.deadline()),
+                       lastMilestoneAt=iso_of(ms.last_at) if ms.last_at else None, lastDone=ms.last_done,
+                       milestoneSeconds=ms.every, note='CPU, log output and heartbeats are not progress')
+            self.persist_activity(sid, a)
+            self.request_stop(sid, att, 'no-progress')
+            return
         # log growth
         try:
             sz = os.path.getsize(os.path.join(adir, 'output.txt'))
@@ -656,7 +816,9 @@ class Supervisor:
              'logSize': os.path.getsize(lf) if os.path.exists(lf) else 0,
              'lastLog': max(filter(None, [mt(lf), saved.get('lastLog')]), default=None),
              'cpuMark': saved.get('cpuMark', 0), 'lastCpu': saved.get('lastCpu') or time.time(),
-             'peakMemory': saved.get('peakMemory', 0), 'peakVramMiB': saved.get('peakVramMiB', 0), 'jobs': 0}
+             'peakMemory': saved.get('peakMemory', 0), 'peakVramMiB': saved.get('peakVramMiB', 0), 'jobs': 0,
+             'ms': P.Milestones(st['progress'], ts_of(att['startedAt']), saved.get('milestones')),
+             'nonmono': saved.get('nonmono', 0)}
         if not saved:
             cg = R.cgroup_sample(att.get('controlGroup'))
             a['cpuMark'] = (cg or {}).get('cpuUsageUsec') or 0
@@ -668,31 +830,85 @@ class Supervisor:
     def persist_activity(self, sid, a):
         keep = {k: a[k] for k in ('lastProgress', 'lastLog', 'lastCpu', 'cpuMark', 'peakMemory', 'peakVramMiB',
                                   'progressOffset')}
+        if a.get('ms') is not None:
+            keep['milestones'] = a['ms'].state()
+            keep['nonmono'] = a.get('nonmono', 0)
         self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'activity': keep}))
+
+    def record_disk_stop(self, st, d):
+        """The runtime reserve is breached: record it once (status.diskStop + event `disk-stop`); no further stage starts
+        until the owner resumes. Returns the reason text."""
+        r = self.m['resources']
+        why = (f'{fmt_bytes(d.get("availableBytes"))} available on {d.get("mount")} ≤ the '
+               f'{r["diskReserveGiB"]} GiB hard reserve during {st["id"]}')
+        if not self.status().get('diskStop'):
+            self.st.update(lambda x: x.update({'diskStop': f'{fmt_bytes(d.get("availableBytes"))} at {utcnow()}'}))
+            self.event('disk-stop', available=d.get('availableBytes'), stage=st['id'],
+                       injected=bool(d.get('injected')))
+        return why
+
+    def disk_breach_at_end(self, st):
+        """One disk sample when an attempt ends unsuccessfully: a worker that refused its next job through `helper
+        disk-admit` (or failed for lack of space) can end between two supervisor samples, so the breach is recorded
+        here as well. Returns the reason, or None."""
+        r = self.m['resources']
+        try:
+            lvl, d = R.disk_level(r['diskPath'], r['diskReserveGiB'], r['diskWarnGiB'])
+        except OSError:
+            return None
+        return self.record_disk_stop(st, d) if lvl == 'STOP' else None
 
     def sample_resources(self, st, att, a, cg):
         r = self.m['resources']
         try:
             lvl, d = R.disk_level(r['diskPath'], r['diskReserveGiB'], r['diskWarnGiB'])
-        except OSError:
-            lvl, d = 'OK', {}
+        except OSError as e:
+            lvl, d = 'UNKNOWN', {}
+            self.event('disk-sample-error', stage=st['id'], error=str(e)[:300])
         if lvl in ('WARN', 'STOP'):
             self.notify('resource-warning', f'disk {lvl}', f'{fmt_bytes(d.get("availableBytes"))} available '
                         f'(reserve {r["diskReserveGiB"]} GiB, warning {r["diskWarnGiB"]} GiB)', key=f'disk-{lvl}',
                         rate_key='disk')
         if lvl == 'STOP':
-            self.st.update(lambda x: x.update({'diskStop': f'{fmt_bytes(d.get("availableBytes"))} at {utcnow()}'}))
-            self.event('disk-stop', available=d.get('availableBytes'), stage=st['id'])
+            why = self.record_disk_stop(st, d)
+            # stop at the next safe point; nothing is ever deleted to make room (STORAGE_POLICY §4)
+            self.request_safe_stop(st['id'], att, 'disk-reserve', why)
+        if self.budget_relevant():
+            bstate, bdetail = self.budget.check()
+            if bstate == 'corrupt':
+                if att.get('stopReason') != 'ledger-integrity':
+                    self.event('budget-ledger-corrupt', stage=st['id'], detail=bdetail[:600])
+                self.request_safe_stop(st['id'], att, 'ledger-integrity', f'budget ledger: {bdetail}')
+            elif bstate == 'incident':
+                if att.get('stopReason') != 'budget-incident':
+                    self.event('budget-incident', stage=st['id'], detail=bdetail[:600])
+                self.request_safe_stop(st['id'], att, 'budget-incident', bdetail)
         if st['resources'].get('gpu') and cg:
             gs = R.gpu_state()
             if gs:
                 used = sum(p['usedMiB'] or 0 for p in gs['processes'] if p['pid'] in set(cg.get('pids') or []))
                 a['peakVramMiB'] = max(a['peakVramMiB'], used)
-        warns = self.budget.totals()['warnings'] if self.budget.caps else []
+        try:
+            warns = self.budget.totals()['warnings'] if self.budget.caps else []
+        except BudgetError:
+            warns = []
         for w in warns:
             self.notify('resource-warning', 'hard cap approached', w, key=f'cap-{w.split(":")[0]}', rate_key='cap')
 
     def on_progress(self, st, att, recs, a):
+        ms = a.get('ms')
+        if ms is not None and ms.enabled():
+            now = time.time()
+            for r in recs:
+                for kind, info in ms.observe(r, now):
+                    if kind == 'nonmonotonic':
+                        a['nonmono'] = a.get('nonmono', 0) + 1
+                        if a['nonmono'] <= 20:  # bounded: a worker repeating itself cannot flood the event log
+                            self.event('progress-nonmonotonic', stage=st['id'], attempt=att['attempt'], **info)
+                    elif kind in ('phase', 'phase-refused'):
+                        self.event('phase-declared' if kind == 'phase' else 'phase-refused', stage=st['id'],
+                                   attempt=att['attempt'], **{k: (iso_of(v) if k == 'deadline' and v else v)
+                                                              for k, v in info.items()})
         last = None
         for r in recs:
             k = r.get('kind')
@@ -735,7 +951,11 @@ class Supervisor:
         if remaining is None:
             return
         key = fc.get('budgetKey', 'gpuJobSeconds')
-        spent = self.budget.totals()['spent'].get(key, 0)
+        try:
+            spent = self.budget.totals()['spent'].get(key, 0)
+        except BudgetError as e:
+            self.event('forecast-error', error=f'budget ledger: {e.reason}')
+            return
         try:
             out = F.estimate(fc['model'], samples, remaining, spent, fc.get('policy'), fc.get('planBoundSeconds'),
                              self.budget.caps.get(key), binding_rule=bool(fc.get('binding')))
@@ -774,6 +994,45 @@ class Supervisor:
         self.event('stop-requested', stage=sid, attempt=att['attempt'], unit=att['unit'], reason=reason)
         S.stop(att['unit'], no_block=True)
 
+    def request_safe_stop(self, sid, att, reason, why):
+        """Ask the attempt to stop at its next safe point (STOP_REQUESTED); escalated after monitor.safeStopGraceSeconds
+        by escalate_safe_stop. Idempotent."""
+        if att.get('stopReason'):
+            return
+        grace = self.mon.get('safeStopGraceSeconds', 300)
+        until = iso_of(time.time() + grace)
+        adir = self.st.attempt_dir(sid, att['attempt'])
+        atomic_write_json(os.path.join(adir, 'STOP_REQUESTED'), {'t': utcnow(), 'reason': reason, 'why': why[:600]})
+        self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update(
+            {'stopReason': reason, 'stopRequestedAt': utcnow(), 'safeStopUntil': until}))
+        att['stopReason'], att['safeStopUntil'] = reason, until
+        self.event('stop-requested', stage=sid, attempt=att['attempt'], unit=att['unit'], reason=reason,
+                   mode='safe-point', graceSeconds=grace, why=why[:600])
+        self.notify('blocker' if reason != 'disk-reserve' else 'resource-warning',
+                    f'{sid}: stopping at a safe point ({reason})', why[:600], key=f'safe-{sid}-a{att["attempt"]}-{reason}')
+
+    def escalate_safe_stop(self, st, att, now):
+        """After the grace period: a controlled stop of the exact unit; after the stop timeout: SIGKILL of that unit."""
+        sid = st['id']
+        until = ts_of(att.get('safeStopUntil'))
+        if until is None or now < until:
+            return
+        if not att.get('stopEscalatedAt'):
+            self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'stopEscalatedAt': utcnow()}))
+            att['stopEscalatedAt'] = utcnow()
+            self.event('safe-stop-escalated', stage=sid, attempt=att['attempt'], unit=att['unit'],
+                       reason=att.get('stopReason'), action='stop',
+                       note='the worker did not stop at a safe point within the grace period')
+            S.stop(att['unit'], no_block=True)
+            return
+        if not att.get('stopKilledAt') and now > ts_of(att['stopEscalatedAt']) + \
+                self.m['units']['stopTimeoutSeconds'] + 15:
+            self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'stopKilledAt': utcnow()}))
+            att['stopKilledAt'] = utcnow()
+            self.event('safe-stop-escalated', stage=sid, attempt=att['attempt'], unit=att['unit'],
+                       reason=att.get('stopReason'), action='kill')
+            S.kill(att['unit'], 'SIGKILL', 'all')
+
     def finalize(self, st, att, props, host_restart=False):
         sid = st['id']
         n = att['attempt']
@@ -796,6 +1055,10 @@ class Supervisor:
                          runtime_guard=att.get('runtimeGuard'))
         if host_restart and exit_rec is None:
             cls = {**cls, 'class': 'worker-lost', 'detail': 'host restart: the unit did not survive it'}
+        if cls['class'] != 'success':
+            dwhy = self.disk_breach_at_end(st)
+            if dwhy:
+                cls = {**cls, 'detail': f'{cls["detail"]}; disk reserve: {dwhy}'}
         if props.get('LoadState') == 'loaded':
             S.reset_failed(att['unit'])
         atts = self.status()['stages'][sid]['attempts']
@@ -807,13 +1070,29 @@ class Supervisor:
             cls['progressMark'] = prev[-1] if prev else 'none'
         peak = max((exit_rec or {}).get('memoryPeakBytes') or 0, (self.act or {}).get('peakMemory', 0)
                    if self.act and self.act.get('attempt') == (sid, n) else 0)
-        # budget: the stage reservation and any job reservation of this attempt
-        usage = self.usage_reported(adir)
-        if att.get('reservation'):
-            self.budget.settle(att['reservation'], usage, 'complete' if cls['class'] == 'success' else
-                               'interrupted' if cls['class'] in ('worker-lost', 'stall', 'owner-stop', 'owner-pause')
-                               else 'failed')
-        self.budget.reconcile(lambda o: not ((o.get('stage'), o.get('attempt')) == (sid, n)))
+        # budget: the stage reservation (settled from the usage report: reported | partial | missing | malformed) and
+        # any job reservation of this attempt still open (charged in full); then the ledger must replay
+        ledger_problem = None
+        if self.budget_relevant() or att.get('reservation'):
+            usage = self.usage_reported(adir)
+            try:
+                if att.get('reservation'):
+                    self.budget.settle(att['reservation'], usage, 'complete' if cls['class'] == 'success' else
+                                       'interrupted' if cls['class'] in ('worker-lost', 'stall', 'owner-stop',
+                                                                          'owner-pause') else 'failed')
+                self.budget.reconcile(lambda o: not ((o.get('stage'), o.get('attempt')) == (sid, n)))
+            except BudgetError as e:
+                ledger_problem = e.reason
+            bstate, bdetail = self.budget.check()
+            if ledger_problem or bstate == 'corrupt':
+                cls = {**cls, 'class': 'integrity',
+                       'detail': f'budget ledger: {ledger_problem or bdetail} (fail closed; never repaired)'}
+            elif bstate == 'incident' and cls['class'] != 'success':
+                cls = {**cls, 'class': 'budget', 'detail': f'{cls["detail"]}; open budget incident(s): {bdetail}'}
+            elif cls['class'] == 'budget':
+                refused = [ln.strip() for ln in tail.splitlines() if 'budget refused' in ln]
+                cls = {**cls, 'detail': f'{cls["detail"]}; ledger: {self.budget_summary()}' +
+                       (f'; worker: {refused[-1][-300:]}' if refused else '')}
         ssn = self.status()['stages'][sid]
         epoch = ssn.get('retryEpoch', 0)  # an owner `resume --reset-retries` starts a new retry budget
         hist = [h for h in ssn['attempts'][epoch:-1] if h.get('state') == 'ended']
@@ -837,6 +1116,10 @@ class Supervisor:
             ok, why = self.check_outputs(st, att)
             if not ok:
                 return self.fail_closed(sid, 'integrity', f'stage exited 0 but its outputs do not verify: {why}')
+            if st.get('checkpoint'):
+                ok, detail = self.verify_checkpoint(st, 'final', n)
+                if not ok:
+                    return self.fail_closed(sid, 'integrity', f'final checkpoint verification failed: {detail}')
             self.complete_stage(st, n)
             if n > 1:
                 self.notify('recovery-completed', f'{sid}: recovered', f'stage {sid} completed on attempt {n}',
@@ -871,9 +1154,11 @@ class Supervisor:
                 self.fail_closed(sid, cls['class'], dec['why'])
 
     def usage_reported(self, adir):
+        """The attempt's last usage report: None when it reported none (missing telemetry), else its raw amounts
+        (validated by the ledger: invalid values are recorded as malformed telemetry)."""
         recs = read_jsonl(os.path.join(adir, 'progress.jsonl'))[0]
         u = [r for r in recs if r.get('kind') == 'usage']
-        return u[-1].get('amounts') if u else {}
+        return u[-1].get('amounts') if u else None
 
     def preserve_diagnostics(self, adir, tail, cls, dec):
         try:
@@ -950,9 +1235,26 @@ class Supervisor:
                   if n.endswith('.service') and n[:-8] != self.unit and act in ('active', 'activating', 'deactivating')]
         if others:
             return self.fail_closed(st['id'], 'integrity', f'gate: units still running: {others}')
-        term = {'state': 'complete', 'gate': st['gate'], 'at': utcnow(), 'deliverables': dels,
-                'budget': self.budget.totals() if self.budget.caps else None}
+        handoff = None
+        if st.get('handoff'):
+            path = resolve(self.m, st['handoff']['path'])
+            ok, why, entries = verify_zip(path)
+            if not ok:
+                return self.fail_closed(st['id'], 'integrity', f'gate: handoff ZIP {path}: {why}')
+            handoff = {'path': path, 'sha256': sha256_file(path), 'bytes': os.path.getsize(path),
+                       'kind': st['handoff']['kind'], 'entries': entries, 'readyAt': utcnow()}
+        try:
+            btot = self.budget.totals() if self.budget.caps else None
+        except BudgetError as e:
+            return self.fail_closed(st['id'], 'integrity', f'gate: budget ledger: {e.reason}')
+        term = {'state': 'complete', 'gate': st['gate'], 'at': utcnow(), 'deliverables': dels, 'budget': btot}
+        if handoff:
+            term['handoff'] = handoff
         atomic_write_json(self.st.p('terminal.json'), term, mode=0o444)
+        if handoff:
+            write_handoff_pending(self.st, handoff, 'gate')
+            self.event('handoff-ready', path=handoff['path'], sha256=handoff['sha256'], bytes=handoff['bytes'],
+                       handoffKind=handoff['kind'])
 
         def fn(x):
             x['stages'][st['id']]['state'] = 'complete'
@@ -960,10 +1262,13 @@ class Supervisor:
             x['terminal'] = term
         self.st.update(fn)
         self.event('gate-reached', gate=st['gate'], deliverables=dels)
+        # queued (and, in local-only mode, closed) before the terminal state is published
+        self.notify('delivery-complete', f'complete — {st["gate"]}', f'all stages complete; {len(dels)} '
+                    f'deliverable(s) verified; stopped at {st["gate"]} for owner review' +
+                    (f'; handoff ZIP ready ({handoff["bytes"]} B, sha256 {handoff["sha256"][:16]}…) — not yet '
+                     'attached in the conversation' if handoff else ''), key='gate')
         self.set_campaign('complete', f'stopped at {st["gate"]} for owner review (terminal success; nothing further '
                                       'is started)')
-        self.notify('delivery-complete', f'complete — {st["gate"]}', f'all stages complete; {len(dels)} '
-                    f'deliverable(s) verified; stopped at {st["gate"]} for owner review', key='gate')
 
     def fail_closed(self, sid, cls, why):
         def fn(x):
@@ -973,8 +1278,8 @@ class Supervisor:
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
         self.st.update(fn)
         self.event('fail-closed', stage=sid, cls=cls, why=why)
-        self.set_campaign('failed', f'{cls}: {why}')
         self.notify('blocker', f'FAILED (needs a human): {cls}', f'{sid or "campaign"}: {why}', key=f'fail-{sid}-{cls}')
+        self.set_campaign('failed', f'{cls}: {why}')
 
     def block(self, sid, cls, why):
         def fn(x):
@@ -984,9 +1289,9 @@ class Supervisor:
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
         self.st.update(fn)
         self.event('blocked', stage=sid, cls=cls, why=why)
-        self.set_campaign('blocked', f'{cls}: {why}')
         self.notify('blocker', f'BLOCKED (owner decision): {cls}', f'{sid or "campaign"}: {why}',
                     key=f'block-{sid}-{cls}')
+        self.set_campaign('blocked', f'{cls}: {why}')
 
     def check_watchdog(self):
         now = time.time()
@@ -1000,3 +1305,28 @@ class Supervisor:
             self.notify('watchdog-missing', 'watchdog not running',
                         f'no watchdog pass for {int(age) if age else "ever"} s: install or start it '
                         '(campaign.py install-watchdog)', key=f'wd-{int(now // 3600)}', rate_key='watchdog')
+
+
+# ----------------------------------------------------------------------------------------------- handoff ------------
+def verify_zip(path):
+    """(ok, why, entries): the handoff ZIP exists and every member passes its CRC check."""
+    if not os.path.exists(path):
+        return False, 'missing', 0
+    try:
+        with zipfile.ZipFile(path) as z:
+            bad = z.testzip()
+            n = len(z.infolist())
+    except (zipfile.BadZipFile, OSError) as e:
+        return False, f'not a readable ZIP ({e})', 0
+    if bad:
+        return False, f'member {bad} fails its CRC check', n
+    return True, '', n
+
+
+def write_handoff_pending(store, handoff, source):
+    """The pending conversation-delivery marker (policy §16): ready ≠ attached in the conversation."""
+    rec = {'state': 'ready-not-attached', 'campaign': store.cid, 'source': source, **handoff,
+           'note': 'ready, not yet attached in the conversation: the agent attaches this exact file as a '
+                   'downloadable file and then records it with campaign.py handoff mark-delivered'}
+    atomic_write_json(store.p('handoff-pending.json'), rec)
+    return rec

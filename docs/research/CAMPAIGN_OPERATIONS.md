@@ -1,10 +1,12 @@
 # Campaign operations policy — supervised long-running work on Apollo
 
-**Version 1.0.0, effective 2026-12-15** (adopted by OPS01: `docs/engineering/campaign-operations-ops01/`, the owner's
-brief in its `brief/OPS01_BRIEF.md`). This is the repository's **only authoritative** policy for running long work. It
-binds **every agent** (Claude Code, Codex or any other) and human operators alike. The tool is
-[`tools/campaign/`](../../tools/campaign/README.md) (its README is the technical reference: manifest fields, the
-progress protocol, the stage adapters). Changes to this policy need the owner's agreement and a change-log entry (§15).
+**Version 2.0.0, effective 2026-12-16** (OPS01A reliability hardening and the handoff-delivery policy:
+`docs/engineering/campaign-operations-ops01a/`, the owner's brief in its `brief/OPS01A_BRIEF.md`; version 1.0.0 of
+2026-12-15 was adopted by OPS01, `docs/engineering/campaign-operations-ops01/`). This is the repository's **only
+authoritative** policy for running long work. It binds **every agent** (Claude Code, Codex or any other) and human
+operators alike. The tool is [`tools/campaign/`](../../tools/campaign/README.md) (its README is the technical reference:
+manifest fields, the progress protocol, the stage adapters). Changes to this policy need the owner's agreement and a
+change-log entry (§17). Every assignment's handoff is a directly downloadable ZIP attached in the conversation (§16).
 
 It governs **execution**, not scientific method. The [optimization standard](OPTIMIZATION_STANDARD.md), a study's
 frozen `PROTOCOL.md`/`AMENDMENTS.md`, the GPU-only rule (`CLAUDE.md`, standard §9), the
@@ -45,7 +47,9 @@ to its end in the same session, expected under 30 minutes, with no later step wa
    - atomic `status.json`, append-only `events.jsonl`, per-attempt records, the budget ledger;
    - all outside Git, under `~/.local/state/margin-trading/campaigns/<id>/`.
    Durable summaries and required evidence are committed at checkpoints by the assignment's own stages.
-5. **Recover only from a verified checkpoint** (§6):
+5. **Recover only from a verified checkpoint** (§6, §15.2):
+   - a `continue` stage continues only after its own checkpoint verifier accepts the checkpoint; a missing or invalid
+     checkpoint that an earlier attempt reported fails closed and is never silently restarted;
    - unsealed partial outputs are quarantined, never deleted or overwritten;
    - a seal is never rewritten;
    - a completed official job is never blindly rerun.
@@ -58,8 +62,9 @@ to its end in the same session, expected under 30 minutes, with no later step wa
    and the owner is notified.
 8. **Hard caps are enforced by atomic admission; forecasts are advice** (§8, §9). Unknown counters fail closed.
 9. **Liveness is not progress, and quiet is not a stall.**
-   - A unit being active proves nothing about progress.
-   - A healthy worker is never killed because its log is quiet; only the stage's stall rule (§4) may stop it.
+   - A unit being active proves nothing about progress; neither do CPU time or log output (§15.5).
+   - A healthy worker is never killed because its log is quiet; only the stage's milestone contract or stall rule
+     (§4) may stop it.
 10. **The supervisor performs only preapproved actions.** It never edits code or a protocol.
     - A code-134/137 or OOM event is evidence to diagnose, not permission to raise memory indefinitely; only the
       stage's declared `memoryRetry` steps may be used.
@@ -67,6 +72,10 @@ to its end in the same session, expected under 30 minutes, with no later step wa
 11. **No secrets or licensed price data in logs, events or notifications** (§10).
 12. **Monitoring runs only while Apollo is powered on.** A heartbeat on Apollo is no off-host alert during a total
     host or network outage (§11).
+14. **No worker outlives its supervision** (§15.3). A worker that keeps running while no supervisor can run is brought
+    to a bounded, ownership-verified safe stop; a process whose ownership cannot be verified is never touched and puts
+    the campaign in an unresolved critical state that refuses completion, resume and new work.
+15. **Every assignment ends with a verified, downloadable handoff ZIP** (§16).
 13. **GPU rules are unchanged.** A GPU stage that finds no attested GPU, a stale acceptance record or too little VRAM
     stops with a classified error (`resource` or `integrity`). It never falls back to the CPU, and the supervisor
     never relabels CPU results as official.
@@ -110,6 +119,13 @@ logout and start at boot. The preflight checks it.
 A **stall** means none of the enabled signals has moved for the stage's `timeouts.stallSeconds` (default 1,800 s).
 The supervisor then stops the attempt and classifies it `stall`.
 
+**Meaningful progress (2.0.0, §15.5).** Log growth and CPU are supplementary signals only: a busy loop or a chatty log
+is not progress. A stage with a milestone contract (`progress.milestoneSeconds`; required for `continue`, GPU and
+budgeted stages) must report a **strictly increasing** `done` count (a `progress`, `checkpoint` or `milestone` record)
+before each deadline; a repeated or decreasing count is recorded (`progress-nonmonotonic`) and never resets the
+deadline. A worker may declare one bounded quiet phase per milestone (`{"kind": "phase", "expectSeconds": S}`,
+capped by `progress.maxPhaseSeconds`). A missed deadline stops the attempt (`progress-deadline`, class `stall`).
+
 Stall settings for slow or quiet work:
 - Set `stallSeconds` conservatively for stages that are legitimately silent: a long GPU batch, a large decompression,
   a single huge sort.
@@ -127,7 +143,13 @@ Stall settings for slow or quiet work:
 | `watchdogIntervalSeconds` | 60 s | the installed timer's interval; the supervisor checks the watchdog's own heartbeat (`<root>/watchdog.json`) once per interval and reports `watchdog-missing` when no pass came for 3 intervals + 30 s |
 | `heartbeatStaleSeconds` | 300 s | the watchdog **investigates**: records `heartbeat-stale` with the process state, notifies |
 | `heartbeatRestartSeconds` | 600 s | the watchdog stops and relaunches a hung supervisor (never its worker) |
-| `supervisorRestartLimit` / `…WindowSeconds` | 5 per 3,600 s | beyond it the campaign fails ("supervisor keeps dying"); the worker is left running and the owner is notified |
+| `supervisorRestartLimit` / `…WindowSeconds` | 5 per 3,600 s | beyond it the campaign fails ("supervisor keeps dying"), the owner is notified, and the still-running worker is brought to an ownership-verified safe stop (§15.3; 1.0.0 left it running) |
+| `safeStopGraceSeconds` | 300 s | after `STOP_REQUESTED`, how long a worker has to reach its safe point before the controlled stop of its exact unit (then SIGKILL after `units.stopTimeoutSeconds` + 15 s) |
+
+**First heartbeat (2.0.0).** A heartbeat counts only for the supervisor unit's current `InvocationID`. A supervisor
+that has not yet written its first heartbeat is timed from its recorded launch (`status.supervisorLaunch`): after
+`heartbeatStaleSeconds` the watchdog investigates (`heartbeat-missing-initial`), after `heartbeatRestartSeconds` it stops
+and restarts it like a hung one. A unit whose `InvocationID` the campaign never launched is never stopped (§15.3).
 
 **Detection.** A dead supervisor is detected and restarted within one watchdog interval.
 - Measured at production intervals: 49.6 s from the kill to the restart (acceptance `p1`, OPS01 run 2026-12-15T17:22Z; the check allows one 60 s interval + 1 s).
@@ -165,9 +187,11 @@ survive supervisor restarts. `resume --reset-retries` starts a new retry budget,
 - unsettled budget reservations are charged in full.
 
 **Stage resume** (`resume`):
-- `restart` reruns the stage after its unsealed partial outputs are moved to `quarantine/`;
+- `restart` reruns the stage from a clean state with `MT_RESUME=0`: its unsealed partial outputs and any checkpoint are
+  moved to `quarantine/` (never deleted); charges already made are kept. Use it only for idempotent, unsealed work.
 - `continue` reruns it with `MT_RESUME=1` and its own checkpoint directory (`MT_CHECKPOINT_DIR`, optional
-  `resumeCommand`). This is the mode for stages with an accepted job-level resume, such as `openJob` jobs.
+  `resumeCommand`), **only after the stage's `checkpoint.verify` command accepts the checkpoint** (§15.2). This is the
+  mode for stages with an accepted job-level resume, such as `openJob` jobs.
 
 **Crash between output and marker.** Outputs declared with `seal: "sidecar"` that are all present and verify against
 their `.sha256` sidecars are recovered without a rerun. A partial set is quarantined and the stage reruns. A seal that
@@ -185,7 +209,10 @@ Every attempt keeps its directory: `output.txt` (stdout and stderr), `progress.j
     inside the work slice; otherwise the attempt **waits**, then blocks.
   - **Disk.** Available space − the stage's `diskPeakGiB` must stay above the **100 GiB hard reserve**; otherwise
     **blocked**. Below 120 GiB a `resource-warning` is sent. These are the storage policy's thresholds, read from
-    `tools/storage/storage_preflight.py`; there is no second policy.
+    `tools/storage/storage_preflight.py`; there is no second policy. **While a stage runs** (2.0.0, §15.6) the same
+    reserve is enforced at every resource sample and, through `campaign.py helper disk-admit --peak-gib X`, before
+    each job or batch: below it the stage stops at a safe point and no further work starts. Nothing is ever deleted
+    to make room.
   - **VRAM.** Free VRAM must cover `vramMiB` + `gpuHeadroomMiB` (3,072); otherwise the attempt waits. If no GPU
     answers, the stage is **blocked** and never falls back.
 - **Memory retries are bounded:**
@@ -222,6 +249,12 @@ Every attempt keeps its directory: `output.txt` (stdout and stderr), `progress.j
   runtime guard), so an active job cannot silently overrun.
 - **Warning.** `resource-warning` at `warnFraction` (0.9) of a cap.
 - **No cap is ever raised** by the tool or an agent. A blocked campaign waits for the owner.
+- **Integrity and incidents (2.0.0, §15.1).** The ledger is replayed strictly at every admission and while a stage
+  runs. A corrupt ledger fails closed and is never repaired automatically. Every value is validated (finite,
+  non-negative; integer counters take integers; no booleans). An overrun, malformed telemetry, a conflicting
+  settlement, an invalid charge or a cap breach opens an **incident**: admission is refused and the running stage stops
+  at a safe point until the owner acknowledges it (`campaign.py budget acknowledge <id> --incident I --note …`). An
+  acknowledgement never changes a total and never raises a cap.
 
 ## 9. Forecasts (advisory)
 
@@ -258,6 +291,11 @@ charged once. It is regression-tested on SD04's recorded timing numbers.
   rate-limited per campaign (`notifications.rateLimitSeconds`, 600 s).
 - **Delivery failures** are logged (`notification-failed`) and retried at most 3 times (30/120/600 s). They never
   change the campaign's state or stop a healthy campaign.
+- **Delivery after the end (2.0.0, §15.4).** Supervisors only queue notifications. The watchdog runs one bounded
+  delivery pass over every campaign's outbox after each pass, terminal campaigns included, so a completion or failure
+  notice queued at the very end is still delivered, retried or recorded as finally failed. Delivery is
+  at-least-once (receivers deduplicate by `X-Event-Id`), bounded per request and per pass, and can never delay a
+  heartbeat check, a restart or a recovery.
 - **Optional off-host sink**, owner-configured only. An ntfy-compatible HTTP POST, configured in
   `~/.config/margin-trading/campaign-notify.json`, which is outside Git and must be mode `0600` (a world-readable
   config is ignored):
@@ -328,6 +366,7 @@ charged once. It is regression-tested on SD04's recorded timing numbers.
 - the campaign reached its gate (`state: complete`);
 - every declared deliverable verifies;
 - the delivery evidence exists (for a push, the `git-push` helper's ls-remote record);
+- the handoff ZIP is verified and **attached in the conversation** (§16);
 - no unit of the campaign runs;
 - the checkpoint says COMPLETE.
 
@@ -351,7 +390,8 @@ python3 tools/campaign/campaign.py pause <id>             # at the next stage bo
 python3 tools/campaign/campaign.py stop <id>              # owner stop: interrupts, nothing retried
 python3 tools/campaign/campaign.py resume <id> --note "why"   # after pause/stop/blocked/failed (owner decision)
 python3 tools/campaign/campaign.py reconcile <id>         # after a host restart: starts a missing supervisor only
-python3 tools/campaign/campaign.py budget show <id>
+python3 tools/campaign/campaign.py budget show <id>      # check (0 ok / 3 incident / 4 corrupt), acknowledge
+python3 tools/campaign/campaign.py handoff status <id>    # ready vs attached in the conversation (§16)
 python3 tools/campaign/campaign.py notify-test            # local log; configured sinks if any
 ```
 
@@ -366,10 +406,130 @@ Unit view: `systemctl --user list-units 'mtc*'` and `journalctl --user -u <unit>
 - [Storage policy](STORAGE_POLICY.md): its thresholds are enforced by campaign admission.
 - [GPU operations](../gpu/README.md): official jobs inside stages.
 - [Study protocol template](STUDY_PROTOCOL_TEMPLATE.md) §13: a study declares its campaign manifest and per-stage
-  resources.
+  resources, and its handoff ZIP (§16).
+- `CONTRIBUTING.md` and `tools/campaign/README.md`: point to this policy, including §16.
 
-## 15. Change log
+## 15. Reliability guarantees (2.0.0)
+
+These guarantees were added by OPS01A after an independent review found six gaps in 1.0.0 (F1–F6). Each is enforced
+by the tool and covered by a unit test and a real-unit acceptance scenario (`tools/campaign/tests/test_ops01a.py`,
+`tools/campaign/acceptance/` s17–s24).
+
+### 15.1 Budget ledger integrity (F1)
+
+- **Counters.** `budget.caps` and `budget.counters` declare every counter; a name ending in `Seconds`/`Hours` is real,
+  anything else an integer (or as declared: `"integer"` / `"real"`). A stage reservation may name only declared
+  counters.
+- **Strict values.** Every amount must be a finite, non-negative number, an integer for an integer counter, never a
+  boolean, NaN or infinity. The CLI refuses an invalid reservation (exit 2) before it reaches the ledger.
+- **Strict replay.** A truncated or unparsable line, an unknown record kind, a duplicate id, a settlement of an unknown
+  or closed reservation, an invalid stored value → the ledger is **corrupt**: admission fails closed (exit 4, class
+  `integrity`); a running stage stops at a safe point; nothing is repaired automatically.
+- **Settlements** are idempotent for an identical repeat and record an incident for a conflicting one. Telemetry is
+  `reported`, `partial` (unreported counters charged at the reservation), `missing` (charged in full) or `malformed`
+  (charged at least the reservation; the invalid text is kept). **Invalid actuals never create headroom.**
+- **Incidents.** An overrun (actual > reservation), malformed telemetry, a conflicting settlement, an invalid charge
+  and a cap breach (committed > cap) open incidents. While one is open, every admission is refused (exit 3, campaign
+  `blocked`, class `budget`) and a running stage stops at a safe point. The owner acknowledges an incident after
+  review; the caps still bind afterwards.
+- **Reconciliation** charges every open reservation whose owner is not live in full (telemetry `missing`).
+- **Adapters.** Every job adapter (the SD05 and A05 runners included) needs its own integration test through the real
+  budget CLI before its campaign starts; the synthetic adapter `tools/campaign/fixtures/job_adapter.py` (acceptance
+  s18) is the reference.
+
+### 15.2 Verified checkpoint recovery (F2)
+
+- A `continue` stage declares `checkpoint.verify` (a command; `timeoutSeconds` default 300). The supervisor runs it
+  (`MT_VERIFY_PHASE=resume`) before every continuation from a non-empty checkpoint and (`final`) before it accepts the
+  stage, with the stage's identity (`MT_STAGE_SHA256`, `MT_MANIFEST_SHA256`). A rejection fails closed (class
+  `integrity`) before any launch or reservation.
+- An empty checkpoint is a fresh start only if no earlier attempt reported checkpointed progress; otherwise the missing
+  checkpoint fails closed.
+- The worker verifies again itself before it reuses a checkpoint (`MT_RESUME=1`).
+- A `restart` stage starts clean: its checkpoint is quarantined, charges are kept. Only unsealed, idempotent work may
+  restart.
+
+### 15.3 No unsupervised worker (F3)
+
+- **Ownership** of a running unit is verified by its unit name (the campaign's prefix), its `InvocationID` (recorded at
+  launch) and the boot ID recorded at launch, never by a PID.
+- **Safe stop.** When the campaign can no longer be supervised (crash loop or hung supervisor at the restart limit, or
+  any non-active campaign left with a running attempt), the watchdog writes `STOP_REQUESTED`, waits
+  `safeStopGraceSeconds`, then stops that exact unit, then SIGKILLs it; it records `safe-stop-requested`,
+  `safe-stop-action`, `safe-stop-complete`, finalizes the attempt with its evidence, charges its open reservations and
+  notifies. The state is persisted (`status.safeStop`) and resumes after any interruption without repeating an action.
+- **Critical state.** A process whose ownership cannot be verified (a foreign `InvocationID`, another boot, a unit that
+  survives SIGKILL) is **never** stopped or killed: the campaign fails into an unresolved critical state
+  (`critical-unresolved`), `start`/`resume` and new work are refused, and the watchdog escalates hourly until the unit
+  is gone (`critical-resolved`); the owner then decides.
+- The 60 s watchdog interval is unchanged; the first-heartbeat rule is in §5.
+
+### 15.4 Notification delivery after the end (F4)
+
+See §10. Bounds: `timeoutSeconds` per request (default 5 s), `deliveryPassSeconds` per pass (default 15 s), the
+per-sink retry limit (default 3) after which an entry is recorded as finally failed. The try counter is persisted
+before each send (at-least-once, never beyond its bound).
+
+### 15.5 Meaningful progress (F5)
+
+The milestone contract (`progress.milestoneSeconds`, `startupSeconds`, `maxPhaseSeconds`) is in §4; the hard maximum is
+`timeouts.maxSeconds`. **Contract for future runners (SD05, A05):** report a checkpoint/milestone record with a strictly
+increasing `done` after each job or batch; declare a bounded quiet phase only for a known silent step; set
+`milestoneSeconds` above the longest expected job (with margin) and `maxSeconds` to the stage's approved hard bound.
+
+### 15.6 Runtime disk reserve (F6)
+
+- Measured at stage admission, at every resource sample (`resourceSampleSeconds`, 30 s) and before each job or batch
+  (`helper disk-admit`, exit 77 = refused).
+- Below the hard reserve during a stage: `disk-stop`, `STOP_REQUESTED`, the stage exits at its next safe point (class
+  `resource`, campaign `blocked`), and no later work starts until the owner resumes; after `safeStopGraceSeconds` the
+  unit is stopped. Nothing is deleted.
+- **Sampling limit:** between two measurements a stage can write more than the margin; `diskPeakGiB` and per-batch
+  admission must therefore cover a batch's peak. A root filesystem that fills completely can still stop state writes.
+
+## 16. Handoff delivery
+
+**Scope.** This applies to **every assignment** — research, engineering, maintenance, documentation and negative
+results alike — and to every handoff it produces: the final one at its gate, a **partial** one (work stopped early or
+interrupted) and a **blocked** one (stopped for an owner decision). Agents must apply it without being reminded.
+
+1. **One verified ZIP.** Each handoff is a single ZIP (`bundle/<assignment>-handoff.zip` in the task directory): the
+   summary, report, verification, next steps, evidence and commands, with an identity record and a manifest that
+   lists every member with its SHA-256 and size (e.g. `SHA256SUMS` + `MANIFEST.tsv`). No credentials, licensed market
+   data or unnecessary bulk archives.
+2. **Verified before delivery.** The ZIP is tested (`zipfile` CRC check), its SHA-256 and size are recorded, and a
+   **fresh extraction** into an empty directory is compared member by member with the manifest.
+3. **Attached in the conversation.** The agent attaches the exact verified file so that it is
+   **directly downloadable** in the Claude conversation, then confirms that the attached file's SHA-256 equals the
+   recorded one.
+   A repository path, a commit, a branch or a link is **not a substitute** for the attachment. Final, partial and
+   blocked handoffs are all attached.
+4. **Ready is not attached.** A detached campaign cannot attach anything. Its gate (`handoff` {path, kind}) verifies the
+   ZIP and records it as **ready** (`terminal.json`, `handoff-pending.json`, a `handoff-ready` event, a notification).
+   The pending marker stays until the agent has attached the file and recorded it:
+   `campaign.py handoff mark-delivered <id> --sha256 <hash> --note "…"` (refused for any other hash). Only then does
+   `handoff status` say **attached in the conversation**. A partial or blocked handoff built outside a gate is
+   registered with `campaign.py handoff register <id> --path … --kind partial|blocked`.
+5. **Where ZIPs live.** A task's ZIP is committed on its **task branch** (with its delivery record). Only reusable code
+   and documentation are integrated into `main`; a task ZIP is never merged into `main`. ZIPs that are already on
+   `main` (OPS01's) are never removed.
+6. **Reporting.** The final message names the ZIP, its size and SHA-256, and says that it is attached; the task's
+   checkpoint records the same.
+
+## 17. Change log and migration
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-15 | First version (OPS01): scope and opt-out, rules, architecture, states, watchdog thresholds, failure classes and retries, admission, hard caps, advisory forecasts, notifications, restart limits, agent duties, quick start. |
+| 2.0.0 | 2026-12-16 | OPS01A: budget ledger integrity, incidents and strict values (F1); verified checkpoint recovery (F2); no unsupervised worker: ownership-verified safe stop, critical state, first-heartbeat rule (F3); notification delivery after terminal states (F4); milestone progress contract (F5); runtime disk reserve (F6); handoff delivery policy (§16). Rules 14–15; §15–§17. |
+
+**Migration from 1.0.0** (incompatible for some manifests; hence a major version):
+- The manifest schema id stays `mt-campaign/1`; existing campaigns keep the tool snapshot they were started with.
+- A `resume: "continue"` stage now needs `checkpoint.verify`, `progress.milestoneSeconds` and `timeouts.maxSeconds`;
+  GPU and budgeted stages need the last two. `init` refuses a manifest without them.
+- A stage `budget.reserve` may name only declared counters (`budget.caps` or `budget.counters`).
+- A `restart` stage no longer receives `MT_RESUME=1` on a retry: its checkpoint is quarantined.
+- Job adapters must treat exit 4 (ledger integrity) and 5 (conflict) of `campaign.py budget` as fatal, and exit 77 of
+  `helper disk-admit` as a safe-point stop.
+- After the merge, reinstall the watchdog (`install-watchdog`) so it runs the 2.0.0 snapshot; rollback is the same
+  command run from the 1.0.0 snapshot (OPS01A `ROLLBACK.md`).

@@ -17,13 +17,20 @@ Operator commands
   stop CAMPAIGN                 interrupt the running attempt and stop the campaign (resumable only by `resume`)
   resume CAMPAIGN --note TEXT [--reset-retries]   continue after a pause, stop, blocker or failure (owner decision)
   reconcile CAMPAIGN            make sure an active campaign has its supervisor (after a host restart, for example)
-  budget show|reserve|settle    the hard-cap ledger
+  budget show|check|reserve|settle|acknowledge CAMPAIGN   the hard-cap ledger (2.0.0: strict values, incidents;
+                                check exits 0 ok, 3 open incident, 4 corrupt ledger)
+  handoff status|register|mark-delivered CAMPAIGN   the handoff ZIP: ready ≠ attached in the conversation (policy §16)
   notify-test [CAMPAIGN]        queue and deliver a test notification (local log; configured sinks if any)
+  notify-deliver                one bounded delivery pass over every campaign's outbox (the watchdog runs it each pass)
   install-watchdog | uninstall-watchdog | watchdog-status
 Internal (units call these)
   supervise CAMPAIGN · run-attempt --attempt-dir D -- ARGV · watchdog [--root R] · watchdog-transient …
 Stage helpers
   helper progress … · helper seal FILE · helper git-push --repo R --branch B [--remote origin] [--evidence OUT]
+  helper disk-admit --peak-gib X   inside a stage: may the next job/batch start? (0 yes, 77 no: stop at a safe point)
+
+Exit codes: 0 ok · 2 refused or invalid input · 3 budget refused / open incident · 4 ledger integrity · 5 budget conflict
+· 77 disk admission refused.
 """
 import argparse
 import json
@@ -43,6 +50,7 @@ from campaignops import budget as B  # noqa: E402
 from campaignops import manifest as M  # noqa: E402
 from campaignops import notify as N  # noqa: E402
 from campaignops import release  # noqa: E402
+from campaignops import supervisor as SUP  # noqa: E402
 from campaignops import resources as R  # noqa: E402
 from campaignops import systemd as S  # noqa: E402
 from campaignops import watchdog as W  # noqa: E402
@@ -51,6 +59,7 @@ from campaignops.util import (GiB, age, append_jsonl, atomic_write_bytes, atomic
                               fmt_bytes, human_age, parse_size, read_jsonl, sha256_file, ts_of, utcnow)
 
 EXIT_REFUSED = 2
+EXIT_BUDGET_REFUSED, EXIT_LEDGER, EXIT_CONFLICT, EXIT_DISK = 3, 4, 5, 77
 
 
 def die(msg, code=EXIT_REFUSED):
@@ -64,6 +73,14 @@ def store_of(args):
     if not st.exists():
         die(f'no campaign {args.campaign!r} under {root}')
     return st
+
+
+def refuse_if_critical(st, what):
+    crit = (st.status() or {}).get('critical') or {}
+    if crit.get('state') == 'unresolved':
+        die(f'{st.cid}: {what} refused: unresolved critical state since {crit.get("since")} — {crit.get("why")} '
+            f'(unit {crit.get("unit")}). Investigate that process; the watchdog records the resolution once it is '
+            'gone. Nothing starts while it is critical.')
 
 
 # =========================================================================================== init / preflight ======
@@ -256,6 +273,7 @@ def cmd_start(args):
     from campaignops.supervisor import launch_supervisor
     st = store_of(args)
     s = st.status()
+    refuse_if_critical(st, 'start')
     if s['state'] != 'created':
         die(f'{st.cid} is {s["state"]}: `start` is only for a new campaign (use `resume` or `status`)')
     rows = preflight(st.manifest(), st.root, st.identity())
@@ -313,6 +331,7 @@ def cmd_stop(args):
         die(f'{st.cid} is complete at its gate: nothing to stop')
     if s['state'] not in ACTIVE:
         cur = s.get('current')
+        refuse_if_critical(st, 'stop of an unverified unit')
         if cur:  # an attempt left running while no supervisor drives the campaign (e.g. after a fail-closed stop)
             att = s['stages'][cur['stage']]['attempts'][-1]
             p = S.show(att['unit'])
@@ -347,6 +366,10 @@ def cmd_resume(args):
         die(f'{st.cid} is complete at its gate: a later assignment is a new campaign, never a resume')
     if s['state'] == 'created':
         die(f'{st.cid} was never started: use `start`')
+    refuse_if_critical(st, 'resume')
+    if (s.get('safeStop') or {}).get('phase') in ('grace', 'terminating', 'killing'):
+        die(f'{st.cid}: resume refused while the watchdog brings an unsupervised attempt to a safe stop '
+            f'({s["safeStop"]["phase"]}); wait for safe-stop-complete')
     if s['state'] in ACTIVE:
         r = launch_supervisor(st, 'resume of an active campaign')
         print(f'{st.cid} is already {s["state"]}; supervisor {r}')
@@ -368,7 +391,7 @@ def cmd_resume(args):
                     ss.setdefault('previousReasons', []).append(ss.pop('reason'))
             if args.reset_retries and ss['state'] != 'complete':
                 ss['retryEpoch'] = len(ss['attempts'])
-        cleared = {k: x.pop(k) for k in ('diskStop', 'forecastStop') if x.get(k)}
+        cleared = {k: x.pop(k) for k in ('diskStop', 'forecastStop', 'safeStop') if x.get(k)}
         x['state'] = 'running'
         x['stateReason'] = f'owner resume from {prev}' + (f': {args.note}' if args.note else '')
         x['stateAt'] = utcnow()
@@ -407,7 +430,9 @@ def campaign_view(st):
             'counters': s.get('counters', {}), 'lastFailure': s.get('lastFailure'), 'control': s.get('control'),
             'stages': [], 'current': None, 'budget': None, 'forecast': s.get('forecast'),
             'notifications': N.summary(st.dir), 'terminal': s.get('terminal'),
-            'diskStop': s.get('diskStop'), 'forecastStop': s.get('forecastStop')}
+            'diskStop': s.get('diskStop'), 'forecastStop': s.get('forecastStop'), 'critical': s.get('critical'),
+            'safeStop': s.get('safeStop'), 'supervisorLaunch': s.get('supervisorLaunch'),
+            'handoff': handoff_state(st), 'budgetState': None}
     for x in m['stages']:
         ss = s['stages'][x['id']]
         view['stages'].append({'id': x['id'], 'kind': x['kind'], 'state': ss['state'], 'attempts': len(ss['attempts']),
@@ -429,8 +454,12 @@ def campaign_view(st):
                            'memoryMax': cg.get('memoryMax'), 'cpuUsageUsec': cg.get('cpuUsageUsec'),
                            'heapMiB': att.get('heapMiB'), 'runtimeMaxSec': att.get('runtimeMaxSec'),
                            'stopReason': att.get('stopReason')}
-    if m['budget']['caps']:
-        view['budget'] = B.Budget(st.dir, m['budget']['caps'], m['budget'].get('warnFraction', 0.9)).totals()
+    b = B.Budget.for_campaign(st.dir)
+    if b.caps or os.path.exists(b.path):
+        state, detail = b.check()
+        view['budgetState'] = {'state': state, 'detail': detail}
+        if state != 'corrupt':
+            view['budget'] = b.totals()
     return view
 
 
@@ -459,11 +488,24 @@ def print_view(v):
         print(f'    {x["id"]:20} {x["state"]:11} attempts {x["attempts"]}  retries {x["retriesUsed"]}  '
               f'mem-step {x["memoryStep"]}  last {x["lastOutcome"] or "—":12} {extra}'
               + (f'\n{"":36}{x["reason"]}' if x.get('reason') else ''))
+    if v.get('critical'):
+        cr = v['critical']
+        print(f'  CRITICAL    {cr.get("state")}: {cr.get("why")} (unit {cr.get("unit")}, since {cr.get("since")}'
+              + (f', resolved {cr.get("resolvedAt")}' if cr.get('resolvedAt') else '') + ')')
+    if v.get('safeStop'):
+        ss = v['safeStop']
+        print(f'  safe stop   {ss.get("phase")}: {ss.get("stage")} attempt {ss.get("attempt")} ({ss.get("why")})'
+              + (f' — {ss.get("method")}' if ss.get('method') else ''))
     if v['budget']:
         b = v['budget']
         for k, cap in b['caps'].items():
             print(f'  budget      {k}: spent {b["spent"].get(k, 0):g} + reserved {b["reserved"].get(k, 0):g} of cap '
                   f'{cap:g} (remaining {b["remaining"][k]:g})')
+        for i in b.get('incidents') or []:
+            print(f'  budget      OPEN INCIDENT {i["id"]}: {i["reason"]} — {i.get("detail", "")} (acknowledge after '
+                  'review: budget acknowledge)')
+    if (v.get('budgetState') or {}).get('state') == 'corrupt':
+        print(f'  budget      LEDGER CORRUPT: {v["budgetState"]["detail"]} (fail closed; never repaired automatically)')
     if v['forecast']:
         f = v['forecast']
         print(f'  forecast    projected {f["projectedSeconds"] / 3600:.3f} h (best {f["bestProjectedSeconds"] / 3600:.3f} '
@@ -478,10 +520,17 @@ def print_view(v):
     if v['terminal']:
         print(f'  terminal    {v["terminal"]["gate"]} at {v["terminal"]["at"]}: '
               f'{len(v["terminal"]["deliverables"])} deliverable(s) verified')
+    if v.get('handoff'):
+        print(f'  handoff     {handoff_line(v["handoff"])}')
     hint = {'running': 'nothing to do', 'retry-wait': 'automatic recovery scheduled', 'waiting': 'waiting for a resource',
             'paused': 'resume when ready', 'stopped': 'resume or leave', 'blocked': 'owner decision needed, then '
             'resume --note', 'failed': 'diagnose (logs, events), then resume --note', 'complete': 'owner review at the '
             'gate; start nothing automatically', 'created': 'preflight, then start'}.get(v['state'], '')
+    if (v.get('critical') or {}).get('state') == 'unresolved':
+        hint = 'CRITICAL: a human must investigate the unverified unit; nothing starts until it is gone'
+    elif (v.get('handoff') or {}).get('state') == 'ready-not-attached':
+        hint += '; attach the handoff ZIP in the conversation, then handoff mark-delivered'
+
     print(f'  next        {hint}')
 
 
@@ -619,7 +668,9 @@ def cmd_watchdog_transient(args):
                         **({'MT_CAMPAIGN_TEST_BOOT_ID': os.environ['MT_CAMPAIGN_TEST_BOOT_ID']}
                            if os.environ.get('MT_CAMPAIGN_TEST_BOOT_ID') else {}),
                         **({'MT_CAMPAIGN_NOTIFY_CONFIG': os.environ['MT_CAMPAIGN_NOTIFY_CONFIG']}
-                           if os.environ.get('MT_CAMPAIGN_NOTIFY_CONFIG') else {})},
+                           if os.environ.get('MT_CAMPAIGN_NOTIFY_CONFIG') else {}),
+                        **({'MT_CAMPAIGN_TEST_DISK_FILE': os.environ['MT_CAMPAIGN_TEST_DISK_FILE']}
+                           if os.environ.get('MT_CAMPAIGN_TEST_DISK_FILE') else {})},
                    log=os.path.join(root, 'watchdog.log.txt'), description=f'mt-campaign transient watchdog {root}',
                    slice_name=args.slice)
     print(f'started {unit}.timer every {args.interval} s on {root} (snapshot {digest[:16]})')
@@ -658,34 +709,170 @@ def cmd_watchdog_status(args):
 
 
 # =========================================================================================== budget / notify ======
-def _amounts(pairs):
+def _parse_number(raw):
+    try:
+        return int(raw)
+    except ValueError:
+        pass
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _amounts(pairs, counters, strict):
+    """--amount counter=value pairs. strict (reserve): any invalid value refuses the request (exit 2). Not strict
+    (settle): an unparsable value is passed through as text, which the ledger records as malformed telemetry."""
     out = {}
     for p in pairs or []:
-        k, v = p.split('=', 1)
-        out[k] = float(v) if '.' in v or 'e' in v.lower() else int(v)
+        if '=' not in p:
+            die(f'--amount {p!r}: expected counter=value')
+        k, raw = p.split('=', 1)
+        if not k.isidentifier():
+            die(f'--amount {p!r}: bad counter name')
+        v = _parse_number(raw.strip())
+        if strict:
+            nv = B.check_value(k, v, counters) if v is not None else None
+            if nv is None:
+                die(f'--amount {k}={raw!r}: not a valid amount (a finite, non-negative number; an integer for an '
+                    'integer counter; never a boolean, NaN or infinity)')
+            out[k] = nv
+        else:
+            out[k] = raw if v is None else v
     return out
 
 
 def cmd_budget(args):
     st = store_of(args)
-    m = st.manifest()
-    b = B.Budget(st.dir, m['budget']['caps'], m['budget'].get('warnFraction', 0.9))
-    if args.action == 'show':
-        print(json.dumps(b.totals(), indent=1))
-        return 0
-    if args.action == 'reserve':
-        try:
-            rid, t = b.reserve(args.job, _amounts(args.amount), owner={'stage': args.stage, 'attempt': args.attempt})
-        except B.BudgetRefused as e:
-            print(f'{TOOL}: budget refused: {e.reason}', file=sys.stderr)
-            return 3
-        print(rid)
-        return 0
-    if args.action == 'settle':
-        e = b.settle(args.reservation, _amounts(args.amount), args.outcome)
-        print(json.dumps(e))
-        return 0
+    try:
+        b = B.Budget.for_campaign(st.dir)
+    except (B.BudgetConfigError, ValueError) as e:
+        die(f'budget configuration: {e}')
+    stage = args.stage or os.environ.get('MT_STAGE')
+    attempt = args.attempt if args.attempt is not None else (int(os.environ['MT_ATTEMPT'])
+                                                             if os.environ.get('MT_ATTEMPT', '').isdigit() else None)
+    try:
+        if args.action == 'show':
+            print(json.dumps(b.totals(), indent=1))
+            return 0
+        if args.action == 'check':
+            state, detail = b.check()
+            print(json.dumps({'state': state, 'detail': detail}))
+            return {'ok': 0, 'incident': EXIT_BUDGET_REFUSED, 'corrupt': EXIT_LEDGER}[state]
+        if args.action == 'reserve':
+            if not args.job:
+                die('budget reserve: --job is required')
+            amounts = _amounts(args.amount, b.counters, strict=True)
+            if not amounts:
+                die('budget reserve: at least one --amount counter=value')
+            rid, _t = b.reserve(args.job, amounts, owner={'stage': stage, 'attempt': attempt})
+            print(rid)
+            return 0
+        if args.action == 'settle':
+            if not args.reservation:
+                die('budget settle: --reservation is required')
+            actual = _amounts(args.amount, b.counters, strict=False) if args.amount else None
+            e = b.settle(args.reservation, actual, args.outcome)
+            print(json.dumps(e))
+            return 0
+        if args.action == 'acknowledge':
+            if not args.incident or not args.note:
+                die('budget acknowledge: --incident and --note are required (an owner decision after review)')
+            e = b.acknowledge(args.incident, os.environ.get('USER', 'owner'), args.note)
+            print(json.dumps(e))
+            return 0
+    except B.BudgetRefused as e:
+        print(f'{TOOL}: budget refused: {e.reason}', file=sys.stderr)
+        return EXIT_BUDGET_REFUSED
+    except B.LedgerCorrupt as e:
+        print(f'{TOOL}: budget ledger integrity: {e.reason} (fail closed; never repaired automatically)',
+              file=sys.stderr)
+        return EXIT_LEDGER
+    except B.BudgetConflict as e:
+        print(f'{TOOL}: budget conflict (incident recorded): {e.reason}', file=sys.stderr)
+        return EXIT_CONFLICT
+    except B.BudgetInvalid as e:
+        print(f'{TOOL}: budget: invalid request: {e.reason}', file=sys.stderr)
+        return EXIT_REFUSED
     die(f'unknown budget action {args.action}')
+
+
+# =========================================================================================== handoff (§16) =========
+def handoff_state(st):
+    """The handoff's delivery state: None (no handoff), ready-not-attached, or attached (in the conversation)."""
+    from campaignops.util import read_json
+    pend = read_json(st.p('handoff-pending.json'))
+    done = read_jsonl(st.p('handoff-deliveries.jsonl'))[0] if os.path.exists(st.p('handoff-deliveries.jsonl')) else []
+    if not pend and not done:
+        return None
+    last = done[-1] if done else None
+    h = dict(pend or {})
+    if last and (not pend or last.get('sha256') == pend.get('sha256')):
+        h.update({'state': 'attached', 'attachedAt': last.get('t'), 'note': last.get('note'),
+                  'path': h.get('path') or last.get('path'), 'sha256': last.get('sha256'),
+                  'bytes': h.get('bytes') or last.get('bytes')})
+    return h
+
+
+def handoff_line(h):
+    if h.get('state') == 'attached':
+        return (f'attached in the conversation at {h.get("attachedAt")}: {h.get("path")} ({h.get("bytes")} B, sha256 '
+                f'{h.get("sha256")})')
+    return (f'ready, not yet attached in the conversation: {h.get("path")} ({h.get("bytes")} B, {h.get("kind")}, '
+            f'sha256 {h.get("sha256")})')
+
+
+def cmd_handoff(args):
+    st = store_of(args)
+    if args.action == 'status':
+        h = handoff_state(st)
+        if args.json:
+            print(json.dumps(h, indent=1))
+        elif not h:
+            print(f'{st.cid}: no handoff ZIP is registered (a gate with `handoff`, or handoff register)')
+        else:
+            print(f'{st.cid}: handoff {handoff_line(h)}')
+        return 0
+    if args.action == 'register':  # a partial or blocked handoff built outside the gate (policy §16)
+        if not args.path or args.kind not in M.HANDOFF_KINDS:
+            die(f'handoff register: --path and --kind {"|".join(M.HANDOFF_KINDS)} are required')
+        path = os.path.abspath(args.path)
+        ok, why, n = SUP.verify_zip(path)
+        if not ok:
+            die(f'handoff register: {path}: {why}')
+        h = {'path': path, 'sha256': sha256_file(path), 'bytes': os.path.getsize(path), 'kind': args.kind,
+             'entries': n, 'readyAt': utcnow()}
+        SUP.write_handoff_pending(st, h, 'register')
+        st.event('handoff-ready', path=h['path'], sha256=h['sha256'], bytes=h['bytes'], handoffKind=h['kind'],
+                 source='register')
+        print(f'{st.cid}: handoff {handoff_line({**h, "state": "ready-not-attached"})}')
+        return 0
+    if args.action == 'mark-delivered':
+        from campaignops.util import read_json
+        pend = read_json(st.p('handoff-pending.json'))
+        if not pend:
+            die(f'{st.cid}: no pending handoff to mark')
+        if not args.sha256 or not args.note:
+            die('handoff mark-delivered: --sha256 (of the attached file) and --note are required')
+        if not os.path.exists(pend['path']):
+            die(f'handoff mark-delivered: {pend["path"]} no longer exists')
+        cur = sha256_file(pend['path'])
+        if args.sha256 != pend['sha256'] or cur != pend['sha256']:
+            die(f'handoff mark-delivered refused: the attached file\'s sha256 {args.sha256} must equal the registered '
+                f'{pend["sha256"]} and the file on disk ({cur}): record only the verified bytes')
+        rec = {'t': utcnow(), 'path': pend['path'], 'sha256': cur, 'bytes': os.path.getsize(pend['path']),
+               'kind': pend.get('kind'), 'by': os.environ.get('USER', 'agent'), 'note': args.note}
+        append_jsonl(st.p('handoff-deliveries.jsonl'), rec)
+        st.event('handoff-attached', **{k: rec[k] for k in ('path', 'sha256', 'bytes', 'note')})
+        print(f'{st.cid}: handoff {handoff_line({**rec, "state": "attached", "attachedAt": rec["t"]})}')
+        return 0
+    die(f'unknown handoff action {args.action}')
+
+
+def cmd_notify_deliver(args):
+    root = os.path.abspath(args.root or default_root())
+    print(json.dumps(N.deliver_root(root), indent=1, default=str))
+    return 0
 
 
 def cmd_notify_test(args):
@@ -733,7 +920,43 @@ def cmd_helper(args):
         return 0
     if args.helper == 'git-push':
         return git_push(args)
+    if args.helper == 'disk-admit':
+        return disk_admit(args)
     die(f'unknown helper {args.helper}')
+
+
+def disk_admit(args):
+    """Inside a stage, before a job or batch: does free disk minus the batch's peak stay above the campaign's hard
+    reserve? 0 yes (a WARN is reported), 77 no — the stage stops at this safe point (nothing is ever deleted)."""
+    from campaignops.util import read_json
+    cdir = args.campaign_dir or os.environ.get('MT_CAMPAIGN_DIR')
+    m = read_json(os.path.join(cdir, 'manifest.json')) if cdir else None
+    if not m:
+        die('helper disk-admit: run inside a stage (MT_CAMPAIGN_DIR) or give --campaign-dir')
+    r = m['resources']
+    try:
+        lvl, d = R.disk_level(r['diskPath'], r['diskReserveGiB'], r['diskWarnGiB'])
+    except OSError as e:
+        print(f'disk-admit: REFUSED: free space cannot be measured ({e})', flush=True)
+        return EXIT_DISK
+    peak = (args.peak_gib or 0) * GiB
+    left = d['availableBytes'] - peak
+    tag = ' (injected test metric)' if d.get('injected') else ''
+    if left < r['diskReserveGiB'] * GiB:
+        print(f'disk-admit: REFUSED: {fmt_bytes(d["availableBytes"])} available{tag} − batch peak {fmt_bytes(peak)} '
+              f'would leave less than the {r["diskReserveGiB"]} GiB hard reserve on {d.get("mount")}', flush=True)
+        if os.environ.get('MT_STAGE') and os.environ.get('MT_CAMPAIGN_DIR'):
+            try:
+                st = Store(os.path.dirname(cdir), os.path.basename(cdir))
+                st.event('disk-admit-refused', stage=os.environ.get('MT_STAGE'), attempt=os.environ.get('MT_ATTEMPT'),
+                         available=d['availableBytes'], peakBytes=peak, injected=bool(d.get('injected')))
+            except Exception:
+                pass
+        return EXIT_DISK
+    state = 'WARN' if left < r['diskWarnGiB'] * GiB else 'OK'
+    print(f'disk-admit: {state}: {fmt_bytes(d["availableBytes"])} available{tag}; {fmt_bytes(left)} after the batch '
+          f'peak (reserve {r["diskReserveGiB"]} GiB, warning {r["diskWarnGiB"]} GiB)', flush=True)
+    return 0
 
 
 def git_push(args):
@@ -835,16 +1058,27 @@ def main(argv=None):
     p('uninstall-watchdog', cmd_uninstall_watchdog, campaign=False)
     p('watchdog-status', cmd_watchdog_status, campaign=False)
     x = p('budget', cmd_budget, campaign=False)
-    x.add_argument('action', choices=('show', 'reserve', 'settle'))
+    x.add_argument('action', choices=('show', 'check', 'reserve', 'settle', 'acknowledge'))
     x.add_argument('campaign')
     x.add_argument('--job')
     x.add_argument('--amount', action='append', help='counter=value (repeat)')
-    x.add_argument('--stage')
-    x.add_argument('--attempt', type=int)
+    x.add_argument('--stage', help='default: $MT_STAGE')
+    x.add_argument('--attempt', type=int, help='default: $MT_ATTEMPT')
     x.add_argument('--reservation')
     x.add_argument('--outcome', default='complete')
+    x.add_argument('--incident')
+    x.add_argument('--note')
+    x = p('handoff', cmd_handoff, campaign=False)
+    x.add_argument('action', choices=('status', 'register', 'mark-delivered'))
+    x.add_argument('campaign')
+    x.add_argument('--path')
+    x.add_argument('--kind', default='final')
+    x.add_argument('--sha256')
+    x.add_argument('--note')
+    x.add_argument('--json', action='store_true')
     x = p('notify-test', cmd_notify_test, opt_campaign=True)
     x.add_argument('--message')
+    p('notify-deliver', cmd_notify_deliver, campaign=False)
     x = p('helper', cmd_helper, campaign=False)
     hs = x.add_subparsers(dest='helper', required=True)
     h = hs.add_parser('progress')
@@ -864,6 +1098,9 @@ def main(argv=None):
     h.add_argument('--remote', default='origin')
     h.add_argument('--attempts', type=int, default=4)
     h.add_argument('--evidence')
+    h = hs.add_parser('disk-admit')
+    h.add_argument('--peak-gib', type=float, default=0)
+    h.add_argument('--campaign-dir')
     args = ap.parse_args(argv)
     if not hasattr(args, 'root'):
         args.root = None
