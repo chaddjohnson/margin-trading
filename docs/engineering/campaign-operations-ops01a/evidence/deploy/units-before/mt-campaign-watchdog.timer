@@ -1,0 +1,12 @@
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog timer (every 60 s; starts after boot through the lingering user manager)
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=mt-campaign-watchdog.service
+
+[Install]
+WantedBy=timers.target

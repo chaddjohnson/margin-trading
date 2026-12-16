@@ -1,0 +1,17 @@
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog pass (margin-trading campaign supervision)
+Documentation=file:docs/research/CAMPAIGN_OPERATIONS.md
+
+[Service]
+Type=oneshot
+Slice=mtcctl.slice
+Environment=MT_CAMPAIGN_ROOT=/home/chad/.local/state/margin-trading/campaigns
+Environment=PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=MT_WATCHDOG_UNIT=mt-campaign-watchdog.service
+ExecStart=/usr/bin/python3.14 -I -B /home/chad/.local/state/margin-trading/campaigns/.tools/2ea226df9112d422/campaign.py watchdog --root /home/chad/.local/state/margin-trading/campaigns
+TimeoutStartSec=180
+MemoryMax=512M
+MemorySwapMax=0
+StandardOutput=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt
+StandardError=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt

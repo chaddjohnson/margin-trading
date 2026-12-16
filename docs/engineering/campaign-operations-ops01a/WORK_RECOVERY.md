@@ -1,11 +1,14 @@
 # OPS01A — campaign reliability hardening + permanent handoff policy: WORK RECOVERY (INCOMPLETE)
 
-**Updated:** 2026-12-16T09:44:06Z (UTC) · **Stage:** S5 verification COMPLETE (official matrix 25/25 PASS, 158/158 checks; unit 61/61; policy 11/11; GPU compat digest unchanged); S6 reports in progress
+**Updated:** 2026-12-16T09:52:53Z (UTC) · **Stage:** S1–S7 COMPLETE (verification, reports, `main` `12cc9711`, research `d7cf580c`, watchdog `efc24c8304ad1f1d` deployed); S8 handoff ZIP next
 **Brief (authoritative):** `brief/OPS01A_BRIEF.md` sha256 `6c657dc5a9330896f1a883c01c82cc2772fd8f0028b6217bc843d7d98a0f48cb` (115 lines, complete)
 **Plan:** `PLAN.md` (gap analysis + regression plan, written before any change)
 **Running work:** none (no `mtcacc*`/`mtcex*` unit; `~/.cache/mt-campaign-acceptance/` holds only `ops01a-baseline-tool`, the
 baseline tool export used by the reproducers: remove it at the end).
-**Next step:** write SUMMARY/REPORT/VERIFY/NEXT/IDENTITY; commit + push the task branch; main integration commit; research-branch merge + seal check; watchdog deployment (only if `campaign.py status` shows no campaign); record results; build the ZIP from the committed tree (`bundle/build_handoff_zip.py`), DELIVERY.md, push, attach.
+**Next step:** commit + push the reports; build the ZIP from that commit
+(`python3 -I -B docs/engineering/campaign-operations-ops01a/bundle/build_handoff_zip.py --repo . --commit HEAD --base f6500133c --out docs/engineering/campaign-operations-ops01a/bundle/campaign-operations-ops01a-handoff.zip`),
+write `bundle/DELIVERY.md`, commit + push, attach the ZIP in the conversation (hash verified), remove the worktree and
+`~/.cache/mt-campaign-acceptance/ops01a-baseline-tool`.
 **Stop gate:** Gate OPS01A — do not begin SD05, A05A or anything else.
 
 ## Environment
@@ -29,8 +32,8 @@ baseline tool export used by the reproducers: remove it at the end).
 | S3 frozen tests + scenarios | complete — `evidence/frozen-expectations/` (freeze 09:04:42Z, rev 2 09:06:36Z before any implementation change; amendments A1 worker quiet-phase declaration, A2 adapter output dir, A3 per-scenario sink class, A4 s23(c) disk drop after start, A5 s20 match by event id; all in `AMENDMENTS.md`, no assertion weakened) |
 | S4 implementation | complete (uncommitted until the WIP commit): budget, manifest, progress, classify, resources, notify, safestop, supervisor, watchdog, campaign.py; docs 2.0.0 §15–§17 and §16 pointers |
 | S5 verification (unit, 17+new scenarios, e2e, p1, policy, digests, seals) | **complete** — official run `evidence/acceptance/run-20261216T093845Z/` (runId 20261216T093848Z, repo HEAD `9fb6513c`, tool digest `efc24c8304ad1f1d…`, 25 scenarios in parallel: 25/25 PASS, 158 checks, 0 failed, units left none; matrix sha256 `ce1f0ef945dac338b3bc76c95066795d528a8a47981160bfcbde18136ef78118`); unit 61/61 (`evidence/checks/unit-tests.log.txt`); example COMPLETE at Gate EXAMPLE; policy test 11/11; compat digest `21bd4272…` unchanged; pinned files OK; no diff under src/config/package*/tsconfig/research; static check 0 findings; F1 probe on the final tool 0 defective; 1.0.0 snapshot accepts all 28 2.0.0 manifests. Earlier — trials 1–3 kept in `evidence/trials/` (non-official). Product fixes from trials: gate event `handoffKind`; budget settle/charge list opened incidents (replay verifies); supervisor closes notifications in local-only mode and queues terminal notifications before publishing the terminal state; disk breach recorded at attempt end (`disk-stop`). Superseded trials are kept as non-official evidence. |
-| S6 policy/docs/handoff section | not started |
-| S7 commits, push, main integration, research merge, watchdog deployment | not started |
+| S6 policy/docs/handoff section + reports | **complete** — policy 2.0.0 §15–§17 (incl. §16 handoff), pointers; SUMMARY, REPORT, VERIFY, NEXT, TRACEABILITY, ROLLBACK, README (provenance for `main`), IDENTITY.json |
+| S7 commits, push, main integration, research merge, watchdog deployment | **complete** — task branch pushed (`22dd70d9`, then later commits); `main` `12cc9711` (fast-forward from `f6500133`, 27 reusable files; OPS01 ZIP unchanged `53e02ffd…`), merged back (`1e50170e`); research branch merge `d7dc04b2` + roadmap/recovery `d7cf580c` (pushed, `ls-remote` equal; seal-protect 0 differences, SD04 5,616/5,616, study 1,253/1,253, SD04 code digest = AM4 freeze); watchdog `install-watchdog` 09:48:34Z → snapshot `efc24c8304ad1f1d`, passes 09:49:20/09:50:21/09:51:22Z, rollback `ROLLBACK.md` |
 | S8 handoff ZIP + conversation attachment | not started |
 
 ## Guards
