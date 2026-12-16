@@ -1,0 +1,127 @@
+2026-12-16T18:15:02Z
+cwd tools/campaign/tests; HEAD 9d856cb0476680da2960c1ffedf20666da7acadc; python3 -B -W error::ResourceWarning -m unittest -v test_ops01a test_campaignops test_ops01b
+test_strict_amount_parsing_check_and_acknowledge (test_ops01a.BudgetCliTests.test_strict_amount_parsing_check_and_acknowledge) ... ok
+test_contention_exactly_floor_cap_over_amount (test_ops01a.BudgetSchemaTests.test_contention_exactly_floor_cap_over_amount) ... ok
+test_counter_kinds (test_ops01a.BudgetSchemaTests.test_counter_kinds) ... ok
+test_exact_boundary_integer_and_real (test_ops01a.BudgetSchemaTests.test_exact_boundary_integer_and_real) ... ok
+test_invalid_caps_rejected (test_ops01a.BudgetSchemaTests.test_invalid_caps_rejected) ... ok
+test_invalid_reservations_refused_and_not_recorded (test_ops01a.BudgetSchemaTests.test_invalid_reservations_refused_and_not_recorded) ... ok
+test_charges (test_ops01a.BudgetSettlementTests.test_charges) ... ok
+test_idempotent_and_conflicting_settlements (test_ops01a.BudgetSettlementTests.test_idempotent_and_conflicting_settlements) ... ok
+test_missing_partial_and_malformed_telemetry (test_ops01a.BudgetSettlementTests.test_missing_partial_and_malformed_telemetry) ... ok
+test_overrun_recorded_truthfully_with_incident (test_ops01a.BudgetSettlementTests.test_overrun_recorded_truthfully_with_incident) ... ok
+test_reconcile_never_releases_live_and_charges_once (test_ops01a.BudgetSettlementTests.test_reconcile_never_releases_live_and_charges_once) ... ok
+test_within_reservation (test_ops01a.BudgetSettlementTests.test_within_reservation) ... ok
+test_new_stop_reasons (test_ops01a.ClassifyStopReasonTests.test_new_stop_reasons) ... ok
+test_competing_passes_serialize (test_ops01a.DeliveryTests.test_competing_passes_serialize) ... ok
+test_local_only_closes (test_ops01a.DeliveryTests.test_local_only_closes) ... ok
+test_pass_is_bounded_by_its_deadline (test_ops01a.DeliveryTests.test_pass_is_bounded_by_its_deadline) ... ok
+test_root_pass_delivers_terminal_campaigns_once (test_ops01a.DeliveryTests.test_root_pass_delivers_terminal_campaigns_once) ... ok
+test_tries_persisted_before_send_and_final_failure (test_ops01a.DeliveryTests.test_tries_persisted_before_send_and_final_failure) ... ok
+test_injected_metric_only_when_set (test_ops01a.DiskMetricTests.test_injected_metric_only_when_set) ... ok
+test_policy_is_discoverable (test_ops01a.HandoffPolicyTests.test_policy_is_discoverable) ... ok
+test_policy_section_is_authoritative_and_complete (test_ops01a.HandoffPolicyTests.test_policy_section_is_authoritative_and_complete) ... ok
+test_absent_ledger_is_empty (test_ops01a.LedgerIntegrityTests.test_absent_ledger_is_empty) ... ok
+test_corruptions_fail_closed_without_repair (test_ops01a.LedgerIntegrityTests.test_corruptions_fail_closed_without_repair) ... ok
+test_for_campaign_reads_the_manifest (test_ops01a.LedgerIntegrityTests.test_for_campaign_reads_the_manifest) ... ok
+test_policy_1_ledger_format_replays (test_ops01a.LedgerIntegrityTests.test_policy_1_ledger_format_replays) ... ok
+test_caps_and_reservations_validated (test_ops01a.ManifestContractTests.test_caps_and_reservations_validated) ... ok
+test_continue_needs_checkpoint_verifier_and_progress_contract (test_ops01a.ManifestContractTests.test_continue_needs_checkpoint_verifier_and_progress_contract) ... ok
+test_gate_handoff (test_ops01a.ManifestContractTests.test_gate_handoff) ... ok
+test_gpu_and_budget_stages_need_progress_contract (test_ops01a.ManifestContractTests.test_gpu_and_budget_stages_need_progress_contract) ... ok
+test_progress_contract_values (test_ops01a.ManifestContractTests.test_progress_contract_values) ... ok
+test_bounded_phase_once_per_milestone (test_ops01a.MilestoneTests.test_bounded_phase_once_per_milestone) ... ok
+test_disabled_contract (test_ops01a.MilestoneTests.test_disabled_contract) ... ok
+test_monotonic_milestones_only (test_ops01a.MilestoneTests.test_monotonic_milestones_only) ... ok
+test_state_round_trip (test_ops01a.MilestoneTests.test_state_round_trip) ... ok
+test_ownership_rules (test_ops01a.OwnershipTests.test_ownership_rules) ... ok
+test_atomic_admission_across_processes (test_campaignops.BudgetTests.test_atomic_admission_across_processes) ... ok
+test_caps_unknown_counters_and_settlement (test_campaignops.BudgetTests.test_caps_unknown_counters_and_settlement) ... ok
+test_interrupted_reservations_charged_in_full (test_campaignops.BudgetTests.test_interrupted_reservations_charged_in_full) ... ok
+test_classes (test_campaignops.ClassifyTests.test_classes) ... ok
+test_decide_bounded_retries_and_backoff (test_campaignops.ClassifyTests.test_decide_bounded_retries_and_backoff) ... ok
+test_decide_never_retries_integrity_and_blocks_protocol (test_campaignops.ClassifyTests.test_decide_never_retries_integrity_and_blocks_protocol) ... ok
+test_identical_failure_escalates_early (test_campaignops.ClassifyTests.test_identical_failure_escalates_early) ... ok
+test_memory_retry_bounded_by_preapproved_steps_and_headroom (test_campaignops.ClassifyTests.test_memory_retry_bounded_by_preapproved_steps_and_headroom) ... ok
+test_cold_job_alone_is_not_representative (test_campaignops.ForecastTests.test_cold_job_alone_is_not_representative) ... ok
+test_genuinely_slow_campaign_is_forecast_slow (test_campaignops.ForecastTests.test_genuinely_slow_campaign_is_forecast_slow) ... ok
+test_sd04_double_count_reproduced_and_corrected (test_campaignops.ForecastTests.test_sd04_double_count_reproduced_and_corrected) ... ok
+test_small_samples_stay_at_the_floor (test_campaignops.ForecastTests.test_small_samples_stay_at_the_floor) ... ok
+test_unknown_work_fails_closed (test_campaignops.ForecastTests.test_unknown_work_fails_closed) ... ok
+test_warm_jobs_and_mixed_shapes (test_campaignops.ForecastTests.test_warm_jobs_and_mixed_shapes) ... ok
+test_zero_remaining (test_campaignops.ForecastTests.test_zero_remaining) ... ok
+test_example_template_normalizes (test_campaignops.ManifestTests.test_example_template_normalizes) ... ok
+test_rejections (test_campaignops.ManifestTests.test_rejections) ... ok
+test_valid_defaults (test_campaignops.ManifestTests.test_valid_defaults) ... ok
+test_delivery_dedupe_and_stable_ids (test_campaignops.NotifyTests.test_delivery_dedupe_and_stable_ids) ... ok
+test_rate_limit_per_key (test_campaignops.NotifyTests.test_rate_limit_per_key) ... ok
+test_sink_failure_is_logged_never_raised (test_campaignops.NotifyTests.test_sink_failure_is_logged_never_raised) ... ok
+test_world_readable_config_refused (test_campaignops.NotifyTests.test_world_readable_config_refused) ... ok
+test_snapshot_read_only_verified_and_never_overwritten (test_campaignops.ReleaseTests.test_snapshot_read_only_verified_and_never_overwritten) ... ok
+test_atomic_json_and_partial_jsonl (test_campaignops.UtilTests.test_atomic_json_and_partial_jsonl) ... ok
+test_lock_busy_and_released_by_sigkill (test_campaignops.UtilTests.test_lock_busy_and_released_by_sigkill) ... ok
+test_sizes_and_ids (test_campaignops.UtilTests.test_sizes_and_ids) ... ok
+test_failed_relaunches_are_persisted_bounded_and_escalated (test_ops01b.B1RelaunchBoundTests.test_failed_relaunches_are_persisted_bounded_and_escalated) ... ok
+test_hung_supervisor_relaunch_failures_bounded (test_ops01b.B1RelaunchBoundTests.test_hung_supervisor_relaunch_failures_bounded) ... ok
+test_interrupted_pass_counts (test_ops01b.B1RelaunchBoundTests.test_interrupted_pass_counts) ... ok
+test_transient_failure_then_recovery (test_ops01b.B1RelaunchBoundTests.test_transient_failure_then_recovery) ... ok
+test_definite_non_start_releases_zero (test_ops01b.B2UncertainLaunchTests.test_definite_non_start_releases_zero) ... ok
+test_ended_with_evidence_settles_once (test_ops01b.B2UncertainLaunchTests.test_ended_with_evidence_settles_once) ... ok
+test_foreign_replacement_is_critical_and_untouched (test_ops01b.B2UncertainLaunchTests.test_foreign_replacement_is_critical_and_untouched) ... ok
+test_post_launch_query_failure_keeps_attempt_reservation_and_adopts_on_evidence (test_ops01b.B2UncertainLaunchTests.test_post_launch_query_failure_keeps_attempt_reservation_and_adopts_on_evidence) ... ok
+test_reconcile_adopts_with_matching_evidence (test_ops01b.B2UncertainLaunchTests.test_reconcile_adopts_with_matching_evidence) ... ok
+test_reconcile_never_adopts_by_name_alone (test_ops01b.B2UncertainLaunchTests.test_reconcile_never_adopts_by_name_alone) ... ok
+test_timeout_is_uncertain_until_proven (test_ops01b.B2UncertainLaunchTests.test_timeout_is_uncertain_until_proven) ... ok
+test_unsupervised_uncertain_attempt_safe_stopped_by_evidence (test_ops01b.B2UncertainLaunchTests.test_unsupervised_uncertain_attempt_safe_stopped_by_evidence) ... ok
+test_campaign_witness_required (test_ops01b.B3LedgerTests.test_campaign_witness_required) ... ok
+test_concurrent_reservations (test_ops01b.B3LedgerTests.test_concurrent_reservations) ... ok
+test_duplicate_json_key_in_ledger (test_ops01b.B3LedgerTests.test_duplicate_json_key_in_ledger) ... ok
+test_first_mutation_interrupted (test_ops01b.B3LedgerTests.test_first_mutation_interrupted) ... ok
+test_first_use_restart_and_idempotent_retry (test_ops01b.B3LedgerTests.test_first_use_restart_and_idempotent_retry) ... ok
+test_inconsistent_records_rejected (test_ops01b.B3LedgerTests.test_inconsistent_records_rejected) ... ok
+test_interrupted_write_one_record_caught_up (test_ops01b.B3LedgerTests.test_interrupted_write_one_record_caught_up) ... ok
+test_legacy_ledger_without_witness_stays_usable (test_ops01b.B3LedgerTests.test_legacy_ledger_without_witness_stays_usable) ... ok
+test_probe_faults_block_new_work (test_ops01b.B3LedgerTests.test_probe_faults_block_new_work)
+Probe F1 contradiction / empty / missing: a used ledger that lost spend must block new work. ... ok
+test_valid_prefix_truncation_and_rollback (test_ops01b.B3LedgerTests.test_valid_prefix_truncation_and_rollback) ... ok
+test_inconsistent_final_record (test_ops01b.B4CheckpointTailTests.test_inconsistent_final_record) ... ok
+test_interrupted_charge_is_not_completion (test_ops01b.B4CheckpointTailTests.test_interrupted_charge_is_not_completion) ... ok
+test_kill_between_record_and_settle (test_ops01b.B4CheckpointTailTests.test_kill_between_record_and_settle) ... ok
+test_lost_tail_without_ledger_caught_by_high_water_mark (test_ops01b.B4CheckpointTailTests.test_lost_tail_without_ledger_caught_by_high_water_mark) ... ok
+test_multiple_trailing_records_lost (test_ops01b.B4CheckpointTailTests.test_multiple_trailing_records_lost) ... ok
+test_probe_missing_tail_stops_before_duplicate_work (test_ops01b.B4CheckpointTailTests.test_probe_missing_tail_stops_before_duplicate_work) ... ok
+test_valid_interrupted_case_six_jobs_sixty_evaluations (test_ops01b.B4CheckpointTailTests.test_valid_interrupted_case_six_jobs_sixty_evaluations) ... ok
+test_cli_duplicate_amount_reserve_refused_unrecorded (test_ops01b.B5InputTests.test_cli_duplicate_amount_reserve_refused_unrecorded) ... ok
+test_cli_duplicate_amount_settle_probe (test_ops01b.B5InputTests.test_cli_duplicate_amount_settle_probe)
+Probe F1 'duplicate CLI amount': 120 then 0 must never become a clean zero. ... ok
+test_disk_admit_probe_and_controls (test_ops01b.B5InputTests.test_disk_admit_probe_and_controls)
+Probe F6: 95 GiB free; peaks 0, −10 and NaN must all prevent work; bad input ≠ resource refusal. ... ok
+test_duplicate_json_keys (test_ops01b.B5InputTests.test_duplicate_json_keys) ... ok
+test_duplicate_usage_keys_charge_the_maximum (test_ops01b.B5InputTests.test_duplicate_usage_keys_charge_the_maximum) ... ok
+test_fixture_stops_on_every_nonzero_helper_result (test_ops01b.B5InputTests.test_fixture_stops_on_every_nonzero_helper_result) ... ok
+test_manifest_disk_values (test_ops01b.B5InputTests.test_manifest_disk_values) ... ok
+test_stage_admission_bad_peak_fails_closed_without_launch (test_ops01b.B5InputTests.test_stage_admission_bad_peak_fails_closed_without_launch) ... ok
+test_acknowledged_cap_breach_still_rejected (test_ops01b.B6GateTests.test_acknowledged_cap_breach_still_rejected) ... ok
+test_acknowledged_overrun_within_cap_completes (test_ops01b.B6GateTests.test_acknowledged_overrun_within_cap_completes) ... ok
+test_attempt_reservation_missing_from_ledger_rejected (test_ops01b.B6GateTests.test_attempt_reservation_missing_from_ledger_rejected) ... ok
+test_exact_cap_completion_closes_the_ledger (test_ops01b.B6GateTests.test_exact_cap_completion_closes_the_ledger) ... ok
+test_ledger_deleted_rejected (test_ops01b.B6GateTests.test_ledger_deleted_rejected) ... ok
+test_malformed_telemetry_rejected (test_ops01b.B6GateTests.test_malformed_telemetry_rejected) ... ok
+test_missing_telemetry_completes_conservatively (test_ops01b.B6GateTests.test_missing_telemetry_completes_conservatively) ... ok
+test_open_reservation_rejected (test_ops01b.B6GateTests.test_open_reservation_rejected) ... ok
+test_probe_open_incident_overrun (test_ops01b.B6GateTests.test_probe_open_incident_overrun)
+Probe 'isolated gate': 120 spent against 100 with an open incident must not complete. ... ok
+test_uncapped_completes (test_ops01b.B6GateTests.test_uncapped_completes) ... ok
+test_unresolved_launch_rejected (test_ops01b.B6GateTests.test_unresolved_launch_rejected) ... ok
+test_ordinary_under_budget (test_ops01b.B7ElapsedTimeTests.test_ordinary_under_budget) ... ok
+test_probe_overrun_reported_truthfully_and_stops_admission (test_ops01b.B7ElapsedTimeTests.test_probe_overrun_reported_truthfully_and_stops_admission) ... ok
+test_source_measures_monotonic_and_never_clips (test_ops01b.B7ElapsedTimeTests.test_source_measures_monotonic_and_never_clips) ... ok
+test_policy_section (test_ops01b.B8HandoffTests.test_policy_section) ... ok
+test_register_naming_and_no_overwrite (test_ops01b.B8HandoffTests.test_register_naming_and_no_overwrite) ... ok
+test_verify_zip_checks_its_manifest_on_extraction (test_ops01b.B8HandoffTests.test_verify_zip_checks_its_manifest_on_extraction) ... ok
+
+----------------------------------------------------------------------
+Ran 115 tests in 11.366s
+
+OK
+exit 0

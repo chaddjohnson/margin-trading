@@ -1,0 +1,86 @@
+[
+ {
+  "t": "2026-12-16T18:04:22.657Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s28",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s28.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root (snapshot a7c890a6bcba9677)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:04:24.741Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28a-bad-peak.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number \u2265 0 (GiB; never negative, NaN, Infinity, a boolean or null)\n"
+ },
+ {
+  "t": "2026-12-16T18:04:24.815Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28b-job-peak.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28b-job-peak under /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root\n  manifest sha256 79c6d760180a63bfa43990cf56419d0d9bc58d526bfaeb4480946d5dc4594701\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28b-job-peak  then  mt-campaign start s28b-job-peak\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:04:24.942Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28c-overrun.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28c-overrun under /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root\n  manifest sha256 ff859ab0428809aa25f7fb7fd682624a9d0a5e21572ab4f6e9e137a2b065c30b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28c-overrun  then  mt-campaign start s28c-overrun\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:04:25.081Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28d-exact-cap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28d-exact-cap under /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root\n  manifest sha256 b904b1b739f3d262b32092a6ac434ce26b05dd5ee5c021d8242f06e2b08163bd\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28d-exact-cap  then  mt-campaign start s28d-exact-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:04:25.229Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28e-malformed.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n"
+ },
+ {
+  "t": "2026-12-16T18:04:25.301Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s28",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s28.timer\n",
+  "stderr": ""
+ }
+]

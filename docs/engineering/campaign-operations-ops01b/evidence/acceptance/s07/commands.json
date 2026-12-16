@@ -1,0 +1,75 @@
+[
+ {
+  "t": "2026-12-16T18:12:34.089Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s07",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s07.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.245Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/s07-identical.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s07-identical under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root\n  manifest sha256 0b392f1cc4e43657c4e25cb4efb974dc706b6262fd9a9ba196278bd8968ec491\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: hang, gate\nnext: mt-campaign preflight s07-identical  then  mt-campaign start s07-identical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.447Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s07-identical"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.79 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     hang: command executable               /usr/bin/python3.14\n  OK     hang: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   hang: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root\npreflight: 0 error(s), 1 warning(s)\ns07-identical: supervisor started; heartbeat seen\nwatch: mt-campaign status s07-identical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:56.184Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/s07-exhausted.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s07-exhausted under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root\n  manifest sha256 95ec431054a2d7c93c799ddea2eb14776f50bd3b429764dbd9fd82db5e4dd340\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: flaky, gate\nnext: mt-campaign preflight s07-exhausted  then  mt-campaign start s07-exhausted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:56.322Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s07-exhausted"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     flaky: command executable              /usr/bin/python3.14\n  OK     flaky: memory                          MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   flaky: hard duration                   no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s07/root\npreflight: 0 error(s), 1 warning(s)\ns07-exhausted: supervisor started; heartbeat seen\nwatch: mt-campaign status s07-exhausted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:10.471Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s07",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s07.timer\n",
+  "stderr": ""
+ }
+]

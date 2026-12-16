@@ -1,0 +1,107 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s28b-job-peak",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:12:38.861Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "a"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--output",
+      "out/b.json",
+      "--disk-admit-peak-gib=-10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s28b-job-peak-a-a1.service",
+     "endedAt": "2026-12-16T18:12:38.797Z",
+     "exit": {
+      "childPid": 1596877,
+      "cpuUsageUsec": 172035,
+      "exitCode": 70,
+      "invocationId": "303ee851741440ec8b12cb8eb43d79ae",
+      "launchId": "e5fc7be75a9f78b1",
+      "memoryPeakBytes": 58507264,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:12:37.911Z"
+     },
+     "heapMiB": null,
+     "invocationId": "303ee851741440ec8b12cb8eb43d79ae",
+     "launchAt": "2026-12-16T18:12:37.694Z",
+     "launchId": "e5fc7be75a9f78b1",
+     "mainPid": "1596864",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 58507264,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:12:37.694Z",
+     "state": "ended",
+     "unit": "mtcacc-s28b-job-peak-a-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 0,
+   "state": "failed"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:37.474Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T18:12:38.938Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "37250a9dd34842119daa2fc822a2e4bd",
+  "pid": 1596804,
+  "startedAt": "2026-12-16T18:12:37.594Z",
+  "unit": "mtcacc-s28b-job-peak-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:37.512Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "37250a9dd34842119daa2fc822a2e4bd",
+  "reason": "start",
+  "unit": "mtcacc-s28b-job-peak-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:12:38.938Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,299 @@
+[
+ {
+  "t": "2026-12-16T18:12:34.090Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.261Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/s08-hung.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s08-hung under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\n  manifest sha256 3685df6218e3a5843b5962130928720aa62fc4f1ce4cab78b45d1fa574b3b333\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, gate\nnext: mt-campaign preflight s08-hung  then  mt-campaign start s08-hung\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.517Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s08-hung"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.79 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\npreflight: 0 error(s), 1 warning(s)\ns08-hung: supervisor started; heartbeat seen\nwatch: mt-campaign status s08-hung\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:09.793Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/s08-watchdog-missing.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s08-watchdog-missing under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\n  manifest sha256 e0997c07997f0d0ca97f943c223374dc50af09126a6cc842d747d651402e2ddf\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, gate\nnext: mt-campaign preflight s08-watchdog-missing  then  mt-campaign start s08-watchdog-missing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:09.948Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s08-watchdog-missing"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\npreflight: 0 error(s), 1 warning(s)\ns08-watchdog-missing: supervisor started; heartbeat seen\nwatch: mt-campaign status s08-watchdog-missing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:10.571Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:51.661Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:14:53.263Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/s08-crash-loop.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s08-crash-loop under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\n  manifest sha256 2fe1ca35feeab96bf7240cbcab662087f9a96ec217fd6dcd1594f1ff6bf5c38a\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, gate\nnext: mt-campaign preflight s08-crash-loop  then  mt-campaign start s08-crash-loop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:14:53.381Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s08-crash-loop"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.75 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\npreflight: 0 error(s), 1 warning(s)\ns08-crash-loop: supervisor started; heartbeat seen\nwatch: mt-campaign status s08-crash-loop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:17.035Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/s08-reboot-resume.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s08-reboot-resume under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\n  manifest sha256 7241f1ff8766108ca971855e83093f938842b4b07ad48102a93dd5ef23e6345c\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, gate\nnext: mt-campaign preflight s08-reboot-resume  then  mt-campaign start s08-reboot-resume\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:17.152Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s08-reboot-resume"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.75 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\npreflight: 0 error(s), 0 warning(s)\ns08-reboot-resume: supervisor started; heartbeat seen\nwatch: mt-campaign status s08-reboot-resume\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:21.779Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:22.862Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:36.943Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:37.022Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:37.096Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/s08-reboot-hold.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s08-reboot-hold under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\n  manifest sha256 79f5c1790fe9f248a2c517ce2b392045e40db4cd8bca8f386d85ae999f77d20e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, gate\nnext: mt-campaign preflight s08-reboot-hold  then  mt-campaign start s08-reboot-hold\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:37.212Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s08-reboot-hold"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.75 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root\npreflight: 0 error(s), 0 warning(s)\ns08-reboot-hold: supervisor started; heartbeat seen\nwatch: mt-campaign status s08-reboot-hold\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:41.833Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:42.918Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:44.997Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s08-reboot-hold",
+   "--note",
+   "acceptance: owner resumes after checking the restart"
+  ],
+  "exit": 0,
+  "stdout": "s08-reboot-hold: resumed from paused; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:55.116Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:55.196Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s08.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s08/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:15:55.269Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s08",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s08.timer\n",
+  "stderr": ""
+ }
+]

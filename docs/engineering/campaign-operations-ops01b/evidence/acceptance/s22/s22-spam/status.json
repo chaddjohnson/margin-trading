@@ -1,0 +1,138 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-spam",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:12:47.054Z",
+  "class": "stall",
+  "detail": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 98423,
+      "lastCpu": 1797444758.7424479,
+      "lastLog": 1797444764.895736,
+      "lastProgress": 1797444759.8007271,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797444759.8007646,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444757.641
+      },
+      "nonmono": 0,
+      "peakMemory": 34398208,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-spam.json",
+      "--fail",
+      "1:2:spam"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-spam-work-a1.service",
+     "endedAt": "2026-12-16T18:12:46.988Z",
+     "exit": {
+      "childPid": 1596872,
+      "cpuUsageUsec": 106510,
+      "exitCode": null,
+      "invocationId": "6fd947158cd1413bb6e37cc1bb279682",
+      "launchId": "c937c7f7c954ccb1",
+      "memoryPeakBytes": 34398208,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T18:12:45.983Z"
+     },
+     "heapMiB": null,
+     "invocationId": "6fd947158cd1413bb6e37cc1bb279682",
+     "lastProgressAt": "2026-12-16T18:12:39.800Z",
+     "launchAt": "2026-12-16T18:12:37.641Z",
+     "launchId": "c937c7f7c954ccb1",
+     "mainPid": "1596842",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "stall",
+      "code": null,
+      "detail": "no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor",
+      "peakMemoryBytes": 34398208,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T18:12:37.641Z",
+     "state": "ended",
+     "stopReason": "no-progress",
+     "stopRequestedAt": "2026-12-16T18:12:45.952Z",
+     "unit": "mtcacc-s22-spam-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:37.445Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T18:12:47.130Z",
+ "stateReason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+ "supervisor": {
+  "invocationId": "37cd5d5f3c884ae4b8b3da5a98223ea8",
+  "pid": 1596797,
+  "startedAt": "2026-12-16T18:12:37.548Z",
+  "unit": "mtcacc-s22-spam-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:37.475Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "37cd5d5f3c884ae4b8b3da5a98223ea8",
+  "reason": "start",
+  "unit": "mtcacc-s22-spam-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:12:47.130Z",
+ "withoutWatchdog": false
+}

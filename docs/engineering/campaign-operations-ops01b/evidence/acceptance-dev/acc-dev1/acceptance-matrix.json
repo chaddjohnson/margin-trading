@@ -1,0 +1,222 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T180422Z",
+ "startedAt": "2026-12-16T18:04:22.655Z",
+ "endedAt": "2026-12-16T18:08:11.113Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "12cc9711d4c4d151b91525c0af3c2db330252920",
+ "toolDigest": "a7c890a6bcba96773ae38df40876e2fb52482a39e3836699c79e08dfbacf46ce",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 5,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 2,
+  "fail": 3,
+  "checks": 16,
+  "checksFailed": 5
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s24",
+   "title": "handoff ZIP marker and manifest verification; local-only notifications",
+   "briefItem": "OPS01A handoff policy; OPS01B B8 (amended)",
+   "result": "PASS",
+   "startedAt": "2026-12-16T18:04:22Z",
+   "endedAt": "2026-12-16T18:04:32.262Z",
+   "durationSeconds": 9.6,
+   "campaigns": [
+    "s24-handoff",
+    "s24-bad-manifest"
+   ],
+   "checks": [
+    {
+     "check": "gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record",
+     "ok": true,
+     "detail": "{'bytes': 679, 'entries': 3, 'kind': 'final', 'path': '/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s24/work/out/handoff.zip', 'readyAt': '2026-12-16T18:04:31.433Z', 'sha256': '7d22782cfd5e5da57aaa40188f7c9dd50501236fc25998a1277d6329e9af08c5'}"
+    },
+    {
+     "check": "pending conversation-delivery marker: \"ready, not yet attached in the conversation\"",
+     "ok": true,
+     "detail": "s24-handoff: handoff ready, not yet attached in the conversation: /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s24/work/out/handoff.zip (679 B, final, sha256 7d22782cfd5e5da57aaa40188f7c9dd50501236fc25998a1277d6329e9af08c5)\n"
+    },
+    {
+     "check": "delivery is recorded only for the verified bytes (wrong hash refused)",
+     "ok": true,
+     "detail": "('the registered 7d22782cfd5e5da57aaa40188f7c9dd50501236fc25998a1277d6329e9af08c5 and the file on disk (7d22782cfd5e5da57aaa40188f7c9dd50501236fc25998a1277d6329e9af08c5): record only the verified bytes\\n', 'sation at 2026-12-16T18:04:32.068Z: /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s24/work/out/handoff.zip (679 B, sha256 7d22782cfd5e5da57aaa40188f7c9dd50501236fc25998a1277d6329e9af08c5)\\n')"
+    },
+    {
+     "check": "local-only notifications (no sink configured): closed locally, outbox empty, no network",
+     "ok": true,
+     "detail": "4"
+    },
+    {
+     "check": "B8: a CRC-valid ZIP whose SHA256SUMS does not match its file fails the gate (integrity) on fresh extraction; no terminal record and no handoff state",
+     "ok": true,
+     "detail": "integrity: gate: handoff ZIP /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s24/work/out/bad-handoff.zip: fresh extraction does not match its manifest: b.json: sha256 03d59fc824ebc836\u2026 \u2260 SHA256SUMS 0000000000000000\u2026"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s25",
+   "title": "bounded, persisted supervisor relaunches",
+   "briefItem": "OPS01B B1 relaunch bound",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T18:04:22Z",
+   "endedAt": "2026-12-16T18:08:11.104Z",
+   "durationSeconds": 228.4,
+   "campaigns": [
+    "s25a-fail",
+    "s25b-transient",
+    "s25c-interrupted",
+    "s25d-hung"
+   ],
+   "checks": [
+    {
+     "check": "s25a: exactly 5 relaunch attempts recorded failed (with their errors) and 5 injected launch failures; no sixth relaunch",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'failed', 'failed', 'failed'], 5)"
+    },
+    {
+     "check": "s25a: escalated (watchdog-escalation), blocker notified, campaign failed",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts"
+    },
+    {
+     "check": "s25a: safe stop requested with verified ownership and completed; the worker unit is gone; no open reservation",
+     "ok": true,
+     "detail": "([{'attempt': 1, 'campaign': 's25a-fail', 'graceSeconds': 6, 'invocationId': '03ddf9698bbe45029082ac95411c99fe', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-16T18:05:20.743Z', 'unit': 'mtcacc-s25a-fail-work-a1', 'why': 'supervisor crash loop: restart allowance exhausted'}], [])"
+    },
+    {
+     "check": "s25b: attempts failed, failed, started; no escalation; the worker adopted; campaign complete",
+     "ok": false,
+     "detail": "([], 'complete')"
+    },
+    {
+     "check": "s25c: the pass that died after recording is counted (interrupted), the next pass relaunches (started); campaign complete",
+     "ok": false,
+     "detail": "([], 'complete')"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: s25: timeout after 150 s waiting for s25d-hung state in ('failed',)"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T18:04:47.900Z: [{\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25a-fail\", \"count\": 100}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25b-transient\", \"count\": 2}, {\"point\": \"watchdog-after-record\", \"action\": \"exit\", \"campaign\": \"s25c-interrupted\", \"count\": 1}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25d-hung\", \"count\": 100}]",
+    "SIGKILL to the supervisors of s25a/b/c at 2026-12-16T18:04:47.907Z (REAL units); worker units untouched",
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 2191, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 1878, in s25_relaunch_bound\n    s = c.wait_state('s25d-hung', ('failed',), 150)\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 150, in wait_state\n    return self.wait(lambda: (self.status(cid) or {}).get('state') in states and self.status(cid), timeout,\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     f'{cid} state in {states}')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 146, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nTimeout: s25: timeout after 150 s waiting for s25d-hung state in ('failed',)\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s26",
+   "title": "uncertain worker launches",
+   "briefItem": "OPS01B B2 uncertain launch",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T18:04:22Z",
+   "endedAt": "2026-12-16T18:04:24.894Z",
+   "durationSeconds": 2.2,
+   "campaigns": [],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "RuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s26/s26a-query.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T18:04:24.741Z: [{\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26a-query\", \"seconds\": 6}, {\"point\": \"attempt-start\", \"action\": \"bad-property\", \"campaign\": \"s26b-nonstart\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"timeout\", \"campaign\": \"s26c-timeout\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"exit\", \"campaign\": \"s26d-sup-dies\", \"count\": 1}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26e-foreign\", \"seconds\": 20}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26f-ended\", \"seconds\": 15}]",
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 2191, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 1907, in s26_uncertain_launch\n    c.init(cid, stage(cid, *short(cid)), budget=st_budget)\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 128, in init\n    self.cli('init', p)\n    ~~~~~~~~^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 106, in cli\n    raise RuntimeError(f'campaign.py {\" \".join(map(str, args))} \u2192 {cp.returncode}: {cp.stdout}{cp.stderr}')\nRuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s26/s26a-query.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s27",
+   "title": "checkpoint tail against completed work",
+   "briefItem": "OPS01B B4 checkpoint tail",
+   "result": "PASS",
+   "startedAt": "2026-12-16T18:04:22Z",
+   "endedAt": "2026-12-16T18:04:58.476Z",
+   "durationSeconds": 35.8,
+   "campaigns": [
+    "s27a-tail-lost",
+    "s27b-valid"
+   ],
+   "checks": [
+    {
+     "check": "s27a: the supervisor fails closed before attempt 2 (integrity) with the verifier's evidence: no attempt 2, 3 reservations, spent 30",
+     "ok": true,
+     "detail": "('integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"done\": 2, \"problems\": [\"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-2: the ledger settled reservation 6101f7e323f7d86e as ', {'attempt': 2, 'done': None, 'exit': 1, 'expectDone': 3, 'output': '{\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"done\": 2, \"problems\": [\"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-2: the ledger settled reservation 6101f7e323f7d86e as comp"
+    },
+    {
+     "check": "s27b: attempt 2 resumes the verified checkpoint; 6 distinct jobs settled complete once; spent 60; complete; the ledger closed by the gate",
+     "ok": true,
+     "detail": "(['work-job-0', 'work-job-1', 'work-job-2', 'work-job-3', 'work-job-4', 'work-job-5'], 'close')"
+    }
+   ],
+   "notes": [
+    "TEST DAMAGE at 2026-12-16T18:04:27.856Z: the newest checkpoint record job-0002.json deleted during the 30 s backoff (checkpoint before: ['job-0000.json', 'job-0001.json', 'job-0002.json'])"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s28",
+   "title": "invalid disk input, measured time, terminal gate accounting",
+   "briefItem": "OPS01B B5/B6/B7",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T18:04:22Z",
+   "endedAt": "2026-12-16T18:04:25.386Z",
+   "durationSeconds": 2.7,
+   "campaigns": [
+    "s28b-job-peak",
+    "s28c-overrun",
+    "s28d-exact-cap"
+   ],
+   "checks": [
+    {
+     "check": "s28a: diskPeakGiB \u221210 \u2192 init refused (exit 2, invalid input), nothing created",
+     "ok": true,
+     "detail": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number \u2265 0 (GiB; never negative, NaN, Infinity, a boolean or null)\n"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "RuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28e-malformed.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 2191, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 2077, in s28_inputs_gate_time\n    c.init('s28e-malformed', [{'id': 'a', 'command': c.worker('--jobs', 2, '--output', 'out/e.json', '--usage',\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                                                              f'{EV}=abc'),\n                                                              ^^^^^^^^^^^^^\n                               'resources': MEM, 'budget': {'reserve': {EV: 50}}}, gate()], budget={'caps': {EV: 100}})\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 128, in init\n    self.cli('init', p)\n    ~~~~~~~~^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 106, in cli\n    raise RuntimeError(f'campaign.py {\" \".join(map(str, args))} \u2192 {cp.returncode}: {cp.stdout}{cp.stderr}')\nRuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s28/s28e-malformed.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n\n"
+   ],
+   "metrics": {}
+  }
+ ]
+}

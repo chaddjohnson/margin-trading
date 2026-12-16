@@ -1,0 +1,41 @@
+{
+ "faults": [
+  {
+   "point": "attempt-show",
+   "action": "fail",
+   "campaign": "s26a-query",
+   "seconds": 6
+  },
+  {
+   "point": "attempt-start",
+   "action": "bad-property",
+   "campaign": "s26b-nonstart",
+   "count": 1
+  },
+  {
+   "point": "attempt-after-start",
+   "action": "timeout",
+   "campaign": "s26c-timeout",
+   "count": 1
+  },
+  {
+   "point": "attempt-after-start",
+   "action": "exit",
+   "campaign": "s26d-sup-dies",
+   "count": 1
+  },
+  {
+   "point": "attempt-show",
+   "action": "fail",
+   "campaign": "s26e-foreign",
+   "seconds": 20
+  },
+  {
+   "point": "attempt-show",
+   "action": "fail",
+   "campaign": "s26f-ended",
+   "seconds": 15
+  }
+ ],
+ "note": "OPS01B test-only fault injection on a temporary acceptance root"
+}

@@ -1,0 +1,165 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26a-query",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T18:10:41.469Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 138495,
+      "lastCpu": 1797444631.1210802,
+      "lastLog": 1797444637.2795682,
+      "lastProgress": 1797444637.2795682,
+      "milestones": {
+       "count": 26,
+       "lastAt": 1797444637.2796082,
+       "lastDone": 26,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444623.912
+      },
+      "nonmono": 0,
+      "peakMemory": 34852864,
+      "peakVramMiB": 0,
+      "progressOffset": 4531
+     },
+     "adoptedFrom": "launch evidence (started.json: launch id and InvocationID)",
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26a-query.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s26a-query-work-a1.service",
+     "endedAt": "2026-12-16T18:10:40.373Z",
+     "exit": {
+      "childPid": 1594794,
+      "cpuUsageUsec": 207301,
+      "exitCode": 0,
+      "invocationId": "c1093cd4574141c6bac134e7f7c6334c",
+      "launchId": "43130252a0825526",
+      "memoryPeakBytes": 34852864,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:10:39.324Z"
+     },
+     "heapMiB": null,
+     "invocationId": "c1093cd4574141c6bac134e7f7c6334c",
+     "lastProgressAt": "2026-12-16T18:10:39.327Z",
+     "launchAt": "2026-12-16T18:10:23.912Z",
+     "launchDefinite": false,
+     "launchError": "the unit was started but its properties could not be read: injected test fault: the properties of mtcacc-s26a-query-work-a1 could not be read",
+     "launchId": "43130252a0825526",
+     "mainPid": "1594793",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 34852864,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": "e75c50ea2f12f890",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-16T18:10:23.912Z",
+     "state": "ended",
+     "uncertainSince": "2026-12-16T18:10:23.939Z",
+     "unit": "mtcacc-s26a-query-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T18:10:40.421Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T18:10:23.747Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T18:10:41.518Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "dcb7ffd0bc624400ab7d9cf116a517a9",
+  "pid": 1594787,
+  "startedAt": "2026-12-16T18:10:23.845Z",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:10:23.771Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "dcb7ffd0bc624400ab7d9cf116a517a9",
+  "reason": "start",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T18:10:41.469Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 40
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 960
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 40
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "4b5913a121fcfb0f",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T18:10:41.518Z",
+ "withoutWatchdog": false
+}

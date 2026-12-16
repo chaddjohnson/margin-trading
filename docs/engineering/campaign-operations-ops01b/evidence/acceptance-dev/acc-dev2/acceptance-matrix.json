@@ -1,0 +1,193 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T180902Z",
+ "startedAt": "2026-12-16T18:09:02.324Z",
+ "endedAt": "2026-12-16T18:10:06.147Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "12cc9711d4c4d151b91525c0af3c2db330252920",
+ "toolDigest": "a7c890a6bcba96773ae38df40876e2fb52482a39e3836699c79e08dfbacf46ce",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 3,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 2,
+  "fail": 1,
+  "checks": 16,
+  "checksFailed": 2
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s25",
+   "title": "bounded, persisted supervisor relaunches",
+   "briefItem": "OPS01B B1 relaunch bound",
+   "result": "PASS",
+   "startedAt": "2026-12-16T18:09:02Z",
+   "endedAt": "2026-12-16T18:10:06.139Z",
+   "durationSeconds": 63.8,
+   "campaigns": [
+    "s25a-fail",
+    "s25b-transient",
+    "s25c-interrupted",
+    "s25d-hung"
+   ],
+   "checks": [
+    {
+     "check": "s25a: exactly 5 relaunch attempts recorded failed (with their errors) and 5 injected launch failures; no sixth relaunch",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'failed', 'failed', 'failed'], 5)"
+    },
+    {
+     "check": "s25a: escalated (watchdog-escalation), blocker notified, campaign failed",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts"
+    },
+    {
+     "check": "s25a: safe stop requested with verified ownership and completed; the worker unit is gone; no open reservation",
+     "ok": true,
+     "detail": "([{'attempt': 1, 'campaign': 's25a-fail', 'graceSeconds': 6, 'invocationId': 'c95865f35b5c47d681f407b17262dbba', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-16T18:09:35.475Z', 'unit': 'mtcacc-s25a-fail-work-a1', 'why': 'supervisor crash loop: restart allowance exhausted'}], [])"
+    },
+    {
+     "check": "s25b: attempts failed, failed, started; no escalation; the worker adopted; campaign complete",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'started'], 'complete')"
+    },
+    {
+     "check": "s25c: the pass that died after recording is counted (interrupted), the next pass relaunches (started); campaign complete",
+     "ok": true,
+     "detail": "(['interrupted', 'started'], 'complete')"
+    },
+    {
+     "check": "s25d: the recognized hung supervisor stopped; 5 failed relaunches (the first for the hung unit); escalated; failed; no unit left",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'failed', 'failed', 'failed'], 'hung supervisor (no first heartbeat (initial): 18 s, state S)', [])"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T18:09:07.902Z: [{\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25a-fail\", \"count\": 100}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25b-transient\", \"count\": 2}, {\"point\": \"watchdog-after-record\", \"action\": \"exit\", \"campaign\": \"s25c-interrupted\", \"count\": 1}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25d-hung\", \"count\": 100}]",
+    "SIGKILL to the supervisors of s25a/b/c at 2026-12-16T18:09:07.908Z (REAL units); worker units untouched"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s26",
+   "title": "uncertain worker launches",
+   "briefItem": "OPS01B B2 uncertain launch",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T18:09:02Z",
+   "endedAt": "2026-12-16T18:09:12.806Z",
+   "durationSeconds": 10.5,
+   "campaigns": [
+    "s26a-query",
+    "s26b-nonstart",
+    "s26c-timeout",
+    "s26d-sup-dies",
+    "s26f-ended",
+    "s26e-foreign"
+   ],
+   "checks": [
+    {
+     "check": "s26a: the post-start property read failed (injected): attempt kept as uncertain with its launch id, then adopted from its launch evidence (InvocationID equal)",
+     "ok": false,
+     "detail": "(1, [], 'df1f6a38af004b29ba193064480fc6a7')"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "IndexError: list index out of range"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T18:09:03.904Z: [{\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26a-query\", \"seconds\": 6}, {\"point\": \"attempt-start\", \"action\": \"bad-property\", \"campaign\": \"s26b-nonstart\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"timeout\", \"campaign\": \"s26c-timeout\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"exit\", \"campaign\": \"s26d-sup-dies\", \"count\": 1}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26e-foreign\", \"seconds\": 20}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26f-ended\", \"seconds\": 15}]",
+    "REAL worker mtcacc-s26e-foreign-work-a1 (InvocationID bbf773d18aab4aaeb2d7e2705db4ac33) stopped by the harness; a FOREIGN unit (InvocationID 94a9e2f0a53c4ea0b3a55e46675454aa) started under its name at 2026-12-16T18:09:08.656Z",
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 2200, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/acceptance/run_acceptance.py\", line 1947, in s26_uncertain_launch\n    ts_of(cl[0]['t']) >= ts_of(ad[0]['t']) and s['state'] == 'complete', (cl, s['state']))\n                               ~~^^^\nIndexError: list index out of range\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s28",
+   "title": "invalid disk input, measured time, terminal gate accounting",
+   "briefItem": "OPS01B B5/B6/B7",
+   "result": "PASS",
+   "startedAt": "2026-12-16T18:09:02Z",
+   "endedAt": "2026-12-16T18:09:14.492Z",
+   "durationSeconds": 12.2,
+   "campaigns": [
+    "s28b-job-peak",
+    "s28c-overrun",
+    "s28d-exact-cap",
+    "s28e-malformed",
+    "s28f-cap-breach"
+   ],
+   "checks": [
+    {
+     "check": "s28a: diskPeakGiB \u221210 \u2192 init refused (exit 2, invalid input), nothing created",
+     "ok": true,
+     "detail": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number \u2265 0 (GiB; never negative, NaN, Infinity, a boolean or null)\n"
+    },
+    {
+     "check": "s28b: disk-admit with peak \u221210 at 250 GiB \u2192 helper exit 2 (INVALID INPUT, not a refusal), worker exit 70, no job done; failed (integrity), not retried",
+     "ok": true,
+     "detail": "({'action': 'failed', 'class': 'integrity', 'code': 70, 'detail': 'exit 70 \u2192 declared class integrity', 'peakMemoryBytes': 58531840, 'peakVramMiB': None, 'progressMark': 'none', 'result': 'exit-code', 'signal': None, 'signature': 'e6cbf14ed3c0648e', 'why': 'integrity: never retried automatically (exit 70 \u2192 declared class integrity)'}, \"fixture worker: attempt 1, 3 jobs, resume=0\\ndisk admission did not answer before job 0 (exit 2): disk-admit: INVALID INPUT: --peak-gib '-10': not a finite decimal number \u2265 0 (nothing admitted; a negative, non-finite or non-numeric peak is never read as zero): s"
+    },
+    {
+     "check": "s28c: 1.0 s jobs, 0.2 s reserved: the measured time (\u2265 1.0 s) is settled and charged, an overrun incident opens, job 1 is refused (exit 3); blocked (budget); no terminal record",
+     "ok": true,
+     "detail": "([{'actual': {'gpuJobSeconds': 1.003367}, 'charged': {'gpuJobSeconds': 1.003367}, 'chargedReservedFor': [], 'id': 'cabead0bcfcb76e2', 'incidents': ['overrun-cabead0bcfcb76e2'], 'job': 'a-job-0', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T18:09:06.729Z', 'telemetry': 'reported'}], 'budget: budget: never retried automatically (exit 3 \u2192 declared class budget; open budget incident(s): overrun-cabead0bcfcb76e2 (overrun): gpuJobSeconds: charged 1.00337 > reserved 0.2)')"
+    },
+    {
+     "check": "s28d: complete at exactly the cap (60 of 60); the gate's close is the last ledger record; a later reservation is refused (exit 3)",
+     "ok": true,
+     "detail": "({'acknowledgedIncidents': [], 'by': 'gate', 'caps': {'requestedEvaluations': 60}, 'id': '1e3f17f2b0154d40', 'kind': 'close', 'records': 12, 'spent': {'requestedEvaluations': 60}, 't': '2026-12-16T18:09:09.425Z'}, 3, \"mt-campaign: budget refused: the ledger was closed by the terminal gate (1e3f17f2b0154d40): no reservation for 'after-the-gate'\\n\")"
+    },
+    {
+     "check": "s28e: malformed usage (\"abc\") \u2192 the gate is blocked (budget): no terminal record, no delivery-complete, no handoff state",
+     "ok": true,
+     "detail": "budget: gate: budget: open incident(s) telemetry-11b8d7880385abd2 (malformed-telemetry) \u2014 nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy \u00a716)"
+    },
+    {
+     "check": "s28e: after the owner acknowledgement and resume: complete, the acknowledged incident named in the terminal record, 50 charged",
+     "ok": true,
+     "detail": "{'acknowledgedIncidents': [{'acknowledgedAt': '2026-12-16T18:09:10.979Z', 'by': 'chad', 'detail': \"invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged\", 'id': 'telemetry-11b8d7880385abd2', 'job': 'a-a1', 'note': 'acceptance: owner reviewed the telemetry', 'reason': 'malformed-telemetry', 'reservation': '11b8d7880385abd2', 't': '2026-12-16T18:09:08.995Z'}], 'caps': {'requestedEvaluations': 100}, 'committed': {'requestedEvaluations': 50}, 'counters': {'requestedEvaluations': 'integer'}, 'incidents': [], 'open': [], 'openOwners': {}, 'remaining': {'requestedEvaluations': 50"
+    },
+    {
+     "check": "s28f: usage 80 against reserve 50 and cap 60 \u2192 recorded truthfully (80), incidents, gate blocked",
+     "ok": true,
+     "detail": "([{'id': 'overrun-8e1d2419750814df', 't': '2026-12-16T18:09:09.620Z', 'reason': 'overrun', 'reservation': '8e1d2419750814df', 'job': 'a-a1', 'detail': 'requestedEvaluations: charged 80 > reserved 50'}, {'id': 'cap-requestedEvaluations-8e1d2419750814df', 't': '2026-12-16T18:09:09.620Z', 'reason': 'cap-exceeded', 'reservation': None, 'job': 'a-a1', 'detail': 'requestedEvaluations: committed 80 > cap 60 (was 50; this record added 30)'}], 'budget: gate: budget: open incident(s) overrun-8e1d2419750814df (overrun); cap-requestedEvaluations-8e1d2419750814df (cap-exceeded); beyond a hard cap (an ackno"
+    },
+    {
+     "check": "s28f: acknowledging both incidents does not erase the breach: still blocked (cap), no terminal record, spend 80",
+     "ok": true,
+     "detail": "budget: gate: budget: beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 \u2014 nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy \u00a716)"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ]
+}

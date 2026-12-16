@@ -1,0 +1,175 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s25b-transient",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 3
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T18:13:25.165Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 105037,
+      "lastCpu": 1797444758.6954367,
+      "lastLog": 1797444802.0226095,
+      "lastProgress": 1797444802.0226095,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444757.591
+      },
+      "nonmono": 0,
+      "peakMemory": 34840576,
+      "peakVramMiB": 0,
+      "progressOffset": 15031
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "90",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s25b-transient.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 90,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s25b-transient-work-a1.service",
+     "endedAt": "2026-12-16T18:13:24.082Z",
+     "exit": {
+      "childPid": 1596861,
+      "cpuUsageUsec": 441023,
+      "exitCode": 0,
+      "invocationId": "2b84a6a4da6d424eaea44a2457a81bb6",
+      "launchId": "373f8182bcb2506e",
+      "memoryPeakBytes": 34893824,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:13:23.655Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2b84a6a4da6d424eaea44a2457a81bb6",
+     "lastProgressAt": "2026-12-16T18:13:24.072Z",
+     "launchAt": "2026-12-16T18:12:37.591Z",
+     "launchId": "373f8182bcb2506e",
+     "mainPid": "1596831",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 34893824,
+      "peakVramMiB": 0,
+      "progressMark": "90/job-0089",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0089",
+      "done": 90,
+      "total": 90,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:12:37.591Z",
+     "state": "ended",
+     "unit": "mtcacc-s25b-transient-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T18:13:24.116Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:37.391Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T18:13:25.214Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "f028a3c29aa04f958419f67e8c7c64ee",
+  "pid": 1598735,
+  "startedAt": "2026-12-16T18:12:51.123Z",
+  "unit": "mtcacc-s25b-transient-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:51.050Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "f028a3c29aa04f958419f67e8c7c64ee",
+  "reason": "watchdog: supervisor unit mtcacc-s25b-transient-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 11 s",
+  "unit": "mtcacc-s25b-transient-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T18:13:25.165Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "9acdcccada39b313",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T18:13:25.214Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T18:12:50.878Z",
+   "why": "supervisor unit mtcacc-s25b-transient-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 11 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T18:12:40.992Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25b-transient-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:12:41.230Z",
+    "id": "r1797444760992-c3cda0",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25b-transient-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 1 s"
+   },
+   {
+    "at": "2026-12-16T18:12:45.822Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25b-transient-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:12:46.033Z",
+    "id": "r1797444765822-05bf4c",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25b-transient-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 6 s"
+   },
+   {
+    "at": "2026-12-16T18:12:50.878Z",
+    "finishedAt": "2026-12-16T18:12:51.077Z",
+    "id": "r1797444770878-f287f8",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s25b-transient-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 11 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T18:12:40.992Z",
+   "2026-12-16T18:12:45.822Z",
+   "2026-12-16T18:12:50.878Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

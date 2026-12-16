@@ -1,0 +1,95 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s24-handoff",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s24/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "a",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "2",
+    "--output",
+    "out/a.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "out/a.json"
+    }
+   ]
+  },
+  {
+   "id": "zip",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/make_handoff.py",
+    "--out",
+    "out/handoff.zip",
+    "out/a.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "out/handoff.zip"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE",
+   "deliverables": [
+    {
+     "path": "out/a.json"
+    }
+   ],
+   "handoff": {
+    "path": "out/handoff.zip",
+    "kind": "final"
+   }
+  }
+ ]
+}

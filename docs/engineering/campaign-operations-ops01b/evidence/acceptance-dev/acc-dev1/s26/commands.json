@@ -1,0 +1,42 @@
+[
+ {
+  "t": "2026-12-16T18:04:22.656Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s26",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s26.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s26/root (snapshot a7c890a6bcba9677)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:04:24.741Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180422Z/s26/s26a-query.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].progress.milestoneSeconds: required for a budgeted stage (a monotonic milestone deadline; CPU and log activity are not progress; policy \u00a74.5)\n  - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)\n"
+ },
+ {
+  "t": "2026-12-16T18:04:24.816Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s26",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s26.timer\n",
+  "stderr": ""
+ }
+]

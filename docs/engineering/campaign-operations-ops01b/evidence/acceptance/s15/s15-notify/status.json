@@ -1,0 +1,216 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s15-notify",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:12:38.199Z",
+  "attempt": 1,
+  "class": "transient",
+  "detail": "exit 75 → declared class transient",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T18:12:43.671Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/n.json",
+      "--fail",
+      "1:1:exit=75"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s15-notify-work-a1.service",
+     "endedAt": "2026-12-16T18:12:38.135Z",
+     "exit": {
+      "childPid": 1596698,
+      "cpuUsageUsec": 123861,
+      "exitCode": 75,
+      "invocationId": "f05e2dc6b1574ef69f67cd6c50fc75e5",
+      "launchId": "70b0c2980b92b50d",
+      "memoryPeakBytes": 34967552,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:12:37.654Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f05e2dc6b1574ef69f67cd6c50fc75e5",
+     "lastProgressAt": "2026-12-16T18:12:38.116Z",
+     "launchAt": "2026-12-16T18:12:36.936Z",
+     "launchId": "70b0c2980b92b50d",
+     "mainPid": "1596656",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "transient",
+      "code": 75,
+      "detail": "exit 75 → declared class transient",
+      "peakMemoryBytes": 34967552,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e25ba6e47c64d6f9",
+      "why": "transient: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:12:36.936Z",
+     "state": "ended",
+     "unit": "mtcacc-s15-notify-work-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 102644,
+      "lastCpu": 1797444761.4066691,
+      "lastLog": 1797444760.9506953,
+      "lastProgress": 1797444761.4065742,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444760.297
+      },
+      "nonmono": 0,
+      "peakMemory": 35164160,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/n.json",
+      "--fail",
+      "1:1:exit=75"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s15-notify-work-a2.service",
+     "endedAt": "2026-12-16T18:12:42.461Z",
+     "exit": {
+      "childPid": 1597395,
+      "cpuUsageUsec": 114469,
+      "exitCode": 0,
+      "invocationId": "1c57df2e81684456bf75616e3ac71991",
+      "launchId": "942fb434cc403283",
+      "memoryPeakBytes": 35164160,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:12:41.986Z"
+     },
+     "heapMiB": null,
+     "invocationId": "1c57df2e81684456bf75616e3ac71991",
+     "lastProgressAt": "2026-12-16T18:12:42.444Z",
+     "launchAt": "2026-12-16T18:12:40.297Z",
+     "launchId": "942fb434cc403283",
+     "mainPid": "1597383",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35164160,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:12:40.297Z",
+     "state": "ended",
+     "unit": "mtcacc-s15-notify-work-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T18:12:42.527Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:36.618Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T18:12:43.756Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "a3f9b6f428cb47af8dfe23e987ea5378",
+  "pid": 1596490,
+  "startedAt": "2026-12-16T18:12:36.798Z",
+  "unit": "mtcacc-s15-notify-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:36.750Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "a3f9b6f428cb47af8dfe23e987ea5378",
+  "reason": "start",
+  "unit": "mtcacc-s15-notify-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T18:12:43.671Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "a64db154eceee3dc",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T18:12:43.756Z",
+ "withoutWatchdog": false
+}

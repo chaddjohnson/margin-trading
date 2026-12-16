@@ -1,0 +1,145 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26a-query",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T18:09:12.481Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "adoptedFrom": "launch evidence (ended)",
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26a-query.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "endedAt": "2026-12-16T18:09:11.398Z",
+     "exit": {
+      "childPid": 1593910,
+      "cpuUsageUsec": 107670,
+      "exitCode": 0,
+      "invocationId": "df1f6a38af004b29ba193064480fc6a7",
+      "launchId": "6f67f8c17c77e575",
+      "memoryPeakBytes": 34410496,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:09:07.241Z"
+     },
+     "heapMiB": null,
+     "invocationId": "df1f6a38af004b29ba193064480fc6a7",
+     "lastProgressAt": "2026-12-16T18:09:11.360Z",
+     "launchAt": "2026-12-16T18:09:05.079Z",
+     "launchDefinite": false,
+     "launchError": "the unit was started but its properties could not be read: injected test fault: the properties of mtcacc-s26a-query-work-a1 could not be read",
+     "launchId": "6f67f8c17c77e575",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 34410496,
+      "peakVramMiB": null,
+      "progressMark": "4/job-0003",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": "5f3b6aa2496abcd9",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-16T18:09:05.079Z",
+     "state": "ended",
+     "uncertainSince": "2026-12-16T18:09:05.106Z",
+     "unit": "mtcacc-s26a-query-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T18:09:11.433Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T18:09:04.864Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T18:09:12.529Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "9bc56b73bc73429e99143883bfab3891",
+  "pid": 1593892,
+  "startedAt": "2026-12-16T18:09:04.975Z",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:09:04.899Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "9bc56b73bc73429e99143883bfab3891",
+  "reason": "start",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T18:09:12.481Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 40
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 960
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 40
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "a4c4718752c91461",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T18:09:12.529Z",
+ "withoutWatchdog": false
+}

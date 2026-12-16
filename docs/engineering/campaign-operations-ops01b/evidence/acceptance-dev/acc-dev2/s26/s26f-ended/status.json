@@ -1,0 +1,81 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26f-ended",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": {
+  "attempt": 1,
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26f-ended.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "heapMiB": null,
+     "launchAt": "2026-12-16T18:09:08.251Z",
+     "launchDefinite": false,
+     "launchError": "the unit was started but its properties could not be read: injected test fault: the properties of mtcacc-s26f-ended-work-a1 could not be read",
+     "launchId": "0c878fb68c1bba03",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "preexistingSeals": {},
+     "queryFailingSince": "2026-12-16T18:09:09.322Z",
+     "reservation": "3d66df735b4bbddb",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-16T18:09:08.251Z",
+     "state": "uncertain",
+     "uncertainSince": "2026-12-16T18:09:08.278Z",
+     "unit": "mtcacc-s26f-ended-work-a1"
+    }
+   ],
+   "retriesUsed": 0,
+   "state": "running"
+  }
+ },
+ "startedAt": "2026-12-16T18:09:08.076Z",
+ "state": "running",
+ "stateAt": "2026-12-16T18:09:08.076Z",
+ "stateReason": "work attempt 1",
+ "supervisor": {
+  "invocationId": "9ffd7bd75e424c8c854848cbcf3ff43d",
+  "pid": 1594098,
+  "startedAt": "2026-12-16T18:09:08.175Z",
+  "unit": "mtcacc-s26f-ended-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:09:08.100Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "9ffd7bd75e424c8c854848cbcf3ff43d",
+  "reason": "start",
+  "unit": "mtcacc-s26f-ended-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:09:09.322Z",
+ "withoutWatchdog": false
+}

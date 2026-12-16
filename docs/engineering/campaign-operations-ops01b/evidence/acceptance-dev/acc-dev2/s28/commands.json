@@ -1,0 +1,242 @@
+[
+ {
+  "t": "2026-12-16T18:09:02.325Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s28",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s28.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root (snapshot a7c890a6bcba9677)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:03.904Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28a-bad-peak.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number \u2265 0 (GiB; never negative, NaN, Infinity, a boolean or null)\n"
+ },
+ {
+  "t": "2026-12-16T18:09:03.977Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28b-job-peak.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28b-job-peak under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\n  manifest sha256 93900bcfb637a9a0a725d40b48757d92bc2b860116709c027a3be1d5a09c26a1\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28b-job-peak  then  mt-campaign start s28b-job-peak\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:04.095Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28c-overrun.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28c-overrun under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\n  manifest sha256 c1e647cc3d5a473365455c212daa361c72f39fd41d1390779500f8b479c101f1\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28c-overrun  then  mt-campaign start s28c-overrun\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:04.232Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28d-exact-cap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28d-exact-cap under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\n  manifest sha256 476f18b7b9b1a8684087611fae2e8d85afeabc21cd09642a186ef067c4aaaec6\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28d-exact-cap  then  mt-campaign start s28d-exact-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:04.380Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28e-malformed.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28e-malformed under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\n  manifest sha256 a760b2f866a7bda91ac523610610d12db06408ca6325b7724682d72605161b14\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28e-malformed  then  mt-campaign start s28e-malformed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:04.530Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/s28f-cap-breach.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s28f-cap-breach under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\n  manifest sha256 8d272a8282066a312f32051eaef711de116d07caa4fbb3c5447d14ea192d1d6f\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677 (a7c890a6bcba9677)\n  stages: a, gate\nnext: mt-campaign preflight s28f-cap-breach  then  mt-campaign start s28f-cap-breach\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:04.667Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s28b-job-peak"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   250.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\npreflight: 0 error(s), 1 warning(s)\ns28b-job-peak: supervisor started; heartbeat seen\nwatch: mt-campaign status s28b-job-peak\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:05.309Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s28c-overrun"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   250.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\npreflight: 0 error(s), 1 warning(s)\ns28c-overrun: supervisor started; heartbeat seen\nwatch: mt-campaign status s28c-overrun\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:05.947Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s28d-exact-cap"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   250.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\npreflight: 0 error(s), 1 warning(s)\ns28d-exact-cap: supervisor started; heartbeat seen\nwatch: mt-campaign status s28d-exact-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:06.589Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s28e-malformed"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   250.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     a: budget reservation                  {'requestedEvaluations': 50}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\npreflight: 0 error(s), 0 warning(s)\ns28e-malformed: supervisor started; heartbeat seen\nwatch: mt-campaign status s28e-malformed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:07.208Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s28f-cap-breach"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root/.tools/a7c890a6bcba9677\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   250.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     a: budget reservation                  {'requestedEvaluations': 50}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T180902Z/s28/root\npreflight: 0 error(s), 0 warning(s)\ns28f-cap-breach: supervisor started; heartbeat seen\nwatch: mt-campaign status s28f-cap-breach\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:10.841Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "reserve",
+   "s28d-exact-cap",
+   "--job",
+   "after-the-gate",
+   "--amount",
+   "requestedEvaluations=1"
+  ],
+  "exit": 3,
+  "stdout": "",
+  "stderr": "mt-campaign: budget refused: the ledger was closed by the terminal gate (1e3f17f2b0154d40): no reservation for 'after-the-gate'\n"
+ },
+ {
+  "t": "2026-12-16T18:09:10.914Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s28e-malformed",
+   "--incident",
+   "telemetry-11b8d7880385abd2",
+   "--note",
+   "acceptance: owner reviewed the telemetry"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:09:10.979Z\", \"kind\": \"acknowledge\", \"id\": \"841d47ac7b335087\", \"incident\": \"telemetry-11b8d7880385abd2\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed the telemetry\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:11.000Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s28e-malformed",
+   "--note",
+   "acceptance: malformed telemetry acknowledged (charged the reservation)"
+  ],
+  "exit": 0,
+  "stdout": "s28e-malformed: resumed from blocked; supervisor already-running; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:11.601Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s28f-cap-breach",
+   "--incident",
+   "overrun-8e1d2419750814df",
+   "--note",
+   "acceptance: owner reviewed the breach"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:09:11.667Z\", \"kind\": \"acknowledge\", \"id\": \"569f2365ffe03cea\", \"incident\": \"overrun-8e1d2419750814df\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed the breach\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:11.687Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s28f-cap-breach",
+   "--incident",
+   "cap-requestedEvaluations-8e1d2419750814df",
+   "--note",
+   "acceptance: owner reviewed the breach"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:09:11.752Z\", \"kind\": \"acknowledge\", \"id\": \"98a213e2b715664d\", \"incident\": \"cap-requestedEvaluations-8e1d2419750814df\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed the breach\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:11.772Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s28f-cap-breach",
+   "--note",
+   "acceptance: acknowledged; the cap still binds"
+  ],
+  "exit": 0,
+  "stdout": "s28f-cap-breach: resumed from blocked; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:09:14.396Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s28",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s28.timer\n",
+  "stderr": ""
+ }
+]

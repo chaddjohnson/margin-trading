@@ -1,0 +1,157 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-hung",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T18:13:09.567Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 122571,
+      "lastCpu": 1797444758.1118622,
+      "lastLog": 1797444785.3732946,
+      "lastProgress": 1797444785.3732946,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444756.934
+      },
+      "nonmono": 0,
+      "peakMemory": 34619392,
+      "peakVramMiB": 0,
+      "progressOffset": 4706
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-hung-work-a1.service",
+     "endedAt": "2026-12-16T18:13:08.476Z",
+     "exit": {
+      "childPid": 1596701,
+      "cpuUsageUsec": 239511,
+      "exitCode": 0,
+      "invocationId": "e437279499fc4cf7b4e14ae1aae2f02d",
+      "launchId": "200b7907c8d04ffd",
+      "memoryPeakBytes": 34619392,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:13:07.481Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e437279499fc4cf7b4e14ae1aae2f02d",
+     "lastProgressAt": "2026-12-16T18:13:08.466Z",
+     "launchAt": "2026-12-16T18:12:36.934Z",
+     "launchId": "200b7907c8d04ffd",
+     "mainPid": "1596648",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 34619392,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:12:36.934Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-hung-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T18:13:08.514Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:36.632Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T18:13:09.621Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "efa94f0607de4c1b8c9ead00150b5c96",
+  "pid": 1599081,
+  "startedAt": "2026-12-16T18:12:56.008Z",
+  "unit": "mtcacc-s08-hung-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:55.935Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "efa94f0607de4c1b8c9ead00150b5c96",
+  "reason": "watchdog: hung supervisor (heartbeat stale: 16 s, state T)",
+  "unit": "mtcacc-s08-hung-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T18:13:09.567Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "f0f9f7b746eaf1cc",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T18:13:09.621Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T18:12:55.832Z",
+   "why": "hung supervisor (heartbeat stale: 16 s, state T)"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T18:12:55.832Z",
+    "finishedAt": "2026-12-16T18:12:55.961Z",
+    "id": "r1797444775832-7c8966",
+    "result": "started",
+    "state": "started",
+    "why": "hung supervisor (heartbeat stale: 16 s, state T)"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T18:12:55.832Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

@@ -1,0 +1,111 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T181021Z",
+ "startedAt": "2026-12-16T18:10:21.404Z",
+ "endedAt": "2026-12-16T18:11:03.112Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "12cc9711d4c4d151b91525c0af3c2db330252920",
+ "toolDigest": "a7c890a6bcba96773ae38df40876e2fb52482a39e3836699c79e08dfbacf46ce",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 1,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 1,
+  "fail": 0,
+  "checks": 8,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s26",
+   "title": "uncertain worker launches",
+   "briefItem": "OPS01B B2 uncertain launch",
+   "result": "PASS",
+   "startedAt": "2026-12-16T18:10:21Z",
+   "endedAt": "2026-12-16T18:11:03.104Z",
+   "durationSeconds": 41.7,
+   "campaigns": [
+    "s26a-query",
+    "s26b-nonstart",
+    "s26c-timeout",
+    "s26d-sup-dies",
+    "s26f-ended",
+    "s26e-foreign"
+   ],
+   "checks": [
+    {
+     "check": "s26a: the post-start property read failed (injected): attempt kept as uncertain with its launch id, then adopted from its launch evidence (InvocationID equal)",
+     "ok": true,
+     "detail": "(1, [{'attempt': 1, 'campaign': 's26a-query', 'invocationId': 'c1093cd4574141c6bac134e7f7c6334c', 'kind': 'attempt-adopted', 'mainPid': '1594793', 'source': 'launch evidence (started.json: launch id and InvocationID)', 'stage': 'work', 't': '2026-12-16T18:10:30.112Z', 'unit': 'mtcacc-s26a-query-work-a1'}], 'c1093cd4574141c6bac134e7f7c6334c')"
+    },
+    {
+     "check": "s26a: the reservation stayed open while uncertain and was closed once, after the adoption, with the reported usage; campaign complete",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'e75c50ea2f12f890', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T18:10:40.359Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26b: systemd refused the unit (injected bad property): no unit, no launch evidence; released at 0 (not-started); campaign failed (launch)",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 0}, 'charged': {'requestedEvaluations': 0}, 'chargedReservedFor': [], 'id': '6b54f695b1b2f5a6', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'not-started', 't': '2026-12-16T18:10:24.587Z', 'telemetry': 'reported'}], {'at': '2026-12-16T18:10:24.607Z', 'class': 'launch', 'detail': \"attempt 1 was never executed: systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet\u2026 exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument; systemd reports not-found/inactive and there is no launch evidence\", 'stage': 'work'})"
+    },
+    {
+     "check": "s26c: client timeout after the start (injected) \u2192 uncertain, then adopted from evidence; complete; one settlement",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': '03d4db3ece5a5cbc', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T18:10:41.573Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26d: the supervisor died before identity capture (injected); the watchdog relaunched it; the attempt was adopted from its launch evidence; complete; one settlement",
+     "ok": true,
+     "detail": "([{'attempt': 1, 'campaign': 's26d-sup-dies', 'invocationId': '994db9e3c06c4efa833682a73b193b1f', 'kind': 'attempt-adopted', 'mainPid': '1594851', 'source': 'launch evidence (started.json: launch id and InvocationID)', 'stage': 'work', 't': '2026-12-16T18:10:28.525Z', 'unit': 'mtcacc-s26d-sup-dies-work-a1'}], [{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'ea52cefcc8c99026', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T18:10:41.845Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26f: the worker ended while reads failed (injected): finalized from its exit evidence; complete; one settlement with the reported usage",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'aa3866c843b14848', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T18:10:42.463Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26e: a foreign InvocationID under the attempt name \u2192 critical unresolved; the foreign unit never stopped or killed by the tool; resume refused",
+     "ok": true,
+     "detail": "('active', 2)"
+    },
+    {
+     "check": "s26e: after the owner stopped it the critical state is resolved; the attempt finalized, its reservation charged once (in full: no usage report); campaign stays failed",
+     "ok": true,
+     "detail": "([{'charged': {'requestedEvaluations': 50}, 'id': '6c229a277b2f1c3c', 'job': 'work-a1', 'kind': 'reconcile', 'outcome': 'interrupted', 'reason': 'unsettled after its owner ended: charged in full', 't': '2026-12-16T18:11:00.734Z', 'telemetry': 'missing'}], 'ended', 'failed')"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T18:10:22.981Z: [{\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26a-query\", \"seconds\": 6}, {\"point\": \"attempt-start\", \"action\": \"bad-property\", \"campaign\": \"s26b-nonstart\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"timeout\", \"campaign\": \"s26c-timeout\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"exit\", \"campaign\": \"s26d-sup-dies\", \"count\": 1}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26e-foreign\", \"seconds\": 20}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26f-ended\", \"seconds\": 15}]",
+    "REAL worker mtcacc-s26e-foreign-work-a1 (InvocationID fb1160d7387e42029304d723bc02f83d) stopped by the harness; a FOREIGN unit (InvocationID e0d3f425e85f400ab7acd43181d91196) started under its name at 2026-12-16T18:10:27.413Z",
+    "the owner (harness) stopped the foreign unit at 2026-12-16T18:10:57.010Z"
+   ],
+   "metrics": {}
+  }
+ ]
+}

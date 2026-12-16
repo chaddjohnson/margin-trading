@@ -1,0 +1,145 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-counters",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:12:46.023Z",
+  "class": "integrity",
+  "detail": "checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"job 1: checkpoint charge {'requestedEvaluations': 11} \\u2260 ledger charge {'requestedEvaluations': 10} (inconsistent counters)\"]}",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 108106,
+      "lastCpu": 1797444762.789139,
+      "lastLog": 1797444762.755715,
+      "lastProgress": 1797444762.7890606,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797444762.78929,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444761.681
+      },
+      "nonmono": 0,
+      "peakMemory": 37793792,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-counters.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-counters"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-counters-work-a1.service",
+     "endedAt": "2026-12-16T18:12:43.855Z",
+     "exit": {
+      "childPid": 1597779,
+      "cpuUsageUsec": 114045,
+      "exitCode": null,
+      "invocationId": "e518afdee67543c48c2e99f0f3800155",
+      "launchId": "04d40ce74cf39a5c",
+      "memoryPeakBytes": 37793792,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T18:12:43.236Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e518afdee67543c48c2e99f0f3800155",
+     "lastProgressAt": "2026-12-16T18:12:43.841Z",
+     "launchAt": "2026-12-16T18:12:41.681Z",
+     "launchId": "04d40ce74cf39a5c",
+     "mainPid": "1597773",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 37793792,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T18:12:41.681Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-counters-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T18:12:45.908Z",
+   "reason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"job 1: checkpoint charge {'requestedEvaluations': 11} \\u2260 ledger charge {'requestedEvaluations': 10} (inconsistent counters)\"]}",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:41.484Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T18:12:46.101Z",
+ "stateReason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"job 1: checkpoint charge {'requestedEvaluations': 11} \\u2260 ledger charge {'requestedEvaluations': 10} (inconsistent counters)\"]}",
+ "supervisor": {
+  "invocationId": "31944fc9f534447c91af94ef2d303b2c",
+  "pid": 1597742,
+  "startedAt": "2026-12-16T18:12:41.587Z",
+  "unit": "mtcacc-s17-counters-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:41.523Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "31944fc9f534447c91af94ef2d303b2c",
+  "reason": "start",
+  "unit": "mtcacc-s17-counters-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:12:46.101Z",
+ "withoutWatchdog": false
+}

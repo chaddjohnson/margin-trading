@@ -1,0 +1,408 @@
+[
+ {
+  "t": "2026-12-16T18:12:34.096Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s18",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s18.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root (snapshot e566dae3817bd59c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.321Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-boundary.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-boundary under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 64c72791d6eb2b32f9b2dd64310f4647aab46f1be92b66e38d618890afd29877\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-boundary  then  mt-campaign start s18-boundary\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:36.600Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-boundary"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.79 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-boundary: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-boundary\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:37.398Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-crash.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-crash under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 a66526d3d4e95a1cde863119815d48927485f0e26460c41ba14dfbb35e21b06c\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-crash  then  mt-campaign start s18-crash\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:37.566Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-crash"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.78 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-crash: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-crash\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:38.228Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-overrun.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-overrun under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 a02f598300075695298fa6a1140594c9aee4b3c9bea9588ad3ffd621171f020d\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-overrun  then  mt-campaign start s18-overrun\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:38.387Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-overrun"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-overrun: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-overrun\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:39.036Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-cap-breach.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-cap-breach under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 7502b34d3373526533fe546ba0edf1beca86b636159ed7f6214414cafb733514\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-cap-breach  then  mt-campaign start s18-cap-breach\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:39.194Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-cap-breach"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-cap-breach: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-cap-breach\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:39.837Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-malformed.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-malformed under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 125d86f0fc3307b2ce649760be3f55cbd4f3f83eb236c55b1a23760a1d2fb0d4\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-malformed  then  mt-campaign start s18-malformed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:39.997Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-malformed"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-malformed: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-malformed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:40.660Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-missing.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-missing under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 e2fa9f29c35aa5949f06f1685ed6a948b9ac7d8b1fe417a6d6a26ec875da804a\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-missing  then  mt-campaign start s18-missing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:40.887Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-missing"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-missing: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-missing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:41.613Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-retry.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-retry under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 036a7bc4a6edf2a15b395a1bcd676816817f36f70a262506da567b305b300b2b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-retry  then  mt-campaign start s18-retry\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:41.773Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-retry"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-retry: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-retry\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:42.418Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-corrupt.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-corrupt under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 4304fd07424bc0ead157b007c3afd8d9a4133954b5d694cafa3ce7fa53e82508\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-corrupt  then  mt-campaign start s18-corrupt\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:42.578Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-corrupt"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.77 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     search: command executable             /usr/bin/python3.14\n  OK     search: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 0 warning(s)\ns18-corrupt: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-corrupt\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:48.714Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "reserve",
+   "s18-boundary",
+   "--job",
+   "one-more",
+   "--amount",
+   "requestedEvaluations=1"
+  ],
+  "exit": 3,
+  "stdout": "",
+  "stderr": "mt-campaign: budget refused: the ledger was closed by the terminal gate (38a07a36804fd594): no reservation for 'one-more'\n"
+ },
+ {
+  "t": "2026-12-16T18:12:48.786Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s18-overrun",
+   "--incident",
+   "overrun-9883aaf787ba40db",
+   "--note",
+   "acceptance: owner reviewed the overrun"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:12:48.853Z\", \"kind\": \"acknowledge\", \"id\": \"36a0307dcfbd3ed7\", \"incident\": \"overrun-9883aaf787ba40db\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed the overrun\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:48.884Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s18-overrun",
+   "--note",
+   "acceptance: incident acknowledged"
+  ],
+  "exit": 0,
+  "stdout": "s18-overrun: resumed from blocked; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:54.027Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s18-cap-breach",
+   "--incident",
+   "overrun-daa48a157b58da14",
+   "--note",
+   "acceptance: owner reviewed"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:12:54.093Z\", \"kind\": \"acknowledge\", \"id\": \"6fd56d7fd172087c\", \"incident\": \"overrun-daa48a157b58da14\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:54.114Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "acknowledge",
+   "s18-cap-breach",
+   "--incident",
+   "cap-requestedEvaluations-daa48a157b58da14",
+   "--note",
+   "acceptance: owner reviewed"
+  ],
+  "exit": 0,
+  "stdout": "{\"t\": \"2026-12-16T18:12:54.180Z\", \"kind\": \"acknowledge\", \"id\": \"79aa90b32dc940a1\", \"incident\": \"cap-requestedEvaluations-daa48a157b58da14\", \"by\": \"chad\", \"note\": \"acceptance: owner reviewed\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:54.212Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s18-cap-breach",
+   "--note",
+   "acceptance: acknowledged; the cap still binds"
+  ],
+  "exit": 0,
+  "stdout": "s18-cap-breach: resumed from blocked; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:55.841Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "check",
+   "s18-corrupt"
+  ],
+  "exit": 4,
+  "stdout": "{\"state\": \"corrupt\", \"detail\": \"/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26))\"}\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:55.923Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-contention.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-contention under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 72c80309a211a1a645d9159a28942c3bff8270344487b12d01e0e90f838a942e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: search, gate\nnext: mt-campaign preflight s18-contention  then  mt-campaign start s18-contention\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:56.309Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-stage-ok.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-stage-ok under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 3bd6dc406647a940fff3e845d73981c40b30c0c1795c6e03d1e22b8b82b2aeaf\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, next, gate\nnext: mt-campaign preflight s18-stage-ok  then  mt-campaign start s18-stage-ok\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:12:56.465Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-stage-ok"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     work: budget reservation               {'requestedEvaluations': 100}\n  OK     next: command executable               /usr/bin/python3.14\n  OK     next: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   next: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 1 warning(s)\ns18-stage-ok: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-stage-ok\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:01.612Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-stage-over.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-stage-over under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 c5312440c673dd282aa62e54f763daff79bb75877b4dc83b0e887d494844e739\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, next, gate\nnext: mt-campaign preflight s18-stage-over  then  mt-campaign start s18-stage-over\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:01.751Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-stage-over"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     work: budget reservation               {'requestedEvaluations': 100}\n  OK     next: command executable               /usr/bin/python3.14\n  OK     next: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   next: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 1 warning(s)\ns18-stage-over: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-stage-over\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:04.379Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-stage-bad.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-stage-bad under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 b3f1dc3ac6ab019cdbf6628382fee88a716e3427b9d60cf900fc57e2813c1c97\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, next, gate\nnext: mt-campaign preflight s18-stage-bad  then  mt-campaign start s18-stage-bad\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:04.497Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-stage-bad"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     work: budget reservation               {'requestedEvaluations': 100}\n  OK     next: command executable               /usr/bin/python3.14\n  OK     next: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   next: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 1 warning(s)\ns18-stage-bad: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-stage-bad\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:07.126Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/s18-stage-none.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s18-stage-none under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\n  manifest sha256 be219d46256c30ab1f41792e2193cb71da557bac2e933af893c539f78e5010fc\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c (e566dae3817bd59c)\n  stages: work, next, gate\nnext: mt-campaign preflight s18-stage-none  then  mt-campaign start s18-stage-none\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:07.259Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s18-stage-none"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root/.tools/e566dae3817bd59c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.76 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     work: budget reservation               {'requestedEvaluations': 100}\n  OK     next: command executable               /usr/bin/python3.14\n  OK     next: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   next: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T181234Z/s18/root\npreflight: 0 error(s), 1 warning(s)\ns18-stage-none: supervisor started; heartbeat seen\nwatch: mt-campaign status s18-stage-none\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T18:13:12.377Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s18",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s18.timer\n",
+  "stderr": ""
+ }
+]

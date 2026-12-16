@@ -1,0 +1,193 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s25a-fail",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1,
+  "watchdogRestarts": 5
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:05:20.685Z",
+  "class": "unknown",
+  "detail": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+  "stage": null
+ },
+ "safeStop": {
+  "attempt": 1,
+  "doneAt": "2026-12-16T18:05:25.681Z",
+  "graceUntil": "2026-12-16T18:05:26.675Z",
+  "invocationId": "03ddf9698bbe45029082ac95411c99fe",
+  "method": "safe-point",
+  "phase": "done",
+  "requestedAt": "2026-12-16T18:05:20.733Z",
+  "stage": "work",
+  "unit": "mtcacc-s25a-fail-work-a1",
+  "why": "supervisor crash loop: restart allowance exhausted"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 101157,
+      "lastCpu": 1797444266.6483896,
+      "lastLog": 1797444285.1346216,
+      "lastProgress": 1797444285.1346216,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444265.59
+      },
+      "nonmono": 0,
+      "peakMemory": 37732352,
+      "peakVramMiB": 0,
+      "progressOffset": 6141
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "400",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/a.json",
+      "--reserve",
+      "requestedEvaluations=1"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 39,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s25a-fail-work-a1.service",
+     "endedAt": "2026-12-16T18:05:25.681Z",
+     "exit": {
+      "childPid": 1592067,
+      "cpuUsageUsec": 779733,
+      "exitCode": 76,
+      "invocationId": "03ddf9698bbe45029082ac95411c99fe",
+      "launchId": "cfdfbe10e23a5712",
+      "memoryPeakBytes": 38215680,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T18:05:20.796Z"
+     },
+     "heapMiB": null,
+     "invocationId": "03ddf9698bbe45029082ac95411c99fe",
+     "lastProgressAt": "2026-12-16T18:04:47.192Z",
+     "launchAt": "2026-12-16T18:04:25.590Z",
+     "launchId": "cfdfbe10e23a5712",
+     "mainPid": "1592065",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "safe-stopped",
+      "code": 76,
+      "detail": "an unsupervised worker was brought to a safe stop after its supervisor could not be restarted",
+      "result": "exit-code",
+      "safeStop": "safe-point",
+      "signal": null,
+      "signature": "a18e0930f10866ac",
+      "why": "stopped at a safe point: supervisor crash loop: restart allowance exhausted"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0038",
+      "done": 39,
+      "total": 400,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T18:04:25.590Z",
+     "state": "ended",
+     "stopReason": "safe-stop",
+     "stopRequestedAt": "2026-12-16T18:05:20.733Z",
+     "unit": "mtcacc-s25a-fail-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "safe-stopped: stopped at a safe point: supervisor crash loop: restart allowance exhausted",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T18:04:25.429Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T18:05:20.685Z",
+ "stateReason": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+ "supervisor": {
+  "invocationId": "484fe5b969c74a3e9b0953cd49fc22f4",
+  "pid": 1592058,
+  "startedAt": "2026-12-16T18:04:25.537Z",
+  "unit": "mtcacc-s25a-fail-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:04:25.463Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "484fe5b969c74a3e9b0953cd49fc22f4",
+  "reason": "start",
+  "unit": "mtcacc-s25a-fail-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:05:25.681Z",
+ "watchdog": {
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T18:04:50.673Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25a-fail-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:04:50.728Z",
+    "id": "r1797444290673-3ddf78",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25a-fail-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 4 s"
+   },
+   {
+    "at": "2026-12-16T18:04:56.676Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25a-fail-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:04:56.731Z",
+    "id": "r1797444296676-ab14de",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25a-fail-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 10 s"
+   },
+   {
+    "at": "2026-12-16T18:05:02.677Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25a-fail-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:05:02.716Z",
+    "id": "r1797444302677-e5dd67",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25a-fail-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 16 s"
+   },
+   {
+    "at": "2026-12-16T18:05:08.676Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25a-fail-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:05:08.715Z",
+    "id": "r1797444308676-0a56c1",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25a-fail-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 22 s"
+   },
+   {
+    "at": "2026-12-16T18:05:14.676Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25a-fail-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-16T18:05:14.715Z",
+    "id": "r1797444314676-9aa972",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25a-fail-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 28 s"
+   }
+  ]
+ },
+ "withoutWatchdog": false
+}

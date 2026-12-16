@@ -1,0 +1,138 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-spin",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T18:12:46.340Z",
+  "class": "stall",
+  "detail": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 5149604,
+      "lastCpu": 1797444763.1732838,
+      "lastLog": 1797444759.0839539,
+      "lastProgress": 1797444759.0839539,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797444759.08399,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797444756.901
+      },
+      "nonmono": 0,
+      "peakMemory": 34209792,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/ops01b/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-spin.json",
+      "--fail",
+      "1:2:spin"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-spin-work-a1.service",
+     "endedAt": "2026-12-16T18:12:46.276Z",
+     "exit": {
+      "childPid": 1596677,
+      "cpuUsageUsec": 7247785,
+      "exitCode": null,
+      "invocationId": "34b4a723874649af867a8fd8dd6798da",
+      "launchId": "908d394ac804d0d5",
+      "memoryPeakBytes": 34209792,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T18:12:45.271Z"
+     },
+     "heapMiB": null,
+     "invocationId": "34b4a723874649af867a8fd8dd6798da",
+     "lastProgressAt": "2026-12-16T18:12:39.084Z",
+     "launchAt": "2026-12-16T18:12:36.901Z",
+     "launchId": "908d394ac804d0d5",
+     "mainPid": "1596610",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "stall",
+      "code": null,
+      "detail": "no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor",
+      "peakMemoryBytes": 34209792,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T18:12:36.901Z",
+     "state": "ended",
+     "stopReason": "no-progress",
+     "stopRequestedAt": "2026-12-16T18:12:45.240Z",
+     "unit": "mtcacc-s22-spin-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T18:12:36.586Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T18:12:46.417Z",
+ "stateReason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+ "supervisor": {
+  "invocationId": "7628ec48523b4a33864df46e5a700d2c",
+  "pid": 1596453,
+  "startedAt": "2026-12-16T18:12:36.741Z",
+  "unit": "mtcacc-s22-spin-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T18:12:36.654Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "7628ec48523b4a33864df46e5a700d2c",
+  "reason": "start",
+  "unit": "mtcacc-s22-spin-supervisor"
+ },
+ "updatedAt": "2026-12-16T18:12:46.417Z",
+ "withoutWatchdog": false
+}

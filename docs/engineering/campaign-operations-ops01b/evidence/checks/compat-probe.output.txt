@@ -1,0 +1,19 @@
+# 2.1.0 manifests (OPS01B acceptance run 20261216T181234Z) under the 2.0.0 snapshot efc24c83 (rollback direction)
+REFUSED s11-too-big.manifest.json [] ['ManifestError: invalid campaign manifest:\n  - stages[0].resources.memoryMax above the work slice MemoryMax']
+/home/chad/.local/state/margin-trading/campaigns/.tools/efc24c8304ad1f1d: 98 accepted, 1 refused
+exit 0
+
+# 2.0.0 manifests (OPS01A official run, engineering/campaign-operations-hardening) under the 2.1.0 candidate e566dae3 (upgrade direction)
+tools/campaign: 28 accepted, 0 refused
+exit 0
+
+# 2.1.0 manifests under the 2.1.0 candidate e566dae3 (control: same verdicts as the 2.0.0 snapshot; s11-too-big is s11's deliberately oversized manifest)
+REFUSED s11-too-big.manifest.json [] ['ManifestError: invalid campaign manifest:\n  - stages[0].resources.memoryMax above the work slice MemoryMax']
+REFUSED s28a-bad-peak.manifest.json [] ['ManifestError: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number ≥ 0 (GiB; never negative, NaN, Infinity, a boolean or null)']
+tools/campaign: 97 accepted, 2 refused
+exit 0
+
+# a 2.1.0 manifest that sets monitor.launchGraceSeconds/launchQueryFailSeconds (derived from s26a-query), under 2.0.0 and 2.1.0
+/home/chad/.local/state/margin-trading/campaigns/.tools/efc24c8304ad1f1d: 1 accepted, 0 refused
+tools/campaign: 1 accepted, 0 refused
+exit 0
