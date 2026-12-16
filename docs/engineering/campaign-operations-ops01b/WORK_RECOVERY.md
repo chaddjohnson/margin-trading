@@ -1,10 +1,10 @@
-# OPS01B — campaign operations defect closure — WORK_RECOVERY (INCOMPLETE)
+# OPS01B — campaign operations defect closure — WORK_RECOVERY (COMPLETE — stopped at Gate OPS01B)
 
-**Updated:** 2026-12-16T18:30:33Z (UTC, from `date -u`)
-**Stage:** S7 complete — watchdog deployed (snapshot e566dae3817bd59c, 3 passes 18:27:40Z/18:28:41Z/18:29:42Z, VERIFY §10); S8 handoff next
+**Updated:** 2026-12-16T18:32:15Z (UTC, from `date -u`)
+**Stage:** COMPLETE — S8 done: handoff ZIP `bundle/campaign-operations-ops01b-handoff.zip` (2,983,826 B, sha256 `f6e60432c274ff6a13db6a9c8ca54ac182dd1ac339fcb325e3d272baf66157c7`, built from bcdbd1ae, verified on fresh extraction, pushed blob identical) **attached in the conversation** 2026-12-16T18:31:58Z (`bundle/DELIVERY.md`). Stopped at **Gate OPS01B**.
 **Authority:** `brief/OPS01B_BRIEF.md` sha256 `bed1761a9cafbb31156c1f195e8d8b68cb7a8591e9b7d2454256bcf895b181ed` (309 lines, ends "End of OPS01B. Stop at Gate OPS01B for owner review.")
 **Running work:** none. Production watchdog: snapshot `e566dae3817bd59c` (OPS01B), timer enabled/active, no campaigns; OPS01A snapshot `efc24c8304ad1f1d` kept for rollback.
-**Next command:** commit + push the task branch (source commit S), then `python3 -I -B docs/engineering/campaign-operations-ops01b/bundle/build_handoff.py --repo . --commit S --base 12cc9711d4c4d151b91525c0af3c2db330252920 --out docs/engineering/campaign-operations-ops01b/bundle/campaign-operations-ops01b-handoff.zip`; verify on fresh extraction (verify_zip, sha256sum -c, 115 tests, tool digest); commit ZIP + DELIVERY.md (ready, not attached); push; verify pushed blob; copy to the owner checkout `.cache/handoff/`; attach with SendUserFile; record attached.
+**Next command:** none. Gate OPS01B (owner review, `NEXT.md`). Never start SD05 or A05A without their own briefs. After this commit is pushed, the worktree `~/.local/share/margin-trading-worktrees/ops01b` and `~/.cache/ops01b-baseline/` are removed (reported in the final summary).
 **Gate:** stop at Gate OPS01B. Never start SD05 or A05A.
 
 ## Environment
@@ -24,7 +24,7 @@
 | S5 verification (unit, 25 scenarios, new scenarios, example, static, policy, compat, seals) | complete | VERIFY.md §1–§7; evidence/README.md (labels); research-side seal checks run at S6 after the research merge |
 | S6 commit/push branch; integrate main; merge into research branch | complete | main b0129ece (25 files, tree b11a7e0a, extraction 115 OK, digest e566dae3); task branch merge 5479ebcc (tree unchanged); research merge 22a6e687 (= dry run 5fc13560) + 8ec0c924; seal/checksum/SD04/compat checks identical before and after (evidence/research-integration/) |
 | S7 watchdog deployment (3 passes) | complete | evidence/deploy/; units diff only ExecStart path; snapshots verified (2ea226df, efc24c83, e566dae3); one timer |
-| S8 handoff ZIP, attach, DELIVERY.md, cleanup | not started | — |
+| S8 handoff ZIP, attach, DELIVERY.md, cleanup | complete | ZIP f6e60432… (2,983,826 B); attached 18:31:58Z; DELIVERY.md; cleanup after the final push |
 
 ## Guards
 - Do not rerun the baseline probe reproduction (sealed in evidence/repro).
