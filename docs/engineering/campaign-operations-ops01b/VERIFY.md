@@ -89,3 +89,105 @@ retry and the ledger close; its root removed; 0 `mtcex*` units before and after 
   `mtcex*` units were started or stopped by the tests; the production watchdog and root were untouched by testing.
 - **Not run:** the full `npm test` and Strategy Lab e2e (no TypeScript change; parts read market data); a real reboot;
   phone delivery.
+
+## 8. `main` integration
+
+The commit is `b0129ece3ac4b571727b0e49f8f76ebbe058317e`, parent `12cc9711` (a fast-forward push; `git ls-remote origin
+main` → `b0129ece…`). It was built with a temporary index from the task branch at `f1abf51a`: tree `b11a7e0a…`, exactly
+25 files.
+
+- **Contains:** `tools/campaign/**` (15 modified, 3 added: `campaignops/faults.py`, `fixtures/make_handoff.py`,
+  `tests/test_ops01b.py`; none removed); `docs/research/CAMPAIGN_OPERATIONS.md` (2.1.0), `docs/research/ROADMAP.md`,
+  `CLAUDE.md` (policy version in the campaign heading); `docs/engineering/campaign-operations-ops01b/{README, PLAN,
+  ACCEPTANCE_MATRIX, AMENDMENTS, ROLLBACK}.md` and `brief/OPS01B_BRIEF.md`.
+- **Leaves out:** evidence, `VERIFY`, `REPORT`, `NEXT`, `DELIVERY`, `WORK_RECOVERY` and the ZIP.
+- **Checks:** an extraction of the tree has tool digest `e566dae3…` and passes the 115 unit tests (with the documents
+  the discoverability test reads); every earlier handoff ZIP on `main` (OPS01's `53e02ffd…` and eight others) is
+  byte-identical to `12cc9711`; outside `tools/campaign/` and the OPS01B directory only `CLAUDE.md`,
+  `CAMPAIGN_OPERATIONS.md` and `ROADMAP.md` changed.
+- `main` was merged back into the task branch (`5479ebcc`; the tree is unchanged by that merge).
+
+## 9. Research branch integration
+
+**Preconditions** (owner's checkout, `research/multi-security-d1-pool` at `d7cf580c` = `origin`): no tracked change (the
+untracked directories were left untouched); no campaign on the production root; no MSD1 process (the only long-running
+Node process is Strategy Lab, served from its release checkout); merge base `12cc9711`; no file changed on both sides;
+`git merge-tree --write-tree` clean (tree `5fc13560…`).
+
+**Actions:** `git merge --no-ff origin/main` → `22a6e687…`, tree equal to the dry run; no file under `research/`,
+`src/`, `config/`, `package*.json` or `tsconfig.json` changed by it. Then only the study's living `ROADMAP.md` and
+`RESEARCH_RECOVERY.md` were edited → `8ec0c924658756c63b9d0b29700ea1ce88de93fe`, pushed; `git ls-remote` gives the same
+id.
+
+**Checks** (`evidence/research-integration/`; all read-only):
+
+| Check | Before the merge (`d7cf580c`) | After the merge (`22a6e687`) | After the edits |
+|---|---|---|---|
+| `seal-protect.ts --check` | protected 1,673; restored 0; content differs 0; earlier-seal-only 0; absent 11; untracked-or-modified 43 | identical (same listed files) | identical |
+| `security-discovery04/CHECKSUMS.sha256` (run from its directory) | — | 5,616/5,616 OK | — |
+| study `CHECKSUMS.sha256` (from the repository root) | — | 1,253/1,253 OK | 1,253/1,253 OK |
+| SD04 code digest (`digest_check.ts`, `GPU_POLICY_PURPOSE=diagnostic`) | — | `c7cb2a5c…` = AM4 freeze = A3, `ok: true` | — |
+| GPU compat digest | `21bd4272…` | `21bd4272…` | — |
+| campaign tool digest in the checkout | `efc24c83…` | `e566dae3…` | — |
+
+- The 11 absent sealed files and the 43 untracked-or-modified entries are pre-existing (git-ignored `.cache` files; no
+  tracked deletion) and identical before and after.
+- `security-discovery04/continuation-am4/CHECKSUMS.sha256` is the point-in-time record of the AM4 stop (2026-12-12):
+  53/66 OK; the same 13 lines (the living `ROADMAP.md` and append-only ledgers that grew when the campaign resumed on
+  2026-12-13) already fail at `d7cf580c` — unchanged by OPS01B (`am4-point-in-time-checksums.output.txt`).
+- `CHECKSUMS.external.sha256` lists market-data files and was not read.
+- A first SD04 checksum run from the repository root failed on relative paths (a command error, not a finding); its output
+  is kept as `sd04-checksums.wrong-cwd.output.txt`.
+
+## 10. Production watchdog deployment
+
+Evidence: `evidence/deploy/`.
+
+**Preconditions (checked at 18:27:08Z):** `campaign.py status`: no campaigns on the production root (`status-before.txt`);
+exactly one `mt-campaign-watchdog.timer` and no `mtcacc*`/`mtcex*` unit (`units-list-before.txt`); installed snapshot
+`efc24c8304ad1f1d` with its last pass 28 s earlier (`watchdog-status-before.txt`); no unresolved worker and no pending
+cleanup (the acceptance and example runs had ended with no unit left); the source tree (the owner's checkout at
+`8ec0c924`) had tool digest `e566dae3…`; no `MT_CAMPAIGN_TEST_FAULTS` in the environment.
+
+**Action** (18:27:15.8Z–18:27:16.1Z), with the PATH already recorded in the unit:
+
+```bash
+env PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin /usr/bin/python3 -I -B tools/campaign/campaign.py install-watchdog
+```
+
+It added the read-only snapshot `.tools/e566dae3817bd59c` and rewrote only the tool's own two unit files, then ran
+`daemon-reload` and `enable --now` on the timer (`install-watchdog.output.txt`). No reboot, logout, user-manager restart
+or other service was touched.
+
+**Results:**
+- **Unit files** (`units-before/`, `units-after/`, `units.diff.txt`): the service differs only in the `ExecStart`
+  snapshot path (`efc24c8304ad1f1d` → `e566dae3817bd59c`); the timer is byte-identical; neither contains a test-fault
+  variable.
+- **Snapshots** (`snapshot-verify.txt`): `2ea226df…` (OPS01), `efc24c83…` (OPS01A) and `e566dae3…` (OPS01B) each verify
+  against their digests, every file mode 0444. Both earlier releases are kept for rollback (`ROLLBACK.md` §1).
+- **Timer:** `enabled`, `active`; exactly one `mt-campaign-watchdog.timer` (`units-list-after.txt`): no duplicate
+  watchdog.
+- **Three successive normal-interval passes from the replacement** (`journal-after.txt`, `watchdog-log-tail-after.txt`,
+  `watchdog-json-after.json`): started at 18:27:40.60Z, 18:28:41.60Z and 18:29:42.60Z (61 s apart), each `Finished` in
+  about 0.1 s with no error; `watchdog.json` passes 1474 → 1477. `systemctl show` after the third pass: `ExecStart` names
+  `.tools/e566dae3817bd59c`, `Result=success`, `ExecMainStatus=0` (`systemctl-show-after.txt`). `watchdog-status` and
+  `status` afterwards: last pass 20 s ago, no campaigns.
+- **Cosmetic, unchanged since OPS01:** the journal warns `Invalid URL, ignoring: file:docs/research/CAMPAIGN_OPERATIONS.md`
+  for the `Documentation=` line; it has no effect.
+- **Rollback:** `ROLLBACK.md` §1 (reinstall from `.tools/efc24c8304ad1f1d`; only when no campaign is active).
+
+## 11. Clean shutdown
+
+- After every harness run and the example: no `mtcacc*` or `mtcex*` unit (matrix `unitsLeftAfterRun: []`;
+  `units-list-after.txt`).
+- The recorded run's temporary root was removed by the harness; the three kept development roots were removed after
+  their evidence was copied (`~/.cache/mt-campaign-acceptance/` is empty); the example removed its root.
+- The OPS01A baseline export (`~/.cache/ops01b-baseline/`) and this assignment's worktree are removed at the end
+  (`WORK_RECOVERY.md`).
+
+## 12. Campaign policy for this assignment
+
+OPS01B ran no detached work: every command, including the 3.5-minute acceptance run and the watchdog-pass wait, was
+started from the session and watched to its exit in the same session (the policy's opt-out for short interactive work,
+as in OPS01A). No production campaign was created; the candidate was never its own monitor (the tests used their own
+transient watchdog on disposable units while the OPS01A production watchdog stayed in service until the deployment).
