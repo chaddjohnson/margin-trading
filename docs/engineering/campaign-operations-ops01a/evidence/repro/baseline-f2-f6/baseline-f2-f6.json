@@ -1,0 +1,67 @@
+{
+ "schema": "mt-campaign-ops01a-baseline-repro/1",
+ "runId": "baseline-f2f6-20261216T090711Z",
+ "toolDigest": "2ea226df9112d42256970f0713762b344ec64765ac5d044f3843a1eac329b20d",
+ "unitsLeft": [],
+ "scenarios": [
+  {
+   "id": "b-f2",
+   "title": "baseline F2: continuation from an unverified checkpoint",
+   "briefItem": "OPS01A \u00a72 baseline reproduction",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:07:11Z",
+   "endedAt": "2026-12-16T09:07:34.413Z",
+   "durationSeconds": 22.9,
+   "campaigns": [
+    "b-f2-corrupt-hash"
+   ],
+   "checks": [
+    {
+     "check": "DEFECT F2: the continuation was launched without any checkpoint verification",
+     "ok": true,
+     "detail": "[False, True]"
+    },
+    {
+     "check": "DEFECT F2: the campaign reached its gate with an output built on the corrupted checkpoint",
+     "ok": true,
+     "detail": "state complete; digest 16b927f72d7de2ba6125890dd255b87d5b7965ce279eb56eb52c4fd8bca2853b vs reference 92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0"
+    }
+   ],
+   "notes": [
+    "harness altered /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root/b-f2-corrupt-hash/stages/work/checkpoint/job-0001.json: hash 88b4b38429c3\u2026 \u2192 ffff\u2026 while attempt 2 was in its 15 s backoff"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "b-f6",
+   "title": "baseline F6: no runtime disk stop",
+   "briefItem": "OPS01A \u00a72 baseline reproduction",
+   "result": "PASS",
+   "startedAt": "2026-12-16T09:07:34Z",
+   "endedAt": "2026-12-16T09:07:58.263Z",
+   "durationSeconds": 23.8,
+   "campaigns": [
+    "b-f6-runtime"
+   ],
+   "checks": [
+    {
+     "check": "DEFECT F6: after disk-stop was recorded, the running stage kept launching jobs to its end (no safe stop)",
+     "ok": true,
+     "detail": "outcome {'action': 'complete', 'class': 'success', 'code': 0, 'detail': 'exit 0 \u2192 declared class success', 'peakMemoryBytes': 27594752, 'peakVramMiB': 0, 'progressMark': '20/job-0019', 'result': 'success', 'signal': None, 'signature': 'bfab46c5b4499cdf'}; jobs done 20; disk-stop at 2026-12-16T09:07:40.419Z"
+    },
+    {
+     "check": "baseline then refused the next stage at its boundary (the existing admission check)",
+     "ok": true,
+     "detail": "resource: free disk at or under the hard reserve (217.78 GiB at 2026-12-16T09:07:55.837Z): no further stage is started (STORAGE_POLICY \u00a74)"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "availableAtStartBytes": 233938993152,
+    "disposableReserveGiB": 217.84141540527344,
+    "availableAfterFillBytes": 233838247936,
+    "secondsFromFillToDiskStop": 0.7
+   }
+  }
+ ]
+}

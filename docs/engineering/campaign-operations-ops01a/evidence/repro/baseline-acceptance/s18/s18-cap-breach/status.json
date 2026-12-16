@@ -1,0 +1,182 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-cap-breach",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:24.519Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 383367,
+      "lastCpu": 1797412089.4223466,
+      "lastLog": 1797412089.2973704,
+      "lastProgress": 1797412089.4222636,
+      "peakMemory": 43364352,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-cap-breach.json",
+      "--fail",
+      "1:2:overrun=40"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-cap-breach-search-a1.service",
+     "endedAt": "2026-12-16T09:08:10.547Z",
+     "exit": {
+      "childPid": 1193535,
+      "cpuUsageUsec": 491227,
+      "exitCode": 3,
+      "memoryPeakBytes": 43364352,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:09.787Z"
+     },
+     "heapMiB": null,
+     "invocationId": "0225d8ed5c194e6786caf929f17283c6",
+     "lastProgressAt": "2026-12-16T09:08:10.529Z",
+     "mainPid": "1193526",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget",
+      "peakMemoryBytes": 43364352,
+      "peakVramMiB": 0,
+      "progressMark": "3/2",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "2",
+      "done": 3,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:08:08.314Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-cap-breach-search-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-cap-breach.json",
+      "--fail",
+      "1:2:overrun=40"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-cap-breach-search-a2.service",
+     "endedAt": "2026-12-16T09:08:24.484Z",
+     "exit": {
+      "childPid": 1194382,
+      "cpuUsageUsec": 116540,
+      "exitCode": 3,
+      "memoryPeakBytes": 42577920,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:23.568Z"
+     },
+     "heapMiB": null,
+     "invocationId": "9a96a14810c6459296eb019271ed50c5",
+     "mainPid": "1194380",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget",
+      "peakMemoryBytes": 42577920,
+      "peakVramMiB": null,
+      "progressMark": "3/2",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:08:23.421Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-cap-breach-search-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "previousReasons": [
+    "budget: budget: never retried automatically (exit 3 → declared class budget)"
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:08.104Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T09:08:24.533Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget)",
+ "supervisor": {
+  "invocationId": "838b2d68274b4427aec8187952fafb85",
+  "pid": 1194371,
+  "startedAt": "2026-12-16T09:08:23.356Z",
+  "unit": "mtcacc-s18-cap-breach-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:24.533Z",
+ "withoutWatchdog": false
+}

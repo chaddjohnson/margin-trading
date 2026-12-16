@@ -1,0 +1,13 @@
+job adapter: attempt 2, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:21.343Z", "kind": "settle", "id": "be5a84233053bc63", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 1 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:21.775Z", "kind": "settle", "id": "3b5ce4b71446d3fc", "job": "search-1-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 2 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:22.206Z", "kind": "settle", "id": "8de537afb8446e9c", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job gate try 1: exit 0, reported 30, settled {"t": "2026-12-16T09:08:22.640Z", "kind": "settle", "id": "c577266d941d04e4", "job": "search-gate-t1", "outcome": "complete", "actual": {"requestedEvaluations": 30}, "charged": {"requestedEvaluations": 30}, "chargedReservedFor": []}
+Traceback (most recent call last):
+  File "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py", line 158, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py", line 151, in main
+    with open(a.output, 'w') as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'out/s18-overrun.json'

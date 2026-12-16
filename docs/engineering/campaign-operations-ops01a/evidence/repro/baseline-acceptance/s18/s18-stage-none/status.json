@@ -1,0 +1,188 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-none",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:08:43.783Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "next": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--output",
+      "out/s18-stage-none-n.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-none-next-a1.service",
+     "endedAt": "2026-12-16T09:08:42.712Z",
+     "exit": {
+      "childPid": 1194895,
+      "cpuUsageUsec": 73760,
+      "exitCode": 0,
+      "memoryPeakBytes": 27353088,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:42.286Z"
+     },
+     "heapMiB": null,
+     "invocationId": "57f1cdd744754060a57207b05ab18fea",
+     "lastProgressAt": "2026-12-16T09:08:42.702Z",
+     "mainPid": "1194893",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 27353088,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:08:41.669Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-none-next-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:08:42.747Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-none.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-none-work-a1.service",
+     "endedAt": "2026-12-16T09:08:40.596Z",
+     "exit": {
+      "childPid": 1194832,
+      "cpuUsageUsec": 77343,
+      "exitCode": 0,
+      "memoryPeakBytes": 27308032,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:40.031Z"
+     },
+     "heapMiB": null,
+     "invocationId": "490041ea72884ddebe341b835c14d20c",
+     "lastProgressAt": "2026-12-16T09:08:40.582Z",
+     "mainPid": "1194830",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 27308032,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "d08b0bf69e505eb0",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T09:08:39.511Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-none-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:08:40.631Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:39.372Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:08:43.807Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "7c7d567e208d4977baa62aa18b168a13",
+  "pid": 1194820,
+  "startedAt": "2026-12-16T09:08:39.454Z",
+  "unit": "mtcacc-s18-stage-none-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:08:43.783Z",
+  "budget": {
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 100
+   },
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 900
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 100
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:08:43.807Z",
+ "withoutWatchdog": false
+}

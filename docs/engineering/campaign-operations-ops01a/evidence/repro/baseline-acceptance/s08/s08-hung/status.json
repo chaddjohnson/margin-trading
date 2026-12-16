@@ -1,0 +1,124 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-hung",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:08:38.542Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 72707,
+      "lastCpu": 1797412087.2362335,
+      "lastLog": 1797412115.3735528,
+      "lastProgress": 1797412115.3735528,
+      "peakMemory": 27320320,
+      "peakVramMiB": 0,
+      "progressOffset": 4881
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-hung-work-a1.service",
+     "endedAt": "2026-12-16T09:08:37.461Z",
+     "exit": {
+      "childPid": 1193286,
+      "cpuUsageUsec": 187909,
+      "exitCode": 0,
+      "memoryPeakBytes": 27320320,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:36.538Z"
+     },
+     "heapMiB": null,
+     "invocationId": "5174eb2dd6c1411889c427db87852a25",
+     "lastProgressAt": "2026-12-16T09:08:37.444Z",
+     "mainPid": "1193263",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 27320320,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:08:06.124Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-hung-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:08:37.499Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:05.904Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:08:38.578Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "b45d5475aed2493aba502de8a4325d24",
+  "pid": 1194470,
+  "startedAt": "2026-12-16T09:08:26.041Z",
+  "unit": "mtcacc-s08-hung-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:08:38.542Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:08:38.578Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T09:08:25.931Z",
+   "why": "hung supervisor"
+  },
+  "restarts": [
+   "2026-12-16T09:08:25.931Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

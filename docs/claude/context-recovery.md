@@ -154,6 +154,11 @@ Leave a final checkpoint whose top screen says **COMPLETE** or **INCOMPLETE**, l
 hashes) and names the follow-up gate (what needs the user's approval next). Keep research notes and narrative clearly
 separate from immutable, sealed results.
 
+Every handoff — final, partial or blocked — is one verified ZIP attached in the conversation as a directly downloadable
+file ([CAMPAIGN_OPERATIONS.md](../research/CAMPAIGN_OPERATIONS.md) §16). The checkpoint records its path, size and
+SHA-256, and whether it is only **ready** or already **attached in the conversation**; after a recovery, a ZIP that is
+ready but not yet attached is attached before anything else is reported.
+
 ### 2.9 Exercising the procedure
 
 The procedure can be tested without touching research results: snapshot the checkpoint, have a fresh context (a new

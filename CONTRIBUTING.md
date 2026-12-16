@@ -34,6 +34,8 @@ The TypeScript/CPU engine is the **authoritative reference** and Strategy Lab's 
   a supervised campaign: [docs/research/CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md), tool
   [`tools/campaign/`](tools/campaign/README.md). Changes to the tool keep its unit tests and the acceptance runner
   (`tools/campaign/acceptance/run_acceptance.py`) passing.
+- Every assignment hands off one verified ZIP attached in the conversation (final, partial or blocked):
+  [CAMPAIGN_OPERATIONS.md](docs/research/CAMPAIGN_OPERATIONS.md) §16. Task ZIPs stay on their task branch.
 
 ## Frozen research
 

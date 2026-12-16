@@ -1,0 +1,112 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-repeat",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:47.748Z",
+  "class": "timeout",
+  "detail": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 69846,
+      "lastCpu": 1797412088.6753337,
+      "lastLog": 1797412125.65227,
+      "lastProgress": 1797412125.65227,
+      "peakMemory": 27295744,
+      "peakVramMiB": 0,
+      "progressOffset": 8114
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-repeat.json",
+      "--fail",
+      "1:2:repeat"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-repeat-work-a1.service",
+     "endedAt": "2026-12-16T09:08:47.714Z",
+     "exit": {
+      "childPid": 1193454,
+      "cpuUsageUsec": 78540,
+      "exitCode": null,
+      "memoryPeakBytes": 27299840,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T09:08:47.600Z"
+     },
+     "heapMiB": null,
+     "invocationId": "551d1d9af0254d119b73b74c258ec77e",
+     "lastProgressAt": "2026-12-16T09:08:47.702Z",
+     "mainPid": "1193451",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "timeout",
+      "code": null,
+      "detail": "the stage exceeded its hard maximum duration (RuntimeMaxSec)",
+      "peakMemoryBytes": 27299840,
+      "peakVramMiB": 0,
+      "progressMark": "2/None",
+      "result": "timeout",
+      "signal": 15,
+      "signature": "14457535b9ea9176",
+      "why": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "done": 2,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T09:08:07.576Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-repeat-work-a1",
+     "unitResult": "timeout"
+    }
+   ],
+   "reason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:07.386Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:47.763Z",
+ "stateReason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+ "supervisor": {
+  "invocationId": "0bfa3b4b518148619110f0eb10e3cba8",
+  "pid": 1193426,
+  "startedAt": "2026-12-16T09:08:07.481Z",
+  "unit": "mtcacc-s22-repeat-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:47.763Z",
+ "withoutWatchdog": false
+}

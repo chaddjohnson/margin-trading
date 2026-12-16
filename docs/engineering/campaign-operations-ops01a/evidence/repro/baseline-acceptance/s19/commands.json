@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T09:08:03.661Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s19.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:05.726Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/s19-no-first-heartbeat.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s19-no-first-heartbeat under /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/root\n  manifest sha256 800626482901c507cc888fa8ebdcf1a48e3a947d0ec53c6043523b6372fba756\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: work, gate\nnext: mt-campaign preflight s19-no-first-heartbeat  then  mt-campaign start s19-no-first-heartbeat\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:05.846Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s19-no-first-heartbeat"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s19/root\npreflight: 0 error(s), 1 warning(s)\ns19-no-first-heartbeat: supervisor started; heartbeat seen\nwatch: mt-campaign status s19-no-first-heartbeat\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:51.509Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s19",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s19.timer\n",
+  "stderr": ""
+ }
+]

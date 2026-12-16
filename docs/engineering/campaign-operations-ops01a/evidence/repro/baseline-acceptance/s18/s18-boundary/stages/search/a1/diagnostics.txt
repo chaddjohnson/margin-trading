@@ -1,0 +1,19 @@
+class: unknown
+detail: exit 1 has no declared class: escalated, never retried blindly
+action: failed
+why: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)
+--- log tail ---
+job adapter: attempt 1, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:06.659Z", "kind": "settle", "id": "ae5c35fd003c78f3", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 1 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:07.095Z", "kind": "settle", "id": "f056cbad6335fa35", "job": "search-1-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 2 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:07.528Z", "kind": "settle", "id": "66d9790c26c5cde8", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job gate try 1: exit 0, reported 30, settled {"t": "2026-12-16T09:08:07.962Z", "kind": "settle", "id": "2d8b939b37dc45c2", "job": "search-gate-t1", "outcome": "complete", "actual": {"requestedEvaluations": 30}, "charged": {"requestedEvaluations": 30}, "chargedReservedFor": []}
+Traceback (most recent call last):
+  File "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py", line 158, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py", line 151, in main
+    with open(a.output, 'w') as f:
+         ~~~~^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'out/s18-boundary.json'
+

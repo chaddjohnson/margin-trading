@@ -1,0 +1,118 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-missing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:11.983Z",
+  "class": "unknown",
+  "detail": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 394444,
+      "lastCpu": 1797412090.8450634,
+      "lastLog": 1797412090.7163768,
+      "lastProgress": 1797412090.8449824,
+      "peakMemory": 43024384,
+      "peakVramMiB": 0,
+      "progressOffset": 220
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-missing.json",
+      "--fail",
+      "1:0:missing"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-missing-search-a1.service",
+     "endedAt": "2026-12-16T09:08:11.918Z",
+     "exit": {
+      "childPid": 1193702,
+      "cpuUsageUsec": 599369,
+      "exitCode": 1,
+      "memoryPeakBytes": 43249664,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:11.624Z"
+     },
+     "heapMiB": null,
+     "invocationId": "d2e2048fec4a4e48bb99b5b5dc5d44d0",
+     "lastProgressAt": "2026-12-16T09:08:11.900Z",
+     "mainPid": "1193695",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "unknown",
+      "code": 1,
+      "detail": "exit 1 has no declared class: escalated, never retried blindly",
+      "peakMemoryBytes": 43249664,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "c44540de5f01c41a",
+      "why": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:08:09.740Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-missing-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:09.564Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:12.012Z",
+ "stateReason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+ "supervisor": {
+  "invocationId": "95a1260abed14204a60f06a41d49c5ee",
+  "pid": 1193667,
+  "startedAt": "2026-12-16T09:08:09.652Z",
+  "unit": "mtcacc-s18-missing-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:12.012Z",
+ "withoutWatchdog": false
+}

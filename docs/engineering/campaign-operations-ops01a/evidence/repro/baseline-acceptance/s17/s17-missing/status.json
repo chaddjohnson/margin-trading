@@ -1,0 +1,181 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-missing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:13.785Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 78189,
+      "lastCpu": 1797412089.4163582,
+      "lastLog": 1797412089.2723618,
+      "lastProgress": 1797412089.4162786,
+      "peakMemory": 28082176,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-missing.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-missing"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-missing-work-a1.service",
+     "endedAt": "2026-12-16T09:08:10.485Z",
+     "exit": {
+      "childPid": 1193534,
+      "cpuUsageUsec": 83204,
+      "exitCode": null,
+      "memoryPeakBytes": 28082176,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:08:09.700Z"
+     },
+     "heapMiB": null,
+     "invocationId": "bd9914294cec4dd1b0d616667d15ab75",
+     "lastProgressAt": "2026-12-16T09:08:10.468Z",
+     "mainPid": "1193524",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 28082176,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:08:08.315Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-missing-work-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-missing.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-missing"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-missing-work-a2.service",
+     "endedAt": "2026-12-16T09:08:13.747Z",
+     "exit": {
+      "childPid": 1194020,
+      "cpuUsageUsec": 73533,
+      "exitCode": 70,
+      "memoryPeakBytes": 27566080,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:12.741Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2d86df1fb29842a594a8f0d6ea01bdad",
+     "mainPid": "1194018",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 27566080,
+      "peakVramMiB": null,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:08:12.647Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-missing-work-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T09:08:12.549Z",
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:08.100Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:13.805Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "5441a50807b24b4e8d60da82c6845f22",
+  "pid": 1193492,
+  "startedAt": "2026-12-16T09:08:08.212Z",
+  "unit": "mtcacc-s17-missing-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:13.805Z",
+ "withoutWatchdog": false
+}

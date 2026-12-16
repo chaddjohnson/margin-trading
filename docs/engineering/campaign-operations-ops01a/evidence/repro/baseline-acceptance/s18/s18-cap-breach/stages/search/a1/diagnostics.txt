@@ -1,0 +1,11 @@
+class: budget
+detail: exit 3 → declared class budget
+action: blocked
+why: budget: never retried automatically (exit 3 → declared class budget)
+--- log tail ---
+job adapter: attempt 1, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:08.842Z", "kind": "settle", "id": "c3c5fe330d90c6e0", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 1 try 1: exit 0, reported 90, settled {"t": "2026-12-16T09:08:09.285Z", "kind": "settle", "id": "99f3aaa060317ab9", "job": "search-1-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": []}
+job 2 try 1: exit 0, reported 130, settled {"t": "2026-12-16T09:08:09.719Z", "kind": "settle", "id": "1c015ad7b8587dbf", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 130}, "charged": {"requestedEvaluations": 130}, "chargedReservedFor": []}
+budget refused before job gate: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 30 > cap 300
+

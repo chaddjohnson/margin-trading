@@ -1,0 +1,112 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-regress",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:48.452Z",
+  "class": "timeout",
+  "detail": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 70555,
+      "lastCpu": 1797412089.421393,
+      "lastLog": 1797412090.476192,
+      "lastProgress": 1797412126.3521209,
+      "peakMemory": 27283456,
+      "peakVramMiB": 0,
+      "progressOffset": 6190
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-regress.json",
+      "--fail",
+      "1:2:regress"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-regress-work-a1.service",
+     "endedAt": "2026-12-16T09:08:48.418Z",
+     "exit": {
+      "childPid": 1193533,
+      "cpuUsageUsec": 78789,
+      "exitCode": null,
+      "memoryPeakBytes": 27283456,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T09:08:48.350Z"
+     },
+     "heapMiB": null,
+     "invocationId": "78a4f17bc0e24926bf81e0502ec24ab6",
+     "lastProgressAt": "2026-12-16T09:08:48.406Z",
+     "mainPid": "1193528",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "timeout",
+      "code": null,
+      "detail": "the stage exceeded its hard maximum duration (RuntimeMaxSec)",
+      "peakMemoryBytes": 27283456,
+      "peakVramMiB": 0,
+      "progressMark": "1/None",
+      "result": "timeout",
+      "signal": 15,
+      "signature": "14457535b9ea9176",
+      "why": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "done": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T09:08:08.315Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-regress-work-a1",
+     "unitResult": "timeout"
+    }
+   ],
+   "reason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:08.107Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:48.467Z",
+ "stateReason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+ "supervisor": {
+  "invocationId": "33d90c39a6814f06a148bfa9cda3aba1",
+  "pid": 1193499,
+  "startedAt": "2026-12-16T09:08:08.215Z",
+  "unit": "mtcacc-s22-regress-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:48.467Z",
+ "withoutWatchdog": false
+}

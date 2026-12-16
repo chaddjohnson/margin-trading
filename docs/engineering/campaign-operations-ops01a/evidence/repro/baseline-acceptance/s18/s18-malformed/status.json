@@ -1,0 +1,102 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-malformed",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:10.215Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-malformed.json",
+      "--fail",
+      "1:0:malformed"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-malformed-search-a1.service",
+     "endedAt": "2026-12-16T09:08:10.148Z",
+     "exit": {
+      "childPid": 1193610,
+      "cpuUsageUsec": 207454,
+      "exitCode": 70,
+      "memoryPeakBytes": 46227456,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:09.581Z"
+     },
+     "heapMiB": null,
+     "invocationId": "0ce233d8bdc34210b7dad59c1dfa3bb1",
+     "mainPid": "1193602",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 46227456,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:08:09.039Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-malformed-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:08.847Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:10.244Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "f81b24bcebe945d0ab2f24157970342a",
+  "pid": 1193572,
+  "startedAt": "2026-12-16T09:08:08.949Z",
+  "unit": "mtcacc-s18-malformed-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:10.244Z",
+ "withoutWatchdog": false
+}

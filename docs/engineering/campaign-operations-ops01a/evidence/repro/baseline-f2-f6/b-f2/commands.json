@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T09:07:11.511Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-b-f2",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-b-f2.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:13.065Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/b-f2-corrupt-hash.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized b-f2-corrupt-hash under /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root\n  manifest sha256 2185c2fc1351f27ca6993598ab95434e1e1f96f53bb07287638ae0eb2b87ccbc\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: work, gate\nnext: mt-campaign preflight b-f2-corrupt-hash  then  mt-campaign start b-f2-corrupt-hash\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:13.151Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "b-f2-corrupt-hash"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f2/root\npreflight: 0 error(s), 1 warning(s)\nb-f2-corrupt-hash: supervisor started; heartbeat seen\nwatch: mt-campaign status b-f2-corrupt-hash\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:34.339Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-b-f2",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-b-f2.timer\n",
+  "stderr": ""
+ }
+]

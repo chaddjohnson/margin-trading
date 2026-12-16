@@ -1,0 +1,106 @@
+{
+ "tool": "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign",
+ "toolDigest": "2ea226df9112d42256970f0713762b344ec64765ac5d044f3843a1eac329b20d",
+ "python": "3.14.4",
+ "cases": [
+  {
+   "case": "reserve NaN",
+   "expectedSound": "refused (NaN is not an amount)",
+   "observed": "admitted: {\"amounts\":{\"requestedEvaluations\":NaN},\"id\":\"5f29ee007c73b70b\",\"job\":\"j\",\"kind\":\"reserve\",\"owner\":{},\"t\":\"2026-12-16T08:49:16.262Z\"}\n",
+   "defective": true
+  },
+  {
+   "case": "reserve boolean",
+   "expectedSound": "refused (a boolean is not a count)",
+   "observed": "admitted: {\"amounts\":{\"requestedEvaluations\":true},\"id\":\"5f305eb9fc755f9d\",\"job\":\"j\",\"kind\":\"reserve\",\"owner\":{},\"t\":\"2026-12-16T08:49:16.262Z\"}\n",
+   "defective": true
+  },
+  {
+   "case": "reserve fractional evaluation count",
+   "expectedSound": "refused (evaluation counts are integral)",
+   "observed": "admitted: {\"amounts\":{\"requestedEvaluations\":0.5},\"id\":\"ec85ddd11ebfeb6a\",\"job\":\"j\",\"kind\":\"reserve\",\"owner\":{},\"t\":\"2026-12-16T08:49:16.262Z\"}\n",
+   "defective": true
+  },
+  {
+   "case": "reserve unexpected counter",
+   "expectedSound": "refused (counter outside the declared schema)",
+   "observed": "admitted: {\"amounts\":{\"bogusCounter\":5,\"requestedEvaluations\":1},\"id\":\"ad987857b01e3c5a\",\"job\":\"j\",\"kind\":\"reserve\",\"owner\":{},\"t\":\"2026-12-16T08:49:16.262Z\"}\n",
+   "defective": true
+  },
+  {
+   "case": "cap Infinity",
+   "expectedSound": "refused (a cap must be finite)",
+   "observed": "admitted 1e12 under an infinite cap",
+   "defective": true
+  },
+  {
+   "case": "settle actual > reservation and > cap",
+   "expectedSound": "recorded truthfully AND a fail-closed incident",
+   "observed": "settle returned charged={'requestedEvaluations': 120}; committed {'requestedEvaluations': 120} cap {'requestedEvaluations': 100}; incident recorded: False",
+   "defective": true
+  },
+  {
+   "case": "conflicting duplicate settlement",
+   "expectedSound": "refused as a conflict",
+   "observed": "second, conflicting settlement accepted silently: {'already': True}",
+   "defective": true
+  },
+  {
+   "case": "settle with malformed telemetry vs missing telemetry",
+   "expectedSound": "distinguished (malformed = incident)",
+   "observed": "missing \u2192 {'t': '2026-12-16T08:49:16.262Z', 'kind': 'settle', 'id': '437e7dc9b8e55eaa', 'job': 'a', 'outcome': 'success', 'actual': {}, 'charged': {'requestedEvaluations': 10}, 'chargedReservedFor': ['requestedEvaluations']}; malformed \u2192 {'t': '2026-12-16T08:49:16.262Z', 'kind': 'settle', 'id': '72ad5685075c8129', 'job': 'b', 'outcome': 'success', 'actual': {'requestedEvaluations': 'abc'}, 'charge",
+   "defective": true
+  },
+  {
+   "case": "negative charge",
+   "expectedSound": "refused (spend can never be reduced)",
+   "observed": "negative charge accepted; a further reservation of 50 at a spent cap: ADMITTED",
+   "defective": true
+  },
+  {
+   "case": "NaN charge creates headroom",
+   "expectedSound": "refused",
+   "observed": "NaN charge accepted; then a reservation of 1000 at a spent cap of 100: ADMITTED",
+   "defective": true
+  },
+  {
+   "case": "malformed line in the middle of the ledger",
+   "expectedSound": "fail closed (ledger corrupt)",
+   "observed": "admitted after a malformed line (silently skipped)",
+   "defective": true
+  },
+  {
+   "case": "truncated final record",
+   "expectedSound": "fail closed (ledger corrupt)",
+   "observed": "admitted 100 (the full cap) after a truncated reservation record",
+   "defective": true
+  },
+  {
+   "case": "unknown record kind",
+   "expectedSound": "fail closed",
+   "observed": "admitted; the unknown record kind was ignored",
+   "defective": true
+  },
+  {
+   "case": "duplicate reservation id",
+   "expectedSound": "fail closed",
+   "observed": "admitted 50; the duplicate id overwrote the 90 reservation (committed {'requestedEvaluations': 51})",
+   "defective": true
+  },
+  {
+   "case": "settlement of an unknown reservation in the ledger",
+   "expectedSound": "fail closed",
+   "observed": "admitted; the orphan settlement was ignored",
+   "defective": true
+  },
+  {
+   "case": "absent ledger (control)",
+   "expectedSound": "admitted (absent = empty, not corrupt)",
+   "observed": "admitted 100 of 100 on an absent ledger",
+   "defective": false
+  }
+ ],
+ "defective": 15,
+ "sound": 1,
+ "unknown": 0
+}

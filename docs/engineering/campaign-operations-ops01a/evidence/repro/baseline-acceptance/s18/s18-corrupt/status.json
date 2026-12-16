@@ -1,0 +1,116 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-corrupt",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:20.508Z",
+  "class": "unknown",
+  "detail": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 134109,
+      "lastCpu": 1797412092.308682,
+      "lastLog": 1797412098.4167738,
+      "lastProgress": 1797412098.4167738,
+      "peakMemory": 43008000,
+      "peakVramMiB": 0,
+      "progressOffset": 330
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "2.0",
+      "--output",
+      "out/s18-corrupt.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-corrupt-search-a1.service",
+     "endedAt": "2026-12-16T09:08:20.464Z",
+     "exit": {
+      "childPid": 1193934,
+      "cpuUsageUsec": 580865,
+      "exitCode": 1,
+      "memoryPeakBytes": 43008000,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:19.863Z"
+     },
+     "heapMiB": null,
+     "invocationId": "003761924fd74080ada3de3678e0790f",
+     "lastProgressAt": "2026-12-16T09:08:20.453Z",
+     "mainPid": "1193929",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "unknown",
+      "code": 1,
+      "detail": "exit 1 has no declared class: escalated, never retried blindly",
+      "peakMemoryBytes": 43008000,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "c44540de5f01c41a",
+      "why": "unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T09:08:11.207Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-corrupt-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:11.014Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:20.523Z",
+ "stateReason": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly)",
+ "supervisor": {
+  "invocationId": "557d65daa779469d9ecab0a321f1a05f",
+  "pid": 1193893,
+  "startedAt": "2026-12-16T09:08:11.110Z",
+  "unit": "mtcacc-s18-corrupt-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:20.523Z",
+ "withoutWatchdog": false
+}

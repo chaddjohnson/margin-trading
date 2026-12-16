@@ -1,0 +1,101 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-crash-loop",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 3,
+  "watchdogRestarts": 2
+ },
+ "current": {
+  "attempt": 1,
+  "stage": "work"
+ },
+ "lastFailure": {
+  "at": "2026-12-16T09:10:35.671Z",
+  "class": "unknown",
+  "detail": "unknown: the supervisor keeps dying (2 restarts within 3600 s): needs a human; see supervisor.log.txt",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 66934,
+      "lastCpu": 1797412223.6853132,
+      "lastLog": 1797412229.7808359,
+      "lastProgress": 1797412229.805362,
+      "peakMemory": 27574272,
+      "peakVramMiB": 0,
+      "progressOffset": 1218
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "120",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/c.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-crash-loop-work-a1.service",
+     "heapMiB": null,
+     "invocationId": "b43adb08fcf34d1fb425cbf4d246e076",
+     "lastProgressAt": "2026-12-16T09:10:30.829Z",
+     "mainPid": "1195730",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0007",
+      "done": 8,
+      "total": 120,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T09:10:22.626Z",
+     "state": "running",
+     "unit": "mtcacc-s08-crash-loop-work-a1"
+    }
+   ],
+   "retriesUsed": 0,
+   "state": "running"
+  }
+ },
+ "startedAt": "2026-12-16T09:10:22.488Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:10:35.671Z",
+ "stateReason": "unknown: the supervisor keeps dying (2 restarts within 3600 s): needs a human; see supervisor.log.txt",
+ "supervisor": {
+  "invocationId": "d65a245ca4a64781b86b7b9e4c4f10b1",
+  "pid": 1195793,
+  "startedAt": "2026-12-16T09:10:29.742Z",
+  "unit": "mtcacc-s08-crash-loop-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:10:35.671Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T09:10:29.653Z",
+   "why": "supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+  },
+  "restarts": [
+   "2026-12-16T09:10:24.088Z",
+   "2026-12-16T09:10:29.653Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

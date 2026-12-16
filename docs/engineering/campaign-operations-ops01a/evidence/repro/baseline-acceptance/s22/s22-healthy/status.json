@@ -1,0 +1,114 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-healthy",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:08:14.054Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 69898,
+      "lastCpu": 1797412090.8780742,
+      "lastLog": 1797412090.3833733,
+      "lastProgress": 1797412090.878004,
+      "peakMemory": 27045888,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-healthy.json"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-healthy-work-a1.service",
+     "endedAt": "2026-12-16T09:08:12.964Z",
+     "exit": {
+      "childPid": 1193705,
+      "cpuUsageUsec": 88607,
+      "exitCode": 0,
+      "memoryPeakBytes": 27045888,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:12.443Z"
+     },
+     "heapMiB": null,
+     "invocationId": "83758da06b594b7283d5531218fc12ca",
+     "lastProgressAt": "2026-12-16T09:08:12.952Z",
+     "mainPid": "1193700",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 27045888,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T09:08:09.776Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-healthy-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:08:12.997Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:09.584Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:08:14.101Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "9bdbd227190349929ef747e3104c07c4",
+  "pid": 1193672,
+  "startedAt": "2026-12-16T09:08:09.683Z",
+  "unit": "mtcacc-s22-healthy-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:08:14.054Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:08:14.101Z",
+ "withoutWatchdog": false
+}

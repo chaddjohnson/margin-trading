@@ -1,0 +1,528 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T090803Z",
+ "startedAt": "2026-12-16T09:08:03.660Z",
+ "endedAt": "2026-12-16T09:11:06.160Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "",
+ "toolDigest": "2ea226df9112d42256970f0713762b344ec64765ac5d044f3843a1eac329b20d",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 9,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 0,
+  "fail": 9,
+  "checks": 57,
+  "checksFailed": 42
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s08",
+   "title": "supervisor/watchdog restart; simulated host restart",
+   "briefItem": "\u00a75.8 supervisor/watchdog restart",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:11:06.151Z",
+   "durationSeconds": 182.5,
+   "campaigns": [
+    "s08-hung",
+    "s08-watchdog-missing",
+    "s08-crash-loop"
+   ],
+   "checks": [
+    {
+     "check": "stopped supervisor: stale heartbeat investigated (>8 s), process state recorded",
+     "ok": true,
+     "detail": "{'campaign': 's08-hung', 'heartbeatAgeSeconds': 12.6, 'invocationId': '2cd653a0310e43758b61cc147cf06552', 'kind': 'heartbeat-stale', 'mainPid': '1193198', 'procState': 'T', 't': '2026-12-16T09:08:20.912Z', 'unitState': 'active/running'}"
+    },
+    {
+     "check": "hung supervisor restarted after >16 s without heartbeat (worker untouched)",
+     "ok": true,
+     "detail": "{'action': 'stop-and-restart', 'campaign': 's08-hung', 'heartbeatAgeSeconds': 17.7, 'invocationId': '2cd653a0310e43758b61cc147cf06552', 'kind': 'watchdog-hung-supervisor', 'mainPid': '1193198', 'procState': 'T', 't': '2026-12-16T09:08:25.946Z', 'unitState': 'active/running'}"
+    },
+    {
+     "check": "worker adopted and completed in one attempt",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "missing watchdog detected by the supervisor and notified",
+     "ok": true,
+     "detail": "after 46 s"
+    },
+    {
+     "check": "campaign unaffected",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "crash loop escalated: campaign failed after the restart limit (2) was used",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying (2 restarts within 3600 s): needs a human; see supervisor.log.txt"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: s08: timeout after 30 s waiting for s08-crash-loop event safe-stop-requested"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1752, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 582, in s08_restart\n    req = c.wait_event(cid, 'safe-stop-requested', 30)\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 147, in wait_event\n    return self.wait(lambda: next((e for e in self.events(cid, kind) if pred is None or pred(e)), None), timeout,\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     f'{cid} event {kind}')\n                     ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 139, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nTimeout: s08: timeout after 30 s waiting for s08-crash-loop event safe-stop-requested\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s17",
+   "title": "checkpoint verification before any continuation",
+   "briefItem": "OPS01A F2 verified checkpoint recovery",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:22.225Z",
+   "durationSeconds": 18.6,
+   "campaigns": [
+    "s17-valid",
+    "s17-identity",
+    "s17-hash",
+    "s17-missing",
+    "s17-duplicate",
+    "s17-config",
+    "s17-counters",
+    "s17-wipe"
+   ],
+   "checks": [
+    {
+     "check": "valid interrupted job: checkpoint verified by the stage verifier before the continuation, then resumed",
+     "ok": false,
+     "detail": "[]"
+    },
+    {
+     "check": "valid resume: no checkpointed job recomputed, output identical to an uninterrupted run",
+     "ok": true,
+     "detail": "92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0"
+    },
+    {
+     "check": "valid resume: exactly one reservation and one settlement per job (no duplicate work or charge)",
+     "ok": true,
+     "detail": "6 reservations, 6 settlements"
+    },
+    {
+     "check": "valid resume: final checkpoint verification passed before the stage was accepted",
+     "ok": false,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "identity: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "hash: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "missing: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "duplicate: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "config: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "counters: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "wipe: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": false,
+     "detail": "2 attempt(s); stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [
+    "Injected corruptions (fixture only, then SIGKILL of the fixture): wrong job identity, altered result hash, missing job, duplicate job record, altered configuration hash, checkpoint charge \u2260 ledger charge, and a checkpoint wiped although the first attempt reported checkpoints."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s18",
+   "title": "hard caps at job boundaries; ledger integrity",
+   "briefItem": "OPS01A F1 budget ledger and caps",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:44.007Z",
+   "durationSeconds": 40.3,
+   "campaigns": [
+    "s18-boundary",
+    "s18-crash",
+    "s18-overrun",
+    "s18-cap-breach",
+    "s18-malformed",
+    "s18-missing",
+    "s18-retry",
+    "s18-corrupt",
+    "s18-contention",
+    "s18-stage-ok",
+    "s18-stage-over",
+    "s18-stage-bad",
+    "s18-stage-none"
+   ],
+   "checks": [
+    {
+     "check": "exact boundary: 3 \u00d7 90 + gate 30 = cap 300 admitted and completed; one more evaluation refused (exit 3)",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 300}; extra reserve exit 3"
+    },
+    {
+     "check": "crash before settlement: the reservation is charged in full exactly once, never released, retry completes",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 480}; reconciles 1"
+    },
+    {
+     "check": "a failed job is settled with what it consumed and its retry reserves again (retry cost recorded)",
+     "ok": false,
+     "detail": "spent {'requestedEvaluations': 390}"
+    },
+    {
+     "check": "overrun (actual 140 > reserved 90): recorded truthfully, incident opened, no further job admitted, blocked",
+     "ok": false,
+     "detail": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly); spent {'requestedEvaluations': 350}"
+    },
+    {
+     "check": "after the owner acknowledgement the campaign resumes; spend never reduced (230 + 300 = 530)",
+     "ok": false,
+     "detail": "{'requestedEvaluations': 650}"
+    },
+    {
+     "check": "valid actual beyond the cap: recorded (310 > 300), incidents (overrun, cap), gate job refused, blocked",
+     "ok": false,
+     "detail": "None"
+    },
+    {
+     "check": "an acknowledgement never creates headroom: the next reservation is refused by the cap (blocked again)",
+     "ok": false,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget)"
+    },
+    {
+     "check": "malformed telemetry (\"abc\"): reservation charged, recorded as malformed (not missing), incident, blocked",
+     "ok": false,
+     "detail": "[]"
+    },
+    {
+     "check": "missing telemetry: the reservation is charged and recorded explicitly as missing; no incident; complete",
+     "ok": false,
+     "detail": "[{'actual': {}, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '79cd52ca82f6714b', 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:08:10.254Z'}]"
+    },
+    {
+     "check": "corrupted ledger: the next reservation fails closed (integrity), the ledger is never repaired",
+     "ok": false,
+     "detail": "unknown: unknown: never retried automatically (exit 1 has no declared class: escalated, never retried blindly); check exit 2"
+    },
+    {
+     "check": "concurrent contention: 6 CLI reservations of 30 against cap 100 \u2192 exactly 3 admitted, 3 refused",
+     "ok": true,
+     "detail": "exits [0, 0, 0, 3, 3, 3]; {'requestedEvaluations': 90}"
+    },
+    {
+     "check": "s18-stage-ok: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 80}, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': [], 'id': '90edd38da491d8cf', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:08:26.536Z'}]"
+    },
+    {
+     "check": "s18-stage-over: stage reservation settled from the usage report \u2192 blocked",
+     "ok": false,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 150}, 'charged': {'requestedEvaluations': 150}, 'chargedReservedFor': [], 'id': 'f80bef808b283312', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:08:31.206Z'}]"
+    },
+    {
+     "check": "s18-stage-bad: stage reservation settled from the usage report \u2192 blocked",
+     "ok": false,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 'abc'}, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '8e7e4cde3d276779', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:08:35.876Z'}]"
+    },
+    {
+     "check": "s18-stage-none: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {}, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': 'd08b0bf69e505eb0', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T09:08:40.591Z'}]"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s19",
+   "title": "first heartbeat; safe stop of unsupervised workers; ownership",
+   "briefItem": "OPS01A F3 no unsupervised worker",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:51.575Z",
+   "durationSeconds": 47.9,
+   "campaigns": [
+    "s19-no-first-heartbeat"
+   ],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: s19: timeout after 45 s waiting for s19-no-first-heartbeat event heartbeat-missing-initial"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1752, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1321, in s19_unsupervised\n    ev1 = c.wait_event(cid, 'heartbeat-missing-initial', 45)\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 147, in wait_event\n    return self.wait(lambda: next((e for e in self.events(cid, kind) if pred is None or pred(e)), None), timeout,\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     f'{cid} event {kind}')\n                     ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 139, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nTimeout: s19: timeout after 45 s waiting for s19-no-first-heartbeat event heartbeat-missing-initial\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s20",
+   "title": "terminal notifications: late, failed, deduplicated",
+   "briefItem": "OPS01A F4 terminal notification retry",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:09:43.823Z",
+   "durationSeconds": 100.2,
+   "campaigns": [
+    "s20-complete",
+    "s20-critical"
+   ],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: s20: timeout after 90 s waiting for late delivery of completion and failure"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1752, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1475, in s20_notify_terminal\n    c.wait(lambda: got('complete \u2014 Gate') and got('FAILED'), 90, 'late delivery of completion and failure')\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 139, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nTimeout: s20: timeout after 90 s waiting for late delivery of completion and failure\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s21",
+   "title": "slow notification endpoint off the monitoring path",
+   "briefItem": "OPS01A F4 bounded delivery",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:38.704Z",
+   "durationSeconds": 35.0,
+   "campaigns": [
+    "s21-slow-sink"
+   ],
+   "checks": [
+    {
+     "check": "heartbeats keep their cadence (\u2264 2 s + one 1 s poll + 1 s) while every delivery times out",
+     "ok": true,
+     "detail": "[2.2, 2.1, 2.1, 2.1, 2.0, 2.0, 2.0, 2.0, 2.1]"
+    },
+    {
+     "check": "watchdog recovery not delayed by delivery (restart \u2264 interval 5 s + delivery bound 2 s + 3 s)",
+     "ok": true,
+     "detail": "4.53 s"
+    },
+    {
+     "check": "slow endpoint: bounded per-request timeouts recorded as delivery errors; campaign complete",
+     "ok": false,
+     "detail": "0"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "heartbeatGapsSeconds": [
+     2.2,
+     2.1,
+     2.1,
+     2.1,
+     2.0,
+     2.0,
+     2.0,
+     2.0,
+     2.1
+    ],
+    "restartLatencySeconds": 4.53
+   }
+  },
+  {
+   "id": "s22",
+   "title": "meaningful progress milestones",
+   "briefItem": "OPS01A F5 meaningful progress",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:48.743Z",
+   "durationSeconds": 45.1,
+   "campaigns": [
+    "s22-spin",
+    "s22-spam",
+    "s22-repeat",
+    "s22-regress",
+    "s22-quiet-phase",
+    "s22-healthy"
+   ],
+   "checks": [
+    {
+     "check": "spin: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": false,
+     "detail": "lag None; {'action': 'failed', 'class': 'timeout', 'code': None, 'detail': 'the stage exceeded its hard maximum duration (RuntimeMaxSec)', 'peakMemoryBytes': 27107328, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'timeout', 'signal': 15, 'signature': '14457535b9ea9176', 'why': 'timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))'}"
+    },
+    {
+     "check": "spam: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": false,
+     "detail": "lag None; {'action': 'failed', 'class': 'timeout', 'code': None, 'detail': 'the stage exceeded its hard maximum duration (RuntimeMaxSec)', 'peakMemoryBytes': 27017216, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'timeout', 'signal': 15, 'signature': '14457535b9ea9176', 'why': 'timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))'}"
+    },
+    {
+     "check": "repeat: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": false,
+     "detail": "lag None; {'action': 'failed', 'class': 'timeout', 'code': None, 'detail': 'the stage exceeded its hard maximum duration (RuntimeMaxSec)', 'peakMemoryBytes': 27299840, 'peakVramMiB': 0, 'progressMark': '2/None', 'result': 'timeout', 'signal': 15, 'signature': '14457535b9ea9176', 'why': 'timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))'}"
+    },
+    {
+     "check": "repeat: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": false,
+     "detail": "0"
+    },
+    {
+     "check": "regress: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": false,
+     "detail": "lag None; {'action': 'failed', 'class': 'timeout', 'code': None, 'detail': 'the stage exceeded its hard maximum duration (RuntimeMaxSec)', 'peakMemoryBytes': 27283456, 'peakVramMiB': 0, 'progressMark': '1/None', 'result': 'timeout', 'signal': 15, 'signature': '14457535b9ea9176', 'why': 'timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))'}"
+    },
+    {
+     "check": "regress: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": false,
+     "detail": "0"
+    },
+    {
+     "check": "quiet-phase: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "healthy: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "quiet bounded phase declared and honoured (15 s \u2264 maxPhaseSeconds 20, above the 6 s milestone deadline)",
+     "ok": false,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s23",
+   "title": "runtime disk reserve at stage, job and run time",
+   "briefItem": "OPS01A F6 runtime disk reserve",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:54.752Z",
+   "durationSeconds": 51.1,
+   "campaigns": [
+    "s23-warning",
+    "s23-start-refused",
+    "s23-stage-refused",
+    "s23-runtime"
+   ],
+   "checks": [
+    {
+     "check": "110 GiB (< 120 warning, > 100 reserve): warning notified, work continues to completion",
+     "ok": false,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "90 GiB: preflight refuses the start (nothing launched)",
+     "ok": false,
+     "detail": "CEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s23/root\npreflight: 0 error(s), 1 warning(s)\ns23-start-refused: supervisor started; heartbeat seen\nwatch: mt-campaign status s23-start-refused\n"
+    },
+    {
+     "check": "stage admission: 125 GiB \u2212 declared peak 30 GiB < reserve \u2192 blocked before stage b, a completed",
+     "ok": false,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "runtime breach (95 GiB): attempt stopped at a safe point, classified resource, campaign blocked",
+     "ok": false,
+     "detail": "{'action': 'complete', 'class': 'success', 'code': 0, 'detail': 'exit 0 \u2192 declared class success', 'peakMemoryBytes': 43933696, 'peakVramMiB': 0, 'progressMark': '30/job-0029', 'result': 'success', 'signal': None, 'signature': 'bfab46c5b4499cdf'}"
+    },
+    {
+     "check": "no further job or stage after the breach; checkpoint preserved (one verified record per finished job)",
+     "ok": false,
+     "detail": "30 files, done 30"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "RuntimeError: campaign.py resume s23-runtime --note acceptance: owner freed space (test metric back to 150 GiB) \u2192 2: mt-campaign: s23-runtime is complete at its gate: a later assignment is a new campaign, never a resume\n"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1752, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 1656, in s23_disk\n    c.cli('resume', cid, '--note', 'acceptance: owner freed space (test metric back to 150 GiB)')\n    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/acceptance/run_acceptance.py\", line 99, in cli\n    raise RuntimeError(f'campaign.py {\" \".join(map(str, args))} \u2192 {cp.returncode}: {cp.stdout}{cp.stderr}')\nRuntimeError: campaign.py resume s23-runtime --note acceptance: owner freed space (test metric back to 150 GiB) \u2192 2: mt-campaign: s23-runtime is complete at its gate: a later assignment is a new campaign, never a resume\n\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s24",
+   "title": "handoff ZIP marker; local-only notifications",
+   "briefItem": "OPS01A handoff policy",
+   "result": "FAIL",
+   "startedAt": "2026-12-16T09:08:03Z",
+   "endedAt": "2026-12-16T09:08:12.268Z",
+   "durationSeconds": 8.6,
+   "campaigns": [
+    "s24-handoff"
+   ],
+   "checks": [
+    {
+     "check": "gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record",
+     "ok": false,
+     "detail": "{}"
+    },
+    {
+     "check": "pending conversation-delivery marker: \"ready, not yet attached in the conversation\"",
+     "ok": false,
+     "detail": ""
+    },
+    {
+     "check": "delivery is recorded only for the verified bytes (wrong hash refused)",
+     "ok": false,
+     "detail": "(' start, status, logs, events, pause, stop, resume, reconcile, supervise, run-attempt, watchdog, watchdog-transient, install-watchdog, uninstall-watchdog, watchdog-status, budget, notify-test, helper)\\n', '')"
+    },
+    {
+     "check": "local-only notifications (no sink configured): closed locally, outbox empty, no network",
+     "ok": false,
+     "detail": "3"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-quiet-phase",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T09:08:28.536Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 70521,
+      "lastCpu": 1797412090.1421676,
+      "lastLog": 1797412090.142084,
+      "lastProgress": 1797412091.1990411,
+      "peakMemory": 27488256,
+      "peakVramMiB": 0,
+      "progressOffset": 437
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-quiet-phase.json",
+      "--quiet-phase",
+      "2:15"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-quiet-phase-work-a1.service",
+     "endedAt": "2026-12-16T09:08:27.461Z",
+     "exit": {
+      "childPid": 1193611,
+      "cpuUsageUsec": 89105,
+      "exitCode": 0,
+      "memoryPeakBytes": 27488256,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:26.688Z"
+     },
+     "heapMiB": null,
+     "invocationId": "8d8189a7998841d08f1260e9825d8076",
+     "lastProgressAt": "2026-12-16T09:08:27.451Z",
+     "mainPid": "1193606",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 27488256,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T09:08:09.043Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-quiet-phase-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T09:08:27.510Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:08.851Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T09:08:28.561Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "617f358faf6a4009b20546cf5a12112f",
+  "pid": 1193576,
+  "startedAt": "2026-12-16T09:08:08.951Z",
+  "unit": "mtcacc-s22-quiet-phase-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T09:08:28.536Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T09:08:28.561Z",
+ "withoutWatchdog": false
+}

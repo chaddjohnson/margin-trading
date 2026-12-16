@@ -1,0 +1,181 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-counters",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T09:08:15.913Z",
+  "class": "integrity",
+  "detail": "integrity: never retried automatically (exit 70 → declared class integrity)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 78230,
+      "lastCpu": 1797412091.5540953,
+      "lastLog": 1797412091.409384,
+      "lastProgress": 1797412091.5540164,
+      "peakMemory": 27885568,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-counters.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-counters"
+     ],
+     "attempt": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-counters-work-a1.service",
+     "endedAt": "2026-12-16T09:08:12.615Z",
+     "exit": {
+      "childPid": 1193791,
+      "cpuUsageUsec": 82694,
+      "exitCode": null,
+      "memoryPeakBytes": 27885568,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T09:08:11.834Z"
+     },
+     "heapMiB": null,
+     "invocationId": "1c145b07a13f4400a04919c64d17065e",
+     "lastProgressAt": "2026-12-16T09:08:12.597Z",
+     "mainPid": "1193777",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 27885568,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:08:10.454Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-counters-work-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/ops01a-baseline-tool/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-counters.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-counters"
+     ],
+     "attempt": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-counters-work-a2.service",
+     "endedAt": "2026-12-16T09:08:15.867Z",
+     "exit": {
+      "childPid": 1194091,
+      "cpuUsageUsec": 72425,
+      "exitCode": 70,
+      "memoryPeakBytes": 27820032,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T09:08:14.865Z"
+     },
+     "heapMiB": null,
+     "invocationId": "287b1c935c3b4d888f356483d7d9dd94",
+     "mainPid": "1194089",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "integrity",
+      "code": 70,
+      "detail": "exit 70 → declared class integrity",
+      "peakMemoryBytes": 27820032,
+      "peakVramMiB": null,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "e6cbf14ed3c0648e",
+      "why": "integrity: never retried automatically (exit 70 → declared class integrity)"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T09:08:14.767Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-counters-work-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T09:08:14.680Z",
+   "reason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T09:08:10.271Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T09:08:15.942Z",
+ "stateReason": "integrity: integrity: never retried automatically (exit 70 → declared class integrity)",
+ "supervisor": {
+  "invocationId": "6d449883b7de444bac4cb957f60ab6ba",
+  "pid": 1193749,
+  "startedAt": "2026-12-16T09:08:10.369Z",
+  "unit": "mtcacc-s17-counters-supervisor"
+ },
+ "updatedAt": "2026-12-16T09:08:15.942Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,109 @@
+[
+ {
+  "t": "2026-12-16T09:08:03.662Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s24",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s24.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:05.732Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/s24-handoff.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s24-handoff under /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/root\n  manifest sha256 b4c6ad805140ad6b3e3123c427d413a52c4a1fb7e503c3f5103210daaaee34b7\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: a, zip, gate\nnext: mt-campaign preflight s24-handoff  then  mt-campaign start s24-handoff\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:05.856Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s24-handoff"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     zip: command executable                /usr/bin/python3.14\n  OK     zip: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   zip: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 1 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T090803Z/s24/root\npreflight: 0 error(s), 2 warning(s)\ns24-handoff: supervisor started; heartbeat seen\nwatch: mt-campaign status s24-handoff\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:08:12.007Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "status",
+   "s24-handoff"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "usage: mt-campaign [-h] [--root ROOT]\n                   {init,preflight,start,status,logs,events,pause,stop,resume,reconcile,supervise,run-attempt,watchdog,watchdog-transient,install-watchdog,uninstall-watchdog,watchdog-status,budget,notify-test,helper} ...\nmt-campaign: error: argument cmd: invalid choice: 'handoff' (choose from init, preflight, start, status, logs, events, pause, stop, resume, reconcile, supervise, run-attempt, watchdog, watchdog-transient, install-watchdog, uninstall-watchdog, watchdog-status, budget, notify-test, helper)\n"
+ },
+ {
+  "t": "2026-12-16T09:08:12.055Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "mark-delivered",
+   "s24-handoff",
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--note",
+   "x"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "usage: mt-campaign [-h] [--root ROOT]\n                   {init,preflight,start,status,logs,events,pause,stop,resume,reconcile,supervise,run-attempt,watchdog,watchdog-transient,install-watchdog,uninstall-watchdog,watchdog-status,budget,notify-test,helper} ...\nmt-campaign: error: argument cmd: invalid choice: 'handoff' (choose from init, preflight, start, status, logs, events, pause, stop, resume, reconcile, supervise, run-attempt, watchdog, watchdog-transient, install-watchdog, uninstall-watchdog, watchdog-status, budget, notify-test, helper)\n"
+ },
+ {
+  "t": "2026-12-16T09:08:12.102Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "mark-delivered",
+   "s24-handoff",
+   "--sha256",
+   "ff99db3745fdd96c2bab4a31f40c510222f86b82bdb0d6f1631701e92f49910b",
+   "--note",
+   "acceptance: attached in the conversation (simulated)"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "usage: mt-campaign [-h] [--root ROOT]\n                   {init,preflight,start,status,logs,events,pause,stop,resume,reconcile,supervise,run-attempt,watchdog,watchdog-transient,install-watchdog,uninstall-watchdog,watchdog-status,budget,notify-test,helper} ...\nmt-campaign: error: argument cmd: invalid choice: 'handoff' (choose from init, preflight, start, status, logs, events, pause, stop, resume, reconcile, supervise, run-attempt, watchdog, watchdog-transient, install-watchdog, uninstall-watchdog, watchdog-status, budget, notify-test, helper)\n"
+ },
+ {
+  "t": "2026-12-16T09:08:12.150Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "status",
+   "s24-handoff"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "usage: mt-campaign [-h] [--root ROOT]\n                   {init,preflight,start,status,logs,events,pause,stop,resume,reconcile,supervise,run-attempt,watchdog,watchdog-transient,install-watchdog,uninstall-watchdog,watchdog-status,budget,notify-test,helper} ...\nmt-campaign: error: argument cmd: invalid choice: 'handoff' (choose from init, preflight, start, status, logs, events, pause, stop, resume, reconcile, supervise, run-attempt, watchdog, watchdog-transient, install-watchdog, uninstall-watchdog, watchdog-status, budget, notify-test, helper)\n"
+ },
+ {
+  "t": "2026-12-16T09:08:12.198Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s24",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s24.timer\n",
+  "stderr": ""
+ }
+]

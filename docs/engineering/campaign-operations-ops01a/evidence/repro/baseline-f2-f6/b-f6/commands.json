@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T09:07:34.413Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-b-f6",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-b-f6.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/root (snapshot 2ea226df9112d422)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:35.965Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/b-f6-runtime.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized b-f6-runtime under /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/root\n  manifest sha256 450ad213e5c80a1c4199f3e04bed10e7ec01b13cef777478e6f46a3acafd9939\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/root/.tools/2ea226df9112d422 (2ea226df9112d422)\n  stages: long, post, gate\nnext: mt-campaign preflight b-f6-runtime  then  mt-campaign start b-f6-runtime\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:36.050Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "b-f6-runtime"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/root/.tools/2ea226df9112d422\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   217.87 GiB available on / (reserve 217.84141540527344 GiB, warning 217.85141540527343 GiB)\n  OK     long: command executable               /usr/bin/python3.14\n  OK     long: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   long: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     post: command executable               /usr/bin/python3.14\n  OK     post: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   post: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/baseline-f2f6-20261216T090711Z/b-f6/root\npreflight: 0 error(s), 2 warning(s)\nb-f6-runtime: supervisor started; heartbeat seen\nwatch: mt-campaign status b-f6-runtime\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T09:07:58.188Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-b-f6",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-b-f6.timer\n",
+  "stderr": ""
+ }
+]
