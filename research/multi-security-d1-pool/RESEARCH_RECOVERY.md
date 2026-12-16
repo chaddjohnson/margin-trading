@@ -1,4 +1,31 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate OPS01 RESOLVED (2026-12-16); OPS01A complete (reusable result on `main`, Gate OPS01A open); SD05 next — NOT STARTED. Gate D3 RESOLVED (2026-12-15). SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate OPS01A RESOLVED (2026-12-16); OPS01B integrated (reusable result on `main`; deployment and delivery recorded on its task branch; Gate OPS01B open); SD05 next — NOT STARTED. Gate OPS01 RESOLVED (2026-12-16). Gate D3 RESOLVED (2026-12-15). SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+
+## Top screen (after OPS01B) — nothing running; SD05 not started
+
+- **Updated:** 2026-12-16T18:26:26Z (clock, UTC), by OPS01B (an engineering assignment; no MSD1 research stage ran, no market data, no
+  GPU evaluation).
+- **Gate OPS01A resolved** by the OPS01B brief (`ROADMAP.md` owner-decision row 2026-12-16): OPS01A accepted
+  conditionally; OPS01B closed B1–B8 and stops at **Gate OPS01B** (owner review). The SD05 and A05A plan is unchanged.
+- **OPS01B:** `main` (`b0129ece`) merged into this branch (`22a6e687`), bringing campaign operations policy **2.1.0** and
+  `tools/campaign/` with tool digest `e566dae3817bd59c…`. For SD05/A05A manifests and adapters (policy §15.7): a
+  `continue` stage's checkpoint verifier receives `MT_CHECKPOINT_EXPECT_DONE` and must print its verified count
+  `{"done": N}`; per job: reserve → work → durable record bound to that reservation → settle → progress; `helper
+  disk-admit` exits 2 on invalid input (only 0 permits the next job); the gate closes the budget ledger and refuses open
+  reservations, open incidents or a cap breach. Reports, evidence and the handoff ZIP are on branch
+  `engineering/campaign-operations-ops01b`.
+- **Checked after the merge** (`22a6e687`; evidence on the OPS01B task branch, `evidence/research-integration/`):
+  - no file under `research/`, `src/`, `config/` or `package*.json` changed; merge tree = the dry run's;
+  - `seal-protect.ts --check`: identical before and after the merge — restored 0, content differs 0,
+    matches-an-earlier-seal-only 0, 1,673 protected, 11 absent (none tracked), 43 untracked-or-modified (git-ignored
+    `.cache`);
+  - `security-discovery04/CHECKSUMS.sha256` (run from its directory): 5,616/5,616 OK; the study's `CHECKSUMS.sha256`:
+    1,253/1,253 OK; `CHECKSUMS.external.sha256` lists market-data files and was not read;
+  - `security-discovery04/continuation-am4/CHECKSUMS.sha256` is the point-in-time record of the AM4 stop
+    (2026-12-12): 53/66 OK, the same 13 lines (this `ROADMAP.md` and append-only ledgers) already failed at `d7cf580c`;
+    unchanged by OPS01B;
+  - SD04 code digest `c7cb2a5c…` = AM4 freeze = A3, `ok: true`; GPU compat digest `21bd4272…` unchanged.
+- **Next authorized step: none.** SD05 needs its own brief after Gate OPS01B. Do not relaunch the SD04 controller or
+  rerun any SD04 stage.
 
 ## Top screen (after OPS01A) — nothing running; SD05 not started
 
