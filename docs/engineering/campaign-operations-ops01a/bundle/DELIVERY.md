@@ -36,5 +36,16 @@
   `8fb9980a-c9ed-4900-88a4-69caacd94222`). It was re-hashed after sending, with the same SHA-256.
 - No campaign was involved, so there is no `handoff-pending.json` to mark.
 
+### Re-delivery (2026-12-16T14:00:29Z)
+
+- The owner reported that the first attachment did not reach them as a downloadable file. It had been sent from the
+  session's temporary scratch folder, outside the project folder.
+- The ZIP was read again from the pushed blob into the project's git-ignored `.cache/handoff/` folder: 4,042,726 bytes,
+  sha256 `947aabc0bed0f0e48827574311b44e61ef66fabaff8a01d3612a815d63112c1e`.
+- That copy was re-sent (delivery id `084ba7c4-d816-4464-9974-0804d7d99a9c`) and re-hashed after sending, with the same
+  SHA-256.
+- **Lesson for §16:** attach handoff ZIPs from inside the session's project folder (a git-ignored location such as
+  `.cache/`), not from a temporary scratch folder.
+
 OPS01's ZIP is untouched on `main`: `docs/engineering/campaign-operations-ops01/bundle/campaign-operations-ops01-handoff.zip`,
 1,228,534 bytes, sha256 `53e02ffde88f3aaa0065dfb644fbebad9aca45186f514a1be8b93bbf53c9f142`.

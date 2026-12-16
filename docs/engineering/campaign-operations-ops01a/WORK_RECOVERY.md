@@ -1,6 +1,6 @@
 # OPS01A — campaign reliability hardening + permanent handoff policy: WORK RECOVERY (COMPLETE)
 
-**Updated:** 2026-12-16T09:54:05Z (UTC) · **Stage:** COMPLETE — S1–S8 done; stopped at **Gate OPS01A** (owner review). Nothing is running.
+**Updated:** 2026-12-16T14:00:29Z (UTC) · **Stage:** COMPLETE — S1–S8 done (ZIP re-delivered at the owner's request, see `bundle/DELIVERY.md`); stopped at **Gate OPS01A** (owner review). Nothing is running.
 **Brief (authoritative):** `brief/OPS01A_BRIEF.md` sha256 `6c657dc5a9330896f1a883c01c82cc2772fd8f0028b6217bc843d7d98a0f48cb` (115 lines, complete)
 **Plan:** `PLAN.md` (gap analysis + regression plan, written before any change)
 **Running work:** none (no `mtcacc*`/`mtcex*` unit; `~/.cache/mt-campaign-acceptance/` holds only `ops01a-baseline-tool`, the
