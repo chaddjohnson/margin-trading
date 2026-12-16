@@ -11,7 +11,7 @@ verified before use; none is ever removed.
 |---|---|---|
 | OPS01 | 1.0.0 | `.tools/2ea226df9112d422` |
 | OPS01A (previous) | 2.0.0 | `.tools/efc24c8304ad1f1d` (tool digest `efc24c8304ad1f1dcd4baa84ac18b68438c6427b19ccf9fbf04da1d914ea1a78`) |
-| OPS01B (this assignment) | 2.1.0 | recorded in `VERIFY.md` §7 after deployment |
+| OPS01B (this assignment) | 2.1.0 | `.tools/e566dae3817bd59c` (tool digest `e566dae3817bd59cd3d20cbf87b1d1cb48ac84ed45e64518bf0cc2660808ab9b`); deployment record `VERIFY.md` §10 (task branch) |
 
 **Roll back to OPS01A.** Only when no campaign is active (`campaign.py status`); a campaign keeps its own pinned
 snapshot either way. Use the PATH the units were installed with:
@@ -29,7 +29,8 @@ releases differ only in the snapshot path (`evidence/deploy/units-before/`, `uni
 - **Task branch** `engineering/campaign-operations-ops01b`: every commit of this assignment, its evidence and the
   handoff ZIP. Nothing force-pushed or rewritten.
 - **`main`**: one integration commit (reusable code, tests, policy, documentation and compact provenance). Revert it
-  with `git revert <commit>` on a branch, integrated normally; never reset `main`. The commit id is in `VERIFY.md`.
+  with `git revert <commit>` on a branch, integrated normally; never reset `main`. The commit id is in `VERIFY.md` §8
+  (task branch).
 - **`research/multi-security-d1-pool`**: a merge of `main` plus a roadmap/recovery commit; revert the same way.
 
 ## 3. Campaigns and ledgers across the versions

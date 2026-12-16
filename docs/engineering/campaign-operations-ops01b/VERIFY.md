@@ -22,6 +22,14 @@ OPS01A's 25 scenarios carried 158 assertions; here they carry 159 (A2 adds one).
 demonstration `p1` (heartbeat 15 s, watchdog 60 s) is kept unchanged and passes. Every frozen matrix row is matched by a
 passing check (s25a 3 checks; s26a, s26e, s28e, s28f 2 each; `AMENDMENTS.md` errata).
 
+**Fixture end states before cleanup** (`checks/fixture-end-states.txt`, from the collected evidence with the
+candidate's own ledger reader): 96 fixture campaigns — 46 complete, 32 failed, 12 blocked, 5 created (refused at
+`start`, by design), 1 stopped. No critical state left unresolved (s19's two and s26e's were resolved by the scenario's
+simulated owner action). Open reservations remain only in `s18-contention` (3: the six concurrent CLI reservations of
+the contention test, 3 admitted, on a campaign that is never started) and the deliberately damaged `s18-corrupt` ledger.
+Every such state was intentional and recorded; the run then stopped its `mtcacc*` units (none left) and removed its
+temporary root. Nothing on the production root was created.
+
 Development runs before the recorded one (failed trials preserved, causes and harness corrections with their effect on
 assertions): `acceptance-dev/`, `AMENDMENTS.md`. None changed an assertion.
 
