@@ -11,3 +11,36 @@ freeze, is recorded here with its reason and impact. Nothing here may be generat
 - Decisions this brief resolves (recorded in `ROADMAP.md`): Gate OPS01B (OPS01B accepted conditionally; the F1–F3
   corrections integrated into `main` and deployed); Modified Shortlist C (B's 40 + 20 additions 5/5/3/4/3)
   supersedes the earlier A/B/C proposals and the 40-composition budget of SD04 `NEXT.md` §2/§5.
+
+## D1 — implementation and execution decisions (no change to `PROTOCOL.md` or `RULES.json`; recorded 2026-12-17T01:10:32Z)
+
+- **Dry runs before the campaign.** After the freeze (D0) the selector, risk analysis, verifier and tables were run in
+  scratch directories outside Git (`dry1`–`dry4`) to test the code. dry3 and dry4 (current code) give the same freeze
+  `ea06a208…`, registry `384dacf2…` and risk `0fdc23cc…`, byte-identical. No rule, ranking, order or quota was
+  changed in response to their output. dry1 and dry2 selected the same 60 sets with the same IDs and slots, and the same
+  registry (`384dacf2…`). Their freeze hashes differ only in descriptive fields:
+  - dry1 lacked three report fields of the C24 centre (`confirmEnvelopeP90`, `failed`, `qualified`) and gave terser
+    rationale and missing-evidence text;
+  - dry2 differed in one rationale string only: SD05-53's negative slice net written `$-8,107` instead of `−$8,107`.
+  The campaign recomputes everything from the pinned inputs. Its report stage refuses prose that does not quote the
+  run's own hashes.
+- **T10 added to `TABLES.md`** (activity, 10 bps stress and parameter stability of the selected centres). This is
+  report-only, from fields already in the freeze (PROTOCOL §8: occupancy, lots, net per held session). No figure
+  changed.
+- **Seal.** sha256 sidecars for the four canonical files (`SD05_FREEZE.json`, `registry.json`, `SD05_FREEZE.csv`,
+  `continuous-risk-exposure.json`), as PROTOCOL §9 states, written by the seal stage in the campaign helper's format.
+- **Handoff contents.** The ZIP encloses the nine pinned SD04 inputs and SD04 `CHECKSUMS.sha256`, enough to rerun the
+  selection and the risk analysis offline. The packaging stage does so on a fresh extraction and requires identical
+  hashes. SD04's 988 C24 round records (about 73 MB, already compressed), which only the independent verifier reads,
+  stay at the source commit, pinned by the enclosed checksums.
+- **Budget (rehearsal finding RF1).** A stage reservation of `gpuJobSeconds: 0` becomes a 1-second runtime guard
+  (`RuntimeMaxSec = max(1, reserve)`). The manifest therefore declares caps {evaluations 0, gpuJobSeconds 0} and no
+  stage reservation; every stage still reports usage {0, 0}. The campaign tool was not changed. A follow-up is
+  proposed in `NEXT.md` for the owner.
+- **Rehearsal finding RF2.** The rehearsal manifest omitted the rehearsal flags on the data-boundary precondition. The
+  precondition's production guard correctly refused `SD05_REHEARSAL_DELAY`, and the manifest builder was fixed.
+  Production manifests never set that variable, and the stage driver refuses it in a production run.
+- **Commit and package scope.** Before launch, a final review found the study's `ROADMAP.md` missing from the
+  commit and package paths, although the brief requires the study roadmap updated and handed off. It was added to
+  both lists, and R1 now checks the ZIP's contents. The rehearsal was rerun on the final code (`rehearsal/HISTORY.md`,
+  runs 4 and 5).

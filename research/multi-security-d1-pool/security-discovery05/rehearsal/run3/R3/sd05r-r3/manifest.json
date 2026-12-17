@@ -1,0 +1,1509 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {
+   "evaluations": 0,
+   "gpuJobSeconds": 0
+  },
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "sd05r-r3",
+ "description": "MSD1-SD05 rehearsal on a SYNTHETIC fixture repository (no market data; not research evidence)",
+ "env": {
+  "SD05_REHEARSAL_DELAY": "risk-start=20"
+ },
+ "forecast": null,
+ "git": {
+  "requireBranch": "research/multi-security-d1-pool"
+ },
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "launchGraceSeconds": 60,
+  "launchQueryFailSeconds": 600,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 600
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "preflight",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "branch, clean index, frozen protocol/rules, the 9 pinned SD04 inputs, the optimization-standard preflight",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "preflight",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/preflight.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [
+    {
+     "class": "data-boundary",
+     "command": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+      "boundary",
+      "--repo",
+      "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+      "--expect",
+      "rules",
+      "--skip-standard-preflight"
+     ]
+    }
+   ],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "select",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "reconciliation R1–R4 and the 60-composition freeze (PROTOCOL.md §4–§5); 5 = a demonstrated shortfall",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "select",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/registry.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.csv",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "risk",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "continuous-risk classification and exposure analysis (§7–§8; report-only)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "risk",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/continuous-risk-exposure.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "verify",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "independent verifier from raw sealed records, determinism over permuted inputs, unit tests (§9)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "verify",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/verification.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/determinism.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/unit-tests.output.txt",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "report",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "TABLES.md and CSVs; the pinned prose must quote this run's hashes and figures",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "report",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/TABLES.md",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/report-check.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/alternatives.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/continuous-risk-chains.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/evidence-reliance.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/exposure-symbols.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/group-log.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/registry.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/sixty.csv",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "seal",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "CHECKSUMS.sha256 and results/seals.jsonl; sealed records read-only (0444)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "seal",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/CHECKSUMS.sha256",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/seals.jsonl",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "storage",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "storage accounting and disk admission (100 GiB reserve, 120 GiB warning)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "storage",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/storage.json",
+     "seal": "sidecar"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "commit",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "commit only the task paths on the study branch (no duplicate commit on a retry)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "commit",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/source-commit.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "push",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "plain push of the study branch, verified by ls-remote (never forced)",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "75": "transient"
+   },
+   "id": "push",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/push-evidence.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "package",
+    "--repo",
+    "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "rules",
+    "--skip-standard-preflight"
+   ],
+   "description": "the handoff ZIP from the pushed commit, with SHA256SUMS and MANIFEST.tsv, verified on fresh extraction",
+   "env": {},
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "id": "package",
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "5deaf056d04da2bf5c98b5a1bec053baab715e370cda5064dcb83d9de56cae6e"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "4aeadcf3175dc442f52465553e2871a9ea7e286694b0a64320ab4837cda89e40"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "f4d5394e84407b215d74f2fc066cba0503453cc3372d1e4c824c7187e00cd563"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "72e0bc76f2e2c6dcbda9973ead383aa1f7c304fa15f656bf109b27bac13bba1a"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "96a597ad5f943865b0c851b53cb333771f6bb7b0505707892f0f94f182cdafed"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "b02f38117df909d01d34815bd51d39e01664b9ac1f67172d8c44d0530853035b"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "38c4880bbe1c2f52eaecce6aacae91e7e2024319eacf9838a0adc3a651bca53c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "3c94b4ff4ba5293432d5ec1306c22d92e58492c4444675ead9f36110fb285b5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "55d3aeafd31a73f30e5a555a6d929d3964569f4d0dc8636354caff25f32a85e0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a"
+    }
+   ],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/package.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 900,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 1,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "1G",
+    "memoryMax": "2G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 3600,
+    "stallSeconds": 600
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/TABLES.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/CHECKSUMS.sha256"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/registry.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.csv"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/continuous-risk-exposure.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/verification.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/determinism.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/source-commit.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/push-evidence.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/package.json"
+    }
+   ],
+   "description": "owner review of the 60-composition freeze; A05A is NOT begun (a separate authorization)",
+   "gate": "Gate SD05",
+   "handoff": {
+    "kind": "final",
+    "path": "research/multi-security-d1-pool/security-discovery05/bundle/multi-security-d1-pool-sd05-handoff.zip"
+   },
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "units": {
+  "controlSlice": "mtcsdrctl.slice",
+  "prefix": "mtcsdr",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "512M",
+  "workSlice": "mtcsdrwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R3/repo"
+}

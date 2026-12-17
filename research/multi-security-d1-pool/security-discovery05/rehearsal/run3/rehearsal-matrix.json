@@ -1,0 +1,303 @@
+{
+ "base": "/home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z",
+ "codeSha256": {
+  "campaign_stage.py": "276a9b3031843ca696c75b2f0d9ef157e73f672e6c62fdcfc05596cd90e98bc5",
+  "determinism.py": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c",
+  "make_manifest.py": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7",
+  "rehearsal.py": "af879215b1e0e7cb55fa37d280f6fa2fa61a9d6cf5d383742515d0c250780355",
+  "risk.py": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d",
+  "sd05_select.py": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b",
+  "sd05common.py": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82",
+  "tables.py": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f",
+  "tests/fixture.py": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460",
+  "tests/test_sd05.py": "ef92677910f67550ab9eceffa0f2cbe20da966b2153f7e2efa7338a00a31e88a",
+  "verify_independent.py": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+ },
+ "endedAt": "2026-12-17T01:05:54Z",
+ "note": "synthetic fixture repositories only (tests/fixture.py); no market data, no evaluation, no GPU; a temporary campaign root, a transient watchdog and the unit prefix mtcsdr",
+ "prefix": "mtcsdr",
+ "result": "FAIL",
+ "scenarios": [
+  {
+   "campaigns": [
+    "sd05r-r1"
+   ],
+   "checks": [
+    {
+     "check": "accounting: caps 0/0, zero evaluations and zero GPU time charged, no open reservation, no incident",
+     "detail": "caps {'evaluations': 0, 'gpuJobSeconds': 0} spent {} open []",
+     "ok": true
+    },
+    {
+     "check": "progress: milestones strictly increasing within every attempt; no non-monotonic event",
+     "detail": "20 milestone lines",
+     "ok": true
+    },
+    {
+     "check": "telemetry: every usage report is zero evaluations / zero GPU seconds",
+     "detail": "10 usage records",
+     "ok": true
+    },
+    {
+     "check": "no unit of the campaign left",
+     "detail": "[]",
+     "ok": true
+    },
+    {
+     "check": "complete at Gate SD05",
+     "detail": "stopped at Gate SD05 for owner review (terminal success; nothing further is started)",
+     "ok": true
+    },
+    {
+     "check": "handoff ZIP verified by the gate and again on a fresh extraction here",
+     "detail": "47 files verified on fresh extraction",
+     "ok": true
+    },
+    {
+     "check": "handoff ready, not yet attached",
+     "detail": "ready-not-attached",
+     "ok": true
+    },
+    {
+     "check": "one campaign commit, pushed; remote = source commit = HEAD",
+     "detail": "25df25821aca 25df25821aca",
+     "ok": true
+    },
+    {
+     "check": "ZIP identity names the pushed source commit",
+     "detail": "source commit: 25df25821aca0c84afd23099fc1dd42ade7de77d",
+     "ok": true
+    },
+    {
+     "check": "every stage ran exactly once",
+     "detail": "{'commit': 1, 'gate': 0, 'package': 1, 'preflight': 1, 'push': 1, 'report': 1, 'risk': 1, 'seal': 1, 'select': 1, 'storage': 1, 'verify': 1}",
+     "ok": true
+    },
+    {
+     "check": "mark-delivered with the registered hash; status attached",
+     "detail": "attached 61b67ce6d92046574cf780fcac55604f9a70eacc8ec08f3b5257efe2d3f01fc4",
+     "ok": true
+    },
+    {
+     "check": "mark-delivered refuses a different hash",
+     "detail": "2",
+     "ok": true
+    }
+   ],
+   "endedAt": "2026-12-17T01:04:06Z",
+   "id": "R1",
+   "notes": [],
+   "result": "PASS",
+   "startedAt": "2026-12-17T01:03:41Z",
+   "title": "ordinary completion and verified downstream delivery"
+  },
+  {
+   "campaigns": [
+    "sd05r-r2"
+   ],
+   "checks": [
+    {
+     "check": "accounting: caps 0/0, zero evaluations and zero GPU time charged, no open reservation, no incident",
+     "detail": "caps {'evaluations': 0, 'gpuJobSeconds': 0} spent {} open []",
+     "ok": true
+    },
+    {
+     "check": "progress: milestones strictly increasing within every attempt; no non-monotonic event",
+     "detail": "21 milestone lines",
+     "ok": true
+    },
+    {
+     "check": "telemetry: every usage report is zero evaluations / zero GPU seconds",
+     "detail": "10 usage records",
+     "ok": true
+    },
+    {
+     "check": "no unit of the campaign left",
+     "detail": "[]",
+     "ok": true
+    },
+    {
+     "check": "recovered and complete at Gate SD05",
+     "detail": "stopped at Gate SD05 for owner review (terminal success; nothing further is started)",
+     "ok": true
+    },
+    {
+     "check": "commit and package each retried once after the kill",
+     "detail": "commit ['worker-lost', 'success'], package ['worker-lost', 'success']",
+     "ok": true
+    },
+    {
+     "check": "no duplicate commit (the retry found its own commit)",
+     "detail": "['msd1 SD05 freeze (campaign sd05r-r2): 16 compositions frozen (8 Shortlist B + 8 additions 1/1/1/2/3), registry, continuous-risk and exposure analysis, independent verification, reports']",
+     "ok": true
+    },
+    {
+     "check": "no duplicate ZIP (the retry verified and reused it)",
+     "detail": "reused True, aside []",
+     "ok": true
+    },
+    {
+     "check": "completed stages before the kill were not rerun",
+     "detail": "{'preflight': 1, 'select': 1, 'risk': 1, 'verify': 1, 'report': 1, 'seal': 1, 'storage': 1, 'push': 1}",
+     "ok": true
+    },
+    {
+     "check": "ZIP verifies on fresh extraction",
+     "detail": "47 files verified on fresh extraction",
+     "ok": true
+    }
+   ],
+   "endedAt": "2026-12-17T01:04:40Z",
+   "id": "R2",
+   "notes": [
+    "2026-12-17T01:04:25Z SIGKILL mtcsdr-sd05r-r2-commit-a1.service after its commit was made",
+    "2026-12-17T01:04:33Z SIGKILL mtcsdr-sd05r-r2-package-a1.service after its ZIP was in place"
+   ],
+   "result": "PASS",
+   "startedAt": "2026-12-17T01:04:06Z",
+   "title": "interruption and recovery without duplicate work (worker killed after its commit and after its ZIP)"
+  },
+  {
+   "campaigns": [
+    "sd05r-r3"
+   ],
+   "checks": [
+    {
+     "check": "accounting: caps 0/0, zero evaluations and zero GPU time charged, no open reservation, no incident",
+     "detail": "caps {'evaluations': 0, 'gpuJobSeconds': 0} spent {} open []",
+     "ok": true
+    },
+    {
+     "check": "progress: milestones strictly increasing within every attempt; no non-monotonic event",
+     "detail": "5 milestone lines",
+     "ok": true
+    },
+    {
+     "check": "telemetry: every usage report is zero evaluations / zero GPU seconds",
+     "detail": "3 usage records",
+     "ok": true
+    },
+    {
+     "check": "no unit of the campaign left",
+     "detail": "[]",
+     "ok": true
+    },
+    {
+     "check": "failed closed as integrity (not retried)",
+     "detail": "failed ['integrity']",
+     "ok": true
+    },
+    {
+     "check": "no terminal record, no handoff, no commit, remote unchanged",
+     "detail": "",
+     "ok": true
+    },
+    {
+     "check": "no continuous-risk record written",
+     "detail": "",
+     "ok": true
+    }
+   ],
+   "endedAt": "2026-12-17T01:05:06Z",
+   "id": "R3",
+   "notes": [
+    "2026-12-17T01:04:45Z truncated the trailing 300 of 83704 bytes of results/SD05_FREEZE.json"
+   ],
+   "result": "PASS",
+   "startedAt": "2026-12-17T01:04:40Z",
+   "title": "corrupted trailing evidence rejected: a truncated freeze record read by the next stage"
+  },
+  {
+   "campaigns": [
+    "sd05r-r4"
+   ],
+   "checks": [
+    {
+     "check": "accounting: caps 0/0, zero evaluations and zero GPU time charged, no open reservation, no incident",
+     "detail": "caps {'evaluations': 0, 'gpuJobSeconds': 0} spent {} open []",
+     "ok": true
+    },
+    {
+     "check": "progress: milestones strictly increasing within every attempt; no non-monotonic event",
+     "detail": "20 milestone lines",
+     "ok": true
+    },
+    {
+     "check": "telemetry: every usage report is zero evaluations / zero GPU seconds",
+     "detail": "10 usage records",
+     "ok": true
+    },
+    {
+     "check": "no unit of the campaign left",
+     "detail": "[]",
+     "ok": true
+    },
+    {
+     "check": "the gate refused: integrity, no terminal record, no handoff marker",
+     "detail": "failed: integrity: gate: stage verify: output /home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R4/repo/research/multi-security-d1-pool/security-discovery05/results/unit-tests.output.txt changed since the stage completed",
+     "ok": true
+    },
+    {
+     "check": "the reason names the altered output",
+     "detail": "integrity: gate: stage verify: output /home/chad/.cache/mt-sd05-rehearsal/20261217T010339Z/R4/repo/research/multi-security-d1-pool/security-discovery05/results/unit-tests.output.txt changed since the stage completed",
+     "ok": true
+    }
+   ],
+   "endedAt": "2026-12-17T01:05:51Z",
+   "id": "R4",
+   "notes": [
+    "2026-12-17T01:05:28Z truncated the trailing 40 bytes of results/unit-tests.output.txt (a verify-stage output)"
+   ],
+   "result": "PASS",
+   "startedAt": "2026-12-17T01:05:06Z",
+   "title": "a completed stage's evidence altered before the gate is rejected by the gate's re-verification"
+  },
+  {
+   "campaigns": [
+    "sd05r-r5"
+   ],
+   "checks": [
+    {
+     "check": "accounting: caps 0/0, zero evaluations and zero GPU time charged, no open reservation, no incident",
+     "detail": "caps {'evaluations': 0, 'gpuJobSeconds': 0} spent {} open []",
+     "ok": true
+    },
+    {
+     "check": "progress: milestones strictly increasing within every attempt; no non-monotonic event",
+     "detail": "0 milestone lines",
+     "ok": false
+    },
+    {
+     "check": "telemetry: every usage report is zero evaluations / zero GPU seconds",
+     "detail": "1 usage records",
+     "ok": true
+    },
+    {
+     "check": "no unit of the campaign left",
+     "detail": "[]",
+     "ok": true
+    },
+    {
+     "check": "blocked as resource after exit 77 (never retried)",
+     "detail": "blocked [({'childPid': 2038987, 'cpuUsageUsec': 172308, 'exitCode': 77, 'invocationId': 'de4a026464464416b0416ce06ab9b6bb', 'launchId': '65387a8cbe4f53f8', 'memoryPeakBytes': 61878272, 'oomKill': 0, 'signal': None, 't': '2026-12-17T01:05:51.866Z'}, 'resource')]",
+     "ok": true
+    },
+    {
+     "check": "nothing written: no results, no commit",
+     "detail": "",
+     "ok": true
+    }
+   ],
+   "endedAt": "2026-12-17T01:05:54Z",
+   "id": "R5",
+   "notes": [],
+   "result": "FAIL",
+   "startedAt": "2026-12-17T01:05:51Z",
+   "title": "storage refusal: disk admission refuses the batch, nothing is written, the campaign blocks"
+  }
+ ],
+ "schema": "msd1-sd05-rehearsal/1",
+ "startedAt": "2026-12-17T01:03:39Z",
+ "tool": "/home/chad/projects/margin-trading/tools/campaign/campaign.py",
+ "unitsLeftActive": []
+}
