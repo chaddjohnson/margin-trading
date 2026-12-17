@@ -21,7 +21,6 @@ production state.
 Run: python3 -I -B -m unittest discover -s tools/campaign/tests -p 'test_sd05_review.py' -v
 """
 import os
-import subprocess
 import sys
 import time
 import unittest
@@ -32,7 +31,7 @@ sys.path.insert(0, HERE)
 
 import test_ops01b as T  # noqa: E402
 import test_sd05_f1f3 as X  # noqa: E402
-from test_ops01b import (B, E, S, SS, SUP, W, events, fake, iso_of, live_attempt, notifications,  # noqa: E402
+from test_ops01b import (B, E, S, SS, SUP, events, fake, iso_of, live_attempt, notifications,  # noqa: E402
                          read_json, setup_campaign, write)
 
 YIELD = getattr(SUP, 'CriticalPending', ())  # the supervisor's way of yielding to a critical state (absent before)
