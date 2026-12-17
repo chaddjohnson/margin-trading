@@ -1,0 +1,172 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-retry",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:49:11.585Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 378651,
+      "lastCpu": 1797464948.3795424,
+      "lastLog": 1797464947.9791026,
+      "lastProgress": 1797464948.3794498,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797464948.3797147,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464947.321
+      },
+      "nonmono": 0,
+      "peakMemory": 59678720,
+      "peakVramMiB": 0,
+      "progressOffset": 110
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-retry.json",
+      "--fail",
+      "1:1:job-fail"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-retry-search-a1.service",
+     "endedAt": "2026-12-16T23:49:10.460Z",
+     "exit": {
+      "childPid": 1940541,
+      "cpuUsageUsec": 1001878,
+      "exitCode": 0,
+      "invocationId": "c4d0e89d598448feaa477b84849ceaa1",
+      "launchId": "0232e3e3a88c3c70",
+      "memoryPeakBytes": 59981824,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:49:10.045Z"
+     },
+     "heapMiB": null,
+     "invocationId": "c4d0e89d598448feaa477b84849ceaa1",
+     "lastProgressAt": "2026-12-16T23:49:10.449Z",
+     "launchAt": "2026-12-16T23:49:07.321Z",
+     "launchId": "0232e3e3a88c3c70",
+     "mainPid": "1940539",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 59981824,
+      "peakVramMiB": 0,
+      "progressMark": "4/gate",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "gate",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T23:49:07.321Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-retry-search-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:49:10.513Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:49:07.154Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:49:11.634Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "59971ff67f0546a5a82b4e738f7daf96",
+  "pid": 1940520,
+  "startedAt": "2026-12-16T23:49:07.267Z",
+  "unit": "mtcacc-s18-retry-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:49:07.192Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "59971ff67f0546a5a82b4e738f7daf96",
+  "reason": "start",
+  "unit": "mtcacc-s18-retry-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:49:11.585Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 390
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 610
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 390
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "0974444cdae7742d",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-16T23:49:11.634Z",
+ "withoutWatchdog": false
+}

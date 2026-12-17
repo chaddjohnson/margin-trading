@@ -1,0 +1,327 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s14-pipeline",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s14/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "gpu-like",
+   "description": "stand-in for the official GPU search (synthetic; VRAM admission only)",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "6",
+    "--job-seconds",
+    "0.5",
+    "--output",
+    "out/search.json",
+    "--seal",
+    "--reserve",
+    "gpuJobSeconds=2",
+    "--reserve",
+    "requestedEvaluations=1000"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M",
+    "gpu": {
+     "vramMiB": 256
+    }
+   },
+   "exitCodes": {
+    "3": "budget"
+   },
+   "progress": {
+    "milestoneSeconds": 30
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 120
+   },
+   "outputs": [
+    {
+     "path": "out/search.json",
+     "seal": "sidecar"
+    }
+   ]
+  },
+  {
+   "id": "replay",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "4",
+    "--job-seconds",
+    "0.3",
+    "--output",
+    "out/replay.json",
+    "--seal"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "out/replay.json",
+     "seal": "sidecar"
+    }
+   ]
+  },
+  {
+   "id": "synth",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/downstream.mjs",
+    "gen",
+    "--dir",
+    "files",
+    "--files",
+    "12",
+    "--records",
+    "5000",
+    "--seed",
+    "11"
+   ],
+   "resources": {
+    "memoryHigh": "512M",
+    "memoryMax": "1G"
+   }
+  },
+  {
+   "id": "analysis",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "bounded",
+    "--cache",
+    "4",
+    "--out",
+    "out/analysis.json"
+   ],
+   "resources": {
+    "memoryHigh": "512M",
+    "memoryMax": "1G",
+    "heapMiB": 128
+   },
+   "outputs": [
+    {
+     "path": "out/analysis.json"
+    }
+   ]
+  },
+  {
+   "id": "export",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; mkdir -p export && cp out/search.json out/replay.json out/analysis.json export/ && cd export && /usr/bin/sha256sum search.json replay.json analysis.json > SHA256SUMS"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "export/SHA256SUMS"
+    }
+   ]
+  },
+  {
+   "id": "ranking",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-c",
+    "import json; d=json.load(open(\"export/search.json\")); r=sorted(range(len(d[\"hashes\"])), key=lambda i: d[\"hashes\"][i]); open(\"out/ranking.json\",\"w\").write(json.dumps({\"order\": r})+\"\\n\")"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "out/ranking.json"
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; mkdir -p report && { echo \"# Fixture report\"; echo; echo \"| file | sha256 |\"; echo \"|---|---|\"; while read h f; do echo \"| $f | $h |\"; done < export/SHA256SUMS; } > report/REPORT.md"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "report/REPORT.md"
+    }
+   ]
+  },
+  {
+   "id": "integrity",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; cd export && /usr/bin/sha256sum -c SHA256SUMS"
+   ],
+   "exitCodes": {
+    "1": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "archive",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; mkdir -p archive && /usr/bin/tar -czf archive/bundle.tgz export report && r=$(mktemp -d) && /usr/bin/tar -xzf archive/bundle.tgz -C \"$r\" && /usr/bin/diff -r export \"$r/export\" && /usr/bin/diff -r report \"$r/report\" && rm -rf \"$r\" && ${MT_PYTHON} -I -B ${MT_TOOL} helper seal archive/bundle.tgz"
+   ],
+   "exitCodes": {
+    "1": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "archive/bundle.tgz",
+     "seal": "sidecar"
+    }
+   ]
+  },
+  {
+   "id": "commit",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; cp -r report export repo/ && cd repo && /usr/bin/git add -A && { /usr/bin/git diff --cached --quiet || /usr/bin/git -c user.name=\"mt-campaign fixture\" -c user.email=fixture@example.invalid -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m \"fixture delivery\"; } && /usr/bin/git rev-parse HEAD > ../delivery-commit.txt"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "delivery-commit.txt"
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "${MT_TOOL}",
+    "helper",
+    "git-push",
+    "--repo",
+    "repo",
+    "--branch",
+    "main",
+    "--evidence",
+    "delivery/push.json"
+   ],
+   "exitCodes": {
+    "65": "protocol-stop"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "delivery/push.json"
+    }
+   ],
+   "verify": {
+    "command": [
+     "/usr/bin/python3.14",
+     "-I",
+     "-c",
+     "import json,sys; sys.exit(0 if json.load(open(\"delivery/push.json\"))[\"verified\"] else 1)"
+    ]
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE",
+   "deliverables": [
+    {
+     "path": "report/REPORT.md"
+    },
+    {
+     "path": "archive/bundle.tgz"
+    },
+    {
+     "path": "delivery/push.json"
+    }
+   ]
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ },
+ "budget": {
+  "caps": {
+   "gpuJobSeconds": 30,
+   "requestedEvaluations": 10000
+  }
+ }
+}

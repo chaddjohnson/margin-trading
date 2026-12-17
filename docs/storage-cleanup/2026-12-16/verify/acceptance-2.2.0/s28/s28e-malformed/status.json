@@ -1,0 +1,188 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s28e-malformed",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:51:04.367Z",
+  "class": "budget",
+  "detail": "gate: budget: open incident(s) telemetry-f12cae38c42abb80 (malformed-telemetry) — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)",
+  "stage": "gate"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 95873,
+      "lastCpu": 1797465062.2242107,
+      "lastLog": 1797465061.7603567,
+      "lastProgress": 1797465062.2241118,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797465062.2243717,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797465061.118
+      },
+      "nonmono": 0,
+      "peakMemory": 35463168,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--output",
+      "out/e.json",
+      "--usage",
+      "requestedEvaluations=abc"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s28e-malformed-a-a1.service",
+     "endedAt": "2026-12-16T23:51:03.295Z",
+     "exit": {
+      "childPid": 1956107,
+      "cpuUsageUsec": 103903,
+      "exitCode": 0,
+      "invocationId": "afb762135bc24d96b6a0d737d38357e3",
+      "launchId": "a43220466464afb9",
+      "memoryPeakBytes": 35463168,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:51:02.286Z"
+     },
+     "heapMiB": null,
+     "invocationId": "afb762135bc24d96b6a0d737d38357e3",
+     "lastProgressAt": "2026-12-16T23:51:03.270Z",
+     "launchAt": "2026-12-16T23:51:01.118Z",
+     "launchId": "a43220466464afb9",
+     "mainPid": "1956103",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35463168,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "f12cae38c42abb80",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "300",
+     "startedAt": "2026-12-16T23:51:01.118Z",
+     "state": "ended",
+     "unit": "mtcacc-s28e-malformed-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:51:03.329Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:51:05.455Z",
+   "previousReasons": [
+    "budget: gate: budget: open incident(s) telemetry-f12cae38c42abb80 (malformed-telemetry) — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)"
+   ],
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:51:00.894Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:51:05.504Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "7c8cf14a91a04b0c9b94b5727573fd79",
+  "pid": 1956095,
+  "startedAt": "2026-12-16T23:51:01.003Z",
+  "unit": "mtcacc-s28e-malformed-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:51:00.926Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "7c8cf14a91a04b0c9b94b5727573fd79",
+  "reason": "start",
+  "unit": "mtcacc-s28e-malformed-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:51:05.455Z",
+  "budget": {
+   "acknowledgedIncidents": [
+    {
+     "acknowledgedAt": "2026-12-16T23:51:05.229Z",
+     "by": "chad",
+     "detail": "invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged",
+     "id": "telemetry-f12cae38c42abb80",
+     "job": "a-a1",
+     "note": "acceptance: owner reviewed the telemetry",
+     "reason": "malformed-telemetry",
+     "reservation": "f12cae38c42abb80",
+     "t": "2026-12-16T23:51:03.280Z"
+    }
+   ],
+   "caps": {
+    "requestedEvaluations": 100
+   },
+   "committed": {
+    "requestedEvaluations": 50
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 50
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 50
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "66215f37e9531c6c",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-16T23:51:05.504Z",
+ "withoutWatchdog": false
+}

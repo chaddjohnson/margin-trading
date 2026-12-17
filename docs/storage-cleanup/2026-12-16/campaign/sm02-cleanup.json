@@ -1,0 +1,685 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "sm02-cleanup",
+ "description": "Storage Maintenance 02 (brief 2026-12-16): the one-time bounded cleanup of the Apollo artifact tree \u2014 plan (full SHA-256 of every candidate and retained copy), dry run, pilot batch with restore checks, bounded batches D (11-21 bundles, owner waiver), A (per-job duplicate datasets), B1 (staged-stop archives), C (GPU raw-large dumps), B (other completed archives), deep verification, second dry run, after-measurements; owner gate.",
+ "workdir": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02",
+ "units": {
+  "prefix": "mtcsm"
+ },
+ "resources": {
+  "diskPath": "/home/chad/projects/margin-trading"
+ },
+ "git": {
+  "requireBranch": "engineering/storage-maintenance-02"
+ },
+ "stages": [
+  {
+   "id": "plan",
+   "description": "planner (read-only, hashes every candidate) \u2192 plan/PLAN.json (0444) + dry run 1",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "plan",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 0
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 14400
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/plan/PLAN.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/plan/dry-run-1.json"
+    }
+   ]
+  },
+  {
+   "id": "pilot",
+   "description": "small real batch (one action per kind, reader checks) + write-once restore checks into scratch",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "pilot",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 20
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 7200
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "batch-d",
+   "description": "D: permanent deletion of the 11-21 quarantine bundles H1\u2013H6 (owner waiver)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "batch",
+    "D:*",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 0
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 3600
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "batch-a",
+   "description": "A: verified duplicate per-job datasets of the five studies",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "batch",
+    "A:*",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 0
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 14400
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "batch-b1",
+   "description": "B1: staged-stop archives (recorded hashes verified, branch reader on restored copies)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "batch",
+    "B1:*",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 20
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 28800
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "batch-c",
+   "description": "C: GPU Phase 2\u201310 raw-large dumps (lossless, in place)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "batch",
+    "C:*",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 10
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 14400
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "batch-b",
+   "description": "B: other completed archives",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "batch",
+    "B:*",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 20
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 43200
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "description": "verify --deep (every .zst decompressed and hashed), dry run 2 (nothing pending), report",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "verify",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 0
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 28800
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/verify/verify-deep.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/verify/dry-run-2.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/ledger/REPORT.json"
+    }
+   ]
+  },
+  {
+   "id": "after",
+   "description": "after-measurements, identical scopes to measure/before",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+    "after",
+    "--task",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16",
+    "--root",
+    "/home/chad/projects/margin-trading",
+    "--state",
+    "/home/chad/.local/state/margin-trading/storage-maint-02",
+    "--campaign-root",
+    "/home/chad/.local/state/margin-trading/campaigns",
+    "--self-campaign",
+    "sm02-cleanup"
+   ],
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G",
+    "diskPeakGiB": 0
+   },
+   "timeouts": {
+    "stallSeconds": 1800,
+    "maxSeconds": 3600
+   },
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "inputs": [
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/cleanup_stages.py",
+     "sha256": "1b42e3db7ff68ce8fd1781edd7e300dde0c653daca312a0b21ced306741e362c"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/storage_maintenance.py",
+     "sha256": "212f1151da322e8df5553045d2f0fc92b7cdccc533981c776dbc1802d4e626eb"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/plan.py",
+     "sha256": "bdb5ea1c8fb612bb2e24eaef7c3ba193faf5826d5c89f6afac516c1069fd6cd3"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/measure.sh",
+     "sha256": "8e9c384f86797f438de2d9527273cb08ae1437238e24b8d741dc44228ffe84e4"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/consumer-digest.ts",
+     "sha256": "d1d14463457a23252b6bd0b98c7dab80f8ed23578ed1704d00ef47d292453ea7"
+    },
+    {
+     "path": "/home/chad/.local/state/margin-trading/storage-maint-02/runner/d8d9c927b8c562b9/reader/store.ts",
+     "sha256": "479bf9d5bb2af8bb00ad7180ebbd8926f31c9027b67151e67522a83beea84f36"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/2026-11-21-bundle-verified.jsonl",
+     "sha256": "47f722d355348d40c6cee3a1e5a51ac805466211de628c9114cf7b3fded8360f"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/evidence/staged-stop-job-archives.sha256",
+     "sha256": "6e1c0199c33d3ff8f63df38693f576308532b49c2b7aba3cd909a321fe49c7f1"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate SM02-cleanup",
+   "description": "cleanup processing complete; the agent verifies, reports, commits, pushes and attaches the handoff ZIP (registered with this campaign); nothing further starts",
+   "deliverables": [
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/plan/PLAN.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/ledger/REPORT.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/verify/verify-deep.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/verify/dry-run-2.json"
+    },
+    {
+     "path": "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/docs/storage-cleanup/2026-12-16/measure/after/statvfs.json"
+    }
+   ]
+  }
+ ]
+}

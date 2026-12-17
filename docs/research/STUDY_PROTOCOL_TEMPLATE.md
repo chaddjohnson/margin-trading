@@ -200,6 +200,13 @@ Consideration never relabels a gate, changes a sealed outcome, approves deployme
   archives, records, WAL/SHM, datasets, logs, compression temporaries, the largest restore; unknowns refused) checked with
   `python3 -I tools/storage/storage_preflight.py plan` before the first expensive stage and re-planned with pilot-measured
   sizes; `monitor` between stages (100 GiB reserve, 120 GiB warning); compress-at-close; the dataset-cache policy.
+- **Storage lifecycle (standard 6.0.0 §6.6; [STORAGE_POLICY.md](STORAGE_POLICY.md) §10):** the campaign manifest's
+  `storage` block — the pinned estimate file (one item per category: outputs, temporary, verification,
+  archive-restore, evidence, handoff), the study's output roots, and an explicit rule per output kind (`compress`
+  with its reader, `duplicate` with the retained copy inside the study, `keep`), with `deferred` for outputs still
+  needed by handoff verification or review and `notBefore` for retention dates; validation, holdout and prospective
+  material is `keep` unless this protocol names its verified retained copy. The `storage-maintenance` stage sits
+  immediately before the owner gate with its `diskPeakGiB`. A study without outputs states its opt-out and reason.
 
 ## 14. Integrity
 

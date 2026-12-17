@@ -1,6 +1,8 @@
 # Campaign operations policy — supervised long-running work on Apollo
 
-**Version 2.1.0, effective 2026-12-16** (OPS01B reliability closure B1–B8 and the completed handoff-delivery policy:
+**Version 2.2.0, effective 2026-12-17** (Storage Maintenance 02: the mandatory post-campaign storage lifecycle, §18;
+the owner's brief `docs/storage-cleanup/2026-12-16/brief/BRIEF.md` on branch `engineering/storage-maintenance-02`.
+Version 2.1.0 of 2026-12-16 was OPS01B's reliability closure B1–B8 and the completed handoff-delivery policy:
 `docs/engineering/campaign-operations-ops01b/`, the owner's brief in its `brief/OPS01B_BRIEF.md`; version 2.0.0 of
 2026-12-16 was adopted by OPS01A, `docs/engineering/campaign-operations-ops01a/`, and version 1.0.0 of 2026-12-15 by
 OPS01, `docs/engineering/campaign-operations-ops01/`). This is the repository's **only
@@ -77,6 +79,10 @@ to its end in the same session, expected under 30 minutes, with no later step wa
     to a bounded, ownership-verified safe stop; a process whose ownership cannot be verified is never touched and puts
     the campaign in an unresolved critical state that refuses completion, resume and new work.
 15. **Every assignment ends with a verified, downloadable handoff ZIP** (§16).
+16. **Every new campaign declares its storage lifecycle** (§18, from 2.2.0): a pinned storage estimate and capacity
+    check before launch, its output roots with explicit classification rules, and the generated storage-maintenance
+    stage immediately before the gate — or a reasoned opt-out. A clean maintenance record is part of a clean completion;
+    a failed or resumable campaign gets inventory only.
 13. **GPU rules are unchanged.** A GPU stage that finds no attested GPU, a stale acceptance record or too little VRAM
     stops with a classified error (`resource` or `integrity`). It never falls back to the CPU, and the supervisor
     never relabels CPU results as official.
@@ -364,7 +370,8 @@ charged once. It is regression-tested on SD04's recorded timing numbers.
    changing a frozen rule or extending a data window is the owner's decision.
 
 **Completion.** An assignment is complete only when all of the following hold:
-- the campaign reached its gate (`state: complete`);
+- the campaign reached its gate (`state: complete`), which for a 2.2.0 campaign includes its clean storage
+  maintenance record (§18) — the checkpoint and the report quote its outcome (`status` line `storage`);
 - every declared deliverable verifies;
 - the delivery evidence exists (for a push, the `git-push` helper's ls-remote record);
 - the handoff ZIP is verified and **attached in the conversation** (§16);
@@ -393,6 +400,7 @@ python3 tools/campaign/campaign.py resume <id> --note "why"   # after pause/stop
 python3 tools/campaign/campaign.py reconcile <id>         # after a host restart: starts a missing supervisor only
 python3 tools/campaign/campaign.py budget show <id>      # check (0 ok / 3 incident / 4 corrupt), acknowledge
 python3 tools/campaign/campaign.py handoff status <id>    # ready vs attached in the conversation (§16)
+python3 tools/campaign/campaign.py storage status <id>    # the storage lifecycle (§18): record, inventory, verify, restore
 python3 tools/campaign/campaign.py notify-test            # local log; configured sinks if any
 ```
 
@@ -404,7 +412,8 @@ Unit view: `systemctl --user list-units 'mtc*'` and `journalctl --user -u <unit>
 - `CLAUDE.md` and `AGENTS.md`: agents must read and follow this policy before launching relevant work.
 - [Context recovery](../claude/context-recovery.md): checkpoints still record task state. A campaign's checkpoint also
   names its ID, root, manifest hash and the next owner decision.
-- [Storage policy](STORAGE_POLICY.md): its thresholds are enforced by campaign admission.
+- [Storage policy](STORAGE_POLICY.md): its thresholds are enforced by campaign admission; its §10 is the post-campaign
+  maintenance rule set that §18 enforces.
 - [GPU operations](../gpu/README.md): official jobs inside stages.
 - [Study protocol template](STUDY_PROTOCOL_TEMPLATE.md) §13: a study declares its campaign manifest and per-stage
   resources, and its handoff ZIP (§16).
@@ -595,6 +604,7 @@ guide, `CONTRIBUTING.md`, the study protocol template and the tool's README.
 |---|---|---|
 | 1.0.0 | 2026-12-15 | First version (OPS01): scope and opt-out, rules, architecture, states, watchdog thresholds, failure classes and retries, admission, hard caps, advisory forecasts, notifications, restart limits, agent duties, quick start. |
 | 2.0.0 | 2026-12-16 | OPS01A: budget ledger integrity, incidents and strict values (F1); verified checkpoint recovery (F2); no unsupervised worker: ownership-verified safe stop, critical state, first-heartbeat rule (F3); notification delivery after terminal states (F4); milestone progress contract (F5); runtime disk reserve (F6); handoff delivery policy (§16). Rules 14–15; §15–§17. |
+| 2.2.0 | 2026-12-17 | Storage Maintenance 02: the mandatory storage lifecycle (§18, rule 16): `storage` manifest block (pinned estimate with every peak category, roots, explicit rules, reasoned opt-outs), the generated `storage-maintenance` stage before the gate, other campaigns' reservations in the capacity check, the root admission lock, the gate's record check, final handoff only when complete under the policy, inventory on partial handoffs, the deferred pass, `campaign.py storage …`. |
 | 2.1.0 | 2026-12-16 | OPS01B: persisted, bounded supervisor relaunches (B1); uncertain launches kept under control with launch evidence, never adopted by name (B2); ledger meaning checks, witness and `close` record (B3, B6); checkpoint high-water mark and record/reservation binding (B4); duplicate keys and invalid disk inputs refused (B5); terminal gate re-checks accounting and closes the ledger (B6); measured elapsed time (B7); §16 completed: distinct non-overwriting names, manifest verification on fresh extraction, attachment limits (B8). §15.7. |
 
 **Migration from 1.0.0** (incompatible for some manifests; hence a major version):
@@ -623,3 +633,56 @@ guide, `CONTRIBUTING.md`, the study protocol template and the tool's README.
 - New optional monitor keys: `launchGraceSeconds` (60) and `launchQueryFailSeconds` (600).
 - After the merge, reinstall the watchdog (`install-watchdog`) from the 2.1.0 snapshot; rollback is the same command run
   from the 2.0.0 snapshot (OPS01B `ROLLBACK.md`).
+
+**Migration from 2.1.0** (compatible for existing campaigns; new manifests need one block):
+- `init` refuses a manifest without `storage` (§18.1). Existing campaigns keep their manifest and tool snapshot; their
+  `preflight` shows `WARN storage policy … legacy manifest` and their gate needs no storage record. Completed and sealed
+  studies are not retrofitted.
+- The tool snapshot now carries `storage_maintenance.py`; a snapshot without it keeps its own digest and verifies.
+- The installed watchdog need not change: a 2.2.0 campaign's supervisor runs from that campaign's snapshot. Reinstalling
+  the watchdog from a 2.2.0 snapshot is optional (`install-watchdog`, an owner decision); rollback is the same command
+  run from the 2.1.0 snapshot.
+
+## 18. Storage lifecycle (2.2.0)
+
+The rules are [STORAGE_POLICY.md](STORAGE_POLICY.md) §10; this section is how the campaign tool enforces them.
+Manifest fields: [tools/campaign/README.md](../../tools/campaign/README.md) §Storage.
+
+### 18.1 Before launch
+
+- `init` refuses a manifest without a `storage` block, with an invalid one, or with an estimate that the storage
+  preflight refuses (§7: reserve and warning thresholds unchanged). The estimate file is pinned by sha256 and must name
+  every category of the peak (`outputs`, `temporary`, `verification`, `archive-restore`, `evidence`, `handoff`); its
+  peak must cover every stage's `diskPeakGiB`; the peaks declared by other active campaigns under the same root are
+  subtracted first. The identity records `storagePolicy: "2.2.0"`.
+- Rules: roots under `research/`, `.cache/` or `evaluations/` (two components deep), classes `compress` | `duplicate` |
+  `keep` with a `why`, duplicate counterparts inside the roots, optional `deferred` and `notBefore`. Nothing else
+  is ever acted on.
+- A `{"kind": "storage-maintenance"}` stage, exactly one, immediately before the gate, with `resources.diskPeakGiB`. The
+  tool generates its command, exit classes (2 protocol stop, 3 integrity, 4 resource, 5 transient) and `resume:
+  "restart"`; a manifest may not supply them.
+- Opt-outs (`non-research`, `test-fixture`, `no-outputs`, a reason of at least 20 characters) carry no stage and no
+  rules.
+- **Monitoring throughout** is the existing admission before every attempt and the runtime reserve check (§7, §15.6).
+
+### 18.2 The stage, the gate and the handoff
+
+- The stage runs only when every earlier command stage is complete, holds the root's admission lock
+  (`<root>/storage-maintenance.lock`; `start` and `resume` of any campaign under the root refuse with exit 5
+  meanwhile), and writes `storage/` in the campaign directory: inventories, the immutable plan, the transaction log,
+  verification, the second dry run, the report and `record.json` (STORAGE_POLICY §10.3).
+- The gate refuses a clean completion without a `clean` record bound to the campaign and manifest hash whose plan and
+  log are unchanged; the terminal summary carries the storage outcome (`status` line `storage`, `--json` key
+  `storage`, `terminal.storage`).
+- `handoff register --kind final` requires a COMPLETE campaign; `--kind partial` or `blocked` runs `storage inventory`
+  first and records it in `handoff-pending.json`. A failed maintenance never blocks a verified partial handoff.
+- `campaign.py storage status | inventory | verify | restore | deferred-pass <id>`: STORAGE_POLICY §10.5 lists them
+  with resume and rollback.
+
+### 18.3 Tests
+
+`tools/campaign/tests/test_sm02.py` (21 tests; `MT_CAMPAIGN_E2E=1` includes two real supervised runs with a
+transient watchdog on an isolated root: a clean completion with status and restore; a science failure with inventory
+and partial handoff, then a corrupted archive failing the maintenance closed, then a resume that reruns only the
+maintenance stage). The example campaign (`examples/run_example.py`) carries a storage block and stage.
+

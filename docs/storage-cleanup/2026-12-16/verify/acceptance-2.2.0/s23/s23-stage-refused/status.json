@@ -1,0 +1,140 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s23-stage-refused",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:50:14.224Z",
+  "class": "resource",
+  "detail": "disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+  "stage": "b"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 92905,
+      "lastCpu": 1797465008.9886782,
+      "lastLog": 1797465012.0524368,
+      "lastProgress": 1797465012.0524368,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797465007.93
+      },
+      "nonmono": 0,
+      "peakMemory": 35651584,
+      "peakVramMiB": 0,
+      "progressOffset": 516
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s23-stage-refused-a-a1.service",
+     "endedAt": "2026-12-16T23:50:13.094Z",
+     "exit": {
+      "childPid": 1953237,
+      "cpuUsageUsec": 111751,
+      "exitCode": 0,
+      "invocationId": "4bc5abc2a62a41f2a2ca361d9d8163f2",
+      "launchId": "b4d50cce37f2787e",
+      "memoryPeakBytes": 35651584,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:50:12.105Z"
+     },
+     "heapMiB": null,
+     "invocationId": "4bc5abc2a62a41f2a2ca361d9d8163f2",
+     "lastProgressAt": "2026-12-16T23:50:13.076Z",
+     "launchAt": "2026-12-16T23:50:07.930Z",
+     "launchId": "b4d50cce37f2787e",
+     "mainPid": "1953231",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35651584,
+      "peakVramMiB": 0,
+      "progressMark": "4/job-0003",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:50:07.930Z",
+     "state": "ended",
+     "unit": "mtcacc-s23-stage-refused-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:50:13.163Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "b": {
+   "attempts": [],
+   "reason": "resource: disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-16T23:50:07.745Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:50:14.301Z",
+ "stateReason": "resource: disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+ "supervisor": {
+  "invocationId": "2ddb7c0ab5f64f0793b9376d085cb0ea",
+  "pid": 1953217,
+  "startedAt": "2026-12-16T23:50:07.846Z",
+  "unit": "mtcacc-s23-stage-refused-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:50:07.778Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "2ddb7c0ab5f64f0793b9376d085cb0ea",
+  "reason": "start",
+  "unit": "mtcacc-s23-stage-refused-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:50:14.301Z",
+ "withoutWatchdog": false
+}

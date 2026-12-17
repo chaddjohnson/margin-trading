@@ -1,0 +1,134 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s11-time-cap",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:48:24.375Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 93053,
+      "lastCpu": 1797464899.088216,
+      "lastLog": 1797464902.2208412,
+      "lastProgress": 1797464902.2208412,
+      "milestones": {
+       "count": 4,
+       "lastAt": 1797464902.2208712,
+       "lastDone": 4,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464897.982
+      },
+      "nonmono": 0,
+      "peakMemory": 34869248,
+      "peakVramMiB": 0,
+      "progressOffset": 692
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/t.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 5,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s11-time-cap-search-a1.service",
+     "endedAt": "2026-12-16T23:48:24.308Z",
+     "exit": {
+      "childPid": 1937748,
+      "cpuUsageUsec": 112560,
+      "exitCode": null,
+      "invocationId": "6bdcd337b6a04f9fbcd74bdd6069cff9",
+      "launchId": "0c9d5c7284c60b57",
+      "memoryPeakBytes": 34869248,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:48:24.079Z"
+     },
+     "heapMiB": null,
+     "invocationId": "6bdcd337b6a04f9fbcd74bdd6069cff9",
+     "lastProgressAt": "2026-12-16T23:48:23.246Z",
+     "launchAt": "2026-12-16T23:48:17.982Z",
+     "launchId": "0c9d5c7284c60b57",
+     "mainPid": "1937745",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": null,
+      "detail": "the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6",
+      "peakMemoryBytes": 34869248,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "timeout",
+      "signal": 15,
+      "signature": "134609f7c517de13",
+      "why": "budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": "04740eaf20b9b7a4",
+     "resume": false,
+     "runtimeGuard": "budget",
+     "runtimeMaxSec": "6",
+     "startedAt": "2026-12-16T23:48:17.982Z",
+     "state": "ended",
+     "unit": "mtcacc-s11-time-cap-search-a1",
+     "unitResult": "timeout"
+    }
+   ],
+   "reason": "budget: budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T23:48:17.781Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:48:24.443Z",
+ "stateReason": "budget: budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)",
+ "supervisor": {
+  "invocationId": "0ce38cc60b1b498d8406802979f0d876",
+  "pid": 1937734,
+  "startedAt": "2026-12-16T23:48:17.885Z",
+  "unit": "mtcacc-s11-time-cap-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:48:17.806Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "0ce38cc60b1b498d8406802979f0d876",
+  "reason": "start",
+  "unit": "mtcacc-s11-time-cap-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:48:24.443Z",
+ "withoutWatchdog": false
+}

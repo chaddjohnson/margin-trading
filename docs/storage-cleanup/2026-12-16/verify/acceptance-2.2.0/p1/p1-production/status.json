@@ -1,0 +1,164 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "p1-production",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:52:22.472Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 92244,
+      "lastCpu": 1797464937.7019627,
+      "lastLog": 1797465107.2547934,
+      "lastProgress": 1797465107.2547934,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464932.643
+      },
+      "nonmono": 0,
+      "peakMemory": 34914304,
+      "peakVramMiB": 0,
+      "progressOffset": 2956
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "20",
+      "--job-seconds",
+      "10",
+      "--output",
+      "out/p1.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 20,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-p1-production-work-a1.service",
+     "endedAt": "2026-12-16T23:52:17.367Z",
+     "exit": {
+      "childPid": 1939530,
+      "cpuUsageUsec": 172713,
+      "exitCode": 0,
+      "invocationId": "884c7be510ff41e0aa431603f6b5075a",
+      "launchId": "149b7e773bf59a33",
+      "memoryPeakBytes": 34914304,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:52:12.981Z"
+     },
+     "heapMiB": null,
+     "invocationId": "884c7be510ff41e0aa431603f6b5075a",
+     "lastProgressAt": "2026-12-16T23:52:17.356Z",
+     "launchAt": "2026-12-16T23:48:52.643Z",
+     "launchId": "149b7e773bf59a33",
+     "mainPid": "1939528",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 34914304,
+      "peakVramMiB": 0,
+      "progressMark": "20/job-0019",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0019",
+      "done": 20,
+      "total": 20,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:48:52.643Z",
+     "state": "ended",
+     "unit": "mtcacc-p1-production-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:52:17.402Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:48:52.472Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:52:22.521Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "9fcd7e43138b43cba5fe888f9f87ab37",
+  "pid": 1955804,
+  "startedAt": "2026-12-16T23:50:52.007Z",
+  "unit": "mtcacc-p1-production-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:50:51.926Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "9fcd7e43138b43cba5fe888f9f87ab37",
+  "reason": "watchdog: supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s",
+  "unit": "mtcacc-p1-production-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:52:22.472Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "cd8aaeae497427d6",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-16T23:52:22.521Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T23:50:51.891Z",
+   "why": "supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T23:50:51.891Z",
+    "finishedAt": "2026-12-16T23:50:51.954Z",
+    "id": "r1797465051891-2b5e80",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T23:50:51.891Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

@@ -1,0 +1,122 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-malformed",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:49:06.886Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-f10b445542b89397 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/job_adapter.py",
+      "--jobs",
+      "3",
+      "--evals",
+      "90",
+      "--gate-evals",
+      "30",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/s18-malformed.json",
+      "--fail",
+      "1:0:malformed"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-malformed-search-a1.service",
+     "endedAt": "2026-12-16T23:49:06.839Z",
+     "exit": {
+      "childPid": 1940438,
+      "cpuUsageUsec": 356250,
+      "exitCode": 3,
+      "invocationId": "4a2aeaf4a2b545dc98d7e4cc80739865",
+      "launchId": "9a84a4db1b40c7d7",
+      "memoryPeakBytes": 60780544,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:49:06.500Z"
+     },
+     "heapMiB": null,
+     "invocationId": "4a2aeaf4a2b545dc98d7e4cc80739865",
+     "lastProgressAt": "2026-12-16T23:49:06.827Z",
+     "launchAt": "2026-12-16T23:49:05.752Z",
+     "launchId": "9a84a4db1b40c7d7",
+     "mainPid": "1940419",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; open budget incident(s): telemetry-f10b445542b89397 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged",
+      "peakMemoryBytes": 60780544,
+      "peakVramMiB": null,
+      "progressMark": "1/0",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-f10b445542b89397 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "0",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "120",
+     "startedAt": "2026-12-16T23:49:05.752Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-malformed-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-f10b445542b89397 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T23:49:05.554Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:49:06.939Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): telemetry-f10b445542b89397 (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged)",
+ "supervisor": {
+  "invocationId": "6d2cf17e82d84007ad70c38abdd93787",
+  "pid": 1940409,
+  "startedAt": "2026-12-16T23:49:05.668Z",
+  "unit": "mtcacc-s18-malformed-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:49:05.592Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "6d2cf17e82d84007ad70c38abdd93787",
+  "reason": "start",
+  "unit": "mtcacc-s18-malformed-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:49:06.939Z",
+ "withoutWatchdog": false
+}

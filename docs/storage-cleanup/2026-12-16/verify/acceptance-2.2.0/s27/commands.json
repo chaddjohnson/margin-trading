@@ -1,0 +1,75 @@
+[
+ {
+  "t": "2026-12-16T23:50:50.787Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s27",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s27.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root (snapshot deb4a5c448da5f3d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:50:52.365Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/s27a-tail-lost.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s27a-tail-lost under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root\n  manifest sha256 673f09caf9c0afdc49dc522ac7e0cc4ffa1b9297b4402b5d7d0cb7bc26c39c67\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root/.tools/deb4a5c448da5f3d (deb4a5c448da5f3d)\n  stages: work, gate\nnext: mt-campaign preflight s27a-tail-lost  then  mt-campaign start s27a-tail-lost\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:50:52.488Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/s27b-valid.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s27b-valid under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root\n  manifest sha256 23910d1d06cb0f784c22f404de51dbd039a354a09c4369d2953f7da260190190\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root/.tools/deb4a5c448da5f3d (deb4a5c448da5f3d)\n  stages: work, gate\nnext: mt-campaign preflight s27b-valid  then  mt-campaign start s27b-valid\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:50:52.608Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s27a-tail-lost"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root/.tools/deb4a5c448da5f3d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root\npreflight: 0 error(s), 0 warning(s)\ns27a-tail-lost: supervisor started; heartbeat seen\nwatch: mt-campaign status s27a-tail-lost\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:50:53.238Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s27b-valid"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root/.tools/deb4a5c448da5f3d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s27/root\npreflight: 0 error(s), 0 warning(s)\ns27b-valid: supervisor started; heartbeat seen\nwatch: mt-campaign status s27b-valid\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:51:25.375Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s27",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s27.timer\n",
+  "stderr": ""
+ }
+]

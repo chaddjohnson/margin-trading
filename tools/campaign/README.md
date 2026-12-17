@@ -1,13 +1,13 @@
 # mt-campaign — the campaign supervisor (technical reference)
 
-**Policy (authoritative): [docs/research/CAMPAIGN_OPERATIONS.md](../../docs/research/CAMPAIGN_OPERATIONS.md) 2.1.0.**
+**Policy (authoritative): [docs/research/CAMPAIGN_OPERATIONS.md](../../docs/research/CAMPAIGN_OPERATIONS.md) 2.2.0.**
 This file is the reference for writing manifests and stage adapters. It covers the files, the manifest fields, the
 variables a stage receives, the progress protocol, exit codes, the helpers and the tests. Built by OPS01 (2026-12-15);
 hardened by OPS01A (2026-12-16: ledger integrity, verified checkpoints, safe stops, delivery after the end, milestones,
 runtime disk reserve, and the handoff commands of CAMPAIGN_OPERATIONS.md §16); closed by OPS01B (2026-12-16: bounded,
 persisted relaunches; uncertain launches resolved from launch evidence; ledger meaning, witness and close; checkpoint
 high-water mark; unambiguous inputs; the terminal gate's accounting check; measured time; ZIP manifest verification —
-policy §15.7).
+policy §15.7). Storage Maintenance 02 (2026-12-17, policy 2.2.0 §18) added the mandatory storage lifecycle (§Storage).
 
 Requirements: Python 3 (standard library only), a systemd user manager and `systemd-run --user` (systemd ≥ 250 has
 been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unattended operation.
@@ -35,13 +35,17 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `campaignops/notify.py` | outbox, stable IDs, dedupe, rate limits, the local log, the optional ntfy sink, and the bounded root-wide delivery pass (`deliver_root`) |
 | `campaignops/resources.py` | host memory, cgroup samples, read-only `nvidia-smi` telemetry, disk thresholds (from `tools/storage/storage_preflight.py`) |
 | `campaignops/systemd.py` | thin `systemctl --user` / `systemd-run --user` wrappers; `start` (no property read) and `SystemdTimeout` (outcome unknown) since 2.1.0 |
+| `campaignops/storage.py` | the storage lifecycle (2.2.0): the `storage` block, the generated `storage-maintenance` stage and its placement, the estimate and capacity check (with other campaigns' reservations), the admission lock, the stage itself (`run_maintenance`), inventory, the deferred pass, the gate check, the status view |
+| `../storage/storage_maintenance.py` | the maintenance engine (plans, verified compression and duplicate removal, transaction log, verify, restore, inventory, campaign plans from rules); copied into every tool snapshot that has it |
 | `campaignops/store.py`, `util.py`, `release.py` | the campaign directory, atomic JSON, locks; the content-addressed tool snapshot |
 | `fixtures/worker.py`, `fixtures/downstream.mjs` | synthetic deterministic workers for tests and acceptance (no market data, no strategy code); `worker.py` has a verifiable checkpoint format (`mt-fixture-checkpoint/2`, `--verify-checkpoint`) and injectable pathologies |
 | `fixtures/job_adapter.py` | a synthetic capped-job adapter through the real budget CLI (reference for SD05/A05 adapters) |
 | `fixtures/sd04-forecast-regression.json` | SD04's recorded timing numbers (timing only), with provenance |
 | `examples/example-campaign.template.json`, `examples/run_example.py` | a small end-to-end campaign using the same API |
+| `fixtures/storage_fixture.py` | synthetic research outputs for the storage tests (SQLite job archives, per-job and shared datasets with sidecars, JSONL; `--corrupt`, `--fail-unless`) |
+| `examples/example-storage-estimate.json` | the example's storage estimate (every category, with bases) |
 | `fixtures/make_handoff.py` | builds a handoff-shaped ZIP with `SHA256SUMS` and `MANIFEST.tsv` (`--corrupt`: a CRC-valid ZIP whose manifest does not match) |
-| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B) |
+| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py`, `tests/test_sm02.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B, 21 from SM02 — two of them real supervised runs, only with `MT_CAMPAIGN_E2E=1`) |
 | `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 16 scenarios + `p1`, OPS01A's s17–s24, OPS01B's s25–s28) |
 
 ## The campaign directory
@@ -293,10 +297,54 @@ exact unit is stopped, then SIGKILLed after `units.stopTimeoutSeconds` + 15 s.
 push stage at the campaign's own tool snapshot. Every Node command keeps `--no-maglev` (`CLAUDE.md`). The runnable,
 tested example is `examples/example-campaign.template.json`.
 
+## Storage
+
+Policy 2.2.0 §18; the rules are [STORAGE_POLICY.md](../../docs/research/STORAGE_POLICY.md) §10 (with the commands for
+dry run, apply, resume, verify, restore and rollback).
+
+```json
+"storage": {
+  "estimate": "research/<study>/campaign/storage-estimate.json",       // storage_preflight.py format; every item has a
+  "estimateSha256": "<sha256 of that file>",                           //   category: outputs | temporary | verification |
+  "owner": "<study>",                                                  //   archive-restore | evidence | handoff
+  "roots": ["research/<study>/cache"],                                 // under research/, .cache/ or evaluations/
+  "rules": [                                                           // first match wins; unmatched = never touched
+    {"glob": "research/<study>/cache/jobs/*/archive.sqlite", "class": "compress", "reader": "sqlite",
+     "minBytes": 67108864, "readerCheck": "first", "why": "completed job archives (unique evidence)"},
+    {"glob": "research/<study>/cache/jobs/*/dataset/*.gb2ds", "class": "duplicate",
+     "retain": "research/<study>/cache/datasets/{name}", "why": "deterministic per-job exports of pinned doors"},
+    {"glob": "research/<study>/cache/jobs/*/rows.jsonl", "class": "compress", "reader": "jsonl",
+     "deferred": true, "why": "read by the review: compressed by the deferred pass after the gate"},
+    {"glob": "research/<study>/cache/datasets/*", "class": "keep", "why": "the retained datasets"}
+  ]
+}
+```
+and, immediately before the gate:
+```json
+{"id": "storage", "kind": "storage-maintenance", "resources": {"memoryHigh": "1G", "memoryMax": "2G", "diskPeakGiB": 8},
+ "timeouts": {"stallSeconds": 900, "maxSeconds": 21600}}
+```
+
+- `kind: storage-maintenance` expands to a command stage the tool owns (`storageMaintenance: true`, the command
+  `campaign.py storage-maintain --campaign-dir $MT_CAMPAIGN_DIR` from the snapshot, `resume: "restart"`, exit classes
+  2 protocol-stop / 3 integrity / 4 resource / 5 transient). `command`, `exitCodes`, `resume`, `checkpoint` and
+  `budget` are refused in it; `diskPeakGiB` is required (`.zst` temporaries plus one restored copy for reader checks).
+- `duplicate` → `retain` uses `{name}` (the file name) or `{dir}` (the file's directory); the counterpart must lie in
+  the declared roots and be byte-identical (hashed in full; sidecars are not trusted).
+- `deferred: true` → acted on only by `campaign.py storage deferred-pass <id> --note …` after the gate;
+  `notBefore: "YYYY-MM-DD"` → deferred until that UTC date (the engine's `campaign-plan --now` simulates the clock).
+- No outputs to maintain: `"storage": {"optOut": {"kind": "non-research" | "test-fixture" | "no-outputs", "reason":
+  "<≥ 20 characters>"}}` and no stage (`non-research` still pins an estimate).
+- Records in the campaign directory: `storage/{inventory-before,plan,txlog,verify,dry-run-2,report,inventory-after,
+  record}.json[l]`, `storage/inventory-<time>.json` (inventory only), `storage/deferred/…` (the deferred pass).
+- Commands: `campaign.py storage status|inventory|verify|restore|deferred-pass <id>` (`restore --action <id> [--to
+  PATH]`, `deferred-pass --note`); `status <id>` prints a `storage` line; `--json` and `terminal.storage` carry it.
+
 ## Tests
 
 ```bash
-python3 -I -B -m unittest discover -s tools/campaign/tests                    # 115 unit tests, ~12 s
+python3 -I -B -m unittest discover -s tools/campaign/tests                    # 136 tests (2 skipped), ~15 s
+MT_CAMPAIGN_E2E=1 python3 -I -B -m unittest discover -s tools/campaign/tests  # + the 2 real supervised storage runs (~45 s)
 python3 -I -B tools/campaign/examples/run_example.py                          # a complete small campaign (~1 min)
 python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 29 scenarios on real units
 ```

@@ -1,0 +1,87 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s26b-nonstart",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s26/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "work",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "30",
+    "--job-seconds",
+    "0.5",
+    "--output",
+    "out/s26b-nonstart.json",
+    "--usage",
+    "requestedEvaluations=40"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "budget": {
+    "reserve": {
+     "requestedEvaluations": 50
+    }
+   },
+   "progress": {
+    "milestoneSeconds": 60
+   },
+   "timeouts": {
+    "stallSeconds": 120,
+    "maxSeconds": 600
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ },
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 1000
+  }
+ }
+}

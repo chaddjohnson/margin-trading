@@ -1,0 +1,82 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s05-cgroup-oom",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s05/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "legacy",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "cache-all",
+    "--out",
+    "out/cg.json"
+   ],
+   "resources": {
+    "memoryHigh": "160M",
+    "memoryMax": "160M",
+    "heapMiB": 140
+   },
+   "memoryRetry": [
+    {
+     "heapMiB": 512,
+     "memoryHigh": "900M",
+     "memoryMax": "1G"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/cg.json"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ }
+}

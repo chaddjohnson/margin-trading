@@ -16,7 +16,8 @@ def source_dir():
 
 
 def tool_files(src=None):
-    """[(path inside a snapshot, absolute source path)] — the CLI, the package, and the storage policy helper."""
+    """[(path inside a snapshot, absolute source path)] — the CLI, the package, the storage policy helper and (policy
+    2.2.0) the storage maintenance engine."""
     src = src or source_dir()
     out = [('campaign.py', os.path.join(src, 'campaign.py'))]
     pkg = os.path.join(src, 'campaignops')
@@ -27,6 +28,11 @@ def tool_files(src=None):
     if not os.path.exists(sp):
         sp = os.path.join(os.path.dirname(src), 'storage', 'storage_preflight.py')
     out.append(('storage_preflight.py', sp))
+    sm = os.path.join(src, 'storage_maintenance.py')  # policy 2.2.0: the storage maintenance engine
+    if not os.path.exists(sm):
+        sm = os.path.join(os.path.dirname(src), 'storage', 'storage_maintenance.py')
+    if os.path.exists(sm):  # absent from snapshots made before 2.2.0 (their digest never included it)
+        out.append(('storage_maintenance.py', sm))
     return out
 
 

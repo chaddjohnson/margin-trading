@@ -1,0 +1,99 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T235555Z",
+ "startedAt": "2026-12-16T23:55:55.306Z",
+ "endedAt": "2026-12-16T23:56:48.961Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "",
+ "toolDigest": "e566dae3817bd59cd3d20cbf87b1d1cb48ac84ed45e64518bf0cc2660808ab9b",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 6,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 1,
+  "fail": 0,
+  "checks": 7,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s10",
+   "title": "pause, stop, owner gate",
+   "briefItem": "\u00a75.10 pause/stop/owner gate",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:55:55Z",
+   "endedAt": "2026-12-16T23:56:48.953Z",
+   "durationSeconds": 53.6,
+   "campaigns": [
+    "s10-pause",
+    "s10-pause-now",
+    "s10-stop"
+   ],
+   "checks": [
+    {
+     "check": "pause at the stage boundary: stage a finished, b not started, nothing running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "resume after pause completes",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pause --now interrupts the attempt (owner-pause), not counted as a retry",
+     "ok": true,
+     "detail": "{'action': 'paused', 'class': 'owner-pause', 'code': None, 'detail': \"stopped at the owner's request (owner-pause)\", 'peakMemoryBytes': 34676736, 'peakVramMiB': 0, 'progressMark': '5/job-0004', 'result': 'exit-code', 'signal': 15, 'signature': 'e14464e05c154890', 'why': \"stopped at the owner's request (owner-pause)\"}"
+    },
+    {
+     "check": "resume continues from the checkpoint",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "stop interrupts and stops the campaign; nothing left running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "owner gate: terminal record read-only, gate stage complete",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing starts after the gate: resume and start refused, no unit running",
+     "ok": true,
+     "detail": "('mt-campaign: s10-stop is complete at its gate: a later assignment is a new campaign, never a resume', 'mt-campaign: s10-stop is complete: `start` is only for a new campaign (use `resume` or `status`)')"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ]
+}

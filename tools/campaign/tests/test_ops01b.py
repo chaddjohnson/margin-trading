@@ -551,6 +551,7 @@ class B3LedgerTests(unittest.TestCase):
         wd = tmpdir(self)
         mp = os.path.join(wd, 'm.json')
         write(mp, {'schema': SCHEMA, 'campaign': 'wit', 'workdir': wd, 'budget': {'caps': {E: 100}},
+                   'storage': {'optOut': {'kind': 'test-fixture', 'reason': 'policy 2.2.0 fixture: no research outputs (SM02)'}},
                    'stages': [{'id': 'a', 'command': ['/usr/bin/true']}, {'id': 'g', 'kind': 'gate', 'gate': 'G'}]})
         cli = lambda *a: REAL_RUN([sys.executable, '-I', '-B', CAMPAIGN, '--root', root] + list(a),  # noqa: E731
                                   capture_output=True, text=True, timeout=120)
@@ -1058,6 +1059,7 @@ class B8HandoffTests(unittest.TestCase):
         root, wd = tmpdir(self), tmpdir(self)
         mp = os.path.join(wd, 'm.json')
         write(mp, {'schema': SCHEMA, 'campaign': 'hand', 'workdir': wd,
+                   'storage': {'optOut': {'kind': 'test-fixture', 'reason': 'policy 2.2.0 fixture: no research outputs (SM02)'}},
                    'stages': [{'id': 'a', 'command': ['/usr/bin/true']}, {'id': 'g', 'kind': 'gate', 'gate': 'G'}]})
         cli = lambda *a: REAL_RUN([sys.executable, '-I', '-B', CAMPAIGN, '--root', root] + list(a),  # noqa: E731
                                   capture_output=True, text=True, timeout=60)

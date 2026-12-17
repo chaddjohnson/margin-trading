@@ -243,6 +243,10 @@ the campaign; the campaign's files say where it stands.
      reason). Integrity and data-boundary failures stop the work for the owner.
    - `complete`: the assignment reached its gate. Verify the deliverables and the push evidence, update the checkpoint
      to COMPLETE, and stop. Nothing further starts.
+   - In every state, the `storage` line of `status <id>` gives the storage lifecycle (policy 2.2.0 §18): a failed
+     maintenance stage resumes alone (`resume <id> --note …`, never rerunning science); a failed or resumable campaign
+     gets `campaign.py storage inventory <id>` only; deferred items wait for `storage deferred-pass` after the gate.
+     Copy the record's outcome (verdict, freed bytes, deferred items, next actions) into the checkpoint.
 
 **After a host restart.** Linger starts the user manager at boot. The watchdog runs 60 s later and relaunches the
 supervisor of every active campaign; reconciliation classifies the interrupted attempt and retries it from its

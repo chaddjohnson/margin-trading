@@ -68,7 +68,7 @@
 - For any substantial multi-stage task, follow @docs/claude/context-recovery.md and, at session start and after any context compaction, reread that guide and the task's on-disk recovery checkpoint before executing work.
 - Task state (results, hashes, commands, process IDs, next steps) belongs in the task's own checkpoint — `research/<study>/RESEARCH_RECOVERY.md` or `WORK_RECOVERY.md` — never in this file or the guide.
 
-## Long-running work runs as a supervised campaign (MANDATORY — campaign operations policy 2.1.0)
+## Long-running work runs as a supervised campaign (MANDATORY — campaign operations policy 2.2.0)
 
 > Before launching any detached or background work, anything expected to outlive the session or to take over 30
 > minutes, or any multi-stage processing (optimization, official GPU jobs, replay/chains, analysis, exports, reports,
@@ -87,6 +87,11 @@
   never edits code.
 - An assignment is complete only at its gate, with every deliverable verified, delivery evidence (push verified by
   `ls-remote`) and no unit left running.
+- Every new campaign declares its storage lifecycle (policy 2.2.0 §18; [STORAGE_POLICY.md](docs/research/STORAGE_POLICY.md)
+  §10; standard 6.0.0 §6.6): a pinned storage estimate, its output roots with explicit classification rules and the
+  `storage-maintenance` stage before the gate, or a reasoned opt-out. A clean storage record is part of a clean
+  completion; failed or resumable work gets inventory only. Never infer disposability from a cache directory, age or
+  Git-ignore status.
 
 ## Handoff delivery: a downloadable ZIP in the conversation (MANDATORY — CAMPAIGN_OPERATIONS.md §16)
 

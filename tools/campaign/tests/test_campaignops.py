@@ -4,6 +4,7 @@ Run: python3 -I -B -m unittest discover -s tools/campaign/tests -v
 The real-systemd acceptance matrix is tools/campaign/acceptance/run_acceptance.py.
 """
 import http.server
+import hashlib
 import json
 import multiprocessing
 import os
@@ -125,10 +126,13 @@ class ManifestTests(unittest.TestCase):
     def test_example_template_normalizes(self):
         with open(os.path.join(TOOL_DIR, 'examples', 'example-campaign.template.json')) as f:
             text = f.read()
+        with open(os.path.join(TOOL_DIR, 'examples', 'example-storage-estimate.json'), 'rb') as f:
+            est_sha = hashlib.sha256(f.read()).hexdigest()  # policy 2.2.0: run_example.py pins the copied estimate
         text = text.replace('@REPO@', '/repo').replace('@WORK@', '/work').replace('@NODE@', '/usr/bin/node') \
-            .replace('@PYTHON@', '/usr/bin/python3')
+            .replace('@PYTHON@', '/usr/bin/python3').replace('@ESTIMATE_SHA@', est_sha)
         m = M.normalize(json.loads(text))
         self.assertEqual(m['stages'][-1]['kind'], 'gate')
+        self.assertTrue(m['stages'][-2].get('storageMaintenance'))  # 2.2.0: the storage stage precedes the gate
 
 
 # ===================================================================================================== classify =

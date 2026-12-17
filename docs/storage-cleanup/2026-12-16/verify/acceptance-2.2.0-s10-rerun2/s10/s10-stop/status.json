@@ -1,0 +1,142 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s10-stop",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:54:18.229Z",
+  "class": "integrity",
+  "detail": "checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"unexpected file job-0003.json.tmp-1959954 (an interrupted write)\"]}",
+  "stage": "a"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 92979,
+      "lastCpu": 1797465251.539507,
+      "lastLog": 1797465254.6089728,
+      "lastProgress": 1797465254.6089728,
+      "milestones": {
+       "count": 3,
+       "lastAt": 1797465254.609007,
+       "lastDone": 3,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797465250.48
+      },
+      "nonmono": 0,
+      "peakMemory": 35934208,
+      "peakVramMiB": 0,
+      "progressOffset": 519
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "10",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s10-stop-a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s10-stop-a-a1.service",
+     "endedAt": "2026-12-16T23:54:15.652Z",
+     "exit": {
+      "childPid": 1959954,
+      "cpuUsageUsec": 110707,
+      "exitCode": null,
+      "invocationId": "c257819460fe49049cfa44f2926de6d5",
+      "launchId": "0ade4f942557b6ee",
+      "memoryPeakBytes": 35934208,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:54:14.649Z"
+     },
+     "heapMiB": null,
+     "invocationId": "c257819460fe49049cfa44f2926de6d5",
+     "lastProgressAt": "2026-12-16T23:54:14.609Z",
+     "launchAt": "2026-12-16T23:54:10.480Z",
+     "launchId": "0ade4f942557b6ee",
+     "mainPid": "1959952",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "stopped",
+      "class": "owner-stop",
+      "code": null,
+      "detail": "stopped at the owner's request (owner-stop)",
+      "peakMemoryBytes": 35934208,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "7e603b465ddc2064",
+      "why": "stopped at the owner's request (owner-stop)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 10,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T23:54:10.480Z",
+     "state": "ended",
+     "stopReason": "owner-stop",
+     "stopRequestedAt": "2026-12-16T23:54:14.628Z",
+     "unit": "mtcacc-s10-stop-a-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"unexpected file job-0003.json.tmp-1959954 (an interrupted write)\"]}",
+   "retriesUsed": 0,
+   "state": "failed"
+  },
+  "b": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-16T23:54:10.319Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:54:18.269Z",
+ "stateReason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"unexpected file job-0003.json.tmp-1959954 (an interrupted write)\"]}",
+ "supervisor": {
+  "invocationId": "988bb09f6e9c405ebddcac20f2ba169e",
+  "pid": 1960017,
+  "startedAt": "2026-12-16T23:54:18.146Z",
+  "unit": "mtcacc-s10-stop-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:54:18.069Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "988bb09f6e9c405ebddcac20f2ba169e",
+  "reason": "owner resume from stopped",
+  "unit": "mtcacc-s10-stop-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:54:18.269Z",
+ "withoutWatchdog": false
+}

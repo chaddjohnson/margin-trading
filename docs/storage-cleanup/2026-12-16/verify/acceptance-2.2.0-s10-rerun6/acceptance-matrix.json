@@ -1,0 +1,96 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261217T000247Z",
+ "startedAt": "2026-12-17T00:02:47.946Z",
+ "endedAt": "2026-12-17T00:04:59.551Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "b0129ece3ac4b571727b0e49f8f76ebbe058317e",
+ "toolDigest": "deb4a5c448da5f3d5a61a3a1de1c802f280aafe63294428be25f777b2a46af86",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 6,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 0,
+  "fail": 1,
+  "checks": 6,
+  "checksFailed": 1
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s10",
+   "title": "pause, stop, owner gate",
+   "briefItem": "\u00a75.10 pause/stop/owner gate",
+   "result": "FAIL",
+   "startedAt": "2026-12-17T00:02:47Z",
+   "endedAt": "2026-12-17T00:04:59.543Z",
+   "durationSeconds": 131.6,
+   "campaigns": [
+    "s10-pause",
+    "s10-pause-now",
+    "s10-stop"
+   ],
+   "checks": [
+    {
+     "check": "pause at the stage boundary: stage a finished, b not started, nothing running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "resume after pause completes",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pause --now interrupts the attempt (owner-pause), not counted as a retry",
+     "ok": true,
+     "detail": "{'action': 'paused', 'class': 'owner-pause', 'code': None, 'detail': \"stopped at the owner's request (owner-pause)\", 'peakMemoryBytes': 35753984, 'peakVramMiB': 0, 'progressMark': '5/job-0004', 'result': 'exit-code', 'signal': 15, 'signature': 'e14464e05c154890', 'why': \"stopped at the owner's request (owner-pause)\"}"
+    },
+    {
+     "check": "resume continues from the checkpoint",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "stop interrupts and stops the campaign; nothing left running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: s10: timeout after 90 s waiting for s10-stop state in ('complete',)"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/acceptance/run_acceptance.py\", line 2206, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/acceptance/run_acceptance.py\", line 737, in s10_pause_stop_gate\n    s = c.wait_state(cid, 'complete', 90)\n  File \"/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/acceptance/run_acceptance.py\", line 153, in wait_state\n    return self.wait(lambda: (self.status(cid) or {}).get('state') in states and self.status(cid), timeout,\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                     f'{cid} state in {states}')\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/acceptance/run_acceptance.py\", line 149, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nTimeout: s10: timeout after 90 s waiting for s10-stop state in ('complete',)\n"
+   ],
+   "metrics": {}
+  }
+ ]
+}

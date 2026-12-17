@@ -1,0 +1,112 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s10-pause",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261217T000247Z/s10/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "a",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "6",
+    "--job-seconds",
+    "1",
+    "--output",
+    "out/s10-pause-a.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "continue",
+   "checkpoint": {
+    "verify": {
+     "command": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s10-pause-a.json",
+      "--verify-checkpoint"
+     ]
+    }
+   },
+   "progress": {
+    "milestoneSeconds": 30
+   },
+   "timeouts": {
+    "stallSeconds": 60,
+    "maxSeconds": 180
+   }
+  },
+  {
+   "id": "b",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "2",
+    "--job-seconds",
+    "0.3",
+    "--output",
+    "out/s10-pause-b.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ }
+}

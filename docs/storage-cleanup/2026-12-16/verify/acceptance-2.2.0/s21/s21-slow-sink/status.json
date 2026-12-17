@@ -1,0 +1,164 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s21-slow-sink",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:50:10.411Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 121410,
+      "lastCpu": 1797464979.4774327,
+      "lastLog": 1797465006.2276704,
+      "lastProgress": 1797465006.2276704,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464978.419
+      },
+      "nonmono": 0,
+      "peakMemory": 35553280,
+      "peakVramMiB": 0,
+      "progressOffset": 4706
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/storage-maint-02/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s21-slow-sink-work-a1.service",
+     "endedAt": "2026-12-16T23:50:09.326Z",
+     "exit": {
+      "childPid": 1946044,
+      "cpuUsageUsec": 271479,
+      "exitCode": 0,
+      "invocationId": "9df997c2e6ae488e9a8dd818b89a644f",
+      "launchId": "fd52ff35e842b21f",
+      "memoryPeakBytes": 35553280,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:50:08.911Z"
+     },
+     "heapMiB": null,
+     "invocationId": "9df997c2e6ae488e9a8dd818b89a644f",
+     "lastProgressAt": "2026-12-16T23:50:09.316Z",
+     "launchAt": "2026-12-16T23:49:38.419Z",
+     "launchId": "fd52ff35e842b21f",
+     "mainPid": "1946024",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35553280,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:49:38.419Z",
+     "state": "ended",
+     "unit": "mtcacc-s21-slow-sink-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:50:09.363Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:49:38.243Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:50:10.455Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervisor": {
+  "invocationId": "17a4ff34920948058b657e79315ebc84",
+  "pid": 1953025,
+  "startedAt": "2026-12-16T23:50:03.097Z",
+  "unit": "mtcacc-s21-slow-sink-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:50:03.020Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "17a4ff34920948058b657e79315ebc84",
+  "reason": "watchdog: supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 6 s",
+  "unit": "mtcacc-s21-slow-sink-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:50:10.411Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "39a1c6b3170413ce",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-16T23:50:10.455Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T23:50:02.990Z",
+   "why": "supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 6 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T23:50:02.990Z",
+    "finishedAt": "2026-12-16T23:50:03.035Z",
+    "id": "r1797465002990-267b3e",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 6 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T23:50:02.990Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T23:48:36.977Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s15",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s15.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/root (snapshot deb4a5c448da5f3d)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:48:39.057Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/s15-notify.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s15-notify under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/root\n  manifest sha256 b03443a188a088bceb18dc65b4fd0622d0ee3150488c87347f9eec32097ce5c1\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/root/.tools/deb4a5c448da5f3d (deb4a5c448da5f3d)\n  stages: work, gate\nnext: mt-campaign preflight s15-notify  then  mt-campaign start s15-notify\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:48:39.218Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s15-notify"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/root/.tools/deb4a5c448da5f3d\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.89 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234747Z/s15/root\npreflight: 0 error(s), 1 warning(s)\ns15-notify: supervisor started; heartbeat seen\nwatch: mt-campaign status s15-notify\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:48:50.608Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s15",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s15.timer\n",
+  "stderr": ""
+ }
+]

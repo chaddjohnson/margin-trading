@@ -3,11 +3,13 @@
 
 It renders the template into a temporary work directory, starts a TRANSIENT watchdog timer on a temporary campaign
 root (never the production watchdog), initializes and starts the campaign, waits for its terminal state, prints the
-status, stops its own units and removes its own temporary files (--keep keeps them). Synthetic data only.
+status (including the storage-maintenance record, policy 2.2.0), stops its own units and removes its own temporary
+files (--keep keeps them). Synthetic data only.
 
   python3 tools/campaign/examples/run_example.py [--keep] [--timeout 600]
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -45,8 +47,12 @@ def main():
     os.makedirs(work)
     with open(os.path.join(HERE, 'example-campaign.template.json')) as f:
         text = f.read()
+    est = os.path.join(work, 'storage-estimate.json')  # the pinned storage estimate (policy 2.2.0)
+    shutil.copyfile(os.path.join(HERE, 'example-storage-estimate.json'), est)
+    with open(est, 'rb') as f:
+        est_sha = hashlib.sha256(f.read()).hexdigest()
     text = text.replace('@REPO@', REPO).replace('@WORK@', work).replace('@NODE@', node_path()) \
-        .replace('@PYTHON@', os.path.realpath(sys.executable))
+        .replace('@PYTHON@', os.path.realpath(sys.executable)).replace('@ESTIMATE_SHA@', est_sha)
     mpath = os.path.join(base, 'manifest.json')
     with open(mpath, 'w') as f:
         f.write(text)

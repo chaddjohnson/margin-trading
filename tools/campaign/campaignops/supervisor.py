@@ -1473,6 +1473,11 @@ class Supervisor:
                   if n.endswith('.service') and n[:-8] != self.unit and act in ('active', 'activating', 'deactivating')]
         if others:
             return self.fail_closed(st['id'], 'integrity', f'gate: units still running: {others}')
+        from . import storage as SG
+        sok, swhy, ssum = SG.gate_check(self.m, self.st.dir, self.ident)
+        if not sok:
+            return self.fail_closed(st['id'], 'integrity', f'gate: storage maintenance (policy 2.2.0): {swhy} — '
+                                                           f'{PARTIAL_HINT}')
         handoff = None
         if st.get('handoff'):
             path = resolve(self.m, st['handoff']['path'])
@@ -1494,7 +1499,7 @@ class Supervisor:
                    spent=(res.get('totals') or {}).get('spent'))
         btot = res['totals'] if self.budget.caps else None
         term = {'state': 'complete', 'gate': st['gate'], 'at': utcnow(), 'deliverables': dels, 'budget': btot,
-                'ledgerClose': (res.get('close') or {}).get('id')}
+                'ledgerClose': (res.get('close') or {}).get('id'), 'storage': ssum}
         if handoff:
             term['handoff'] = handoff
         atomic_write_json(self.st.p('terminal.json'), term, mode=0o444)
