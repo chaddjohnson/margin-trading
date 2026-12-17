@@ -2,10 +2,11 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-17T00:30:08Z (clock, UTC).
+- **Updated:** 2026-12-17T01:37:17Z (clock, UTC).
 - **Stage:** COMPLETE (2026-12-17T00:30:08Z). Cleanup campaign `sm02-cleanup` complete at its gate; workflow 2.2.0 implemented
-  and tested; engineering branch pushed; integration branch `f584e3d5b` pushed, NOT merged (owner gate: merge into
-  main, verify/MERGE_CHECK.md). Handoff `handoff/storage-maintenance-02-handoff.zip` 2,818,362 B, sha256
+  and tested; engineering branch pushed; integration branch `f584e3d5b` MERGED into main by the owner's
+  approval in the conversation (2026-12-17T01:37:17Z: fast-forward aad747083 → f584e3d5b, ls-remote verified); policy 2.2.0 and standard
+  6.0.0 are active for new campaigns. Watchdog reinstall: optional, not done. Handoff `handoff/storage-maintenance-02-handoff.zip` 2,818,362 B, sha256
   f06282144b16bbf30102b431d9447a63dbe615e6936aa6305a799cd02784e29a — ATTACHED in the conversation
   (2026-12-17T00:29:59Z, `handoff mark-delivered`). Nothing further starts; no unit left running.
 - **Authority:** owner brief `brief/BRIEF.md` (sha256 2187acd99c79880ea8eb406d9e16c89c70b21d58e29a3ff0af8f467f122e946c);
