@@ -1,0 +1,24 @@
+1. previous canonical vintage vs new dataset, both through 2026-12-01
+   n-emergency emergency-events.csv: byte-identical
+   n-emergency open-positions.csv: byte-identical
+   n-emergency report.txt outside its DATA block: identical
+   n-emergency shadow.json: byte-identical
+   n-emergency summary.json without "data": identical; files read: previous VGT 7a65befcf6f063c4… GDX f51150892f868877… (dataset None), new VGT 634d8e4ad99fcdb8… GDX dd0d390202925d5f… (dataset vggdx-2026-12-16-58ef188d22)
+   n-emergency trades.csv: byte-identical
+   n-original open-positions.csv: byte-identical
+   n-original report.txt outside its DATA block: identical
+   n-original shadow.json: byte-identical
+   n-original summary.json without "data": identical; files read: previous VGT 7a65befcf6f063c4… GDX f51150892f868877… (dataset None), new VGT 634d8e4ad99fcdb8… GDX dd0d390202925d5f… (dataset vggdx-2026-12-16-58ef188d22)
+   n-original trades.csv: byte-identical
+2. closed trades of earlier ends inside the 2026-12-16 export
+   n-emergency through 2026-10-23: 43 closed trades, 43 byte-identical rows in the 2026-12-16 ledger
+     open at 2026-10-23: trade 44 D1:GDX entered 2026-10-23 09:33 ET, net unrealized -1,535.54 → closed at 2026-12-16 with the same entry and shares: yes
+   n-emergency through 2026-10-30: 43 closed trades, 43 byte-identical rows in the 2026-12-16 ledger
+     open at 2026-10-30: trade 44 D1:GDX entered 2026-10-23 09:33 ET, net unrealized -5,564.76 → closed at 2026-12-16 with the same entry and shares: yes
+   n-emergency through 2026-12-01: 46 closed trades, 46 byte-identical rows in the 2026-12-16 ledger
+   n-original through 2026-10-23: 43 closed trades, 43 byte-identical rows in the 2026-12-16 ledger
+     open at 2026-10-23: trade 44 D1:GDX entered 2026-10-23 09:33 ET, net unrealized -1,535.54 → closed at 2026-12-16 with the same entry and shares: yes
+   n-original through 2026-10-30: 43 closed trades, 43 byte-identical rows in the 2026-12-16 ledger
+     open at 2026-10-30: trade 44 D1:GDX entered 2026-10-23 09:33 ET, net unrealized -5,564.76 → closed at 2026-12-16 with the same entry and shares: yes
+   n-original through 2026-12-01: 46 closed trades, 46 byte-identical rows in the 2026-12-16 ledger
+RESULT: PASS

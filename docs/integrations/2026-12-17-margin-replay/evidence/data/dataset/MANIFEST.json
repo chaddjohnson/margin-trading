@@ -1,0 +1,124 @@
+{
+ "kind": "margin-replay dataset",
+ "schema": 1,
+ "id": "vggdx-2026-12-16-58ef188d22",
+ "created": "2026-12-17T15:31:50.345Z",
+ "through": "2026-12-16",
+ "commonCompleteSession": "2026-12-16",
+ "firstCommonSession": "2016-01-04",
+ "base": {
+  "kind": "canonical vintage (seed)"
+ },
+ "source": {
+  "provider": "Alpaca market data v2 (https://data.alpaca.markets/v2/stocks/<SYMBOL>/bars)",
+  "feed": "sip",
+  "adjustment": "raw",
+  "timeframe": "1Min",
+  "script": "scripts/download.sh (paginated, curl --retry 5)",
+  "timestamps": "UTC (ISO 8601, quoted), one row per minute with at least one trade; no synthetic bars",
+  "sessions": "every row is stored (extended hours included); the engine uses the regular session 09:30–16:00 ET (13:00 on early closes) and the closing print (src/lib/session.ts groupMarketSessions)",
+  "corporateActions": "raw prices; splits are forward-adjusted by the engine from config/market-events/splits.json; distributions are not modelled (price only)"
+ },
+ "symbols": {
+  "VGT": {
+   "file": "data/VGT/data.csv",
+   "bytes": 54386757,
+   "rows": 953031,
+   "sha256": "634d8e4ad99fcdb8834f744cc91fa6bc3a2a00063fae192adef9991d31ada44a",
+   "firstRowUtc": "2016-01-04T13:00:00Z",
+   "lastRowUtc": "2026-12-17T04:35:00Z",
+   "latestCompleteSession": "2026-12-16",
+   "base": {
+    "bytes": 54059045,
+    "rows": 947261,
+    "sha256": "7a65befcf6f063c4d314a4f8e31ff3d4b8129f2596abd3a61557e07c7573b139",
+    "lastRowUtc": "2026-12-02T00:58:00Z",
+    "latestCompleteSession": "2026-12-01",
+    "recorded": "`datasets append` 2026-12-02T15:55:26.399Z"
+   },
+   "appendedRows": 5770,
+   "appendedBytes": 327712,
+   "newSessions": [
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16"
+   ],
+   "download": {
+    "file": "source/VGT.download.csv",
+    "rows": 6327,
+    "trimmedAfterThrough": 0,
+    "sha256": "0ee3cce020e53bc3516bf2bd0438a6389e3333076459886ceb535b5df2b2251f",
+    "firstUtc": "2026-12-01T00:10:00.000Z",
+    "lastUtc": "2026-12-17T04:35:00.000Z"
+   }
+  },
+  "GDX": {
+   "file": "data/GDX/data.csv",
+   "bytes": 81314829,
+   "rows": 1514692,
+   "sha256": "dd0d390202925d5ff8b689e60025faba7f1e7e4b1db42ee900eaff7195ee8a85",
+   "firstRowUtc": "2016-01-04T11:15:00Z",
+   "lastRowUtc": "2026-12-17T04:35:00Z",
+   "latestCompleteSession": "2026-12-16",
+   "base": {
+    "bytes": 80853143,
+    "rows": 1505942,
+    "sha256": "f51150892f8688770fbed4373b846ee2a577528f5d68b4de715287edf44aa74c",
+    "lastRowUtc": "2026-12-02T00:59:00Z",
+    "latestCompleteSession": "2026-12-01",
+    "recorded": "`datasets append` 2026-12-02T15:55:39.399Z"
+   },
+   "appendedRows": 8750,
+   "appendedBytes": 461686,
+   "newSessions": [
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16"
+   ],
+   "download": {
+    "file": "source/GDX.download.csv",
+    "rows": 9498,
+    "trimmedAfterThrough": 0,
+    "sha256": "986370f7ac563f80548988c7f128fb75c9161d21b3df103631e05e9d5d683810",
+    "firstUtc": "2026-12-01T00:00:00.000Z",
+    "lastUtc": "2026-12-17T04:35:00.000Z"
+   }
+  }
+ },
+ "files": {
+  "BASE.json": "2902fcbb5e4def8a6ac8ea8fae182bdc65ce562365ca4d16aed85c5fc4ffe70a",
+  "VALIDATION.json": "bc825c8db88492849dd2485ac346396efdf6a13c76be6740f07851e6076eee5e",
+  "data/GDX/data.csv": "dd0d390202925d5ff8b689e60025faba7f1e7e4b1db42ee900eaff7195ee8a85",
+  "data/GDX/dataset-report.json": "7ccb25447b02a64c25e61f3d0c4a0253fd4b3a1fb39573a8ef498b165113c502",
+  "data/VGT/data.csv": "634d8e4ad99fcdb8834f744cc91fa6bc3a2a00063fae192adef9991d31ada44a",
+  "data/VGT/dataset-report.json": "ed66ce469ef1f7d2bb580acde7fcf8498f4be39314488b2b44bd2537b544e106",
+  "data/datasets-append-run.json": "9e9160f7780bb74a3c5b10971f3e7ee0d33bbd687054945edd7c2f0c8286fda4",
+  "data/datasets-verify-run.json": "e7715d310d3c01e53f8e4fa4d77858fdab2aacf720c0be193734c156b1d6b931",
+  "data/partitions.json": "43893f3d3277d6804775a82e8975644fae6ffcdff30574b9ffc000212c0fefa6",
+  "data/vintages.json": "b1a85f6c55f95d91dbda944a0da3108f61762d2af5e1afc1f76e56194a69878d",
+  "source/GDX.download.csv": "986370f7ac563f80548988c7f128fb75c9161d21b3df103631e05e9d5d683810",
+  "source/VGT.download.csv": "0ee3cce020e53bc3516bf2bd0438a6389e3333076459886ceb535b5df2b2251f",
+  "source/download-GDX.log.txt": "24d6fe6a5c1cf7b949c32b6d76426a16f7d300a573c2b86f17a17222b5efa01c",
+  "source/download-VGT.log.txt": "2455c859582719e60884b0405d4cab5c10328d697657fa0d29137d1165845ce6"
+ },
+ "tool": {
+  "commit": "f584e3d5b4f89fcdd4a44c995e195db018b85bf5",
+  "file": "tools/margin-replay/dataset.ts"
+ }
+}

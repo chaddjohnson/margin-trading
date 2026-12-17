@@ -1,0 +1,138 @@
+margin-replay N/emergency — gep1-8776bac1b9faf51a (base rc1-f1a8b57cb02455c3)
+N/emergency = N/original + D1·GDX emergency overlay E-T0975-AND-n01-r0100
+STATUS: USER-SELECTED CAPITAL PROTECTION (configuration A, adopted by the user 2026-12-03) — not statistically qualified, not deployment-qualified, not prospectively proven; N/original remains the immutable reference
+Evidence: MANUAL POST-VALIDATION EVALUATION (not an extension of the formal validation dataset): sessions after 2026-10-30 are forward-extension evidence only — never optimization, selection, qualification or validation evidence, and not a forecast
+
+DATA
+  dataset            (the checkout’s own data/, unpinned)
+  GDX  file          data/GDX/data.csv  80853143 bytes  sha256 f51150892f8688770fbed4373b846ee2a577528f5d68b4de715287edf44aa74c
+  VGT  file          data/VGT/data.csv  54059045 bytes  sha256 7a65befcf6f063c4d314a4f8e31ff3d4b8129f2596abd3a61557e07c7573b139
+  first data row     GDX 2016-01-04T11:15:00Z, VGT 2016-01-04T13:00:00Z (UTC)
+  simulation start   2016-01-04 (first common session; one continuous causal run; none separate: the canonical run starts flat at the first common session (warmupSessions 0, as every sealed evaluation); each book arms its own setups from its history inside the run)
+  requested end      2026-12-01
+  last included      2026-12-01 (2744 sessions); latest complete common session held locally 2026-12-01 (limited by GDX, VGT)
+  GDX  last used     regular-session bar 2026-12-01T20:59:00.000Z UTC; session close 2026-12-01T21:00:00.000Z UTC at 78.14
+  VGT  last used     regular-session bar 2026-12-01T20:59:00.000Z UTC; session close 2026-12-01T21:00:00.000Z UTC at 865.84
+
+CAPITAL AND COSTS (the sealed configuration, unchanged)
+  notional           $100,000.00 per position, 1 exclusive slot, no compounding
+  costs              5 bps per executed side, commission $0; stops fill at the stop or the gapped open; no slippage beyond the per-side cost
+  financing          11% simple annual interest on the outstanding funded principal, by calendar day ÷ 365, paid with each exit (accrued while open)
+  dividends          not modelled (price only); raw SIP prices; splits forward-adjusted from config/market-events/splits.json
+  open positions     valued at their last canonical mark (session close); no hypothetical exit cost charged; never force-closed
+  allocation         one exclusive $100,000 slot shared by the books (D1 first); a book signal arriving while the slot is busy stays a virtual (shadow) trade and is never counted
+
+CLOSED TRADES (46, chronological; prices raw, before the 5 bps cost; Financing and Costs are deducted from Gross; MAE = the lot's lowest marked P&L, or its final net if lower)
+Trade  Book    Sym  Entry (ET)        Entry px  Exit (ET)          Exit px      Shares    Days  Sess  Exit reason                      Gross P&L    Financing     Costs      Net P&L   Return          MAE  Cum. realized net
+-----  ------  ---  ----------------  --------  ----------------  --------  ----------  ------  ----  -----------------------------  -----------  -----------  --------  -----------  -------  -----------  -----------------
+    1  Growth  VGT  2016-07-05 09:30  106.5700  2017-06-29 13:29  139.8092    937.8814  359.17   250  trailing stop                   $31,174.41  -$10,819.18  -$115.54   $20,239.69   20.24%   -$1,158.68         $20,239.69
+    2  Growth  VGT  2017-07-06 09:30  140.1200  2018-02-05 14:56  168.9762    713.3173  214.27   148  trailing stop                   $20,583.61   -$6,449.32  -$110.24   $14,024.05   14.02%     -$506.50         $34,263.74
+    3  Growth  VGT  2018-02-12 09:30  166.2100  2018-03-22 09:30  175.7200    601.3478   37.96    28  trailing stop gap                $5,718.82   -$1,145.21  -$102.81    $4,470.80    4.47%     -$717.47         $38,734.55
+    4  D1      GDX  2018-09-05 09:38   17.9350  2018-10-25 10:28   19.2589  5,572.9035   50.03    37  trailing stop                    $7,377.91   -$1,506.85  -$103.64    $5,767.42    5.77%   -$3,881.05         $44,501.97
+    5  D1      VGT  2018-12-24 09:56  155.8100  2019-05-13 09:54  200.0188    641.4866  139.96    96  trailing stop                   $28,359.35   -$4,219.18  -$114.13   $24,026.04   24.03%     -$736.37         $68,528.01
+    6  Growth  VGT  2019-10-10 09:30  213.9600  2020-02-24 09:30  252.1800    467.1435  137.04    93  trailing stop gap               $17,854.22   -$4,128.77  -$108.88   $13,616.58   13.62%     -$161.47         $82,144.59
+    7  D1      GDX  2020-03-12 09:32   22.8600  2020-03-13 09:30   23.2900  4,372.2671    1.00     2  trailing stop gap                $1,880.07      -$30.14  -$100.89    $1,749.05    1.75%   -$3,722.68         $83,893.64
+    8  D1      GDX  2020-03-16 09:46   17.1200  2020-03-18 09:30   23.8130  5,838.2024    1.99     3  trailing stop                   $39,075.32      -$60.27  -$119.49   $38,895.56   38.90%   -$4,895.68        $122,789.20
+    9  D1      GDX  2020-03-19 09:32   20.4750  2020-03-20 09:30   22.7400  4,881.5641    1.00     2  trailing stop gap               $11,056.74      -$30.14  -$105.48   $10,921.13   10.92%   -$5,590.55        $133,710.32
+   10  D1      GDX  2020-03-23 09:32   21.6200  2020-03-26 12:04   25.3530  4,623.0354    3.11     4  trailing stop                   $17,257.79      -$90.41  -$108.58   $17,058.80   17.06%   -$2,084.11        $150,769.13
+   11  D1      VGT  2020-04-02 09:33  202.3600  2020-09-04 09:30  315.8660    493.9218  155.00   109  trailing stop                   $56,063.08   -$4,671.23  -$127.98   $51,263.87   51.26%   -$1,206.25        $202,032.99
+   12  D1      VGT  2020-10-30 10:38  296.7850  2021-02-23 09:38  354.7907    336.7759  116.00    78  trailing stop                   $19,534.92   -$3,495.89  -$109.72   $15,929.32   15.93%     -$661.22        $217,962.31
+   13  D1      GDX  2021-03-03 09:32   31.4400  2021-03-24 10:19   32.3767  3,179.0720   20.99    16  trailing stop                    $2,977.90     -$632.88  -$101.44    $2,243.58    2.24%   -$2,513.76        $220,205.89
+   14  D1      GDX  2021-03-25 09:34   32.3600  2021-04-29 09:53   34.5881  3,088.6905   35.01    25  trailing stop                    $6,881.80   -$1,054.79  -$103.39    $5,723.62    5.72%   -$2,393.63        $225,929.51
+   15  Growth  VGT  2021-05-14 09:30  360.0300  2021-09-20 14:39  405.7141    277.6158  129.21    89  trailing stop                   $12,682.63   -$3,887.67  -$106.29    $8,688.67    8.69%   -$2,210.57        $234,618.18
+   16  D1      GDX  2021-10-05 09:32   29.5000  2021-10-29 09:34   31.8791  3,388.1364   24.00    19  trailing stop                    $8,060.55     -$723.29  -$103.98    $7,233.28    7.23%   -$1,032.53        $241,851.46
+   17  D1      GDX  2021-12-15 14:03   28.9800  2022-01-06 09:31   30.1184  3,448.9312   21.81    16  trailing stop                    $3,926.35     -$663.01  -$101.91    $3,161.42    3.16%      $432.88        $245,012.88
+   18  D1      GDX  2022-01-28 10:47   29.0200  2022-02-25 09:30   33.6800  3,444.1773   27.95    20  trailing stop gap               $16,049.87     -$843.84  -$107.97   $15,098.06   15.10%     -$549.38        $260,110.93
+   19  D1      GDX  2022-05-12 13:09   30.1400  2022-06-09 09:46   31.4753  3,316.1919   27.86    20  trailing stop                    $4,428.04     -$843.84  -$102.16    $3,482.05    3.48%   -$1,605.27        $263,592.98
+   20  D1      VGT  2022-06-13 09:33  327.9800  2022-06-30 09:31  326.8300    304.7443   17.00    13  maximum hold                      -$350.46     -$512.33   -$99.77     -$962.56   -0.96%   -$4,501.28        $262,630.42
+   21  D1      VGT  2022-07-01 09:41  325.0000  2022-08-26 15:12  363.0128    307.5385   56.23    40  trailing stop                   $11,690.41   -$1,687.67  -$105.80    $9,896.94    9.90%   -$1,259.21        $272,527.36
+   22  D1      VGT  2022-09-22 09:47  325.9500  2022-10-07 09:31  318.2800    306.6422   14.99    12  maximum hold                    -$2,351.95     -$452.05   -$98.77   -$2,902.77   -2.90%   -$6,046.74        $269,624.59
+   23  D1      VGT  2022-10-13 09:35  292.5800  2022-11-03 09:32  310.6887    341.6161   21.00    16  trailing stop                    $6,186.22     -$632.88  -$103.04    $5,450.30    5.45%     -$254.94        $275,074.89
+   24  D1      GDX  2022-11-03 09:34   22.8050  2022-12-15 11:05   28.5972  4,382.8119   42.10    30  trailing stop                   $25,386.32   -$1,265.75  -$112.64   $24,007.92   24.01%   -$1,035.67        $299,082.81
+   25  D1      GDX  2022-12-16 09:33   28.2300  2023-02-03 09:30   30.8300  3,540.5606   49.00    33  trailing stop gap                $9,205.46   -$1,476.71  -$104.55    $7,624.19    7.62%   -$2,530.26        $306,707.00
+   26  D1      GDX  2023-02-06 09:42   30.1199  2023-02-21 09:31   28.3400  3,318.4049   14.99    11  maximum hold                    -$5,906.43     -$452.05   -$97.00   -$6,455.48   -6.46%   -$8,046.67        $300,251.52
+   27  D1      GDX  2023-02-22 09:32   27.7050  2023-03-07 09:31   27.7400  3,607.6530   13.00    10  maximum hold                       $126.27     -$391.78  -$100.01     -$365.53   -0.37%   -$3,880.25        $299,886.00
+   28  D1      GDX  2023-03-08 09:33   27.0800  2023-04-19 09:30   33.8979  3,690.9167   41.96    30  trailing stop                   $25,164.30   -$1,265.75  -$112.53   $23,786.02   23.79%   -$1,851.38        $323,672.01
+   29  D1      GDX  2023-10-02 10:25   26.2000  2023-10-26 10:07   28.3202  3,814.8865   23.99    19  trailing stop                    $8,088.47     -$723.29  -$103.99    $7,261.19    7.26%   -$2,265.66        $330,933.20
+   30  Growth  VGT  2023-11-03 09:30  421.8500  2024-02-21 14:41  493.6937    236.9326  110.26    74  trailing stop                   $17,022.12   -$3,315.07  -$108.46   $13,598.59   13.60%     -$182.66        $344,531.79
+   31  D1      GDX  2024-02-28 09:32   25.7800  2024-04-15 09:42   33.5646  3,877.0374   46.97    33  trailing stop                   $30,181.01   -$1,416.44  -$115.04   $28,649.53   28.65%     -$437.68        $373,181.32
+   32  Growth  VGT  2024-04-23 09:30  488.6300  2024-07-18 11:33  574.4285    204.5516   86.09    60  trailing stop                   $17,550.21   -$2,591.78  -$108.73   $14,849.70   14.85%     -$516.08        $388,031.02
+   33  D1      VGT  2025-04-04 09:35  494.0050  2025-04-10 12:17  498.6240    202.3259    6.11     5  trailing stop                      $934.55     -$180.82  -$100.42      $653.31    0.65%   -$8,708.91        $388,684.33
+   34  D1      VGT  2025-04-21 09:49  496.4250  2025-11-07 10:45  748.0797    201.3396  200.08   141  trailing stop                   $50,668.07   -$6,027.40  -$125.28   $44,515.39   44.52%   -$2,372.43        $433,199.72
+   35  D1      GDX  2026-03-19 09:32   82.0450  2026-03-26 12:38   82.6977  1,218.2342    7.13     6  trailing stop                      $795.18     -$210.96  -$100.35      $483.87    0.48%   -$4,021.10        $433,683.59
+   36  D1      GDX  2026-03-27 09:32   82.9350  2026-04-02 09:30   90.1600  1,205.1610    6.00     5  trailing stop gap                $8,707.29     -$180.82  -$104.30    $8,422.16    8.42%     -$519.99        $442,105.76
+   37  Growth  VGT  2026-04-15 09:31  772.1850  2026-06-05 09:58  950.5440    129.4379   51.02    37  trailing stop                   $23,086.42   -$1,536.99  -$111.49   $21,437.94   21.44%      -$32.50        $463,543.70
+   38  D1      GDX  2026-06-08 09:32   79.9000  2026-06-18 09:56   84.5006  1,250.9390   10.02     9  trailing stop                    $5,755.08     -$301.37  -$102.83    $5,350.88    5.35%   -$7,847.31        $468,894.58
+   39  D1      GDX  2026-06-22 09:32   81.4400  2026-07-06 09:31   79.9000  1,227.2842   14.00    10  maximum hold                    -$1,890.02     -$421.92   -$99.01   -$2,410.94   -2.41%   -$9,554.20        $466,483.64
+   40  D1      GDX  2026-07-07 09:32   78.1500  2026-07-17 09:30   70.3000  1,278.9511   10.00     9  EMERGENCY: emergency stop gap  -$10,039.77     -$301.37   -$94.93  -$10,436.07  -10.44%  -$10,436.07        $456,047.57
+   41  D1      GDX  2026-07-21 09:34   72.7400  2026-07-29 09:41   73.2326  1,374.0724    8.00     7  trailing stop                      $676.88     -$241.10  -$100.29      $335.50    0.34%     -$805.71        $456,383.07
+   42  D1      GDX  2026-07-30 09:37   74.4900  2026-08-28 12:20   99.2241  1,341.7912   29.11    22  trailing stop                   $33,188.04     -$873.97  -$116.54   $32,197.52   32.20%   -$2,133.05        $488,580.59
+   43  D1      GDX  2026-10-07 09:35   84.6900  2026-10-22 09:31   83.7700  1,180.1869   15.00    12  maximum hold                    -$1,085.77     -$452.05   -$99.41   -$1,637.23   -1.64%   -$2,851.44        $486,943.36
+   44  D1      GDX  2026-10-23 09:33   81.4100  2026-11-10 11:20   86.4021  1,227.7365   18.12    13  trailing stop                    $6,128.96     -$542.47  -$103.01    $5,483.48    5.48%   -$7,062.59        $492,426.84
+   45  D1      GDX  2026-11-12 09:33   82.9400  2026-11-18 09:36   75.0784  1,205.0883    6.00     5  EMERGENCY: emergency stop       -$9,473.97     -$180.82   -$95.21   -$9,750.00   -9.75%   -$9,750.00        $482,676.84
+   46  D1      VGT  2026-11-20 12:07  798.1600  2026-11-25 09:30  796.0000    125.2256    4.89     4  trailing stop gap                 -$270.49     -$150.68   -$99.81     -$520.99   -0.52%   -$2,619.60        $482,155.86
+
+OPEN REAL POSITIONS AT THE END OF THE DATA (0; marked, not closed; no hypothetical exit cost)
+(none: the run ends flat)
+
+D1·GDX EMERGENCY EVENTS (3 emergency exits: 2 FUNDED = real trades above, 1 VIRTUAL ONLY = shadow, not trades or P&L; 3 restrictions, 6 sessions of refused D1·GDX entries, open at the end: no)
+Exit session  Scope              Trade  Kind                Fill (ET)            Fill px    Level  Loss at fill   Funded net  Virtual net
+------------  -----------------  -----  ------------------  -------------------  -------  -------  ------------  -----------  -----------
+2022-07-05    VIRTUAL ONLY         v27  emergency stop      2022-07-05 10:31:00  26.8213  26.8213         9.75%            —   -$9,750.00
+2026-07-17    FUNDED (trade 40)    v43  emergency stop gap  2026-07-17 09:30:00  70.3000  70.8367        10.44%  -$10,436.07  -$10,436.07
+2026-11-18    FUNDED (trade 45)    v48  emergency stop      2026-11-18 09:36:00  75.0784  75.0784         9.75%   -$9,750.00   -$9,750.00
+Restriction armed  Source           Refused sessions  New lows  Released                             Eligible from  Open at end
+-----------------  ---------------  ----------------  --------  -----------------------------------  -------------  -----------
+2022-07-05 (v27)   VIRTUAL ONLY                    2        31  2022-07-07 (stability and recovery)  2022-07-08     no
+2026-07-17 (v43)   FUNDED trade 40                 1         4  2026-07-20 (stability and recovery)  2026-07-21     no
+2026-11-18 (v48)   FUNDED trade 45                 3        80  2026-11-23 (stability and recovery)  2026-11-24     no
+
+SHADOW / VIRTUAL (diagnostic only, never trades or P&L): D1:GDX 49 virtual trades, D1:VGT 14 virtual trades, G:VGT 12 virtual trades; pool funding decisions 46 granted, 29 refused (slot busy)
+
+SUMMARY
+  closed trades                         46
+  open real positions                   0
+  realized gross P&L                    $560,115.81
+  realized financing                    -$73,082.19
+  realized transaction costs            -$4,877.76
+  REALIZED NET P&L                      $482,155.86
+  unrealized gross P&L                  $0.00
+  accrued financing (open)              $0.00
+  entry costs of open shares            $0.00
+  NET UNREALIZED P&L                    $0.00
+  COMBINED NET P&L                      $482,155.86   (= realized net + net unrealized)
+  ending marked value                   $482,155.86 cumulative marked net on the fixed $100,000 notional (no compounding account)
+  max marked-to-market drawdown         $21,550.66 (2026-06-17 13:42 ET → 2026-07-31 10:10 ET)
+  max liquidation-basis drawdown        $21,543.34 (2026-06-17 13:42 ET → 2026-07-31 10:10 ET)
+  max realized-equity drawdown (RDD)    $12,847.01 (2026-06-18 09:56 ET → 2026-07-17 09:30 ET)
+  max banked-capital drawdown (BD)      $14,644.56 (banked high 2026-06-18 → trough 2026-07-31)
+
+By symbol
+     Closed  Open  Realized gross  Realized fin.  Realized costs  Realized net  Net unrealized  Combined net
+---  ------  ----  --------------  -------------  --------------  ------------  --------------  ------------
+GDX      28     0     $243,979.67    -$17,178.08      -$2,920.59   $223,881.00           $0.00   $223,881.00
+VGT      18     0     $316,136.14    -$55,904.11      -$1,957.17   $258,274.86           $0.00   $258,274.86
+By book
+        Closed  Open  Realized gross  Realized fin.  Realized costs  Realized net  Net unrealized  Combined net
+------  ------  ----  --------------  -------------  --------------  ------------  --------------  ------------
+D1          38     0     $414,443.38    -$39,208.22      -$4,005.32   $371,229.84           $0.00   $371,229.84
+Growth       8     0     $145,672.43    -$33,873.97        -$872.44   $110,926.02           $0.00   $110,926.02
+By book and symbol
+        Closed  Open  Realized gross  Realized fin.  Realized costs  Realized net  Net unrealized  Combined net
+------  ------  ----  --------------  -------------  --------------  ------------  --------------  ------------
+D1:GDX      28     0     $243,979.67    -$17,178.08      -$2,920.59   $223,881.00           $0.00   $223,881.00
+D1:VGT      10     0     $170,463.71    -$22,030.14      -$1,084.73   $147,348.84           $0.00   $147,348.84
+G:VGT        8     0     $145,672.43    -$33,873.97        -$872.44   $110,926.02           $0.00   $110,926.02
+
+Definitions:
+  marked-to-market drawdown — the largest fall of the marked net M(t) (realized net + open lots marked at every minute and close, accrued interest included, no exit cost) from its running peak (starting at 0), measured at every minute of the run (the engine’s strict minute drawdown)
+  liquidation-basis drawdown — the same minute drawdown of the liquidation-equivalent net (the marked net less the 5 bps sale cost of open shares); informational
+  realized-equity drawdown — RDD (research/vg-l0-risk-metrics/METRIC_SPECIFICATION.md §5): the strict drawdown of the realized (banked) net R(t) from 0; it moves only at exit fills, so open losses count only once realized
+  banked-capital drawdown — BD (METRIC_SPECIFICATION.md §5): max over t of H(t) − M(t), H(t) = max(0, the best realized net so far): the marked equity’s shortfall below the best banked level — realized erosion plus open losses below it; the trough is the first instant of the deepest shortfall
+Totals are sums of unrounded values; displayed rows may differ from a displayed total by rounding (≤ $0.005 per row).
+
+VERIFICATION
+  engine ledger reconciled             547203 minute-mark changes, 46 lots, DD $21,550.66
+  accounting                           passed
+  sealed N/emergency through 2026-10-30   net $481,378.60, DD $21,550.66, 44 lots = research-window replay ($481,378.60, $21,550.66, 44): yes
+  equal to the sealed run, decision for decision, through 2026-10-30: yes

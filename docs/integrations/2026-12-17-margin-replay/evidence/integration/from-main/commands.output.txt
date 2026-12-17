@@ -1,0 +1,9 @@
+HEAD 5e13b61009f627b3417628791ed0ffca544b490e = main 5e13b61009f627b3417628791ed0ffca544b490e
+$ (cd /home/chad/.local/share/margin-trading-worktrees/margin-replay-integration && tools/margin-replay/margin-replay.sh N/emergency --to 2026-12-16 --out /tmp/claude-1000/s/850870021224/scratchpad/from-main/wrapper-n-emergency)
+[GPU policy] margin-replay: non-official CPU run (purpose cpu-reference, engine --no-maglev); never official optimization evidence
+# exit 0
+$ (cd /home/chad/.local/share/margin-trading-worktrees/margin-replay-integration && bwrap --dev-bind / / --ro-bind /home/chad/.local/share/margin-replay/datasets/vggdx-2026-12-16-58ef188d22/data/VGT /home/chad/.local/share/margin-trading-worktrees/margin-replay-integration/data/VGT --ro-bind /home/chad/.local/share/margin-replay/datasets/vggdx-2026-12-16-58ef188d22/data/GDX /home/chad/.local/share/margin-trading-worktrees/margin-replay-integration/data/GDX -- env GPU_POLICY_PURPOSE=cpu-reference npm run margin-replay -- N/original --to 2026-12-16 --out /tmp/claude-1000/s/850870021224/scratchpad/from-main/npm-n-original)   # a main checkout reading its own data/ (here the dataset's files bound read-only)
+[GPU policy] margin-replay: non-official CPU run (purpose cpu-reference, engine --no-maglev); never official optimization evidence
+# exit 0
+wrapper-n-emergency: summary without data identical; data files identical True (dataset id vggdx-2026-12-16-58ef188d22); trades/open/shadow byte-identical True; combined net 476958.32
+npm-n-original: summary without data identical; data files identical True (dataset id None); trades/open/shadow byte-identical True; combined net 471805.29
