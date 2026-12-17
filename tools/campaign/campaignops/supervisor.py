@@ -1586,6 +1586,11 @@ class Supervisor:
             if d.get('sha256') and h != d['sha256']:
                 return self.fail_closed(st['id'], 'integrity', f'gate: deliverable {path} sha256 {h} ≠ {d["sha256"]}')
             dels.append({'path': path, 'sha256': h, 'bytes': os.path.getsize(path)})
+        from . import storage as SG
+        sok, swhy, ssum = SG.gate_check(self.m, self.st.dir, self.ident)
+        if not sok:
+            return self.fail_closed(st['id'], 'integrity', f'gate: storage maintenance (policy 2.2.0): {swhy} — '
+                                                           f'{PARTIAL_HINT}')
         handoff = None
         if st.get('handoff'):
             path = resolve(self.m, st['handoff']['path'])
@@ -1607,7 +1612,7 @@ class Supervisor:
                    spent=(res.get('totals') or {}).get('spent'))
         btot = res['totals'] if self.budget.caps else None
         term = {'state': 'complete', 'gate': st['gate'], 'at': utcnow(), 'deliverables': dels, 'budget': btot,
-                'ledgerClose': (res.get('close') or {}).get('id')}
+                'ledgerClose': (res.get('close') or {}).get('id'), 'storage': ssum}
         if handoff:
             term['handoff'] = handoff
         reason = f'stopped at {st["gate"]} for owner review (terminal success; nothing further is started)'

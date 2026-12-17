@@ -29,6 +29,8 @@ Estimate file (JSON):
   `bytes` is an integer or a string with a unit (B, KiB, MiB, GiB, TiB, KB, MB, GB, TB). null, "unknown", a missing
   field or a negative value is an UNKNOWN estimate: the plan is refused and the item is named (never treated as zero).
   `path` is where the item will be written (it need not exist yet; its nearest existing ancestor decides the filesystem).
+  `category` (required by the campaign tool from policy 2.2.0, ignored by this helper): outputs | temporary |
+  verification | archive-restore | evidence | handoff; a campaign estimate names at least one item per category.
   Items on the same filesystem are summed; each filesystem is checked against its own reserve.
 
 Measurement: available bytes = statvfs f_bavail x f_frsize (what an unprivileged writer can use; the ext4 root-reserved

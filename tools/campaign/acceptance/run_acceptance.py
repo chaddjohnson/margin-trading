@@ -112,7 +112,10 @@ class Ctx:
                        'sliceMemoryMax': '8G', 'supervisorMemoryMax': '256M', 'stopTimeoutSeconds': 10},
              'monitor': dict(FAST), 'retry': {'backoffSeconds': [2, 3, 4]},
              'resources': {'admissionWaitSeconds': 30, 'admissionRecheckSeconds': 2},
-             'notifications': {'rateLimitSeconds': 60}, 'stages': stages}
+             'notifications': {'rateLimitSeconds': 60}, 'stages': stages,
+             # policy 2.2.0: these scenarios test supervision, not storage (test_sm02.py covers the lifecycle)
+             'storage': {'optOut': {'kind': 'test-fixture',
+                                    'reason': 'acceptance fixture: synthetic outputs in a temporary root only'}}}
         for k, v in over.items():
             if isinstance(v, dict) and isinstance(m.get(k), dict):
                 m[k] = {**m[k], **v}

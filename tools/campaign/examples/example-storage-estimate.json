@@ -1,0 +1,19 @@
+{
+ "campaign": "example-downstream (policy 2.2.0 example estimate)",
+ "items": [
+  {"name": "generated inputs (36 gzip'd JSON files)", "category": "outputs", "path": "research/example/files",
+   "bytes": "64MiB", "basis": "measured on the 2026-12-15 example run (36 x <= 1.5 MiB), doubled"},
+  {"name": "analysis outputs and metrics", "category": "outputs", "path": "research/example/out", "bytes": "16MiB",
+   "basis": "measured: two outputs under 2 MiB each, doubled"},
+  {"name": "attempt output and heap retries", "category": "temporary", "path": "research/example", "bytes": "8MiB",
+   "basis": "attempt logs under 1 MiB per attempt, 4 attempts, doubled"},
+  {"name": "storage verification scratch (one restored output)", "category": "verification",
+   "path": "research/example/out", "bytes": "16MiB", "basis": "the largest output, restored once for its reader check"},
+  {"name": "zst written beside the outputs before the originals are retired", "category": "archive-restore",
+   "path": "research/example/out", "bytes": "16MiB", "basis": "at most the uncompressed size"},
+  {"name": "campaign records (events, attempts, storage record, inventories)", "category": "evidence",
+   "path": "research/example", "bytes": "4MiB", "basis": "measured under 1 MiB, quadrupled"},
+  {"name": "handoff ZIP (none for the example)", "category": "handoff", "path": "research/example", "bytes": 0,
+   "basis": "the example registers no handoff; 0 is a measured amount"}
+ ]
+}

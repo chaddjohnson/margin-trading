@@ -272,6 +272,7 @@ class BudgetCliTests(unittest.TestCase):
         mp = os.path.join(wd, 'm.json')
         with open(mp, 'w') as f:
             json.dump({'schema': SCHEMA, 'campaign': 'cli-budget', 'workdir': wd, 'budget': {'caps': {E: 100}},
+                       'storage': {'optOut': {'kind': 'test-fixture', 'reason': 'policy 2.2.0 fixture: no research outputs (SM02)'}},
                        'stages': [{'id': 'a', 'command': ['/usr/bin/true']},
                                   {'id': 'g', 'kind': 'gate', 'gate': 'G'}]}, f)
         self.assertEqual(self.run_cli(root, 'init', mp).returncode, 0)
