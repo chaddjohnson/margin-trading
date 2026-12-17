@@ -1,0 +1,1797 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261216T234201Z",
+ "startedAt": "2026-12-16T23:42:01.822Z",
+ "endedAt": "2026-12-16T23:45:34.691Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "b0129ece3ac4b571727b0e49f8f76ebbe058317e",
+ "toolDigest": "117500ccdfd2fa15039a3ac5d7cf669f05438b5eaf1ed13bd1e16d98a86b3855",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 31,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 31,
+  "fail": 0,
+  "checks": 199,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s01",
+   "title": "terminal/agent disconnect",
+   "briefItem": "\u00a75.1 disconnect",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:21.806Z",
+   "durationSeconds": 20.0,
+   "campaigns": [
+    "s01-disconnect"
+   ],
+   "checks": [
+    {
+     "check": "launcher session exited before the campaign finished",
+     "ok": true,
+     "detail": "exit 0, state running"
+    },
+    {
+     "check": "supervisor runs in its own user unit, outside the launching session/cgroup",
+     "ok": true,
+     "detail": "supervisor cgroup /user.slice/user-1000.slice/user@1000.service/mtcaccctl.slice/mtcacc-s01-disconnect-supervisor.service; this runner /user.slice/user-1000.slice/user@1000.service/app.slice/app-com.anthropic.Claude-646008.scope"
+    },
+    {
+     "check": "linger enabled (units survive logout)",
+     "ok": true,
+     "detail": "yes"
+    },
+    {
+     "check": "campaign completed after its launcher was gone",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [
+    "Logout itself was not performed (it would end the owner's session); evidence: Linger=yes and the units' placement under user@.service, independent of any login session or terminal."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s02",
+   "title": "controller (supervisor) killed",
+   "briefItem": "\u00a75.2 controller killed",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:24.555Z",
+   "durationSeconds": 22.7,
+   "campaigns": [
+    "s02-controller-killed"
+   ],
+   "checks": [
+    {
+     "check": "dead supervisor detected and restarted within one watchdog interval (+3 s)",
+     "ok": true,
+     "detail": "0.65 s (interval 5 s)"
+    },
+    {
+     "check": "running worker adopted by InvocationID (not relaunched)",
+     "ok": true,
+     "detail": "d704bef7d41f48b58fff7f29faa44418"
+    },
+    {
+     "check": "one worker attempt only (no duplicate work)",
+     "ok": true,
+     "detail": "1"
+    },
+    {
+     "check": "restart counted",
+     "ok": true,
+     "detail": "{'supervisorStarts': 2, 'watchdogRestarts': 1}"
+    }
+   ],
+   "notes": [
+    "SIGKILL to supervisor unit (pid 1899946) at 2026-12-16T23:42:07.434Z; the worker unit mtcacc-s02-controller-killed-work-a1 was not touched"
+   ],
+   "metrics": {
+    "restartLatencySeconds": 0.65
+   }
+  },
+  {
+   "id": "s03",
+   "title": "worker exits unexpectedly",
+   "briefItem": "\u00a75.3 worker exits",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:12.859Z",
+   "durationSeconds": 11.0,
+   "campaigns": [
+    "s03-worker-exit"
+   ],
+   "checks": [
+    {
+     "check": "unrequested SIGKILL classified worker-lost and retried after the first backoff (2 s)",
+     "ok": true,
+     "detail": "{'action': 'retry', 'backoffSeconds': 2, 'class': 'worker-lost', 'code': None, 'detail': 'killed by SIGKILL (not requested by the supervisor)', 'peakMemoryBytes': 35405824, 'peakVramMiB': 0, 'progressMark': '3/job-0002', 'result': 'exit-code', 'signal': 9, 'signature': '1f91aededff84c7d', 'why': 'worker-lost: retry 1 of 3 after 2 s'}"
+    },
+    {
+     "check": "attempt 2 resumed from the checkpoint",
+     "ok": true,
+     "detail": "2"
+    },
+    {
+     "check": "checkpointed jobs 0\u20132 not recomputed",
+     "ok": true,
+     "detail": "ixture worker: attempt 2, 6 jobs, resume=1\nresuming from a verified checkpoint of 3 job(s)\njob 3 done in 0.50 s: ac08f6f5eb936963\njob 4 done in 0.50 s: b4d9d51326edc72d\njob 5 done in 0.50 s: a65a49605339bb88\noutput out/s03.json sha256 063f6a58b4bbdc6363e4949f2f5b28a9d29a0dcadc98609441cdd75dac58d40c\n"
+    },
+    {
+     "check": "recovered output identical to an uninterrupted run",
+     "ok": true,
+     "detail": "92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0 vs 92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0"
+    },
+    {
+     "check": "failure, recovery-initiated and recovery-completed notifications queued",
+     "ok": true,
+     "detail": "['campaign-start', 'failure', 'recovery-initiated', 'recovery-completed', 'delivery-complete']"
+    },
+    {
+     "check": "campaign complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s04",
+   "title": "hang/stall versus slow progress",
+   "briefItem": "\u00a75.4 hang/stall vs slow",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:43:08.965Z",
+   "durationSeconds": 67.1,
+   "campaigns": [
+    "s04-stall-vs-slow"
+   ],
+   "checks": [
+    {
+     "check": "silent hang (no progress, log or CPU) detected as a stall after the 8 s window",
+     "ok": true,
+     "detail": "[{'attempt': 1, 'campaign': 's04-stall-vs-slow', 'kind': 'stall-detected', 'quietSeconds': 8.2, 'sources': {'lastCpu': '2026-12-16T23:42:05.677Z', 'lastLog': '2026-12-16T23:42:05.244Z', 'lastProgress': '2026-12-16T23:42:05.677Z'}, 'stage': 'hang', 'stallSeconds': 8, 't': '2026-12-16T23:42:13.839Z'}]"
+    },
+    {
+     "check": "stalled attempt stopped, classified stall, retried; attempt 2 completed",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "slow: a 22 s job with a quiet log is NOT killed (progress lines)",
+     "ok": true,
+     "detail": "1 attempt(s), 22.4 s"
+    },
+    {
+     "check": "busy: a 22 s job with a quiet log is NOT killed (CPU only)",
+     "ok": true,
+     "detail": "1 attempt(s), 22.3 s"
+    },
+    {
+     "check": "campaign complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s05",
+   "title": "small-heap Node exhaustion, memory steps, downstream measurement",
+   "briefItem": "\u00a75.5 heap exhaustion",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:29.609Z",
+   "durationSeconds": 27.8,
+   "campaigns": [
+    "s05-heap",
+    "s05-no-step",
+    "s05-cgroup-oom"
+   ],
+   "checks": [
+    {
+     "check": "cache-all under a 96 MiB heap: exit 134/SIGABRT classified heap-oom",
+     "ok": true,
+     "detail": "{'action': 'retry-memory', 'backoffSeconds': 2, 'class': 'heap-oom', 'code': None, 'detail': 'SIGABRT with \"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\"', 'memory': {'heapMiB': 512, 'memoryHigh': '1G', 'memoryMax': '2G'}, 'peakMemoryBytes': 186834944, 'peakVramMiB': 0, 'progressMark': 'none', 'result': 'exit-code', 'signal': 6, 'signature': '4025248fa52a2133', 'step': 0, 'why': 'heap-oom: bounded memory retry with preapproved step 1 of 1'}"
+    },
+    {
+     "check": "one preapproved heap step (512 MiB) applied, then success",
+     "ok": true,
+     "detail": "[96, 512]"
+    },
+    {
+     "check": "bounded and cache-all outputs byte-identical (memory-only change; compare stage passed)",
+     "ok": true,
+     "detail": "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b / 97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"
+    },
+    {
+     "check": "campaign complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "heap-oom without a preapproved step: failed after one attempt, diagnostics preserved",
+     "ok": true,
+     "detail": "heap-oom: heap-oom: no further preapproved memory step (0 of 0 used) \u2014 diagnose; never raise memory indefinitely"
+    },
+    {
+     "check": "MemoryMax 160M: kernel OOM inside the unit cgroup (or heap limit) classified, bounded step applied, success",
+     "ok": true,
+     "detail": "[{'attempt': 1, 'memoryMax': '160M', 'heapMiB': 140, 'class': 'cgroup-oom', 'unitResult': 'oom-kill'}, {'attempt': 2, 'memoryMax': '1G', 'heapMiB': 512, 'class': 'success', 'unitResult': 'success'}]"
+    }
+   ],
+   "notes": [
+    "s05-cgroup-oom: which limit trips first (kernel MemoryMax 160M or V8 heap 140 MiB) is recorded in metrics.cgroupOom; both are memory classes handled only by the preapproved step."
+   ],
+   "metrics": {
+    "downstream": [
+     {
+      "mode": "bounded (LRU 4)",
+      "heapMiB": 96,
+      "result": "success",
+      "peakHeapUsedMiB": 44.2,
+      "peakRssMiB": 166.8,
+      "cgroupPeakMiB": 150.6,
+      "parses": 72,
+      "outputSha256": "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"
+     },
+     {
+      "mode": "cache-all (SD04 pattern)",
+      "heapMiB": 96,
+      "result": "heap-oom",
+      "peakHeapUsedMiB": null,
+      "peakRssMiB": null,
+      "cgroupPeakMiB": 178.2,
+      "parses": null,
+      "outputSha256": null
+     },
+     {
+      "mode": "cache-all (SD04 pattern)",
+      "heapMiB": 512,
+      "result": "success",
+      "peakHeapUsedMiB": 165.3,
+      "peakRssMiB": 293.9,
+      "cgroupPeakMiB": 282.2,
+      "parses": 36,
+      "outputSha256": "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"
+     }
+    ],
+    "cgroupOom": [
+     {
+      "attempt": 1,
+      "memoryMax": "160M",
+      "heapMiB": 140,
+      "class": "cgroup-oom",
+      "unitResult": "oom-kill"
+     },
+     {
+      "attempt": 2,
+      "memoryMax": "1G",
+      "heapMiB": 512,
+      "class": "success",
+      "unitResult": "success"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s06",
+   "title": "crash after output, before the completion marker",
+   "briefItem": "\u00a75.6 crash after output",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:17.667Z",
+   "durationSeconds": 15.8,
+   "campaigns": [
+    "s06-crash-after-output"
+   ],
+   "checks": [
+    {
+     "check": "sealed output written then SIGKILL before the marker: recovered from the verified seal, no rerun",
+     "ok": true,
+     "detail": "{'attempts': [{'activity': {'cpuMark': 133970, 'lastCpu': 1797464525.5030525, 'lastLog': 1797464525.0504878, 'lastProgress': 1797464525.5029538, 'milestones': {'count': 0, 'lastAt': None, 'lastDone': None, 'phaseUntil': None, 'phaseUsed': False, 'start': 1797464524.229}, 'nonmono': 0, 'peakMemory': 34738176, 'peakVramMiB': 0, 'progressOffset': 172}, 'argv': ['/usr/bin/python3.14', '-I', '-B', '/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py', '--jobs', '3', '--output', 'out/sealed.json', '--seal', '--fail', '1:0:crash-after-output'], 'attempt': 1, '"
+    },
+    {
+     "check": "unsealed output of the crashed attempt quarantined (moved, never deleted), stage rerun",
+     "ok": true,
+     "detail": "[{'attempt': 2, 'campaign': 's06-crash-after-output', 'kind': 'outputs-quarantined', 'paths': ['/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s06/work/out/unsealed.json'], 'quarantine': '/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s06/root/s06-crash-after-output/quarantine/unsealed-a2-1797464534', 'stage': 'unsealed', 't': '2026-12-16T23:42:14.074Z'}]"
+    },
+    {
+     "check": "campaign complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s07",
+   "title": "repeated identical failure; bounded retries",
+   "briefItem": "\u00a75.7 repeated identical failure",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:37.926Z",
+   "durationSeconds": 36.1,
+   "campaigns": [
+    "s07-identical",
+    "s07-exhausted"
+   ],
+   "checks": [
+    {
+     "check": "identical stall without progress between attempts escalates early (2 attempts, not 4)",
+     "ok": true,
+     "detail": "stall: stall: 2 identical failures without progress between them \u2014 no predefined safe action resolves it (early escalation)"
+    },
+    {
+     "check": "transient failures retried at most 3 times with backoff 2/3/4 s, then failed (policy exhausted)",
+     "ok": true,
+     "detail": "4 attempts; gaps [2.0, 3.0, 4.0]"
+    },
+    {
+     "check": "retry counter persisted in status.json",
+     "ok": true,
+     "detail": "3"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s08",
+   "title": "supervisor/watchdog restart; simulated host restart",
+   "briefItem": "\u00a75.8 supervisor/watchdog restart",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:45:18.728Z",
+   "durationSeconds": 196.9,
+   "campaigns": [
+    "s08-hung",
+    "s08-watchdog-missing",
+    "s08-crash-loop",
+    "s08-reboot-resume",
+    "s08-reboot-hold"
+   ],
+   "checks": [
+    {
+     "check": "stopped supervisor: stale heartbeat investigated (>8 s), process state recorded",
+     "ok": true,
+     "detail": "{'campaign': 's08-hung', 'heartbeatAgeSeconds': 11.6, 'initial': False, 'invocationId': '0612e0a659fe48f9aa7ec24044341194', 'kind': 'heartbeat-stale', 'mainPid': '1900003', 'measuredFrom': 'heartbeat', 'procState': 'T', 'recognized': True, 't': '2026-12-16T23:42:18.188Z', 'unitState': 'active/running'}"
+    },
+    {
+     "check": "hung supervisor restarted after >16 s without heartbeat (worker untouched)",
+     "ok": true,
+     "detail": "{'action': 'stop-and-restart', 'campaign': 's08-hung', 'heartbeatAgeSeconds': 16.6, 'initial': False, 'invocationId': '0612e0a659fe48f9aa7ec24044341194', 'kind': 'watchdog-hung-supervisor', 'mainPid': '1900003', 'measuredFrom': 'heartbeat', 'procState': 'T', 'recognized': True, 't': '2026-12-16T23:42:23.182Z', 'unitState': 'active/running', 'why': 'heartbeat stale for 16 s'}"
+    },
+    {
+     "check": "worker adopted and completed in one attempt",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "missing watchdog detected by the supervisor and notified",
+     "ok": true,
+     "detail": "after 41 s"
+    },
+    {
+     "check": "campaign unaffected",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "crash loop escalated: campaign failed after the restart limit (2) was used",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying or cannot be relaunched (2 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts"
+    },
+    {
+     "check": "never killed blindly: ownership (unit, InvocationID, boot id) verified before the stop request",
+     "ok": true,
+     "detail": "{'attempt': 1, 'campaign': 's08-crash-loop', 'graceSeconds': 6, 'invocationId': '010b3980e6254d1d9a1676b0e91ae331', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-16T23:44:35.567Z', 'unit': 'mtcacc-s08-crash-loop-work-a1', 'why': 'supervisor crash loop: restart allowance exhausted'}"
+    },
+    {
+     "check": "leftover worker brought to a safe stop by the product (STOP_REQUESTED \u2192 safe point), no harness stop",
+     "ok": true,
+     "detail": "{'attempt': 1, 'campaign': 's08-crash-loop', 'cls': 'safe-stopped', 'exitCode': 76, 'kind': 'safe-stop-complete', 'method': 'safe-point', 'signal': None, 'stage': 'work', 't': '2026-12-16T23:44:40.574Z', 'unit': 'mtcacc-s08-crash-loop-work-a1'}"
+    },
+    {
+     "check": "attempt finalized with evidence preserved (outcome recorded, log kept, campaign stays failed)",
+     "ok": true,
+     "detail": "{'action': 'failed', 'class': 'safe-stopped', 'code': 76, 'detail': 'an unsupervised worker was brought to a safe stop after its supervisor could not be restarted', 'result': 'exit-code', 'safeStop': 'safe-point', 'signal': None, 'signature': 'a18e0930f10866ac', 'why': 'stopped at a safe point: supervisor crash loop: restart allowance exhausted'}"
+    },
+    {
+     "check": "resume: host restart detected (boot id changed) and the lost attempt classified worker-lost",
+     "ok": true,
+     "detail": "{'action': 'retry', 'backoffSeconds': 2, 'class': 'worker-lost', 'code': None, 'detail': 'host restart: the unit did not survive it', 'peakMemoryBytes': None, 'peakVramMiB': None, 'progressMark': '4/job-0003', 'result': 'signal', 'signal': 9, 'signature': '1f91aededff84c7d', 'why': 'worker-lost: retry 1 of 3 after 2 s'}"
+    },
+    {
+     "check": "resume: attempt 2 continued from the checkpoint and the campaign completed",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "hold: host restart detected (boot id changed) and the lost attempt classified worker-lost",
+     "ok": true,
+     "detail": "{'action': 'retry', 'backoffSeconds': 2, 'class': 'worker-lost', 'code': None, 'detail': 'host restart: the unit did not survive it', 'peakMemoryBytes': None, 'peakVramMiB': None, 'progressMark': '4/job-0003', 'result': 'signal', 'signal': 9, 'signature': '1f91aededff84c7d', 'why': 'worker-lost: retry 1 of 3 after 2 s'}"
+    },
+    {
+     "check": "hold: campaign paused for the owner after the restart",
+     "ok": true,
+     "detail": "host restart with afterReboot=hold: resume by hand after checking"
+    },
+    {
+     "check": "hold: owner resume completes it",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [
+    "A real reboot of Apollo was not performed (not authorized for this assignment); it was simulated by SIGKILLing every unit of the campaign (no exit records) and changing the boot id the restarted watchdog and supervisor see (MT_CAMPAIGN_TEST_BOOT_ID, test-only). After a real boot the installed timer (OnBootSec=60s, lingering user manager) runs the same pass."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s09",
+   "title": "duplicate launch",
+   "briefItem": "\u00a75.9 duplicate launch",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:09.198Z",
+   "durationSeconds": 7.4,
+   "campaigns": [
+    "s09-duplicate"
+   ],
+   "checks": [
+    {
+     "check": "a second supervisor refuses (flock) and exits 73",
+     "ok": true,
+     "detail": "73"
+    },
+    {
+     "check": "start of a running campaign refused (exit 2)",
+     "ok": true,
+     "detail": "mt-campaign: s09-duplicate is running: `start` is only for a new campaign (use `resume` or `status`)"
+    },
+    {
+     "check": "resume of a running campaign launches nothing",
+     "ok": true,
+     "detail": "s09-duplicate is already running; supervisor already-running"
+    },
+    {
+     "check": "re-init with a different manifest refused (manifests are immutable)",
+     "ok": true,
+     "detail": "mt-campaign: campaign s09-duplicate already exists under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s09/root with a different manifest: a changed assignment is a new campaign id (manifests are immutable)"
+    },
+    {
+     "check": "orphan/foreign unit in the namespace \u2192 fail closed (no duplicate launched)",
+     "ok": true,
+     "detail": "orphan unit mtcacc-s09-duplicate-intruder.service of this campaign is running (active): duplicate work is never started next to it"
+    },
+    {
+     "check": "foreign unit not touched",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "only one worker unit ever ran",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s10",
+   "title": "pause, stop, owner gate",
+   "briefItem": "\u00a75.10 pause/stop/owner gate",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:55.411Z",
+   "durationSeconds": 53.6,
+   "campaigns": [
+    "s10-pause",
+    "s10-pause-now",
+    "s10-stop"
+   ],
+   "checks": [
+    {
+     "check": "pause at the stage boundary: stage a finished, b not started, nothing running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "resume after pause completes",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "pause --now interrupts the attempt (owner-pause), not counted as a retry",
+     "ok": true,
+     "detail": "{'action': 'paused', 'class': 'owner-pause', 'code': None, 'detail': \"stopped at the owner's request (owner-pause)\", 'peakMemoryBytes': 35684352, 'peakVramMiB': 0, 'progressMark': '5/job-0004', 'result': 'exit-code', 'signal': 15, 'signature': 'e14464e05c154890', 'why': \"stopped at the owner's request (owner-pause)\"}"
+    },
+    {
+     "check": "resume continues from the checkpoint",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "stop interrupts and stops the campaign; nothing left running",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "owner gate: terminal record read-only, gate stage complete",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "nothing starts after the gate: resume and start refused, no unit running",
+     "ok": true,
+     "detail": "('mt-campaign: s10-stop is complete at its gate: a later assignment is a new campaign, never a resume', 'mt-campaign: s10-stop is complete: `start` is only for a new campaign (use `resume` or `status`)')"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s11",
+   "title": "hard evaluation/time caps, disk reserve, inadequate memory",
+   "briefItem": "\u00a75.11 caps and resources",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:24.385Z",
+   "durationSeconds": 22.6,
+   "campaigns": [
+    "s11-eval-cap",
+    "s11-time-cap",
+    "s11-unknown-counter",
+    "s11-disk-reserve",
+    "s11-disk-peak",
+    "s11-memory"
+   ],
+   "checks": [
+    {
+     "check": "hard evaluation cap: the 4th job reservation refused atomically, campaign blocked (owner decision)",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350); spent {'requestedEvaluations': 300}"
+    },
+    {
+     "check": "hard time cap: RuntimeMaxSec from the reservation ended the unit (class budget), charged in full, blocked",
+     "ok": true,
+     "detail": "{'action': 'blocked', 'class': 'budget', 'code': None, 'detail': 'the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6', 'peakMemoryBytes': 34775040, 'peakVramMiB': 0, 'progressMark': '5/job-0004', 'result': 'timeout', 'signal': 15, 'signature': '134609f7c517de13', 'why': 'budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)'}; spent {'gpuJobSeconds': 6.0}"
+    },
+    {
+     "check": "a reservation that omits a capped counter fails closed at preflight (nothing launched)",
+     "ok": true,
+     "detail": "] (would fail closed) {'gpuJobSeconds': 6}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s11/root\npreflight: 1 error(s), 0 warning(s)\n"
+    },
+    {
+     "check": "disk below the hard reserve: preflight refuses the start",
+     "ok": true,
+     "detail": "12M / heap None MiB\n  WARN   x: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s11/root\npreflight: 1 error(s), 1 warning(s)\n"
+    },
+    {
+     "check": "admission: a stage whose declared disk peak would cut into the reserve is refused (block, not wait)",
+     "ok": true,
+     "detail": "disk: 416.46 GiB available \u2212 stage peak 356.00 GiB would leave less than the 100 GiB hard reserve"
+    },
+    {
+     "check": "inadequate memory headroom: admission waits, then blocks; no attempt launched",
+     "ok": true,
+     "detail": "resource: admission waited 8 s without the resource: memory: host MemAvailable 43.86 GiB < MemoryHigh 55G + reserve 4G"
+    },
+    {
+     "check": "a stage MemoryMax above the work slice ceiling is rejected at init",
+     "ok": true,
+     "detail": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.memoryMax above the work slice MemoryMax\n"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s12",
+   "title": "altered/missing seal, parity failure, data boundary",
+   "briefItem": "\u00a75.12 integrity",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:26.137Z",
+   "durationSeconds": 24.3,
+   "campaigns": [
+    "s12-input-altered",
+    "s12-output-altered",
+    "s12-missing-seal",
+    "s12-parity",
+    "s12-data-boundary"
+   ],
+   "checks": [
+    {
+     "check": "pinned input altered mid-campaign: the next stage fails closed (integrity), never launched",
+     "ok": true,
+     "detail": "integrity: pinned input /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s12/work/in/pinned.json changed: sha256 b59f4a4eeae0e01fecb8aceb0cc5327fffb05a87ea113976a7d2354443c17082 \u2260 694ecff2bd33a70b18b9e1d638d9fa35437b5db78edcc7c1665bcf61af99dc3a"
+    },
+    {
+     "check": "preflight reports the altered pin",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "a completed stage's output changed: the gate re-verification fails closed",
+     "ok": true,
+     "detail": "integrity: gate: stage a: output /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s12/work/out/oa.json changed since the stage completed"
+    },
+    {
+     "check": "exit 0 without the declared seal: fail closed (integrity), not complete",
+     "ok": true,
+     "detail": "integrity: stage exited 0 but its outputs do not verify: unsealed: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s12/work/out/ms.json has no ms.json.sha256"
+    },
+    {
+     "check": "parity failure (declared integrity exit): failed after one attempt, never retried",
+     "ok": true,
+     "detail": "integrity: integrity: never retried automatically (exit 70 \u2192 declared class integrity)"
+    },
+    {
+     "check": "data-boundary precondition fails (a 2025 date): fail closed before any launch",
+     "ok": true,
+     "detail": "data-boundary: precondition development data door failed (exit 1): last date 2025-01-02"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s13",
+   "title": "forecast double count; empty remaining; impossible",
+   "briefItem": "\u00a75.13 forecast",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:20.160Z",
+   "durationSeconds": 18.3,
+   "campaigns": [
+    "s13-forecast-sd04",
+    "s13-forecast-empty",
+    "s13-forecast-impossible"
+   ],
+   "checks": [
+    {
+     "check": "supervisor forecast = the reusable estimator (same accounting), 50.49 h \u2014 not the double-counted 60.17 h",
+     "ok": true,
+     "detail": "{'supervisorProjectedHours': 50.4937, 'offlineEstimatorHours': 50.4937, 'legacySd04Hours': 60.1694, 'recordedSd04Hours': 60.16944675527505, 'naiveOverheadDrift': 1.752685050798258, 'overheadDrift': None, 'advice': 'warn'}"
+    },
+    {
+     "check": "one cold job is not a representative overhead sample (overhead drift None; naive 1.753 shown)",
+     "ok": true,
+     "detail": "{'evaluation': None, 'naiveOverhead': 1.752685050798258, 'overhead': None}"
+    },
+    {
+     "check": "advisory forecast never stops work: campaign complete with advice",
+     "ok": true,
+     "detail": "warn"
+    },
+    {
+     "check": "empty remaining work: projection = spend, no division by zero, advice ok",
+     "ok": true,
+     "detail": "{'advice': 'ok', 'attempt': 1, 'bestProjectedSeconds': 608.7999999999998, 'drift': {'evaluation': None, 'naiveOverhead': 1.752685050798258, 'overhead': None}, 'hardCapSeconds': 198000, 'multipliers': {'evaluation': 1.25, 'overhead': 1.25}, 'planBoundSeconds': 190800, 'projectedSeconds': 608.7999999999998, 'samples': 1, 'spentSeconds': 608.7999999999998, 'stage': 'gpu-like', 't': '2026-12-16T23:42:12.995Z', 'warmSamples': 0, 'zeroRemaining': True}"
+    },
+    {
+     "check": "best estimate above the hard cap (40 h): stop requested at a safe point, campaign blocked for the owner",
+     "ok": true,
+     "detail": "protocol-stop: protocol-stop: never retried automatically (exit 76 \u2192 declared class protocol-stop)"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "forecast": {
+     "supervisorProjectedHours": 50.4937,
+     "offlineEstimatorHours": 50.4937,
+     "legacySd04Hours": 60.1694,
+     "recordedSd04Hours": 60.16944675527505,
+     "naiveOverheadDrift": 1.752685050798258,
+     "overheadDrift": null,
+     "advice": "warn"
+    }
+   }
+  },
+  {
+   "id": "s14",
+   "title": "GPU-like stage through full downstream delivery",
+   "briefItem": "\u00a75.14 full pipeline",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:33.535Z",
+   "durationSeconds": 31.7,
+   "campaigns": [
+    "s14-pipeline"
+   ],
+   "checks": [
+    {
+     "check": "every stage from the GPU-like search through delivery completed, one attempt each",
+     "ok": true,
+     "detail": "{'analysis': ('complete', 1), 'archive': ('complete', 1), 'commit': ('complete', 1), 'export': ('complete', 1), 'gate': ('complete', 0), 'gpu-like': ('complete', 1), 'integrity': ('complete', 1), 'push': ('complete', 1), 'ranking': ('complete', 1), 'replay': ('complete', 1), 'report': ('complete', 1), 'synth': ('complete', 1)}"
+    },
+    {
+     "check": "push verified by ls-remote (remote ref = local commit), evidence recorded",
+     "ok": true,
+     "detail": "{'branch': 'main', 'localCommit': '96910847e768fde332b1c9f3b514a2b62662329d', 'remote': 'origin', 'remoteCommit': '96910847e768fde332b1c9f3b514a2b62662329d', 'repo': '/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/work/repo', 't': '2026-12-16T23:42:30.848Z', 'tries': [{'exit': 0, 'stderr': 'To /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/work/remote.git\\n * [new branch]      main -> main\\n', 't': '2026-12-16T23:42:30.846Z'}], 'verified': True}"
+    },
+    {
+     "check": "budget settled within caps, nothing left reserved",
+     "ok": true,
+     "detail": "{'gpuJobSeconds': 3.045217, 'requestedEvaluations': 6000}"
+    },
+    {
+     "check": "zero GPU work by the fixtures (VRAM admission read only)",
+     "ok": true,
+     "detail": "{'before': 1101, 'after': 1101}"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "stageSeconds": {
+     "analysis": 1.06,
+     "archive": 1.06,
+     "commit": 1.06,
+     "export": 1.05,
+     "gpu-like": 4.36,
+     "integrity": 1.06,
+     "push": 1.04,
+     "ranking": 1.06,
+     "replay": 2.12,
+     "report": 1.04,
+     "synth": 1.06
+    }
+   }
+  },
+  {
+   "id": "s15",
+   "title": "notification sink unavailable",
+   "briefItem": "\u00a75.15 notification sink unavailable",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:15.655Z",
+   "durationSeconds": 13.8,
+   "campaigns": [
+    "s15-notify"
+   ],
+   "checks": [
+    {
+     "check": "campaign completed although one sink was unavailable",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "unavailable sink: every failure logged (bounded tries, final marked), events recorded",
+     "ok": true,
+     "detail": "8"
+    },
+    {
+     "check": "local HTTP sink received start, failure, recovery and completion with stable event ids, no duplicates",
+     "ok": true,
+     "detail": "['[s15-notify] campaign started', '[s15-notify] work attempt 1: transient', '[s15-notify] work: recovery attempt 2', '[s15-notify] work: recovered', '[s15-notify] complete ? Gate ACCEPTANCE']"
+    },
+    {
+     "check": "messages carry no paths, secrets or data",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [
+    "Delivery was tested to a local HTTP endpoint on 127.0.0.1 only. No phone delivery was attempted or verified: no owner-configured channel exists (docs/research/CAMPAIGN_OPERATIONS.md \u00a78)."
+   ],
+   "metrics": {
+    "localSinkMessages": [
+     {
+      "t": "2026-12-16T23:42:08.439Z",
+      "title": "[s15-notify] campaign started",
+      "priority": "3",
+      "event": "d1f234e044d726a7"
+     },
+     {
+      "t": "2026-12-16T23:42:08.526Z",
+      "title": "[s15-notify] work attempt 1: transient",
+      "priority": "4",
+      "event": "9e967379275e94c1"
+     },
+     {
+      "t": "2026-12-16T23:42:08.615Z",
+      "title": "[s15-notify] work: recovery attempt 2",
+      "priority": "3",
+      "event": "0a7c2d0753dd976c"
+     },
+     {
+      "t": "2026-12-16T23:42:13.452Z",
+      "title": "[s15-notify] work: recovered",
+      "priority": "3",
+      "event": "628c0f1aea646c5b"
+     },
+     {
+      "t": "2026-12-16T23:42:13.540Z",
+      "title": "[s15-notify] complete ? Gate ACCEPTANCE",
+      "priority": "3",
+      "event": "e6472b5a8e246f3b"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s16",
+   "title": "successful completion",
+   "briefItem": "\u00a75.16 successful completion",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:13.514Z",
+   "durationSeconds": 11.7,
+   "campaigns": [
+    "s16-success"
+   ],
+   "checks": [
+    {
+     "check": "complete at the gate, deliverables hashed, terminal record read-only",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "supervisor exited; no unit of the campaign left",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "check": "start and delivery-complete notifications, nothing else",
+     "ok": true,
+     "detail": "['campaign-start', 'delivery-complete']"
+    },
+    {
+     "check": "completion markers carry output hashes",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "p1",
+   "title": "production-interval demonstration (heartbeat 15 s, watchdog 60 s)",
+   "briefItem": "\u00a75 production-interval demo",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:45:34.681Z",
+   "durationSeconds": 212.9,
+   "campaigns": [
+    "p1-production"
+   ],
+   "checks": [
+    {
+     "check": "supervisor heartbeat every \u2264 15 s (+ one 5 s poll)",
+     "ok": true,
+     "detail": "[15.3, 15.0, 15.0, 15.0]"
+    },
+    {
+     "check": "unexpected supervisor exit detected and restarted within one 60 s watchdog interval",
+     "ok": true,
+     "detail": "49.2 s"
+    },
+    {
+     "check": "watchdog passes every 60 s (AccuracySec=1s)",
+     "ok": true,
+     "detail": "[60.0, 60.5, 59.9]"
+    },
+    {
+     "check": "worker adopted, campaign complete in one attempt",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "heartbeatGapsSeconds": [
+     15.3,
+     15.0,
+     15.0,
+     15.0
+    ],
+    "restartLatencySeconds": 49.2,
+    "watchdogPassGapsSeconds": [
+     60.0,
+     60.5,
+     59.9
+    ]
+   }
+  },
+  {
+   "id": "s17",
+   "title": "checkpoint verification before any continuation",
+   "briefItem": "OPS01A F2 verified checkpoint recovery",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:15.560Z",
+   "durationSeconds": 13.7,
+   "campaigns": [
+    "s17-valid",
+    "s17-identity",
+    "s17-hash",
+    "s17-missing",
+    "s17-duplicate",
+    "s17-config",
+    "s17-counters",
+    "s17-wipe"
+   ],
+   "checks": [
+    {
+     "check": "valid interrupted job: checkpoint verified by the stage verifier before the continuation, then resumed",
+     "ok": true,
+     "detail": "[{'attempt': 2, 'campaign': 's17-valid', 'detail': '{\"ok\": true, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": []}', 'done': 3, 'expectDone': 3, 'kind': 'checkpoint-verified', 'phase': 'resume', 'stage': 'work', 't': '2026-12-16T23:42:09.045Z'}, {'attempt': 2, 'campaign': 's17-valid', 'detail': '{\"ok\": true, \"phase\": \"final\", \"jobs\": 6, \"done\": 6, \"problems\": []}', 'done': 6, 'expectDone': 6, 'kind': 'checkpoint-verified', 'phase': 'final', 'stage': 'work', 't': '2026-12-16T23:42:11.376Z'}]"
+    },
+    {
+     "check": "valid resume: no checkpointed job recomputed, output identical to an uninterrupted run",
+     "ok": true,
+     "detail": "92303ddd2f38105373b465770f87558ba3945ef2796c25d75f643a6e7a5f7fc0"
+    },
+    {
+     "check": "valid resume: exactly one reservation and one settlement per job (no duplicate work or charge)",
+     "ok": true,
+     "detail": "6 reservations, 6 settlements"
+    },
+    {
+     "check": "valid resume: final checkpoint verification passed before the stage was accepted",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "identity: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1:  checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-1: the ledger settled reservation 6339ef169b9d7225 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-2: the ledger settled reservation f515712eb723e4b1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}"
+    },
+    {
+     "check": "hash: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: , \"problems\": [\"job-0001.json: record check mismatch (result hash or fields altered)\", \"missing work: job(s) [1] absent while job 2 is checkpointed\", \"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-1: the ledger settled reservation 300bc09d4b40b960 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}"
+    },
+    {
+     "check": "missing: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"done\": 2, \"problems\": [\"missing work: job(s) [1] absent while job 2 is checkpointed\", \"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-1: the ledger settled reservation 81d67b6ad55692e1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}"
+    },
+    {
+     "check": "duplicate: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: plicate records for job 1: ['job-0001-retry.json', 'job-0001.json'] (duplicate work)\", \"missing work: job(s) [1] absent while job 2 is checkpointed\", \"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-1: the ledger settled reservation 1885929d670a8e68 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}"
+    },
+    {
+     "check": "config: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-1: the ledger settled reservation cef900032a1e18c1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-2: the ledger settled reservation 4e9606923d9bc3f4 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}"
+    },
+    {
+     "check": "counters: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 3, \"done\": 3, \"problems\": [\"job 1: checkpoint charge {'requestedEvaluations': 11} \\u2260 ledger charge {'requestedEvaluations': 10} (inconsistent counters)\"]}"
+    },
+    {
+     "check": "wipe: corrupt checkpoint \u2192 fail closed (integrity) before any continuation, no next stage, no output",
+     "ok": true,
+     "detail": "1 attempt(s); integrity: checkpoint: the checkpoint of work is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)"
+    }
+   ],
+   "notes": [
+    "Injected corruptions (fixture only, then SIGKILL of the fixture): wrong job identity, altered result hash, missing job, duplicate job record, altered configuration hash, checkpoint charge \u2260 ledger charge, and a checkpoint wiped although the first attempt reported checkpoints."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s18",
+   "title": "hard caps at job boundaries; ledger integrity",
+   "briefItem": "OPS01A F1 budget ledger and caps",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:40.316Z",
+   "durationSeconds": 38.5,
+   "campaigns": [
+    "s18-boundary",
+    "s18-crash",
+    "s18-overrun",
+    "s18-cap-breach",
+    "s18-malformed",
+    "s18-missing",
+    "s18-retry",
+    "s18-corrupt",
+    "s18-contention",
+    "s18-stage-ok",
+    "s18-stage-over",
+    "s18-stage-bad",
+    "s18-stage-none"
+   ],
+   "checks": [
+    {
+     "check": "exact boundary: 3 \u00d7 90 + gate 30 = cap 300 admitted and completed; one more evaluation refused (exit 3)",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 300}; extra reserve exit 3"
+    },
+    {
+     "check": "crash before settlement: the reservation is charged in full exactly once, never released, retry completes",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 480}; reconciles 1"
+    },
+    {
+     "check": "a failed job is settled with what it consumed and its retry reserves again (retry cost recorded)",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 390}"
+    },
+    {
+     "check": "overrun (actual 140 > reserved 90): recorded truthfully, incident opened, no further job admitted, blocked",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget; open budget incident(s): overrun-39603a0fd0bcee70 (overrun): requestedEvaluations: charged 140 > reserved 90); spent {'requestedEvaluations': 230}"
+    },
+    {
+     "check": "after the owner acknowledgement the campaign resumes; spend never reduced (230 + 300 = 530)",
+     "ok": true,
+     "detail": "{'requestedEvaluations': 530}"
+    },
+    {
+     "check": "valid actual beyond the cap: recorded (310 > 300), incidents (overrun, cap), gate job refused, blocked",
+     "ok": true,
+     "detail": "[{'id': 'overrun-2ec08ce3178ba21a', 't': '2026-12-16T23:42:08.916Z', 'reason': 'overrun', 'reservation': '2ec08ce3178ba21a', 'job': 'search-2-t1', 'detail': 'requestedEvaluations: charged 130 > reserved 90'}, {'id': 'cap-requestedEvaluations-2ec08ce3178ba21a', 't': '2026-12-16T23:42:08.916Z', 'reason': 'cap-exceeded', 'reservation': None, 'job': 'search-2-t1', 'detail': 'requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40)'}]"
+    },
+    {
+     "check": "an acknowledgement never creates headroom: the next reservation is refused by the cap (blocked again)",
+     "ok": true,
+     "detail": "budget: budget: never retried automatically (exit 3 \u2192 declared class budget; ledger: requestedEvaluations committed 310 of cap 300; worker: budget refused before job 0: mt-campaign: budget refused: hard cap requestedEvaluations: committed 310 + 90 > cap 300)"
+    },
+    {
+     "check": "malformed telemetry (\"abc\"): reservation charged, recorded as malformed (not missing), incident, blocked",
+     "ok": true,
+     "detail": "[{'actual': {}, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': 'c63f0fc523241c1e', 'incidents': ['telemetry-c63f0fc523241c1e'], 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:08.651Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "missing telemetry: the reservation is charged and recorded explicitly as missing; no incident; complete",
+     "ok": true,
+     "detail": "[{'actual': None, 'charged': {'requestedEvaluations': 90}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '7f3975d5aed1345e', 'job': 'search-0-t1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:09.508Z', 'telemetry': 'missing'}]"
+    },
+    {
+     "check": "corrupted ledger: the next reservation fails closed (integrity), the ledger is never repaired",
+     "ok": true,
+     "detail": "integrity: integrity: never retried automatically (budget ledger: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s18/root/s18-corrupt/budget.jsonl line 4: not valid JSON (Unterminated string starting at: line 1 column 27 (char 26)) (fail closed; never repaired)); check exit 4"
+    },
+    {
+     "check": "concurrent contention: 6 CLI reservations of 30 against cap 100 \u2192 exactly 3 admitted, 3 refused",
+     "ok": true,
+     "detail": "exits [0, 0, 0, 3, 3, 3]; {'requestedEvaluations': 90}"
+    },
+    {
+     "check": "s18-stage-ok: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': {'requestedEvaluations': 80}, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': [], 'id': 'a859649505d7c608', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:25.808Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-over: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): overrun-a95a33824e54512f (overrun): requestedEvaluations: charged 150 > reserved 100 \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {'requestedEvaluations': 150}, 'charged': {'requestedEvaluations': 150}, 'chargedReservedFor': [], 'id': 'a95a33824e54512f', 'incidents': ['overrun-a95a33824e54512f'], 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:30.869Z', 'telemetry': 'reported'}]"
+    },
+    {
+     "check": "s18-stage-bad: stage reservation settled from the usage report \u2192 blocked",
+     "ok": true,
+     "detail": "budget: open budget incident(s): telemetry-a79f9f1a8635f32e (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged \u2014 acknowledge with campaign.py budget acknowledge after review; the caps still bind; [{'actual': {}, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': 'a79f9f1a8635f32e', 'incidents': ['telemetry-a79f9f1a8635f32e'], 'invalid': {'requestedEvaluations': 'abc'}, 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:33.686Z', 'telemetry': 'malformed'}]"
+    },
+    {
+     "check": "s18-stage-none: stage reservation settled from the usage report \u2192 complete",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started); [{'actual': None, 'charged': {'requestedEvaluations': 100}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '38d6f64b196d2f6d', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:36.392Z', 'telemetry': 'missing'}]"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s19",
+   "title": "first heartbeat; safe stop of unsupervised workers; ownership",
+   "briefItem": "OPS01A F3 no unsupervised worker",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:43:53.915Z",
+   "durationSeconds": 112.1,
+   "campaigns": [
+    "s19-no-first-heartbeat",
+    "s19-slow-start",
+    "s19-exhausted",
+    "s19-foreign-worker",
+    "s19-foreign-supervisor"
+   ],
+   "checks": [
+    {
+     "check": "no first heartbeat: investigated after the stale threshold (8 s), never treated as healthy",
+     "ok": true,
+     "detail": "9.4"
+    },
+    {
+     "check": "no first heartbeat: the supervisor restarted after the restart threshold (16 s), campaign completed",
+     "ok": true,
+     "detail": "{'action': 'stop-and-restart', 'campaign': 's19-no-first-heartbeat', 'heartbeatAgeSeconds': 18.9, 'initial': True, 'invocationId': 'b31f087ca66748059a79e4aa864c6a49', 'kind': 'watchdog-hung-supervisor', 'mainPid': '1900159', 'measuredFrom': 'launch record', 'procState': 'S', 'recognized': True, 't': '2026-12-16T23:42:23.266Z', 'unitState': 'active/running', 'why': 'no first heartbeat (initial) for 18 s'}"
+    },
+    {
+     "check": "legitimate startup (first heartbeat after 4 s): no investigation, no restart",
+     "ok": true,
+     "detail": "{'supervisorStarts': 1}"
+    },
+    {
+     "check": "cleanup state persisted while the watchdog is away (worker untouched meanwhile)",
+     "ok": true,
+     "detail": "grace"
+    },
+    {
+     "check": "worker ignoring STOP_REQUESTED: after the grace, the exact owned unit is stopped (verified end)",
+     "ok": true,
+     "detail": "{'attempt': 1, 'campaign': 's19-exhausted', 'cls': 'safe-stopped', 'exitCode': None, 'kind': 'safe-stop-complete', 'method': 'stop', 'signal': 15, 'stage': 'work', 't': '2026-12-16T23:43:10.185Z', 'unit': 'mtcacc-s19-exhausted-work-a1'}"
+    },
+    {
+     "check": "pending cleanup resumed after the watchdog interruption: one request, no duplicate actions",
+     "ok": true,
+     "detail": "['safe-stop-requested', 'safe-stop-action', 'safe-stop-complete']"
+    },
+    {
+     "check": "after the verified termination the in-flight reservation is charged; nothing left open",
+     "ok": true,
+     "detail": "{'requestedEvaluations': 22}"
+    },
+    {
+     "check": "safe stop notified locally; campaign failed (needs a human); evidence kept",
+     "ok": true,
+     "detail": "['campaign-start', 'supervisor-restarted', 'blocker', 'blocker', 'blocker']"
+    },
+    {
+     "check": "ownership mismatch: unresolved critical state, the foreign unit is never stopped or killed",
+     "ok": true,
+     "detail": "{'campaign': 's19-foreign-worker', 'invocationId': '9ead3bfbeb1e42f88e38d5f4a8a1325b', 'kind': 'critical-unresolved', 'note': 'never stopped or killed: ownership is not verified; resume, completion and new work are refused', 't': '2026-12-16T23:43:12.782Z', 'unit': 'mtcacc-s19-foreign-worker-work-a1', 'why': 'unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work \u2014 not touched'}"
+    },
+    {
+     "check": "while critical: resume refused, campaign failed (no completion, no new work)",
+     "ok": true,
+     "detail": "ith InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work \u2014 not touched (unit mtcacc-s19-foreign-worker-work-a1). Investigate that process; the watchdog records the resolution once it is gone. Nothing starts while it is critical.\n"
+    },
+    {
+     "check": "critical state resolved by the watchdog once the foreign unit is gone (owner then decides)",
+     "ok": true,
+     "detail": "{'campaign': 's19-foreign-worker', 'kind': 'critical-resolved', 'since': '2026-12-16T23:43:12.772Z', 't': '2026-12-16T23:43:27.653Z', 'unit': 'mtcacc-s19-foreign-worker-work-a1'}"
+    },
+    {
+     "check": "no heartbeat from an unrecognized supervisor unit: investigated, never stopped (unverified ownership)",
+     "ok": true,
+     "detail": "{'campaign': 's19-foreign-supervisor', 'invocationId': 'a279578f9be14a3ebc88cd25e8af29a8', 'kind': 'critical-unresolved', 'note': 'never stopped or killed: ownership is not verified; resume, completion and new work are refused', 't': '2026-12-16T23:43:48.466Z', 'unit': 'mtcacc-s19-foreign-supervisor-supervisor', 'why': 'supervisor unit mtcacc-s19-foreign-supervisor-supervisor runs InvocationID a279578f9be14a3ebc88cd25e8af29a8, which this campaign never launched, and has written no heartbeat for 20 s: foreign or unverifiable process, never stopped'}"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s20",
+   "title": "terminal notifications: late, failed, deduplicated",
+   "briefItem": "OPS01A F4 terminal notification retry",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:33.717Z",
+   "durationSeconds": 31.9,
+   "campaigns": [
+    "s20-complete",
+    "s20-critical"
+   ],
+   "checks": [
+    {
+     "check": "endpoint down at the finish, up afterwards: completion and critical failure delivered after the end",
+     "ok": true,
+     "detail": "[('[s20-complete] campaign started', '2026-12-16T23:42:13.348Z'), ('[s20-critical] campaign started', '2026-12-16T23:42:13.437Z'), ('[s20-critical] FAILED (needs a human): unknown', '2026-12-16T23:42:13.526Z'), ('[s20-complete] complete ? Gate ACCEPTANCE', '2026-12-16T23:42:13.613Z')]"
+    },
+    {
+     "check": "repeated passes deliver each logical notification once (stable event ids, no duplicates)",
+     "ok": true,
+     "detail": "['fdbeec8dca2c3029', 'af8b1edf251cf73e', '3f87d9aa12f7c58d', '724c7785afc4ea06']"
+    },
+    {
+     "check": "permanently unavailable endpoint: bounded tries (3) then a recorded final failure, outbox emptied",
+     "ok": true,
+     "detail": "{('s20-complete', 'fdbeec8dca2c3029'): 3, ('s20-complete', '724c7785afc4ea06'): 3, ('s20-critical', 'af8b1edf251cf73e'): 3, ('s20-critical', '3f87d9aa12f7c58d'): 3}"
+    },
+    {
+     "check": "terminal campaigns stay terminal: delivery never changed a state",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "lateSinkMessages": [
+     {
+      "t": "2026-12-16T23:42:13.348Z",
+      "title": "[s20-complete] campaign started",
+      "event": "fdbeec8dca2c3029"
+     },
+     {
+      "t": "2026-12-16T23:42:13.437Z",
+      "title": "[s20-critical] campaign started",
+      "event": "af8b1edf251cf73e"
+     },
+     {
+      "t": "2026-12-16T23:42:13.526Z",
+      "title": "[s20-critical] FAILED (needs a human): unknown",
+      "event": "3f87d9aa12f7c58d"
+     },
+     {
+      "t": "2026-12-16T23:42:13.613Z",
+      "title": "[s20-complete] complete ? Gate ACCEPTANCE",
+      "event": "724c7785afc4ea06"
+     }
+    ]
+   }
+  },
+  {
+   "id": "s21",
+   "title": "slow notification endpoint off the monitoring path",
+   "briefItem": "OPS01A F4 bounded delivery",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:37.374Z",
+   "durationSeconds": 35.5,
+   "campaigns": [
+    "s21-slow-sink"
+   ],
+   "checks": [
+    {
+     "check": "heartbeats keep their cadence (\u2264 2 s + one 1 s poll + 1 s) while every delivery times out",
+     "ok": true,
+     "detail": "[2.3, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1]"
+    },
+    {
+     "check": "watchdog recovery not delayed by delivery (restart \u2264 interval 5 s + delivery bound 2 s + 3 s)",
+     "ok": true,
+     "detail": "3.53 s"
+    },
+    {
+     "check": "slow endpoint: bounded per-request timeouts recorded as delivery errors; campaign complete",
+     "ok": true,
+     "detail": "5"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "heartbeatGapsSeconds": [
+     2.3,
+     2.1,
+     2.1,
+     2.1,
+     2.1,
+     2.1,
+     2.1,
+     2.1,
+     2.1
+    ],
+    "restartLatencySeconds": 3.53
+   }
+  },
+  {
+   "id": "s22",
+   "title": "meaningful progress milestones",
+   "briefItem": "OPS01A F5 meaningful progress",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:27.789Z",
+   "durationSeconds": 25.9,
+   "campaigns": [
+    "s22-spin",
+    "s22-spam",
+    "s22-repeat",
+    "s22-regress",
+    "s22-quiet-phase",
+    "s22-healthy"
+   ],
+   "checks": [
+    {
+     "check": "spin: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.1; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 34902016, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "spam: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.1; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 35110912, 'peakVramMiB': 0, 'progressMark': '2/job-0001', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "repeat: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.4; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 35356672, 'peakVramMiB': 0, 'progressMark': '2/None', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "repeat: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": true,
+     "detail": "15"
+    },
+    {
+     "check": "regress: stopped by the 6 s milestone deadline (CPU/log activity is not progress)",
+     "ok": true,
+     "detail": "lag 6.4; {'action': 'failed', 'class': 'stall', 'code': None, 'detail': 'no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor', 'peakMemoryBytes': 35348480, 'peakVramMiB': 0, 'progressMark': '0/None', 'result': 'exit-code', 'signal': 15, 'signature': '4ebcb6748381e2bf', 'why': 'stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)'}"
+    },
+    {
+     "check": "regress: repeated/decreasing progress values recorded as non-monotonic, never as progress",
+     "ok": true,
+     "detail": "15"
+    },
+    {
+     "check": "quiet-phase: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "healthy: completes in one attempt, never stopped",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "quiet bounded phase declared and honoured (15 s \u2264 maxPhaseSeconds 20, above the 6 s milestone deadline)",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s23",
+   "title": "runtime disk reserve at stage, job and run time",
+   "briefItem": "OPS01A F6 runtime disk reserve",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:43:05.279Z",
+   "durationSeconds": 63.4,
+   "campaigns": [
+    "s23-warning",
+    "s23-start-refused",
+    "s23-stage-refused",
+    "s23-runtime",
+    "s23-escalate"
+   ],
+   "checks": [
+    {
+     "check": "110 GiB (< 120 warning, > 100 reserve): warning notified, work continues to completion",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "90 GiB: preflight refuses the start (nothing launched)",
+     "ok": true,
+     "detail": "rvation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 1 error(s), 1 warning(s)\n"
+    },
+    {
+     "check": "stage admission: 125 GiB \u2212 declared peak 30 GiB < reserve \u2192 blocked before stage b, a completed",
+     "ok": true,
+     "detail": "resource: disk: 125.00 GiB available \u2212 stage peak 30.00 GiB would leave less than the 100 GiB hard reserve"
+    },
+    {
+     "check": "runtime breach (95 GiB): attempt stopped at a safe point, classified resource, campaign blocked",
+     "ok": true,
+     "detail": "{'action': 'blocked', 'class': 'resource', 'code': 77, 'detail': 'exit 77 \u2192 declared class resource; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long', 'peakMemoryBytes': 60743680, 'peakVramMiB': 0, 'progressMark': '4/job-0003', 'result': 'exit-code', 'signal': None, 'signature': 'c49d65c020e1efe9', 'why': 'resource: never retried automatically (exit 77 \u2192 declared class resource; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long)'}"
+    },
+    {
+     "check": "no further job or stage after the breach; checkpoint preserved (one verified record per finished job)",
+     "ok": true,
+     "detail": "4 files, done 4"
+    },
+    {
+     "check": "after the owner resume the verified checkpoint is continued (no recomputation) and the campaign completes",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "stop ignored: escalated to a controlled stop of the exact unit after the 4 s grace; blocked (resource)",
+     "ok": true,
+     "detail": "{'action': 'blocked', 'class': 'resource', 'code': None, 'detail': 'free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted; disk reserve: 95.00 GiB available on / \u2264 the 100 GiB hard reserve during long', 'peakMemoryBytes': 34705408, 'peakVramMiB': 0, 'progressMark': 'none', 'result': 'exit-code', 'signal': 15, 'signature': '5457ecdb57eeebb4', 'why': 'resource: never retried automatically (free disk space fell below the hard reserve during the stage: stopped at a safe point; nothing was deleted; disk reserve: 95.00 GiB available on / \u2264 the 100"
+    }
+   ],
+   "notes": [
+    "Free space was injected through MT_CAMPAIGN_TEST_DISK_FILE (test-only); the real filesystem was not filled and the production thresholds (reserve 100 GiB, warning 120 GiB) were used unchanged."
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s24",
+   "title": "handoff ZIP marker and manifest verification; local-only notifications",
+   "briefItem": "OPS01A handoff policy; OPS01B B8 (amended)",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:11.610Z",
+   "durationSeconds": 9.8,
+   "campaigns": [
+    "s24-handoff",
+    "s24-bad-manifest"
+   ],
+   "checks": [
+    {
+     "check": "gate records the handoff ZIP (path, size, sha256, kind) in the read-only terminal record",
+     "ok": true,
+     "detail": "{'bytes': 679, 'entries': 3, 'kind': 'final', 'path': '/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip', 'readyAt': '2026-12-16T23:42:10.769Z', 'sha256': 'f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af'}"
+    },
+    {
+     "check": "pending conversation-delivery marker: \"ready, not yet attached in the conversation\"",
+     "ok": true,
+     "detail": "s24-handoff: handoff ready, not yet attached in the conversation: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip (679 B, final, sha256 f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af)\n"
+    },
+    {
+     "check": "delivery is recorded only for the verified bytes (wrong hash refused)",
+     "ok": true,
+     "detail": "('the registered f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af and the file on disk (f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af): record only the verified bytes\\n', 'sation at 2026-12-16T23:42:11.368Z: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip (679 B, sha256 f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af)\\n')"
+    },
+    {
+     "check": "local-only notifications (no sink configured): closed locally, outbox empty, no network",
+     "ok": true,
+     "detail": "4"
+    },
+    {
+     "check": "B8: a CRC-valid ZIP whose SHA256SUMS does not match its file fails the gate (integrity) on fresh extraction; no terminal record and no handoff state",
+     "ok": true,
+     "detail": "integrity: gate: handoff ZIP /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/bad-handoff.zip: fresh extraction does not match its manifest: b.json: sha256 03d59fc824ebc836\u2026 \u2260 SHA256SUMS 0000000000000000\u2026"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s25",
+   "title": "bounded, persisted supervisor relaunches",
+   "briefItem": "OPS01B B1 relaunch bound",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:43:04.359Z",
+   "durationSeconds": 62.5,
+   "campaigns": [
+    "s25a-fail",
+    "s25b-transient",
+    "s25c-interrupted",
+    "s25d-hung"
+   ],
+   "checks": [
+    {
+     "check": "s25a: exactly 5 relaunch attempts recorded failed (with their errors) and 5 injected launch failures; no sixth relaunch",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'failed', 'failed', 'failed'], 5)"
+    },
+    {
+     "check": "s25a: escalated (watchdog-escalation), blocker notified, campaign failed",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts"
+    },
+    {
+     "check": "s25a: safe stop requested with verified ownership and completed; the worker unit is gone; no open reservation",
+     "ok": true,
+     "detail": "([{'attempt': 1, 'campaign': 's25a-fail', 'graceSeconds': 6, 'invocationId': '6a9b22829e9a415ca7c76413de0589f6', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-16T23:42:33.300Z', 'unit': 'mtcacc-s25a-fail-work-a1', 'why': 'supervisor crash loop: restart allowance exhausted'}], [])"
+    },
+    {
+     "check": "s25b: attempts failed, failed, started; no escalation; the worker adopted; campaign complete",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'started'], 'complete')"
+    },
+    {
+     "check": "s25c: the pass that died after recording is counted (interrupted), the next pass relaunches (started); campaign complete",
+     "ok": true,
+     "detail": "(['interrupted', 'started'], 'complete')"
+    },
+    {
+     "check": "s25d: the recognized hung supervisor stopped; 5 failed relaunches (the first for the hung unit); escalated; failed; no unit left",
+     "ok": true,
+     "detail": "(['failed', 'failed', 'failed', 'failed', 'failed'], 'hung supervisor (no first heartbeat (initial): 16 s, state S)', [])"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T23:42:08.099Z: [{\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25a-fail\", \"count\": 100}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25b-transient\", \"count\": 2}, {\"point\": \"watchdog-after-record\", \"action\": \"exit\", \"campaign\": \"s25c-interrupted\", \"count\": 1}, {\"point\": \"supervisor-launch\", \"action\": \"fail\", \"campaign\": \"s25d-hung\", \"count\": 100}]",
+    "SIGKILL to the supervisors of s25a/b/c at 2026-12-16T23:42:08.171Z (REAL units); worker units untouched"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s26",
+   "title": "uncertain worker launches",
+   "briefItem": "OPS01B B2 uncertain launch",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:45.790Z",
+   "durationSeconds": 43.9,
+   "campaigns": [
+    "s26a-query",
+    "s26b-nonstart",
+    "s26c-timeout",
+    "s26d-sup-dies",
+    "s26f-ended",
+    "s26e-foreign"
+   ],
+   "checks": [
+    {
+     "check": "s26a: the post-start property read failed (injected): attempt kept as uncertain with its launch id, then adopted from its launch evidence (InvocationID equal)",
+     "ok": true,
+     "detail": "(1, [{'attempt': 1, 'campaign': 's26a-query', 'invocationId': 'be100948472846b786d5c6ff83a62b78', 'kind': 'attempt-adopted', 'mainPid': '1900557', 'source': 'launch evidence (started.json: launch id and InvocationID)', 'stage': 'work', 't': '2026-12-16T23:42:11.714Z', 'unit': 'mtcacc-s26a-query-work-a1'}], 'be100948472846b786d5c6ff83a62b78')"
+    },
+    {
+     "check": "s26a: the reservation stayed open while uncertain and was closed once, after the adoption, with the reported usage; campaign complete",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'b6a73b3f79207bc2', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:21.019Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26b: systemd refused the unit (injected bad property): no unit, no launch evidence; released at 0 (not-started); campaign failed (launch)",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 0}, 'charged': {'requestedEvaluations': 0}, 'chargedReservedFor': [], 'id': '0549de2906f2e0d5', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'not-started', 't': '2026-12-16T23:42:06.142Z', 'telemetry': 'reported'}], {'at': '2026-12-16T23:42:06.180Z', 'class': 'launch', 'detail': \"attempt 1 was never executed: systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet\u2026 exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument; systemd reports not-found/inactive and there is no launch evidence\", 'stage': 'work'})"
+    },
+    {
+     "check": "s26c: client timeout after the start (injected) \u2192 uncertain, then adopted from evidence; complete; one settlement",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'c87dc1468b2573bc', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:22.404Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26d: the supervisor died before identity capture (injected); the watchdog relaunched it; the attempt was adopted from its launch evidence; complete; one settlement",
+     "ok": true,
+     "detail": "([{'attempt': 1, 'campaign': 's26d-sup-dies', 'invocationId': '0a1507685bf14590846996883f3ecba5', 'kind': 'attempt-adopted', 'mainPid': '1900973', 'source': 'launch evidence (started.json: launch id and InvocationID)', 'stage': 'work', 't': '2026-12-16T23:42:08.754Z', 'unit': 'mtcacc-s26d-sup-dies-work-a1'}], [{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'f22c8a5bd41789ed', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:23.300Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26f: the worker ended while reads failed (injected): finalized from its exit evidence; complete; one settlement with the reported usage",
+     "ok": true,
+     "detail": "([{'actual': {'requestedEvaluations': 40}, 'charged': {'requestedEvaluations': 40}, 'chargedReservedFor': [], 'id': 'dd254104f898d979', 'job': 'work-a1', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:24.439Z', 'telemetry': 'reported'}], 'complete')"
+    },
+    {
+     "check": "s26e: a foreign InvocationID under the attempt name \u2192 critical unresolved; the foreign unit never stopped or killed by the tool; resume refused",
+     "ok": true,
+     "detail": "('active', 2)"
+    },
+    {
+     "check": "s26e: after the owner stopped it the critical state is resolved; the attempt finalized, its reservation charged once (in full: no usage report); campaign stays failed",
+     "ok": true,
+     "detail": "([{'charged': {'requestedEvaluations': 50}, 'id': '28257709790d09b8', 'job': 'work-a1', 'kind': 'reconcile', 'outcome': 'interrupted', 'reason': 'unsettled after its owner ended: charged in full', 't': '2026-12-16T23:42:43.454Z', 'telemetry': 'missing'}], 'ended', 'failed')"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T23:42:03.611Z: [{\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26a-query\", \"seconds\": 6}, {\"point\": \"attempt-start\", \"action\": \"bad-property\", \"campaign\": \"s26b-nonstart\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"timeout\", \"campaign\": \"s26c-timeout\", \"count\": 1}, {\"point\": \"attempt-after-start\", \"action\": \"exit\", \"campaign\": \"s26d-sup-dies\", \"count\": 1}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26e-foreign\", \"seconds\": 20}, {\"point\": \"attempt-show\", \"action\": \"fail\", \"campaign\": \"s26f-ended\", \"seconds\": 15}]",
+    "REAL worker mtcacc-s26e-foreign-work-a1 (InvocationID 0c94feba1fbf43e7a8c2b5d5ed9b59f5) stopped by the harness; a FOREIGN unit (InvocationID 7e5350146c6c41f49c106f89c5f5fdfb) started under its name at 2026-12-16T23:42:09.103Z",
+    "the owner (harness) stopped the foreign unit at 2026-12-16T23:42:39.193Z"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s27",
+   "title": "checkpoint tail against completed work",
+   "briefItem": "OPS01B B4 checkpoint tail",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:37.751Z",
+   "durationSeconds": 35.9,
+   "campaigns": [
+    "s27a-tail-lost",
+    "s27b-valid"
+   ],
+   "checks": [
+    {
+     "check": "s27a: the supervisor fails closed before attempt 2 (integrity) with the verifier's evidence: no attempt 2, 3 reservations, spent 30",
+     "ok": true,
+     "detail": "('integrity: checkpoint verification failed before attempt 2: verifier exit 1: {\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"done\": 2, \"problems\": [\"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-2: the ledger settled reservation 3e9fa1cc95c2779a as ', {'attempt': 2, 'done': None, 'exit': 1, 'expectDone': 3, 'output': '{\"ok\": false, \"phase\": \"resume\", \"jobs\": 2, \"done\": 2, \"problems\": [\"2 job(s) checkpointed, the campaign recorded 3: a lost checkpoint tail is never resumed\", \"work-job-2: the ledger settled reservation 3e9fa1cc95c2779a as comp"
+    },
+    {
+     "check": "s27b: attempt 2 resumes the verified checkpoint; 6 distinct jobs settled complete once; spent 60; complete; the ledger closed by the gate",
+     "ok": true,
+     "detail": "(['work-job-0', 'work-job-1', 'work-job-2', 'work-job-3', 'work-job-4', 'work-job-5'], 'close')"
+    }
+   ],
+   "notes": [
+    "TEST DAMAGE at 2026-12-16T23:42:07.139Z: the newest checkpoint record job-0002.json deleted during the 30 s backoff (checkpoint before: ['job-0000.json', 'job-0001.json', 'job-0002.json'])"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "s28",
+   "title": "invalid disk input, measured time, terminal gate accounting",
+   "briefItem": "OPS01B B5/B6/B7",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:15.625Z",
+   "durationSeconds": 13.7,
+   "campaigns": [
+    "s28b-job-peak",
+    "s28c-overrun",
+    "s28d-exact-cap",
+    "s28e-malformed",
+    "s28f-cap-breach"
+   ],
+   "checks": [
+    {
+     "check": "s28a: diskPeakGiB \u221210 \u2192 init refused (exit 2, invalid input), nothing created",
+     "ok": true,
+     "detail": "mt-campaign: invalid campaign manifest:\n  - stages[0].resources.diskPeakGiB: -10 is not a finite number \u2265 0 (GiB; never negative, NaN, Infinity, a boolean or null)\n"
+    },
+    {
+     "check": "s28b: disk-admit with peak \u221210 at 250 GiB \u2192 helper exit 2 (INVALID INPUT, not a refusal), worker exit 70, no job done; failed (integrity), not retried",
+     "ok": true,
+     "detail": "({'action': 'failed', 'class': 'integrity', 'code': 70, 'detail': 'exit 70 \u2192 declared class integrity', 'peakMemoryBytes': 60035072, 'peakVramMiB': None, 'progressMark': 'none', 'result': 'exit-code', 'signal': None, 'signature': 'e6cbf14ed3c0648e', 'why': 'integrity: never retried automatically (exit 70 \u2192 declared class integrity)'}, \"fixture worker: attempt 1, 3 jobs, resume=0\\ndisk admission did not answer before job 0 (exit 2): disk-admit: INVALID INPUT: --peak-gib '-10': not a finite decimal number \u2265 0 (nothing admitted; a negative, non-finite or non-numeric peak is never read as zero): s"
+    },
+    {
+     "check": "s28c: 1.0 s jobs, 0.2 s reserved: the measured time (\u2265 1.0 s) is settled and charged, an overrun incident opens, job 1 is refused (exit 3); blocked (budget); no terminal record",
+     "ok": true,
+     "detail": "([{'actual': {'gpuJobSeconds': 1.003529}, 'charged': {'gpuJobSeconds': 1.003529}, 'chargedReservedFor': [], 'id': '9c5b1483ffd9b515', 'incidents': ['overrun-9c5b1483ffd9b515'], 'job': 'a-job-0', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-16T23:42:07.175Z', 'telemetry': 'reported'}], 'budget: budget: never retried automatically (exit 3 \u2192 declared class budget; open budget incident(s): overrun-9c5b1483ffd9b515 (overrun): gpuJobSeconds: charged 1.00353 > reserved 0.2)')"
+    },
+    {
+     "check": "s28d: complete at exactly the cap (60 of 60); the gate's close is the last ledger record; a later reservation is refused (exit 3)",
+     "ok": true,
+     "detail": "({'acknowledgedIncidents': [], 'by': 'gate', 'caps': {'requestedEvaluations': 60}, 'id': 'f211d4f9bb327985', 'kind': 'close', 'records': 12, 'spent': {'requestedEvaluations': 60}, 't': '2026-12-16T23:42:09.916Z'}, 3, \"mt-campaign: budget refused: the ledger was closed by the terminal gate (f211d4f9bb327985): no reservation for 'after-the-gate'\\n\")"
+    },
+    {
+     "check": "s28e: malformed usage (\"abc\") \u2192 the gate is blocked (budget): no terminal record, no delivery-complete, no handoff state",
+     "ok": true,
+     "detail": "budget: gate: budget: open incident(s) telemetry-19c00a3efdd53152 (malformed-telemetry) \u2014 nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy \u00a716)"
+    },
+    {
+     "check": "s28e: after the owner acknowledgement and resume: complete, the acknowledged incident named in the terminal record, 50 charged",
+     "ok": true,
+     "detail": "{'acknowledgedIncidents': [{'acknowledgedAt': '2026-12-16T23:42:11.947Z', 'by': 'chad', 'detail': \"invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged\", 'id': 'telemetry-19c00a3efdd53152', 'job': 'a-a1', 'note': 'acceptance: owner reviewed the telemetry', 'reason': 'malformed-telemetry', 'reservation': '19c00a3efdd53152', 't': '2026-12-16T23:42:09.494Z'}], 'caps': {'requestedEvaluations': 100}, 'committed': {'requestedEvaluations': 50}, 'counters': {'requestedEvaluations': 'integer'}, 'incidents': [], 'open': [], 'openOwners': {}, 'remaining': {'requestedEvaluations': 50"
+    },
+    {
+     "check": "s28f: usage 80 against reserve 50 and cap 60 \u2192 recorded truthfully (80), incidents, gate blocked",
+     "ok": true,
+     "detail": "([{'id': 'overrun-e1099993d636eb07', 't': '2026-12-16T23:42:10.170Z', 'reason': 'overrun', 'reservation': 'e1099993d636eb07', 'job': 'a-a1', 'detail': 'requestedEvaluations: charged 80 > reserved 50'}, {'id': 'cap-requestedEvaluations-e1099993d636eb07', 't': '2026-12-16T23:42:10.170Z', 'reason': 'cap-exceeded', 'reservation': None, 'job': 'a-a1', 'detail': 'requestedEvaluations: committed 80 > cap 60 (was 50; this record added 30)'}], 'budget: gate: budget: open incident(s) overrun-e1099993d636eb07 (overrun); cap-requestedEvaluations-e1099993d636eb07 (cap-exceeded); beyond a hard cap (an ackno"
+    },
+    {
+     "check": "s28f: acknowledging both incidents does not erase the breach: still blocked (cap), no terminal record, spend 80",
+     "ok": true,
+     "detail": "budget: gate: budget: beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 \u2014 nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy \u00a716)"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "s29",
+   "title": "watchdog supervision loss: liveness vs last successful check, bounded escalation",
+   "briefItem": "SD05 F1",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:43:03.785Z",
+   "durationSeconds": 61.9,
+   "campaigns": [
+    "s29a-lost-jobs",
+    "s29b-lost-worker",
+    "s29c-transient",
+    "s29d-healthy"
+   ],
+   "checks": [
+    {
+     "check": "s29a: during the streak `status <id>` shows supervision DEGRADED (onset, count, reason) and the root list marks it; the watchdog.json pass record is fresh while the last successful check is not",
+     "ok": true,
+     "detail": "iB, max 512.00 MiB)  heap None MiB\n  stages\n    work                 running     attempts 1  retries 0  mem-step 0  last \u2014            \n    gate                 pending     attempts 0  retries 0  mem-step 0  last \u2014            \n  budget      requestedEvaluations: spent 120 + reserved 10 of cap 100000 (remaining 99870)\n  notifications queued 1 sent 0 delivery-errors 0 rate-limited 0 pending 0\n  next        DEGRADED: the campaign's units cannot be checked (systemctl --user: is the user manager answering?); nothing new starts while it is unknown, and it escalates to the critical state at its bound\n"
+    },
+    {
+     "check": "s29a: escalation at the first pass at or after the bound (20 s \u2264 lag \u2264 20 s + interval + 3 s), counted from the first failed pass",
+     "ok": true,
+     "detail": "20.03"
+    },
+    {
+     "check": "s29a: escalation enters the unresolved critical state on the supervisor unit; the campaign is failed",
+     "ok": true,
+     "detail": "{'invocationId': 'cd88c0ed7268438eab292e35a3912d02', 'mainPid': None, 'since': '2026-12-16T23:42:33.396Z', 'state': 'unresolved', 'unit': 'mtcacc-s29a-lost-jobs-supervisor', 'why': 'the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out'}"
+    },
+    {
+     "check": "s29a: resume refused (exit 2) and job admission (`budget reserve`) refused (exit 3) while critical",
+     "ok": true,
+     "detail": "(2, 3, 'ers can be neither confirmed nor ruled out (unit mtcacc-s29a-lost-jobs-supervisor). Investigate that process; the watchdog records the resolution once it is gone. Nothing starts while it is critical.\\n')"
+    },
+    {
+     "check": "s29a: a local blocker notification queued (CRITICAL)",
+     "ok": true,
+     "detail": "['[s29a-lost-jobs] CRITICAL: unverified process (needs a human)']"
+    },
+    {
+     "check": "s29a: no reservation after the escalation; the worker's next job admission was refused (exit 3); the ledger is not closed; no terminal record or delivery-complete",
+     "ok": true,
+     "detail": "(0, 'e watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be nei)\\n')"
+    },
+    {
+     "check": "s29b: nothing was signalled while the status was unknown; after the view returned, the running worker got the ownership-verified safe stop and ended at a safe point",
+     "ok": true,
+     "detail": "(0, [{'attempt': 1, 'campaign': 's29b-lost-worker', 'graceSeconds': 300, 'invocationId': '9347242c270b47fe82a323f11f1eead6', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-16T23:42:58.463Z', 'unit': 'mtcacc-s29b-lost-worker-work-a1', 'why': 'the campaign is failed (critical (unresolved): the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervi"
+    },
+    {
+     "check": "s29a-lost-jobs: failed checks are never relaunch attempts: no watchdog-restart, empty restartAttempts, one supervisor start, one worker attempt; one supervision-check-failed event; recovery recorded with the persisted onset and count",
+     "ok": true,
+     "detail": "({'supervisorStarts': 1}, {'boundSeconds': 20, 'failingSince': None, 'failures': 0, 'lastSuccessAt': '2026-12-16T23:42:53.347Z', 'previous': {'escalatedAt': '2026-12-16T23:42:33.331Z', 'failingSince': '2026-12-16T23:42:13.303Z', 'failures': 8, 'lastError': 'SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer', 'lastFailureAt': '2026-12-16T23:42:48.344Z', 'recoveredAt': '2026-12-16T23:42:53.347Z'}})"
+    },
+    {
+     "check": "s29b-lost-worker: failed checks are never relaunch attempts: no watchdog-restart, empty restartAttempts, one supervisor start, one worker attempt; one supervision-check-failed event; recovery recorded with the persisted onset and count",
+     "ok": true,
+     "detail": "({'supervisorStarts': 1}, {'boundSeconds': 20, 'failingSince': None, 'failures': 0, 'lastSuccessAt': '2026-12-16T23:42:53.347Z', 'previous': {'escalatedAt': '2026-12-16T23:42:33.331Z', 'failingSince': '2026-12-16T23:42:13.303Z', 'failures': 8, 'lastError': 'SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer', 'lastFailureAt': '2026-12-16T23:42:48.344Z', 'recoveredAt': '2026-12-16T23:42:53.347Z'}})"
+    },
+    {
+     "check": "s29a: the critical state resolved only after the supervisor unit was verifiably gone (after the view returned)",
+     "ok": true,
+     "detail": "('2026-12-16T23:42:53.367Z', '2026-12-16T23:42:53.437Z')"
+    },
+    {
+     "check": "s29c: a transient failure (2 passes) recovers: one failed and one recovered event, no escalation, complete",
+     "ok": true,
+     "detail": "{'boundSeconds': 20, 'failingSince': None, 'failures': 0, 'lastSuccessAt': '2026-12-16T23:42:28.316Z', 'previous': {'escalatedAt': None, 'failingSince': '2026-12-16T23:42:13.303Z', 'failures': 2, 'lastError': 'SystemdError: systemctl --user show mtcacc-s29c-transient-supervisor: injected failure (test-only): the user manager did not answer', 'lastFailureAt': '2026-12-16T23:42:18.313Z', 'recoveredAt': '2026-12-16T23:42:23.324Z'}}"
+    },
+    {
+     "check": "s29d: the healthy simultaneous campaign is untouched: complete, no supervision event, no escalation",
+     "ok": true,
+     "detail": "complete"
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T23:42:09.305Z: [{\"point\": \"watchdog-check\", \"action\": \"fail\", \"campaign\": \"s29a-lost-jobs\", \"seconds\": 40}, {\"point\": \"watchdog-check\", \"action\": \"fail\", \"campaign\": \"s29b-lost-worker\", \"seconds\": 40}, {\"point\": \"watchdog-check\", \"action\": \"fail\", \"campaign\": \"s29c-transient\", \"count\": 2}]"
+   ],
+   "metrics": {
+    "s29EscalationAfterSeconds": 20.03
+   }
+  },
+  {
+   "id": "s30",
+   "title": "unknown unit enumeration at the gate and at reconciliation",
+   "briefItem": "SD05 F2",
+   "result": "PASS",
+   "startedAt": "2026-12-16T23:42:01Z",
+   "endedAt": "2026-12-16T23:42:33.584Z",
+   "durationSeconds": 31.7,
+   "campaigns": [
+    "s30a-gate-transient",
+    "s30b-gate-persistent",
+    "s30c-reconcile"
+   ],
+   "checks": [
+    {
+     "check": "s30a: two failed gate listings publish nothing; the third succeeds and completes ONCE (one terminal record, one delivery-complete, the ledger closed after the recovery)",
+     "ok": true,
+     "detail": "('complete', 1, 1, 'close')"
+    },
+    {
+     "check": "s30b: persistent failed listings at the gate escalate at the bound (20 s \u2264 lag \u2264 20 s + 4 s): critical, failed, no terminal record, no delivery-complete, the ledger not closed, no unit left",
+     "ok": true,
+     "detail": "(20.2, 'critical (unresolved): the units of this campaign could not be listed for 20 s (20 failed listings since 2026-12-16T23:42:08.788Z, gate; last: systemctl --user list-units mtcacc-s30b-gate-persistent-*')"
+    },
+    {
+     "check": "s30c: after the supervisor restart, three failed reconcile listings then one success; the worker adopted by InvocationID, no duplicate attempt, no reservation released or charged while unknown, complete with spent = 14 \u00d7 10",
+     "ok": true,
+     "detail": "('complete', 1, 1, 1, [])"
+    },
+    {
+     "check": "s30: no unit of any s30 campaign left",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [
+    "INJECTED faults armed at 2026-12-16T23:42:03.623Z: [{\"point\": \"list-units\", \"action\": \"fail\", \"campaign\": \"s30a-gate-transient\", \"where\": \"gate\", \"count\": 2}, {\"point\": \"list-units\", \"action\": \"fail\", \"campaign\": \"s30b-gate-persistent\", \"where\": \"gate\", \"seconds\": 60}]",
+    "INJECTED faults armed at 2026-12-16T23:42:09.469Z: [{\"point\": \"list-units\", \"action\": \"fail\", \"campaign\": \"s30c-reconcile\", \"where\": \"reconcile\", \"count\": 3}]",
+    "SIGKILL to the supervisor of s30c-reconcile at 2026-12-16T23:42:09.473Z; worker mtcacc-s30c-reconcile-work-a1 untouched"
+   ],
+   "metrics": {}
+  }
+ ]
+}

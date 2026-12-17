@@ -1,0 +1,130 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-bad",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:34.836Z",
+  "class": "budget",
+  "detail": "open budget incident(s): telemetry-a79f9f1a8635f32e (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+  "stage": "next"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "next": {
+   "attempts": [],
+   "reason": "budget: open budget incident(s): telemetry-a79f9f1a8635f32e (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-bad.json",
+      "--usage",
+      "requestedEvaluations=abc"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-bad-work-a1.service",
+     "endedAt": "2026-12-16T23:42:33.711Z",
+     "exit": {
+      "childPid": 1904366,
+      "cpuUsageUsec": 108820,
+      "exitCode": 0,
+      "invocationId": "f5cc60ee73f14cd2b3598f68174c38ac",
+      "launchId": "d916e6923f58ca35",
+      "memoryPeakBytes": 35483648,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:33.149Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f5cc60ee73f14cd2b3598f68174c38ac",
+     "lastProgressAt": "2026-12-16T23:42:33.676Z",
+     "launchAt": "2026-12-16T23:42:32.582Z",
+     "launchId": "d916e6923f58ca35",
+     "mainPid": "1904361",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35483648,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "a79f9f1a8635f32e",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T23:42:32.582Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-bad-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:33.778Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:32.376Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:42:34.900Z",
+ "stateReason": "budget: open budget incident(s): telemetry-a79f9f1a8635f32e (malformed-telemetry): invalid usage {'requestedEvaluations': 'abc'}: the reservation was charged — acknowledge with campaign.py budget acknowledge after review; the caps still bind",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:33.189Z"
+ },
+ "supervisor": {
+  "invocationId": "9ae25e6f26144af4be4013e722047ef8",
+  "pid": 1904351,
+  "startedAt": "2026-12-16T23:42:32.480Z",
+  "unit": "mtcacc-s18-stage-bad-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:32.401Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "9ae25e6f26144af4be4013e722047ef8",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-bad-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:34.900Z",
+ "withoutWatchdog": false
+}

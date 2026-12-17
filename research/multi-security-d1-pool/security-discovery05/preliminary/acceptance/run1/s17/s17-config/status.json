@@ -1,0 +1,151 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s17-config",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:13.221Z",
+  "class": "integrity",
+  "detail": "checkpoint verification failed before attempt 2: verifier exit 1: no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-1: the ledger settled reservation cef900032a1e18c1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-2: the ledger settled reservation 4e9606923d9bc3f4 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "post": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 127719,
+      "lastCpu": 1797464529.9180186,
+      "lastLog": 1797464529.9004953,
+      "lastProgress": 1797464529.9179032,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797464529.9182281,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464528.809
+      },
+      "nonmono": 0,
+      "peakMemory": 39313408,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-config.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--fail",
+      "1:3:corrupt-config"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s17-config-work-a1.service",
+     "endedAt": "2026-12-16T23:42:10.991Z",
+     "exit": {
+      "childPid": 1901454,
+      "cpuUsageUsec": 133029,
+      "exitCode": null,
+      "invocationId": "ad97728330754006928c125cfad41a38",
+      "launchId": "c5888bbb7f1607ed",
+      "memoryPeakBytes": 39313408,
+      "oomKill": 0,
+      "signal": 9,
+      "t": "2026-12-16T23:42:10.402Z"
+     },
+     "heapMiB": null,
+     "invocationId": "ad97728330754006928c125cfad41a38",
+     "lastProgressAt": "2026-12-16T23:42:10.972Z",
+     "launchAt": "2026-12-16T23:42:08.809Z",
+     "launchId": "c5888bbb7f1607ed",
+     "mainPid": "1901431",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 39313408,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T23:42:08.809Z",
+     "state": "ended",
+     "unit": "mtcacc-s17-config-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T23:42:13.055Z",
+   "reason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-1: the ledger settled reservation cef900032a1e18c1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-2: the ledger settled reservation 4e9606923d9bc3f4 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:08.575Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:13.304Z",
+ "stateReason": "integrity: checkpoint verification failed before attempt 2: verifier exit 1: no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-1: the ledger settled reservation cef900032a1e18c1 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\", \"work-job-2: the ledger settled reservation 4e9606923d9bc3f4 as complete but no checkpoint record holds it (a lost checkpoint record: never re-run silently)\"]}",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:13.211Z"
+ },
+ "supervisor": {
+  "invocationId": "ffef86428ad445418f2142ddb3a097d0",
+  "pid": 1901381,
+  "startedAt": "2026-12-16T23:42:08.713Z",
+  "unit": "mtcacc-s17-config-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:08.629Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "ffef86428ad445418f2142ddb3a097d0",
+  "reason": "start",
+  "unit": "mtcacc-s17-config-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:13.304Z",
+ "withoutWatchdog": false
+}

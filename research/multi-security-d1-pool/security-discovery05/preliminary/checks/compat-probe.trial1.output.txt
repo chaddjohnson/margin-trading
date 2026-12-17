@@ -1,0 +1,18 @@
+# ops01-acceptance: 39 raw manifests (full set under acceptance)
+  SAME run-20261215T172242Z/s11/s11-time-cap.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration) | 2.1.1 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)
+  SAME run-20261215T172242Z/s11/s11-too-big.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax | 2.1.1 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax
+  SAME run-20261215T172242Z/s11/s11-unknown-counter.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration) | 2.1.1 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a budgeted stage (a maximum attempt duration)
+  SAME run-20261215T172242Z/s14/s14-pipeline.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a GPU stage (a maximum attempt duration) | 2.1.1 refused: ManifestError:   - stages[0].timeouts.maxSeconds: required for a GPU stage (a maximum attempt duration)
+  manifests: 2.1.0 35 accepted, 4 refused; 2.1.1 35 accepted, 4 refused
+  ledgers: 6 (with p1: 0), closed 0, verdicts under 2.1.1 {"ok": 6}, differing between versions 0
+# ops01a-acceptance: 80 raw manifests (full set under acceptance)
+  SAME run-20261216T093845Z/s11/s11-too-big.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax | 2.1.1 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax
+  manifests: 2.1.0 79 accepted, 1 refused; 2.1.1 79 accepted, 1 refused
+  ledgers: 28 (with p1: 0), closed 0, verdicts under 2.1.1 {"corrupt": 1, "incident": 3, "ok": 24}, differing between versions 0
+# ops01b-acceptance: 99 raw manifests (full set under acceptance)
+  SAME s11/s11-too-big.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax | 2.1.1 refused: ManifestError:   - stages[0].resources.memoryMax above the work slice MemoryMax
+  SAME s28/s28a-bad-peak.manifest.json: 2.1.0 refused: ManifestError:   - stages[0].resources.diskPeakGiB: -10 is not a finite number ≥ 0 (GiB; never negative, NaN, Infinity, a boolean or null) | 2.1.1 refused: ManifestError:   - stages[0].resources.diskPeakGiB: -10 is not a finite number ≥ 0 (GiB; never negative, NaN, Infinity, a boolean or null)
+  manifests: 2.1.0 97 accepted, 2 refused; 2.1.1 97 accepted, 2 refused
+  ledgers: 69 (with p1: 1), closed 46, verdicts under 2.1.1 {"corrupt": 1, "incident": 4, "ok": 64}, differing between versions 0
+differences: 0
+exit 0

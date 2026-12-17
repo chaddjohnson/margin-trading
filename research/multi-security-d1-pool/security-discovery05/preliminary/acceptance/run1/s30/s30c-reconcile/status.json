@@ -1,0 +1,198 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s30c-reconcile",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "enumeration": {
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:15.779Z",
+  "previous": {
+   "failingSince": "2026-12-16T23:42:13.628Z",
+   "failures": 3,
+   "lastError": "systemctl --user list-units mtcacc-s30c-reconcile-*: injected failure (test-only)",
+   "where": "reconcile"
+  }
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:42:30.343Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 104795,
+      "lastCpu": 1797464527.2282343,
+      "lastLog": 1797464546.0699458,
+      "lastProgress": 1797464546.0699458,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464526.123
+      },
+      "nonmono": 0,
+      "peakMemory": 39268352,
+      "peakVramMiB": 0,
+      "progressOffset": 2081
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "14",
+      "--job-seconds",
+      "1.5",
+      "--output",
+      "out/s30c-reconcile.json",
+      "--reserve",
+      "requestedEvaluations=10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 14,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s30c-reconcile-work-a1.service",
+     "endedAt": "2026-12-16T23:42:29.171Z",
+     "exit": {
+      "childPid": 1900736,
+      "cpuUsageUsec": 186757,
+      "exitCode": 0,
+      "invocationId": "11a87921bcfa43f996d429b1f35101d4",
+      "launchId": "8cca969b0a4b5538",
+      "memoryPeakBytes": 39268352,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:28.230Z"
+     },
+     "heapMiB": null,
+     "invocationId": "11a87921bcfa43f996d429b1f35101d4",
+     "lastProgressAt": "2026-12-16T23:42:29.151Z",
+     "launchAt": "2026-12-16T23:42:06.123Z",
+     "launchId": "8cca969b0a4b5538",
+     "mainPid": "1900721",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 39268352,
+      "peakVramMiB": 0,
+      "progressMark": "14/job-0013",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0013",
+      "done": 14,
+      "total": 14,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:06.123Z",
+     "state": "ended",
+     "unit": "mtcacc-s30c-reconcile-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:29.239Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:05.896Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:42:30.435Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:28.327Z"
+ },
+ "supervisor": {
+  "invocationId": "879c38e95c454972ad2ac1278edc143e",
+  "pid": 1902224,
+  "startedAt": "2026-12-16T23:42:13.451Z",
+  "unit": "mtcacc-s30c-reconcile-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:13.369Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "879c38e95c454972ad2ac1278edc143e",
+  "reason": "watchdog: supervisor unit mtcacc-s30c-reconcile-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s",
+  "unit": "mtcacc-s30c-reconcile-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:42:30.343Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 100000
+   },
+   "committed": {
+    "requestedEvaluations": 140
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 99860
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 140
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "ccfae08d3e628eb6",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T23:42:30.435Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T23:42:13.308Z",
+   "why": "supervisor unit mtcacc-s30c-reconcile-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T23:42:13.308Z",
+    "finishedAt": "2026-12-16T23:42:13.397Z",
+    "id": "r1797464533308-8a4dbe",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s30c-reconcile-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T23:42:13.308Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

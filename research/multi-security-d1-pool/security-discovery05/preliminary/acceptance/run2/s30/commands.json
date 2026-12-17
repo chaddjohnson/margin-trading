@@ -1,0 +1,119 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.283Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s30",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s30.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.982Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/s30a-gate-transient.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s30a-gate-transient under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\n  manifest sha256 1d0a223c98436a221a89047d20100e7ea59caf5db4cb9be3bcbe0dbcc2f9331e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s30a-gate-transient  then  mt-campaign start s30a-gate-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.252Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/s30b-gate-persistent.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s30b-gate-persistent under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\n  manifest sha256 a90b6ffafc16e39bf42bb0e094ae92c326bbb339c0896f1156cf91d8f4396500\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s30b-gate-persistent  then  mt-campaign start s30b-gate-persistent\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.478Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/s30c-reconcile.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s30c-reconcile under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\n  manifest sha256 cc3a3f6ebd02fe9bb9b23024d431616be08d466cf38b9a81e085e13f0340166e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s30c-reconcile  then  mt-campaign start s30c-reconcile\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.675Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/s30d-critical-listing.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s30d-critical-listing under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\n  manifest sha256 904f7a207071d3e4490c576cc220a3a18771311dba7152dc5f9a144edecd4f4b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s30d-critical-listing  then  mt-campaign start s30d-critical-listing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.881Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s30a-gate-transient"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\npreflight: 0 error(s), 1 warning(s)\ns30a-gate-transient: supervisor started; heartbeat seen\nwatch: mt-campaign status s30a-gate-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:33.606Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s30b-gate-persistent"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\npreflight: 0 error(s), 1 warning(s)\ns30b-gate-persistent: supervisor started; heartbeat seen\nwatch: mt-campaign status s30b-gate-persistent\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:34.266Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s30c-reconcile"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\npreflight: 0 error(s), 1 warning(s)\ns30c-reconcile: supervisor started; heartbeat seen\nwatch: mt-campaign status s30c-reconcile\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:34.915Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s30d-critical-listing"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s30/root\npreflight: 0 error(s), 1 warning(s)\ns30d-critical-listing: supervisor started; heartbeat seen\nwatch: mt-campaign status s30d-critical-listing\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:16:42.610Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s30",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s30.timer\n",
+  "stderr": ""
+ }
+]

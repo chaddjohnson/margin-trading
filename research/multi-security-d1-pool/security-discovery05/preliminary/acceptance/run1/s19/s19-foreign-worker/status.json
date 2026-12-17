@@ -1,0 +1,142 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s19-foreign-worker",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "critical": {
+  "invocationId": "9ead3bfbeb1e42f88e38d5f4a8a1325b",
+  "mainPid": "1906065",
+  "resolution": "the unverified unit is no longer running (owner decides what follows)",
+  "resolvedAt": "2026-12-16T23:43:27.643Z",
+  "since": "2026-12-16T23:43:12.772Z",
+  "state": "resolved",
+  "unit": "mtcacc-s19-foreign-worker-work-a1",
+  "why": "unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work — not touched"
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:43:12.772Z",
+  "class": "critical",
+  "detail": "unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work — not touched",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "60",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/d.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s19-foreign-worker-work-a1.service",
+     "endedAt": "2026-12-16T23:43:27.683Z",
+     "exit": {
+      "childPid": 1906054,
+      "cpuUsageUsec": 92218,
+      "exitCode": null,
+      "invocationId": "c60c401c718d4b34acb2a4a069e8dff0",
+      "launchId": "ae0576b6d2de4f3b",
+      "memoryPeakBytes": 34988032,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:43:11.443Z"
+     },
+     "heapMiB": null,
+     "invocationId": "c60c401c718d4b34acb2a4a069e8dff0",
+     "launchAt": "2026-12-16T23:43:10.965Z",
+     "launchId": "ae0576b6d2de4f3b",
+     "mainPid": "1906052",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGTERM (not requested by the supervisor)",
+      "result": "success",
+      "safeStop": "ended-unverified",
+      "signal": 15,
+      "signature": "84d3f18858be3a44",
+      "why": "ended-unverified: unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work — not touched"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:43:10.965Z",
+     "state": "ended",
+     "unit": "mtcacc-s19-foreign-worker-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "reason": "worker-lost: ended-unverified: unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work — not touched",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:43:10.810Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:43:12.772Z",
+ "stateReason": "critical (unresolved): unit mtcacc-s19-foreign-worker-work-a1 is running with InvocationID 9ead3bfbeb1e42f88e38d5f4a8a1325b, not the recorded c60c401c718d4b34acb2a4a069e8dff0: foreign or duplicate work — not touched",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:43:12.615Z"
+ },
+ "supervisor": {
+  "invocationId": "7c200167fdba4444b6408229b6c60ecf",
+  "pid": 1906078,
+  "startedAt": "2026-12-16T23:43:12.713Z",
+  "unit": "mtcacc-s19-foreign-worker-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:43:12.643Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "7c200167fdba4444b6408229b6c60ecf",
+  "reason": "watchdog: supervisor unit mtcacc-s19-foreign-worker-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 1 s",
+  "unit": "mtcacc-s19-foreign-worker-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:43:27.683Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T23:43:12.615Z",
+   "why": "supervisor unit mtcacc-s19-foreign-worker-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 1 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T23:43:12.615Z",
+    "finishedAt": "2026-12-16T23:43:12.658Z",
+    "id": "r1797464592615-3365e8",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s19-foreign-worker-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 1 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T23:43:12.615Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

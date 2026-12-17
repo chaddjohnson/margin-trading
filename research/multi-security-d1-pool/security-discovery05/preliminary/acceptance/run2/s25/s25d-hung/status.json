@@ -1,0 +1,99 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s25d-hung",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1,
+  "watchdogRestarts": 5
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-17T00:16:17.033Z",
+  "class": "unknown",
+  "detail": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:34.907Z",
+ "state": "failed",
+ "stateAt": "2026-12-17T00:16:17.033Z",
+ "stateReason": "unknown: the supervisor keeps dying or cannot be relaunched (5 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-17T00:16:11.955Z"
+ },
+ "supervisor": {
+  "invocationId": "8d9453b4f03348d4b6485b6869328ad3",
+  "pid": 1975540,
+  "startedAt": "2026-12-17T00:15:35.020Z",
+  "unit": "mtcacc-s25d-hung-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:34.944Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "8d9453b4f03348d4b6485b6869328ad3",
+  "reason": "start",
+  "unit": "mtcacc-s25d-hung-supervisor"
+ },
+ "updatedAt": "2026-12-17T00:16:17.033Z",
+ "watchdog": {
+  "initialMissingFor": "8d9453b4f03348d4b6485b6869328ad3",
+  "restartAttempts": [
+   {
+    "at": "2026-12-17T00:15:51.860Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25d-hung-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-17T00:15:52.149Z",
+    "id": "r1797466551860-733c5e",
+    "state": "failed",
+    "why": "hung supervisor (no first heartbeat (initial): 16 s, state S)"
+   },
+   {
+    "at": "2026-12-17T00:15:56.852Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25d-hung-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-17T00:15:57.090Z",
+    "id": "r1797466556852-9d2a18",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25d-hung-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s"
+   },
+   {
+    "at": "2026-12-17T00:16:01.876Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25d-hung-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-17T00:16:02.141Z",
+    "id": "r1797466561876-c10c22",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25d-hung-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s"
+   },
+   {
+    "at": "2026-12-17T00:16:06.916Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25d-hung-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-17T00:16:07.111Z",
+    "id": "r1797466566916-5b6b8b",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25d-hung-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s"
+   },
+   {
+    "at": "2026-12-17T00:16:11.955Z",
+    "error": "SystemdError: injected test fault: systemd-run of mtcacc-s25d-hung-supervisor refused (simulated launch failure)",
+    "finishedAt": "2026-12-17T00:16:12.054Z",
+    "id": "r1797466571955-b2492d",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s25d-hung-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s"
+   }
+  ]
+ },
+ "withoutWatchdog": false
+}

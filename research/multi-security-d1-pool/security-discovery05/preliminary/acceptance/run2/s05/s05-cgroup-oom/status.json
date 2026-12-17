@@ -1,0 +1,193 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s05-cgroup-oom",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-17T00:15:52.670Z",
+  "attempt": 1,
+  "class": "cgroup-oom",
+  "detail": "the kernel OOM killer acted inside the unit's cgroup (1 kill(s))",
+  "stage": "legacy"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-17T00:15:57.057Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "legacy": {
+   "attempts": [
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=140",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/cg.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-cgroup-oom-legacy-a1.service",
+     "endedAt": "2026-12-17T00:15:52.610Z",
+     "exit": {
+      "childPid": 1977851,
+      "cpuUsageUsec": 734855,
+      "exitCode": null,
+      "invocationId": "a0ff58085309434a9f8c29b0e68b8625",
+      "launchId": "0706f0714ef0d8cb",
+      "memoryPeakBytes": 167772160,
+      "oomKill": 1,
+      "signal": 9,
+      "t": "2026-12-17T00:15:52.074Z"
+     },
+     "heapMiB": 140,
+     "invocationId": "a0ff58085309434a9f8c29b0e68b8625",
+     "launchAt": "2026-12-17T00:15:51.506Z",
+     "launchId": "0706f0714ef0d8cb",
+     "mainPid": "1977841",
+     "memoryHigh": "160M",
+     "memoryMax": "160M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry-memory",
+      "backoffSeconds": 2,
+      "class": "cgroup-oom",
+      "code": null,
+      "detail": "the kernel OOM killer acted inside the unit's cgroup (1 kill(s))",
+      "memory": {
+       "heapMiB": 512,
+       "memoryHigh": "900M",
+       "memoryMax": "1G"
+      },
+      "peakMemoryBytes": 167772160,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "oom-kill",
+      "signal": 9,
+      "signature": "4ae9915b0222a4f4",
+      "step": 0,
+      "why": "cgroup-oom: bounded memory retry with preapproved step 1 of 1"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-17T00:15:51.506Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-cgroup-oom-legacy-a1",
+     "unitResult": "oom-kill"
+    },
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=512",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/cg.json"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-cgroup-oom-legacy-a2.service",
+     "endedAt": "2026-12-17T00:15:55.866Z",
+     "exit": {
+      "childPid": 1978296,
+      "cpuUsageUsec": 858802,
+      "exitCode": 0,
+      "invocationId": "f6f6f9445c6645bdb11f0ec96fd02a07",
+      "launchId": "94ead9ea87b91af8",
+      "memoryPeakBytes": 292794368,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-17T00:15:55.382Z"
+     },
+     "heapMiB": 512,
+     "invocationId": "f6f6f9445c6645bdb11f0ec96fd02a07",
+     "launchAt": "2026-12-17T00:15:54.763Z",
+     "launchId": "94ead9ea87b91af8",
+     "mainPid": "1978279",
+     "memoryHigh": "900M",
+     "memoryMax": "1G",
+     "memoryStep": 1,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 292794368,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-17T00:15:54.763Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-cgroup-oom-legacy-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-17T00:15:55.930Z",
+   "memoryStep": 1,
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:51.309Z",
+ "state": "complete",
+ "stateAt": "2026-12-17T00:15:57.124Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-17T00:15:56.747Z"
+ },
+ "supervisor": {
+  "invocationId": "d7820ae4b52b44949e0083ce8c3a6498",
+  "pid": 1977818,
+  "startedAt": "2026-12-17T00:15:51.415Z",
+  "unit": "mtcacc-s05-cgroup-oom-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:51.334Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "d7820ae4b52b44949e0083ce8c3a6498",
+  "reason": "start",
+  "unit": "mtcacc-s05-cgroup-oom-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-17T00:15:57.057Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "ebb9ac75722511b0",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-17T00:15:57.124Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,124 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s17-missing",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s17/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "work",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "6",
+    "--job-seconds",
+    "0.4",
+    "--output",
+    "out/s17-missing.json",
+    "--reserve",
+    "requestedEvaluations=10",
+    "--fail",
+    "1:3:corrupt-missing"
+   ],
+   "resume": "continue",
+   "checkpoint": {
+    "verify": {
+     "command": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-missing.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--verify-checkpoint"
+     ]
+    }
+   },
+   "progress": {
+    "milestoneSeconds": 30
+   },
+   "timeouts": {
+    "stallSeconds": 30,
+    "maxSeconds": 180
+   },
+   "exitCodes": {
+    "70": "integrity",
+    "3": "budget"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "outputs": [
+    {
+     "path": "out/s17-missing.json"
+    }
+   ]
+  },
+  {
+   "id": "post",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "1",
+    "--output",
+    "out/s17-missing-post.json"
+   ],
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 1000
+  }
+ }
+}

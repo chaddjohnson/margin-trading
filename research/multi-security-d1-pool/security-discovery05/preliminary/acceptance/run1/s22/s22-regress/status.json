@@ -1,0 +1,142 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-regress",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:16.708Z",
+  "class": "stall",
+  "detail": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 98541,
+      "lastCpu": 1797464528.1818373,
+      "lastLog": 1797464529.2362013,
+      "lastProgress": 1797464535.551405,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797464529.2362444,
+       "lastDone": 2,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464527.038
+      },
+      "nonmono": 15,
+      "peakMemory": 35348480,
+      "peakVramMiB": 0,
+      "progressOffset": 1529
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-regress.json",
+      "--fail",
+      "1:2:regress"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-regress-work-a1.service",
+     "endedAt": "2026-12-16T23:42:16.656Z",
+     "exit": {
+      "childPid": 1900945,
+      "cpuUsageUsec": 106985,
+      "exitCode": null,
+      "invocationId": "428eb6aeb2d94dce97b59b74fa3f9808",
+      "launchId": "30706a0a325bf1c1",
+      "memoryPeakBytes": 35348480,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:42:15.651Z"
+     },
+     "heapMiB": null,
+     "invocationId": "428eb6aeb2d94dce97b59b74fa3f9808",
+     "lastProgressAt": "2026-12-16T23:42:15.567Z",
+     "launchAt": "2026-12-16T23:42:07.038Z",
+     "launchId": "30706a0a325bf1c1",
+     "mainPid": "1900929",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "stall",
+      "code": null,
+      "detail": "no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor",
+      "peakMemoryBytes": 35348480,
+      "peakVramMiB": 0,
+      "progressMark": "0/None",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "done": 0,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-16T23:42:07.038Z",
+     "state": "ended",
+     "stopReason": "no-progress",
+     "stopRequestedAt": "2026-12-16T23:42:15.618Z",
+     "unit": "mtcacc-s22-regress-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:06.831Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:16.782Z",
+ "stateReason": "stall: stall: retry policy exhausted (0 of 0 retries used; no new monotonic progress milestone before its deadline (CPU and log activity are not progress): stopped by the supervisor)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:13.263Z"
+ },
+ "supervisor": {
+  "invocationId": "23a0e47b42204ae29546365edd61c53e",
+  "pid": 1900885,
+  "startedAt": "2026-12-16T23:42:06.945Z",
+  "unit": "mtcacc-s22-regress-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:06.878Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "23a0e47b42204ae29546365edd61c53e",
+  "reason": "start",
+  "unit": "mtcacc-s22-regress-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:16.782Z",
+ "withoutWatchdog": false
+}

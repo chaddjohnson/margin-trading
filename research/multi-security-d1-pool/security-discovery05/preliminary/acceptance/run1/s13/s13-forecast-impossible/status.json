@@ -1,0 +1,168 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s13-forecast-impossible",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "forecast": {
+  "advice": "impossible",
+  "attempt": 1,
+  "bestProjectedSeconds": 144108.60701922225,
+  "drift": {
+   "evaluation": null,
+   "naiveOverhead": 1.752685050798258,
+   "overhead": null
+  },
+  "hardCapSeconds": 144000,
+  "multipliers": {
+   "evaluation": 1.25,
+   "overhead": 1.25
+  },
+  "planBoundSeconds": 190800,
+  "projectedSeconds": 181777.3063617681,
+  "samples": 2,
+  "spentSeconds": 608.7999999999998,
+  "stage": "gpu-like",
+  "t": "2026-12-16T23:42:19.453Z",
+  "warmSamples": 0,
+  "zeroRemaining": false
+ },
+ "forecastStop": "completion is impossible within the hard cap: best estimate 40.03 h > cap",
+ "lastFailure": {
+  "at": "2026-12-16T23:42:19.542Z",
+  "class": "protocol-stop",
+  "detail": "protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+  "stage": "gpu-like"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "gpu-like": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 96205,
+      "lastCpu": 1797464536.2871711,
+      "lastLog": 1797464535.3315551,
+      "lastProgress": null,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464535.184
+      },
+      "nonmono": 0,
+      "peakMemory": 35926016,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "2",
+      "--output",
+      "out/s13-forecast-impossible.json",
+      "--samples",
+      "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s13/samples.json",
+      "--remaining",
+      "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s13/remaining.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s13-forecast-impossible-gpu-like-a1.service",
+     "endedAt": "2026-12-16T23:42:19.503Z",
+     "exit": {
+      "childPid": 1902449,
+      "cpuUsageUsec": 111648,
+      "exitCode": 76,
+      "invocationId": "2f715b75322e44a8a9944dc13d739694",
+      "launchId": "0d1e17f7da24e731",
+      "memoryPeakBytes": 35926016,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:19.359Z"
+     },
+     "heapMiB": null,
+     "invocationId": "2f715b75322e44a8a9944dc13d739694",
+     "lastProgressAt": "2026-12-16T23:42:19.437Z",
+     "launchAt": "2026-12-16T23:42:15.184Z",
+     "launchId": "0d1e17f7da24e731",
+     "mainPid": "1902444",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "protocol-stop",
+      "code": 76,
+      "detail": "exit 76 → declared class protocol-stop",
+      "peakMemoryBytes": 35926016,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "0fe82b46655cae41",
+      "why": "protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:15.184Z",
+     "state": "ended",
+     "unit": "mtcacc-s13-forecast-impossible-gpu-like-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "protocol-stop: protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:14.978Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:42:19.605Z",
+ "stateReason": "protocol-stop: protocol-stop: never retried automatically (exit 76 → declared class protocol-stop)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:18.210Z"
+ },
+ "supervisor": {
+  "invocationId": "b680571006ba447c9d450aeaf8d65705",
+  "pid": 1902430,
+  "startedAt": "2026-12-16T23:42:15.094Z",
+  "unit": "mtcacc-s13-forecast-impossible-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:15.016Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "b680571006ba447c9d450aeaf8d65705",
+  "reason": "start",
+  "unit": "mtcacc-s13-forecast-impossible-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:19.605Z",
+ "withoutWatchdog": false
+}

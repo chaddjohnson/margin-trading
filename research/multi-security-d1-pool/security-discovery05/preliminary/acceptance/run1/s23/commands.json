@@ -1,0 +1,154 @@
+[
+ {
+  "t": "2026-12-16T23:42:01.851Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s23",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s23.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root (snapshot 117500ccdfd2fa15)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.586Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/s23-warning.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s23-warning under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\n  manifest sha256 13eb8a50ea33db3b7f48e3305d89cc90591b811b554f277a597aa8555027c881\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: a, gate\nnext: mt-campaign preflight s23-warning  then  mt-campaign start s23-warning\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.866Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s23-warning"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  WARN   disk                                   110.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 0 error(s), 2 warning(s)\ns23-warning: supervisor started; heartbeat seen\nwatch: mt-campaign status s23-warning\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:08.393Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/s23-start-refused.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s23-start-refused under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\n  manifest sha256 9db9bd1ab78d31d3e1d0a80f09abd685deee95ef8fd706969c7ba269cb995c36\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: a, gate\nnext: mt-campaign preflight s23-start-refused  then  mt-campaign start s23-start-refused\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:08.584Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s23-start-refused"
+  ],
+  "exit": 2,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  ERROR  disk                                   90.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 1 error(s), 1 warning(s)\n",
+  "stderr": "mt-campaign: preflight failed: not started (fix the errors above; nothing was launched)\n"
+ },
+ {
+  "t": "2026-12-16T23:42:08.681Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/s23-stage-refused.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s23-stage-refused under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\n  manifest sha256 8d0287d27cabf31823ab558d6cbe9fbc07b6f5772a3c1ce8832533ce5b6506dd\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: a, b, gate\nnext: mt-campaign preflight s23-stage-refused  then  mt-campaign start s23-stage-refused\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:08.848Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s23-stage-refused"
+  ],
+  "exit": 0,
+  "stdout": "d user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   150.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     b: disk peak                           30 GiB declared\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 0 error(s), 2 warning(s)\ns23-stage-refused: supervisor started; heartbeat seen\nwatch: mt-campaign status s23-stage-refused\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:16.021Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/s23-runtime.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s23-runtime under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\n  manifest sha256 ccf060630355a57540b11436cafc675bf4ec444875e1dee6c1933f9349cfba51\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: long, post, gate\nnext: mt-campaign preflight s23-runtime  then  mt-campaign start s23-runtime\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:16.170Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s23-runtime"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   150.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     long: command executable               /usr/bin/python3.14\n  OK     long: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     post: command executable               /usr/bin/python3.14\n  OK     post: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   post: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 0 error(s), 1 warning(s)\ns23-runtime: supervisor started; heartbeat seen\nwatch: mt-campaign status s23-runtime\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:22.308Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s23-runtime",
+   "--note",
+   "acceptance: owner freed space (test metric back to 150 GiB)"
+  ],
+  "exit": 0,
+  "stdout": "s23-runtime: resumed from blocked; supervisor already-running; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:55.422Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/s23-escalate.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s23-escalate under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\n  manifest sha256 83fb3832b5d7d739c900604daa4b7735aacdf45b1ff01f707f81441f1cec11a4\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: long, gate\nnext: mt-campaign preflight s23-escalate  then  mt-campaign start s23-escalate\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:55.543Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s23-escalate"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   150.00 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     long: command executable               /usr/bin/python3.14\n  OK     long: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   long: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s23/root\npreflight: 0 error(s), 1 warning(s)\ns23-escalate: supervisor started; heartbeat seen\nwatch: mt-campaign status s23-escalate\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:43:05.167Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s23",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s23.timer\n",
+  "stderr": ""
+ }
+]

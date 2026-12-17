@@ -1,0 +1,158 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s29a-lost-jobs",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "critical": {
+  "invocationId": "cd88c0ed7268438eab292e35a3912d02",
+  "mainPid": null,
+  "resolution": "the unverified unit is no longer running (owner decides what follows)",
+  "resolvedAt": "2026-12-16T23:42:53.350Z",
+  "since": "2026-12-16T23:42:33.396Z",
+  "state": "resolved",
+  "unit": "mtcacc-s29a-lost-jobs-supervisor",
+  "why": "the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out"
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:33.396Z",
+  "class": "critical",
+  "detail": "the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 110935,
+      "lastCpu": 1797464526.0546937,
+      "lastLog": 1797464551.0462317,
+      "lastProgress": 1797464551.0462317,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464524.945
+      },
+      "nonmono": 0,
+      "peakMemory": 39727104,
+      "peakVramMiB": 0,
+      "progressOffset": 4181
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "90",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s29a-lost-jobs.json",
+      "--reserve",
+      "requestedEvaluations=10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 26,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s29a-lost-jobs-work-a1.service",
+     "endedAt": "2026-12-16T23:42:58.375Z",
+     "exit": {
+      "childPid": 1900438,
+      "cpuUsageUsec": 273733,
+      "exitCode": 3,
+      "invocationId": "a4330d716d364b85bb35e8941b480cff",
+      "launchId": "bce750043a2eeb24",
+      "memoryPeakBytes": 39727104,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:33.912Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a4330d716d364b85bb35e8941b480cff",
+     "lastProgressAt": "2026-12-16T23:42:33.112Z",
+     "launchAt": "2026-12-16T23:42:04.945Z",
+     "launchId": "bce750043a2eeb24",
+     "mainPid": "1900417",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget",
+      "result": "exit-code",
+      "safeStop": "ended-unsupervised",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "ended-unsupervised: the campaign is failed (critical (unresolved): the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out) and no supervisor runs, but attempt 1 of work has not ended"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0025",
+      "done": 26,
+      "total": 90,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:04.945Z",
+     "state": "ended",
+     "unit": "mtcacc-s29a-lost-jobs-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "budget: ended-unsupervised: the campaign is failed (critical (unresolved): the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out) and no supervisor runs, but attempt 1 of work has not ended",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:04.693Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:33.396Z",
+ "stateReason": "critical (unresolved): the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:53.347Z",
+  "previous": {
+   "escalatedAt": "2026-12-16T23:42:33.331Z",
+   "failingSince": "2026-12-16T23:42:13.303Z",
+   "failures": 8,
+   "lastError": "SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer",
+   "lastFailureAt": "2026-12-16T23:42:48.344Z",
+   "recoveredAt": "2026-12-16T23:42:53.347Z"
+  }
+ },
+ "supervisor": {
+  "invocationId": "cd88c0ed7268438eab292e35a3912d02",
+  "pid": 1900367,
+  "startedAt": "2026-12-16T23:42:04.839Z",
+  "unit": "mtcacc-s29a-lost-jobs-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:04.748Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "cd88c0ed7268438eab292e35a3912d02",
+  "reason": "start",
+  "unit": "mtcacc-s29a-lost-jobs-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:58.375Z",
+ "withoutWatchdog": false
+}

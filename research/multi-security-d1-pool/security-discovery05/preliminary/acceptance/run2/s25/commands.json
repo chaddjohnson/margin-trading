@@ -1,0 +1,120 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.276Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s25",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s25.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.936Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/s25a-fail.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s25a-fail under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\n  manifest sha256 cab1aea7a004665bba0fcbeb9456d9a8b4ac62836e37cac58232f81f0993d05b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s25a-fail  then  mt-campaign start s25a-fail\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.143Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/s25b-transient.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s25b-transient under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\n  manifest sha256 5425a3bcbf1e69ea421fbd2920c698fccc4a4c55b6e65eeafad803ff8fff2403\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s25b-transient  then  mt-campaign start s25b-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.382Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/s25c-interrupted.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s25c-interrupted under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\n  manifest sha256 a0a8e201f02644c6083f3b82e3d1fd00a9523420595a13457f5f5c107fc9cb6b\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s25c-interrupted  then  mt-campaign start s25c-interrupted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.585Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/s25d-hung.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s25d-hung under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\n  manifest sha256 cbfb342ede87314c658c96100d8829818e4acb88a69d577e7b0e625715da39bf\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s25d-hung  then  mt-campaign start s25d-hung\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.782Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s25a-fail"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\npreflight: 0 error(s), 1 warning(s)\ns25a-fail: supervisor started; heartbeat seen\nwatch: mt-campaign status s25a-fail\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:33.495Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s25b-transient"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\npreflight: 0 error(s), 1 warning(s)\ns25b-transient: supervisor started; heartbeat seen\nwatch: mt-campaign status s25b-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:34.181Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s25c-interrupted"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.86 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\npreflight: 0 error(s), 1 warning(s)\ns25c-interrupted: supervisor started; heartbeat seen\nwatch: mt-campaign status s25c-interrupted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:54.984Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s25d-hung"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s25/root\npreflight: 0 error(s), 1 warning(s)\ns25d-hung: supervisor started; heartbeat not yet seen\nwatch: mt-campaign status s25d-hung\n",
+  "stderr": "",
+  "note": "background start (stalled supervisor)"
+ },
+ {
+  "t": "2026-12-17T00:16:33.000Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s25",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s25.timer\n",
+  "stderr": ""
+ }
+]

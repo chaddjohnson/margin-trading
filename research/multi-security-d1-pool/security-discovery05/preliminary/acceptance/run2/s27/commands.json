@@ -1,0 +1,75 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.277Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s27",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s27.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.954Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/s27a-tail-lost.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s27a-tail-lost under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root\n  manifest sha256 7f9f1b88538bee70ac8c18a2781bfc92726e728146ad146d7aeb5d69e3b7f4e0\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s27a-tail-lost  then  mt-campaign start s27a-tail-lost\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.219Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/s27b-valid.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s27b-valid under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root\n  manifest sha256 f20942e8e68ee5962f437d644565b1f95870f21d0102808c427f844464f36d31\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s27b-valid  then  mt-campaign start s27b-valid\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.443Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s27a-tail-lost"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root\npreflight: 0 error(s), 0 warning(s)\ns27a-tail-lost: supervisor started; heartbeat seen\nwatch: mt-campaign status s27a-tail-lost\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:33.268Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s27b-valid"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s27/root\npreflight: 0 error(s), 0 warning(s)\ns27b-valid: supervisor started; heartbeat seen\nwatch: mt-campaign status s27b-valid\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:16:05.961Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s27",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s27.timer\n",
+  "stderr": ""
+ }
+]

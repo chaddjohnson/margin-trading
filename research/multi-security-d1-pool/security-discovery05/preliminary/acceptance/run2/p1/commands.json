@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.234Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-p1",
+   "--interval",
+   "60",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-p1.timer every 60 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.878Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/p1-production.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized p1-production under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/root\n  manifest sha256 08bacc54d7358019ddaca5fbb55dbdd519ccb8833e5a7b9074e536b49c66eae4\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight p1-production  then  mt-campaign start p1-production\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.062Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "p1-production"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/p1/root\npreflight: 0 error(s), 1 warning(s)\np1-production: supervisor started; heartbeat seen\nwatch: mt-campaign status p1-production\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:18:58.483Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-p1",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-p1.timer\n",
+  "stderr": ""
+ }
+]

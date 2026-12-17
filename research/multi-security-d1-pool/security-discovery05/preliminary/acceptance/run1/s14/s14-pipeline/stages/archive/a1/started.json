@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "/usr/bin/bash",
+  "-c",
+  "set -euo pipefail; mkdir -p archive && /usr/bin/tar -czf archive/bundle.tgz export report && r=$(mktemp -d) && /usr/bin/tar -xzf archive/bundle.tgz -C \"$r\" && /usr/bin/diff -r export \"$r/export\" && /usr/bin/diff -r report \"$r/report\" && rm -rf \"$r\" && /usr/bin/python3.14 -I -B /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/root/.tools/117500ccdfd2fa15/campaign.py helper seal archive/bundle.tgz"
+ ],
+ "attempt": 1,
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s14-pipeline",
+ "cgroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-archive-a1.service",
+ "childPid": 1903848,
+ "invocationId": "28863a0e319645598cd8f84bfd410b99",
+ "launchId": "cd15946663c8cd6a",
+ "stage": "archive",
+ "t": "2026-12-16T23:42:26.469Z",
+ "wrapperPid": 1903843
+}

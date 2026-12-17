@@ -1,0 +1,78 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s19-exhausted",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s19/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5,
+  "supervisorRestartLimit": 1,
+  "safeStopGraceSeconds": 6
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "work",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "300",
+    "--job-seconds",
+    "1",
+    "--output",
+    "out/c.json",
+    "--ignore-stop",
+    "--reserve",
+    "requestedEvaluations=1"
+   ],
+   "exitCodes": {
+    "3": "budget"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "timeouts": {
+    "stallSeconds": 60
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 100000
+  }
+ }
+}

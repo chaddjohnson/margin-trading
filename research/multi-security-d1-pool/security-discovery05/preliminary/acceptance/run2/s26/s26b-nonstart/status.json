@@ -1,0 +1,86 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26b-nonstart",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-17T00:15:34.325Z",
+  "class": "launch",
+  "detail": "attempt 1 was never executed: systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet… exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument; systemd reports not-found/inactive and there is no launch evidence",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26b-nonstart.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "endedAt": "2026-12-17T00:15:34.269Z",
+     "heapMiB": null,
+     "launchAt": "2026-12-17T00:15:34.191Z",
+     "launchDefinite": true,
+     "launchError": "systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet… exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument",
+     "launchId": "65fb49549b2ea4fd",
+     "launchOutcome": "not-started",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "preexistingSeals": {},
+     "reservation": "7aa2dc8bc6460b7d",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-17T00:15:34.191Z",
+     "state": "ended",
+     "uncertainSince": "2026-12-17T00:15:34.238Z",
+     "unit": "mtcacc-s26b-nonstart-work-a1"
+    }
+   ],
+   "reason": "launch: attempt 1 was never executed: systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet… exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument; systemd reports not-found/inactive and there is no launch evidence",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:33.940Z",
+ "state": "failed",
+ "stateAt": "2026-12-17T00:15:34.402Z",
+ "stateReason": "launch: attempt 1 was never executed: systemd-run: /usr/bin/systemd-run --user --unit=mtcacc-s26b-nonstart-work-a1 --quiet… exit 1: Failed to parse MemoryMax= value 'not-a-size': Invalid argument; systemd reports not-found/inactive and there is no launch evidence",
+ "supervisor": {
+  "invocationId": "157e67c1d0f04c79aa2b770c917c055f",
+  "pid": 1975334,
+  "startedAt": "2026-12-17T00:15:34.066Z",
+  "unit": "mtcacc-s26b-nonstart-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:33.983Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "157e67c1d0f04c79aa2b770c917c055f",
+  "reason": "start",
+  "unit": "mtcacc-s26b-nonstart-supervisor"
+ },
+ "updatedAt": "2026-12-17T00:15:34.402Z",
+ "withoutWatchdog": false
+}

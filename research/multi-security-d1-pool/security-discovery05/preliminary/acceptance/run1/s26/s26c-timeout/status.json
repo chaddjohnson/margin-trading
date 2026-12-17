@@ -1,0 +1,171 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26c-timeout",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:42:23.579Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 117241,
+      "lastCpu": 1797464528.859592,
+      "lastLog": 1797464541.347394,
+      "lastProgress": 1797464541.347394,
+      "milestones": {
+       "count": 28,
+       "lastAt": 1797464541.347437,
+       "lastDone": 28,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464526.725
+      },
+      "nonmono": 0,
+      "peakMemory": 35536896,
+      "peakVramMiB": 0,
+      "progressOffset": 4881
+     },
+     "adoptedFrom": "launch evidence (started.json: launch id and InvocationID)",
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26c-timeout.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s26c-timeout-work-a1.service",
+     "endedAt": "2026-12-16T23:42:22.429Z",
+     "exit": {
+      "childPid": 1900870,
+      "cpuUsageUsec": 237758,
+      "exitCode": 0,
+      "invocationId": "491586419baa4bb0925140fd879448b2",
+      "launchId": "bb40c0bcdc3f619d",
+      "memoryPeakBytes": 35536896,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:22.246Z"
+     },
+     "heapMiB": null,
+     "invocationId": "491586419baa4bb0925140fd879448b2",
+     "lastProgressAt": "2026-12-16T23:42:22.386Z",
+     "launchAt": "2026-12-16T23:42:06.725Z",
+     "launchDefinite": false,
+     "launchError": "systemd-run: injected test fault: systemd-run timed out after the unit was started",
+     "launchId": "bb40c0bcdc3f619d",
+     "mainPid": "1900843",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35536896,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": "c87dc1468b2573bc",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-16T23:42:06.725Z",
+     "state": "ended",
+     "uncertainSince": "2026-12-16T23:42:06.773Z",
+     "unit": "mtcacc-s26c-timeout-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:22.487Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:06.439Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:42:23.676Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:23.325Z"
+ },
+ "supervisor": {
+  "invocationId": "92bd848a363446a0a1537f3b3a04e387",
+  "pid": 1900793,
+  "startedAt": "2026-12-16T23:42:06.601Z",
+  "unit": "mtcacc-s26c-timeout-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:06.528Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "92bd848a363446a0a1537f3b3a04e387",
+  "reason": "start",
+  "unit": "mtcacc-s26c-timeout-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:42:23.579Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 40
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 960
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 40
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "af95b6bf66dbe22c",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T23:42:23.676Z",
+ "withoutWatchdog": false
+}

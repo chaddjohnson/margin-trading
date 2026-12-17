@@ -1,0 +1,26 @@
+{
+ "faults": [
+  {
+   "point": "list-units",
+   "action": "fail",
+   "campaign": "s30a-gate-transient",
+   "where": "gate",
+   "count": 2
+  },
+  {
+   "point": "list-units",
+   "action": "fail",
+   "campaign": "s30b-gate-persistent",
+   "where": "gate",
+   "seconds": 60
+  },
+  {
+   "point": "list-units",
+   "action": "fail",
+   "campaign": "s30c-reconcile",
+   "where": "reconcile",
+   "count": 3
+  }
+ ],
+ "note": "OPS01B test-only fault injection on a temporary acceptance root"
+}

@@ -1,0 +1,160 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s30b-gate-persistent",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "critical": {
+  "invocationId": "297481faadd04ac7aa36e8dc269c0922",
+  "mainPid": null,
+  "resolution": "the unverified unit is no longer running (owner decides what follows)",
+  "resolvedAt": "2026-12-16T23:42:33.335Z",
+  "since": "2026-12-16T23:42:28.969Z",
+  "state": "resolved",
+  "unit": "mtcacc-s30b-gate-persistent-supervisor",
+  "why": "the units of this campaign could not be listed for 20 s (20 failed listings since 2026-12-16T23:42:08.788Z, gate; last: systemctl --user list-units mtcacc-s30b-gate-persistent-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed"
+ },
+ "current": null,
+ "enumeration": {
+  "boundSeconds": 20,
+  "failingSince": "2026-12-16T23:42:08.788Z",
+  "failures": 20,
+  "lastError": "systemctl --user list-units mtcacc-s30b-gate-persistent-*: injected failure (test-only)",
+  "lastFailureAt": "2026-12-16T23:42:28.959Z",
+  "where": "gate"
+ },
+ "lastFailure": {
+  "at": "2026-12-16T23:42:28.969Z",
+  "class": "critical",
+  "detail": "the units of this campaign could not be listed for 20 s (20 failed listings since 2026-12-16T23:42:08.788Z, gate; last: systemctl --user list-units mtcacc-s30b-gate-persistent-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 106856,
+      "lastCpu": 1797464526.5757892,
+      "lastLog": 1797464526.1854544,
+      "lastProgress": 1797464526.575712,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464525.471
+      },
+      "nonmono": 0,
+      "peakMemory": 38518784,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s30b-gate-persistent.json",
+      "--reserve",
+      "requestedEvaluations=10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s30b-gate-persistent-work-a1.service",
+     "endedAt": "2026-12-16T23:42:07.648Z",
+     "exit": {
+      "childPid": 1900595,
+      "cpuUsageUsec": 120321,
+      "exitCode": 0,
+      "invocationId": "f7a50602bc524697b14fc6a166dea3cf",
+      "launchId": "b901198c0b5d8343",
+      "memoryPeakBytes": 38535168,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:07.334Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f7a50602bc524697b14fc6a166dea3cf",
+     "lastProgressAt": "2026-12-16T23:42:07.632Z",
+     "launchAt": "2026-12-16T23:42:05.472Z",
+     "launchId": "b901198c0b5d8343",
+     "mainPid": "1900574",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 38535168,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:05.471Z",
+     "state": "ended",
+     "unit": "mtcacc-s30b-gate-persistent-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:07.714Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:05.232Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:28.969Z",
+ "stateReason": "critical (unresolved): the units of this campaign could not be listed for 20 s (20 failed listings since 2026-12-16T23:42:08.788Z, gate; last: systemctl --user list-units mtcacc-s30b-gate-persistent-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:28.327Z"
+ },
+ "supervisor": {
+  "invocationId": "297481faadd04ac7aa36e8dc269c0922",
+  "pid": 1900504,
+  "startedAt": "2026-12-16T23:42:05.364Z",
+  "unit": "mtcacc-s30b-gate-persistent-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:05.279Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "297481faadd04ac7aa36e8dc269c0922",
+  "reason": "start",
+  "unit": "mtcacc-s30b-gate-persistent-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:33.335Z",
+ "withoutWatchdog": false
+}

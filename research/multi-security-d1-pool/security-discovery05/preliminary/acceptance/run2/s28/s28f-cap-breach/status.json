@@ -1,0 +1,145 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s28f-cap-breach",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-17T00:15:41.289Z",
+  "class": "budget",
+  "detail": "gate: budget: beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)",
+  "stage": "gate"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 104308,
+      "lastCpu": 1797466537.2544663,
+      "lastLog": 1797466536.8213832,
+      "lastProgress": 1797466537.2543876,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797466537.2546122,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797466536.15
+      },
+      "nonmono": 0,
+      "peakMemory": 35516416,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--output",
+      "out/f.json",
+      "--usage",
+      "requestedEvaluations=80"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s28f-cap-breach-a-a1.service",
+     "endedAt": "2026-12-17T00:15:38.358Z",
+     "exit": {
+      "childPid": 1975868,
+      "cpuUsageUsec": 112383,
+      "exitCode": 0,
+      "invocationId": "a1c904eea8ba4b4f80dcb5caa0983e68",
+      "launchId": "15223d6d0e397958",
+      "memoryPeakBytes": 35516416,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-17T00:15:37.348Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a1c904eea8ba4b4f80dcb5caa0983e68",
+     "lastProgressAt": "2026-12-17T00:15:38.314Z",
+     "launchAt": "2026-12-17T00:15:36.150Z",
+     "launchId": "15223d6d0e397958",
+     "mainPid": "1975851",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35516416,
+      "peakVramMiB": 0,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "e892cb9bc532cb9c",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "300",
+     "startedAt": "2026-12-17T00:15:36.150Z",
+     "state": "ended",
+     "unit": "mtcacc-s28f-cap-breach-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-17T00:15:38.425Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "previousReasons": [
+    "budget: gate: budget: open incident(s) overrun-e892cb9bc532cb9c (overrun); cap-requestedEvaluations-e892cb9bc532cb9c (cap-exceeded); beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)"
+   ],
+   "reason": "budget: gate: budget: beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:35.906Z",
+ "state": "blocked",
+ "stateAt": "2026-12-17T00:15:41.317Z",
+ "stateReason": "budget: gate: budget: beyond a hard cap (an acknowledgement never lifts a cap): requestedEvaluations: committed 80 > cap 60 — nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff register --kind partial|blocked, policy §16)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-17T00:15:36.984Z"
+ },
+ "supervisor": {
+  "invocationId": "4e41b0e47e9c4a1b96b7d9198719c9cf",
+  "pid": 1976652,
+  "startedAt": "2026-12-17T00:15:41.199Z",
+  "unit": "mtcacc-s28f-cap-breach-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:41.122Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "4e41b0e47e9c4a1b96b7d9198719c9cf",
+  "reason": "owner resume from blocked",
+  "unit": "mtcacc-s28f-cap-breach-supervisor"
+ },
+ "updatedAt": "2026-12-17T00:15:41.317Z",
+ "withoutWatchdog": false
+}

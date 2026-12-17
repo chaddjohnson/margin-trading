@@ -1,0 +1,97 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.230Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s13",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s13.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.879Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/s13-forecast-sd04.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s13-forecast-sd04 under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\n  manifest sha256 0f7f316951be59f8fa113380a7c1e56b37924d2f7e809af2695b8b78d337239e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: gpu-like, gate\nnext: mt-campaign preflight s13-forecast-sd04  then  mt-campaign start s13-forecast-sd04\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.107Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s13-forecast-sd04"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu-like: command executable           /usr/bin/python3.14\n  OK     gpu-like: memory                       MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   gpu-like: hard duration                no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     forecast                               advisory\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\npreflight: 0 error(s), 1 warning(s)\ns13-forecast-sd04: supervisor started; heartbeat seen\nwatch: mt-campaign status s13-forecast-sd04\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:37.454Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/s13-forecast-empty.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s13-forecast-empty under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\n  manifest sha256 e27134526384ecc712ed6f37f1b100043ed6449c46254184a3e44955702deb59\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: gpu-like, gate\nnext: mt-campaign preflight s13-forecast-empty  then  mt-campaign start s13-forecast-empty\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:37.641Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s13-forecast-empty"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu-like: command executable           /usr/bin/python3.14\n  OK     gpu-like: memory                       MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   gpu-like: hard duration                no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     forecast                               advisory\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\npreflight: 0 error(s), 1 warning(s)\ns13-forecast-empty: supervisor started; heartbeat seen\nwatch: mt-campaign status s13-forecast-empty\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:42.790Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/s13-forecast-impossible.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s13-forecast-impossible under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\n  manifest sha256 be826862a5fbda0b266ccc4bce820cddd1c1b93cda119d563ea5055c73be37d6\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: gpu-like, gate\nnext: mt-campaign preflight s13-forecast-impossible  then  mt-campaign start s13-forecast-impossible\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:42.980Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s13-forecast-impossible"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.85 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu-like: command executable           /usr/bin/python3.14\n  OK     gpu-like: memory                       MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   gpu-like: hard duration                no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     forecast                               advisory\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/root\npreflight: 0 error(s), 1 warning(s)\ns13-forecast-impossible: supervisor started; heartbeat seen\nwatch: mt-campaign status s13-forecast-impossible\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:48.129Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s13",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s13.timer\n",
+  "stderr": ""
+ }
+]

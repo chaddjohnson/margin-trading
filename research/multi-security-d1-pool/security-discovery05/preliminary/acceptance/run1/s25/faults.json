@@ -1,0 +1,29 @@
+{
+ "faults": [
+  {
+   "point": "supervisor-launch",
+   "action": "fail",
+   "campaign": "s25a-fail",
+   "count": 100
+  },
+  {
+   "point": "supervisor-launch",
+   "action": "fail",
+   "campaign": "s25b-transient",
+   "count": 2
+  },
+  {
+   "point": "watchdog-after-record",
+   "action": "exit",
+   "campaign": "s25c-interrupted",
+   "count": 1
+  },
+  {
+   "point": "supervisor-launch",
+   "action": "fail",
+   "campaign": "s25d-hung",
+   "count": 100
+  }
+ ],
+ "note": "OPS01B test-only fault injection on a temporary acceptance root"
+}

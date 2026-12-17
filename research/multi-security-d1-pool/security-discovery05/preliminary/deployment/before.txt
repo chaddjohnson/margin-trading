@@ -1,0 +1,94 @@
+2026-12-17T00:21:33Z
+== status
+root /home/chad/.local/state/margin-trading/campaigns; watchdog last pass 46 s ago
+  sm02-cleanup                     complete                  heartbeat 31 min 7 s  stopped at Gate SM02-cleanup for owner review (terminal success; nothing further is started)
+== watchdog-status
+{
+ "installed": {
+  "timer": {
+   "LoadState": "loaded",
+   "ActiveState": "active",
+   "UnitFileState": "enabled",
+   "NextElapseUSecMonotonic": "2w 1d 6h 39min 25.622876s",
+   "LastTriggerUSec": "Thu 2026-12-17 01:20:47 CET"
+  },
+  "service": {
+   "LoadState": "loaded",
+   "ActiveState": "inactive",
+   "Result": "success",
+   "ExecMainStatus": "0"
+  }
+ },
+ "root": "/home/chad/.local/state/margin-trading/campaigns",
+ "lastPassAgeSeconds": 46.24945425987244,
+ "lastPass": {
+  "actions": {
+   "sm02-cleanup": "idle"
+  },
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "lastDelivery": {
+   "busyOutboxes": [],
+   "campaigns": 0,
+   "configured": false,
+   "deadlineHit": false,
+   "entries": 0,
+   "errors": 0,
+   "final": 0,
+   "sent": 0,
+   "t": "2026-12-17T00:20:47.706Z",
+   "tried": 0
+  },
+  "linger": "yes",
+  "passes": 1823,
+  "pid": 1987266,
+  "t": "2026-12-17T00:20:47.682Z",
+  "unit": "mt-campaign-watchdog.service",
+  "userManager": "running"
+ },
+ "linger": "yes"
+}
+== units
+# /home/chad/.config/systemd/user/mt-campaign-watchdog.service
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog pass (margin-trading campaign supervision)
+Documentation=file:docs/research/CAMPAIGN_OPERATIONS.md
+
+[Service]
+Type=oneshot
+Slice=mtcctl.slice
+Environment=MT_CAMPAIGN_ROOT=/home/chad/.local/state/margin-trading/campaigns
+Environment=PATH=/home/chad/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=MT_WATCHDOG_UNIT=mt-campaign-watchdog.service
+ExecStart=/usr/bin/python3.14 -I -B /home/chad/.local/state/margin-trading/campaigns/.tools/e566dae3817bd59c/campaign.py watchdog --root /home/chad/.local/state/margin-trading/campaigns
+TimeoutStartSec=180
+MemoryMax=512M
+MemorySwapMax=0
+StandardOutput=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt
+StandardError=append:/home/chad/.local/state/margin-trading/campaigns/watchdog.log.txt
+
+# /home/chad/.config/systemd/user/mt-campaign-watchdog.timer
+# Installed by tools/campaign/campaign.py install-watchdog (OPS01). Do not edit by hand: reinstall instead.
+[Unit]
+Description=mt-campaign watchdog timer (every 60 s; starts after boot through the lingering user manager)
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=mt-campaign-watchdog.service
+
+[Install]
+WantedBy=timers.target
+enabled
+active
+Thu 2026-12-17 01:21:47 CET 13s Thu 2026-12-17 01:20:47 CET 46s ago mt-campaign-watchdog.timer mt-campaign-watchdog.service
+== snapshots
+total 20
+drwxrwxr-x 5 chad chad 4096 Dec 16 19:27 .
+drwxrwxr-x 4 chad chad 4096 Dec 17 01:20 ..
+drwxrwxr-x 3 chad chad 4096 Dec 15 18:29 2ea226df9112d422
+drwxrwxr-x 3 chad chad 4096 Dec 16 19:27 e566dae3817bd59c
+drwxrwxr-x 3 chad chad 4096 Dec 16 10:48 efc24c8304ad1f1d
+== foreign
+0

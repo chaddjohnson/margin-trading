@@ -1,0 +1,163 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s21-slow-sink",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-17T00:16:05.464Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 131026,
+      "lastCpu": 1797466533.967943,
+      "lastLog": 1797466563.295129,
+      "lastProgress": 1797466563.295129,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797466532.796
+      },
+      "nonmono": 0,
+      "peakMemory": 35598336,
+      "peakVramMiB": 0,
+      "progressOffset": 5056
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s21-slow-sink-work-a1.service",
+     "endedAt": "2026-12-17T00:16:04.343Z",
+     "exit": {
+      "childPid": 1975048,
+      "cpuUsageUsec": 251840,
+      "exitCode": 0,
+      "invocationId": "0fc4a322727d428bb7210db21938e13b",
+      "launchId": "54a1658a04a4c618",
+      "memoryPeakBytes": 35614720,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-17T00:16:03.365Z"
+     },
+     "heapMiB": null,
+     "invocationId": "0fc4a322727d428bb7210db21938e13b",
+     "lastProgressAt": "2026-12-17T00:16:04.333Z",
+     "launchAt": "2026-12-17T00:15:32.796Z",
+     "launchId": "54a1658a04a4c618",
+     "mainPid": "1975000",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35614720,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-17T00:15:32.796Z",
+     "state": "ended",
+     "unit": "mtcacc-s21-slow-sink-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-17T00:16:04.382Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:32.422Z",
+ "state": "complete",
+ "stateAt": "2026-12-17T00:16:05.493Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-17T00:16:01.873Z"
+ },
+ "supervisor": {
+  "invocationId": "4755552f271747658be67c601cec22d4",
+  "pid": 1978487,
+  "startedAt": "2026-12-17T00:15:56.963Z",
+  "unit": "mtcacc-s21-slow-sink-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:56.890Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "4755552f271747658be67c601cec22d4",
+  "reason": "watchdog: supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s",
+  "unit": "mtcacc-s21-slow-sink-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-17T00:16:05.464Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "f3b58641746c2659",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-17T00:16:05.493Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-17T00:15:56.850Z",
+   "why": "supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-17T00:15:56.850Z",
+    "finishedAt": "2026-12-17T00:15:56.918Z",
+    "id": "r1797466556850-f1f7ac",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s21-slow-sink-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-17T00:15:56.850Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

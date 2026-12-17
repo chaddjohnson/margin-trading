@@ -1,0 +1,221 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-ok",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:42:29.204Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "next": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--output",
+      "out/s18-stage-ok-n.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-next-a1.service",
+     "endedAt": "2026-12-16T23:42:28.071Z",
+     "exit": {
+      "childPid": 1903880,
+      "cpuUsageUsec": 103015,
+      "exitCode": 0,
+      "invocationId": "a2d4648da3564677ad9043e8500c746d",
+      "launchId": "3a6b91acb4afee76",
+      "memoryPeakBytes": 36282368,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:27.664Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a2d4648da3564677ad9043e8500c746d",
+     "lastProgressAt": "2026-12-16T23:42:28.055Z",
+     "launchAt": "2026-12-16T23:42:26.991Z",
+     "launchId": "3a6b91acb4afee76",
+     "mainPid": "1903871",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 36282368,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:26.991Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-next-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:28.116Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-ok.json",
+      "--usage",
+      "requestedEvaluations=80"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-work-a1.service",
+     "endedAt": "2026-12-16T23:42:25.837Z",
+     "exit": {
+      "childPid": 1903670,
+      "cpuUsageUsec": 108121,
+      "exitCode": 0,
+      "invocationId": "441a60629db6425391083b3c1711b71a",
+      "launchId": "16114a14cb0d5bc9",
+      "memoryPeakBytes": 35971072,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:25.194Z"
+     },
+     "heapMiB": null,
+     "invocationId": "441a60629db6425391083b3c1711b71a",
+     "lastProgressAt": "2026-12-16T23:42:25.789Z",
+     "launchAt": "2026-12-16T23:42:24.512Z",
+     "launchId": "16114a14cb0d5bc9",
+     "mainPid": "1903649",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35971072,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "a859649505d7c608",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-16T23:42:24.512Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:25.905Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:24.263Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:42:29.298Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:28.191Z"
+ },
+ "supervisor": {
+  "invocationId": "34263171e4e24135874d973bcacbcbf0",
+  "pid": 1903577,
+  "startedAt": "2026-12-16T23:42:24.385Z",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:24.303Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "34263171e4e24135874d973bcacbcbf0",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:42:29.204Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 80
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 920
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 80
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "2e88b58968ec3715",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T23:42:29.298Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,169 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s30d-critical-listing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "critical": {
+  "invocationId": "2a93506d24484174a65f802d5f869071",
+  "kind": "enumeration",
+  "mainPid": null,
+  "resolution": "visibility restored: an authoritative unit listing shows no unit of this campaign other than its recorded attempt, and the unit named is no longer running (owner decides what follows; a recorded attempt still running is brought to an ownership-verified safe stop)",
+  "resolvedAt": "2026-12-17T00:16:42.239Z",
+  "since": "2026-12-17T00:15:59.510Z",
+  "state": "resolved",
+  "unit": "mtcacc-s30d-critical-listing-supervisor",
+  "why": "the units of this campaign could not be listed for 20 s (21 failed listings since 2026-12-17T00:15:38.526Z, gate; last: systemctl --user list-units mtcacc-s30d-critical-listing-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed"
+ },
+ "current": null,
+ "enumeration": {
+  "boundSeconds": 20,
+  "failingSince": "2026-12-17T00:15:38.526Z",
+  "failures": 21,
+  "lastError": "systemctl --user list-units mtcacc-s30d-critical-listing-*: injected failure (test-only)",
+  "lastFailureAt": "2026-12-17T00:15:59.491Z",
+  "where": "gate"
+ },
+ "lastFailure": {
+  "at": "2026-12-17T00:15:59.510Z",
+  "class": "critical",
+  "detail": "the units of this campaign could not be listed for 20 s (21 failed listings since 2026-12-17T00:15:38.526Z, gate; last: systemctl --user list-units mtcacc-s30d-critical-listing-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed",
+  "stage": null
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 110338,
+      "lastCpu": 1797466536.309976,
+      "lastLog": 1797466535.9232185,
+      "lastProgress": 1797466536.309886,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797466535.206
+      },
+      "nonmono": 0,
+      "peakMemory": 39342080,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s30d-critical-listing.json",
+      "--reserve",
+      "requestedEvaluations=10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s30d-critical-listing-work-a1.service",
+     "endedAt": "2026-12-17T00:15:37.383Z",
+     "exit": {
+      "childPid": 1975654,
+      "cpuUsageUsec": 127625,
+      "exitCode": 0,
+      "invocationId": "8e4ebfce199849a1bb56c6237ae06354",
+      "launchId": "a1d171047fe4140d",
+      "memoryPeakBytes": 39342080,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-17T00:15:37.073Z"
+     },
+     "heapMiB": null,
+     "invocationId": "8e4ebfce199849a1bb56c6237ae06354",
+     "lastProgressAt": "2026-12-17T00:15:37.366Z",
+     "launchAt": "2026-12-17T00:15:35.206Z",
+     "launchId": "a1d171047fe4140d",
+     "mainPid": "1975617",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 39342080,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-17T00:15:35.206Z",
+     "state": "ended",
+     "unit": "mtcacc-s30d-critical-listing-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-17T00:15:37.449Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-17T00:15:34.994Z",
+ "state": "failed",
+ "stateAt": "2026-12-17T00:15:59.510Z",
+ "stateReason": "critical (unresolved): the units of this campaign could not be listed for 20 s (21 failed listings since 2026-12-17T00:15:38.526Z, gate; last: systemctl --user list-units mtcacc-s30d-critical-listing-*: injected failure (test-only)): orphan or duplicate work can be neither ruled out nor confirmed",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-17T00:16:42.234Z",
+  "previous": {
+   "escalatedAt": "2026-12-17T00:16:22.001Z",
+   "failingSince": "2026-12-17T00:16:01.895Z",
+   "failures": 8,
+   "lastError": "SystemdEnumerationError: systemctl --user list-units mtcacc-s30d-critical-listing-*: injected failure (test-only)",
+   "lastFailureAt": "2026-12-17T00:16:37.174Z",
+   "recoveredAt": "2026-12-17T00:16:42.234Z"
+  }
+ },
+ "supervisor": {
+  "invocationId": "2a93506d24484174a65f802d5f869071",
+  "pid": 1975567,
+  "startedAt": "2026-12-17T00:15:35.111Z",
+  "unit": "mtcacc-s30d-critical-listing-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-17T00:15:35.034Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "2a93506d24484174a65f802d5f869071",
+  "reason": "start",
+  "unit": "mtcacc-s30d-critical-listing-supervisor"
+ },
+ "updatedAt": "2026-12-17T00:16:42.293Z",
+ "withoutWatchdog": false
+}

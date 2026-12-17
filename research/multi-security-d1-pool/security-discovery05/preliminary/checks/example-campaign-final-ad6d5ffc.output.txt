@@ -1,0 +1,74 @@
+2026-12-17T00:24:35Z
+example under /home/chad/.cache/mt-campaign-example/20261217T002435Z
+initialized example-downstream under /home/chad/.cache/mt-campaign-example/20261217T002435Z/root
+  manifest sha256 bc37965d61a6950d9efdfd5d1e285eeba3e1aff59db25de98b47b77050adab78
+  tool snapshot /home/chad/.cache/mt-campaign-example/20261217T002435Z/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)
+  stages: gen, chains-bounded, chains-legacy, compare, gate
+next: mt-campaign preflight example-downstream  then  mt-campaign start example-downstream
+
+started mtcex-watchdog.timer every 10 s on /home/chad/.cache/mt-campaign-example/20261217T002435Z/root (snapshot ad6d5ffc513907ab)
+
+  OK     systemd user manager                   running
+  OK     linger                                 Linger=yes
+  OK     tool snapshot                          /home/chad/.cache/mt-campaign-example/20261217T002435Z/root/.tools/ad6d5ffc513907ab
+  OK     python                                 /usr/bin/python3.14
+  OK     work slice MemoryMax                   4G vs host 59.43 GiB − reserve 4.00 GiB
+  OK     disk                                   440.89 GiB available on / (reserve 100 GiB, warning 120 GiB)
+  OK     gen: command executable                /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+  OK     gen: verify executable                 /usr/bin/test
+  OK     gen: memory                            MemoryHigh 512M / MemoryMax 1G / heap None MiB
+  OK     chains-bounded: command executable     /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+  OK     chains-bounded: memory                 MemoryHigh 768M / MemoryMax 1G / heap 96 MiB
+  OK     chains-legacy: command executable      /home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node
+  OK     chains-legacy: memory                  MemoryHigh 768M / MemoryMax 1G / heap 96 MiB
+  OK     chains-legacy: memory step 1           MemoryHigh 1G / MemoryMax 2G / heap 512 MiB
+  OK     compare: command executable            /usr/bin/cmp
+  OK     compare: memory                        MemoryHigh 64M / MemoryMax 128M / heap None MiB
+  OK     gate: gate                             Gate EXAMPLE; 2 deliverable(s)
+  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-example/20261217T002435Z/root
+preflight: 0 error(s), 0 warning(s)
+example-downstream: supervisor started; heartbeat seen
+watch: mt-campaign status example-downstream
+
+campaign example-downstream  —  COMPLETE  (stopped at Gate EXAMPLE for owner review (terminal success; nothing further is started))  since 2026-12-17T00:25:04.368Z
+  supervisor  mtcex-example-downstream-supervisor: active (pid 1993512), heartbeat 1 s ago
+  watchdog    last pass 7 s ago; linger yes
+  supervision last successful watchdog check 7 s ago
+  identity    manifest bc37965d61a6950d…  tool ad6d5ffc513907ab…  git — 
+  stages
+    gen                  complete    attempts 1  retries 0  mem-step 0  last success      2026-12-17T00:24:41.558Z
+    chains-bounded       complete    attempts 1  retries 0  mem-step 0  last success      2026-12-17T00:24:45.666Z
+    chains-legacy        complete    attempts 2  retries 1  mem-step 1  last success      2026-12-17T00:24:58.026Z
+    compare              complete    attempts 1  retries 0  mem-step 0  last success      2026-12-17T00:25:02.202Z
+    gate                 complete    attempts 0  retries 0  mem-step 0  last —            2026-12-17T00:25:04.305Z
+  last failure 2026-12-17T00:24:49.794Z chains-legacy heap-oom: SIGABRT with "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory"
+  notifications queued 5 sent 0 delivery-errors 0 rate-limited 0 pending 0
+  terminal    Gate EXAMPLE at 2026-12-17T00:25:04.305Z: 2 deliverable(s) verified
+  next        owner review at the gate; start nothing automatically
+
+2026-12-17T00:24:36.085Z  campaign-init                {"git": null, "manifestSha256": "bc37965d61a6950d9efdfd5d1e285eeba3e1aff59db25de98b47b77050adab78", "stages": ["gen", "chains-bounded", "chains-legacy", "compare", "gate"], "toolDigest": "ad6d5ffc513907ab2e117a35d4d05f7538c9bbd0d46e3932ce2b326724daf4aa"}
+2026-12-17T00:24:39.266Z  campaign-started             {"by": "chad", "withoutWatchdog": false}
+2026-12-17T00:24:39.290Z  supervisor-launched          {"invocationId": "9fac8f8690f04f49935081fc6e9a05ce", "reason": "start", "unit": "mtcex-example-downstream-supervisor"}
+2026-12-17T00:24:39.380Z  supervisor-start             {"bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b", "invocationId": "9fac8f8690f04f49935081fc6e9a05ce", "pid": 1993512, "unit": "mtcex-example-downstream-supervisor"}
+2026-12-17T00:24:39.472Z  attempt-start                {"attempt": 1, "invocationId": "9800c892d7ed422fb74b12440e43cfed", "mainPid": "1993530", "memory": {"heapMiB": null, "memoryHigh": "512M", "memoryMax": "1G"}, "resume": false, "runtimeGuard": "stage", "runtimeMaxSec": "600", "stage": "gen", "unit": "mtcex-example-downstream-gen-a1"}
+2026-12-17T00:24:41.543Z  attempt-end                  {"action": "complete", "attempt": 1, "cls": "success", "detail": "exit 0 \u2192 declared class success", "exitCode": 0, "peakMemoryBytes": 88752128, "signal": null, "stage": "gen", "unitResult": "success", "why": null}
+2026-12-17T00:24:41.577Z  stage-complete               {"attempt": 1, "outputs": [], "stage": "gen"}
+2026-12-17T00:24:43.613Z  attempt-start                {"attempt": 1, "invocationId": "d6efca8c597348a1881944073266c0cc", "mainPid": "1993642", "memory": {"heapMiB": 96, "memoryHigh": "768M", "memoryMax": "1G"}, "resume": false, "runtimeGuard": "stage", "runtimeMaxSec": "600", "stage": "chains-bounded", "unit": "mtcex-example-downstream-chains-bounded-a
+2026-12-17T00:24:45.652Z  attempt-end                  {"action": "complete", "attempt": 1, "cls": "success", "detail": "exit 0 \u2192 declared class success", "exitCode": 0, "peakMemoryBytes": 166924288, "signal": null, "stage": "chains-bounded", "unitResult": "success", "why": null}
+2026-12-17T00:24:45.685Z  stage-complete               {"attempt": 1, "outputs": [["/home/chad/.cache/mt-campaign-example/20261217T002435Z/work/out/bounded.json", "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"]], "stage": "chains-bounded"}
+2026-12-17T00:24:47.722Z  attempt-start                {"attempt": 1, "invocationId": "2d39fa5b325147739411e725965292ff", "mainPid": "1993760", "memory": {"heapMiB": 96, "memoryHigh": "768M", "memoryMax": "1G"}, "resume": false, "runtimeGuard": "stage", "runtimeMaxSec": "600", "stage": "chains-legacy", "unit": "mtcex-example-downstream-chains-legacy-a1"
+2026-12-17T00:24:49.766Z  attempt-end                  {"action": "retry-memory", "attempt": 1, "cls": "heap-oom", "detail": "SIGABRT with \"FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\"", "exitCode": null, "peakMemoryBytes": 188186624, "signal": 6, "stage": "chains-legacy", "unitResult": "exit-code", "why": "heap-o
+2026-12-17T00:24:49.813Z  retry-scheduled              {"attempt": 1, "memory": {"heapMiB": 512, "memoryHigh": "1G", "memoryMax": "2G"}, "nextAttemptAt": "2026-12-17T00:24:54.794Z", "stage": "chains-legacy", "why": "heap-oom: bounded memory retry with preapproved step 1 of 1"}
+2026-12-17T00:24:55.919Z  attempt-start                {"attempt": 2, "invocationId": "5a664a53f1bd4102a68d6431162480c0", "mainPid": "1994033", "memory": {"heapMiB": 512, "memoryHigh": "1G", "memoryMax": "2G"}, "resume": false, "runtimeGuard": "stage", "runtimeMaxSec": "600", "stage": "chains-legacy", "unit": "mtcex-example-downstream-chains-legacy-a2"}
+2026-12-17T00:24:58.012Z  attempt-end                  {"action": "complete", "attempt": 2, "cls": "success", "detail": "exit 0 \u2192 declared class success", "exitCode": 0, "peakMemoryBytes": 305442816, "signal": null, "stage": "chains-legacy", "unitResult": "success", "why": null}
+2026-12-17T00:24:58.046Z  stage-complete               {"attempt": 2, "outputs": [["/home/chad/.cache/mt-campaign-example/20261217T002435Z/work/out/legacy.json", "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"]], "stage": "chains-legacy"}
+2026-12-17T00:25:00.127Z  attempt-start                {"attempt": 1, "invocationId": "d5cfc7e1d8294e32aba3c6e7db51b3e8", "mainPid": "1994258", "memory": {"heapMiB": null, "memoryHigh": "64M", "memoryMax": "128M"}, "resume": false, "runtimeGuard": "stage", "runtimeMaxSec": "60", "stage": "compare", "unit": "mtcex-example-downstream-compare-a1"}
+2026-12-17T00:25:02.174Z  attempt-end                  {"action": "complete", "attempt": 1, "cls": "success", "detail": "exit 0 \u2192 declared class success", "exitCode": 0, "peakMemoryBytes": 24838144, "signal": null, "stage": "compare", "unitResult": "success", "why": null}
+2026-12-17T00:25:02.241Z  stage-complete               {"attempt": 1, "outputs": [], "stage": "compare"}
+2026-12-17T00:25:04.295Z  budget-closed                {"close": "226ea183ce9bdcb2", "detail": "closed", "spent": {}}
+2026-12-17T00:25:04.382Z  gate-reached                 {"deliverables": [{"bytes": 1997, "path": "/home/chad/.cache/mt-campaign-example/20261217T002435Z/work/out/bounded.json", "sha256": "97ac56110b7155d3767a4741580cee72045935efc84e92b09fdaa1d85bd6154b"}, {"bytes": 1997, "path": "/home/chad/.cache/mt-campaign-example/20261217T002435Z/work/out/legacy.jso
+2026-12-17T00:25:04.392Z  campaign-state               {"reason": "stopped at Gate EXAMPLE for owner review (terminal success; nothing further is started)", "state": "complete"}
+
+removed /home/chad/.cache/mt-campaign-example/20261217T002435Z
+exit 0
+0

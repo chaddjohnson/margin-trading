@@ -1,0 +1,136 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s11-eval-cap",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:06.826Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350)",
+  "stage": "search"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "search": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 149604,
+      "lastCpu": 1797464525.6821368,
+      "lastLog": 1797464525.4834466,
+      "lastProgress": 1797464525.6820478,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464524.489
+      },
+      "nonmono": 0,
+      "peakMemory": 38588416,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/e.json",
+      "--reserve",
+      "requestedEvaluations=100"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s11-eval-cap-search-a1.service",
+     "endedAt": "2026-12-16T23:42:06.762Z",
+     "exit": {
+      "childPid": 1900354,
+      "cpuUsageUsec": 159297,
+      "exitCode": 3,
+      "invocationId": "463a079d5c5741e8b229ea464b9b7aed",
+      "launchId": "bb9419982757139c",
+      "memoryPeakBytes": 38588416,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:05.859Z"
+     },
+     "heapMiB": null,
+     "invocationId": "463a079d5c5741e8b229ea464b9b7aed",
+     "lastProgressAt": "2026-12-16T23:42:06.742Z",
+     "launchAt": "2026-12-16T23:42:04.489Z",
+     "launchId": "bb9419982757139c",
+     "mainPid": "1900288",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350",
+      "peakMemoryBytes": 38588416,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:04.489Z",
+     "state": "ended",
+     "unit": "mtcacc-s11-eval-cap-search-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:03.991Z",
+ "state": "blocked",
+ "stateAt": "2026-12-16T23:42:06.902Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget; ledger: requestedEvaluations committed 300 of cap 350; worker: budget refused before job 3: hard cap requestedEvaluations: committed 300 + 100 > cap 350)",
+ "supervisor": {
+  "invocationId": "17aa68d48537411fae4c7ec6d406e12c",
+  "pid": 1900144,
+  "startedAt": "2026-12-16T23:42:04.359Z",
+  "unit": "mtcacc-s11-eval-cap-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:04.313Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "17aa68d48537411fae4c7ec6d406e12c",
+  "reason": "start",
+  "unit": "mtcacc-s11-eval-cap-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:06.902Z",
+ "withoutWatchdog": false
+}

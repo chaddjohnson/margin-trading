@@ -1,0 +1,235 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s07-identical",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:23.251Z",
+  "class": "stall",
+  "detail": "stall: 2 identical failures without progress between them — no predefined safe action resolves it (early escalation)",
+  "stage": "hang"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "hang": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 141759,
+      "lastCpu": 1797464525.432995,
+      "lastLog": 1797464524.7548044,
+      "lastProgress": 1797464525.4328654,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464524.171
+      },
+      "nonmono": 0,
+      "peakMemory": 35278848,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/h.json",
+      "--fail",
+      "*:1:hang"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s07-identical-hang-a1.service",
+     "endedAt": "2026-12-16T23:42:12.645Z",
+     "exit": {
+      "childPid": 1900201,
+      "cpuUsageUsec": 142674,
+      "exitCode": null,
+      "invocationId": "710ba606a6e44dcdb8435fa529508713",
+      "launchId": "7d552d1fdb1ee342",
+      "memoryPeakBytes": 35278848,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:42:11.621Z"
+     },
+     "heapMiB": null,
+     "invocationId": "710ba606a6e44dcdb8435fa529508713",
+     "lastProgressAt": "2026-12-16T23:42:05.433Z",
+     "launchAt": "2026-12-16T23:42:04.171Z",
+     "launchId": "7d552d1fdb1ee342",
+     "mainPid": "1900136",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "stall",
+      "code": null,
+      "detail": "no progress, log growth or CPU during the stage stall window: stopped by the supervisor",
+      "peakMemoryBytes": 35278848,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:04.171Z",
+     "state": "ended",
+     "stopReason": "stall",
+     "stopRequestedAt": "2026-12-16T23:42:11.589Z",
+     "unit": "mtcacc-s07-identical-hang-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 102211,
+      "lastCpu": 1797464535.933884,
+      "lastLog": 1797464535.2891688,
+      "lastProgress": 1797464535.9337833,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464534.824
+      },
+      "nonmono": 0,
+      "peakMemory": 35790848,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/h.json",
+      "--fail",
+      "*:1:hang"
+     ],
+     "attempt": 2,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s07-identical-hang-a2.service",
+     "endedAt": "2026-12-16T23:42:23.186Z",
+     "exit": {
+      "childPid": 1902415,
+      "cpuUsageUsec": 103033,
+      "exitCode": null,
+      "invocationId": "eb150fac6cd94aaaa2741b95a4cf7a47",
+      "launchId": "8ac27ab46644484d",
+      "memoryPeakBytes": 35790848,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-16T23:42:22.152Z"
+     },
+     "heapMiB": null,
+     "invocationId": "eb150fac6cd94aaaa2741b95a4cf7a47",
+     "lastProgressAt": "2026-12-16T23:42:15.934Z",
+     "launchAt": "2026-12-16T23:42:14.824Z",
+     "launchId": "8ac27ab46644484d",
+     "mainPid": "1902402",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "stall",
+      "code": null,
+      "detail": "no progress, log growth or CPU during the stage stall window: stopped by the supervisor",
+      "peakMemoryBytes": 35790848,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": 15,
+      "signature": "4ebcb6748381e2bf",
+      "why": "stall: 2 identical failures without progress between them — no predefined safe action resolves it (early escalation)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:14.824Z",
+     "state": "ended",
+     "stopReason": "stall",
+     "stopRequestedAt": "2026-12-16T23:42:22.119Z",
+     "unit": "mtcacc-s07-identical-hang-a2",
+     "unitResult": "exit-code"
+    }
+   ],
+   "nextAttemptAt": "2026-12-16T23:42:14.713Z",
+   "reason": "stall: stall: 2 identical failures without progress between them — no predefined safe action resolves it (early escalation)",
+   "retriesUsed": 1,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:03.842Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:23.329Z",
+ "stateReason": "stall: stall: 2 identical failures without progress between them — no predefined safe action resolves it (early escalation)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:23.154Z"
+ },
+ "supervisor": {
+  "invocationId": "918eec945b3b44ff988b35cd9703e4ba",
+  "pid": 1899963,
+  "startedAt": "2026-12-16T23:42:04.036Z",
+  "unit": "mtcacc-s07-identical-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:03.948Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "918eec945b3b44ff988b35cd9703e4ba",
+  "reason": "start",
+  "unit": "mtcacc-s07-identical-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:23.329Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,127 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s05-no-step",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:22.925Z",
+  "class": "heap-oom",
+  "detail": "heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+  "stage": "legacy"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "legacy": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 884199,
+      "lastCpu": 1797464541.8445692,
+      "lastLog": 1797464541.3346212,
+      "lastProgress": null,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464540.772
+      },
+      "nonmono": 0,
+      "peakMemory": 185954304,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=96",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/nostep.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-no-step-legacy-a1.service",
+     "endedAt": "2026-12-16T23:42:22.872Z",
+     "exit": {
+      "childPid": 1903182,
+      "cpuUsageUsec": 891877,
+      "exitCode": null,
+      "invocationId": "50a5268e17f846b3908912f7ab7f176f",
+      "launchId": "aa7434db6e9fd81e",
+      "memoryPeakBytes": 185954304,
+      "oomKill": 0,
+      "signal": 6,
+      "t": "2026-12-16T23:42:22.402Z"
+     },
+     "heapMiB": 96,
+     "invocationId": "50a5268e17f846b3908912f7ab7f176f",
+     "launchAt": "2026-12-16T23:42:20.772Z",
+     "launchId": "aa7434db6e9fd81e",
+     "mainPid": "1903180",
+     "memoryHigh": "768M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "heap-oom",
+      "code": null,
+      "detail": "SIGABRT with \"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\"",
+      "peakMemoryBytes": 185954304,
+      "peakVramMiB": 0,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": 6,
+      "signature": "4025248fa52a2133",
+      "why": "heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:20.772Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-no-step-legacy-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "heap-oom: heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:20.585Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:22.999Z",
+ "stateReason": "heap-oom: heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+ "supervisor": {
+  "invocationId": "d435b52084f744f08d539724865d0325",
+  "pid": 1903169,
+  "startedAt": "2026-12-16T23:42:20.697Z",
+  "unit": "mtcacc-s05-no-step-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:20.621Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "d435b52084f744f08d539724865d0325",
+  "reason": "start",
+  "unit": "mtcacc-s05-no-step-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:42:22.999Z",
+ "withoutWatchdog": false
+}

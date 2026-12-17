@@ -1,0 +1,247 @@
+{
+ "bootId": "simulated-boot-s08-reboot-resume",
+ "campaign": "s08-reboot-resume",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:44:48.890Z",
+  "attempt": 1,
+  "class": "worker-lost",
+  "detail": "host restart: the unit did not survive it",
+  "stage": "work"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:45:00.457Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 93404,
+      "lastCpu": 1797464682.2562447,
+      "lastLog": 1797464685.324331,
+      "lastProgress": 1797464685.324331,
+      "milestones": {
+       "count": 3,
+       "lastAt": 1797464685.3243713,
+       "lastDone": 3,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464681.197
+      },
+      "nonmono": 0,
+      "peakMemory": 34988032,
+      "peakVramMiB": 0,
+      "progressOffset": 519
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "12",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s08-reboot-resume.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-reboot-resume-work-a1.service",
+     "endedAt": "2026-12-16T23:44:48.855Z",
+     "exit": null,
+     "heapMiB": null,
+     "invocationId": "1579606706884430b03fa8adc1f9ab1b",
+     "lastProgressAt": "2026-12-16T23:44:48.843Z",
+     "launchAt": "2026-12-16T23:44:41.197Z",
+     "launchId": "c489a7bef6bddf88",
+     "mainPid": "1914769",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "host restart: the unit did not survive it",
+      "peakMemoryBytes": null,
+      "peakVramMiB": null,
+      "progressMark": "4/job-0003",
+      "result": "signal",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 12,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T23:44:41.197Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-reboot-resume-work-a1",
+     "unitResult": "signal"
+    },
+    {
+     "activity": {
+      "cpuMark": 91902,
+      "lastCpu": 1797464692.0551832,
+      "lastLog": 1797464698.1873267,
+      "lastProgress": 1797464698.1873267,
+      "milestones": {
+       "count": 7,
+       "lastAt": 1797464698.187362,
+       "lastDone": 11,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464690.995
+      },
+      "nonmono": 0,
+      "peakMemory": 35045376,
+      "peakVramMiB": 0,
+      "progressOffset": 1214
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "12",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s08-reboot-resume.json"
+     ],
+     "attempt": 2,
+     "bootId": "simulated-boot-s08-reboot-resume",
+     "checkpointDone": 12,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-reboot-resume-work-a2.service",
+     "endedAt": "2026-12-16T23:44:59.241Z",
+     "exit": {
+      "childPid": 1914959,
+      "cpuUsageUsec": 128879,
+      "exitCode": 0,
+      "invocationId": "b08c085d43e243d8bc87c94467f6f408",
+      "launchId": "c2c84cec77832b56",
+      "memoryPeakBytes": 35045376,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:44:59.202Z"
+     },
+     "heapMiB": null,
+     "invocationId": "b08c085d43e243d8bc87c94467f6f408",
+     "lastProgressAt": "2026-12-16T23:44:59.224Z",
+     "launchAt": "2026-12-16T23:44:50.995Z",
+     "launchId": "c2c84cec77832b56",
+     "mainPid": "1914953",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 35045376,
+      "peakVramMiB": 0,
+      "progressMark": "12/job-0011",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0011",
+      "done": 12,
+      "total": 12,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-16T23:44:50.995Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-reboot-resume-work-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:44:59.356Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 1,
+   "state": "complete",
+   "verifiedDone": 12
+  }
+ },
+ "startedAt": "2026-12-16T23:44:41.040Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:45:00.506Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:44:59.126Z"
+ },
+ "supervisor": {
+  "invocationId": "932a457ada2a4339a0431c423428e6cb",
+  "pid": 1914879,
+  "startedAt": "2026-12-16T23:44:48.779Z",
+  "unit": "mtcacc-s08-reboot-resume-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:44:48.706Z",
+  "bootId": "simulated-boot-s08-reboot-resume",
+  "invocationId": "932a457ada2a4339a0431c423428e6cb",
+  "reason": "watchdog: supervisor unit mtcacc-s08-reboot-resume-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 3 s",
+  "unit": "mtcacc-s08-reboot-resume-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:45:00.457Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "b5fc132cb3b9d891",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T23:45:00.506Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-16T23:44:48.674Z",
+   "why": "supervisor unit mtcacc-s08-reboot-resume-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 3 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-16T23:44:48.674Z",
+    "finishedAt": "2026-12-16T23:44:48.722Z",
+    "id": "r1797464688674-d077cf",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s08-reboot-resume-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 3 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-16T23:44:48.674Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

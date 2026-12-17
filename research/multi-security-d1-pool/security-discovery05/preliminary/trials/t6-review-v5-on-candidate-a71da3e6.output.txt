@@ -1,0 +1,294 @@
+FFFFFFFFEFFF..FFFF.F.FFFF
+======================================================================
+ERROR: test_supervisor_yields_instead_of_looping (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_supervisor_yields_instead_of_looping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 159, in test_supervisor_yields_instead_of_looping
+    rc = SUP.Supervisor(st).run()
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaignops/supervisor.py", line 243, in run
+    time.sleep(self.mon['pollSeconds'])
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 156, in sleep
+    raise Looping('the supervisor kept looping over an unresolved critical state')
+test_sd05_review.Looping: the supervisor kept looping over an unresolved critical state
+
+======================================================================
+FAIL: test_disk_admit_refuses_on_an_unreadable_status (test_sd05_review.MinorTests.test_disk_admit_refuses_on_an_unreadable_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 374, in test_disk_admit_refuses_on_an_unreadable_status
+    self.assertEqual(cp.returncode, 77, cp.stdout + cp.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 77 : Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaign.py", line 1218, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaign.py", line 1213, in main
+    rc = args.fn(args)
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaign.py", line 1006, in cmd_helper
+    return disk_admit(args)
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaign.py", line 1029, in disk_admit
+    crit = (read_json(os.path.join(cdir, 'status.json')) or {}).get('critical') or {}
+            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/campaignops/util.py", line 79, in read_json
+    return json.loads(f.read().decode('utf-8'))
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 11 (char 10)
+
+
+======================================================================
+FAIL: test_refreshing_and_maintenance_are_not_gone (test_sd05_review.MinorTests.test_refreshing_and_maintenance_are_not_gone) (state='refreshing')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 364, in test_refreshing_and_maintenance_are_not_gone
+    self.assertTrue(S.is_running({'ActiveState': state}))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_refreshing_and_maintenance_are_not_gone (test_sd05_review.MinorTests.test_refreshing_and_maintenance_are_not_gone) (state='maintenance')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 364, in test_refreshing_and_maintenance_are_not_gone
+    self.assertTrue(S.is_running({'ActiveState': state}))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_escalation_never_overrides_a_published_success (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_escalation_never_overrides_a_published_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 171, in test_escalation_never_overrides_a_published_success
+    self.assertEqual(s['state'], 'complete', s.get('stateReason'))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'failed' != 'complete'
+- failed
++ complete
+ : critical (unresolved): supervision lost (simulated watchdog escalation)
+
+======================================================================
+FAIL: test_gate_escalation_after_ledger_close_publishes_nothing (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_gate_escalation_after_ledger_close_publishes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 96, in test_gate_escalation_after_ledger_close_publishes_nothing
+    assert_failed_critical(self, st)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 63, in assert_failed_critical
+    tc.assertEqual(s['state'], 'failed', s.get('stateReason'))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'complete' != 'failed'
+- complete
++ failed
+ : stopped at Gate T for owner review (terminal success; nothing further is started)
+
+======================================================================
+FAIL: test_gate_escalation_before_ledger_close_closes_nothing (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_gate_escalation_before_ledger_close_closes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 111, in test_gate_escalation_before_ledger_close_closes_nothing
+    assert_failed_critical(self, st)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 63, in assert_failed_critical
+    tc.assertEqual(s['state'], 'failed', s.get('stateReason'))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'complete' != 'failed'
+- complete
++ failed
+ : stopped at Gate T for owner review (terminal success; nothing further is started)
+
+======================================================================
+FAIL: test_launch_after_the_check_never_starts (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_launch_after_the_check_never_starts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 128, in test_launch_after_the_check_never_starts
+    self.assertEqual([c for c in fs.calls if c[0] == 'start'], [], fs.calls)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('start', 'mtc-review-work-a1')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('start', 'mtc-review-work-a1')
+
+- [('start', 'mtc-review-work-a1')]
++ [] : [('show', 'mtc-review-work-a1'), ('start', 'mtc-review-work-a1'), ('show', 'mtc-review-work-a1')]
+
+======================================================================
+FAIL: test_stage_completion_and_retry_wait_never_revert_failed (test_sd05_review.R1EscalationIsNeverOverwrittenTests.test_stage_completion_and_retry_wait_never_revert_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 137, in test_stage_completion_and_retry_wait_never_revert_failed
+    assert_failed_critical(self, st)
+    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 63, in assert_failed_critical
+    tc.assertEqual(s['state'], 'failed', s.get('stateReason'))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'running' != 'failed'
+- running
++ failed
+ : work complete
+
+======================================================================
+FAIL: test_unreadable_current_attempt_still_lists_and_finds_the_orphan (test_sd05_review.R2ReconcileAlwaysListsTests.test_unreadable_current_attempt_still_lists_and_finds_the_orphan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 187, in test_unreadable_current_attempt_still_lists_and_finds_the_orphan
+    self.assertTrue(calls, 'the units were listed')
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: [] is not true : the units were listed
+
+======================================================================
+FAIL: test_later_usage_record_without_amounts (test_sd05_review.R3UsageRecordsTests.test_later_usage_record_without_amounts) (later='{"kind":"usage"}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 235, in test_later_usage_record_without_amounts
+    self.assertAtLeast120(e)
+    ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 215, in assertAtLeast120
+    self.assertGreaterEqual(e['charged'][E], 120, e)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 80 not greater than or equal to 120 : {'actual': None, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '985c5c17dcad53f2', 'job': 'one', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-17T00:06:27.777Z', 'telemetry': 'missing'}
+
+======================================================================
+FAIL: test_later_usage_record_without_amounts (test_sd05_review.R3UsageRecordsTests.test_later_usage_record_without_amounts) (later='{"kind":"usage","amounts":{}}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 235, in test_later_usage_record_without_amounts
+    self.assertAtLeast120(e)
+    ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 215, in assertAtLeast120
+    self.assertGreaterEqual(e['charged'][E], 120, e)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 80 not greater than or equal to 120 : {'actual': None, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': ['requestedEvaluations'], 'id': '4f98b61db6e00039', 'job': 'one', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-17T00:06:27.778Z', 'telemetry': 'missing'}
+
+======================================================================
+FAIL: test_truncated_later_record_after_a_valid_one (test_sd05_review.R3UsageRecordsTests.test_truncated_later_record_after_a_valid_one)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 229, in test_truncated_later_record_after_a_valid_one
+    self.assertEqual(e['telemetry'], 'malformed', e)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'reported' != 'malformed'
+- reported
++ malformed
+ : {'actual': {'requestedEvaluations': 120}, 'charged': {'requestedEvaluations': 120}, 'chargedReservedFor': [], 'id': '421a4d6e07afa86b', 'incidents': ['cap-requestedEvaluations-421a4d6e07afa86b', 'overrun-421a4d6e07afa86b'], 'job': 'one', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-17T00:06:27.787Z', 'telemetry': 'reported'}
+
+======================================================================
+FAIL: test_unterminated_later_record (test_sd05_review.R3UsageRecordsTests.test_unterminated_later_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 224, in test_unterminated_later_record
+    self.assertAtLeast120(e)
+    ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 215, in assertAtLeast120
+    self.assertGreaterEqual(e['charged'][E], 120, e)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 not greater than or equal to 120 : {'actual': {'requestedEvaluations': 0}, 'charged': {'requestedEvaluations': 0}, 'chargedReservedFor': [], 'id': 'e0e46b5ac4f7e10e', 'job': 'one', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-17T00:06:27.788Z', 'telemetry': 'reported'}
+
+======================================================================
+FAIL: test_unterminated_single_record (test_sd05_review.R3UsageRecordsTests.test_unterminated_single_record)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 220, in test_unterminated_single_record
+    self.assertAtLeast120(e)
+    ~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 215, in assertAtLeast120
+    self.assertGreaterEqual(e['charged'][E], 120, e)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 80 not greater than or equal to 120 : {'actual': None, 'charged': {'requestedEvaluations': 80}, 'chargedReservedFor': ['requestedEvaluations'], 'id': 'f98ce9cf040c0203', 'job': 'one', 'kind': 'settle', 'outcome': 'complete', 't': '2026-12-17T00:06:27.790Z', 'telemetry': 'missing'}
+
+======================================================================
+FAIL: test_adopted_worker_is_finalized_while_the_listing_is_unknown (test_sd05_review.R4MonitoringWhileListingUnknownTests.test_adopted_worker_is_finalized_while_the_listing_is_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 262, in test_adopted_worker_is_finalized_while_the_listing_is_unknown
+    self.assertEqual(a.get('state'), 'ended', a)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'running' != 'ended'
+- running
++ ended
+ : {'attempt': 1, 'bootId': 'e3c1c36e-c658-41e7-915e-cdd303a9d25b', 'invocationId': 'gone', 'startedAt': '2026-12-17T00:06:27.791Z', 'state': 'running', 'unit': 'mtc-review-work-a1'}
+
+======================================================================
+FAIL: test_owner_stop_is_honoured_while_the_listing_is_unknown (test_sd05_review.R4MonitoringWhileListingUnknownTests.test_owner_stop_is_honoured_while_the_listing_is_unknown)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 279, in test_owner_stop_is_honoured_while_the_listing_is_unknown
+    self.assertEqual(st.status()['state'], 'stopped')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'running' != 'stopped'
+- running
++ stopped
+
+
+======================================================================
+FAIL: test_stays_unresolved_while_the_listing_fails (test_sd05_review.R5UnknownVisibilityCriticalTests.test_stays_unresolved_while_the_listing_fails)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 299, in test_stays_unresolved_while_the_listing_fails
+    self.assertEqual(crit(st).get('state'), 'unresolved', crit(st))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'resolved' != 'unresolved'
+- resolved
++ unresolved
+? ++
+ : {'invocationId': '9a861e8e4c53426f8a95e17661b09214', 'mainPid': None, 'resolution': 'the unverified unit is no longer running (owner decides what follows)', 'resolvedAt': '2026-12-17T00:06:27.795Z', 'since': '2026-12-17T00:06:27.794Z', 'state': 'resolved', 'unit': 'mtc-review-supervisor', 'why': 'the units of this campaign could not be listed for 601 s (2 failed listings since 2026-12-17T00:06:27.794Z, reconcile; last: unit listing mtc-review-*: exit 1: simulated listing failure): orphan or duplicate work can be neither ruled out nor confirmed'}
+
+======================================================================
+FAIL: test_unknown_unit_keeps_it_unresolved (test_sd05_review.R5UnknownVisibilityCriticalTests.test_unknown_unit_keeps_it_unresolved)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 307, in test_unknown_unit_keeps_it_unresolved
+    self.assertEqual(crit(st).get('state'), 'unresolved', crit(st))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'resolved' != 'unresolved'
+- resolved
++ unresolved
+? ++
+ : {'invocationId': '9a861e8e4c53426f8a95e17661b09214', 'mainPid': None, 'resolution': 'the unverified unit is no longer running (owner decides what follows)', 'resolvedAt': '2026-12-17T00:06:27.796Z', 'since': '2026-12-17T00:06:27.796Z', 'state': 'resolved', 'unit': 'mtc-review-supervisor', 'why': 'the units of this campaign could not be listed for 601 s (2 failed listings since 2026-12-17T00:06:27.796Z, reconcile; last: unit listing mtc-review-*: exit 1: simulated listing failure): orphan or duplicate work can be neither ruled out nor confirmed'}
+
+======================================================================
+FAIL: test_read_failure_inside_the_relaunch (test_sd05_review.R6FailedReadIsNotARelaunchTests.test_read_failure_inside_the_relaunch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 335, in test_read_failure_inside_the_relaunch
+    self.assertEqual((s.get('watchdog') or {}).get('restartAttempts') or [], [], 'not a relaunch attempt')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'at': '2026-12-17T00:06:27.797Z', 'error[367 chars] s'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'at': '2026-12-17T00:06:27.797Z', 'error': 'SystemdError: /usr/bin/systemctl --user show mtc-review-supervisor… exit 1: Failed to get properties: injected (simulated)', 'finishedAt': '2026-12-17T00:06:27.797Z', 'id': 'r1797465987797-5a3cfa', 'state': 'failed', 'why': 'supervisor unit mtc-review-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s'}
+
++ []
+- [{'at': '2026-12-17T00:06:27.797Z',
+-   'error': 'SystemdError: /usr/bin/systemctl --user show '
+-            'mtc-review-supervisor… exit 1: Failed to get properties: injected '
+-            '(simulated)',
+-   'finishedAt': '2026-12-17T00:06:27.797Z',
+-   'id': 'r1797465987797-5a3cfa',
+-   'state': 'failed',
+-   'why': 'supervisor unit mtc-review-supervisor not running '
+-          '(ActiveState=inactive, Result=success) while the campaign is '
+-          'running; heartbeat age None s'}] : not a relaunch attempt
+
+======================================================================
+FAIL: test_streak_and_bounded_notice_without_a_readable_status (test_sd05_review.R7UnreadableStatusTests.test_streak_and_bounded_notice_without_a_readable_status)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/sd05-work/cand-a71da3e6/tools/campaign/tests/test_sd05_review.py", line 352, in test_streak_and_bounded_notice_without_a_readable_status
+    self.assertEqual(rec.get('failures'), 12, rec)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 12 : {'recordError': 'JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 22 (char 21)'}
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.128s
+
+FAILED (failures=20, errors=1)

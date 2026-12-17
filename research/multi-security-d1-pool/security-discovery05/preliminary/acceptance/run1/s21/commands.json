@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T23:42:01.865Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s21",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s21.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/root (snapshot 117500ccdfd2fa15)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.569Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/s21-slow-sink.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s21-slow-sink under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/root\n  manifest sha256 3768b70b11d6ff09c8e65e25cfa119fcf0d06ab464aea1f135e8ebf7732ced04\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: work, gate\nnext: mt-campaign preflight s21-slow-sink  then  mt-campaign start s21-slow-sink\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.820Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s21-slow-sink"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   412.34 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s21/root\npreflight: 0 error(s), 1 warning(s)\ns21-slow-sink: supervisor started; heartbeat seen\nwatch: mt-campaign status s21-slow-sink\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:37.270Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s21",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s21.timer\n",
+  "stderr": ""
+ }
+]

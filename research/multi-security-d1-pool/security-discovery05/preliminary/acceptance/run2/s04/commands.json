@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.227Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s04",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s04.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s04/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.986Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s04/s04-stall-vs-slow.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s04-stall-vs-slow under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s04/root\n  manifest sha256 ab10017bbf9f8cd7ab4c8a0db703c53b5be72c29a8869801811910f299e17137\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s04/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: hang, slow, busy, gate\nnext: mt-campaign preflight s04-stall-vs-slow  then  mt-campaign start s04-stall-vs-slow\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.203Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s04-stall-vs-slow"
+  ],
+  "exit": 0,
+  "stdout": "d6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     hang: command executable               /usr/bin/python3.14\n  OK     hang: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   hang: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     slow: command executable               /usr/bin/python3.14\n  OK     slow: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   slow: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     busy: command executable               /usr/bin/python3.14\n  OK     busy: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   busy: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s04/root\npreflight: 0 error(s), 3 warning(s)\ns04-stall-vs-slow: supervisor started; heartbeat seen\nwatch: mt-campaign status s04-stall-vs-slow\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:16:37.115Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s04",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s04.timer\n",
+  "stderr": ""
+ }
+]

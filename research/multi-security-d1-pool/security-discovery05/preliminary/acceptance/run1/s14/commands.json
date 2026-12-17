@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-16T23:42:01.826Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s14",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s14.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/root (snapshot 117500ccdfd2fa15)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.606Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/s14-pipeline.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s14-pipeline under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/root\n  manifest sha256 b0f9421c61fc61ff44cc13c63a0f4e3bbd3fc9acf37dc0bb3aded04e4220a742\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: gpu-like, replay, synth, analysis, export, ranking, report, integrity, archive, commit, push, gate\nnext: mt-campaign preflight s14-pipeline  then  mt-campaign start s14-pipeline\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.908Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s14-pipeline"
+  ],
+  "exit": 0,
+  "stdout": "/usr/bin/bash\n  OK     integrity: memory                      MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   integrity: hard duration               no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     archive: command executable            /usr/bin/bash\n  OK     archive: memory                        MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   archive: hard duration                 no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     commit: command executable             /usr/bin/bash\n  OK     commit: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   commit: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     push: command executable               /usr/bin/python3.14\n  OK     push: verify executable                /usr/bin/python3.14\n  OK     push: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   push: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 3 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s14/root\npreflight: 0 error(s), 10 warning(s)\ns14-pipeline: supervisor started; heartbeat seen\nwatch: mt-campaign status s14-pipeline\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:33.431Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s14",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s14.timer\n",
+  "stderr": ""
+ }
+]

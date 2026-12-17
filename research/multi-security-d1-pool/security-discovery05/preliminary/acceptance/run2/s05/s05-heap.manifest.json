@@ -1,0 +1,151 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s05-heap",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s05/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "gen",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "gen",
+    "--dir",
+    "files",
+    "--files",
+    "36",
+    "--records",
+    "40000",
+    "--seed",
+    "7"
+   ],
+   "resources": {
+    "memoryHigh": "512M",
+    "memoryMax": "1G"
+   },
+   "verify": {
+    "command": [
+     "/usr/bin/test",
+     "-s",
+     "files/s011-f2.json.gz"
+    ]
+   }
+  },
+  {
+   "id": "bounded",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "bounded",
+    "--cache",
+    "4",
+    "--out",
+    "out/bounded.json",
+    "--metrics",
+    "out/bounded.metrics.json"
+   ],
+   "resources": {
+    "memoryHigh": "768M",
+    "memoryMax": "1G",
+    "heapMiB": 96
+   },
+   "outputs": [
+    {
+     "path": "out/bounded.json"
+    }
+   ]
+  },
+  {
+   "id": "legacy",
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "cache-all",
+    "--out",
+    "out/legacy.json",
+    "--metrics",
+    "out/legacy.metrics.json"
+   ],
+   "resources": {
+    "memoryHigh": "768M",
+    "memoryMax": "1G",
+    "heapMiB": 96
+   },
+   "memoryRetry": [
+    {
+     "heapMiB": 512,
+     "memoryHigh": "1G",
+     "memoryMax": "2G"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/legacy.json"
+    }
+   ]
+  },
+  {
+   "id": "compare",
+   "command": [
+    "/usr/bin/cmp",
+    "out/bounded.json",
+    "out/legacy.json"
+   ],
+   "exitCodes": {
+    "1": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "64M",
+    "memoryMax": "128M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ]
+}

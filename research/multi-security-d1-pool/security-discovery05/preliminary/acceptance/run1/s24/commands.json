@@ -1,0 +1,131 @@
+[
+ {
+  "t": "2026-12-16T23:42:01.853Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s24",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s24.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root (snapshot 117500ccdfd2fa15)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.549Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/s24-handoff.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s24-handoff under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root\n  manifest sha256 54fdcba9a8844ee451d2018cec99923e755246f72d11894744eb8988ae19b3b5\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: a, zip, gate\nnext: mt-campaign preflight s24-handoff  then  mt-campaign start s24-handoff\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:03.822Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/s24-bad-manifest.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s24-bad-manifest under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root\n  manifest sha256 56d57baa0930c7902bb93eb35fd0a98d2d3e559a572d505f0b617c6778527e60\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root/.tools/117500ccdfd2fa15 (117500ccdfd2fa15)\n  stages: a, zip, gate\nnext: mt-campaign preflight s24-bad-manifest  then  mt-campaign start s24-bad-manifest\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:04.070Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s24-bad-manifest"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   412.33 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     zip: command executable                /usr/bin/python3.14\n  OK     zip: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   zip: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 1 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root\npreflight: 0 error(s), 2 warning(s)\ns24-bad-manifest: supervisor started; heartbeat seen\nwatch: mt-campaign status s24-bad-manifest\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:04.953Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s24-handoff"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root/.tools/117500ccdfd2fa15\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   412.30 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     zip: command executable                /usr/bin/python3.14\n  OK     zip: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   zip: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 1 deliverable(s)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/root\npreflight: 0 error(s), 2 warning(s)\ns24-handoff: supervisor started; heartbeat seen\nwatch: mt-campaign status s24-handoff\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:11.135Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "status",
+   "s24-handoff"
+  ],
+  "exit": 0,
+  "stdout": "s24-handoff: handoff ready, not yet attached in the conversation: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip (679 B, final, sha256 f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:11.212Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "mark-delivered",
+   "s24-handoff",
+   "--sha256",
+   "0000000000000000000000000000000000000000000000000000000000000000",
+   "--note",
+   "x"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: handoff mark-delivered refused: the attached file's sha256 0000000000000000000000000000000000000000000000000000000000000000 must equal the registered f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af and the file on disk (f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af): record only the verified bytes\n"
+ },
+ {
+  "t": "2026-12-16T23:42:11.296Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "mark-delivered",
+   "s24-handoff",
+   "--sha256",
+   "f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af",
+   "--note",
+   "acceptance: attached in the conversation (simulated)"
+  ],
+  "exit": 0,
+  "stdout": "s24-handoff: handoff attached in the conversation at 2026-12-16T23:42:11.368Z: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip (679 B, sha256 f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:11.396Z",
+  "argv": [
+   "campaign.py",
+   "handoff",
+   "status",
+   "s24-handoff"
+  ],
+  "exit": 0,
+  "stdout": "s24-handoff: handoff attached in the conversation at 2026-12-16T23:42:11.368Z: /home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s24/work/out/handoff.zip (679 B, sha256 f34becbc111f81ff3b4dda5b0c3df59e95d5dc257141699eefbed611edb849af)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-16T23:42:11.488Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s24",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s24.timer\n",
+  "stderr": ""
+ }
+]

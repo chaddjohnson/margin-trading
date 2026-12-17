@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-17T00:15:30.227Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s02",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s02.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/root (snapshot ad6d5ffc513907ab)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:31.877Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/s02-controller-killed.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s02-controller-killed under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/root\n  manifest sha256 a0bc262d57b11663e5ea0c5e5ab1b706fa493f45d50e247bffedf7d58310376a\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/root/.tools/ad6d5ffc513907ab (ad6d5ffc513907ab)\n  stages: work, gate\nnext: mt-campaign preflight s02-controller-killed  then  mt-campaign start s02-controller-killed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:32.086Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s02-controller-killed"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/root/.tools/ad6d5ffc513907ab\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   440.87 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s02/root\npreflight: 0 error(s), 1 warning(s)\ns02-controller-killed: supervisor started; heartbeat seen\nwatch: mt-campaign status s02-controller-killed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-17T00:15:52.953Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s02",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s02.timer\n",
+  "stderr": ""
+ }
+]

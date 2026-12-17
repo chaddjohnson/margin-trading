@@ -1,4 +1,57 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): Gate OPS01A RESOLVED (2026-12-16); OPS01B integrated (reusable result on `main`; deployment and delivery recorded on its task branch; Gate OPS01B open); SD05 next — NOT STARTED. Gate OPS01 RESOLVED (2026-12-16). Gate D3 RESOLVED (2026-12-15). SD04 AM4 CONTINUATION — COMPLETE (2026-12-14; stopped at Gate D3 for owner review; resumed under owner decision S6-1 = D1); SD04 O1 continuation STOP (AM3) and original STOP records, SD03 continuation COMPLETE
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD05 IN PROGRESS (brief MSD1-SD05, 2026-12-17: preliminary F1–F3 correction, then the 60-composition freeze; stop at Gate SD05) — INCOMPLETE. Earlier: Gate OPS01B open → resolved by the SD05 brief; Gate OPS01A RESOLVED (2026-12-16); SD04 AM4 COMPLETE (2026-12-14)
+
+## Top screen (SD05) — INCOMPLETE; preliminary PASS, SD05 freeze in progress
+
+- **Updated:** 2026-12-17T00:25:25Z (clock, UTC). **Stage:** SD05 S1 — protocol 1.0.0 + RULES.json frozen (`security-discovery05/freeze/protocol-freeze.json`); selection code next. **Preliminary phase PASS** (`security-discovery05/preliminary/RESULTS.md`). Nothing of ours is running.
+- **Brief:** `security-discovery05/brief/BRIEF.md` sha256 `cf3d7ed889bbea2a1b62ff2958a8cfe81335235a50b3535db2ab227a0077d874`
+  (owner authorization 17 Dec 2026; read in full through the end marker). It resolves Gate OPS01B (OPS01B accepted
+  conditionally), authorizes F1–F3 + tests + focused `main` integration + safe watchdog deployment + research-branch
+  integration, then SD05 through a directly downloadable handoff, **auto-proceed** if the preliminary checks pass.
+  Stop at **Gate SD05**; never begin A05A.
+- **Observed state at start** (23:21Z 2026-12-16): no campaigns; watchdog timer enabled+active, installed snapshot
+  `e566dae3817bd59c` (OPS01A `efc24c8304ad1f1d` and OPS01 `2ea226df9112d422` kept); free disk 218 GiB on `/`;
+  `origin/main` = `b0129ece` (local `main` ref stale at `f6500133`, an ancestor; not touched); study branch
+  `8ec0c924` = remote; OPS01B task branch `68667295` (= `9e04a653` + one later re-send record; preserved);
+  separate storage maintenance worktree `~/.local/share/margin-trading-worktrees/storage-maint-02` (branch
+  `engineering/storage-maintenance-02` at `b0129ece`, uncommitted `docs/storage-cleanup/2026-12-16/` and
+  `tools/storage/storage_maintenance.py`; no process running) — **not ours, never touched**.
+- **P1 baseline (done):** OPS01B ZIP exported read-only from blob `affdb70e` → 2,983,826 B, sha256 `f6e60432…` ✓;
+  fresh extraction: CRC ok, 2,608/2,608 MANIFEST rows ok, SHA256SUMS ok, tool digest `e566dae3…` ✓.
+  Appendix A extracted from the brief: `ops01b_observations.py` sha256 `149bf643…` ✓; run against the snapshot
+  (`python3 -IB … <snapshot>/tools/campaign`) exit 0; output byte-identical to Appendix B (`8f3bf090…`).
+  Evidence `security-discovery05/preliminary/baseline/`. Scratch (outside Git):
+  `~/.local/share/margin-trading-worktrees/sd05-work/` (remove at the end).
+- **P2 (done so far):** frozen regression tests `security-discovery05/preliminary/tests-frozen/` v1 `78be2350…`, v2
+  `260a37e2…` (test-only fixes: queued-notification counting, tmpfs disk-reserve patch for two launch tests), v3
+  `620b7e72…` (synthetic identity gains `toolDigest`/`git`; no assertion weakened). Baseline `e566dae3` with v3:
+  7 ok, 32 F, 6 E (`trials/t4…` `dcaf2429…`); candidate 1 with v3: 31/31 OK (`trials/t3…` `fcbfd97d…`); full unit
+  suite on candidate: 146/146 OK (`acceptance/unit-suite-candidate1.output.txt` `f692abdd…`).
+  Patch worktree `~/.local/share/margin-trading-worktrees/sd05-f1f3` branch `engineering/campaign-operations-sd05-f1f3`
+  (from `b0129ece`, uncommitted: systemd.py, supervisor.py, watchdog.py, campaign.py, attempt.py, new
+  tests/test_sd05_f1f3.py).
+- **Other workload observed** 2026-12-16T23:38:15Z: campaign `sm02-cleanup` RUNNING (storage maintenance 02, another session's,
+  worktree `storage-maint-02`, prefix `mtcsm`). Never touched. Watchdog deployment waits until no campaign is active.
+- **P3 (so far, 2026-12-16T23:48:09Z):** engineering branch `engineering/campaign-operations-sd05-f1f3` commits `0ab215ad` (F1–F3,
+  policy 2.1.1, s29/s30, fault points `watchdog-check`/`list-units`, in-process admission refusal in `budget.py`) and
+  `a71da3e6` (OPS01B version assertion → 2.1.1); tool digest at `0ab215ad` = `117500ccdfd2fa15…`. Not pushed yet.
+  Evidence `security-discovery05/preliminary/`: acceptance run1 (candidate ≈ `0ab215ad`; README edited mid-run) 31/31
+  PASS, 199 checks (183 + 16), no units left; unit suite 146/146 at `a71da3e6`; example campaign complete, 0 `mtcex`
+  units; an informal Appendix A run on the candidate (guard-disabled copy): all F1–F3
+  observations corrected — NOT evidence: that copy disabled the digest guard, which BRIEF §3.1 forbids as evidence; it was
+  moved out of the evidence tree to the scratch dir `sd05-work/discarded/` and is disclosed only (the frozen repository
+  tests are the evidence); compat probe (trial1): OPS01 39 raw manifests 35/4 (1.0.0 manifests, expected), OPS01A 80 →
+  79 accepted + 1 oversized, OPS01B 99 → 97/2, ledgers 6 / 28 / 69 (incl. p1; 46 closed), 0 differences 2.1.0 vs 2.1.1;
+  GPU compat digest `21bd4272…` unchanged; policy test 11/11 (needed linked `node_modules` + copied generated
+  four-family sources in the worktree); pinned files identical to `origin/main`; static check: only the 2 known
+  findings in frozen `test_ops01b.py`.
+- **Independent review (2026-12-16T23:57:17Z):** read-only subagent review of `0ab215ad` returned 3 material + 4 smaller findings (R1 gate/launch/stage writes can overwrite a watchdog critical; R2 startup `reconcile()` returns before `reconcile_units()` when the current attempt read fails; R3 `read_usage` drops an unterminated final record and ignores later usage records without `amounts`; R4 `reconcile_pending` skips monitoring of an adopted worker; R5 an enumeration critical resolves once the supervisor exits, though listings still fail; R6 a failed read inside a relaunch counts as a relaunch attempt; R7 unreadable status/manifest gives only `recordError`; minor: disk-admit vs unreadable status, `refreshing`/`maintenance` states, prefix collision `x`/`x-y` pre-existing). Probes preserved in `security-discovery05/preliminary/review/`. Disposition: fix with new frozen regression tests (v4), then rerun every check.
+- **Review fixes (2026-12-17T00:10:10Z):** regression tests `tests/test_sd05_review.py` frozen before the corrections: v4 `8fd9554b…` (21 of 23 tests fail on `a71da3e6`, `trials/t5…` `e32cdd51…`), v5 `05430451…` (test-only: the R4 fixture gains `startedAt`; v5 on an export of `a71da3e6`: 20 F + 1 E, `trials/t6…`), v6 `90d89d5d…` (two unused imports removed). Corrections committed `8bc06fc3` (R1–R7 + minor, policy §15.8 "Review", acceptance s30d, fault point `list-units` where=critical) and `11bfd5f3` (import cleanup); tool digest `ad6d5ffc513907ab2e117a35d4d05f7538c9bbd0d46e3932ce2b326724daf4aa`. Unit suite 169/169; compat probe final 0 differences (`checks/compat-probe.final-8bc06fc3.output.txt`); GPU compat digest `21bd4272…` unchanged; policy test 11/11; pinned files unchanged (`checks/pinned-files-final.txt`); static check only the 2 known frozen findings. Acceptance run2 WAITING: another session (storage-maint-02) is running `--only s10` acceptance reruns with the same `mtcacc` prefix and campaign id `s10-pause` — a concurrent full run would collide; never touched.
+- **Preliminary PASS (2026-12-17T00:25:25Z):** acceptance run2 on `11bfd5f3` 31/31, 200 checks, no unit left (`acceptance/run2/`); unit suite 169/169; example campaign complete on the final tree; compat probe 0 differences; policy 11/11; engineering branch pushed (`11bfd5f3`); `main` integration `aad74708` (single-parent, tree = `11bfd5f3`, pushed, ls-remote equal); research-branch merge `f2dcc438` (checks identical before/after: seals 1,673/0/0, SD04 5,616, study 1,253, AM4 53/66 with the 13 known lines incl. `stop_check.py`, code digest `c7cb2a5c…`, compat `21bd4272…`; `preliminary/integration/`); watchdog deployed 00:21:39Z: snapshot `ad6d5ffc513907ab`, service diff = ExecStart path only, one enabled active timer, passes #1824–#1826 at 60–61 s, no campaign error (`preliminary/deployment/`). Rollback: `docs/engineering/campaign-operations-sd05-f1f3/ROLLBACK.md`.
+- **SD05 S1 (protocol freeze):** `security-discovery05/PROTOCOL.md` 1.0.0 sha256 `da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c`, `RULES.json` 1.0.0 `c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270`, frozen 2026-12-17T00:22:16Z at head `f2dcc438` (before any addition is computed; selection code not yet written); `STANDARD_ADOPTION.json` (5.0.0, diagnostic, non-official-cpu, budget 0/0, DP1 §2.1 re-40-25-25, AD1–AD3); preflight PASS (`freeze/preflight.output.txt`). Pinned SD04 inputs verified against SD04 CHECKSUMS (9 files).
+- **Next:** commit the preliminary evidence and the freeze → selection code `tools/multi-security-d1-pool/sd05/` (select, risk, independent verifier, tables, package) + synthetic-fixture tests → scratch dry run → reports → rehearsal campaign on synthetic fixtures (prefix distinct from production) → the real campaign `msd1-sd05` through Gate SD05 → attach the ZIP, `handoff mark-delivered`.
+- **Guards:** do not relaunch the SD04 controller or rerun any SD04 stage; no market data, no GPU, no evaluation; never
+  touch the storage-maintenance worktree; never reset/switch the owner's checkout.
+
 
 ## Top screen (after OPS01B) — nothing running; SD05 not started
 

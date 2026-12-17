@@ -1,0 +1,170 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s29b-lost-worker",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "critical": {
+  "invocationId": "f7284a598198481bbfe92fd402aeab5f",
+  "mainPid": null,
+  "resolution": "the unverified unit is no longer running (owner decides what follows)",
+  "resolvedAt": "2026-12-16T23:42:53.449Z",
+  "since": "2026-12-16T23:42:33.531Z",
+  "state": "resolved",
+  "unit": "mtcacc-s29b-lost-worker-supervisor",
+  "why": "the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out"
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-16T23:42:33.531Z",
+  "class": "critical",
+  "detail": "the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out",
+  "stage": null
+ },
+ "safeStop": {
+  "attempt": 1,
+  "doneAt": "2026-12-16T23:43:03.380Z",
+  "graceUntil": "2026-12-16T23:47:58.366Z",
+  "invocationId": "9347242c270b47fe82a323f11f1eead6",
+  "method": "safe-point",
+  "phase": "done",
+  "requestedAt": "2026-12-16T23:42:58.453Z",
+  "stage": "work",
+  "unit": "mtcacc-s29b-lost-worker-work-a1",
+  "why": "the campaign is failed (critical (unresolved): the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out) and no supervisor runs, but attempt 1 of work has not ended"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 96519,
+      "lastCpu": 1797464526.6987207,
+      "lastLog": 1797464551.5703235,
+      "lastProgress": 1797464551.5703235,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464525.596
+      },
+      "nonmono": 0,
+      "peakMemory": 35467264,
+      "peakVramMiB": 0,
+      "progressOffset": 4381
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "120",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/s29b-lost-worker.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 26,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s29b-lost-worker-work-a1.service",
+     "endedAt": "2026-12-16T23:43:03.380Z",
+     "exit": {
+      "childPid": 1900612,
+      "cpuUsageUsec": 309443,
+      "exitCode": 76,
+      "invocationId": "9347242c270b47fe82a323f11f1eead6",
+      "launchId": "3f59771fd9e2c742",
+      "memoryPeakBytes": 35852288,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:59.323Z"
+     },
+     "heapMiB": null,
+     "invocationId": "9347242c270b47fe82a323f11f1eead6",
+     "lastProgressAt": "2026-12-16T23:42:32.624Z",
+     "launchAt": "2026-12-16T23:42:05.596Z",
+     "launchId": "3f59771fd9e2c742",
+     "mainPid": "1900599",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "safe-stopped",
+      "code": 76,
+      "detail": "an unsupervised worker was brought to a safe stop after its supervisor could not be restarted",
+      "result": "exit-code",
+      "safeStop": "safe-point",
+      "signal": null,
+      "signature": "a18e0930f10866ac",
+      "why": "stopped at a safe point: the campaign is failed (critical (unresolved): the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out) and no supervisor runs, but attempt 1 of work has not ended"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0025",
+      "done": 26,
+      "total": 120,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:05.596Z",
+     "state": "ended",
+     "stopReason": "safe-stop",
+     "stopRequestedAt": "2026-12-16T23:42:58.453Z",
+     "unit": "mtcacc-s29b-lost-worker-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "safe-stopped: stopped at a safe point: the campaign is failed (critical (unresolved): the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out) and no supervisor runs, but attempt 1 of work has not ended",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:05.376Z",
+ "state": "failed",
+ "stateAt": "2026-12-16T23:42:33.531Z",
+ "stateReason": "critical (unresolved): the watchdog could not check campaign s29b-lost-worker for 20 s (5 consecutive failed checks since 2026-12-16T23:42:13.303Z; last: SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:53.347Z",
+  "previous": {
+   "escalatedAt": "2026-12-16T23:42:33.331Z",
+   "failingSince": "2026-12-16T23:42:13.303Z",
+   "failures": 8,
+   "lastError": "SystemdError: systemctl --user show mtcacc-s29b-lost-worker-supervisor: injected failure (test-only): the user manager did not answer",
+   "lastFailureAt": "2026-12-16T23:42:48.344Z",
+   "recoveredAt": "2026-12-16T23:42:53.347Z"
+  }
+ },
+ "supervisor": {
+  "invocationId": "f7284a598198481bbfe92fd402aeab5f",
+  "pid": 1900563,
+  "startedAt": "2026-12-16T23:42:05.505Z",
+  "unit": "mtcacc-s29b-lost-worker-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:05.431Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "f7284a598198481bbfe92fd402aeab5f",
+  "reason": "start",
+  "unit": "mtcacc-s29b-lost-worker-supervisor"
+ },
+ "updatedAt": "2026-12-16T23:43:03.380Z",
+ "withoutWatchdog": false
+}

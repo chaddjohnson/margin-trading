@@ -1,0 +1,296 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {},
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "s05-heap",
+ "env": {},
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "launchGraceSeconds": 60,
+  "launchQueryFailSeconds": 600,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s05/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "gen",
+    "--dir",
+    "files",
+    "--files",
+    "36",
+    "--records",
+    "40000",
+    "--seed",
+    "7"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "gen",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "512M",
+    "memoryMax": "1G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": {
+    "command": [
+     "/usr/bin/test",
+     "-s",
+     "files/s011-f2.json.gz"
+    ]
+   }
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "bounded",
+    "--cache",
+    "4",
+    "--out",
+    "out/bounded.json",
+    "--metrics",
+    "out/bounded.metrics.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "bounded",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "out/bounded.json"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": 96,
+    "memoryHigh": "768M",
+    "memoryMax": "1G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--no-maglev",
+    "--max-old-space-size=${MT_HEAP_MIB}",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/downstream.mjs",
+    "chains",
+    "--dir",
+    "files",
+    "--mode",
+    "cache-all",
+    "--out",
+    "out/legacy.json",
+    "--metrics",
+    "out/legacy.metrics.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "legacy",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [
+    {
+     "heapMiB": 512,
+     "memoryHigh": "1G",
+     "memoryMax": "2G"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "out/legacy.json"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": 96,
+    "memoryHigh": "768M",
+    "memoryMax": "1G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/cmp",
+    "out/bounded.json",
+    "out/legacy.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "1": "integrity"
+   },
+   "id": "compare",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "64M",
+    "memoryMax": "128M"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate ACCEPTANCE",
+   "handoff": null,
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261216T234201Z/s05/work"
+}

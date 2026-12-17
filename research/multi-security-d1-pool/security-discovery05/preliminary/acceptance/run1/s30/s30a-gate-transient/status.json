@@ -1,0 +1,178 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s30a-gate-transient",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "enumeration": {
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:10.221Z",
+  "previous": {
+   "failingSince": "2026-12-16T23:42:08.122Z",
+   "failures": 2,
+   "lastError": "systemctl --user list-units mtcacc-s30a-gate-transient-*: injected failure (test-only)",
+   "where": "gate"
+  }
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-16T23:42:10.285Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 129002,
+      "lastCpu": 1797464525.9022822,
+      "lastLog": 1797464525.532447,
+      "lastProgress": 1797464525.9021685,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797464524.793
+      },
+      "nonmono": 0,
+      "peakMemory": 39366656,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s30a-gate-transient.json",
+      "--reserve",
+      "requestedEvaluations=10"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s30a-gate-transient-work-a1.service",
+     "endedAt": "2026-12-16T23:42:06.980Z",
+     "exit": {
+      "childPid": 1900405,
+      "cpuUsageUsec": 150004,
+      "exitCode": 0,
+      "invocationId": "b032e0bb5be144ae9435338b0468aa49",
+      "launchId": "6291d64049271b5c",
+      "memoryPeakBytes": 39366656,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-16T23:42:06.696Z"
+     },
+     "heapMiB": null,
+     "invocationId": "b032e0bb5be144ae9435338b0468aa49",
+     "lastProgressAt": "2026-12-16T23:42:06.964Z",
+     "launchAt": "2026-12-16T23:42:04.793Z",
+     "launchId": "6291d64049271b5c",
+     "mainPid": "1900382",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 39366656,
+      "peakVramMiB": 0,
+      "progressMark": "3/job-0002",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0002",
+      "done": 3,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-16T23:42:04.793Z",
+     "state": "ended",
+     "unit": "mtcacc-s30a-gate-transient-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-16T23:42:07.048Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-16T23:42:04.485Z",
+ "state": "complete",
+ "stateAt": "2026-12-16T23:42:10.376Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 20,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-16T23:42:08.395Z"
+ },
+ "supervisor": {
+  "invocationId": "399e215e98924631bdbeaaa6d4323b8c",
+  "pid": 1900293,
+  "startedAt": "2026-12-16T23:42:04.692Z",
+  "unit": "mtcacc-s30a-gate-transient-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-16T23:42:04.608Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "399e215e98924631bdbeaaa6d4323b8c",
+  "reason": "start",
+  "unit": "mtcacc-s30a-gate-transient-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-16T23:42:10.285Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 100000
+   },
+   "committed": {
+    "requestedEvaluations": 30
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 99970
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 30
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "f5aa388a330fb1b2",
+  "state": "complete"
+ },
+ "updatedAt": "2026-12-16T23:42:10.376Z",
+ "withoutWatchdog": false
+}

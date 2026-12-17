@@ -1,0 +1,128 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s13-forecast-impossible",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "gpu-like",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/sd05-f1f3/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "3",
+    "--job-seconds",
+    "2",
+    "--output",
+    "out/s13-forecast-impossible.json",
+    "--samples",
+    "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/samples.json",
+    "--remaining",
+    "/home/chad/.cache/mt-campaign-acceptance/20261217T001530Z/s13/remaining.json"
+   ],
+   "exitCodes": {
+    "76": "protocol-stop"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "budget": {
+  "caps": {
+   "gpuJobSeconds": 144000
+  }
+ },
+ "forecast": {
+  "model": {
+   "secondsPerUnit": {
+    "nominal D19": 0.0009945000000000002,
+    "p1 D19": 0.001771484375,
+    "p2 D19": 0.004055979643765904,
+    "nominal D21": 0.0013713333333333333,
+    "p1 D21": 0.0009622784262862085,
+    "p2 D21": 0.00594147582697201,
+    "nominal D23": 0.0012944,
+    "p1 D23": 0.0012215737137916125,
+    "p2 D23": 0.006582697201017812,
+    "nominal D24": 0.0016776079136690647,
+    "p1 D24": 0.002548828125,
+    "p2 D24": 0.007409669211195929,
+    "slice-detail D19": 0,
+    "slice-diagnostics D19": 0,
+    "slice-detail D21": 2.029,
+    "slice-diagnostics D21": 2.399,
+    "slice-detail D23": 2.573,
+    "slice-diagnostics D23": 2.944,
+    "slice-detail D24": 1.917,
+    "slice-diagnostics D24": 2.583
+   },
+   "jobOverheadSeconds": {
+    "D19": 6.890000000000001,
+    "D21": 10.718,
+    "D23": 14.975000000000001,
+    "D24": 16.761999999999997
+   },
+   "processLoadSeconds": {
+    "D19": 10.1937,
+    "D21": 16.192,
+    "D23": 21.8119,
+    "D24": 24.6213
+   },
+   "firstJobSurplusSeconds": {
+    "D19": 0.3030000000000008,
+    "D21": 0.4049999999999976,
+    "D23": 0.30999999999999694,
+    "D24": 0.14300000000000068
+   }
+  },
+  "policy": {
+   "floor": {
+    "evaluation": 1.25,
+    "overhead": 1.25
+   },
+   "allowance": 0.01
+  },
+  "planBoundSeconds": 190800,
+  "budgetKey": "gpuJobSeconds",
+  "binding": false
+ }
+}
