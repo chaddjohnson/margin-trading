@@ -58,7 +58,8 @@ from campaignops import systemd as S  # noqa: E402
 from campaignops import watchdog as W  # noqa: E402
 from campaignops.store import ACTIVE, Store, campaigns, default_root  # noqa: E402
 from campaignops.util import (GiB, age, append_jsonl, atomic_write_bytes, atomic_write_json, boot_id,  # noqa: E402
-                              fmt_bytes, human_age, loads_strict, parse_size, read_jsonl, sha256_file, ts_of, utcnow)
+                              fmt_bytes, human_age, loads_strict, parse_size, read_json, read_jsonl, sha256_file,
+                              ts_of, utcnow)
 
 EXIT_REFUSED = 2
 EXIT_BUDGET_REFUSED, EXIT_LEDGER, EXIT_CONFLICT, EXIT_DISK = 3, 4, 5, 77
@@ -425,6 +426,7 @@ def cmd_resume(args):
 
 def cmd_reconcile(args):
     st = store_of(args)
+    refuse_if_critical(st, 'reconcile')
     s = st.status()
     r = ensure_supervisor(st, 'reconcile command')
     print(f'{st.cid} is {s["state"]}: supervisor {r}')
@@ -432,9 +434,17 @@ def cmd_reconcile(args):
 
 
 # =========================================================================================== status / logs =========
+def show_or_unknown(unit):
+    """Unit properties for display; a failed read is shown as unknown, never as a stopped unit (SD05 F1)."""
+    try:
+        return S.show(unit)
+    except S.SystemdError as e:
+        return {'ActiveState': f'unknown (properties could not be read: {str(e)[:120]})'}
+
+
 def campaign_view(st):
     m, ident, s = st.manifest(), st.identity(), st.status()
-    sup = S.show(st.supervisor_unit())
+    sup = show_or_unknown(st.supervisor_unit())
     hb = st.read_heartbeat()
     wd_age, w = W.watchdog_age(st.root)
     view = {'campaign': st.cid, 'root': st.root, 'state': s['state'], 'stateReason': s.get('stateReason'),
@@ -449,6 +459,7 @@ def campaign_view(st):
             'notifications': N.summary(st.dir), 'terminal': s.get('terminal'),
             'diskStop': s.get('diskStop'), 'forecastStop': s.get('forecastStop'), 'critical': s.get('critical'),
             'safeStop': s.get('safeStop'), 'supervisorLaunch': s.get('supervisorLaunch'),
+            'supervision': s.get('supervision'), 'enumeration': s.get('enumeration'),
             'handoff': handoff_state(st), 'budgetState': None}
     for x in m['stages']:
         ss = s['stages'][x['id']]
@@ -461,7 +472,7 @@ def campaign_view(st):
     cur = s.get('current')
     if cur:
         att = s['stages'][cur['stage']]['attempts'][-1]
-        p = S.show(att['unit'])
+        p = show_or_unknown(att['unit'])
         cg = R.cgroup_sample(att.get('controlGroup') or p.get('ControlGroup')) or {}
         view['current'] = {'stage': cur['stage'], 'attempt': cur['attempt'], 'unit': att['unit'],
                            'activeState': p.get('ActiveState'), 'mainPid': p.get('MainPID'),
@@ -487,6 +498,20 @@ def print_view(v):
           f'{human_age(sp["heartbeatAgeSeconds"])} ago')
     wd = v['watchdog']
     print(f'  watchdog    last pass {human_age(wd["ageSeconds"])} ago; linger {wd["linger"]}')
+    sv = v.get('supervision') or {}
+    if sv.get('failingSince'):
+        print(f'  supervision DEGRADED: {sv.get("failures")} consecutive failed watchdog check(s) of this campaign since '
+              f'{sv["failingSince"]} (last {sv.get("lastFailureAt")}: {sv.get("lastError")}); escalation to the '
+              f'critical state at {sv.get("boundSeconds")} s' + (f' — escalated {sv["escalatedAt"]}'
+                                                                 if sv.get('escalatedAt') else '')
+              + f'; last successful check {sv.get("lastSuccessAt") or "never"}')
+    elif sv.get('lastSuccessAt'):
+        print(f'  supervision last successful watchdog check {human_age(age(sv["lastSuccessAt"]))} ago')
+    en = v.get('enumeration') or {}
+    if en.get('failingSince'):
+        print(f'  units       UNKNOWN: {en.get("failures")} failed listing(s) of this campaign\'s units since '
+              f'{en["failingSince"]} ({en.get("where")}; last: {en.get("lastError")}); nothing is admitted or '
+              f'published until one succeeds; critical at {en.get("boundSeconds")} s')
     g = v.get('git') or {}
     print(f'  identity    manifest {v["manifestSha256"][:16]}…  tool {v["toolDigest"][:16]}…  git '
           f'{(g.get("head") or "—")[:12]} {g.get("branch") or ""}')
@@ -545,6 +570,9 @@ def print_view(v):
             'gate; start nothing automatically', 'created': 'preflight, then start'}.get(v['state'], '')
     if (v.get('critical') or {}).get('state') == 'unresolved':
         hint = 'CRITICAL: a human must investigate the unverified unit; nothing starts until it is gone'
+    elif (v.get('supervision') or {}).get('failingSince') or (v.get('enumeration') or {}).get('failingSince'):
+        hint = ('DEGRADED: the campaign\'s units cannot be checked (systemctl --user: is the user manager answering?);'
+                ' nothing new starts while it is unknown, and it escalates to the critical state at its bound')
     elif (v.get('handoff') or {}).get('state') == 'ready-not-attached':
         hint += '; attach the handoff ZIP in the conversation, then handoff mark-delivered'
 
@@ -560,7 +588,9 @@ def cmd_status(args):
             s = st.status() or {}
             hb = st.read_heartbeat()
             rows.append({'campaign': cid, 'state': s.get('state'), 'reason': s.get('stateReason'),
-                         'current': s.get('current'), 'heartbeatAgeSeconds': age((hb or {}).get('t'))})
+                         'current': s.get('current'), 'heartbeatAgeSeconds': age((hb or {}).get('t')),
+                         'degraded': [k for k in ('supervision', 'enumeration')
+                                      if (s.get(k) or {}).get('failingSince')]})
         wd_age, w = W.watchdog_age(root)
         if args.json:
             print(json.dumps({'root': root, 'watchdogAgeSeconds': wd_age, 'campaigns': rows}, indent=1))
@@ -569,7 +599,8 @@ def cmd_status(args):
         for r in rows:
             cur = r['current'] or {}
             print(f'  {r["campaign"]:32} {r["state"] or "?":10} {cur.get("stage", ""):14} heartbeat '
-                  f'{human_age(r["heartbeatAgeSeconds"])}  {r["reason"] or ""}')
+                  f'{human_age(r["heartbeatAgeSeconds"])}  '
+                  + (f'DEGRADED ({", ".join(r["degraded"])}) ' if r['degraded'] else '') + f'{r["reason"] or ""}')
         if not rows:
             print('  (no campaigns)')
         return 0
@@ -995,6 +1026,11 @@ def disk_admit(args):
         return invalid(f'manifest: {e}')
     if not m:
         die('helper disk-admit: run inside a stage (MT_CAMPAIGN_DIR) or give --campaign-dir')
+    crit = B._critical(cdir)  # the ledger's rule: an unreadable status counts as critical (SD05 F1 and its review)
+    if crit:  # no further job while the campaign is critical: stop at this safe point
+        print(f'disk-admit: REFUSED: unresolved critical state since {crit.get("since")} — {crit.get("why")} '
+              '(nothing admitted until the owner has investigated)', flush=True)
+        return EXIT_DISK
     r = m['resources']
     bad = M.disk_limits_problem(r)
     if bad:

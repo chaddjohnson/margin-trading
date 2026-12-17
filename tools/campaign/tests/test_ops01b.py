@@ -1035,7 +1035,7 @@ class B8HandoffTests(unittest.TestCase):
     def test_policy_section(self):
         with open(os.path.join(REPO, 'docs/research/CAMPAIGN_OPERATIONS.md'), encoding='utf-8') as f:
             t = f.read()
-        self.assertIn('Version 2.1.0', t)
+        self.assertIn('Version 2.1.1', t)  # SD05 F1–F3: the policy's current version (was 'Version 2.1.0')
         sec = t.split('## 16. Handoff delivery', 1)[1].split('\n## ', 1)[0]
         for phrase in ('-partial-handoff', '-blocked-handoff', 'never overwrit', 'interim', 'limitation',
                        'smaller parts', 'pending', 'Git', 'manifest', 'CRC', 'fresh extraction', 'attached in the '

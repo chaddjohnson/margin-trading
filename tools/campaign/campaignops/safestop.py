@@ -26,11 +26,18 @@ its unit name. Its identity is recovered only from its own launch evidence (star
 unit's InvocationID, this boot, this campaign/stage/attempt) matching the running unit; otherwise ownership fails and
 the critical state applies. An attempt finalized here is charged from its own usage report when it made one (the same
 rule as the supervisor's), else its open reservations are charged in full.
+
+Policy 2.1.1 (SD05 F1/F2 and their review): the critical state is entered under the state lock, never over an earlier
+unresolved one and never over a published terminal success (a later problem is then an event and a notice). A critical
+state of kind `supervision` (the watchdog could not check the campaign) or `enumeration` (its units could not be listed)
+resolves only when an authoritative unit listing succeeds and shows no running unit of the campaign other than its
+recorded current attempt, and the unit it names is gone; until then it stays unresolved.
 """
 import os
 import time
 
 from . import classify as C
+from . import faults as FX
 from . import notify as N
 from . import systemd as S
 from .attempt import launch_evidence, read_usage
@@ -77,16 +84,26 @@ def _current_attempt(s):
     return cur['stage'], s['stages'][cur['stage']]['attempts'][-1]
 
 
-def critical(store, m, why, unit, props):
-    """Enter (or keep) the unresolved critical state. Nothing is stopped or killed."""
+def critical(store, m, why, unit, props, kind=None):
+    """Enter (or keep) the unresolved critical state. Nothing is stopped or killed. Decided under the state lock: an
+    unresolved critical state already recorded is kept, and a published terminal success is never overridden (2.1.1)."""
     now = time.time()
     s = store.status()
     if (s.get('critical') or {}).get('state') == 'unresolved':
         return 'critical-unresolved'
     crit = {'state': 'unresolved', 'why': why, 'unit': unit, 'invocationId': (props or {}).get('InvocationID'),
             'mainPid': (props or {}).get('MainPID'), 'since': utcnow()}
+    if kind:
+        crit['kind'] = kind
+    outcome = {}
 
     def fn(x):
+        if (x.get('critical') or {}).get('state') == 'unresolved':
+            outcome['kept'] = 'critical-unresolved'
+            return
+        if x.get('state') == 'complete':
+            outcome['kept'] = 'terminal-complete'
+            return
         x['critical'] = crit
         if (x.get('safeStop') or {}).get('phase') in ACTIVE_PHASES:
             x['safeStop']['phase'] = 'unresolved'
@@ -96,7 +113,15 @@ def critical(store, m, why, unit, props):
         x['stateReason'] = f'critical (unresolved): {why}'
         x['lastFailure'] = {'stage': None, 'class': 'critical', 'detail': why, 'at': utcnow()}
     store.update(fn)
-    store.event('critical-unresolved', why=why, unit=unit, invocationId=crit['invocationId'],
+    if outcome.get('kept') == 'critical-unresolved':
+        return 'critical-unresolved'
+    if outcome.get('kept') == 'terminal-complete':
+        store.event('critical-after-terminal', why=why, unit=unit, criticalKind=kind,
+                    note='the terminal success was published first and is never overridden; recorded for the owner')
+        _notify(store, m, 'blocker', 'after completion: a problem was detected', f'{why}; unit {unit}',
+                key=f'critical-after-terminal-{int(now // 3600)}')
+        return 'terminal-complete'
+    store.event('critical-unresolved', why=why, unit=unit, invocationId=crit['invocationId'], criticalKind=kind,
                 note='never stopped or killed: ownership is not verified; resume, completion and new work are refused')
     _notify(store, m, 'blocker', 'CRITICAL: unverified process (needs a human)', f'{why}; unit {unit}',
             key=f'critical-{int(now // 3600)}')
@@ -107,6 +132,22 @@ def check_critical(store, m, now):
     """A pass over an unresolved critical state: escalate hourly while the unit runs; resolve when it is gone."""
     s = store.status()
     crit = s['critical']
+    if crit.get('kind') in ('supervision', 'enumeration'):
+        # an unknown-visibility critical state (2.1.1): only an authoritative listing can end the uncertainty; a failed
+        # one raises (the watchdog records a failed check and keeps escalating hourly)
+        if FX.hit('list-units', store, where='critical') == 'fail':  # acceptance tests only (faults.py)
+            raise S.SystemdEnumerationError(f'systemctl --user list-units {store.unit_prefix()}*: injected failure '
+                                            '(test-only)')
+        units = S.list_units(store.unit_prefix())
+        _sid, cur = _current_attempt(s)
+        known = {store.supervisor_unit()} | ({cur['unit']} if cur else set())
+        others = sorted(n for n, act, _ in units if n.endswith('.service') and n[:-8] not in known
+                        and S.is_running_state(act))
+        if others:
+            _notify(store, m, 'blocker', 'CRITICAL still unresolved: unknown units of this campaign run',
+                    f'{crit["why"]} (since {crit["since"]}); running, not this campaign\'s recorded units: {others}',
+                    key=f'critical-{int(now // 3600)}')
+            return 'critical-unresolved'
     props = S.show(crit['unit'])
     if S.is_running(props) and (props.get('InvocationID') or '') == (crit.get('invocationId') or ''):
         _notify(store, m, 'blocker', 'CRITICAL still unresolved', f'{crit["why"]} (since {crit["since"]})',
@@ -117,9 +158,14 @@ def check_critical(store, m, now):
                 f'{crit["unit"]} now runs InvocationID {props.get("InvocationID")}', key=f'critical-{int(now // 3600)}')
         return 'critical-unresolved'
 
+    resolution = 'the unverified unit is no longer running (owner decides what follows)'
+    if crit.get('kind') in ('supervision', 'enumeration'):
+        resolution = ('visibility restored: an authoritative unit listing shows no unit of this campaign other than its '
+                      'recorded attempt, and the unit named is no longer running (owner decides what follows; a recorded '
+                      'attempt still running is brought to an ownership-verified safe stop)')
+
     def fn(x):
-        x['critical'] = {**crit, 'state': 'resolved', 'resolvedAt': utcnow(),
-                         'resolution': 'the unverified unit is no longer running (owner decides what follows)'}
+        x['critical'] = {**crit, 'state': 'resolved', 'resolvedAt': utcnow(), 'resolution': resolution}
     store.update(fn)
     store.event('critical-resolved', unit=crit['unit'], since=crit['since'])
     _notify(store, m, 'blocker', 'critical state resolved: the unverified unit is gone',
