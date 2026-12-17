@@ -1,0 +1,88 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/security-discovery05",
+ "scope": "diagnostic",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "5.0.0",
+  "sha256": "68487de7b67cd9ccbf70478f51d12f5ef19287d6fa34a737c69f4b49b277eeaf"
+ },
+ "readAt": "2026-12-16T23:50:14Z",
+ "adoptedAt": "2026-12-17T00:22:16Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+  "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "objective": {
+  "prioritizes": "not-applicable",
+  "primaryRule": "No search, no optimization and no strategy evaluation: a deterministic, predeclared composition freeze (PROTOCOL.md 1.0.0 §5, RULES.json 1.0.0) over sealed SD04 records: SD04 Shortlist B's 40 sets plus 20 additions in the slot groups 5/5/3/4/3 (brief §4.2). Membership only; nothing is selected for deployment or validation.",
+  "roles": []
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000,
+  "denominator": "one fixed $100,000 principal budget (unchanged program policy), non-compounding; SD05 computes no new risk figure from prices: it reads SD04's sealed risk records (liquidation basis) and derives the continuous chain classification exactly from them (PROTOCOL.md §7)."
+ },
+ "budget": {
+  "distinctProposals": 0,
+  "backendEvaluations": 0,
+  "notes": "Brief §1, §5: zero strategy evaluations, CPU trade replays, GPU jobs, pilots, backtests, optimization, screening or validation; file processing is not counted as evaluations."
+ },
+ "evaluationBackend": {
+  "policy": "non-official-cpu",
+  "purpose": "diagnostic",
+  "justification": "Brief §1/§4: deterministic transformations of sealed SD04 records only (no strategy engine, no lot replay, no pooled evaluation); zero official GPU evaluations; never presented as official optimization evidence."
+ },
+ "chronologicalConsequence": "not applicable to a selection for deployment: SD05 freezes membership for a later causal search (A05A, separately authorized) and reports SD04's chronology as conditional, discovery-informed evidence; a set without strict support carries no chronological support (PROTOCOL.md §1, §7).",
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "§2.1",
+   "kind": "departure",
+   "description": "The risk budget is policy re-40-25-25@1.0.0 (liquidation basis: marked DD <= $40,000; per-trade principal loss <= $25,000; banked-capital DD <= $25,000), as in SD04, instead of the single $35,000 marked-DD ceiling, which stays a report-only flag. SD05 applies no gate of its own: it reads SD04's labels and reports the supplementary continuous classification (PROTOCOL.md §7).",
+   "justification": "SD05 freezes compositions from SD04's evidence under SD04's unchanged risk policy (MSD1 program policy; src/risk-envelope/policy.ts).",
+   "userAgreement": "security-discovery05/brief/BRIEF.md §4.3 ('Keep re-40-25-25@1.0.0 and SD04's precise definitions'; continuous banked DD '$25,000 pass/fail and the existing $35,000 report-only flag'); security-discovery04/brief/BRIEF.md §2"
+  },
+  {
+   "id": "AD1",
+   "section": "§1.3",
+   "kind": "adaptation",
+   "description": "The date split is SD04's (R1; validation end 2026-10-23 as recorded by A01 AD7 and SD04 AD1). SD05 reads no market data and no record after 2024-12-31; the validation window stays closed.",
+   "justification": "SD05 only transforms SD04's sealed development records (brief §1, §4)."
+  },
+  {
+   "id": "AD2",
+   "section": "§1.8",
+   "kind": "adaptation",
+   "description": "The 60 compositions are chosen with full-period SD04 development results (C24) and the discovery history in view: membership is retrospective and evidence-informed; chronology over this universe is conditional. A05A must separate fixed composition membership from cutoff-eligible training inputs (no later-cutoff seeds or outcomes in earlier searches).",
+   "justification": "Brief §4.3 (last item) and the OPS01 brief's A05A direction (no later-cutoff seeds in earlier searches)."
+  },
+  {
+   "id": "AD3",
+   "section": "§5",
+   "kind": "adaptation",
+   "description": "Verification of a deterministic freeze: an independent second implementation that reads the raw sealed records, determinism reruns with permuted input order and synthetic tie fixtures; no CPU/GPU parity or confirmation draws, because nothing is evaluated (§9 not applicable).",
+   "justification": "Brief §4.4: zero new evaluations; independent reconstruction from source evidence."
+  }
+ ]
+}
