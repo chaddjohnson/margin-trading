@@ -1,8 +1,8 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD05 IN PROGRESS (brief MSD1-SD05, 2026-12-17: preliminary F1–F3 correction, then the 60-composition freeze; stop at Gate SD05) — INCOMPLETE. Earlier: Gate OPS01B open → resolved by the SD05 brief; Gate OPS01A RESOLVED (2026-12-16); SD04 AM4 COMPLETE (2026-12-14)
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD05 COMPLETE (brief MSD1-SD05, 2026-12-17: preliminary F1–F3 PASS; 60 compositions frozen; stopped at **Gate SD05** for owner review; A05A not begun). Earlier: Gate OPS01B resolved by the SD05 brief; Gate OPS01A RESOLVED (2026-12-16); SD04 AM4 COMPLETE (2026-12-14)
 
-## Top screen (SD05) — INCOMPLETE; preliminary PASS, SD05 freeze in progress
+## Top screen (SD05) — COMPLETE at Gate SD05; nothing running; A05A not begun
 
-- **Updated:** 2026-12-17T01:18:22Z (clock, UTC). **Stage:** SD05 S4 — production campaign **`msd1-sd05` RUNNING** (started 2026-12-17T01:22:53Z; supervisor `mtcsd-msd1-sd05-supervisor`; root `~/.local/state/margin-trading/campaigns/msd1-sd05/`; manifest `security-discovery05/campaign/msd1-sd05.manifest.json` sha256 `ecab92a0b94bee94…`, as stored at init `df950d9869a1885b…`; tool `ad6d5ffc513907ab`; start commit `4040bdfc` (pre-launch); ends at **Gate SD05**). Check with `python3 -I -B tools/campaign/campaign.py status msd1-sd05` / `events msd1-sd05`. **Never relaunch or start its stages by hand.** **Preliminary phase PASS** (`security-discovery05/preliminary/RESULTS.md`). Nothing of ours is running (rehearsal campaigns use a temporary root under `~/.cache/mt-sd05-rehearsal/`, prefix `mtcsdr`, a transient watchdog; never the production root).
+- **Updated:** 2026-12-17T01:27:27Z (clock, UTC). **Stage:** SD05 **COMPLETE**. The supervised campaign `msd1-sd05` reached **Gate SD05** at 2026-12-17T01:24:50Z (state `complete`; root `~/.local/state/margin-trading/campaigns/msd1-sd05/`; manifest `security-discovery05/campaign/msd1-sd05.manifest.json` `ecab92a0…`, stored `df950d98…`; tool `ad6d5ffc513907ab`). **Nothing is running; no `mtcsd-*` unit is active. Never relaunch or `start` `msd1-sd05`.** The handoff ZIP is **attached in the conversation** and marked delivered (§ S5). **Stop: owner review at Gate SD05; do not begin A05A.**
 - **Brief:** `security-discovery05/brief/BRIEF.md` sha256 `cf3d7ed889bbea2a1b62ff2958a8cfe81335235a50b3535db2ab227a0077d874`
   (owner authorization 17 Dec 2026; read in full through the end marker). It resolves Gate OPS01B (OPS01B accepted
   conditionally), authorizes F1–F3 + tests + focused `main` integration + safe watchdog deployment + research-branch
@@ -59,7 +59,17 @@
   - Evidence in `security-discovery05/rehearsal/` (`final/`, `run4/`, `run3/`, `rf1/`, `rf2/`, `HISTORY.md`; 4.4 MB, no ignored file). The run-3 base `~/.cache/mt-sd05-rehearsal/20261217T010339Z` was removed; the final run removed its own.
   - Roadmaps updated (`docs/research/ROADMAP.md` rows OPS01B/MSD1 plus a 2026-12-17 decision block; the study `ROADMAP.md` row 2026-12-17, OPS01B/SD05/A05A rows, open Gate SD05). They are left **unstaged** on purpose: the campaign's commit stage commits them with the results.
 - **SD05 S4 (launch, 2026-12-17T01:23:07Z):** pre-launch commit `4040bdfc`; `init` (snapshot `ad6d5ffc513907ab`), `preflight` 0 errors / 0 warnings (watchdog last pass 19 s), `start` 01:22:53Z; preflight stage complete 01:22:58Z. The roadmaps are deliberately unstaged; the commit stage commits them with the results and this checkpoint.
-- **Next (done through step 3):**
+- **SD05 S5 (gate and delivery, 2026-12-17T01:27:27Z):**
+  - **Campaign.** Every stage succeeded on its first attempt, with no retry, failure or quarantine: preflight 01:22:58Z, select, risk, verify, report, seal, storage, commit, push, package 01:24:44Z, gate 01:24:50Z. The budget closed at 0 / 0 with no incident. Both local notifications (start, complete) were closed; no off-host sink.
+  - **Results equal the dry run:** freeze `ea06a208…`, registry `384dacf2…`, risk `0fdc23cc…`; verifier 59/59; determinism identical.
+  - **Source commit `abe4c5e04ba1bd50ba5220eb8fd35e59fb972257`,** written by the commit stage (35 files: results, `TABLES.md`, seals, `CHECKSUMS.sha256`, the manifest, this checkpoint, both roadmaps). The push stage pushed it (`ls-remote` equal, 01:24:24Z).
+  - **ZIP** `security-discovery05/bundle/multi-security-d1-pool-sd05-handoff.zip`:
+    - 8,639,644 B, sha256 `c0f25469f3bf3d50788097c6fa91b4120875becb497595a90d31c12b45c4b80d`, blob `c031ecfc293cacbf…`, 4,659 entries / 4,657 files.
+    - Verified by the package stage, the gate and independently after the gate (a fresh extraction; every `MANIFEST.tsv` and `SHA256SUMS` row; safe paths; no `data/`).
+    - The offline reproduction was repeated by hand: all four canonical files byte-identical.
+  - **Conversation delivery.** Attached with SendUserFile (file id `b16771f0-f417-4bed-ab12-927a7c13df9a`); the SHA-256 recomputed after attachment matched; `handoff mark-delivered` at 01:25:44.580Z, state `attached`.
+  - **Detached record** `security-discovery05/bundle/DELIVERY.md`, with `bundle/campaign-record/` (72 files, `INDEX.tsv`) and `bundle/collect_campaign_record.py`. It is committed in the delivery commit; its hash and the push verification are recorded below, after the push.
+- **Next (done):**
   1. Pre-launch commit: code `tools/multi-security-d1-pool/sd05/`, the reports, `AMENDMENTS.md`, `rehearsal/`, this checkpoint. Nothing may remain staged; the roadmaps stay unstaged.
   2. `python3 -I -B tools/multi-security-d1-pool/sd05/make_manifest.py --mode production --repo /home/chad/projects/margin-trading --out research/multi-security-d1-pool/security-discovery05/campaign/msd1-sd05.manifest.json`
   3. `campaign.py init <manifest>`, then `preflight msd1-sd05`, then `start msd1-sd05`. Record the launch here.
