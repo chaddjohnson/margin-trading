@@ -768,6 +768,10 @@ class Budget:
                 return {'verdict': 'failed', 'detail': f'budget ledger integrity: {e.reason}', 'totals': None,
                         'close': None}
             t = self._totals(L)
+            crit = _critical(self.dir)
+            if crit and L.closed_by is None:  # never closed while the campaign is critical (2.1.1, SD05 review R1)
+                return {'verdict': 'blocked', 'detail': f'unresolved critical state since {crit.get("since")}: '
+                        f'{crit.get("why")}', 'totals': t, 'close': None}
             if L.closed_by is not None:
                 if _same(L.closed_by.get('spent') or {}, t['spent']):
                     return {'verdict': 'ok', 'detail': 'already closed', 'totals': t, 'close': L.closed_by}

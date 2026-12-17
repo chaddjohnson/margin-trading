@@ -1026,11 +1026,11 @@ def disk_admit(args):
         return invalid(f'manifest: {e}')
     if not m:
         die('helper disk-admit: run inside a stage (MT_CAMPAIGN_DIR) or give --campaign-dir')
-    crit = (read_json(os.path.join(cdir, 'status.json')) or {}).get('critical') or {}
-    if crit.get('state') == 'unresolved':  # no further job while the campaign is critical (SD05 F1)
+    crit = B._critical(cdir)  # the ledger's rule: an unreadable status counts as critical (SD05 F1 and its review)
+    if crit:  # no further job while the campaign is critical: stop at this safe point
         print(f'disk-admit: REFUSED: unresolved critical state since {crit.get("since")} — {crit.get("why")} '
               '(nothing admitted until the owner has investigated)', flush=True)
-        return EXIT_BUDGET_REFUSED
+        return EXIT_DISK
     r = m['resources']
     bad = M.disk_limits_problem(r)
     if bad:

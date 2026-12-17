@@ -123,6 +123,9 @@ def _restart_allowed(store, m, now):
 def _relaunch(store, m, now, why, recent):
     """Persist the attempt, launch, record the result. Returns (ok, detail); never raises an Exception."""
     from .supervisor import launch_supervisor  # late import: supervisor imports this package's other modules
+    # read before anything is recorded (2.1.1, SD05 review R6): a failed read raises here — a failed check of this
+    # campaign (the supervision streak), never a relaunch attempt counted against the restart allowance
+    props = S.show(store.supervisor_unit())
     rid = f'r{int(now * 1000)}-{os.urandom(3).hex()}'
     entry = {'id': rid, 'at': iso_of(now), 'why': why[:600], 'state': 'launching'}
 
@@ -135,7 +138,7 @@ def _relaunch(store, m, now, why, recent):
     if FX.hit('watchdog-after-record', store) == 'exit':
         os._exit(75)  # test-only: the pass dies after recording, before the launch
     try:
-        r = launch_supervisor(store, f'watchdog: {why}')
+        r = launch_supervisor(store, f'watchdog: {why}', props=props)
     except Exception as e:
         err = f'{type(e).__name__}: {e}'[:600]
 
@@ -318,6 +321,18 @@ def check_campaign(store, now, launch):
     return 'ok'
 
 
+def _supervised(s):
+    """Whether a failed check can hide live work (2.1.1): an active campaign, an attempt that has not ended, a safe stop
+    in progress or an unresolved critical state. A failed check of any other campaign is recorded, never escalated."""
+    if s.get('state') in ACTIVE or (s.get('critical') or {}).get('state') == 'unresolved':
+        return True
+    if (s.get('safeStop') or {}).get('phase') in SS.ACTIVE_PHASES:
+        return True
+    cur = s.get('current') or {}
+    atts = ((s.get('stages') or {}).get(cur.get('stage')) or {}).get('attempts') or [] if cur else []
+    return bool(atts) and atts[-1].get('state') != 'ended'
+
+
 def _record_check(store, now, launch, ok, err):
     """Persist the outcome of this pass's check of one campaign (F1); returns its summary for watchdog.json."""
     s = store.status() or {}
@@ -349,7 +364,7 @@ def _record_check(store, now, launch, ok, err):
     sv.update({'failingSince': first, 'failures': n, 'lastError': str(err)[:500], 'lastFailureAt': iso_of(now),
                'boundSeconds': bound})
     elapsed = now - (ts_of(first) or now)
-    escalate = elapsed >= bound and not sv.get('escalatedAt')
+    escalate = elapsed >= bound and not sv.get('escalatedAt') and _supervised(s)
     if escalate:
         sv['escalatedAt'] = iso_of(now)
     store.update(lambda x: x.update({'supervision': sv}))
@@ -368,12 +383,45 @@ def _record_check(store, now, launch, ok, err):
                     key=f'supervision-lost-{int(now // 3600)}', rate_key='supervision-lost')
         else:
             sup = s.get('supervisor') or {}
-            SS.critical(store, m, why, store.supervisor_unit(), {'InvocationID': sup.get('invocationId') or ''})
+            SS.critical(store, m, why, store.supervisor_unit(), {'InvocationID': sup.get('invocationId') or ''},
+                        kind='supervision')
         summary['escalated'] = sv['escalatedAt']
     elif sv.get('escalatedAt'):
         _notify(store, m, 'blocker', 'supervision still lost', why, key=f'supervision-lost-{int(now // 3600)}',
                 rate_key='supervision-lost')
     return summary
+
+
+def _record_unreadable(store, now, launch, prev, err, rerr):
+    """The campaign's status or manifest cannot be read or written (2.1.1, SD05 review R7): its check streak is kept in
+    watchdog.json instead (onset, count, reason), bounded by the default bound (the manifest may be what is unreadable),
+    and at the bound a rate-limited local blocker notice is queued. Nothing is started or stopped, and no critical state
+    can be recorded in a status that cannot be read."""
+    prev = prev or {}
+    rerr = f'{type(rerr).__name__}: {rerr}'[:300]
+    rec = {'lastSuccessAt': prev.get('lastSuccessAt'), 'recordError': rerr}
+    if not launch:
+        return {**rec, 'failures': prev.get('failures') or 0, 'failingSince': prev.get('failingSince'),
+                'dryRunError': (err or rerr)[:300]}
+    first = prev.get('failingSince') or iso_of(now)
+    n = (prev.get('failures') or 0) + 1
+    bound = UNREADABLE_BOUND
+    rec.update({'failingSince': first, 'failures': n, 'lastError': (err or rerr)[:300], 'boundSeconds': bound})
+    elapsed = now - (ts_of(first) or now)
+    if elapsed >= bound:
+        rec['escalated'] = prev.get('escalated') or iso_of(now)
+        try:
+            N.enqueue(store.dir, store.root, store.cid, 'blocker', f'[{store.cid}] CRITICAL: campaign state unreadable',
+                      f'the watchdog could not read or record campaign {store.cid} for {int(elapsed)} s ({n} '
+                      f'consecutive passes since {first}; last: {rerr}): its supervisor and workers can be neither '
+                      'confirmed nor ruled out; nothing is started or stopped — needs a human',
+                      key=f'unreadable-{int(now // 3600)}', rate_limit_s=600, rate_key='unreadable')
+        except Exception:
+            pass
+    return rec
+
+
+UNREADABLE_BOUND = 600  # the default monitor.launchQueryFailSeconds
 
 
 def run_pass(root, launch=True, unit_name=None):
@@ -387,6 +435,7 @@ def run_pass(root, launch=True, unit_name=None):
     try:
         now = time.time()
         actions, checks = {}, {}
+        prev = read_json(os.path.join(root, 'watchdog.json')) or {}
         for cid in campaigns(root):
             st = Store(root, cid)
             err = None
@@ -403,9 +452,10 @@ def run_pass(root, launch=True, unit_name=None):
                 checks[cid] = _record_check(st, now, launch, err is None, err)
                 if checks[cid].get('escalated'):
                     actions[cid] += '; escalated: supervision lost (critical)'
-            except Exception as e:
-                checks[cid] = {'recordError': f'{type(e).__name__}: {e}'[:300]}
-        prev = read_json(os.path.join(root, 'watchdog.json')) or {}
+            except Exception as e:  # the campaign's own record cannot be made (R7): kept here, bounded, noticed
+                checks[cid] = _record_unreadable(st, now, launch, (prev.get('campaigns') or {}).get(cid), err, e)
+                if checks[cid].get('escalated'):
+                    actions[cid] += '; escalated: campaign state unreadable (notice)'
         rec = {'t': utcnow(), 'pid': os.getpid(), 'unit': unit_name or os.environ.get('MT_WATCHDOG_UNIT') or UNIT,
                'bootId': boot_id(), 'linger': S.linger(), 'userManager': S.user_manager_state(),
                'passes': (prev.get('passes') or 0) + 1, 'actions': actions, 'campaigns': checks,

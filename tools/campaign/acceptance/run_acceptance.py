@@ -2279,12 +2279,16 @@ def s30_unit_enumeration(c):
                 'exitCodes': {'3': 'budget'}, 'resources': MEM, 'timeouts': {'stallSeconds': 60},
                 'outputs': [{'path': f'out/{cid}.json'}]}
     ga, gp, rc = 's30a-gate-transient', 's30b-gate-persistent', 's30c-reconcile'
-    arm(c, {'point': 'list-units', 'action': 'fail', 'campaign': ga, 'where': 'gate', 'count': 2},
-        {'point': 'list-units', 'action': 'fail', 'campaign': gp, 'where': 'gate', 'seconds': 60})
+    gk = 's30d-critical-listing'  # (review R5) the watchdog's own listing fails after the escalation too
+    ix = arm(c, {'point': 'list-units', 'action': 'fail', 'campaign': ga, 'where': 'gate', 'count': 2},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gp, 'where': 'gate', 'seconds': 60},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gk, 'where': 'gate', 'seconds': 60},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gk, 'where': 'critical', 'seconds': 40})
     c.init(ga, [stage(ga, 3, 0.5), gate()], monitor=mon, budget=caps)
     c.init(gp, [stage(gp, 3, 0.5), gate()], monitor=mon, budget=caps)
     c.init(rc, [stage(rc, 14, 1.5), gate()], monitor=mon, budget=caps)
-    for cid in (ga, gp, rc):
+    c.init(gk, [stage(gk, 3, 0.5), gate()], monitor=mon, budget=caps)
+    for cid in (ga, gp, rc, gk):
         c.cli('start', cid)
     # (c) reconcile: the supervisor is SIGKILLed while its worker runs; the relaunched one cannot list units twice
     c.wait_event(rc, 'attempt-start', 60)
@@ -2314,6 +2318,20 @@ def s30_unit_enumeration(c):
             20 <= lag <= 24 and sp['state'] == 'failed' and not os.path.exists(Store(c.root, gp).p('terminal.json')) and
             not notes_of(c, gp, 'delivery-complete') and not any(e.get('kind') == 'close' for e in ledp) and
             not c.units(gp), (round(lag, 1), sp.get('stateReason', '')[:200]))
+    ek = c.wait_event(gk, 'critical-unresolved', 90)
+    c.wait(lambda: c.events(gk, 'critical-resolved'), 150, 'the unknown-listing critical state resolved')
+    rk = c.events(gk, 'critical-resolved')
+    werr = [e for e in c.events(gk, 'watchdog-error') if 'injected' in (e.get('error') or '')]
+    held = ts_of(rk[0]['t']) - ts_of(ek['t']) if rk else None
+    sk = c.status(gk) or {}
+    c.check('s30d: while the watchdog itself cannot list the units, the unknown-listing critical state stays '
+            'unresolved (each pass a failed check, never a resolution because the supervisor exited); it resolves '
+            'only after an authoritative listing — after ≥ 40 s of injected failures — and the campaign stays failed '
+            'with no terminal record',
+            bool(rk) and held >= 40 and hits(c, ix[3]) >= 2 and len(werr) >= 2 and sk.get('state') == 'failed' and
+            not os.path.exists(Store(c.root, gk).p('terminal.json')) and
+            ((sk.get('critical') or {}).get('kind') == 'enumeration'),
+            (None if held is None else round(held, 1), hits(c, ix[3]), len(werr), sk.get('state')))
     sr = c.wait_state(rc, ('complete', 'failed', 'blocked'), 150)
     ad = c.events(rc, 'attempt-adopted')
     fr, rr = c.events(rc, 'unit-enumeration-failed'), c.events(rc, 'unit-enumeration-recovered')
@@ -2327,7 +2345,7 @@ def s30_unit_enumeration(c):
             sr['state'] == 'complete' and ad and ad[0]['invocationId'] == att['invocationId'] and
             len(sr['stages']['work']['attempts']) == 1 and len(fr) == 1 and rr and rr[0].get('failures') == 3 and
             not early and ledr.totals()['spent'].get(EV) == 140, (sr['state'], len(ad), len(fr), len(rr), early[:1]))
-    c.check('s30: no unit of any s30 campaign left', not any(c.units(x) for x in (ga, gp, rc)))
+    c.check('s30: no unit of any s30 campaign left', not any(c.units(x) for x in (ga, gp, rc, gk)))
 
 
 SCENARIOS = [

@@ -13,8 +13,10 @@ where it is checked):
   attempt-after-start    launch_attempt, after systemd-run returned   timeout | exit (the supervisor dies)
   attempt-show           the supervisor's property reads of attempts  fail
   watchdog-check         the watchdog's check of one campaign, first  fail (the user manager does not answer; SD05 F1)
-  list-units             the supervisor's unit enumeration (where:    fail (a failed listing; SD05 F2)
-                         reconcile | gate)
+  list-units             a unit enumeration (where: reconcile | gate  fail (a failed listing; SD05 F2)
+                         in the supervisor; critical in the
+                         watchdog's check of an unknown-visibility
+                         critical state, SD05 review R5)
 
 Production never sets the variable; the acceptance harness sets it only for its own temporary roots.
 """

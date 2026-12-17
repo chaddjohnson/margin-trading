@@ -66,7 +66,13 @@ def read_usage(attempt_dir):
     object, or a complete line that does not parse but names "usage" — anywhere in the file, before or after a valid
     report — makes the whole report malformed. Then nothing is read last-key-wins: amounts is {} and `conflicts` holds,
     per counter, every value any possible usage record gave it (charged at least the reservation and the largest valid
-    value) plus `_record`, the reasons. The raw progress.jsonl stays in the attempt directory as the evidence."""
+    value) plus `_record`, the reasons. The raw progress.jsonl stays in the attempt directory as the evidence.
+
+    It is read at finalization, after the worker has ended (review of 2.1.1): a final line without its newline is a
+    record like any other (a JSON object cannot be cut into another valid one), and when it does not parse but names
+    "usage" it is a malformed record. When there is more than one possible usage record, one without usable amounts
+    (absent, empty or not an object) makes the report malformed too: it never discards an earlier valid value. A lone
+    usage record without amounts stays missing telemetry."""
     path = os.path.join(attempt_dir, 'progress.jsonl')
     try:
         with open(path, 'rb') as f:
@@ -74,14 +80,17 @@ def read_usage(attempt_dir):
     except FileNotFoundError:
         return None, {}
     cands = []  # (amounts objects, reasons) of every possible usage record, in file order
-    for raw in data[:data.rfind(b'\n') + 1].split(b'\n'):
+    lines = data.split(b'\n')
+    for i, raw in enumerate(lines):
         if not raw.strip():
             continue
+        last = i == len(lines) - 1  # no newline after it: the worker has ended, so it is final, not in progress
         try:
             r = json.loads(raw.decode('utf-8'), object_pairs_hook=_keep_dups)
         except (ValueError, UnicodeDecodeError):
             if b'"usage"' in raw:
-                cands.append(([], [f'a complete line that does not parse names "usage": {raw[:120]!r}']))
+                cands.append(([], [f'a{" final unterminated" if last else " complete"} line that does not parse '
+                                   f'names "usage": {raw[:120]!r}']))
             continue
         if not isinstance(r, dict) or 'usage' not in _all_values(r, 'kind'):
             continue
@@ -98,6 +107,10 @@ def read_usage(attempt_dir):
         cands.append((objs, why))
     if not cands:
         return None, {}
+    if len(cands) > 1:  # a usage record without usable amounts next to another one: never a silent "missing"
+        for objs, why in cands:
+            if not why and not any(isinstance(o, dict) and o for o in objs):
+                why.append('a usage record without amounts (absent or empty) next to other usage records')
     if not any(why for _o, why in cands):
         amounts = cands[-1][0][0] if cands[-1][0] else None
         return (dict(amounts) if isinstance(amounts, dict) else amounts), {}

@@ -26,9 +26,10 @@ class SystemdEnumerationError(SystemdError):
 
 
 # One running-state rule for every check (properties and listings): a unit may still have live processes while it is
-# active, activating, reloading or deactivating. A listing that shows any state outside RUNNING_STATES and
-# NOT_RUNNING_STATES is unusable (unknown), never read as "not running".
-RUNNING_STATES = ('active', 'activating', 'reloading', 'deactivating')
+# active, activating, reloading or deactivating, and it is not gone while it is refreshing or in maintenance (systemd
+# 254+; 2.1.1 review). A listing that shows any state outside RUNNING_STATES and NOT_RUNNING_STATES is unusable
+# (unknown), never read as "not running".
+RUNNING_STATES = ('active', 'activating', 'reloading', 'deactivating', 'refreshing', 'maintenance')
 NOT_RUNNING_STATES = ('inactive', 'failed')
 
 
@@ -61,7 +62,7 @@ def is_loaded(props):
 
 
 def is_running(props):
-    """A unit counts as running while it is active, activating, reloading or deactivating (its processes may live)."""
+    """A unit counts as running in any RUNNING_STATES state (its processes may live; it is not gone)."""
     return is_running_state(props.get('ActiveState'))
 
 

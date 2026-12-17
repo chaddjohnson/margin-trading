@@ -67,6 +67,11 @@ from .util import (GiB, MiB, FileLock, LockBusy, append_jsonl, atomic_write_json
 
 EXIT_DUPLICATE = 73
 EXIT_INTERNAL = 70
+
+
+class CriticalPending(Exception):
+    """An unresolved critical state was recorded (by the watchdog, another process) after this supervisor last checked:
+    the guarded status write that found it applied nothing, and the supervisor yields (policy 2.1.1, SD05 review R1)."""
 # environment passed from the launching process to the supervisor (tests only, except the notification config path)
 PASS_ENV = ('MT_CAMPAIGN_TEST_BOOT_ID', 'MT_CAMPAIGN_NOTIFY_CONFIG', 'MT_CAMPAIGN_TEST_DISK_FILE',
             'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS', FX.ENV)
@@ -78,12 +83,13 @@ PARTIAL_HINT = ('nothing is marked complete; deliver what exists as a partial or
 
 
 # ----------------------------------------------------------------------------------------------- launching ----------
-def launch_supervisor(store, reason, env_extra=None):
-    """Start the campaign's supervisor unit unless one is running. Returns 'started' | 'already-running'."""
+def launch_supervisor(store, reason, env_extra=None, props=None):
+    """Start the campaign's supervisor unit unless one is running. Returns 'started' | 'already-running'. `props`: the
+    unit's properties as the caller has just read them (the watchdog reads before it records a relaunch attempt)."""
     m = store.manifest()
     ident = store.identity()
     unit = store.supervisor_unit()
-    props = S.show(unit)
+    props = S.show(unit) if props is None else props
     if S.is_running(props):
         return 'already-running'
     if props.get('LoadState') == 'loaded':
@@ -183,13 +189,25 @@ class Supervisor:
     def stage(self, sid):
         return next(s for s in self.m['stages'] if s['id'] == sid)
 
+    def guarded_update(self, fn):
+        """A status write that never overrides an unresolved critical state recorded by another process (the
+        watchdog's escalation, SD05 review R1): checked under the state lock, so the write either precedes the
+        escalation or applies nothing and raises CriticalPending (the supervisor then yields). Every campaign-level
+        state change, the launch record, a stage completion and the terminal publication go through it."""
+        def g(x):
+            c = x.get('critical') or {}
+            if c.get('state') == 'unresolved':
+                raise CriticalPending(c.get('why') or 'unresolved critical state')
+            fn(x)
+        return self.st.update(g)
+
     def set_campaign(self, state, reason, **extra):
         def fn(s):
             s['state'] = state
             s['stateReason'] = reason
             s['stateAt'] = utcnow()
             s.update(extra)
-        self.st.update(fn)
+        self.guarded_update(fn)
         self.event('campaign-state', state=state, reason=reason)
 
     def heartbeat(self, force=False):
@@ -236,11 +254,18 @@ class Supervisor:
                     self.heartbeat(force=True)
                     self.event('supervisor-exit', state=s['state'], reason=s.get('stateReason'))
                     return 0
-                if self.reconcile_pending:  # F2: retried (bounded by reconcile_units' escalation) before any step
+                if self.reconcile_pending:  # F2: retried (bounded by reconcile_units' escalation)
                     self.reconcile_units()
-                else:
-                    self.step(s)
+                    s = self.status()
+                    if s['state'] not in ACTIVE:
+                        continue
+                self.step(s)  # while the listing is unknown it only monitors the current attempt (review R4)
                 time.sleep(self.mon['pollSeconds'])
+        except CriticalPending as e:  # the watchdog escalated after this supervisor last checked (review R1)
+            self.event('supervisor-yields-critical', why=str(e)[:500],
+                       note='nothing was written over the critical state; the supervisor exits')
+            self.heartbeat(force=True)
+            return 0
         except Exception as e:
             tb = traceback.format_exc()
             try:
@@ -286,9 +311,12 @@ class Supervisor:
             try:
                 props = self.show_attempt(att['unit'])
             except S.SystemdError as e:  # a failed read is not evidence that the worker is gone (B2): bounded wait
-                self.query_failed(st['id'], att, e)
-                return
-            if S.is_running(props) and props.get('InvocationID') == att.get('invocationId') and not host_restart:
+                props = None
+                if self.query_failed(st['id'], att, e) == 'critical':
+                    return
+            if props is None:  # the unit listing below still runs (review R2): the attempt itself is kept
+                pass
+            elif S.is_running(props) and props.get('InvocationID') == att.get('invocationId') and not host_restart:
                 self.event('attempt-adopted', stage=st['id'], attempt=att['attempt'], unit=att['unit'],
                            invocationId=att.get('invocationId'), mainPid=props.get('MainPID'))
             elif S.is_running(props):
@@ -379,7 +407,7 @@ class Supervisor:
             SS.critical(self.st, self.m, f'the units of this campaign could not be listed for {int(elapsed)} s ({n} '
                                          f'failed listings since {first}, {where}; last: {str(err)[:300]}): orphan or '
                                          'duplicate work can be neither ruled out nor confirmed',
-                        self.unit, {'InvocationID': self.invocation})
+                        self.unit, {'InvocationID': self.invocation}, kind='enumeration')
             return 'critical'
         return 'unknown'
 
@@ -400,12 +428,10 @@ class Supervisor:
 
     # ----- one loop step -----
     def step(self, s):
-        if self.reconcile_pending:  # F2: startup reconciliation has not had an authoritative unit listing yet
-            return
         if self.critical_unresolved():  # F1: an escalation since `s` was read (a stale view never launches anything)
             return
         cur = s.get('current')
-        if cur:
+        if cur:  # monitored even while the startup listing is unknown (review R4): it decides from this unit only
             st = self.stage(cur['stage'])
             att = s['stages'][cur['stage']]['attempts'][-1]
             return self.monitor(st, att)
@@ -414,6 +440,8 @@ class Supervisor:
             return self.set_campaign('stopped', f'owner stop ({ctl["stop"].get("by", "owner")}) at a stage boundary')
         if ctl.get('pause'):
             return self.set_campaign('paused', f'owner pause ({ctl["pause"].get("by", "owner")}) at a stage boundary')
+        if self.reconcile_pending:  # F2: no authoritative unit listing since startup: nothing is admitted, no gate
+            return
         st = next((x for x in self.m['stages'] if s['stages'][x['id']]['state'] != 'complete'), None)
         if st is None:
             return self.set_campaign('failed', 'no gate stage reached (manifest invariant broken)')
@@ -789,9 +817,9 @@ class Supervisor:
             x['stages'][sid]['nextAdmissionAt'] = iso_of(time.time() + self.m['resources']['admissionRecheckSeconds'])
             x['state'] = 'waiting'
             x['stateReason'] = f'{sid}: {why}'
+        self.guarded_update(fn)
         if s.get('state') != 'waiting':
             self.event('admission-waiting', stage=sid, why=why)
-        self.st.update(fn)
 
     # ----- launch -----
     def subst(self, argv, vars_):
@@ -850,7 +878,7 @@ class Supervisor:
             x['current'] = {'stage': sid, 'attempt': n}
             x['state'] = 'running'
             x['stateReason'] = f'{sid} attempt {n}'
-        self.st.update(pre)  # persisted before systemd-run: a launch is never lost, only unconfirmed (B2)
+        self.guarded_update(pre)  # persisted before systemd-run (B2); refused once critical (review R1): no launch
         if FX.hit('attempt-start', self.st, stage=sid, attempt=n) == 'bad-property':
             unit_props['MemoryMax'] = 'not-a-size'  # test-only: systemd refuses to create the unit (definite error)
         try:
@@ -1436,7 +1464,7 @@ class Supervisor:
                 x['stateReason'] = f'{sid}: {dec["why"]}'
                 x['lastFailure'] = {'stage': sid, 'attempt': n, 'class': cls['class'], 'detail': cls['detail'],
                                     'at': utcnow()}
-            self.st.update(fn)
+            self.guarded_update(fn)
             self.event('retry-scheduled', stage=sid, attempt=n, nextAttemptAt=iso_of(nxt), why=dec['why'],
                        memory=dec.get('memory'))
             self.notify('failure', f'{sid} attempt {n}: {cls["class"]}',
@@ -1484,6 +1512,8 @@ class Supervisor:
 
     def complete_stage(self, st, attempt, recovered=False):
         sid = st['id']
+        if self.critical_unresolved():  # nothing is marked complete while critical (review R1); re-checked below
+            raise CriticalPending((self.status().get('critical') or {}).get('why') or 'unresolved critical state')
         outs = []
         for o in st['outputs']:
             path = resolve(self.m, o['path'])
@@ -1505,7 +1535,7 @@ class Supervisor:
             ss.pop('waitingSince', None)
             x['state'] = 'running'
             x['stateReason'] = f'{sid} complete'
-        self.st.update(fn)
+        self.guarded_update(fn)
         self.event('stage-recovered-from-outputs' if recovered else 'stage-complete', stage=sid, attempt=attempt,
                    outputs=[(o['path'], o['sha256']) for o in outs])
 
@@ -1580,25 +1610,32 @@ class Supervisor:
                 'ledgerClose': (res.get('close') or {}).get('id')}
         if handoff:
             term['handoff'] = handoff
-        atomic_write_json(self.st.p('terminal.json'), term, mode=0o444)
-        if handoff:
-            write_handoff_pending(self.st, handoff, 'gate')
-            self.event('handoff-ready', path=handoff['path'], sha256=handoff['sha256'], bytes=handoff['bytes'],
-                       handoffKind=handoff['kind'])
+        reason = f'stopped at {st["gate"]} for owner review (terminal success; nothing further is started)'
 
-        def fn(x):
+        def publish(x):
+            # one transaction under the state lock, after the critical check (review R1): an escalation either came
+            # first (nothing below happens) or comes after the complete state (it never overrides it, safestop.critical)
+            atomic_write_json(self.st.p('terminal.json'), term, mode=0o444)
+            if handoff:
+                write_handoff_pending(self.st, handoff, 'gate')
+            # queued (and, in local-only mode, closed) before the terminal state is published (the status write
+            # follows this function); the notification store takes no state lock
+            self.notify('delivery-complete', f'complete — {st["gate"]}', f'all stages complete; {len(dels)} '
+                        f'deliverable(s) verified; stopped at {st["gate"]} for owner review' +
+                        (f'; handoff ZIP ready ({handoff["bytes"]} B, sha256 {handoff["sha256"][:16]}…) — not yet '
+                         'attached in the conversation' if handoff else ''), key='gate')
             x['stages'][st['id']]['state'] = 'complete'
             x['stages'][st['id']]['completedAt'] = term['at']
             x['terminal'] = term
-        self.st.update(fn)
+            x['state'] = 'complete'
+            x['stateReason'] = reason
+            x['stateAt'] = utcnow()
+        self.guarded_update(publish)
+        if handoff:
+            self.event('handoff-ready', path=handoff['path'], sha256=handoff['sha256'], bytes=handoff['bytes'],
+                       handoffKind=handoff['kind'])
         self.event('gate-reached', gate=st['gate'], deliverables=dels)
-        # queued (and, in local-only mode, closed) before the terminal state is published
-        self.notify('delivery-complete', f'complete — {st["gate"]}', f'all stages complete; {len(dels)} '
-                    f'deliverable(s) verified; stopped at {st["gate"]} for owner review' +
-                    (f'; handoff ZIP ready ({handoff["bytes"]} B, sha256 {handoff["sha256"][:16]}…) — not yet '
-                     'attached in the conversation' if handoff else ''), key='gate')
-        self.set_campaign('complete', f'stopped at {st["gate"]} for owner review (terminal success; nothing further '
-                                      'is started)')
+        self.event('campaign-state', state='complete', reason=reason)
 
     def fail_closed(self, sid, cls, why):
         def fn(x):
@@ -1606,7 +1643,7 @@ class Supervisor:
                 x['stages'][sid]['state'] = 'failed'
                 x['stages'][sid]['reason'] = f'{cls}: {why}'
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
-        self.st.update(fn)
+        self.guarded_update(fn)
         self.event('fail-closed', stage=sid, cls=cls, why=why)
         self.notify('blocker', f'FAILED (needs a human): {cls}', f'{sid or "campaign"}: {why}', key=f'fail-{sid}-{cls}')
         self.set_campaign('failed', f'{cls}: {why}')
@@ -1617,7 +1654,7 @@ class Supervisor:
                 x['stages'][sid]['state'] = 'blocked'
                 x['stages'][sid]['reason'] = f'{cls}: {why}'
             x['lastFailure'] = {'stage': sid, 'class': cls, 'detail': why, 'at': utcnow()}
-        self.st.update(fn)
+        self.guarded_update(fn)
         self.event('blocked', stage=sid, cls=cls, why=why)
         self.notify('blocker', f'BLOCKED (owner decision): {cls}', f'{sid or "campaign"}: {why}',
                     key=f'block-{sid}-{cls}')

@@ -565,25 +565,55 @@ increasing `done` after each job or batch; declare a bounded quiet phase only fo
   unresolved critical state on the supervisor unit: the campaign fails, a rate-limited local blocker notification is
   queued (hourly reminders while checks keep failing), and admission, launches, duplicate launches, `resume`,
   `reconcile`, `start`, job admission (every reservation, by the CLI or in-process: `budget.py` reads the campaign's
-  status beside the ledger; `helper disk-admit`) and the gate are refused. Open reservations stay open. When visibility
-  returns, the existing rules decide: the critical state resolves only once the supervisor unit is verifiably gone, the
-  campaign stays failed for the owner, and a worker left running gets the ownership-verified safe stop (§15.3). A
-  supervisor that reads a status written before the escalation never launches from it (it re-checks the critical
-  state before each step and before admission).
+  status beside the ledger, and an unreadable status counts as critical; `helper disk-admit` answers 77, stop at a safe
+  point), the ledger's `close` and the gate are refused. Open reservations stay open. When visibility returns, the
+  existing rules decide: the critical state (kind `supervision`) resolves only when an authoritative unit listing shows
+  no unit of the campaign other than its recorded attempt and the supervisor unit is verifiably gone; the campaign
+  stays failed for the owner, and a worker left running gets the ownership-verified safe stop (§15.3). A supervisor
+  that reads a status written before the escalation never launches from it: every campaign-level state change, the
+  launch record (written before `systemd-run`), a stage completion, a retry or admission wait, a block or failure and
+  the terminal publication are written only after a check of the critical state **under the state lock**; when one
+  finds it, nothing is written and the supervisor yields (`supervisor-yields-critical`) and exits. The gate publishes in
+  one such transaction (terminal record, handoff-ready, the success notice queued, the complete state), and the
+  critical state is entered under the same lock, never over an earlier one and never over a published success (a
+  later problem is then `critical-after-terminal` and a notice). Only a campaign whose failed check can hide live work
+  escalates (active, an attempt not ended, a safe stop or a critical state); others record the streak. A failed read
+  of the supervisor unit inside a relaunch is a failed check, never a counted relaunch attempt. When the campaign's
+  own status or manifest cannot be read or written, the streak is kept in `watchdog.json` (`campaigns`) and the
+  default bound queues a rate-limited local blocker notice.
 - **F2 Unit enumeration is authoritative or unknown.** `systemctl --user list-units` is accepted only when it exits 0
   in time and every line is usable (four fields, a name under the campaign's prefix, a known active state); anything
   else — a non-zero exit even with partial output, a timeout, an unusable line — is **unknown**, never empty.
-  `reloading` counts as running, like `active`, `activating` and `deactivating`. An unknown listing blocks admission,
-  orphan clearance, the reconciliation of reservations, the ledger's `close`, terminal publication and delivery; it is
-  persisted in `status.enumeration` (`unit-enumeration-failed` / `-recovered`), retried every poll, and escalates to
-  the critical state at the same bound. Both entry points (startup reconciliation and the terminal gate) use it.
+  `reloading` counts as running, like `active`, `activating` and `deactivating` (and, from systemd 254, `refreshing`
+  and `maintenance`: such a unit is not gone). An unknown listing blocks admission, orphan clearance, the
+  reconciliation of reservations, the ledger's `close`, terminal publication and delivery; it is persisted in
+  `status.enumeration` (`unit-enumeration-failed` / `-recovered`), retried every poll, and escalates to the critical
+  state (kind `enumeration`) at the same bound; that state resolves only on an authoritative listing (as F1's). Both
+  entry points (startup reconciliation and the terminal gate) use it; startup reconciliation lists the units even when
+  the current attempt cannot be read, and while the listing is unknown the current attempt stays monitored (runtime
+  guard, owner stop, finalization from its own unit), and an owner stop or pause at a stage boundary is honoured, but
+  nothing new is admitted. Job admission by a running, adopted attempt continues during the bounded wait (its ledger
+  reservations do not depend on the listing) and is refused once the state is critical.
 - **F3 Ambiguous usage telemetry is charged conservatively.** The attempt's usage records are inspected for
   duplicate fields **before** one is selected: a counter given twice, a repeated `amounts` object, a conflicting
   `kind` (either order) or a malformed usage record after a valid one makes the report ambiguous. It is settled as
   malformed telemetry: the charge is at least the reservation and at least the largest valid value of each conflicting
   counter, and a resulting cap breach opens its incident (an acknowledgement neither erases it nor lets the gate
-  pass). Distinct valid reports keep the last-record rule; fractional time, integer counters, missing telemetry (the
-  reservation is charged) and idempotent retries are unchanged. The ledger format is unchanged.
+  pass). The records are read after the worker has ended, so a final line without its newline is a record like any
+  other (malformed when it does not parse but names `usage`), and when there is more than one usage record, one
+  without usable amounts (absent or empty) makes the report malformed instead of discarding an earlier value.
+  Distinct valid reports keep the last-record rule; fractional time, integer counters, missing telemetry (a lone usage
+  record without amounts included; the reservation is charged) and idempotent retries are unchanged. The ledger format
+  is unchanged.
+- **Review (2.1.1, before integration).** An independent review of the first candidate found seven further defects
+  (R1–R7: a live supervisor could overwrite the watchdog's escalation; startup reconciliation skipped the listing when
+  the current attempt could not be read; an unterminated final or amount-less later usage record downgraded a report;
+  an adopted worker was unmonitored while the listing was unknown; an unknown-visibility critical state resolved as
+  soon as the supervisor exited; a failed read inside a relaunch counted as a relaunch; an unreadable status left only
+  an error) and two minor ones; the corrections above include them, with regression tests
+  (`tests/test_sd05_review.py`) and the acceptance case s30d. Known limitation, unchanged: a campaign id that extends
+  another with a dash (`x`, `x-y`) shares its unit prefix, so each sees the other's units as its own (it fails closed:
+  orphan or still-running at the gate); choose ids that are not dash-extensions of one another.
 
 ## 16. Handoff delivery
 
