@@ -2,7 +2,7 @@
 
 ## Top screen
 
-- **Updated:** 2026-12-17T00:20:03Z (clock, UTC).
+- **Updated:** 2026-12-17T00:29:14Z (clock, UTC).
 - **Stage:** S7 (commit, push, integration branch, handoff ZIP). S5 COMPLETE: campaign `sm02-cleanup` reached Gate
   SM02-cleanup 2026-12-16T23:50:21Z (626/626 done, verify --deep 626 ok, dry run 2 pending 0, no unit left); free
   bytes 233,844,699,136 → 473,378,586,624. S6 COMPLETE (code, docs, tests: verify/TESTS.md). REPORT.md written.
@@ -60,7 +60,7 @@
 | S4 plan | complete (campaign stage `plan`, 23:30:53Z) | plan/PLAN.json sha256 473c392d5fbae826c5faa4c83f468c64f2d6b6f45f8e5d8e72aa5067181cda79: 626 actions, 244.46 GiB source bytes; 439 exclusions (431 P10 attempt-1, 6 validation/holdout, C21-slice D23, 1 retained copy); dry-run-1 pending 626 |
 | S5 supervised cleanup campaign | complete | gate 23:50:21Z; report/SUMMARY.json; ledger freed 244,556,738,560 B; observed avail +239,533,887,488 B (−5.02 GB = another session's sd05 worktrees, REPORT §1) |
 | S6 maintenance policy implementation + tests | complete | verify/TESTS.md: campaign 136 OK (E2E), engine 29, preflight 11, example COMPLETE, acceptance 28/29 (s10: verify/S10_INVESTIGATION.md), standard 35, GPU policy 11, verify-acceptance VERIFIED, seal check 0 differs |
-| S7 verification, report, ZIP, push | running (2026-12-17T00:20:03Z) | REPORT.md written; next: commit + push engineering branch, integration branch, MERGE_CHECK, ZIP, handoff register/attach/mark-delivered, remove worktree |
+| S7 verification, report, ZIP, push | running (2026-12-17T00:29:14Z) | engineering `62c7cab13` pushed (ls-remote equal); integration `f584e3d5b` pushed (ls-remote equal; on main `aad747083`, 2.1.1 reconciled; 190 tests, acceptance 31/31; verify/MERGE_CHECK.md); REPORT.md final; next: handoff ZIP `handoff/storage-maintenance-02-handoff.zip` → register (kind final) → SendUserFile → mark-delivered → final commit → remove worktree |
 
 Resume semantics of every campaign stage: idempotent restart. The engine's transaction log
 `ledger/txlog.jsonl` records intent → done per action (fsync'd); an interrupted action is recovered from the files

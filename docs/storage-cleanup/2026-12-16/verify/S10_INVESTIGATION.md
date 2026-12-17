@@ -36,3 +36,8 @@ acceptance runner from its own tree with the same unit prefix `mtcacc` (`run1` 2
 first minutes of this matrix; `run2` from 00:15:30Z, after the last rerun here). Neither overlaps the standalone
 failures at 23:55 and 00:04Z, so a unit-name collision does not explain them; the shared unit namespace of concurrent
 acceptance runs is itself worth fixing (a per-run prefix).
+
+**Later evidence.** The full matrix on the integration tree (2.1.1 + 2.2.0, `acceptance-integration/`, 00:23–00:28Z,
+`--parallel 6`) passed all 31 scenarios including s10; the other session's 2.1.1 runs (23:42Z, 00:15Z) also passed s10.
+On this tree s10 has now passed 8 of the last 8 standalone runs and the integrated matrix. The failure remains a real,
+timing-dependent fixture race worth fixing, not a 2.2.0 regression shown by the evidence.

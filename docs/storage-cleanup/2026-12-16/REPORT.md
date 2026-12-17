@@ -2,8 +2,8 @@
 
 **Status:** the authorized one-time cleanup is COMPLETE and verified; the mandatory post-campaign storage lifecycle
 (campaign operations 2.2.0, STORAGE_POLICY §10, optimization standard 6.0.0) is implemented and tested on branch
-`engineering/storage-maintenance-02` and prepared for `main` on `integration/storage-maintenance-02` (not merged:
-owner gate). Brief: `brief/BRIEF.md` (sha256 `2187acd99c79880e…`). Scope decisions with evidence: `DECISIONS.md`.
+`engineering/storage-maintenance-02` (`62c7cab13` + records) and prepared for `main` on
+`integration/storage-maintenance-02` (`f584e3d5b`, pushed, not merged: owner gate). Brief: `brief/BRIEF.md` (sha256 `2187acd99c79880e…`). Scope decisions with evidence: `DECISIONS.md`.
 
 ## 1. Outcome in numbers
 
@@ -178,7 +178,9 @@ assignment except its own engineering worktree (present at both measurements) an
   / 43 untracked counts as the Phase 12 baseline and none of them a path of the plan. The GPU acceptance record
   verifies (`verify-acceptance.sh`: VERIFIED) and the merge gate passes: the evaluator is unchanged.
 - Tests: `verify/TESTS.md` (campaign 136 OK incl. 2 real supervised runs; engine 29; preflight 11; example; acceptance
-  matrix 28/29 — `s10` intermittent, `verify/S10_INVESTIGATION.md`; standard 35; GPU policy 11).
+  matrix 28/29 on the engineering tree — `s10` intermittent, `verify/S10_INVESTIGATION.md`; standard 35; GPU policy
+  11). On the integration tree (with main's 2.1.1): campaign 190 OK, the full acceptance matrix 31/31 (200 checks,
+  0 failed), node suites 46 OK (`verify/MERGE_CHECK.md`).
 
 ## 8. The permanent workflow (what is implemented, tested, active, pending)
 
@@ -195,7 +197,7 @@ assignment except its own engineering worktree (present at both measurements) an
 
 **Active on Apollo now:** nothing of the new workflow (no merge; the installed watchdog stays on its 2.1.0 snapshot
 `e566dae3…`). Existing and running campaigns are unaffected. **Activation steps** (owner decisions): (1) merge
-`integration/storage-maintenance-02` into `main` (reconcile with the SD05 F1–F3 branch first, §10); (2) nothing else is
+`integration/storage-maintenance-02` (`f584e3d5b`, already reconciled with main's 2.1.1) into `main`; (2) nothing else is
 required — every new campaign's supervisor runs from its own 2.2.0 snapshot; reinstalling the watchdog from a 2.2.0
 snapshot is optional (`python3 tools/campaign/campaign.py install-watchdog`), rollback by the same command from the
 2.1.0 snapshot.
@@ -210,13 +212,12 @@ snapshot is optional (`python3 tools/campaign/campaign.py install-watchdog`), ro
 
 ## 10. Open items and remaining gates
 
-- **Owner gate: merge** `integration/storage-maintenance-02` into `main`. A parallel session's branch
-  `engineering/campaign-operations-sd05-f1f3` (policy 2.1.1) changes several of the same files (CAMPAIGN_OPERATIONS.md,
-  campaign.py, supervisor.py, README, the acceptance runner, two tests); whichever merges second needs a reconcile
-  (this change becomes 2.2.0 on top of 2.1.1). See `verify/MERGE_CHECK.md`.
+- **Owner gate: merge** `integration/storage-maintenance-02` (`f584e3d5b`) into `main`. It is based on the current
+  `main` (`aad747083`, which already carries the parallel SD05 F1–F3 policy 2.1.1); five conflicting files were
+  reconciled (2.2.0 follows 2.1.1) and the merge is a fast-forward. See `verify/MERGE_CHECK.md`.
 - **s10 acceptance scenario:** intermittent fail-closed after an interrupt lands inside the fixture's atomic write;
-  3/10 standalone runs on this tree, 0/11 on the baseline; no changed code on that path; rate difference not explained
-  (`verify/S10_INVESTIGATION.md`). Suggested fix (not made): the fixture finishes its in-flight write on SIGTERM.
+  3 of 10 standalone runs and the first matrix on the engineering tree failed, 0/11 on the 2.1.0 baseline, then 8/8
+  standalone and the full integrated matrix passed; no changed code on that path (`verify/S10_INVESTIGATION.md`). Suggested fix (not made): the fixture finishes its in-flight write on SIGTERM.
 - Deferred items of §6 stay for their owners' decisions (Phase 10 `attempt-1` needs an amendment of its recovery
   record; the pinned `.cache` studies need their pins re-pointed).
 - The full `npm test` was not run (no `src/` change; the relevant node suites were).
