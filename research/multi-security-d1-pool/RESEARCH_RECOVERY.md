@@ -2,7 +2,7 @@
 
 ## Top screen (SD05) — INCOMPLETE; preliminary PASS, SD05 freeze in progress
 
-- **Updated:** 2026-12-17T01:18:22Z (clock, UTC). **Stage:** SD05 S3 — reports written, final rehearsal PASS; pre-launch commit next, then the production campaign `msd1-sd05` (not yet initialized). **Preliminary phase PASS** (`security-discovery05/preliminary/RESULTS.md`). Nothing of ours is running (rehearsal campaigns use a temporary root under `~/.cache/mt-sd05-rehearsal/`, prefix `mtcsdr`, a transient watchdog; never the production root).
+- **Updated:** 2026-12-17T01:18:22Z (clock, UTC). **Stage:** SD05 S4 — production campaign **`msd1-sd05` RUNNING** (started 2026-12-17T01:22:53Z; supervisor `mtcsd-msd1-sd05-supervisor`; root `~/.local/state/margin-trading/campaigns/msd1-sd05/`; manifest `security-discovery05/campaign/msd1-sd05.manifest.json` sha256 `ecab92a0b94bee94…`, as stored at init `df950d9869a1885b…`; tool `ad6d5ffc513907ab`; start commit `4040bdfc` (pre-launch); ends at **Gate SD05**). Check with `python3 -I -B tools/campaign/campaign.py status msd1-sd05` / `events msd1-sd05`. **Never relaunch or start its stages by hand.** **Preliminary phase PASS** (`security-discovery05/preliminary/RESULTS.md`). Nothing of ours is running (rehearsal campaigns use a temporary root under `~/.cache/mt-sd05-rehearsal/`, prefix `mtcsdr`, a transient watchdog; never the production root).
 - **Brief:** `security-discovery05/brief/BRIEF.md` sha256 `cf3d7ed889bbea2a1b62ff2958a8cfe81335235a50b3535db2ab227a0077d874`
   (owner authorization 17 Dec 2026; read in full through the end marker). It resolves Gate OPS01B (OPS01B accepted
   conditionally), authorizes F1–F3 + tests + focused `main` integration + safe watchdog deployment + research-branch
@@ -58,7 +58,8 @@
   - **Final rehearsal (run 5) PASS** 01:19:01Z → 01:21:58Z: R1 13/13, R2 10/10, R3 7/7, R4 6/6, R5 6/6; no unit left; the matrix's `codeSha256` equals the current files.
   - Evidence in `security-discovery05/rehearsal/` (`final/`, `run4/`, `run3/`, `rf1/`, `rf2/`, `HISTORY.md`; 4.4 MB, no ignored file). The run-3 base `~/.cache/mt-sd05-rehearsal/20261217T010339Z` was removed; the final run removed its own.
   - Roadmaps updated (`docs/research/ROADMAP.md` rows OPS01B/MSD1 plus a 2026-12-17 decision block; the study `ROADMAP.md` row 2026-12-17, OPS01B/SD05/A05A rows, open Gate SD05). They are left **unstaged** on purpose: the campaign's commit stage commits them with the results.
-- **Next:**
+- **SD05 S4 (launch, 2026-12-17T01:23:07Z):** pre-launch commit `4040bdfc`; `init` (snapshot `ad6d5ffc513907ab`), `preflight` 0 errors / 0 warnings (watchdog last pass 19 s), `start` 01:22:53Z; preflight stage complete 01:22:58Z. The roadmaps are deliberately unstaged; the commit stage commits them with the results and this checkpoint.
+- **Next (done through step 3):**
   1. Pre-launch commit: code `tools/multi-security-d1-pool/sd05/`, the reports, `AMENDMENTS.md`, `rehearsal/`, this checkpoint. Nothing may remain staged; the roadmaps stay unstaged.
   2. `python3 -I -B tools/multi-security-d1-pool/sd05/make_manifest.py --mode production --repo /home/chad/projects/margin-trading --out research/multi-security-d1-pool/security-discovery05/campaign/msd1-sd05.manifest.json`
   3. `campaign.py init <manifest>`, then `preflight msd1-sd05`, then `start msd1-sd05`. Record the launch here.

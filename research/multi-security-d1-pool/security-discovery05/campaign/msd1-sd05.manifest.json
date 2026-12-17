@@ -1,0 +1,1323 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "msd1-sd05",
+ "description": "MSD1-SD05: the 60-composition freeze from sealed SD04 records (retrospective, evidence-informed; no strategy evaluation, no GPU, no market data), its analysis, verification, reports, commit/push and handoff ZIP; terminal owner gate Gate SD05. A05A is not begun.",
+ "workdir": "/home/chad/projects/margin-trading",
+ "units": {
+  "prefix": "mtcsd",
+  "workSlice": "mtcsdwork.slice",
+  "controlSlice": "mtcsdctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "512M",
+  "stopTimeoutSeconds": 30
+ },
+ "retry": {
+  "backoffSeconds": [
+   60,
+   120,
+   300
+  ]
+ },
+ "resources": {
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120
+ },
+ "budget": {
+  "caps": {
+   "evaluations": 0,
+   "gpuJobSeconds": 0
+  }
+ },
+ "afterReboot": "resume",
+ "git": {
+  "requireBranch": "research/multi-security-d1-pool"
+ },
+ "env": {},
+ "stages": [
+  {
+   "id": "preflight",
+   "description": "branch, clean index, frozen protocol/rules, the 9 pinned SD04 inputs, the optimization-standard preflight",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "preflight",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/preflight.json",
+     "seal": "record"
+    }
+   ],
+   "preconditions": [
+    {
+     "command": [
+      "/usr/bin/python3",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+      "boundary",
+      "--repo",
+      "/home/chad/projects/margin-trading",
+      "--expect",
+      "production"
+     ],
+     "class": "data-boundary"
+    }
+   ]
+  },
+  {
+   "id": "select",
+   "description": "reconciliation R1\u2013R4 and the 60-composition freeze (PROTOCOL.md \u00a74\u2013\u00a75); 5 = a demonstrated shortfall",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "select",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/registry.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.csv",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "risk",
+   "description": "continuous-risk classification and exposure analysis (\u00a77\u2013\u00a78; report-only)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "risk",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/continuous-risk-exposure.json",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "description": "independent verifier from raw sealed records, determinism over permuted inputs, unit tests (\u00a79)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "verify",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/verification.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/determinism.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/unit-tests.output.txt",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "report",
+   "description": "TABLES.md and CSVs; the pinned prose must quote this run's hashes and figures",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "report",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/TABLES.md",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/report-check.json",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/alternatives.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/continuous-risk-chains.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/evidence-reliance.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/exposure-symbols.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/group-log.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/registry.csv",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/tables/sixty.csv",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "seal",
+   "description": "CHECKSUMS.sha256 and results/seals.jsonl; sealed records read-only (0444)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "seal",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/CHECKSUMS.sha256",
+     "seal": "record"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/seals.jsonl",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "description": "storage accounting and disk admission (100 GiB reserve, 120 GiB warning)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "storage",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/storage.json",
+     "seal": "sidecar"
+    }
+   ]
+  },
+  {
+   "id": "commit",
+   "description": "commit only the task paths on the study branch (no duplicate commit on a retry)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "commit",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/source-commit.json",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "push",
+   "description": "plain push of the study branch, verified by ls-remote (never forced)",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "push",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "75": "transient",
+    "3": "protocol-stop",
+    "4": "integrity"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/push-evidence.json",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "package",
+   "description": "the handoff ZIP from the pushed commit, with SHA256SUMS and MANIFEST.tsv, verified on fresh extraction",
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/multi-security-d1-pool/sd05/campaign_stage.py",
+    "package",
+    "--repo",
+    "/home/chad/projects/margin-trading",
+    "--node",
+    "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+    "--expect",
+    "production"
+   ],
+   "resources": {
+    "memoryHigh": "1G",
+    "memoryMax": "2G",
+    "diskPeakGiB": 1
+   },
+   "timeouts": {
+    "stallSeconds": 600,
+    "maxSeconds": 3600
+   },
+   "progress": {
+    "milestoneSeconds": 900
+   },
+   "exitCodes": {
+    "0": "success",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "6": "data-boundary",
+    "77": "resource"
+   },
+   "inputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/PROTOCOL.md",
+     "sha256": "da42126fb1f53591bf6a5a85797c169a6417327d93314df1dbe8a064d73c0a3c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/RULES.json",
+     "sha256": "c7c1163054f8745048156c99efb241678df8d658990730f8ea5e0fe060f63270"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/freeze/protocol-freeze.json",
+     "sha256": "ab926fe9a2ac72515132e64227f9e4488bf3cdfda6a119a7c88dee7b92f4f2ab"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md",
+     "sha256": "b5cee6e93643c7897f9ffc47348f7705b2fd578cc412f92d862026dff4f9160c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md",
+     "sha256": "a55a625442b6b0cdb7b0c64fc12c5e65144d9d5150dca4c57896bdd0d85fef8c"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md",
+     "sha256": "a79575cd3103934b55d1208f48519f05df0a211a96caf9106b21cf8d8a1388eb"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md",
+     "sha256": "52c55e232776c7aab7654d7dd4737cd7bebdc7a64570be245fc8a67722b193d4"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05common.py",
+     "sha256": "1f6a80b619b97d32cb1bb40191f26af167f06f71d2385f35858a572b30c2fc82"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/sd05_select.py",
+     "sha256": "79a623807678cbae14d77f556f9f32bf8d13fd7b26e98948d6f6120eb4468f5b"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/risk.py",
+     "sha256": "9a787b8ec152ddc430d23a04f86554ce2107c5c423b6cf0ed4b38536c34d3f5d"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/verify_independent.py",
+     "sha256": "f5bb7d2284dad3935c89e8d557b31c84016a564f463d5484c36925f7fd8babef"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/determinism.py",
+     "sha256": "c13a87f5d33f15885c8b3879ffcabfc818d6927e6d112ac8d33aafd6ce3cb69c"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tables.py",
+     "sha256": "d00e4870eca8741972303e9e919977236a6701abd98c0bdf9ebec62c2fbac17f"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/campaign_stage.py",
+     "sha256": "ff2e3b6f7ebd0be5d67a108552b481d3ce4672e3d6dbff20898c2873ce31f2c0"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/make_manifest.py",
+     "sha256": "90372599daf348b78c055f0f3c660e2411fd3b232722c6ac3104924e7f44d2d7"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/fixture.py",
+     "sha256": "9506e981a6a461ccbf474d7b1e4cc2e93ee04dc1284abf9c4323c324a3f37460"
+    },
+    {
+     "path": "tools/multi-security-d1-pool/sd05/tests/test_sd05.py",
+     "sha256": "b789fa2a57ae20b2483b4ee171014f479fa612f85cbb0e4ccbad2fb12d29f705"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/STANDARD_ADOPTION.json",
+     "sha256": "a07b64541769704b3a7e58a7b2108809ca6966356a25acf8353da542dbacc6f2"
+    }
+   ],
+   "outputs": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/package.json",
+     "seal": "record"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate SD05",
+   "description": "owner review of the 60-composition freeze; A05A is NOT begun (a separate authorization)",
+   "deliverables": [
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/SUMMARY.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/REPORT.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/VERIFY.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/NEXT.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/TABLES.md"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/CHECKSUMS.sha256"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/registry.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.csv"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/continuous-risk-exposure.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/verification.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/results/determinism.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/source-commit.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/push-evidence.json"
+    },
+    {
+     "path": "research/multi-security-d1-pool/security-discovery05/bundle/package.json"
+    }
+   ],
+   "handoff": {
+    "path": "research/multi-security-d1-pool/security-discovery05/bundle/multi-security-d1-pool-sd05-handoff.zip",
+    "kind": "final"
+   }
+  }
+ ]
+}
