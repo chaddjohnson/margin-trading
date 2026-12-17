@@ -20,6 +20,19 @@ class SystemdTimeout(SystemdError):
     definite failure."""
 
 
+class SystemdEnumerationError(SystemdError):
+    """A unit listing that is not a trustworthy answer (a non-zero exit even with partial output, a timeout, a line
+    that does not parse): which units run is UNKNOWN, never an empty list (policy 2.1.1, SD05 F2)."""
+
+
+# One running-state rule for every check (properties and listings): a unit may still have live processes while it is
+# active, activating, reloading or deactivating, and it is not gone while it is refreshing or in maintenance (systemd
+# 254+; 2.1.1 review). A listing that shows any state outside RUNNING_STATES and NOT_RUNNING_STATES is unusable
+# (unknown), never read as "not running".
+RUNNING_STATES = ('active', 'activating', 'reloading', 'deactivating', 'refreshing', 'maintenance')
+NOT_RUNNING_STATES = ('inactive', 'failed')
+
+
 def _run(argv, timeout=60, check=True):
     try:
         cp = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
@@ -49,8 +62,12 @@ def is_loaded(props):
 
 
 def is_running(props):
-    """A unit counts as running while it is active, activating, reloading or deactivating (its processes may live)."""
-    return props.get('ActiveState') in ('active', 'activating', 'reloading', 'deactivating')
+    """A unit counts as running in any RUNNING_STATES state (its processes may live; it is not gone)."""
+    return is_running_state(props.get('ActiveState'))
+
+
+def is_running_state(active_state):
+    return active_state in RUNNING_STATES
 
 
 def start(unit, argv, *, slice_name=None, properties=None, env=None, cwd=None, log=None, description=None,
@@ -131,14 +148,28 @@ def set_slice(slice_name, memory_high=None, memory_max=None):
 
 
 def list_units(prefix):
-    """Every loaded user unit whose name starts with `prefix` (services, timers, slices) as [(name, active, sub)]."""
-    cp = _run([SYSTEMCTL, '--user', 'list-units', '--all', '--plain', '--no-legend', '--no-pager', f'{prefix}*'],
-              timeout=30, check=False)
+    """Every loaded user unit whose name starts with `prefix` (services, timers, slices) as [(name, active, sub)].
+
+    Only a successful, fully parsed listing is an answer (policy 2.1.1, SD05 F2): a non-zero exit — even with partial
+    output —, a timeout, or any line that does not parse as `UNIT LOAD ACTIVE SUB …` with a known ACTIVE state for a
+    unit under `prefix` raises SystemdEnumerationError. An empty list therefore means verified empty."""
+    argv = [SYSTEMCTL, '--user', 'list-units', '--all', '--plain', '--no-legend', '--no-pager', f'{prefix}*']
+    try:
+        cp = _run(argv, timeout=30, check=False)
+    except SystemdTimeout as e:
+        raise SystemdEnumerationError(f'unit listing {prefix}*: {e}') from e
+    if cp.returncode != 0:
+        n = len([x for x in cp.stdout.splitlines() if x.strip()])
+        raise SystemdEnumerationError(f'unit listing {prefix}*: exit {cp.returncode}: {cp.stderr.strip()[:300]}'
+                                      + (f' ({n} line(s) of partial output not trusted)' if n else ''))
     out = []
     for line in cp.stdout.splitlines():
+        if not line.strip():
+            continue
         f = line.split()
-        if len(f) >= 4 and f[0].startswith(prefix):
-            out.append((f[0], f[2], f[3]))
+        if len(f) < 4 or not f[0].startswith(prefix) or f[2] not in RUNNING_STATES + NOT_RUNNING_STATES:
+            raise SystemdEnumerationError(f'unit listing {prefix}*: unusable line {line.strip()[:200]!r}')
+        out.append((f[0], f[2], f[3]))
     return out
 
 

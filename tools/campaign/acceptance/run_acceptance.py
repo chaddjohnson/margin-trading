@@ -2159,6 +2159,195 @@ def s28_inputs_gate_time(c):
             not os.path.exists(Store(c.root, cid).p('terminal.json')) and
             ledger(c.root, cid).totals()['spent'].get(EV) == 80, s['stateReason'][:300])
 
+def s29_supervision_lost(c):
+    """SD05 F1 (REAL units; INJECTED watchdog check failures, faults.py `watchdog-check`): the watchdog's own liveness
+    stays separate from each campaign's last successful check; a persistent failure escalates at the first pass at or
+    after the bound (compressed here to 20 s; production 600 s), refuses job admission and resume, and the restored
+    view reconciles by the ownership and safe-stop rules; a transient failure recovers; a healthy campaign is untouched.
+    Failed checks are never relaunch attempts."""
+    fault_file(c)
+    c.watchdog()
+    bound = 20
+    mon = {**FAST, 'launchQueryFailSeconds': bound}
+    caps = {'caps': {EV: 100000}}
+
+    def stage(cid, jobs, reserve):
+        args = ['--jobs', jobs, '--job-seconds', 1, '--output', f'out/{cid}.json'] + \
+            (['--reserve', f'{EV}=10'] if reserve else [])
+        return {'id': 'work', 'command': c.worker(*args), 'exitCodes': {'3': 'budget'}, 'resources': MEM,
+                'timeouts': {'stallSeconds': 60}, 'outputs': [{'path': f'out/{cid}.json'}]}
+    a1, a2, b, h = 's29a-lost-jobs', 's29b-lost-worker', 's29c-transient', 's29d-healthy'
+    c.init(a1, [stage(a1, 90, True), gate()], monitor=mon, budget=caps)
+    c.init(a2, [stage(a2, 120, False), gate()], monitor=mon, budget=caps)
+    c.init(b, [stage(b, 20, True), gate()], monitor=mon, budget=caps)
+    c.init(h, [stage(h, 20, True), gate()], monitor=mon, budget=caps)
+    for cid in (a1, a2, b, h):
+        c.cli('start', cid)
+    for cid in (a1, a2, b):
+        c.wait_event(cid, 'attempt-start', 60)
+    time.sleep(2)
+    arm(c, {'point': 'watchdog-check', 'action': 'fail', 'campaign': a1, 'seconds': 40},
+        {'point': 'watchdog-check', 'action': 'fail', 'campaign': a2, 'seconds': 40},
+        {'point': 'watchdog-check', 'action': 'fail', 'campaign': b, 'count': 2})
+    f1 = c.wait_event(a1, 'supervision-check-failed', 30)
+    t_on = ts_of(f1['t'])
+    # while the streak runs (before the bound): status says DEGRADED; the watchdog's own liveness keeps advancing
+    c.wait(lambda: ((c.status(a1).get('supervision') or {}).get('failures') or 0) >= 2, 30, 'two failed checks')
+    sa = c.cli('status', a1).stdout
+    root_st = c.cli('status').stdout
+    wd1 = read_json(os.path.join(c.root, 'watchdog.json'))
+    c.check('s29a: during the streak `status <id>` shows supervision DEGRADED (onset, count, reason) and the root '
+            'list marks it; the watchdog.json pass record is fresh while the last successful check is not',
+            'supervision DEGRADED' in sa and 'DEGRADED' in root_st and
+            time.time() - ts_of(wd1['t']) <= WD_INTERVAL + 3 and
+            (wd1.get('campaigns') or {}).get(a1, {}).get('failures', 0) >= 1, sa[-600:])
+    esc = c.wait_event(a1, 'watchdog-escalation', 60, pred=lambda e: e.get('cause') == 'supervision-lost')
+    lag = ts_of(esc['t']) - t_on
+    c.metrics['s29EscalationAfterSeconds'] = round(lag, 2)
+    c.check('s29a: escalation at the first pass at or after the bound (20 s ≤ lag ≤ 20 s + interval + 3 s), counted '
+            'from the first failed pass', bound <= lag <= bound + WD_INTERVAL + 3, round(lag, 2))
+    s = c.wait_state(a1, 'failed', 30)
+    crit = s.get('critical') or {}
+    c.check('s29a: escalation enters the unresolved critical state on the supervisor unit; the campaign is failed',
+            crit.get('state') == 'unresolved' and crit.get('unit') == Store(c.root, a1).supervisor_unit(), crit)
+    rr = c.cli('resume', a1, '--note', 's29 acceptance: must be refused', check=False)
+    br = c.cli('budget', 'reserve', a1, '--job', 's29-probe', '--amount', f'{EV}=1', check=False)
+    c.check('s29a: resume refused (exit 2) and job admission (`budget reserve`) refused (exit 3) while critical',
+            rr.returncode == 2 and br.returncode == 3, (rr.returncode, br.returncode, rr.stderr[-200:]))
+    bl = [n for n in notes_of(c, a1, 'blocker') if n.get('state') == 'queued']
+    c.check('s29a: a local blocker notification queued (CRITICAL)', any('CRITICAL' in (n.get('title') or '') for n in bl),
+            [n.get('title') for n in bl])
+    # visibility returns 40 s after the first failure
+    rec = c.wait_event(a1, 'supervision-check-recovered', 90)
+    res = c.wait_event(a1, 'critical-resolved', 60)
+    for cid in (a1, a2):
+        c.wait(lambda cid=cid: not c.units(cid) and all(a.get('state') == 'ended' for a in c.attempts(cid, 'work')),
+               120, f'{cid}: worker ended, no unit left')
+    s1, s2 = c.status(a1), c.status(a2)
+    led = ledger(c.root, a1).entries()
+    late = [e for e in led if e.get('kind') == 'reserve' and ts_of(e.get('t')) and ts_of(e['t']) > ts_of(esc['t'])]
+    out1 = open(Store(c.root, a1).p('stages', 'work', 'a1', 'output.txt')).read()
+    c.check('s29a: no reservation after the escalation; the worker\'s next job admission was refused (exit 3); the '
+            'ledger is not closed; no terminal record or delivery-complete',
+            not late and 'refused' in out1.lower() and not any(e.get('kind') == 'close' for e in led) and
+            not os.path.exists(Store(c.root, a1).p('terminal.json')) and
+            not [n for n in notes_of(c, a1, 'delivery-complete')], (len(late), out1[-300:]))
+    ev2 = c.events(a2)
+    t_rec2 = ts_of(c.wait_event(a2, 'supervision-check-recovered', 10)['t'])
+    ssr = [e for e in ev2 if e['kind'] == 'safe-stop-requested']
+    sigs = [e for e in ev2 if e['kind'].startswith('safe-stop') and ts_of(e['t']) < t_rec2]
+    c.check('s29b: nothing was signalled while the status was unknown; after the view returned, the running worker got '
+            'the ownership-verified safe stop and ended at a safe point',
+            not sigs and ssr and ssr[0]['ownership']['ok'] and ts_of(ssr[0]['t']) > t_rec2 and
+            s2['state'] == 'failed', (len(sigs), ssr[:1]))
+    for cid, s_ in ((a1, s1), (a2, s2)):
+        c.check(f'{cid}: failed checks are never relaunch attempts: no watchdog-restart, empty restartAttempts, one '
+                'supervisor start, one worker attempt; one supervision-check-failed event; recovery recorded with the '
+                'persisted onset and count',
+                not c.events(cid, 'watchdog-restart') and not tries(c, cid) and
+                s_['counters'].get('supervisorStarts') == 1 and len(s_['stages']['work']['attempts']) == 1 and
+                len(c.events(cid, 'supervision-check-failed')) == 1 and
+                (s_.get('supervision') or {}).get('previous', {}).get('failures', 0) >= 5 and
+                (s_.get('supervision') or {}).get('previous', {}).get('escalatedAt'),
+                (s_['counters'], s_.get('supervision')))
+    c.check('s29a: the critical state resolved only after the supervisor unit was verifiably gone (after the view '
+            'returned)', ts_of(res['t']) >= ts_of(rec['t']) - 1, (res['t'], rec['t']))
+    sb = c.wait_state(b, ('complete', 'failed', 'blocked'), 120)
+    c.check('s29c: a transient failure (2 passes) recovers: one failed and one recovered event, no escalation, '
+            'complete', sb['state'] == 'complete' and len(c.events(b, 'supervision-check-failed')) == 1 and
+            len(c.events(b, 'supervision-check-recovered')) == 1 and not c.events(b, 'watchdog-escalation') and
+            (sb.get('supervision') or {}).get('previous', {}).get('failures') == 2, sb.get('supervision'))
+    sh = c.wait_state(h, ('complete', 'failed', 'blocked'), 120)
+    c.check('s29d: the healthy simultaneous campaign is untouched: complete, no supervision event, no escalation',
+            sh['state'] == 'complete' and not c.events(h, 'supervision-check-failed') and
+            not c.events(h, 'watchdog-escalation') and not c.events(h, 'critical-unresolved'), sh['state'])
+
+
+def s30_unit_enumeration(c):
+    """SD05 F2 (REAL units; INJECTED failed listings, faults.py `list-units`): an unknown unit listing is never an
+    empty one — at the gate it publishes nothing until a listing succeeds (once); persistently, it escalates to the
+    critical state with no terminal record, no delivery and an open ledger; at startup reconciliation it adopts the
+    running worker and launches no duplicate."""
+    fault_file(c)
+    c.watchdog()
+    mon = {**FAST, 'launchQueryFailSeconds': 20}
+    caps = {'caps': {EV: 100000}}
+
+    def stage(cid, jobs, secs):
+        return {'id': 'work', 'command': c.worker('--jobs', jobs, '--job-seconds', secs, '--output', f'out/{cid}.json',
+                                                  '--reserve', f'{EV}=10'),
+                'exitCodes': {'3': 'budget'}, 'resources': MEM, 'timeouts': {'stallSeconds': 60},
+                'outputs': [{'path': f'out/{cid}.json'}]}
+    ga, gp, rc = 's30a-gate-transient', 's30b-gate-persistent', 's30c-reconcile'
+    gk = 's30d-critical-listing'  # (review R5) the watchdog's own listing fails after the escalation too
+    ix = arm(c, {'point': 'list-units', 'action': 'fail', 'campaign': ga, 'where': 'gate', 'count': 2},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gp, 'where': 'gate', 'seconds': 60},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gk, 'where': 'gate', 'seconds': 60},
+             {'point': 'list-units', 'action': 'fail', 'campaign': gk, 'where': 'critical', 'seconds': 40})
+    c.init(ga, [stage(ga, 3, 0.5), gate()], monitor=mon, budget=caps)
+    c.init(gp, [stage(gp, 3, 0.5), gate()], monitor=mon, budget=caps)
+    c.init(rc, [stage(rc, 14, 1.5), gate()], monitor=mon, budget=caps)
+    c.init(gk, [stage(gk, 3, 0.5), gate()], monitor=mon, budget=caps)
+    for cid in (ga, gp, rc, gk):
+        c.cli('start', cid)
+    # (c) reconcile: the supervisor is SIGKILLed while its worker runs; the relaunched one cannot list units twice
+    c.wait_event(rc, 'attempt-start', 60)
+    time.sleep(3)
+    att = c.attempts(rc, 'work')[0]
+    arm(c, {'point': 'list-units', 'action': 'fail', 'campaign': rc, 'where': 'reconcile', 'count': 3})
+    S.kill(Store(c.root, rc).supervisor_unit(), 'SIGKILL', 'all')
+    c.note(f'SIGKILL to the supervisor of {rc} at {utcnow()}; worker {att["unit"]} untouched')
+    sa = c.wait_state(ga, ('complete', 'failed', 'blocked'), 120)
+    fa, ra = c.events(ga, 'unit-enumeration-failed'), c.events(ga, 'unit-enumeration-recovered')
+    led = ledger(c.root, ga).entries()
+    term = read_json(Store(c.root, ga).p('terminal.json'))
+    dc = notes_of(c, ga, 'delivery-complete')
+    c.check('s30a: two failed gate listings publish nothing; the third succeeds and completes ONCE (one terminal '
+            'record, one delivery-complete, the ledger closed after the recovery)',
+            sa['state'] == 'complete' and len(fa) == 1 and len(ra) == 1 and ra[0].get('failures') == 2 and
+            term and len({n.get('id') for n in dc}) == 1 and led[-1]['kind'] == 'close' and
+            ts_of(led[-1]['t']) >= ts_of(ra[0]['t']) - 1, (sa['state'], len(fa), len(ra), led[-1]['kind'] if led else None))
+    esc = c.wait_event(gp, 'critical-unresolved', 90)
+    fp = c.events(gp, 'unit-enumeration-failed')
+    lag = ts_of(esc['t']) - ts_of(fp[0]['t'])
+    sp = c.wait_state(gp, 'failed', 30)
+    c.wait(lambda: c.events(gp, 'critical-resolved'), 60, 'critical resolved (supervisor gone)')
+    ledp = ledger(c.root, gp).entries()
+    c.check('s30b: persistent failed listings at the gate escalate at the bound (20 s ≤ lag ≤ 20 s + 4 s): critical, '
+            'failed, no terminal record, no delivery-complete, the ledger not closed, no unit left',
+            20 <= lag <= 24 and sp['state'] == 'failed' and not os.path.exists(Store(c.root, gp).p('terminal.json')) and
+            not notes_of(c, gp, 'delivery-complete') and not any(e.get('kind') == 'close' for e in ledp) and
+            not c.units(gp), (round(lag, 1), sp.get('stateReason', '')[:200]))
+    ek = c.wait_event(gk, 'critical-unresolved', 90)
+    c.wait(lambda: c.events(gk, 'critical-resolved'), 150, 'the unknown-listing critical state resolved')
+    rk = c.events(gk, 'critical-resolved')
+    werr = [e for e in c.events(gk, 'watchdog-error') if 'injected' in (e.get('error') or '')]
+    held = ts_of(rk[0]['t']) - ts_of(ek['t']) if rk else None
+    sk = c.status(gk) or {}
+    c.check('s30d: while the watchdog itself cannot list the units, the unknown-listing critical state stays '
+            'unresolved (each pass a failed check, never a resolution because the supervisor exited); it resolves '
+            'only after an authoritative listing — after ≥ 40 s of injected failures — and the campaign stays failed '
+            'with no terminal record',
+            bool(rk) and held >= 40 and hits(c, ix[3]) >= 2 and len(werr) >= 2 and sk.get('state') == 'failed' and
+            not os.path.exists(Store(c.root, gk).p('terminal.json')) and
+            ((sk.get('critical') or {}).get('kind') == 'enumeration'),
+            (None if held is None else round(held, 1), hits(c, ix[3]), len(werr), sk.get('state')))
+    sr = c.wait_state(rc, ('complete', 'failed', 'blocked'), 150)
+    ad = c.events(rc, 'attempt-adopted')
+    fr, rr = c.events(rc, 'unit-enumeration-failed'), c.events(rc, 'unit-enumeration-recovered')
+    ledr = ledger(c.root, rc)
+    ents = ledr.entries()
+    early = [e for e in ents if e.get('kind') == 'reconcile' and fr and ts_of(e['t']) < ts_of(rr[0]['t']) - 0.5] \
+        if rr else ['no recovery']
+    c.check('s30c: after the supervisor restart, three failed reconcile listings then one success; the worker adopted '
+            'by InvocationID, no duplicate attempt, no reservation released or charged while unknown, complete with '
+            'spent = 14 × 10',
+            sr['state'] == 'complete' and ad and ad[0]['invocationId'] == att['invocationId'] and
+            len(sr['stages']['work']['attempts']) == 1 and len(fr) == 1 and rr and rr[0].get('failures') == 3 and
+            not early and ledr.totals()['spent'].get(EV) == 140, (sr['state'], len(ad), len(fr), len(rr), early[:1]))
+    c.check('s30: no unit of any s30 campaign left', not any(c.units(x) for x in (ga, gp, rc, gk)))
+
+
 SCENARIOS = [
     ('s01', 'terminal/agent disconnect', '§5.1 disconnect', s01_disconnect),
     ('s02', 'controller (supervisor) killed', '§5.2 controller killed', s02_supervisor_killed),
@@ -2193,6 +2382,9 @@ SCENARIOS = [
     ('s26', 'uncertain worker launches', 'OPS01B B2 uncertain launch', s26_uncertain_launch),
     ('s27', 'checkpoint tail against completed work', 'OPS01B B4 checkpoint tail', s27_checkpoint_tail),
     ('s28', 'invalid disk input, measured time, terminal gate accounting', 'OPS01B B5/B6/B7', s28_inputs_gate_time),
+    ('s29', 'watchdog supervision loss: liveness vs last successful check, bounded escalation', 'SD05 F1',
+     s29_supervision_lost),
+    ('s30', 'unknown unit enumeration at the gate and at reconciliation', 'SD05 F2', s30_unit_enumeration),
 ]
 
 

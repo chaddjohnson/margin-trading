@@ -4,13 +4,19 @@ The file is JSON: {"faults": [{"point": P, "action": A, "campaign": C?, "stage":
 "seconds": T?}, ...]}. A fault fires at its point when every given selector matches; `count` bounds how many times it
 fires (default 1, or unlimited while `seconds` runs), `seconds` limits firing to that many seconds after its first hit.
 Every firing is counted in <file>.state.json (under a lock, so separate processes share the counts) and recorded as a
-`test-fault-injected` event in the campaign. Points (each documented where it is checked):
+`test-fault-injected` event in the campaign. Selectors: campaign, stage, attempt, unit, where. Points (each documented
+where it is checked):
 
   supervisor-launch      launch_supervisor, before systemd-run        fail
   watchdog-after-record  the watchdog, after persisting a restart     exit (the pass process dies)
   attempt-start          launch_attempt, before systemd-run           bad-property (systemd refuses the unit)
   attempt-after-start    launch_attempt, after systemd-run returned   timeout | exit (the supervisor dies)
   attempt-show           the supervisor's property reads of attempts  fail
+  watchdog-check         the watchdog's check of one campaign, first  fail (the user manager does not answer; SD05 F1)
+  list-units             a unit enumeration (where: reconcile | gate  fail (a failed listing; SD05 F2)
+                         in the supervisor; critical in the
+                         watchdog's check of an unknown-visibility
+                         critical state, SD05 review R5)
 
 Production never sets the variable; the acceptance harness sets it only for its own temporary roots.
 """
@@ -42,7 +48,7 @@ def hit(point, store=None, **ctx):
         for i, fl in enumerate(spec.get('faults') or []):
             if fl.get('point') != point:
                 continue
-            if any(k in fl and fl[k] != sel.get(k) for k in ('campaign', 'stage', 'attempt', 'unit')):
+            if any(k in fl and fl[k] != sel.get(k) for k in ('campaign', 'stage', 'attempt', 'unit', 'where')):
                 continue
             key = str(i)
             rec = state.get(key) or {'hits': 0, 'first': None}
