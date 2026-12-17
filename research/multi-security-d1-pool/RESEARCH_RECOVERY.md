@@ -69,7 +69,18 @@
     - The offline reproduction was repeated by hand: all four canonical files byte-identical.
   - **Conversation delivery.** Attached with SendUserFile (file id `b16771f0-f417-4bed-ab12-927a7c13df9a`); the SHA-256 recomputed after attachment matched; `handoff mark-delivered` at 01:25:44.580Z, state `attached`.
   - **Detached record** `security-discovery05/bundle/DELIVERY.md`, with `bundle/campaign-record/` (72 files, `INDEX.tsv`) and `bundle/collect_campaign_record.py`. It is committed in the delivery commit; its hash and the push verification are recorded below, after the push.
-- **Next (done):**
+- **SD05 S6 (delivery commit and cleanup, 2026-12-17T01:28:38Z):**
+  - **Delivery commit `be7aa9ecbb495a1e4a74833139ebbc3c0d11cf4b`** (ZIP, `DELIVERY.md`, `campaign-record/`, this checkpoint) pushed; `ls-remote` equal. After `git fetch`, the ZIP blob at `origin/research/multi-security-d1-pool` is `c031ecfc…`, 8,639,644 B, sha256 `c0f25469…`, which equals the delivered file. It is not on `origin/main`.
+  - `DELIVERY.md` was also attached in the conversation (file id `0c681c3e-592e-40fe-ac94-eee8496d3d4c`).
+  - **Cleanup:** the `sd05-f1f3` worktree was removed (its `node_modules` symlink unlinked first; branch `engineering/campaign-operations-sd05-f1f3` kept, = remote `11bfd5f3`). The scratch `~/.local/share/margin-trading-worktrees/sd05-work/` and both rehearsal bases are removed. Session scratch under `/tmp/claude-1000/…/scratchpad/` was left (the evidence copies are in the study).
+  - This checkpoint-only commit follows. Its push is verified by `ls-remote` and reported in the conversation.
+- **Follow-up gate: Gate SD05** (owner), `security-discovery05/NEXT.md` §1:
+  1. accept the 60-composition freeze;
+  2. the RF1 campaign-tool follow-up;
+  3. whether to authorize an A05A brief (proposal §2: 37,336,145 requested; ceilings 50 M / 40 GPU-job h; a pilot and sizing gate first);
+  4. the role of continuous risk in A05A.
+  Nothing starts automatically. **Do not begin A05A** without its own brief.
+- **Steps (all done):**
   1. Pre-launch commit: code `tools/multi-security-d1-pool/sd05/`, the reports, `AMENDMENTS.md`, `rehearsal/`, this checkpoint. Nothing may remain staged; the roadmaps stay unstaged.
   2. `python3 -I -B tools/multi-security-d1-pool/sd05/make_manifest.py --mode production --repo /home/chad/projects/margin-trading --out research/multi-security-d1-pool/security-discovery05/campaign/msd1-sd05.manifest.json`
   3. `campaign.py init <manifest>`, then `preflight msd1-sd05`, then `start msd1-sd05`. Record the launch here.
