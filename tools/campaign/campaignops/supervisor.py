@@ -37,6 +37,16 @@ Policy 2.1.0 (OPS01B):
   success notification are written, and the owner is pointed to a partial or blocked handoff.
 - B8 A handoff ZIP is verified on extraction against its own manifest (SHA256SUMS and/or MANIFEST.tsv), not by CRC
   alone, and its name must match its kind (…-handoff.zip, …-partial-handoff[-N].zip, …-blocked-handoff[-N].zip).
+
+MSD1 A05A preparation (opt-in `resources.hostGuard`; campaignops/hostguard.py): the supervisor samples host telemetry
+at startup, at every admission (and again before the reservation when time has passed), periodically at
+min(resourceSampleSeconds, the thresholds' sampling interval) while the campaign is active, and after every attempt end
+and stage transition. A dispatch stop makes admission wait (bounded by admissionWaitSeconds); a hold or a critical
+verdict latches the persisted hold record (hold.json), asks the running attempt to stop at its next safe point (stop
+reasons host-hold / host-critical, escalated after safeStopGraceSeconds like the other safe stops) and blocks
+(`resource-hold`) or fails (`resource-critical`) the campaign. A latched record found at any start is acted on the same
+way; only `campaign.py resume --note` after the recovery criteria clears it. With the guard, an OOM event in an attempt
+is `resource-critical` (never retried). Without the block nothing here runs.
 """
 import glob
 import json
@@ -53,6 +63,7 @@ import traceback
 from . import classify as C
 from . import faults as FX
 from . import forecast as F
+from . import hostguard as HG
 from . import notify as N
 from . import progress as P
 from . import resources as R
@@ -74,9 +85,9 @@ class CriticalPending(Exception):
     the guarded status write that found it applied nothing, and the supervisor yields (policy 2.1.1, SD05 review R1)."""
 # environment passed from the launching process to the supervisor (tests only, except the notification config path)
 PASS_ENV = ('MT_CAMPAIGN_TEST_BOOT_ID', 'MT_CAMPAIGN_NOTIFY_CONFIG', 'MT_CAMPAIGN_TEST_DISK_FILE',
-            'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS', FX.ENV)
+            'MT_CAMPAIGN_TEST_SUPERVISOR_STALL_SECONDS', FX.ENV, HG.TEST_HOST_ENV)
 # supervisor stop reasons that first ask for a safe point (STOP_REQUESTED) and escalate only after the grace period
-SAFE_STOP_REASONS = ('disk-reserve', 'budget-incident', 'ledger-integrity')
+SAFE_STOP_REASONS = ('disk-reserve', 'budget-incident', 'ledger-integrity', 'host-hold', 'host-critical')
 UNCONFIRMED = ('starting', 'uncertain')  # an attempt whose launch systemd has not (yet) confirmed (B2)
 PARTIAL_HINT = ('nothing is marked complete; deliver what exists as a partial or blocked handoff (campaign.py handoff '
                 'register --kind partial|blocked, policy §16)')
@@ -144,6 +155,7 @@ class Supervisor:
         # startup reconciliation could not list this campaign's units authoritatively (F2): no step runs until it can
         self.reconcile_pending = False
         self.pending_host_restart = False
+        self.hg = HG.Guard.for_campaign(store.dir, store.cid, self.m)  # MSD1 A05A host guard (None: not declared)
         # systemd gives every service process its own InvocationID; the property read is only a fallback
         self.invocation = os.environ.get('INVOCATION_ID') or S.show(self.unit, ('InvocationID',)).get('InvocationID', '')
 
@@ -243,6 +255,7 @@ class Supervisor:
                 self.event('supervisor-refused-critical', why=crit.get('why'))
                 return 0
             self.reconcile()
+            self.hostguard_tick('startup', force=True)  # a latched hold is acted on before anything is admitted
             while True:
                 self.loop += 1
                 self.heartbeat()
@@ -256,6 +269,10 @@ class Supervisor:
                     return 0
                 if self.reconcile_pending:  # F2: retried (bounded by reconcile_units' escalation)
                     self.reconcile_units()
+                    s = self.status()
+                    if s['state'] not in ACTIVE:
+                        continue
+                if self.hg is not None and self.hostguard_tick():
                     s = self.status()
                     if s['state'] not in ACTIVE:
                         continue
@@ -502,6 +519,8 @@ class Supervisor:
             return self.fail_closed(sid, 'invalid-input', f'disk admission input: {bad} (not a resource refusal: the '
                                                           'stored manifest is invalid; nothing was launched)')
         mem = self.memory_of(st, ss.get('memoryStep', 0))
+        if self.hg is not None and not self.hostguard_admission(st, mem):  # MSD1 A05A host guard
+            return
         ok, wait, why = self.resource_admission(st, mem)
         if not ok:
             if wait:
@@ -524,6 +543,8 @@ class Supervisor:
             return
         # 8. budget (hard caps; stage-level reservation) — never while the campaign is critical (F1)
         if self.critical_unresolved():
+            return
+        if self.hg is not None and self.hg.due() and not self.hostguard_admission(st, mem):  # time has passed (F2)
             return
         rid = None
         guard, guard_kind = st['timeouts'].get('maxSeconds'), 'stage'
@@ -1382,6 +1403,9 @@ class Supervisor:
                          runtime_guard=att.get('runtimeGuard'))
         if host_restart and exit_rec is None:
             cls = {**cls, 'class': 'worker-lost', 'detail': 'host restart: the unit did not survive it'}
+        if self.hg is not None:  # MSD1 A05A: an OOM event is critical for a guarded campaign (never retried)
+            cls = self.hostguard_classify(sid, n, cls, exit_rec)
+            self.hg.force('attempt-end')
         if cls['class'] != 'success':
             dwhy = self.disk_breach_at_end(st)
             if dwhy:
@@ -1545,6 +1569,8 @@ class Supervisor:
         self.guarded_update(fn)
         self.event('stage-recovered-from-outputs' if recovered else 'stage-complete', stage=sid, attempt=attempt,
                    outputs=[(o['path'], o['sha256']) for o in outs])
+        if self.hg is not None:
+            self.hg.force('stage-transition')
 
     def unresolved(self, s):
         """Why the campaign cannot be terminal yet (B6): an unresolved critical state, safe stop, current attempt or
@@ -1671,6 +1697,138 @@ class Supervisor:
         self.notify('blocker', f'BLOCKED (owner decision): {cls}', f'{sid or "campaign"}: {why}',
                     key=f'block-{sid}-{cls}')
         self.set_campaign('blocked', f'{cls}: {why}')
+
+    # ----- the D1 host guard (MSD1 A05A preparation; hostguard.py) -----
+    def hostguard_tick(self, where='periodic', force=False):
+        """Sample, evaluate and act when due (or forced). Returns the verdict, or None when nothing was sampled."""
+        hg = self.hg
+        if hg is None or (not force and not hg.due()) or self.critical_unresolved():
+            return None
+        s = self.status()
+        if s['state'] not in ACTIVE:
+            return None
+        cur = s.get('current')
+        att = s['stages'][cur['stage']]['attempts'][-1] if cur else None
+        try:
+            v = hg.observe(where, attempt_cgroup=(att or {}).get('controlGroup'))
+        except HG.HostGuardError as e:  # the thresholds no longer match their pin: an untrusted state
+            hg.last_mono, hg.forced = HG._mono(), None
+            v = HG.untrusted_verdict(f'host guard thresholds: {e}')
+        except Exception as e:  # a sampling failure is lost telemetry, never a healthy reading
+            hg.last_mono, hg.forced = HG._mono(), None
+            v = HG._verdict('critical', 'telemetry-lost', f'host sampling failed ({where}): {type(e).__name__}: {e}',
+                            [], None)
+        self.hostguard_act(v, s, cur, att)
+        return v
+
+    def hostguard_latch(self, v, sid, n):
+        rec, changed = HG.latch(self.st.dir, self.st.cid, v, stage=sid, attempt=n, source='supervisor',
+                                thresholds=v.get('thresholds'))
+        if changed:
+            last = v.get('sample') or {}
+            self.event('host-hold-latched', severity=rec['severity'], cause=rec['cause'], why=rec['why'][:600],
+                       stage=sid, attempt=n, firstTriggerAt=rec['firstTriggerAt'], spanSeconds=rec.get('spanSeconds'),
+                       samples=len(rec.get('samples') or []), injected=last.get('source') == 'injected',
+                       hold=HG.hold_path(self.st.dir))
+            self.notify('blocker', f'HOST {rec["severity"].upper()} latched ({rec["cause"]})',
+                        f'{rec["why"][:500]} — nothing new starts; cleared only by resume --note after recovery',
+                        key=f'host-hold-{rec.get("latchCount")}-{rec["severity"]}')
+        return rec
+
+    def hostguard_act(self, v, s, cur, att):
+        """A hold or critical verdict latches the record; a latched record (new, or found at any start) stops the
+        running attempt at a safe point, else blocks (hold) or fails (critical) the campaign. Dispatch stops are
+        mirrored in the status and make admission wait."""
+        sid, n = (cur['stage'], att['attempt']) if cur and att else (None, None)
+        try:
+            rec = self.hg.hold()
+        except HG.HoldUntrusted as e:
+            rec, v = None, HG.untrusted_verdict(str(e), v.get('sample'))
+        else:
+            if v['verdict'] in ('hold', 'critical'):
+                try:
+                    rec = self.hostguard_latch(v, sid, n)
+                except HG.HoldUntrusted as e:
+                    rec, v = None, HG.untrusted_verdict(str(e), v.get('sample'))
+        self.hostguard_mirror(v, rec)
+        if rec is None and v['verdict'] == 'critical':  # the record itself cannot be trusted: fail closed anyway
+            severity, why = 'critical', f'host guard critical (untrusted-state): {v["why"]}'
+        elif HG.is_latched(rec):
+            severity, why = rec['severity'], f'host guard {rec["severity"]} ({rec["cause"]}): {rec["why"]}'
+        else:
+            return
+        reason = 'host-critical' if severity == 'critical' else 'host-hold'
+        if cur and att and att.get('state') != 'ended':
+            if not att.get('stopReason'):
+                self.request_safe_stop(sid, att, reason, why)
+            elif att['stopReason'] == 'host-hold' and reason == 'host-critical':  # escalated while stopping
+                self.st.update(lambda x: x['stages'][sid]['attempts'][-1].update({'stopReason': reason}))
+                att['stopReason'] = reason
+                self.event('stop-reason-escalated', stage=sid, attempt=n, reason=reason, why=why[:600])
+            return
+        nxt = next((x['id'] for x in self.m['stages'] if s['stages'][x['id']]['state'] != 'complete'), None)
+        if severity == 'critical':
+            self.fail_closed(nxt, 'resource-critical', why)
+        else:
+            self.block(nxt, 'resource-hold', why)
+
+    def hostguard_mirror(self, v, rec):
+        """status.hostGuard mirrors the latest verdict (written only when it changes; hold.json is authoritative)."""
+        hold = (rec or {}).get('state') if rec else None
+        new = {'verdict': v['verdict'], 'cause': v.get('cause'), 'hold': hold}
+        old = self.status().get('hostGuard') or {}
+        if {k: old.get(k) for k in new} == new:
+            return
+        last = v.get('sample') or {}
+        mirror = {**new, 'why': (v.get('why') or '')[:400], 'since': v.get('since'), 'at': utcnow(),
+                  'where': last.get('where'), 'memAvailableBytes': last.get('memAvailableBytes'),
+                  'injected': last.get('source') == 'injected'}
+        self.st.update(lambda x: x.update({'hostGuard': mirror}))
+        self.event('host-guard-verdict', previous=old.get('verdict'), verdict=v['verdict'], cause=v.get('cause'),
+                   why=(v.get('why') or '')[:600], hold=hold, where=last.get('where'))
+        if v['verdict'] == 'dispatch-stop':
+            self.notify('resource-warning', f'host guard: dispatch stopped ({v.get("cause")})', v.get('why', '')[:600],
+                        key=f'host-dispatch-{v.get("since")}', rate_key='host-guard')
+
+    def hostguard_admission(self, st, mem):
+        """A fresh sample before a launch: nothing is admitted under a dispatch stop, a hold or a critical state, and
+        only with MemAvailable ≥ MemoryHigh + max(hostMemoryReserve, the thresholds' admission floor)."""
+        v = self.hostguard_tick('admission', force=True)
+        s = self.status()
+        if v is None or s['state'] not in ACTIVE or v['verdict'] in ('hold', 'critical'):
+            return False
+        try:
+            if HG.is_latched(self.hg.hold()):
+                return False
+        except HG.HoldUntrusted:
+            return False
+        if v['verdict'] == 'dispatch-stop':
+            self.wait_admission(st, s, f'host guard: dispatch stopped — {v["why"]}')
+            return False
+        floor = (v.get('T') or {}).get('admissionFloorBytes') or 0
+        reserve = max(parse_size(self.m['resources']['hostMemoryReserve']), floor)
+        need = parse_size(mem['memoryHigh']) + reserve
+        avail = (v.get('sample') or {}).get('memAvailableBytes')
+        if avail is None or avail < need:
+            self.wait_admission(st, s, f'host guard admission: MemAvailable {fmt_bytes(avail)} < MemoryHigh '
+                                       f'{mem["memoryHigh"]} + max(hostMemoryReserve, admission floor) '
+                                       f'{fmt_bytes(reserve)}')
+            return False
+        return True
+
+    def hostguard_classify(self, sid, n, cls, exit_rec):
+        """With the guard, any OOM event of an attempt (the kernel acted in its cgroup) is critical: latched and
+        resource-critical (fail closed, never retried)."""
+        oom = (exit_rec or {}).get('oomKill') or 0
+        if cls['class'] != 'cgroup-oom' and not oom:
+            return cls
+        why = f'an OOM event in the campaign\'s cgroup ({cls["detail"]}; oom_kill {oom})'
+        try:
+            self.hostguard_latch(HG._verdict('critical', 'oom-event', why, [], None), sid, n)
+        except HG.HostGuardError as e:
+            self.event('host-hold-record-error', error=str(e)[:500])
+        return {**cls, 'class': 'resource-critical', 'detail': f'{cls["detail"]}; host guard: an OOM event is '
+                                                                'critical (fail closed, never retried)'}
 
     def check_watchdog(self):
         now = time.time()

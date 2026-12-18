@@ -15,7 +15,11 @@ Operator commands
   events CAMPAIGN [-n N] [--kind K] [--json]
   pause CAMPAIGN [--now]        hold at the next stage boundary (--now: interrupt the running attempt; it is charged)
   stop CAMPAIGN                 interrupt the running attempt and stop the campaign (resumable only by `resume`)
-  resume CAMPAIGN --note TEXT [--reset-retries]   continue after a pause, stop, blocker or failure (owner decision)
+  resume CAMPAIGN --note TEXT [--reset-retries]   continue after a pause, stop, blocker or failure (owner decision);
+                                with resources.hostGuard a latched host hold is cleared only after a fresh recovery
+                                window (refused otherwise; hostguard.py)
+  hold CAMPAIGN --note TEXT [--cause interference|owner]   latch a host hold at once (resources.hostGuard campaigns:
+                                material platform interference); the supervisor stops the attempt at a safe point
   reconcile CAMPAIGN            make sure an active campaign has its supervisor (after a host restart, for example)
   budget show|check|reserve|settle|acknowledge CAMPAIGN   the hard-cap ledger (2.0.0: strict values, incidents;
                                 check exits 0 ok, 3 open incident, 4 corrupt ledger)
@@ -54,6 +58,7 @@ if HERE not in sys.path:  # `python3 -I` leaves the script's own directory out o
 
 from campaignops import STATUS_SCHEMA, TOOL  # noqa: E402
 from campaignops import budget as B  # noqa: E402
+from campaignops import hostguard as HG  # noqa: E402
 from campaignops import manifest as M  # noqa: E402
 from campaignops import notify as N  # noqa: E402
 from campaignops import release  # noqa: E402
@@ -127,6 +132,11 @@ def cmd_init(args):
     if bad:
         die('storage estimate refused: ' + '; '.join(bad))
     os.makedirs(st.dir, exist_ok=True)
+    if HG.declared(m):  # MSD1 A05A: a read-only, verified copy of the pinned host thresholds
+        try:
+            HG.install_snapshot(st.dir, m)
+        except (HG.HostGuardError, OSError) as e:
+            die(f'resources.hostGuard: {e}')
     digest, tool_dir = release.install(root)
     git = None
     try:
@@ -273,12 +283,56 @@ def preflight(m, root, ident=None):
                                                                           f'{g["requireBranch"]!r}')
     if m.get('forecast'):
         add('OK', 'forecast', 'binding rule declared' if m['forecast'].get('binding') else 'advisory')
+    if HG.declared(m):
+        hostguard_preflight(m, root, ident, add)
     wd_age, w = W.watchdog_age(root)
     interval = m['monitor']['watchdogIntervalSeconds']
     ok = wd_age is not None and wd_age <= 3 * interval + 30
     add('OK' if ok else 'ERROR', 'watchdog', f'last pass {human_age(wd_age)} ago under {root}' if w else
         f'no watchdog pass under {root}: {TOOL} install-watchdog')
     return out
+
+
+def hostguard_preflight(m, root, ident, add):
+    """MSD1 A05A: the pinned thresholds, no latched hold, and a fresh host reading (before detachment)."""
+    hg = HG.declared(m)
+    cdir = Store(root, m['campaign']).dir if ident else None
+    try:
+        if cdir:
+            T, path, h = HG.campaign_thresholds(cdir, m)
+        else:
+            path = HG.resolve(m['workdir'], hg['thresholds'])
+            T, h = HG.load_thresholds(path, hg['sha256'])
+    except HG.HostGuardError as e:
+        add('ERROR', 'host guard thresholds', str(e))
+        return
+    add('OK', 'host guard thresholds', f'{path} (sha256 {h[:16]}…; floor {fmt_bytes(T["floorBytes"])}, hold '
+                                       f'{T["holdBelowFloorSeconds"]:g} s / {T["pagingHoldSeconds"]:g} s)')
+    if cdir:
+        try:
+            rec = HG.read_hold(cdir)
+        except HG.HoldUntrusted as e:
+            add('ERROR', 'host hold', str(e))
+            return
+        if HG.is_latched(rec):
+            add('ERROR', 'host hold', f'latched since {rec.get("latchedAt")} ({rec.get("severity")}, {rec.get("cause")}):'
+                                      ' resume --note clears it only after recovery')
+            return
+    v = HG.one_sample_verdict(T, m, 'preflight', cdir)
+    x = v.get('sample') or {}
+    first = next((s for s in m['stages'] if s['kind'] == 'command'), None)
+    need = (parse_size(first['resources']['memoryHigh']) if first else 0) + \
+        max(parse_size(m['resources']['hostMemoryReserve']), T['admissionFloorBytes'])
+    detail = f'{v["verdict"]}' + (f' ({v["cause"]})' if v.get('cause') else '') + \
+        f': {v["why"]} (MemAvailable {fmt_bytes(x.get("memAvailableBytes"))}' + \
+        (', injected test telemetry' if x.get('source') == 'injected' else '') + ')'
+    if v['verdict'] != 'ok':
+        add('ERROR', 'host guard now', detail)
+    elif (x.get('memAvailableBytes') or 0) < need:
+        add('WARN', 'host guard now', f'{detail}; below the first stage\'s admission need {fmt_bytes(need)}: '
+                                      'admission will wait')
+    else:
+        add('OK', 'host guard now', detail)
 
 
 def print_preflight(rows):
@@ -431,6 +485,8 @@ def cmd_resume(args):
     if s['state'] in ('failed', 'blocked') and not args.note:
         die(f'{st.cid} is {s["state"]} ({s.get("stateReason")}): resuming is an owner decision — give --note with '
             'the reason (what was checked or fixed)')
+    if HG.declared(st.manifest()):
+        hostguard_resume(st, s, args)
     prev = s['state']
 
     def fn(x):
@@ -457,6 +513,68 @@ def cmd_resume(args):
     r = launch_supervisor(st, f'owner resume from {prev}')
     hb = wait_heartbeat(st)
     print(f'{st.cid}: resumed from {prev}; supervisor {r}; heartbeat {"seen" if hb else "not yet seen"}')
+    return 0
+
+
+def hostguard_resume(st, s, args):
+    """MSD1 A05A: a latched host hold is cleared only by this explicit resume, and only after a fresh recovery window
+    meets every criterion (else refused; the hold stays latched). Without a hold: a fresh reading before detachment."""
+    m = st.manifest()
+    by = os.environ.get('USER', 'owner')
+    try:
+        rec = HG.read_hold(st.dir)
+        T, _path, _h = HG.campaign_thresholds(st.dir, m)
+    except HG.HostGuardError as e:
+        die(f'{st.cid}: resume refused: {e}')
+    if not HG.is_latched(rec):
+        v = HG.one_sample_verdict(T, m, 'pre-detach', st.dir)
+        if v['verdict'] != 'ok':
+            st.event('host-guard-resume-refused', verdict=v['verdict'], cause=v.get('cause'), why=v['why'][:600])
+            die(f'{st.cid}: resume refused before detachment: host guard {v["verdict"]} ({v.get("cause")}): {v["why"]}')
+        return
+    if not args.note:
+        die(f'{st.cid}: a latched host {rec["severity"]} ({rec["cause"]}) is cleared only by resume --note "<what was '
+            'checked>" after the recovery criteria hold')
+    sid, hi = HG.next_stage_memory_high(m, s)
+    need = T['recoveryAvailableBytes'] + (hi if T['recoveryPlusStageHeadroom'] else 0)
+    print(f'{st.cid}: host {rec["severity"]} latched {rec["latchedAt"]} ({rec["cause"]}: {rec["why"][:200]})')
+    ok, why, ev = HG.collect_recovery(st.dir, m, need, out=print)
+    ev.update({'nextStage': sid, 'nextStageMemoryHighBytes': hi})
+    if not ok:
+        HG.record_refusal(st.dir, by, args.note, why, ev)
+        st.event('host-hold-resume-refused', cause=rec['cause'], severity=rec['severity'], why=why[:600], evidence=ev)
+        die(f'{st.cid}: resume refused: the host {rec["severity"]} ({rec["cause"]}, latched {rec["latchedAt"]}) stays '
+            f'latched — recovery criteria not met: {why}')
+    HG.clear(st.dir, by, args.note, ev)
+    st.event('host-hold-cleared', by=by, note=args.note, cause=rec['cause'], severity=rec['severity'],
+             latchedAt=rec['latchedAt'], why=why, evidence=ev)
+    print(f'host guard: {why}; the hold is cleared (recorded in {HG.hold_path(st.dir)})')
+
+
+def cmd_hold(args):
+    """MSD1 A05A: latch a host hold at once (material platform interference, an owner decision)."""
+    st = store_of(args)
+    m = st.manifest()
+    hg = HG.declared(m)
+    if not hg:
+        die(f'{st.cid} declares no resources.hostGuard: use pause or stop')
+    s = st.status()
+    if s['state'] in ('complete', 'created'):
+        die(f'{st.cid} is {s["state"]}: nothing to hold')
+    by = os.environ.get('USER', 'owner')
+    cur = s.get('current') or {}
+    v = {'verdict': 'hold', 'cause': args.cause, 'why': f'{args.cause} declared by {by}: {args.note}', 'since': utcnow(),
+         'samples': HG.recent_samples(st.dir, 3), 'spanSeconds': 0}
+    try:
+        rec, changed = HG.latch(st.dir, st.cid, v, stage=cur.get('stage'), attempt=cur.get('attempt'), source=by,
+                                thresholds={'path': hg['thresholds'], 'sha256': hg['sha256']})
+    except HG.HostGuardError as e:
+        die(f'{st.cid}: {e}')
+    st.event('host-hold-latched', severity=rec['severity'], cause=rec['cause'], why=rec['why'][:600], source=by,
+             stage=cur.get('stage'), attempt=cur.get('attempt'), changed=changed, hold=HG.hold_path(st.dir))
+    r = ensure_supervisor(st, 'owner host hold')
+    print(f'{st.cid}: host hold latched ({args.cause}){"" if changed else " (already latched)"}; supervisor {r}: the '
+          'running attempt, if any, stops at its next safe point; resume --note clears it only after recovery')
     return 0
 
 
@@ -496,7 +614,8 @@ def campaign_view(st):
             'diskStop': s.get('diskStop'), 'forecastStop': s.get('forecastStop'), 'critical': s.get('critical'),
             'safeStop': s.get('safeStop'), 'supervisorLaunch': s.get('supervisorLaunch'),
             'supervision': s.get('supervision'), 'enumeration': s.get('enumeration'),
-            'handoff': handoff_state(st), 'budgetState': None, 'storage': SG.view(m, st.dir, ident)}
+            'handoff': handoff_state(st), 'budgetState': None, 'storage': SG.view(m, st.dir, ident),
+            'hostGuard': HG.view(st.dir, m, s)}
     for x in m['stages']:
         ss = s['stages'][x['id']]
         view['stages'].append({'id': x['id'], 'kind': x['kind'], 'state': ss['state'], 'attempts': len(ss['attempts']),
@@ -599,6 +718,18 @@ def print_view(v):
         print(f'  terminal    {v["terminal"]["gate"]} at {v["terminal"]["at"]}: '
               f'{len(v["terminal"]["deliverables"])} deliverable(s) verified')
     print(f'  storage     {SG.view_line(v.get("storage"))}')
+    hg = v.get('hostGuard')
+    if hg:
+        h, vd, ls = hg.get('hold') or {}, hg.get('verdict') or {}, hg.get('lastSample') or {}
+        print(f'  host guard  {vd.get("verdict") or "—"}' + (f' ({vd.get("cause")})' if vd.get('cause') else '') +
+              f'; last sample {ls.get("t") or "—"} MemAvailable {fmt_bytes(ls.get("memAvailableBytes"))}' +
+              (' [injected test telemetry]' if ls.get('source') == 'injected' else ''))
+        if h:
+            print(f'              hold {h.get("state")}: {h.get("severity")} {h.get("cause")} latched '
+                  f'{h.get("latchedAt")}' + (f', cleared {h.get("clearedAt")} by {h.get("clearedBy")}'
+                                             if h.get('clearedAt') and h.get('state') == 'cleared' else '') +
+                  (f'; last refusal {h["lastRefusal"]["at"]}: {h["lastRefusal"]["why"][:160]}'
+                   if h.get('lastRefusal') and h.get('state') == 'latched' else ''))
     if v.get('handoff'):
         print(f'  handoff     {handoff_line(v["handoff"])}')
     hint = {'running': 'nothing to do', 'retry-wait': 'automatic recovery scheduled', 'waiting': 'waiting for a resource',
@@ -610,6 +741,9 @@ def print_view(v):
     elif (v.get('supervision') or {}).get('failingSince') or (v.get('enumeration') or {}).get('failingSince'):
         hint = ('DEGRADED: the campaign\'s units cannot be checked (systemctl --user: is the user manager answering?);'
                 ' nothing new starts while it is unknown, and it escalates to the critical state at its bound')
+    elif ((v.get('hostGuard') or {}).get('hold') or {}).get('state') in ('latched', 'untrusted'):
+        hint = ('HOST HOLD latched: nothing new starts; resume --note clears it only after a fresh recovery window '
+                '(campaign.py resume; tools/campaign/README.md §Host guard)')
     elif (v.get('handoff') or {}).get('state') == 'ready-not-attached':
         hint += '; attach the handoff ZIP in the conversation, then handoff mark-delivered'
 
@@ -757,7 +891,9 @@ def cmd_watchdog_transient(args):
                         **({'MT_CAMPAIGN_TEST_DISK_FILE': os.environ['MT_CAMPAIGN_TEST_DISK_FILE']}
                            if os.environ.get('MT_CAMPAIGN_TEST_DISK_FILE') else {}),
                         **({'MT_CAMPAIGN_TEST_FAULTS': os.environ['MT_CAMPAIGN_TEST_FAULTS']}
-                           if os.environ.get('MT_CAMPAIGN_TEST_FAULTS') else {})},
+                           if os.environ.get('MT_CAMPAIGN_TEST_FAULTS') else {}),
+                        **({HG.TEST_HOST_ENV: os.environ[HG.TEST_HOST_ENV]}
+                           if os.environ.get(HG.TEST_HOST_ENV) else {})},
                    log=os.path.join(root, 'watchdog.log.txt'), description=f'mt-campaign transient watchdog {root}',
                    slice_name=args.slice)
     print(f'started {unit}.timer every {args.interval} s on {root} (snapshot {digest[:16]})')
@@ -1218,6 +1354,9 @@ def main(argv=None):
     x = p('resume', cmd_resume)
     x.add_argument('--note')
     x.add_argument('--reset-retries', action='store_true', help='start a new automatic-retry budget for the stage')
+    x = p('hold', cmd_hold)
+    x.add_argument('--note', required=True, help='what was observed (material platform interference)')
+    x.add_argument('--cause', choices=('interference', 'owner'), default='interference')
     p('reconcile', cmd_reconcile)
     p('supervise', cmd_supervise)
     x = p('run-attempt', cmd_run_attempt, campaign=False)

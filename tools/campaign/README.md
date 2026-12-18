@@ -8,6 +8,7 @@ runtime disk reserve, and the handoff commands of CAMPAIGN_OPERATIONS.md §16); 
 persisted relaunches; uncertain launches resolved from launch evidence; ledger meaning, witness and close; checkpoint
 high-water mark; unambiguous inputs; the terminal gate's accounting check; measured time; ZIP manifest verification —
 policy §15.7). Storage Maintenance 02 (2026-12-17, policy 2.2.0 §18) added the mandatory storage lifecycle (§Storage).
+MSD1 A05A preparation (2026-12-18) added the opt-in D1 host-resource guard with persisted holds (§Host guard).
 
 Requirements: Python 3 (standard library only), a systemd user manager and `systemd-run --user` (systemd ≥ 250 has
 been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unattended operation.
@@ -33,6 +34,7 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `campaignops/faults.py` | test-only fault points (`MT_CAMPAIGN_TEST_FAULTS`; inert without it): launch failures, a dying watchdog pass, refused or timed-out attempt starts, failed property reads (2.1.0 acceptance); a failed watchdog check and a failed unit listing in the supervisor or in the watchdog's check of an unknown-visibility critical state (2.1.1, SD05) |
 | `campaignops/forecast.py` | the reusable runtime estimator (advisory; SD04 regression) |
 | `campaignops/notify.py` | outbox, stable IDs, dedupe, rate limits, the local log, the optional ntfy sink, and the bounded root-wide delivery pass (`deliver_root`) |
+| `campaignops/hostguard.py` | the opt-in D1 host guard (MSD1 A05A): pinned thresholds, host sampling (`/proc/meminfo`, `/proc/vmstat`, PSI, `/proc/diskstats`, cgroup `memory.events`), rolling-window verdicts, the persisted `hold.json`, the recovery evaluation (§Host guard) |
 | `campaignops/resources.py` | host memory, cgroup samples, read-only `nvidia-smi` telemetry, disk thresholds (from `tools/storage/storage_preflight.py`) |
 | `campaignops/systemd.py` | thin `systemctl --user` / `systemd-run --user` wrappers; `start` (no property read) and `SystemdTimeout` (outcome unknown) since 2.1.0 |
 | `campaignops/storage.py` | the storage lifecycle (2.2.0): the `storage` block, the generated `storage-maintenance` stage and its placement, the estimate and capacity check (with other campaigns' reservations), the admission lock, the stage itself (`run_maintenance`), inventory, the deferred pass, the gate check, the status view |
@@ -45,8 +47,9 @@ been used; Apollo runs 259), cgroup v2 memory delegation, and linger for unatten
 | `fixtures/storage_fixture.py` | synthetic research outputs for the storage tests (SQLite job archives, per-job and shared datasets with sidecars, JSONL; `--corrupt`, `--fail-unless`) |
 | `examples/example-storage-estimate.json` | the example's storage estimate (every category, with bases) |
 | `fixtures/make_handoff.py` | builds a handoff-shaped ZIP with `SHA256SUMS` and `MANIFEST.tsv` (`--corrupt`: a CRC-valid ZIP whose manifest does not match) |
-| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py`, `tests/test_sd05_f1f3.py`, `tests/test_sd05_review.py`, `tests/test_sm02.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B, 31 from SD05 F1–F3, 23 from the review of SD05 F1–F3, 21 from SM02 — two of them real supervised runs, only with `MT_CAMPAIGN_E2E=1`) |
-| `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 16 scenarios + `p1`, OPS01A's s17–s24, OPS01B's s25–s28, SD05's s29–s30 with s30d from its review) |
+| `tests/test_campaignops.py`, `tests/test_ops01a.py`, `tests/test_ops01b.py`, `tests/test_sd05_f1f3.py`, `tests/test_sd05_review.py`, `tests/test_sm02.py`, `tests/test_rf1.py`, `tests/test_hostguard.py` | unit tests (26 from OPS01, 35 from OPS01A, 54 from OPS01B, 31 from SD05 F1–F3, 23 from the review of SD05 F1–F3, 21 from SM02 — two of them real supervised runs, only with `MT_CAMPAIGN_E2E=1` —, 10 from RF1, 40 from the host guard, mocked telemetry only) |
+| `acceptance/run_acceptance.py` | the acceptance matrix on real systemd units (OPS01's 16 scenarios + `p1`, OPS01A's s17–s24, OPS01B's s25–s28, SD05's s29–s30 with s30d from its review, RF1's s31, the host guard's s32) |
+| `acceptance/hostguard_scenario.py` | s32: the host guard on real units with mocked telemetry (`--only s32`, or standalone with `--evidence DIR`) |
 
 ## The campaign directory
 
@@ -98,6 +101,7 @@ JSON object. Unknown top-level keys are kept but unused. Defaults are in `campai
 | `resources.diskReserveGiB` / `diskWarnGiB` | 100 / 120 | the storage policy; `diskPath` defaults to `workdir` |
 | `resources.gpuHeadroomMiB` | 3072 | VRAM kept free beyond a GPU stage's `vramMiB` |
 | `resources.admissionWaitSeconds` / `admissionRecheckSeconds` | 3600 / 60 | waiting for a busy resource, then blocked |
+| `resources.hostGuard` | absent | opt-in: `{"thresholds": <path, absolute or relative to workdir>, "sha256": <its sha256>}` (§Host guard); absent → behaviour unchanged |
 | `retry` | max 3, backoff [60, 120, 300], classes transient, worker-lost, stall, heap-oom, cgroup-oom; escalateIdenticalNoProgress 2 | policy §6; `timeout` may be added; nothing else can be |
 | `budget.caps` | `{}` | counter → hard cap (e.g. `{"evaluations": 50000000, "gpuJobSeconds": 144000}`) |
 | `budget.counters` | `{}` | uncapped counters, or the kind of a capped one: `"integer"` / `"real"` (default: real for names ending in `Seconds`/`Hours`, otherwise integer) |
@@ -342,13 +346,65 @@ and, immediately before the gate:
 - Commands: `campaign.py storage status|inventory|verify|restore|deferred-pass <id>` (`restore --action <id> [--to
   PATH]`, `deferred-pass --note`); `status <id>` prints a `storage` line; `--json` and `terminal.storage` carry it.
 
+## Host guard (opt-in; MSD1 A05A preparation §4/§5)
+
+A campaign that declares `resources.hostGuard` is watched by its own supervisor against a pinned thresholds file
+(schema `msd1-a05a-host-thresholds/1`, e.g. `research/multi-security-d1-pool/assignment05a/preparation/host/
+THRESHOLDS-v2.json`). No second watchdog: the existing supervisor, watchdog, locks and notifications carry it.
+
+- **Pin.** `init` refuses a file whose sha256 differs from the manifest's and keeps a read-only verified copy
+  (`hostguard/thresholds.json`); a later mismatch of that copy is an untrusted state (critical). Nothing in the file is
+  overridable from the manifest.
+- **Sampling.** At startup, before every admission, at attempt ends and stage transitions, and periodically every
+  `min(monitor.resourceSampleSeconds, sampling.intervalSeconds)` (5 s with the frozen file): MemAvailable, swap-in/out
+  and major-fault rates, CPU/memory/IO PSI avg10, whole-device disk await of `diskPath`, the attempt's cgroup
+  `memory.events` (oom, oom_kill) and, while an attempt runs, its slice's `memory.current` against the lower of the
+  slice's `memory.high` and `units.sliceMemoryHigh`. Raw samples go to
+  `hostguard/samples.jsonl` (rotated at 4 MiB, 8 files kept).
+- **Verdicts** (rolling window, gaps over the telemetry age bound break it):
+  - `dispatch-stop` — the first reading below the runtime floor, or paging with degradation not yet sustained:
+    admission waits (`admission-waiting`), the running attempt continues;
+  - `hold` — below the floor for `holdBelowFloorSeconds` (15 s), paging AND degradation for 30 s, the work slice above
+    `nearLimitFraction` of its MemoryHigh, or `campaign.py hold` (material interference, an owner/agent observation);
+  - `critical` — missing or stale essential telemetry (meminfo, vmstat, PSI), an OOM event in the campaign's cgroup
+    (also an attempt classified `cgroup-oom`: with the guard it is not retried), an untrusted thresholds copy or hold
+    record.
+  Paging alone or degradation alone is watched, never a hold.
+- **Hold.** `hold.json` in the campaign directory (`mt-campaign-host-hold/1`) is written atomically under
+  `hostguard/hold.lock` with
+  the triggering samples, the first trigger time and the thresholds' sha256. The supervisor requests the safe stop
+  (`STOP_REQUESTED`, reason `host-hold` / `host-critical`, escalation only after `safeStopGraceSeconds`), never kills
+  first; the attempt ends as `resource-hold` (campaign **blocked**) or `resource-critical` (campaign **failed**); neither
+  is retried. Without a running attempt the campaign is blocked or fails at once. A blocker notification is queued.
+- **Latch.** The record is never cleared by time, a host restart, a retry, a new supervisor or progress: every
+  supervisor start reads it and acts on it. `preflight`/`start` refuse while it is latched, or while a fresh reading is
+  not `ok`.
+- **Recovery.** Only `campaign.py resume <id> --note "<what was checked>"` clears it, after sampling the host itself for
+  `recovery.stableSeconds` (120 s) at the sampling interval: every sample needs MemAvailable ≥ 12 GiB + the next
+  stage's MemoryHigh (`plusStageHeadroom`), no paging, degradation or critical condition, and no gap. The first failing
+  sample refuses at once (exit 2; the reason, the evidence and the note go to `refusals` in the record and the event
+  `host-hold-resume-refused`); success records `cleared` (who, when, note, evidence) in the record's `history` and the
+  event `host-hold-cleared`, then the normal resume runs. A resume without a latched hold still takes one fresh reading
+  before detaching.
+- **Visibility.** `status <id>` prints a `host guard` line (verdict, last sample, hold state, last refusal) and the
+  hint; `--json` carries `hostGuard`; `status.json` mirrors the latest verdict (`hostGuard`).
+- **Tests.** `MT_CAMPAIGN_TEST_HOST_FILE` names a JSON file of injected telemetry (`memAvailableBytes`,
+  `pagingPerSecond`, `majorFaultsPerSecond`, `psi{cpuSomeAvg10, memorySomeAvg10, memoryFullAvg10, ioFullAvg10}`,
+  optional `diskAwaitMs`, `oomEvents`, `sliceMemoryCurrentBytes`/`sliceMemoryHighBytes`); a missing value is missing
+  telemetry, an unreadable file is lost telemetry. Such samples are marked `injected`; production units never carry
+  the variable.
+- **Not covered by the tool.** The throughput-degradation and imminent-OOM projections of the thresholds file, and a
+  worker-side check at job/batch boundaries: a D1 runner keeps its own boundary checks (its exit 76 at
+  `STOP_REQUESTED` is the safe point the hold uses).
+
 ## Tests
 
 ```bash
-python3 -I -B -m unittest discover -s tools/campaign/tests                    # 190 tests (2 skipped), ~15 s
+python3 -I -B -m unittest discover -s tools/campaign/tests                    # 240 tests (2 skipped), ~25 s
 MT_CAMPAIGN_E2E=1 python3 -I -B -m unittest discover -s tools/campaign/tests  # + the 2 real supervised storage runs (~45 s)
 python3 -I -B tools/campaign/examples/run_example.py                          # a complete small campaign (~1 min)
-python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 31 scenarios on real units
+python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR      # 33 scenarios on real units
+python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR --only s32   # the host guard alone (~4 min)
 ```
 
 The acceptance runner:

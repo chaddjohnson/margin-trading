@@ -19,6 +19,10 @@ reserve) → resource; budget-incident (an overrun, malformed telemetry or a cap
 ledger-integrity (the ledger does not replay) → integrity; safe-stop (an unsupervised worker stopped by the watchdog
 after its supervisor could not be restarted) → safe-stopped, which fails the campaign for a human. An attempt that still
 exits 0 after such a request completed its work and is classified success.
+
+MSD1 A05A preparation (opt-in `resources.hostGuard`, hostguard.py): host-hold (a latched D1 host-resource hold) →
+resource-hold (blocked); host-critical (lost telemetry, an OOM event, an untrusted state) → resource-critical (failed).
+Neither is ever retried automatically. Campaigns without the guard never see these reasons.
 """
 import re
 
@@ -34,7 +38,7 @@ TERMINAL_OF = {'integrity': 'failed', 'data-boundary': 'failed', 'unknown': 'fai
                'heap-oom': 'failed', 'cgroup-oom': 'failed', 'transient': 'failed', 'worker-lost': 'failed',
                'stall': 'failed', 'protocol-stop': 'blocked', 'resource': 'blocked', 'budget': 'blocked',
                'forecast-stop': 'blocked', 'owner-stop': 'stopped', 'owner-pause': 'paused',
-               'safe-stopped': 'failed'}
+               'safe-stopped': 'failed', 'resource-hold': 'blocked', 'resource-critical': 'failed'}
 SAFE_STOP_REASONS = {'no-progress': ('stall', 'no new monotonic progress milestone before its deadline (CPU and log '
                                                'activity are not progress): stopped by the supervisor'),
                      'disk-reserve': ('resource', 'free disk space fell below the hard reserve during the stage: '
@@ -43,7 +47,11 @@ SAFE_STOP_REASONS = {'no-progress': ('stall', 'no new monotonic progress milesto
                                                    'stopped the stage for the owner'),
                      'ledger-integrity': ('integrity', 'the budget ledger does not replay: stopped (fail closed)'),
                      'safe-stop': ('safe-stopped', 'an unsupervised worker was brought to a safe stop after its '
-                                                   'supervisor could not be restarted')}
+                                                   'supervisor could not be restarted'),
+                     'host-hold': ('resource-hold', 'a latched D1 host-resource hold stopped the stage at a safe point '
+                                                    '(hostguard.py; cleared only by resume --note after recovery)'),
+                     'host-critical': ('resource-critical', 'a critical host-resource state stopped the stage at a '
+                                                            'safe point (fail closed; never retried automatically)')}
 
 
 def classify(stage, exit_rec, unit_props, stop_reason, log_tail, oom_kills=0, runtime_guard=None):

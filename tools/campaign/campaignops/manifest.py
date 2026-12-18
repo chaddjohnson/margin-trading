@@ -17,6 +17,9 @@ boolean, null, NaN, Infinity or a negative number), `resources.diskReserveGiB` a
 `resources.diskWarnGiB` a finite number ≥ max(120, diskReserveGiB). Manifest JSON with a duplicate key is refused by
 the loaders (util.loads_strict).
 
+MSD1 A05A preparation adds the optional `resources.hostGuard` {"thresholds", "sha256"} (campaignops/hostguard.py): the
+frozen host threshold file must exist, match its pin and parse; a manifest without it normalizes exactly as before.
+
 Policy 2.2.0 (Storage Maintenance 02) adds the `storage` block and the `storage-maintenance` stage kind
 (campaignops/storage.py): validated here when present; REQUIRED by `init` for every new manifest; a manifest stored
 before 2.2.0 (no block) still normalizes unchanged.
@@ -28,6 +31,7 @@ import re
 
 from . import SCHEMA
 from . import budget as B
+from . import hostguard as HG
 from . import storage as SG
 from .util import canonical, parse_size, sha256_bytes
 
@@ -212,6 +216,8 @@ def normalize(raw):
     bad = disk_limits_problem(m['resources'])
     if bad:
         p.append(f'resources: {bad}')
+    if m['resources'].get('hostGuard') is not None:  # MSD1 A05A: opt-in D1 host guard (absent → unchanged manifest)
+        p.extend(HG.manifest_problems(m['resources']['hostGuard'], wd))
     r = m['retry']
     _retry(r, 'retry', p)
     if m['afterReboot'] not in ('resume', 'hold'):

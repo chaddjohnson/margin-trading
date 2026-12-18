@@ -2391,6 +2391,8 @@ SCENARIOS = [
     ('s30', 'unknown unit enumeration at the gate and at reconciliation', 'SD05 F2', s30_unit_enumeration),
     ('s31', 'RF1: GPU-time guards bind only GPU work; zero-GPU CPU stages run under their wall timeout',
      'MSD1 A05A preparation SD05-G2 (RF1)', lambda c: s31_rf1(c)),
+    ('s32', 'D1 host-resource hold: mocked pressure latches a persisted hold that survives a simulated host restart; '
+     'resume refused until recovery', 'MSD1 A05A preparation §4/§5 (host guard)', lambda c: s32_hostguard(c)),
 ]
 
 
@@ -2400,6 +2402,14 @@ def s31_rf1(c):
         sys.path.insert(0, HERE)
     import rf1_regression
     rf1_regression.scenario(c)
+
+
+def s32_hostguard(c):
+    """The D1 host-resource guard (hostguard_scenario.py) as a matrix scenario: mocked telemetry only."""
+    if HERE not in sys.path:  # python3 -I leaves the script directory off sys.path
+        sys.path.insert(0, HERE)
+    import hostguard_scenario
+    hostguard_scenario.scenario(c)
 
 
 def run_one(spec, base, evidence):
