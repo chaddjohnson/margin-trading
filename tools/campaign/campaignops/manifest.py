@@ -16,6 +16,10 @@ Policy 2.1.0 (OPS01B B5) validates the disk inputs: `resources.diskPeakGiB` must
 boolean, null, NaN, Infinity or a negative number), `resources.diskReserveGiB` a finite number ≥ 100 and
 `resources.diskWarnGiB` a finite number ≥ max(120, diskReserveGiB). Manifest JSON with a duplicate key is refused by
 the loaders (util.loads_strict).
+
+Policy 2.2.0 (Storage Maintenance 02) adds the `storage` block and the `storage-maintenance` stage kind
+(campaignops/storage.py): validated here when present; REQUIRED by `init` for every new manifest; a manifest stored
+before 2.2.0 (no block) still normalizes unchanged.
 """
 import copy
 import math
@@ -24,6 +28,7 @@ import re
 
 from . import SCHEMA
 from . import budget as B
+from . import storage as SG
 from .util import canonical, parse_size, sha256_bytes
 
 CAMPAIGN_ID = re.compile(r'^[a-z0-9][a-z0-9-]{1,47}$')
@@ -62,6 +67,7 @@ DEFAULTS = {
     'notifications': {'rateLimitSeconds': 600},
     'env': {},
     'git': None,
+    'storage': None,
 }
 STAGE_DEFAULTS = {
     'resume': 'restart',
@@ -235,6 +241,7 @@ def normalize(raw):
     for k, v in (m.get('env') or {}).items():
         if not isinstance(v, str):
             p.append(f'env.{k}: a string is required')
+    m['storage'] = SG.normalize_block(raw.get('storage'), p)
     stages_raw = raw.get('stages')
     stages = []
     if not isinstance(stages_raw, list) or not stages_raw:
@@ -246,6 +253,7 @@ def normalize(raw):
         if not isinstance(s, dict):
             p.append(f'{where}: an object is required')
             continue
+        s = SG.expand_stage(s, where, p)
         sid = s.get('id')
         if not isinstance(sid, str) or not STAGE_ID.match(sid):
             p.append(f'{where}.id: [a-z0-9][a-z0-9-]{{0,31}}')
@@ -269,7 +277,7 @@ def normalize(raw):
                     p.append(f'{where}.deliverables[{j}].path is required')
             continue
         if kind != 'command':
-            p.append(f'{where}.kind: "command" or "gate"')
+            p.append(f'{where}.kind: "command", "storage-maintenance" or "gate"')
             continue
         st = _merge(STAGE_DEFAULTS, s)
         st['kind'] = 'command'
@@ -370,6 +378,7 @@ def normalize(raw):
         gates = [i for i, s in enumerate(stages) if s.get('kind') == 'gate']
         if gates != [len(stages) - 1]:
             p.append('stages: exactly one gate stage, and it must be the last (the terminal owner-review gate)')
+        p.extend(SG.placement_problems(m, stages))
     if p:
         raise ManifestError(p)
     m['stages'] = stages

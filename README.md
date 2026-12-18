@@ -312,6 +312,12 @@ GPU_POLICY_PURPOSE=cpu-reference npm run manual-eval -- --list                  
   offers the same through its dates and the All preset, and the run views show the evaluated sessions beside the
   request. `npm run app` lints the code it can run first (`tools/lint/app-closure.ts`); `npx eslint` lints the whole
   repository.
+- **The full trade ledger of N/emergency or N/original** from 2016-01-04 to any date: `margin-replay` prints every
+  closed trade, the open positions at the end, the D1·GDX emergency and shadow events and a reconciled summary (realized,
+  unrealized and combined net; per symbol and per book; drawdowns), and writes them as CSV/JSON. It is offline, pins a
+  validated read-only dataset, and `margin-replay update-data` is the only command that downloads. See
+  `tools/margin-replay/README.md`; from a checkout:
+  `GPU_POLICY_PURPOSE=cpu-reference npm run margin-replay -- N/emergency --to 2026-12-16`.
 - **Reproducing a completed study whose own code checks a whole canonical file** (it fails closed after an append):
   `tools/historical-repro/env.ts prepare --commit <its commit> --dir <scratch outside the repo> --data VGT=<pinned
   sha256> …` rebuilds the exact earlier file from the verified byte prefix in a temporary worktree at that commit;
