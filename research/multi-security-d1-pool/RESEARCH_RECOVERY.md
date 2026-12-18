@@ -2,7 +2,7 @@
 
 ## Top screen (A05A preparation) — INCOMPLETE; nothing of ours running except where listed below
 
-- **Updated:** 2026-12-18T18:18:19Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+- **Updated:** 2026-12-18T19:07:31Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
   marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
   membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
@@ -64,14 +64,53 @@
      worktree (no market data read; pins "not present here"): **A05A PASS**; 12 prior MSD1 studies PASS on their 5.0.0
      pins (`preparation/evidence/preflight/`; run 1 failed only because the sparse pattern omitted the GPU acceptance
      evidence — kept). Worktree removed.
-- **Running (ours):** background agent (harness id `ac91bfbc38aed0056`, "Campaign tool: D1 resource holds") editing
-  `tools/campaign/` (hostguard.py, manifest resources.hostGuard, supervisor holds, tests, s32, README). Do not edit
-  tools/campaign until it reports; then verify (rf1_regression unchanged `dae714e5…`, unit tests, full acceptance).
+  10. **Runner** (`runner.py`, `selection.py`; self-tests PASS), **AMENDMENTS** A1/O1/O2, inert **pilot spec**
+      (`preparation/pilot/`; proposed allowance **767,529 requested / 3,410 GPU-job s**), `e2e_runner.py`,
+      `c2_watchdog.py` (precheck dry run ok: idle boundary, prior snapshot ad6d5ffc intact, rollback reproduces the
+      installed units byte for byte), `prep_stage.py`, storage estimate (plan OK on the root fs; /tmp tmpfs refused).
+      Commits `400fc759` (protocol/adoption/risk/plan), `e08851ad` (runner/pilot/C2 tooling).
+  11. **Host guard** (agent ac91bfbc, finished): committed `1924a0e9` (tool digest **6726b14b0120aa4c…**); unit tests
+      240 OK (2 skipped), storage 40 OK (`evidence/tool/unit/`); agent s32 runs 15/16 (own final-unit check race) then
+      16/16 (`evidence/tool/s32-agent/`); rf1_regression.py unchanged `dae714e5…`.
+  12. **Full acceptance on `1924a0e9`** (tool 6726b14b…): **33/33 PASS, 231 checks**, no unit left; **RF1 15/15 PASS**
+      (2026-12-18T18:41:38Z → 18:49:44Z; `evidence/tool/{acceptance,rf1}`, `exits.txt`). Approved-differences extended
+      (2026-12-18T18:50Z: A05A PROTOCOL/AMENDMENTS/ADOPTION, campaign.py scoped fix, classify.py, hostguard_scenario.py; reasons in
+      the file's `additions`). Drafts: preparation SUMMARY/REPORT/VERIFY/NEXT; roadmaps updated (uncommitted);
+      `prep_manifest.py`, `prep_stage.py` (pins/verify/checksums/commit/push/package), storage estimate.
+  13. **E2E trials (scratchpad, not evidence)** found and fixed: (a) harness storage merge kept the fixture opt-out
+      (e2e_runner `init_storage`); (b) stage diskPeakGiB above the storage estimate's peak (fractional peaks; also in
+      `prep_manifest.py`); (c) **runner defect**: the cutoff seal read `confirmList` from the plan job (KeyError) —
+      `confirm_list_of` now derives it from the sealed search results for dispatch and seal alike; (d) **runner defect**:
+      final verify built the ledger reader with empty caps (LedgerCorrupt) — now `Budget.for_campaign`; (e) post-gate
+      unit check raced the supervisor's exit (waits ≤ 30 s). r1 passes 9/9 except (e) before its fix. Full trial 6: r1 PASS; r2/r3/r4 FAIL → (f) **runner defect**: no file in MT_CHECKPOINT_DIR, so every continuation failed closed ('checkpoint missing') — the runner now writes a one-time pointer `runner-checkpoint.ref.json` (results root + plan) there and checks it in run/verify; (g) E2E expectation fixes to the tool's documented stricter behaviour: corrupt-checkpoint uses owner stop (pause only withholds the next attempt), overrun = ledger budget incident → blocked, disk peak = start preflight refusal. Disclose (c), (d), (f).
+  14. Trial 7: r1, r2, r4 PASS; r3 retry-exhaustion expectation wrong for identical failures (tool escalates early,
+      `escalateIdenticalNoProgress` 2) → split into early-escalation and progressing-loss exhaustion; trial 8 r3 7/7 PASS.
+      Committed **`b11e3870`** (runner fixes, E2E script, prep helpers, tool evidence, approved-differences).
+  15. Recorded **E2E PASS** (4 groups, 26 checks; repo head b11e3870, tool 6726b14b, runner 206afc8c…), committed
+      **`5ba87f67`** with the C2 hardening (install uses the unit's own PATH; ok only if the snapshot path is the only
+      change).
+  16. **C2 executed (production change):** precheck ok (idle boundary; ad6d5ffc intact; rollback reproduces units
+      exactly) → compat ok (old/new identical idle actions, every campaign read) → rehearse ok (new / rollback-old /
+      new-again, 2 natural passes each, no unit left) → precheck.2 ok → **install ok at ~19:04Z** (`install-watchdog` from
+      `tools/campaign` @ 5ba87f67; only ExecStart's snapshot path changed ad6d5ffc513907ab → 6726b14b0120aa4c; prior
+      snapshots kept: 2ea226df, ad6d5ffc, e566dae3, efc24c83) → verify ok (digest 6726b14b…, one active enabled timer).
+      **Rollback if needed:** `python3 -I -B tools/multi-security-d1-pool/a05a/c2_watchdog.py rollback --old
+      ad6d5ffc513907ab --evidence research/multi-security-d1-pool/assignment05a/preparation/evidence/c2`.
+  17. **C2 complete:** observe ok — 3 natural passes after the 19:04:10Z install (19:04:53, 19:05:54, 19:06:55; 61 s
+      gaps; all idle); one production timer. **Integration verifier final: 13/13 PASS** at 5ba87f67 with tool and
+      watchdog 6726b14b (run 1 failed C12 only by counting its own transient scope; kept; both gzipped,
+      uncompressed hashes in `uncompressed.sha256`). REPORT §2/§7/§9/§10 and SUMMARY filled; prep_stage temp dirs →
+      `~/.cache/a05a-prep-tmp` (TMPDIR for children); PINS no longer covers the manifest (circular pin removed).
+- **Running (ours):** none.
+- **Next:** commit docs/evidence → `prep_stage.py pins --tool-digest 6726b14b…` → `prep_manifest.py --out
+  preparation/campaign/msd1-a05a-prep.manifest.json` → commit → `campaign.py preflight` → `init` → `start` (zero budget,
+  host guard, ends at Gate A05A-PREP) → attach ZIP → `handoff mark-delivered` → DELIVERY.md → delivery commit/push.
 - **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
   observed by host PID/cgroup counters only.
-- **Next:** runner `tools/multi-security-d1-pool/a05a/runner.py` (synthetic backend, official backend refusing
-  "pending", inert pilot spec, E2E faults) → hostguard verification + full acceptance + commit → C2 (watchdog upgrade
-  to the final release) → zero-budget preparation campaign to Gate A05A-PREP → documents → push → handoff ZIP.
+- **Next:** E2E runner matrix (`e2e_runner.py --evidence preparation/evidence/runner/e2e`) → C2 (precheck, compat,
+  rehearse, install from the committed tool, verify, observe ≥ 3 passes; retain ad6d5ffc) → final integration verifier
+  → docs (SUMMARY/REPORT/VERIFY/NEXT, PINS.json) → zero-budget campaign `msd1-a05a-prep` (verify, checksums, commit,
+  push, package, storage, Gate A05A-PREP) → attach ZIP → mark-delivered → delivery commit/push.
 
 ## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared (history)
 

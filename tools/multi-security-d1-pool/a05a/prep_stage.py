@@ -43,6 +43,12 @@ FORBIDDEN_SUFFIXES = ('.zst', '.sqlite', '.gb3ds', '.env', '.pyc', '.csv.gz')
 FORBIDDEN_NAMES = ('data.csv',)
 EXIT = {'protocol': 3, 'integrity': 4, 'transient': 75, 'resource': 77}
 COMMIT_MARK = 'msd1 A05A preparation (campaign {cid})'
+TMP = os.path.expanduser('~/.cache/a05a-prep-tmp')  # the storage estimate's temporary/verification path (not /tmp)
+
+
+def tmpdir(prefix):
+    os.makedirs(TMP, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix=prefix, dir=TMP)
 
 
 class Stop(Exception):
@@ -93,6 +99,8 @@ def git(repo, *a, check=True):
 
 def py(repo, *argv, env=None):
     e = {k: v for k, v in os.environ.items() if k != 'MT_PROGRESS_FILE' and not k.startswith('MT_')}
+    os.makedirs(TMP, exist_ok=True)
+    e['TMPDIR'] = TMP
     e.update(env or {})
     return subprocess.run([sys.executable, '-I', '-B', *argv], cwd=repo, capture_output=True, text=True, env=e,
                           timeout=1800)
@@ -124,7 +132,7 @@ def st_verify(a):
     check('the production watchdog runs the final release snapshot', bool(td) and f'/.tools/{td[:16]}/' in us,
           [ln for ln in us.splitlines() if ln.startswith('ExecStart')])
     progress(1, 5, 'verify')
-    with tempfile.TemporaryDirectory(prefix='a05a-prep-selftests-') as d:
+    with tmpdir('a05a-prep-selftests-') as d:
         for name, argv in (('runner self-test', [f'{TOOLS}/runner.py', 'self-test']),
                            ('selection self-test', [f'{TOOLS}/selection.py']),
                            ('plan self-test', [f'{TOOLS}/plan.py', '--self-test']),
@@ -135,7 +143,7 @@ def st_verify(a):
             r = py(repo, *argv)
             check(name, r.returncode == 0, (r.stdout + r.stderr)[-300:])
     progress(2, 5, 'verify')
-    with tempfile.TemporaryDirectory(prefix='a05a-prep-verify-') as d:
+    with tmpdir('a05a-prep-verify-') as d:
         r = py(repo, f'{TOOLS}/plan.py', '--repo', repo, '--out', d)
         same = r.returncode == 0 and all(sha(os.path.join(d, n)) == sha(os.path.join(repo, PREP, 'plan', n))
                                          for n in ('plan.json', 'job-matrix.json', 'job-matrix.csv',
@@ -153,9 +161,16 @@ def st_verify(a):
                         'tool/acceptance/acceptance-matrix.json'),
                        ('RF1 regression (final tool)', 'tool/rf1/rf1-matrix.json'),
                        ('runner E2E fault matrix', 'runner/e2e/e2e-matrix.json'),
-                       ('integration verifier (final tree)', 'integration/verify-integration.final.json')):
+                       ('integration verifier (final tree)', 'integration/verify-integration.final.json.gz')):
         p = os.path.join(ev, rel)
-        d = rj(p) if os.path.exists(p) else {}
+        if not os.path.exists(p):
+            d = {}
+        elif p.endswith('.gz'):
+            import gzip
+            with gzip.open(p, 'rt') as f:
+                d = json.load(f)
+        else:
+            d = rj(p)
         sm = d.get('summary') or {}
         ok = (d.get('verdict') == 'PASS' or sm.get('result') == 'PASS' or
               (sm.get('fail') == 0 and sm.get('pass', 0) >= (33 if 'acceptance-matrix' in rel else 1)))
@@ -271,7 +286,7 @@ def st_push(a):
 # ------------------------------------------------------------------------------------------------------ package
 
 def verify_zip_tree(zpath):
-    with tempfile.TemporaryDirectory(prefix='a05a-zip-') as d:
+    with tmpdir('a05a-zip-') as d:
         with zipfile.ZipFile(zpath) as z:
             if z.testzip():
                 return False, 'CRC'
@@ -294,7 +309,7 @@ def verify_zip_tree(zpath):
 
 
 def offline_reproduction(zpath):
-    with tempfile.TemporaryDirectory(prefix='a05a-repro-') as d:
+    with tmpdir('a05a-repro-') as d:
         with zipfile.ZipFile(zpath) as z:
             z.extractall(d)
         root = os.path.join(d, ZIP_TOP)
@@ -336,7 +351,7 @@ def st_package(a):
         listed = sorted(x for x in listed if x and not x.startswith(BUNDLE + '/'))
         t = int(git(repo, 'log', '-1', '--format=%ct', commit))
         dt = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).timetuple()[:6]
-        with tempfile.TemporaryDirectory(prefix='a05a-pkg-') as d:
+        with tmpdir('a05a-pkg-') as d:
             stage = os.path.join(d, ZIP_TOP)
             os.makedirs(stage)
             for rel in listed:
@@ -400,9 +415,9 @@ PIN_GLOBS = [f'{STUDY}/PROTOCOL.md', f'{STUDY}/AMENDMENTS.md', f'{STUDY}/STANDAR
              f'{STUDY}/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md',
              f'{PREP}/DECISIONS.json', f'{PREP}/SUMMARY.md', f'{PREP}/REPORT.md', f'{PREP}/VERIFY.md', f'{PREP}/NEXT.md',
              f'{PREP}/plan/*', f'{PREP}/pilot/*', f'{PREP}/risk/*', f'{PREP}/host/*.json',
-             f'{PREP}/verify/approved-differences.json', f'{PREP}/campaign/*',
+             f'{PREP}/verify/approved-differences.json', f'{PREP}/campaign/storage-estimate.json',
              f'{PREP}/evidence/tool/acceptance/acceptance-matrix.json', f'{PREP}/evidence/tool/rf1/rf1-matrix.json',
-             f'{PREP}/evidence/runner/e2e/e2e-matrix.json', f'{PREP}/evidence/integration/verify-integration.final.json',
+             f'{PREP}/evidence/runner/e2e/e2e-matrix.json', f'{PREP}/evidence/integration/verify-integration.final.json.gz',
              f'{PREP}/evidence/c2/*.json', f'{TOOLS}/*.py', f'{TOOLS}/*.sh']
 
 

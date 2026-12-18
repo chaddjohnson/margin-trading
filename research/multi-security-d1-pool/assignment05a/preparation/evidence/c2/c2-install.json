@@ -1,0 +1,25 @@
+{
+ "t": "2026-12-18T19:04:10Z",
+ "exit": 0,
+ "stdout": "installed and enabled mt-campaign-watchdog.timer (every 60 s, OnBootSec=60s) running snapshot 6726b14b0120aa4c on /home/chad/.local/state/margin-trading/campaigns\n  /home/chad/.config/systemd/user/mt-campaign-watchdog.service\n  /home/chad/.config/systemd/user/mt-campaign-watchdog.timer\n",
+ "stderr": "",
+ "before": {
+  "mt-campaign-watchdog.service": "a4234a3ab4865df82c4cbb6558f16d3022b5b542eb1c322a4a3e44f361708389",
+  "mt-campaign-watchdog.timer": "16a96023f4e8688399a6d4e05bb4c589b2fe2627a9ff18d24fb5e234031fadfd"
+ },
+ "after": {
+  "mt-campaign-watchdog.service": "53d6d87aae82e06f5692bc51c8c674747125facc937e3a59427c45cfc2519f47",
+  "mt-campaign-watchdog.timer": "16a96023f4e8688399a6d4e05bb4c589b2fe2627a9ff18d24fb5e234031fadfd"
+ },
+ "diff": {
+  "mt-campaign-watchdog.service": [
+   "-ExecStart=/usr/bin/python3.14 -I -B /home/chad/.local/state/margin-trading/campaigns/.tools/ad6d5ffc513907ab/campaign.py watchdog --root /home/chad/.local/state/margin-trading/campaigns",
+   "+ExecStart=/usr/bin/python3.14 -I -B /home/chad/.local/state/margin-trading/campaigns/.tools/6726b14b0120aa4c/campaign.py watchdog --root /home/chad/.local/state/margin-trading/campaigns"
+  ],
+  "mt-campaign-watchdog.timer": []
+ },
+ "oldSnapshot": "ad6d5ffc513907ab",
+ "newSnapshot": "6726b14b0120aa4c",
+ "onlyTheSnapshotPathChanged": true,
+ "ok": true
+}
