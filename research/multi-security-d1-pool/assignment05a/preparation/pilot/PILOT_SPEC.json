@@ -1,0 +1,291 @@
+{
+ "schema": "msd1-a05a-pilot-spec/1",
+ "status": "INERT: not authorized. Owner decision SD05-G3b deferred the pilot; the allowance is 0 requested evaluations / 0 GPU-job seconds. A pilot needs the owner's explicit approval of BOTH limits; the full A05A campaign needs another separate explicit approval after pilot review.",
+ "pins": {
+  "plan": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/plan/plan.json",
+   "sha256": "8447740a8ee264ac399094af2d03d718ee1b1588b3a76bae26705c0ecbe4220b"
+  },
+  "protocol": {
+   "path": "research/multi-security-d1-pool/assignment05a/PROTOCOL.md",
+   "sha256": "28fbf047e5686387fa9c21ff9438c37be01faf74e5da873c3be310aa6b15a4c0"
+  },
+  "amendments": {
+   "path": "research/multi-security-d1-pool/assignment05a/AMENDMENTS.md",
+   "sha256": "2623fe7b31e2a76c42aa3b1b93377aac0073f530512ef26b7b40bdbea3efd1f0"
+  },
+  "hostThresholds": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json",
+   "sha256": "bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf"
+  }
+ },
+ "allowance": {
+  "authorized": {
+   "requestedEvaluations": 0,
+   "gpuJobSeconds": 0
+  },
+  "proposed": {
+   "requestedEvaluations": 767529,
+   "gpuJobSeconds": 3410,
+   "rule": "ordinary pilot worst case + paired increment worst case (bounded retries included; the optional retest is NOT included and needs its own approval)",
+   "shareOfCeilings": {
+    "requested": 0.01535058,
+    "gpuJobSeconds": 0.023680555555555555
+   }
+  },
+  "itemized": {
+   "ordinaryPilot": {
+    "requested": {
+     "normal": 316269,
+     "worst": 451995
+    },
+    "gpuJobSeconds": {
+     "normal": 651,
+     "worst": 2129
+    }
+   },
+   "pairedIncrement": {
+    "requested": {
+     "normal": 210356,
+     "worst": 315534
+    },
+    "gpuJobSeconds": {
+     "normal": 325,
+     "worst": 1281
+    }
+   },
+   "optionalRetest": {
+    "requested": 105178,
+    "gpuJobSeconds": 427,
+    "note": "one extra matched pair at identical new settings (band 20\u201330 %), only if separately approved"
+   }
+  },
+  "rule": "Both limits bind, cumulatively with every later charge (pilot + campaign <= 50,000,000 requested and <= 144,000 GPU-job seconds). Before each attempt: actuals + open reservations + the next worst-case charge + the remaining mandatory pilot work must fit both pilot limits; otherwise stop at a safe point and request a decision (never spend past a limit; cost the smallest informative alternative first)."
+ },
+ "representative": {
+  "composition": "SD05-38",
+  "cutoff": "C24",
+  "arm": "unseeded",
+  "rule": "the first size-5 composition in registry order; fixed before any outcome; no selection by profit"
+ },
+ "sizing": [
+  "SD05-01",
+  "SD05-12",
+  "SD05-24",
+  "SD05-32",
+  "SD05-38"
+ ],
+ "truncatedJobRequested": 16384,
+ "components": [
+  {
+   "component": "P0 smoke and attestation",
+   "purpose": "official gate, device, acceptance, door pins verified (no search)",
+   "jobs": 4,
+   "requestedPerJob": 29,
+   "doors": [
+    "D19",
+    "D21",
+    "D23",
+    "D24"
+   ],
+   "normalRequested": 116,
+   "worstExtraAttempts": 4,
+   "worstRequested": 232,
+   "separateFromSteadyTiming": true,
+   "notes": "one gate per door: 28 parity subjects + smoke on the A05A door; door pins and superset identity",
+   "normalGpuS": 47,
+   "worstGpuS": 152
+  },
+  {
+   "component": "P1 sizing by size \u00d7 door",
+   "purpose": "per-call rates by book count and door",
+   "jobs": 10,
+   "requestedPerJob": 16413,
+   "doors": [
+    "D19",
+    "D24"
+   ],
+   "normalRequested": 164130,
+   "worstExtraAttempts": 2,
+   "worstRequested": 196956,
+   "separateFromSteadyTiming": false,
+   "notes": "one truncated job per size 1\u20135 at D19 and D24: SD05-01, SD05-12, SD05-24, SD05-32, SD05-38",
+   "normalGpuS": 260,
+   "worstGpuS": 732
+  },
+  {
+   "component": "P2 worker/batch sweep",
+   "purpose": "safe GpuPool workers {4, 8} \u00d7 batch {4096, 8192}; stable-throughput rule",
+   "jobs": 4,
+   "requestedPerJob": 16413,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 65652,
+   "worstExtraAttempts": 1,
+   "worstRequested": 82065,
+   "separateFromSteadyTiming": false,
+   "notes": "representative component SD05-38 unseeded at C24, truncated",
+   "normalGpuS": 135,
+   "worstGpuS": 377
+  },
+  {
+   "component": "P3 determinism repeat",
+   "purpose": "canonical records and optimizer state identical on a repeat",
+   "jobs": 1,
+   "requestedPerJob": 16413,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 16413,
+   "worstExtraAttempts": 1,
+   "worstRequested": 32826,
+   "separateFromSteadyTiming": true,
+   "notes": "the uninterrupted control for P4",
+   "normalGpuS": 34,
+   "worstGpuS": 151
+  },
+  {
+   "component": "P4 recovery (graceful, unit kill, worker kill)",
+   "purpose": "identical resumption vs the P3 control",
+   "jobs": 3,
+   "requestedPerJob": 16413,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 49239,
+   "worstExtraAttempts": 3,
+   "worstRequested": 98478,
+   "separateFromSteadyTiming": true,
+   "notes": "each resumed attempt is charged conservatively: planned bound + gate (OPS ledger pairing)",
+   "normalGpuS": 102,
+   "worstGpuS": 452
+  },
+  {
+   "component": "P5 confirmation job sizing",
+   "purpose": "confirmation + slice rows + \u00a75.9 neighbourhood, five-book downstream memory",
+   "jobs": 1,
+   "requestedPerJob": 4239,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 4239,
+   "worstExtraAttempts": 1,
+   "worstRequested": 8478,
+   "separateFromSteadyTiming": true,
+   "notes": "SD05-38 at C24 with synthetic centre list from P2 outputs (never ranked)",
+   "normalGpuS": 30,
+   "worstGpuS": 95
+  },
+  {
+   "component": "P6 causal prefix invariance (G2)",
+   "purpose": "the C19 truncated sizing job of the size-1 subject rerun on the D21 door with its training window cut at C19 equals its D19 run decision for decision",
+   "jobs": 1,
+   "requestedPerJob": 16413,
+   "doors": [
+    "D21"
+   ],
+   "normalRequested": 16413,
+   "worstExtraAttempts": 1,
+   "worstRequested": 32826,
+   "separateFromSteadyTiming": true,
+   "notes": "SD05-01 at C19 (the P1 D19 run is the reference)",
+   "normalGpuS": 26,
+   "worstGpuS": 117
+  },
+  {
+   "component": "P7 identity checks (G4, G5)",
+   "purpose": "single-book identity (each book of one composition per size 2\u20135 disabled vs its standalone run: 14 + 14 detail evaluations) and superset-door identity (one composition per size: own door vs SD04 superset row, 5 + 5)",
+   "jobs": 1,
+   "requestedPerJob": 67,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 67,
+   "worstExtraAttempts": 1,
+   "worstRequested": 134,
+   "separateFromSteadyTiming": true,
+   "notes": "SD05-01, SD05-12, SD05-24, SD05-32, SD05-38",
+   "normalGpuS": 17,
+   "worstGpuS": 53
+  },
+  {
+   "component": "PA paired A/B (two pairs, A\u2192B then B\u2192A)",
+   "purpose": "shared-host throughput loss",
+   "jobs": 4,
+   "requestedPerJob": 52589,
+   "doors": [
+    "D24"
+   ],
+   "normalRequested": 210356,
+   "worstExtraAttempts": 2,
+   "worstRequested": 315534,
+   "separateFromSteadyTiming": false,
+   "notes": "one full search job (SD05-38, C24, unseeded) per run; the same workload in every run; rejected/mixed windows count; at most 2 extra attempts",
+   "normalGpuS": 325,
+   "worstGpuS": 1281
+  }
+ ],
+ "stableThroughputRule": "Among the safe settings (GpuPool workers {4, 8} x batch {4096, 8192}; host workers <= 8; slice 44G/48G/0 swap; one GPU job): the fastest setting whose three consecutive steady batch rates lie within +-5 % of their median and whose memory and pressure stay inside THRESHOLDS-v2 for the whole run; ties -> fewer workers, then the smaller batch. Chosen before the paired comparison; changed only by an O* amendment.",
+ "sizingStop": "Pre-registered: the measured per-call rates by size and door project the 960 jobs; if the projection x 1.10 plus all spend to date exceeds 144,000 GPU-job seconds, or requested exceeds 50,000,000, the study stops at the sizing gate for an owner decision (no silent reduction).",
+ "pairedComparison": {
+  "purpose": "measure the D1 throughput loss when the independent platform workload (the running QEMU/KVM VM) is actively evaluating, for a shared-host recommendation; never a control of the VM",
+  "workload": "the same full search job of the representative component in every run (identical commit, binary, attestation, data hashes, IDs, cutoff, arm, genes, seeds, evaluation sequence, workers, batch, priorities, memory limits); isolated writable caches, outputs, checkpoints and namespaces per run; no reuse of completed results; host caches never dropped; cold-start and warmed timing reported separately; break/recovery tests kept apart from steady timing",
+  "conditions": {
+   "A": "naturally quiet: the same running VM, unchanged, in a naturally occurring period of low evaluation activity; classification: guest CPU demand (QEMU process CPU, passive /proc counters) below max(0.5 core, 1.5 x baseline p99 0.526) for >= 90 % of 30-s samples in the 10 min before and during the measured window",
+   "B": "concurrent: confirmed representative platform evaluation activity overlapping measured D1 work: guest CPU demand >= 2.0 cores (max(2 cores, 3 x baseline p99)) in >= 80 % of 30-s samples covering >= 80 % of the measured window and >= 5 min of overlap; a burst = >= 4 cores for >= 60 s (recorded, desirable, not required); load average alone never classifies",
+   "never": "never start, pause, drive, load or wait indefinitely for the VM; never label an absent VM as the quiet half; never enter or inspect the guest"
+  },
+  "windows": "pre (10 min) / during / post (10 min) recorded with UTC and monotonic clocks and the runner's timestamped milestones; a window that changes class mid-run is \"mixed\" and kept, never replaced; cooldown 10 min between runs; bounded waiting: at most 2 h per condition and 2 attempts per pair position, then the condition is \"not observable\" -> inconclusive",
+  "order": "two matched pairs, A->B then B->A when safely observable within the allowance; actual order and deviations recorded; a single pair is provisional, two are descriptive",
+  "metrics": [
+   "completed comparable evaluations / elapsed wall seconds over the matched work",
+   "end-to-end rate including overhead",
+   "charged GPU-job seconds",
+   "cache hits and repetitions",
+   "minimum MemAvailable, peak slice memory, pressure",
+   "guest overlap fraction",
+   "checkpoints, restore cost, interruptions"
+  ],
+  "lossFormula": "loss % = 100 x (1 - B throughput / A throughput) per valid pair; individual rates and losses, the median of paired losses, range, n and uncertainty; negative losses kept; no pooled averages",
+  "correctness": "canonical scientific records, hashes, deterministic search state and parity identical across conditions and resumes (volatile timestamps and telemetry separated); any unexplained difference blocks a favourable recommendation",
+  "reverseDirection": "platform-side impact: compare available like-for-like platform evaluation observations during B with permitted independent observations of similar tasks without heavy D1; if unknown, withhold concurrent clearance and list possibly contaminated timing-sensitive platform results for a separate quiet-window retest by the platform session (never run here, no messages to that session)",
+  "bands": [
+   {
+    "medianLoss": "<= 10 %",
+    "recommendation": "concurrency under the tested settings and monitored conditions"
+   },
+   {
+    "medianLoss": "> 10 % through 20 %",
+    "recommendation": "only if the added time fits all limits and platform impact is acceptable"
+   },
+   {
+    "medianLoss": "> 20 % through 30 %",
+    "recommendation": "tune only permitted D1 workers, batch or priority; recheck parity; repeat both conditions inside approved scope, else propose a bounded retest"
+   },
+   {
+    "medianLoss": "> 30 %",
+    "recommendation": "schedule heavy D1 and intensive platform tests separately; leave the VM running"
+   }
+  ],
+  "override": "any failed safeguard overrides speed; with uncertainty or unknown impact, withhold concurrent clearance and recommend separation pending evidence"
+ },
+ "approvalTemplate": {
+  "schema": "msd1-a05a-approval/1",
+  "phase": "pilot",
+  "requestedEvaluations": "<integer, owner>",
+  "gpuJobSeconds": "<integer, owner>",
+  "decisionText": "<the owner's words, verbatim>",
+  "decidedAt": "<UTC>",
+  "authorizationPath": "<brief path>",
+  "authorizationSha256": "<sha256>",
+  "fixture": false,
+  "campaignPhaseAlsoNeeds": {
+   "pilotReview": {
+    "path": "<sealed pilot review>",
+    "sha256": "<sha256>"
+   }
+  }
+ },
+ "refusals": "runner.py refuses (exit 5) without an approval file, with a fixture approval on a real backend, with a missing limit, with a phase mismatch, a campaign approval without a sealed pilot review, a planned total above the approval, and always with the official backend until it is implemented and accepted (preparation)"
+}

@@ -416,6 +416,38 @@
     "worstGpuS": 95
    },
    {
+    "component": "P6 causal prefix invariance (G2)",
+    "purpose": "the C19 truncated sizing job of the size-1 subject rerun on the D21 door with its training window cut at C19 equals its D19 run decision for decision",
+    "jobs": 1,
+    "requestedPerJob": 16413,
+    "doors": [
+     "D21"
+    ],
+    "normalRequested": 16413,
+    "worstExtraAttempts": 1,
+    "worstRequested": 32826,
+    "separateFromSteadyTiming": true,
+    "notes": "SD05-01 at C19 (the P1 D19 run is the reference)",
+    "normalGpuS": 26,
+    "worstGpuS": 117
+   },
+   {
+    "component": "P7 identity checks (G4, G5)",
+    "purpose": "single-book identity (each book of one composition per size 2\u20135 disabled vs its standalone run: 14 + 14 detail evaluations) and superset-door identity (one composition per size: own door vs SD04 superset row, 5 + 5)",
+    "jobs": 1,
+    "requestedPerJob": 67,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 67,
+    "worstExtraAttempts": 1,
+    "worstRequested": 134,
+    "separateFromSteadyTiming": true,
+    "notes": "SD05-01, SD05-12, SD05-24, SD05-32, SD05-38",
+    "normalGpuS": 17,
+    "worstGpuS": 53
+   },
+   {
     "component": "PA paired A/B (two pairs, A\u2192B then B\u2192A)",
     "purpose": "shared-host throughput loss",
     "jobs": 4,
@@ -435,12 +467,12 @@
   "allowance": {
    "ordinaryPilot": {
     "requested": {
-     "normal": 299789,
-     "worst": 419035
+     "normal": 316269,
+     "worst": 451995
     },
     "gpuJobSeconds": {
-     "normal": 608,
-     "worst": 1959
+     "normal": 651,
+     "worst": 2129
     }
    },
    "pairedIncrement": {
@@ -459,12 +491,12 @@
     "note": "one extra matched pair at identical new settings (band 20\u201330 %), only if separately approved"
    },
    "proposed": {
-    "requestedEvaluations": 734569,
-    "gpuJobSeconds": 3240,
+    "requestedEvaluations": 767529,
+    "gpuJobSeconds": 3410,
     "rule": "ordinary pilot worst case + paired increment worst case (bounded retries included; the optional retest is NOT included and needs its own approval)",
     "shareOfCeilings": {
-     "requested": 0.01469138,
-     "gpuJobSeconds": 0.0225
+     "requested": 0.01535058,
+     "gpuJobSeconds": 0.023680555555555555
     }
    }
   }

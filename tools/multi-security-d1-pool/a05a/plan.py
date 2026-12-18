@@ -283,6 +283,12 @@ def pilot(comps, pins):
         'each resumed attempt is charged conservatively: planned bound + gate (OPS ledger pairing)')
     add('P5 confirmation job sizing', 'confirmation + slice rows + §5.9 neighbourhood, five-book downstream memory', 1,
         K_CONF * CONF_PER_CENTRE + SLICE_ROWS + NEXT_SLICE_NBHD + 6 + GATE, ['D24'], 1, True, f'{rep["id"]} at C24 with synthetic centre list from P2 outputs (never ranked)')
+    add('P6 causal prefix invariance (G2)', 'the C19 truncated sizing job of the size-1 subject rerun on the D21 door with '
+        'its training window cut at C19 equals its D19 run decision for decision', 1, short + GATE, ['D21'], 1, True,
+        f'{by_size[0]["id"]} at C19 (the P1 D19 run is the reference)')
+    add('P7 identity checks (G4, G5)', 'single-book identity (each book of one composition per size 2–5 disabled vs its '
+        'standalone run: 14 + 14 detail evaluations) and superset-door identity (one composition per size: own door vs '
+        'SD04 superset row, 5 + 5)', 1, 38 + GATE, ['D24'], 1, True, ', '.join(c['id'] for c in by_size))
     ordinary = [c for c in comp]
     paired = {'component': 'PA paired A/B (two pairs, A→B then B→A)', 'purpose': 'shared-host throughput loss',
               'jobs': 4, 'requestedPerJob': full_job, 'doors': ['D24'], 'normalRequested': 4 * full_job,
@@ -314,6 +320,9 @@ def pilot(comps, pins):
                 c = 'central' if case == 'normal' else 'conservative'
                 body = (call_s(d, 20, 'p2', c) + call_s(d, 80, 'p2', c) + call_s(d, 3840, 'p2', c)
                         + call_s(d, SLICE_ROWS, 'p2', c) + call_s(d, NEXT_SLICE_NBHD, 'p1', c))
+            elif cmp['component'].startswith('P7'):
+                c = 'central' if case == 'normal' else 'conservative'
+                body = call_s(d, 38, 'p2', c)
             elif cmp['component'].startswith('PA'):
                 body = search_s(full_calls, d, case)
             else:
