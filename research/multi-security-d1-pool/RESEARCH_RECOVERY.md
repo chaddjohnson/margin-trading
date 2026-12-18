@@ -2,7 +2,7 @@
 
 ## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running
 
-- **Updated:** 2026-12-18T19:11:36Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+- **Updated:** 2026-12-18T19:12:19Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
   marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
   membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
@@ -127,8 +127,9 @@
 - **Next (owner):** decisions in `assignment05a/preparation/NEXT.md` §2 — P-E1 (official search core), G3b (pilot
   767,529 requested AND 3,410 GPU-job s), D-R1, ALT6. A full A05A needs another separate approval after the pilot
   review.
-- **Delivery commit:** this checkpoint, DELIVERY-preparation.md, the ZIP and the campaign record, pushed after the
-  gate (verified by `ls-remote`; see the end of this file's top screen once pushed).
+- **Delivery commit:** `a8029ee17e3c6c2d2d8d89e16107bd3058fd5888` (the ZIP, DELIVERY-preparation.md, the campaign
+  record, this checkpoint), pushed; `git ls-remote origin refs/heads/research/multi-security-d1-pool` =
+  `a8029ee1…` (verified 2026-12-18T19:12:19Z). This line is recorded by a follow-up checkpoint-only commit, also pushed and verified.
 - **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
   observed by host PID/cgroup counters only.
 
