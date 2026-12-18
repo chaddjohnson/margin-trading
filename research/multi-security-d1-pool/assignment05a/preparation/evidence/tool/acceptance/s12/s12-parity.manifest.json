@@ -1,0 +1,64 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "s12-parity",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s12/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "parity",
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "echo \"fixture: parity mismatch CPU 1.2345 vs GPU 1.2346 (synthetic)\" >&2; exit 70"
+   ],
+   "exitCodes": {
+    "70": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ }
+}

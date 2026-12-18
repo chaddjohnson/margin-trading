@@ -1,0 +1,199 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s13-forecast-sd04",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "forecast": {
+  "advice": "warn",
+  "attempt": 1,
+  "bestProjectedSeconds": 144108.60701922225,
+  "drift": {
+   "evaluation": null,
+   "naiveOverhead": 1.752685050798258,
+   "overhead": null
+  },
+  "hardCapSeconds": 198000,
+  "multipliers": {
+   "evaluation": 1.25,
+   "overhead": 1.25
+  },
+  "planBoundSeconds": 190800,
+  "projectedSeconds": 181777.3063617681,
+  "samples": 1,
+  "spentSeconds": 608.7999999999998,
+  "stage": "gpu-like",
+  "t": "2026-12-18T18:42:30.018Z",
+  "warmSamples": 0,
+  "zeroRemaining": false
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:42:31.199Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gpu-like": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 102664,
+      "lastCpu": 1797619347.9690478,
+      "lastLog": 1797619347.037585,
+      "lastProgress": null,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619346.897
+      },
+      "nonmono": 0,
+      "peakMemory": 37134336,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--job-seconds",
+      "2",
+      "--output",
+      "out/s13-forecast-sd04.json",
+      "--samples",
+      "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s13/samples.json",
+      "--remaining",
+      "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s13/remaining.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s13-forecast-sd04-gpu-like-a1.service",
+     "endedAt": "2026-12-18T18:42:30.077Z",
+     "exit": {
+      "childPid": 3268390,
+      "cpuUsageUsec": 111999,
+      "exitCode": 0,
+      "invocationId": "dfce2800c6c4495abcd14064e6620776",
+      "launchId": "39a3c73e9e1407da",
+      "memoryPeakBytes": 37134336,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:29.062Z"
+     },
+     "heapMiB": null,
+     "invocationId": "dfce2800c6c4495abcd14064e6620776",
+     "lastProgressAt": "2026-12-18T18:42:30.002Z",
+     "launchAt": "2026-12-18T18:42:26.897Z",
+     "launchId": "39a3c73e9e1407da",
+     "mainPid": "3268387",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37134336,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:26.897Z",
+     "state": "ended",
+     "unit": "mtcacc-s13-forecast-sd04-gpu-like-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:30.121Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:42:26.712Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:42:31.266Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:42:31.160Z"
+ },
+ "supervisor": {
+  "invocationId": "92524e77939f4d41b4a66ca321349163",
+  "pid": 3268376,
+  "startedAt": "2026-12-18T18:42:26.829Z",
+  "unit": "mtcacc-s13-forecast-sd04-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:42:26.741Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "92524e77939f4d41b4a66ca321349163",
+  "reason": "start",
+  "unit": "mtcacc-s13-forecast-sd04-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:42:31.199Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "gpuJobSeconds": 198000
+   },
+   "committed": {
+    "gpuJobSeconds": 608.7999999999998
+   },
+   "counters": {
+    "gpuJobSeconds": "real"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "gpuJobSeconds": 197391.2
+   },
+   "reserved": {},
+   "spent": {
+    "gpuJobSeconds": 608.7999999999998
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "59ae9b402b274703",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:42:31.266Z",
+ "withoutWatchdog": false
+}

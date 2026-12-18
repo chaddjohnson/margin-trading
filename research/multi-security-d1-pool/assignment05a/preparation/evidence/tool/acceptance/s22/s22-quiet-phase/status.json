@@ -1,0 +1,152 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s22-quiet-phase",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:43:53.413Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 104975,
+      "lastCpu": 1797619414.9691632,
+      "lastLog": 1797619416.0203831,
+      "lastProgress": 1797619416.0203831,
+      "milestones": {
+       "count": 2,
+       "lastAt": 1797619416.0204144,
+       "lastDone": 2,
+       "phaseUntil": 1797619433.0204144,
+       "phaseUsed": true,
+       "start": 1797619413.91
+      },
+      "nonmono": 0,
+      "peakMemory": 37171200,
+      "peakVramMiB": 0,
+      "progressOffset": 437
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "5",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s22-quiet-phase.json",
+      "--quiet-phase",
+      "2:15"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 5,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s22-quiet-phase-work-a1.service",
+     "endedAt": "2026-12-18T18:43:52.259Z",
+     "exit": {
+      "childPid": 3270855,
+      "cpuUsageUsec": 124092,
+      "exitCode": 0,
+      "invocationId": "500cf441551f408db82503bd98255475",
+      "launchId": "7d099a8d5b6813aa",
+      "memoryPeakBytes": 37171200,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:43:51.603Z"
+     },
+     "heapMiB": null,
+     "invocationId": "500cf441551f408db82503bd98255475",
+     "lastProgressAt": "2026-12-18T18:43:52.249Z",
+     "launchAt": "2026-12-18T18:43:33.910Z",
+     "launchId": "7d099a8d5b6813aa",
+     "mainPid": "3270850",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37171200,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 5,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "40",
+     "startedAt": "2026-12-18T18:43:33.910Z",
+     "state": "ended",
+     "unit": "mtcacc-s22-quiet-phase-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:43:52.326Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:43:33.745Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:43:53.477Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:43:51.041Z"
+ },
+ "supervisor": {
+  "invocationId": "dedbbece466740a98e0cea5b2ae9c1c4",
+  "pid": 3270842,
+  "startedAt": "2026-12-18T18:43:33.853Z",
+  "unit": "mtcacc-s22-quiet-phase-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:43:33.770Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "dedbbece466740a98e0cea5b2ae9c1c4",
+  "reason": "start",
+  "unit": "mtcacc-s22-quiet-phase-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:43:53.413Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "096ffa9af42450bc",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:43:53.477Z",
+ "withoutWatchdog": false
+}

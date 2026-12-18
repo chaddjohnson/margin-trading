@@ -1,0 +1,146 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s23-stage-refused",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:43:41.626Z",
+  "class": "resource",
+  "detail": "disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+  "stage": "b"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 100557,
+      "lastCpu": 1797619416.404718,
+      "lastLog": 1797619419.4834473,
+      "lastProgress": 1797619419.4834473,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619415.309
+      },
+      "nonmono": 0,
+      "peakMemory": 37691392,
+      "peakVramMiB": 0,
+      "progressOffset": 516
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s23-stage-refused-a-a1.service",
+     "endedAt": "2026-12-18T18:43:40.539Z",
+     "exit": {
+      "childPid": 3270955,
+      "cpuUsageUsec": 119675,
+      "exitCode": 0,
+      "invocationId": "c92b9763f0ef4388a509998ce253fcc0",
+      "launchId": "42f4107eb3968e3b",
+      "memoryPeakBytes": 37691392,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:43:39.508Z"
+     },
+     "heapMiB": null,
+     "invocationId": "c92b9763f0ef4388a509998ce253fcc0",
+     "lastProgressAt": "2026-12-18T18:43:40.521Z",
+     "launchAt": "2026-12-18T18:43:35.309Z",
+     "launchId": "42f4107eb3968e3b",
+     "mainPid": "3270945",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37691392,
+      "peakVramMiB": 0,
+      "progressMark": "4/job-0003",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:43:35.309Z",
+     "state": "ended",
+     "unit": "mtcacc-s23-stage-refused-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:43:40.572Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "b": {
+   "attempts": [],
+   "reason": "resource: disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-18T18:43:35.111Z",
+ "state": "blocked",
+ "stateAt": "2026-12-18T18:43:41.665Z",
+ "stateReason": "resource: disk: 125.00 GiB available − stage peak 30.00 GiB would leave less than the 100 GiB hard reserve",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:43:40.671Z"
+ },
+ "supervisor": {
+  "invocationId": "4da3c8a7ee3f4824b147e78b1f1b19b6",
+  "pid": 3270929,
+  "startedAt": "2026-12-18T18:43:35.221Z",
+  "unit": "mtcacc-s23-stage-refused-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:43:35.137Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "4da3c8a7ee3f4824b147e78b1f1b19b6",
+  "reason": "start",
+  "unit": "mtcacc-s23-stage-refused-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:43:41.665Z",
+ "withoutWatchdog": false
+}

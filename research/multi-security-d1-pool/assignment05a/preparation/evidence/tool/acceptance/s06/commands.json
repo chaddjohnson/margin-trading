@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-18T18:41:38.923Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s06",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s06.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s06/root (snapshot 6726b14b0120aa4c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:41:41.021Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s06/s06-crash-after-output.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s06-crash-after-output under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s06/root\n  manifest sha256 6381f390a7587797889d013bafa5104db6d090eabba1a22b2f251ceed5657837\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s06/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: sealed, unsealed, gate\nnext: mt-campaign preflight s06-crash-after-output  then  mt-campaign start s06-crash-after-output\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:41:41.193Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s06-crash-after-output"
+  ],
+  "exit": 0,
+  "stdout": "-campaign-acceptance/20261218T184138Z/s06/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.16 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     sealed: command executable             /usr/bin/python3.14\n  OK     sealed: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   sealed: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     unsealed: command executable           /usr/bin/python3.14\n  OK     unsealed: memory                       MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   unsealed: hard duration                no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s06/root\npreflight: 0 error(s), 2 warning(s)\ns06-crash-after-output: supervisor started; heartbeat seen\nwatch: mt-campaign status s06-crash-after-output\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:41:54.899Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s06",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s06.timer\n",
+  "stderr": ""
+ }
+]

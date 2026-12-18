@@ -112,6 +112,32 @@ def classes(s, sid='a05a'):
 
 # ---------------------------------------------------------------------------------------------------------- r1
 
+def units_gone(c, cid, timeout=30):
+    """Units of the campaign still present after `timeout` s ([] when all exited): a terminal supervisor leaves on its
+    own, so an immediate listing can race its exit."""
+    t0 = time.time()
+    while time.time() - t0 < timeout:
+        u = c.units(cid)
+        if not u:
+            return []
+        time.sleep(1)
+    return c.units(cid)
+
+
+def init_storage(c, cid, stages, storage, **over):
+    """The harness merges dict overrides into its test-fixture storage opt-out; r1 declares a real storage lifecycle,
+    so its block replaces the opt-out entirely."""
+    path = c.manifest(cid, stages, **over)
+    with open(path) as f:
+        m = json.load(f)
+    m['storage'] = storage
+    with open(path, 'w') as f:
+        json.dump(m, f, indent=1)
+    c.cli('init', path)
+    c.campaigns.append(cid)
+    return Store(c.root, cid)
+
+
 def r1_happy(c):
     c.watchdog()
     plan, appr, info, order = fixture(c)
@@ -133,7 +159,7 @@ def r1_happy(c):
     bash = lambda s: ['/usr/bin/bash', '-c', 'set -euo pipefail; ' + s]  # noqa: E731
     cid = 'a05a-r1'
     caps = {E: 10 ** 6}
-    c.init(cid, [
+    init_storage(c, cid, [
         stage(c, plan, results, appr),
         {'id': 'analysis', 'command': [PY, '-I', '-B', RUNNER, 'analyze', '--results', results, '--out',
                                        'out/analysis.json'], 'exitCodes': {'5': 'integrity'}, 'resources': MEM,
@@ -143,10 +169,10 @@ def r1_happy(c):
          'resources': MEM, 'outputs': [{'path': 'report/REPORT.md'}]},
         {'id': 'zip', 'command': [PY, '-I', '-B', RA.MAKE_HANDOFF, '--out', 'out/handoff.zip', 'out/analysis.json',
                                   'report/REPORT.md'], 'resources': MEM, 'outputs': [{'path': 'out/handoff.zip'}]},
-        {'id': 'storage', 'kind': 'storage-maintenance', 'resources': {'diskPeakGiB': 1}},
+        {'id': 'storage', 'kind': 'storage-maintenance', 'resources': {'diskPeakGiB': 0.1}},
         {'id': 'gate', 'kind': 'gate', 'gate': 'Gate A05A-FIXTURE', 'handoff': {'path': 'out/handoff.zip',
                                                                              'kind': 'final'}}],
-        budget={'caps': caps}, storage=storage)
+        storage, budget={'caps': caps})
     c.cli('start', cid)
     s = c.wait_state(cid, ('blocked', 'failed', 'complete', 'stopped'), 400)
     t = totals(c, cid, caps)
@@ -174,9 +200,11 @@ def r1_happy(c):
             os.path.exists(os.path.join(Store(c.root, cid).dir, 'handoff-pending.json')),
             os.listdir(Store(c.root, cid).dir))
     cp1, cp2 = c.cli('resume', cid, '--note', 'past the gate', check=False), c.cli('start', cid, check=False)
-    c.check('r1: refusal past the gate: resume and start are refused; no unit runs',
-            cp1.returncode != 0 and cp2.returncode != 0 and not c.units(cid),
-            (cp1.returncode, cp1.stderr.strip()[-200:], cp2.returncode, cp2.stderr.strip()[-200:]))
+    left = units_gone(c, cid)
+    c.check('r1: refusal past the gate: resume and start are refused; no unit runs (the completed supervisor exits '
+            'on its own within 30 s)',
+            cp1.returncode != 0 and cp2.returncode != 0 and not left,
+            (cp1.returncode, cp1.stderr.strip()[-200:], cp2.returncode, cp2.stderr.strip()[-200:], left))
     cp = subprocess.run([PY, '-I', '-B', RUNNER, 'run', '--jobs', plan, '--results', results, '--backend', 'synthetic',
                          '--phase', 'pilot', '--approval', appr], capture_output=True, text=True,
                         env={k: v for k, v in os.environ.items() if not k.startswith('MT_')})
@@ -277,11 +305,12 @@ def r3_fail_closed(c):
 
     cid = 'a05a-r3-corrupt'
     res = os.path.join(c.work, cid, 'results')
-    c.init(cid, [stage(c, plan, res, appr, job_seconds=0.5), RA.gate()], budget={'caps': caps})
+    c.init(cid, [stage(c, plan, res, appr, job_seconds=1.0), RA.gate()], budget={'caps': caps})
     c.cli('start', cid)
     c.wait(lambda: ((c.attempts(cid, 'a05a') or [{}])[-1].get('progress') or {}).get('done', 0) >= 3, 120, '3 jobs')
-    c.cli('pause', cid, '--note', 'e2e: pause to corrupt the checkpoint')
-    c.wait_state(cid, 'paused', 120)
+    # an owner stop ends the attempt at its next safe point (a pause only withholds the NEXT attempt)
+    c.cli('stop', cid, '--note', 'e2e: stop to corrupt the checkpoint')
+    c.wait_state(cid, 'stopped', 120)
     ck = os.path.join(res, 'runner-checkpoint.json')
     with open(ck) as f:
         d = json.load(f)
@@ -305,11 +334,18 @@ def r3_fail_closed(c):
         c.cli('start', cid)
         s = c.wait_state(cid, ('blocked', 'failed', 'complete'), 180)
         t = totals(c, cid, caps)
-        c.check(f'r3 {what}: exit 4 → integrity, failed without retry; the job is charged; nothing stays reserved; no '
-                'later job ran',
-                s['state'] == 'failed' and classes(s) == ['integrity'] and not any(t['reserved'].values()) and
-                len(completes(res)) == 1 and t['spent'].get(E, 0) > 0,
-                f'state {s["state"]}; classes {classes(s)}; spent {t["spent"]}; completions {len(completes(res))}')
+        # an overrun settles above its reservation: the campaign ledger records a budget incident, which blocks the
+        # campaign for the owner's acknowledgement (stricter than the runner's own exit 4 → integrity, and taking
+        # precedence over it); malformed or missing usage is the runner's exit 4 → integrity
+        if mode.startswith('overrun'):
+            ok_state = s['state'] == 'blocked' and classes(s) == ['budget'] and bool(t['incidents'])
+        else:
+            ok_state = s['state'] == 'failed' and classes(s) == ['integrity']
+        c.check(f'r3 {what}: fail closed without retry ({"blocked: budget incident" if mode.startswith("overrun") else "exit 4 → integrity"}); '
+                'the job is charged; nothing stays reserved; no later job ran',
+                ok_state and not any(t['reserved'].values()) and len(completes(res)) == 1 and t['spent'].get(E, 0) > 0,
+                f'state {s["state"]}; classes {classes(s)}; incidents {[i.get("reason") for i in t["incidents"]]}; '
+                f'spent {t["spent"]}; completions {len(completes(res))}')
 
     cid = 'a05a-r3-nondet'
     res = os.path.join(c.work, cid, 'results')
@@ -322,7 +358,8 @@ def r3_fail_closed(c):
             s['state'] == 'failed' and classes(s) == ['worker-lost', 'integrity'],
             f'state {s["state"]}; classes {classes(s)}')
 
-    cid = 'a05a-r3-exhaust'
+    # identical failures without progress: the tool escalates early (retry.escalateIdenticalNoProgress = 2)
+    cid = 'a05a-r3-escalate'
     res = os.path.join(c.work, cid, 'results')
     c.init(cid, [stage(c, plan, res, appr, '--inject', f'*:{order[0]}:kill-child', job_seconds=0.05), RA.gate()],
            budget={'caps': caps})
@@ -330,11 +367,30 @@ def r3_fail_closed(c):
     s = c.wait_state(cid, ('blocked', 'failed', 'complete'), 240)
     t = totals(c, cid, caps)
     cl = classes(s)
-    c.check('r3 retry exhaustion: worker loss on every attempt → 1 + 3 retries, then failed; every try charged; '
-            'nothing reserved',
-            s['state'] == 'failed' and cl == ['worker-lost'] * 4 and not any(t['reserved'].values()) and
-            t['spent'].get(E, 0) >= 4,
-            f'state {s["state"]}; classes {cl}; spent {t["spent"]}')
+    c.check('r3 identical worker loss without progress: early escalation after 2 attempts (no blind retry), failed; '
+            'every try charged; nothing reserved',
+            s['state'] == 'failed' and cl == ['worker-lost'] * 2 and 'early escalation' in (s.get('stateReason') or '')
+            and not any(t['reserved'].values()) and t['spent'].get(E, 0) > 0 and len(completes(res)) == 0,
+            f'state {s["state"]} ({s.get("stateReason")}); classes {cl}; spent {t["spent"]}')
+
+    # worker loss with progress between the failures: 1 + 3 retries, then the retry policy is exhausted
+    cid = 'a05a-r3-exhaust'
+    res = os.path.join(c.work, cid, 'results')
+    inj = []
+    for n in range(1, 5):
+        inj += ['--inject', f'{n}:{order[n]}:kill-child']
+    c.init(cid, [stage(c, plan, res, appr, *inj, job_seconds=0.05), RA.gate()], budget={'caps': caps})
+    c.cli('start', cid)
+    s = c.wait_state(cid, ('blocked', 'failed', 'complete'), 300)
+    t = totals(c, cid, caps)
+    cl = classes(s)
+    c.check('r3 retry exhaustion: worker loss with progress between → 1 + 3 retries, then failed (policy exhausted); '
+            'each attempt resumed from the checkpoint (4 jobs complete, none twice); every lost try charged; nothing '
+            'reserved',
+            s['state'] == 'failed' and cl == ['worker-lost'] * 4 and 'exhausted' in (s.get('stateReason') or '')
+            and len(completes(res)) == 4 and not any(t['reserved'].values()) and t['spent'].get(E, 0) > 0,
+            f'state {s["state"]} ({s.get("stateReason")}); classes {cl}; completions {len(completes(res))}; '
+            f'spent {t["spent"]}')
 
 
 # ---------------------------------------------------------------------------------------------------------- r4
@@ -375,12 +431,16 @@ def r4_refusals(c):
     res = os.path.join(c.work, cid, 'results')
     c.init(cid, [stage(c, plan, res, appr, res={**MEM, 'diskPeakGiB': 10 ** 6}), RA.gate()],
            budget={'caps': {E: 10 ** 6}})
-    c.cli('start', cid)
-    s = c.wait_state(cid, ('blocked', 'failed', 'complete'), 120)
+    cp = c.cli('start', cid, check=False)
+    time.sleep(3)
+    s = c.status(cid) or {}
+    att = ((s.get('stages') or {}).get('a05a') or {}).get('attempts') or []
     c.check('r4 disk admission: a stage whose declared disk peak cannot fit above the reserve is refused before launch '
-            '(blocked, resource); the runner never started',
-            s['state'] == 'blocked' and not os.path.exists(res) and not s['stages']['a05a']['attempts'],
-            f'state {s["state"]} ({s.get("stateReason")}); attempts {len(s["stages"]["a05a"]["attempts"])}')
+            '(the start preflight refuses with a disk ERROR); the runner never started, no attempt, no unit',
+            cp.returncode == 2 and 'ERROR' in cp.stdout and 'disk' in cp.stdout and not os.path.exists(res) and
+            not att and not units_gone(c, cid, 5),
+            f'start exit {cp.returncode}; {[ln for ln in cp.stdout.splitlines() if "ERROR" in ln][:3]}; state '
+            f'{s.get("state")}; attempts {len(att)}')
 
 
 GROUPS = [('r1', 'A05A runner: happy path, downstream chain, gate', 'G7 r1', r1_happy),

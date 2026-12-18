@@ -1,0 +1,146 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s05-no-step",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:41:58.469Z",
+  "class": "heap-oom",
+  "detail": "heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+  "stage": "legacy"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "legacy": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 911712,
+      "lastCpu": 1797619317.4080968,
+      "lastLog": 1797619316.9102538,
+      "lastProgress": null,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619316.349
+      },
+      "nonmono": 0,
+      "peakMemory": 189186048,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=96",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "cache-all",
+      "--out",
+      "out/nostep.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s05-no-step-legacy-a1.service",
+     "endedAt": "2026-12-18T18:41:58.434Z",
+     "exit": {
+      "childPid": 3267347,
+      "cpuUsageUsec": 918250,
+      "exitCode": null,
+      "invocationId": "b9c6f9a1085042e697cee5419ee26200",
+      "launchId": "6074edc1ecf21db2",
+      "memoryPeakBytes": 189186048,
+      "oomKill": 0,
+      "signal": 6,
+      "t": "2026-12-18T18:41:57.973Z"
+     },
+     "heapMiB": 96,
+     "invocationId": "b9c6f9a1085042e697cee5419ee26200",
+     "launchAt": "2026-12-18T18:41:56.349Z",
+     "launchId": "6074edc1ecf21db2",
+     "mainPid": "3267345",
+     "memoryHigh": "768M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "heap-oom",
+      "code": null,
+      "detail": "SIGABRT with \"FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory\"",
+      "peakMemoryBytes": 189186048,
+      "peakVramMiB": 0,
+      "progressMark": "none",
+      "result": "exit-code",
+      "signal": 6,
+      "signature": "4025248fa52a2133",
+      "why": "heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:41:56.349Z",
+     "state": "ended",
+     "unit": "mtcacc-s05-no-step-legacy-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "heap-oom: heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-18T18:41:56.116Z",
+ "state": "failed",
+ "stateAt": "2026-12-18T18:41:58.508Z",
+ "stateReason": "heap-oom: heap-oom: no further preapproved memory step (0 of 0 used) — diagnose; never raise memory indefinitely",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:41:56.127Z"
+ },
+ "supervisor": {
+  "invocationId": "4d224ea056654a98aad7cc34bc8317d0",
+  "pid": 3267323,
+  "startedAt": "2026-12-18T18:41:56.287Z",
+  "unit": "mtcacc-s05-no-step-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:41:56.148Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "4d224ea056654a98aad7cc34bc8317d0",
+  "reason": "start",
+  "unit": "mtcacc-s05-no-step-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:41:58.508Z",
+ "watchdog": {
+  "restartAttempts": [
+   {
+    "at": "2026-12-18T18:41:56.127Z",
+    "error": "SystemdError: /usr/bin/systemd-run --user --unit=mtcacc-s05-no-step-supervisor --quiet… exit 1: Failed to start transient service unit: Unit mtcacc-s05-no-step-supervisor.service was already loaded or has a fragment file.",
+    "finishedAt": "2026-12-18T18:41:56.171Z",
+    "id": "r1797619316127-b83f43",
+    "state": "failed",
+    "why": "supervisor unit mtcacc-s05-no-step-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s"
+   }
+  ]
+ },
+ "withoutWatchdog": false
+}

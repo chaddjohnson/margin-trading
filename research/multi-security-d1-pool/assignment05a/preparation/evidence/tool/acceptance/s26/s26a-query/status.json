@@ -1,0 +1,178 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s26a-query",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:44:13.029Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 147066,
+      "lastCpu": 1797619443.6127582,
+      "lastLog": 1797619449.7749252,
+      "lastProgress": 1797619449.7749252,
+      "milestones": {
+       "count": 26,
+       "lastAt": 1797619449.7749631,
+       "lastDone": 26,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619436.361
+      },
+      "nonmono": 0,
+      "peakMemory": 37318656,
+      "peakVramMiB": 0,
+      "progressOffset": 4531
+     },
+     "adoptedFrom": "launch evidence (started.json: launch id and InvocationID)",
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/s26a-query.json",
+      "--usage",
+      "requestedEvaluations=40"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s26a-query-work-a1.service",
+     "endedAt": "2026-12-18T18:44:11.854Z",
+     "exit": {
+      "childPid": 3271546,
+      "cpuUsageUsec": 213649,
+      "exitCode": 0,
+      "invocationId": "f2fead7a838743f5a300c672231b5b31",
+      "launchId": "25ad5d8b7f6ce4f0",
+      "memoryPeakBytes": 37318656,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:44:11.797Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f2fead7a838743f5a300c672231b5b31",
+     "lastProgressAt": "2026-12-18T18:44:11.826Z",
+     "launchAt": "2026-12-18T18:43:56.361Z",
+     "launchDefinite": false,
+     "launchError": "the unit was started but its properties could not be read: injected test fault: the properties of mtcacc-s26a-query-work-a1 could not be read",
+     "launchId": "25ad5d8b7f6ce4f0",
+     "mainPid": "3271544",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37318656,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": "4a681b7607f77efd",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "600",
+     "startedAt": "2026-12-18T18:43:56.361Z",
+     "state": "ended",
+     "uncertainSince": "2026-12-18T18:43:56.388Z",
+     "unit": "mtcacc-s26a-query-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:44:11.919Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:43:56.183Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:44:13.063Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:44:10.491Z"
+ },
+ "supervisor": {
+  "invocationId": "869c5225552d4d57b3c71ba5fa4f3aaa",
+  "pid": 3271537,
+  "startedAt": "2026-12-18T18:43:56.294Z",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:43:56.212Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "869c5225552d4d57b3c71ba5fa4f3aaa",
+  "reason": "start",
+  "unit": "mtcacc-s26a-query-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:44:13.029Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 40
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 960
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 40
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "fac1adf203aa1137",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:44:13.063Z",
+ "withoutWatchdog": false
+}

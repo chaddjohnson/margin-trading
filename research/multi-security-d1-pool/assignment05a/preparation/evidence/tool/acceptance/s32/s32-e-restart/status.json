@@ -1,0 +1,154 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s32-e-restart",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "hostGuard": {
+  "at": "2026-12-18T18:48:56.515Z",
+  "cause": null,
+  "hold": "latched",
+  "injected": true,
+  "memAvailableBytes": 42949672960,
+  "since": "2026-12-18T18:48:56.511Z",
+  "verdict": "ok",
+  "where": "startup",
+  "why": "within the thresholds"
+ },
+ "lastFailure": {
+  "at": "2026-12-18T18:48:57.656Z",
+  "class": "resource-hold",
+  "detail": "resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))",
+  "stage": "long"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "long": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 110109,
+      "lastCpu": 1797619732.9672756,
+      "lastLog": 1797619736.0828462,
+      "lastProgress": 1797619736.5851314,
+      "milestones": {
+       "count": 4,
+       "lastAt": 1797619736.5852418,
+       "lastDone": 4,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619731.904
+      },
+      "nonmono": 0,
+      "peakMemory": 37728256,
+      "peakVramMiB": 0,
+      "progressOffset": 692
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "40",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/e.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 5,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-e-restart-long-a1.service",
+     "endedAt": "2026-12-18T18:48:57.622Z",
+     "exit": {
+      "childPid": 3275771,
+      "cpuUsageUsec": 132667,
+      "exitCode": 76,
+      "invocationId": "bc0eed2b9ef7466cb323bb7ad0fff027",
+      "launchId": "acd246bee5eab08c",
+      "memoryPeakBytes": 37728256,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:48:57.097Z"
+     },
+     "heapMiB": null,
+     "invocationId": "bc0eed2b9ef7466cb323bb7ad0fff027",
+     "lastProgressAt": "2026-12-18T18:48:57.609Z",
+     "launchAt": "2026-12-18T18:48:51.904Z",
+     "launchId": "acd246bee5eab08c",
+     "mainPid": "3275767",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "resource-hold",
+      "code": 76,
+      "detail": "a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)",
+      "peakMemoryBytes": 37728256,
+      "peakVramMiB": 0,
+      "progressMark": "5/job-0004",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "aa38c59c050e8152",
+      "why": "resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0004",
+      "done": 5,
+      "total": 40,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "safeStopUntil": "2026-12-18T18:53:56.531Z",
+     "startedAt": "2026-12-18T18:48:51.904Z",
+     "state": "ended",
+     "stopReason": "host-hold",
+     "stopRequestedAt": "2026-12-18T18:48:56.541Z",
+     "unit": "mtcacc-s32-e-restart-long-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "resource-hold: resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))",
+   "retriesUsed": 0,
+   "state": "blocked"
+  }
+ },
+ "startedAt": "2026-12-18T18:48:51.710Z",
+ "state": "blocked",
+ "stateAt": "2026-12-18T18:48:57.696Z",
+ "stateReason": "resource-hold: resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:48:53.052Z"
+ },
+ "supervisor": {
+  "invocationId": "dd29340574f94f62a2e87a2f38eb60d0",
+  "pid": 3275810,
+  "startedAt": "2026-12-18T18:48:56.455Z",
+  "unit": "mtcacc-s32-e-restart-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:48:56.371Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "dd29340574f94f62a2e87a2f38eb60d0",
+  "reason": "owner host hold",
+  "unit": "mtcacc-s32-e-restart-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:48:57.696Z",
+ "withoutWatchdog": false
+}

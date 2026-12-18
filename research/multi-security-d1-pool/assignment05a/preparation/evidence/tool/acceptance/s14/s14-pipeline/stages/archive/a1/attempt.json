@@ -1,0 +1,51 @@
+{
+ "argv": [
+  "/usr/bin/bash",
+  "-c",
+  "set -euo pipefail; mkdir -p archive && /usr/bin/tar -czf archive/bundle.tgz export report && r=$(mktemp -d) && /usr/bin/tar -xzf archive/bundle.tgz -C \"$r\" && /usr/bin/diff -r export \"$r/export\" && /usr/bin/diff -r report \"$r/report\" && rm -rf \"$r\" && /usr/bin/python3.14 -I -B /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/root/.tools/6726b14b0120aa4c/campaign.py helper seal archive/bundle.tgz"
+ ],
+ "attempt": 1,
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-archive-a1.service",
+ "endedAt": "2026-12-18T18:42:50.808Z",
+ "exit": {
+  "childPid": 3269263,
+  "cpuUsageUsec": 171207,
+  "exitCode": 0,
+  "invocationId": "18752f9f1dbf4087bdf0b049998ab21c",
+  "launchId": "2f930466f923fa63",
+  "memoryPeakBytes": 54059008,
+  "oomKill": 0,
+  "signal": null,
+  "t": "2026-12-18T18:42:49.974Z"
+ },
+ "heapMiB": null,
+ "invocationId": "18752f9f1dbf4087bdf0b049998ab21c",
+ "launchAt": "2026-12-18T18:42:49.751Z",
+ "launchId": "2f930466f923fa63",
+ "mainPid": "3269254",
+ "memoryHigh": "256M",
+ "memoryMax": "512M",
+ "memoryStep": 0,
+ "outcome": {
+  "action": "complete",
+  "class": "success",
+  "code": 0,
+  "detail": "exit 0 → declared class success",
+  "peakMemoryBytes": 54059008,
+  "peakVramMiB": null,
+  "progressMark": "none",
+  "result": "success",
+  "signal": null,
+  "signature": "bfab46c5b4499cdf"
+ },
+ "preexistingSeals": {},
+ "reservation": null,
+ "resume": false,
+ "runtimeGuard": null,
+ "runtimeMaxSec": null,
+ "startedAt": "2026-12-18T18:42:49.751Z",
+ "state": "ended",
+ "unit": "mtcacc-s14-pipeline-archive-a1",
+ "unitResult": "success"
+}

@@ -1,0 +1,251 @@
+[
+ {
+  "t": "2026-12-18T18:44:45.463Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s31",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s31.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root (snapshot 6726b14b0120aa4c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:47.051Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-a-cpu-zero.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-a-cpu-zero under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 172282bb38d358025c31f95221564f7d2ddb1ac36c3473aa7ea0e7a3026b6883\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: cpu, gate\nnext: mt-campaign preflight rf1-a-cpu-zero  then  mt-campaign start rf1-a-cpu-zero\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:47.194Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-a-cpu-zero"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     cpu: command executable                /usr/bin/python3.14\n  OK     cpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     cpu: budget reservation                {'gpuJobSeconds': 0, 'requestedEvaluations': 0}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 0 warning(s)\nrf1-a-cpu-zero: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-a-cpu-zero\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:54.326Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-b-cpu-zero-timeout.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-b-cpu-zero-timeout under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 c4659a4749c16c4ce1fc5691aea28ab4ff098560b86d2d797dc224dae89bf7c3\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: cpu, gate\nnext: mt-campaign preflight rf1-b-cpu-zero-timeout  then  mt-campaign start rf1-b-cpu-zero-timeout\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:54.472Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-b-cpu-zero-timeout"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     cpu: command executable                /usr/bin/python3.14\n  OK     cpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     cpu: budget reservation                {'gpuJobSeconds': 0, 'requestedEvaluations': 0}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 0 warning(s)\nrf1-b-cpu-zero-timeout: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-b-cpu-zero-timeout\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:00.116Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-c-cpu-zero-recovery.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-c-cpu-zero-recovery under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 8010980594c20c0d8c44cadd43f38cd34874c39a9772de23c5fe1aed979c0520\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: cpu, gate\nnext: mt-campaign preflight rf1-c-cpu-zero-recovery  then  mt-campaign start rf1-c-cpu-zero-recovery\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:00.255Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-c-cpu-zero-recovery"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     cpu: command executable                /usr/bin/python3.14\n  OK     cpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     cpu: budget reservation                {'gpuJobSeconds': 0, 'requestedEvaluations': 0}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 0 warning(s)\nrf1-c-cpu-zero-recovery: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-c-cpu-zero-recovery\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:12.388Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-cpu-positive.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: 6 reserved by a stage without resources.gpu: GPU-job time is reserved only by a stage that declares its GPU (resources.gpu); a CPU-only stage reserves 0 and runs under its own timeouts.maxSeconds (RF1)\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.471Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-gpu-zero.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: 0 for a GPU stage: a GPU stage reserves a positive amount of at least 1 GPU-job second (its hard runtime guard; RF1)\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.553Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-gpu-subsecond.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: 0.5 for a GPU stage: a GPU stage reserves a positive amount of at least 1 GPU-job second (its hard runtime guard; RF1)\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.637Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-gpu-negative.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: -1 is not a finite non-negative real amount\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.720Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-gpu-text.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: 'six' is not a finite non-negative real amount\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.806Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-gpu-bool.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: True is not a finite non-negative real amount\n"
+ },
+ {
+  "t": "2026-12-18T18:45:12.889Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-d-omitted.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-d-omitted under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 65a04087394c65af68e3f83520a9646bd7afd3d734599bd3af9cdc77aaac8bc8\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: gpu, gate\nnext: mt-campaign preflight rf1-d-omitted  then  mt-campaign start rf1-d-omitted\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:13.026Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-d-omitted"
+  ],
+  "exit": 2,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu: command executable                /usr/bin/python3.14\n  OK     gpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gpu: GPU                               256 MiB + headroom 3072 MiB of 32607 MiB (NVIDIA GeForce RTX 5090)\n  ERROR  gpu: budget reservation                missing capped counters ['gpuJobSeconds'] (would fail closed) {'requestedEvaluations': 10}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 1 error(s), 0 warning(s)\n",
+  "stderr": "mt-campaign: preflight failed: not started (fix the errors above; nothing was launched)\n"
+ },
+ {
+  "t": "2026-12-18T18:45:13.147Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-e-gpu-cap.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-e-gpu-cap under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 1de4e2c18d5b8e183b08c6bf0f5047c67f84dd596bbdc23a6b8c776b62c89abe\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: gpu, gate\nnext: mt-campaign preflight rf1-e-gpu-cap  then  mt-campaign start rf1-e-gpu-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:13.279Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-e-gpu-cap"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu: command executable                /usr/bin/python3.14\n  OK     gpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gpu: GPU                               256 MiB + headroom 3072 MiB of 32607 MiB (NVIDIA GeForce RTX 5090)\n  OK     gpu: budget reservation                {'gpuJobSeconds': 6}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 0 warning(s)\nrf1-e-gpu-cap: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-e-gpu-cap\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:20.437Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-f-gpu-wall.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-f-gpu-wall under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 a12a280dc3412d3ea903aaa720c625af9d21539409de41a87013542a74073c96\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: gpu, gate\nnext: mt-campaign preflight rf1-f-gpu-wall  then  mt-campaign start rf1-f-gpu-wall\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:20.571Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-f-gpu-wall"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     gpu: command executable                /usr/bin/python3.14\n  OK     gpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gpu: GPU                               256 MiB + headroom 3072 MiB of 32607 MiB (NVIDIA GeForce RTX 5090)\n  OK     gpu: budget reservation                {'gpuJobSeconds': 30}\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 0 warning(s)\nrf1-f-gpu-wall: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-f-gpu-wall\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:26.227Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/rf1-g-no-reservation.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized rf1-g-no-reservation under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\n  manifest sha256 c8e5923e005f44ecbb347e5b8996fb81f7be681e110ecd3edd2d419c1a3b9e24\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: cpu, gate\nnext: mt-campaign preflight rf1-g-no-reservation  then  mt-campaign start rf1-g-no-reservation\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:26.357Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "rf1-g-no-reservation"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   degraded\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     cpu: command executable                /usr/bin/python3.14\n  OK     cpu: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   cpu: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s31/root\npreflight: 0 error(s), 1 warning(s)\nrf1-g-no-reservation: supervisor started; heartbeat seen\nwatch: mt-campaign status rf1-g-no-reservation\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:31.993Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s31",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s31.timer\n",
+  "stderr": ""
+ }
+]

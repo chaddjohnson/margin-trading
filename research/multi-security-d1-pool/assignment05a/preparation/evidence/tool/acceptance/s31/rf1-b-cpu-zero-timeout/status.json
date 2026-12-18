@@ -1,0 +1,140 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "rf1-b-cpu-zero-timeout",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:45:00.029Z",
+  "class": "timeout",
+  "detail": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+  "stage": "cpu"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "cpu": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 101769,
+      "lastCpu": 1797619495.8263023,
+      "lastLog": 1797619498.9048371,
+      "lastProgress": 1797619498.9048371,
+      "milestones": {
+       "count": 3,
+       "lastAt": 1797619498.9048743,
+       "lastDone": 3,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619494.766
+      },
+      "nonmono": 0,
+      "peakMemory": 37634048,
+      "peakVramMiB": 0,
+      "progressOffset": 519
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/b.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-rf1-b-cpu-zero-timeout-cpu-a1.service",
+     "endedAt": "2026-12-18T18:44:59.981Z",
+     "exit": {
+      "childPid": 3273298,
+      "cpuUsageUsec": 116967,
+      "exitCode": null,
+      "invocationId": "cb607d05ba5e49ffb46afd54949d56db",
+      "launchId": "c3434b27e308de63",
+      "memoryPeakBytes": 37634048,
+      "oomKill": 0,
+      "signal": 15,
+      "t": "2026-12-18T18:44:59.850Z"
+     },
+     "heapMiB": null,
+     "invocationId": "cb607d05ba5e49ffb46afd54949d56db",
+     "lastProgressAt": "2026-12-18T18:44:59.934Z",
+     "launchAt": "2026-12-18T18:44:54.766Z",
+     "launchId": "c3434b27e308de63",
+     "mainPid": "3273292",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "timeout",
+      "code": null,
+      "detail": "the stage exceeded its hard maximum duration (RuntimeMaxSec)",
+      "peakMemoryBytes": 37634048,
+      "peakVramMiB": 0,
+      "progressMark": "4/job-0003",
+      "result": "timeout",
+      "signal": 15,
+      "signature": "14457535b9ea9176",
+      "why": "timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": "e68966371678ecce",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "5",
+     "startedAt": "2026-12-18T18:44:54.766Z",
+     "state": "ended",
+     "unit": "mtcacc-rf1-b-cpu-zero-timeout-cpu-a1",
+     "unitResult": "timeout"
+    }
+   ],
+   "reason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+   "retriesUsed": 0,
+   "state": "failed"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-18T18:44:54.553Z",
+ "state": "failed",
+ "stateAt": "2026-12-18T18:45:00.072Z",
+ "stateReason": "timeout: timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:44:56.753Z"
+ },
+ "supervisor": {
+  "invocationId": "c46cd304661b41dfaff7a1ea570e6800",
+  "pid": 3273281,
+  "startedAt": "2026-12-18T18:44:54.682Z",
+  "unit": "mtcacc-rf1-b-cpu-zero-timeout-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:44:54.592Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "c46cd304661b41dfaff7a1ea570e6800",
+  "reason": "start",
+  "unit": "mtcacc-rf1-b-cpu-zero-timeout-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:45:00.072Z",
+ "withoutWatchdog": false
+}

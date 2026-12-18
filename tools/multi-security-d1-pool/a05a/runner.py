@@ -211,7 +211,7 @@ class CampaignLedger:
         from campaignops import budget as B  # noqa: E402
         from campaignops.store import Store  # noqa: E402
         root = os.environ.get('MT_CAMPAIGN_ROOT') or os.path.dirname(os.environ['MT_CAMPAIGN_DIR'])
-        ents = B.Budget(Store(root, self.cid).dir, {}).entries()
+        ents = B.Budget.for_campaign(Store(root, self.cid).dir).entries()
         return {e['id']: e for e in ents if e.get('kind') in ('settle', 'reconcile')}
 
 
@@ -337,6 +337,30 @@ class Records:
         body = {k: v for k, v in d.items() if k != 'selfSha256'}
         write_atomic(self.ck, canon(dict(body, selfSha256=sha(canon(body)))))
 
+    def pointer(self, plan_sha, write):
+        """The campaign-side record of this runner's checkpoint (MT_CHECKPOINT_DIR/runner-checkpoint.ref.json): it names
+        the results root and the plan, so the campaign tool knows a checkpoint exists and runs `verify` before any
+        continuation. Written once (not per job: a two-file write could be cut between the files); a pointer naming
+        another root or plan is an integrity failure."""
+        d = os.environ.get('MT_CHECKPOINT_DIR')
+        if not d:
+            return
+        p = os.path.join(d, 'runner-checkpoint.ref.json')
+        want = {'schema': 'msd1-a05a-runner-checkpoint-ref/1', 'results': self.root, 'checkpoint': self.ck,
+                'planSha256': plan_sha}
+        if os.path.exists(p):
+            try:
+                with open(p) as f:
+                    got = json.load(f)
+            except (OSError, ValueError) as e:
+                raise Refusal(EXIT['integrity'], f'unreadable checkpoint pointer {p} ({e}): fail closed')
+            if got != want:
+                raise Refusal(EXIT['integrity'], f'the checkpoint pointer names {got.get("results")} / '
+                                                 f'{str(got.get("planSha256"))[:12]}, not this run: fail closed')
+        elif write:
+            os.makedirs(d, exist_ok=True)
+            write_atomic(p, canon(want))
+
     def seal_list(self):
         if not os.path.exists(self.seals):
             return []
@@ -372,12 +396,22 @@ def prev_cutoff(c):
     return CUTOFFS[i - 1] if i else None
 
 
+def confirm_list_of(rec, jobs, job):
+    """A confirmation job's confirmed centres: SEL.confirm_list over its three search jobs' sealed results (the plan
+    carries only `dependsOn`; the list exists only once those results are sealed)."""
+    by_id = {j['job']: j for j in jobs}
+    listed = []
+    for dep in job['dependsOn']:
+        listed += rec.result(by_id[dep])['centres']
+    return SEL.confirm_list(listed)
+
+
 def selection_for(rec, jobs, c):
     """The cutoff's selection record (pure function of its sealed job results)."""
     comps = {}
     for j in [j for j in jobs if j['cutoff'] == c and j['kind'] == 'confirmation']:
         conf = rec.result(j)
-        listed = j['confirmList']
+        listed = confirm_list_of(rec, jobs, j)
         verdicts = {x['id']: SEL.qualify(x, conf['evidence'][x['id']]) for x in listed}
         p, order = SEL.primary(listed, verdicts)
         arms = {}
@@ -408,10 +442,12 @@ def run(a):
     jobs, plan_sha, _ = load_jobs(a.jobs)
     check_approval(a, jobs)
     rec = Records(a.results)
+    rec.pointer(plan_sha, write=False)
     ck = rec.load_checkpoint(plan_sha)
     probs = reconcile(rec, jobs, ck)
     if probs:
         raise Refusal(EXIT['accounting'], 'reconciliation before resume failed: ' + '; '.join(probs))
+    rec.pointer(plan_sha, write=True)
     expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
     if expect and expect.strip().isdigit() and len(ck['done']) < int(expect):
         raise Refusal(EXIT['integrity'], f'{len(ck["done"])} jobs checkpointed, the campaign recorded {expect}: a lost '
@@ -422,7 +458,6 @@ def run(a):
     stop = os.environ.get('MT_STOP_FILE')
     total = len(jobs)
     log(f'runner: plan {plan_sha[:12]}, {total} jobs, {len(ck["done"])} done, attempt {attempt}, backend {a.backend}')
-    by_id = {j['job']: j for j in jobs}
     for idx, job in enumerate(jobs):
         if job['job'] in ck['done']:
             continue
@@ -437,10 +472,7 @@ def run(a):
                 raise Refusal(EXIT['integrity'], f'door guard: {c} before {e} is sealed')
         prev_sel = None
         if job['kind'] == 'confirmation':
-            listed = []
-            for dep in job['dependsOn']:
-                listed += rec.result(by_id[dep])['centres']
-            job = dict(job, confirmList=SEL.confirm_list(listed))
+            job = dict(job, confirmList=confirm_list_of(rec, jobs, job))
             if pc and pc in ck['sealed']:
                 with open(rec.selection_path(pc)) as f:
                     prev_sel = json.load(f)
@@ -525,6 +557,7 @@ def verify(a):
     """Checkpoint verifier (resume | final): consistent records, closed reservations; prints {"done": n}."""
     jobs, plan_sha, _ = load_jobs(a.jobs)
     rec = Records(a.results)
+    rec.pointer(plan_sha, write=False)
     ck = rec.load_checkpoint(plan_sha)
     probs = reconcile(rec, jobs, ck)
     phase = os.environ.get('MT_VERIFY_PHASE', 'resume')

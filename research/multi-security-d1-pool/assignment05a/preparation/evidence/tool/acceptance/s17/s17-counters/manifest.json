@@ -1,0 +1,209 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 1000
+  },
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "s17-counters",
+ "env": {},
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "launchGraceSeconds": 60,
+  "launchQueryFailSeconds": 600,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s17/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": {
+    "verify": {
+     "command": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.4",
+      "--output",
+      "out/s17-counters.json",
+      "--reserve",
+      "requestedEvaluations=10",
+      "--verify-checkpoint"
+     ],
+     "timeoutSeconds": 300
+    }
+   },
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "6",
+    "--job-seconds",
+    "0.4",
+    "--output",
+    "out/s17-counters.json",
+    "--reserve",
+    "requestedEvaluations=10",
+    "--fail",
+    "1:3:corrupt-counters"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "3": "budget",
+    "70": "integrity"
+   },
+   "id": "work",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "out/s17-counters.json"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 30,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "continue",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 180,
+    "stallSeconds": 30
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+    "--jobs",
+    "1",
+    "--output",
+    "out/s17-counters-post.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "post",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "256M",
+    "memoryMax": "512M"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate ACCEPTANCE",
+   "handoff": null,
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ },
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s17/work"
+}

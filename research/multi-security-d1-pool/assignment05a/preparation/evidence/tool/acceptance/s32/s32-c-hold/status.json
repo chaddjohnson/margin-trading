@@ -1,0 +1,260 @@
+{
+ "bootId": "simulated-boot-s32-c-hold",
+ "campaign": "s32-c-hold",
+ "control": {},
+ "counters": {
+  "ownerResumes": 1,
+  "supervisorStarts": 2
+ },
+ "current": null,
+ "hostGuard": {
+  "at": "2026-12-18T18:48:21.134Z",
+  "cause": null,
+  "hold": "cleared",
+  "injected": true,
+  "memAvailableBytes": 42949672960,
+  "since": "2026-12-18T18:48:21.129Z",
+  "verdict": "ok",
+  "where": "startup",
+  "why": "within the thresholds"
+ },
+ "lastFailure": {
+  "at": "2026-12-18T18:45:44.060Z",
+  "class": "resource-hold",
+  "detail": "resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))",
+  "stage": "long"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:48:40.877Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "long": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 101215,
+      "lastCpu": 1797619522.3278642,
+      "lastLog": 1797619540.8276935,
+      "lastProgress": 1797619540.8276935,
+      "milestones": {
+       "count": 19,
+       "lastAt": 1797619540.8277233,
+       "lastDone": 19,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619521.268
+      },
+      "nonmono": 0,
+      "peakMemory": 37666816,
+      "peakVramMiB": 0,
+      "progressOffset": 3306
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "40",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/c.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 22,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-c-hold-long-a1.service",
+     "endedAt": "2026-12-18T18:45:44.026Z",
+     "exit": {
+      "childPid": 3273970,
+      "cpuUsageUsec": 192726,
+      "exitCode": 76,
+      "invocationId": "fa251d7769ae44a2b3c1fb155cbf5194",
+      "launchId": "e80f41bb861d158a",
+      "memoryPeakBytes": 37666816,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:45:43.617Z"
+     },
+     "heapMiB": null,
+     "invocationId": "fa251d7769ae44a2b3c1fb155cbf5194",
+     "lastProgressAt": "2026-12-18T18:45:44.014Z",
+     "launchAt": "2026-12-18T18:45:21.268Z",
+     "launchId": "e80f41bb861d158a",
+     "mainPid": "3273968",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "resource-hold",
+      "code": 76,
+      "detail": "a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)",
+      "peakMemoryBytes": 37666816,
+      "peakVramMiB": 0,
+      "progressMark": "22/job-0021",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "aa38c59c050e8152",
+      "why": "resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0021",
+      "done": 22,
+      "total": 40,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "safeStopUntil": "2026-12-18T18:50:42.937Z",
+     "startedAt": "2026-12-18T18:45:21.268Z",
+     "state": "ended",
+     "stopReason": "host-hold",
+     "stopRequestedAt": "2026-12-18T18:45:42.947Z",
+     "unit": "mtcacc-s32-c-hold-long-a1",
+     "unitResult": "exit-code"
+    },
+    {
+     "activity": {
+      "cpuMark": 102581,
+      "lastCpu": 1797619702.264927,
+      "lastLog": 1797619717.6406586,
+      "lastProgress": 1797619717.6406586,
+      "milestones": {
+       "count": 16,
+       "lastAt": 1797619717.640687,
+       "lastDone": 38,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619701.206
+      },
+      "nonmono": 0,
+      "peakMemory": 38199296,
+      "peakVramMiB": 0,
+      "progressOffset": 2800
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "40",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/c.json"
+     ],
+     "attempt": 2,
+     "bootId": "simulated-boot-s32-c-hold",
+     "checkpointDone": 40,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-c-hold-long-a2.service",
+     "endedAt": "2026-12-18T18:48:39.705Z",
+     "exit": {
+      "childPid": 3275525,
+      "cpuUsageUsec": 173904,
+      "exitCode": 0,
+      "invocationId": "ddc81224f5484d1080b5752ceca231f5",
+      "launchId": "e2624a2eb22b0950",
+      "memoryPeakBytes": 38199296,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:48:39.517Z"
+     },
+     "heapMiB": null,
+     "invocationId": "ddc81224f5484d1080b5752ceca231f5",
+     "lastProgressAt": "2026-12-18T18:48:39.695Z",
+     "launchAt": "2026-12-18T18:48:21.206Z",
+     "launchId": "e2624a2eb22b0950",
+     "mainPid": "3275523",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 38199296,
+      "peakVramMiB": 0,
+      "progressMark": "40/job-0039",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0039",
+      "done": 40,
+      "total": 40,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": true,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "180",
+     "startedAt": "2026-12-18T18:48:21.206Z",
+     "state": "ended",
+     "unit": "mtcacc-s32-c-hold-long-a2",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:48:39.800Z",
+   "previousReasons": [
+    "resource-hold: resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery))"
+   ],
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete",
+   "verifiedDone": 40
+  }
+ },
+ "startedAt": "2026-12-18T18:45:21.074Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:48:40.912Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:48:39.693Z"
+ },
+ "supervisor": {
+  "invocationId": "d6e2fb00e213496087b5fffa82dc3a29",
+  "pid": 3275513,
+  "startedAt": "2026-12-18T18:48:21.077Z",
+  "unit": "mtcacc-s32-c-hold-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:48:20.994Z",
+  "bootId": "simulated-boot-s32-c-hold",
+  "invocationId": "d6e2fb00e213496087b5fffa82dc3a29",
+  "reason": "owner resume from blocked",
+  "unit": "mtcacc-s32-c-hold-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:48:40.877Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "2a73a65616877105",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:48:40.912Z",
+ "withoutWatchdog": false
+}

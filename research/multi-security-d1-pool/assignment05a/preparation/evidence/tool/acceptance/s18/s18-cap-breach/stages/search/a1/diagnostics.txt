@@ -1,0 +1,11 @@
+class: budget
+detail: exit 3 → declared class budget; open budget incident(s): overrun-f9ce309ed998e9c3 (overrun): requestedEvaluations: charged 130 > reserved 90; cap-requestedEvaluations-f9ce309ed998e9c3 (cap-exceeded): requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40)
+action: blocked
+why: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-f9ce309ed998e9c3 (overrun): requestedEvaluations: charged 130 > reserved 90; cap-requestedEvaluations-f9ce309ed998e9c3 (cap-exceeded): requestedEvaluations: committed 310 > cap 300 (was 270; this record added 40))
+--- log tail ---
+job adapter: attempt 1, 3 jobs + gate
+job 0 try 1: exit 0, reported 90, settled {"t": "2026-12-18T18:42:57.885Z", "kind": "settle", "id": "8120ffe0fdd9b52f", "job": "search-0-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 1 try 1: exit 0, reported 90, settled {"t": "2026-12-18T18:42:58.426Z", "kind": "settle", "id": "1a14529cdf65cfd8", "job": "search-1-t1", "outcome": "complete", "actual": {"requestedEvaluations": 90}, "charged": {"requestedEvaluations": 90}, "chargedReservedFor": [], "telemetry": "reported"}
+job 2 try 1: exit 0, reported 130, settled ettle", "id": "f9ce309ed998e9c3", "job": "search-2-t1", "outcome": "complete", "actual": {"requestedEvaluations": 130}, "charged": {"requestedEvaluations": 130}, "chargedReservedFor": [], "telemetry": "reported", "incidents": ["cap-requestedEvaluations-f9ce309ed998e9c3", "overrun-f9ce309ed998e9c3"]}
+budget refused before job gate: mt-campaign: budget refused: open budget incident(s) refuse every admission until the owner acknowledges them: overrun-f9ce309ed998e9c3 (overrun); cap-requestedEvaluations-f9ce309ed998e9c3 (cap-exceeded)
+

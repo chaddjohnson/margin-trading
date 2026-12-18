@@ -1,0 +1,851 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s14-pipeline",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "analysis": {
+   "attempts": [
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "--max-old-space-size=128",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/downstream.mjs",
+      "chains",
+      "--dir",
+      "files",
+      "--mode",
+      "bounded",
+      "--cache",
+      "4",
+      "--out",
+      "out/analysis.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-analysis-a1.service",
+     "endedAt": "2026-12-18T18:42:40.171Z",
+     "exit": {
+      "childPid": 3268871,
+      "cpuUsageUsec": 161055,
+      "exitCode": 0,
+      "invocationId": "c6b6b4ee3bb04325b74d6f130164f421",
+      "launchId": "a41c5824b4f2131b",
+      "memoryPeakBytes": 57090048,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:39.319Z"
+     },
+     "heapMiB": 128,
+     "invocationId": "c6b6b4ee3bb04325b74d6f130164f421",
+     "launchAt": "2026-12-18T18:42:39.123Z",
+     "launchId": "a41c5824b4f2131b",
+     "mainPid": "3268865",
+     "memoryHigh": "512M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 57090048,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:39.123Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-analysis-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:40.225Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "archive": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "set -euo pipefail; mkdir -p archive && /usr/bin/tar -czf archive/bundle.tgz export report && r=$(mktemp -d) && /usr/bin/tar -xzf archive/bundle.tgz -C \"$r\" && /usr/bin/diff -r export \"$r/export\" && /usr/bin/diff -r report \"$r/report\" && rm -rf \"$r\" && /usr/bin/python3.14 -I -B /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/root/.tools/6726b14b0120aa4c/campaign.py helper seal archive/bundle.tgz"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-archive-a1.service",
+     "endedAt": "2026-12-18T18:42:50.808Z",
+     "exit": {
+      "childPid": 3269263,
+      "cpuUsageUsec": 171207,
+      "exitCode": 0,
+      "invocationId": "18752f9f1dbf4087bdf0b049998ab21c",
+      "launchId": "2f930466f923fa63",
+      "memoryPeakBytes": 54059008,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:49.974Z"
+     },
+     "heapMiB": null,
+     "invocationId": "18752f9f1dbf4087bdf0b049998ab21c",
+     "launchAt": "2026-12-18T18:42:49.751Z",
+     "launchId": "2f930466f923fa63",
+     "mainPid": "3269254",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 54059008,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:49.751Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-archive-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:50.843Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "commit": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "set -euo pipefail; cp -r report export repo/ && cd repo && /usr/bin/git add -A && { /usr/bin/git diff --cached --quiet || /usr/bin/git -c user.name=\"mt-campaign fixture\" -c user.email=fixture@example.invalid -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m \"fixture delivery\"; } && /usr/bin/git rev-parse HEAD > ../delivery-commit.txt"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-commit-a1.service",
+     "endedAt": "2026-12-18T18:42:52.959Z",
+     "exit": {
+      "childPid": 3269359,
+      "cpuUsageUsec": 89481,
+      "exitCode": 0,
+      "invocationId": "3de9e9591ec94d659c461116dc63a1ca",
+      "launchId": "b19cfe5fc235476d",
+      "memoryPeakBytes": 28626944,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:52.043Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3de9e9591ec94d659c461116dc63a1ca",
+     "launchAt": "2026-12-18T18:42:51.889Z",
+     "launchId": "b19cfe5fc235476d",
+     "mainPid": "3269351",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 28626944,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:51.889Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-commit-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:52.994Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "export": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "set -euo pipefail; mkdir -p export && cp out/search.json out/replay.json out/analysis.json export/ && cd export && /usr/bin/sha256sum search.json replay.json analysis.json > SHA256SUMS"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-export-a1.service",
+     "endedAt": "2026-12-18T18:42:42.324Z",
+     "exit": {
+      "childPid": 3268911,
+      "cpuUsageUsec": 82159,
+      "exitCode": 0,
+      "invocationId": "db320e5e2c744ec69e6833f0e590505a",
+      "launchId": "4f72a9422f2dd739",
+      "memoryPeakBytes": 28499968,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:41.412Z"
+     },
+     "heapMiB": null,
+     "invocationId": "db320e5e2c744ec69e6833f0e590505a",
+     "launchAt": "2026-12-18T18:42:41.289Z",
+     "launchId": "4f72a9422f2dd739",
+     "mainPid": "3268909",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 28499968,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:41.289Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-export-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:42.360Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:42:56.260Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "gpu-like": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 111304,
+      "lastCpu": 1797619349.5724475,
+      "lastLog": 1797619349.197609,
+      "lastProgress": 1797619349.5723577,
+      "milestones": {
+       "count": 1,
+       "lastAt": 1797619349.572604,
+       "lastDone": 1,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619348.513
+      },
+      "nonmono": 0,
+      "peakMemory": 40787968,
+      "peakVramMiB": 0,
+      "progressOffset": 172
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "6",
+      "--job-seconds",
+      "0.5",
+      "--output",
+      "out/search.json",
+      "--seal",
+      "--reserve",
+      "gpuJobSeconds=2",
+      "--reserve",
+      "requestedEvaluations=1000"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 6,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-gpu-like-a1.service",
+     "endedAt": "2026-12-18T18:42:32.700Z",
+     "exit": {
+      "childPid": 3268471,
+      "cpuUsageUsec": 137598,
+      "exitCode": 0,
+      "invocationId": "5bfb6eceb98a44d2b2066ed11c4444e5",
+      "launchId": "91e61f440e8a6a61",
+      "memoryPeakBytes": 40787968,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:31.989Z"
+     },
+     "heapMiB": null,
+     "invocationId": "5bfb6eceb98a44d2b2066ed11c4444e5",
+     "lastProgressAt": "2026-12-18T18:42:32.690Z",
+     "launchAt": "2026-12-18T18:42:28.513Z",
+     "launchId": "91e61f440e8a6a61",
+     "mainPid": "3268469",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 40787968,
+      "peakVramMiB": 0,
+      "progressMark": "6/job-0005",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0005",
+      "done": 6,
+      "total": 6,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "budget",
+     "runtimeMaxSec": "30",
+     "startedAt": "2026-12-18T18:42:28.513Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-gpu-like-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:32.734Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "integrity": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "set -euo pipefail; cd export && /usr/bin/sha256sum -c SHA256SUMS"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-integrity-a1.service",
+     "endedAt": "2026-12-18T18:42:48.671Z",
+     "exit": {
+      "childPid": 3269164,
+      "cpuUsageUsec": 81355,
+      "exitCode": 0,
+      "invocationId": "aab1d37bcd1d46f88b53d3dae418191d",
+      "launchId": "75377d15dc4dee18",
+      "memoryPeakBytes": 28606464,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:47.750Z"
+     },
+     "heapMiB": null,
+     "invocationId": "aab1d37bcd1d46f88b53d3dae418191d",
+     "launchAt": "2026-12-18T18:42:47.629Z",
+     "launchId": "75377d15dc4dee18",
+     "mainPid": "3269161",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 28606464,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:47.629Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-integrity-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:48.707Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "push": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/root/.tools/6726b14b0120aa4c/campaign.py",
+      "helper",
+      "git-push",
+      "--repo",
+      "repo",
+      "--branch",
+      "main",
+      "--evidence",
+      "delivery/push.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-push-a1.service",
+     "endedAt": "2026-12-18T18:42:55.116Z",
+     "exit": {
+      "childPid": 3269468,
+      "cpuUsageUsec": 174323,
+      "exitCode": 0,
+      "invocationId": "fe72519d2dc24a70a00bd7d9ae9890f1",
+      "launchId": "6e99995c27013d53",
+      "memoryPeakBytes": 56127488,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:54.282Z"
+     },
+     "heapMiB": null,
+     "invocationId": "fe72519d2dc24a70a00bd7d9ae9890f1",
+     "launchAt": "2026-12-18T18:42:54.060Z",
+     "launchId": "6e99995c27013d53",
+     "mainPid": "3269457",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 56127488,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:54.060Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-push-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:55.179Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "ranking": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-c",
+      "import json; d=json.load(open(\"export/search.json\")); r=sorted(range(len(d[\"hashes\"])), key=lambda i: d[\"hashes\"][i]); open(\"out/ranking.json\",\"w\").write(json.dumps({\"order\": r})+\"\\n\")"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-ranking-a1.service",
+     "endedAt": "2026-12-18T18:42:44.435Z",
+     "exit": {
+      "childPid": 3269015,
+      "cpuUsageUsec": 87716,
+      "exitCode": 0,
+      "invocationId": "562ac7bbe95542faa3470cca9f632f73",
+      "launchId": "45ccb1abd48fbc72",
+      "memoryPeakBytes": 30662656,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:43.518Z"
+     },
+     "heapMiB": null,
+     "invocationId": "562ac7bbe95542faa3470cca9f632f73",
+     "launchAt": "2026-12-18T18:42:43.402Z",
+     "launchId": "45ccb1abd48fbc72",
+     "mainPid": "3269013",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 30662656,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:43.402Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-ranking-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:44.471Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "replay": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 114745,
+      "lastCpu": 1797619354.836871,
+      "lastLog": 1797619354.5476677,
+      "lastProgress": 1797619354.8367786,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619353.778
+      },
+      "nonmono": 0,
+      "peakMemory": 37183488,
+      "peakVramMiB": 0,
+      "progressOffset": 344
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "4",
+      "--job-seconds",
+      "0.3",
+      "--output",
+      "out/replay.json",
+      "--seal"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 4,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-replay-a1.service",
+     "endedAt": "2026-12-18T18:42:35.886Z",
+     "exit": {
+      "childPid": 3268719,
+      "cpuUsageUsec": 126643,
+      "exitCode": 0,
+      "invocationId": "3aebafbb4876446097bf8b71da1d3301",
+      "launchId": "d67d814f408e0282",
+      "memoryPeakBytes": 37183488,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:35.198Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3aebafbb4876446097bf8b71da1d3301",
+     "lastProgressAt": "2026-12-18T18:42:35.874Z",
+     "launchAt": "2026-12-18T18:42:33.778Z",
+     "launchId": "d67d814f408e0282",
+     "mainPid": "3268713",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37183488,
+      "peakVramMiB": 0,
+      "progressMark": "4/job-0003",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0003",
+      "done": 4,
+      "total": 4,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:33.778Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-replay-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:35.920Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "report": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/bash",
+      "-c",
+      "set -euo pipefail; mkdir -p report && { echo \"# Fixture report\"; echo; echo \"| file | sha256 |\"; echo \"|---|---|\"; while read h f; do echo \"| $f | $h |\"; done < export/SHA256SUMS; } > report/REPORT.md"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-report-a1.service",
+     "endedAt": "2026-12-18T18:42:46.549Z",
+     "exit": {
+      "childPid": 3269110,
+      "cpuUsageUsec": 80552,
+      "exitCode": 0,
+      "invocationId": "e54152af4d3c4b8db2f1a608775a4701",
+      "launchId": "4bcdf1e166257f60",
+      "memoryPeakBytes": 28409856,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:45.632Z"
+     },
+     "heapMiB": null,
+     "invocationId": "e54152af4d3c4b8db2f1a608775a4701",
+     "launchAt": "2026-12-18T18:42:45.512Z",
+     "launchId": "4bcdf1e166257f60",
+     "mainPid": "3269097",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 28409856,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:45.512Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-report-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:46.584Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "synth": {
+   "attempts": [
+    {
+     "argv": [
+      "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+      "--no-maglev",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/downstream.mjs",
+      "gen",
+      "--dir",
+      "files",
+      "--files",
+      "12",
+      "--records",
+      "5000",
+      "--seed",
+      "11"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-synth-a1.service",
+     "endedAt": "2026-12-18T18:42:38.029Z",
+     "exit": {
+      "childPid": 3268818,
+      "cpuUsageUsec": 182612,
+      "exitCode": 0,
+      "invocationId": "56f77e74d24a44e0a31fa37a6459f076",
+      "launchId": "87896a77430f2e11",
+      "memoryPeakBytes": 52928512,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:37.278Z"
+     },
+     "heapMiB": null,
+     "invocationId": "56f77e74d24a44e0a31fa37a6459f076",
+     "launchAt": "2026-12-18T18:42:36.989Z",
+     "launchId": "87896a77430f2e11",
+     "mainPid": "3268812",
+     "memoryHigh": "512M",
+     "memoryMax": "1G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 52928512,
+      "peakVramMiB": null,
+      "progressMark": "none",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:36.989Z",
+     "state": "ended",
+     "unit": "mtcacc-s14-pipeline-synth-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:42:38.077Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:42:28.316Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:42:56.327Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:42:53.176Z"
+ },
+ "supervisor": {
+  "invocationId": "2a61c56048514e3ebbe09447bf2bc742",
+  "pid": 3268452,
+  "startedAt": "2026-12-18T18:42:28.437Z",
+  "unit": "mtcacc-s14-pipeline-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:42:28.351Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "2a61c56048514e3ebbe09447bf2bc742",
+  "reason": "start",
+  "unit": "mtcacc-s14-pipeline-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:42:56.260Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "gpuJobSeconds": 30,
+    "requestedEvaluations": 10000
+   },
+   "committed": {
+    "gpuJobSeconds": 3.020628,
+    "requestedEvaluations": 6000
+   },
+   "counters": {
+    "gpuJobSeconds": "real",
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "gpuJobSeconds": 26.979372,
+    "requestedEvaluations": 4000
+   },
+   "reserved": {},
+   "spent": {
+    "gpuJobSeconds": 3.020628,
+    "requestedEvaluations": 6000
+   },
+   "warnings": []
+  },
+  "deliverables": [
+   {
+    "bytes": 297,
+    "path": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/work/report/REPORT.md",
+    "sha256": "3a9a23f2d5c30cf3114ea2b69851f3e39e34e87172574ff13a9480cd71133d89"
+   },
+   {
+    "bytes": 1125,
+    "path": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/work/archive/bundle.tgz",
+    "sha256": "55d94727f316875ba8df9b34dec00380d6e205d6dd6d85aba50a1bf83ecd8962"
+   },
+   {
+    "bytes": 508,
+    "path": "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s14/work/delivery/push.json",
+    "sha256": "859f35a15bb2724e85b5167466d1c156aaeda6e3531c4b522f3a3b882d93cce4"
+   }
+  ],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "e72b7bf1cf14c551",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:42:56.327Z",
+ "withoutWatchdog": false
+}

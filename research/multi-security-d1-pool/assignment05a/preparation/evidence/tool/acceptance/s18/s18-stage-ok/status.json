@@ -1,0 +1,228 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s18-stage-ok",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:43:17.914Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "next": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--output",
+      "out/s18-stage-ok-n.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-next-a1.service",
+     "endedAt": "2026-12-18T18:43:16.807Z",
+     "exit": {
+      "childPid": 3270309,
+      "cpuUsageUsec": 112203,
+      "exitCode": 0,
+      "invocationId": "4bdac9edb07a46c5a79fd692042e877f",
+      "launchId": "f825efbdbdd8c807",
+      "memoryPeakBytes": 37888000,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:43:16.414Z"
+     },
+     "heapMiB": null,
+     "invocationId": "4bdac9edb07a46c5a79fd692042e877f",
+     "lastProgressAt": "2026-12-18T18:43:16.797Z",
+     "launchAt": "2026-12-18T18:43:15.762Z",
+     "launchId": "f825efbdbdd8c807",
+     "mainPid": "3270307",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37888000,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:43:15.762Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-next-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:43:16.841Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "2",
+      "--job-seconds",
+      "0.2",
+      "--output",
+      "out/s18-stage-ok.json",
+      "--usage",
+      "requestedEvaluations=80"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 2,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s18-stage-ok-work-a1.service",
+     "endedAt": "2026-12-18T18:43:14.687Z",
+     "exit": {
+      "childPid": 3270273,
+      "cpuUsageUsec": 112177,
+      "exitCode": 0,
+      "invocationId": "35991979360747c48d83b495abbc46a5",
+      "launchId": "602fece0fe94946c",
+      "memoryPeakBytes": 37642240,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:43:14.111Z"
+     },
+     "heapMiB": null,
+     "invocationId": "35991979360747c48d83b495abbc46a5",
+     "lastProgressAt": "2026-12-18T18:43:14.662Z",
+     "launchAt": "2026-12-18T18:43:13.513Z",
+     "launchId": "602fece0fe94946c",
+     "mainPid": "3270269",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37642240,
+      "peakVramMiB": null,
+      "progressMark": "2/job-0001",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0001",
+      "done": 2,
+      "total": 2,
+      "unit": "jobs"
+     },
+     "reservation": "b2878a9a6af3e42a",
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "60",
+     "startedAt": "2026-12-18T18:43:13.513Z",
+     "state": "ended",
+     "unit": "mtcacc-s18-stage-ok-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:43:14.722Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:43:13.276Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:43:17.981Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:43:14.247Z"
+ },
+ "supervisor": {
+  "invocationId": "5bb96302bdcf436482398e48e96e2a85",
+  "pid": 3270261,
+  "startedAt": "2026-12-18T18:43:13.395Z",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:43:13.307Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "5bb96302bdcf436482398e48e96e2a85",
+  "reason": "start",
+  "unit": "mtcacc-s18-stage-ok-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:43:17.914Z",
+  "budget": {
+   "acknowledgedIncidents": [],
+   "caps": {
+    "requestedEvaluations": 1000
+   },
+   "committed": {
+    "requestedEvaluations": 80
+   },
+   "counters": {
+    "requestedEvaluations": "integer"
+   },
+   "incidents": [],
+   "open": [],
+   "openOwners": {},
+   "remaining": {
+    "requestedEvaluations": 920
+   },
+   "reserved": {},
+   "spent": {
+    "requestedEvaluations": 80
+   },
+   "warnings": []
+  },
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "95e8a2d1eb0a8cbd",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:43:17.981Z",
+ "withoutWatchdog": false
+}

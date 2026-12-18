@@ -1,0 +1,170 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "p1-production",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:46:14.291Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 103031,
+      "lastCpu": 1797619369.084964,
+      "lastLog": 1797619539.0872648,
+      "lastProgress": 1797619539.0872648,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619364.006
+      },
+      "nonmono": 0,
+      "peakMemory": 37117952,
+      "peakVramMiB": 0,
+      "progressOffset": 2956
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "20",
+      "--job-seconds",
+      "10",
+      "--output",
+      "out/p1.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 20,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-p1-production-work-a1.service",
+     "endedAt": "2026-12-18T18:46:09.198Z",
+     "exit": {
+      "childPid": 3269056,
+      "cpuUsageUsec": 181274,
+      "exitCode": 0,
+      "invocationId": "f57c11b8220042cdb6e41e034ba6ed03",
+      "launchId": "ac25a59bebfd5fe3",
+      "memoryPeakBytes": 37117952,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:46:04.354Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f57c11b8220042cdb6e41e034ba6ed03",
+     "lastProgressAt": "2026-12-18T18:46:09.186Z",
+     "launchAt": "2026-12-18T18:42:44.006Z",
+     "launchId": "ac25a59bebfd5fe3",
+     "mainPid": "3269050",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37117952,
+      "peakVramMiB": 0,
+      "progressMark": "20/job-0019",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0019",
+      "done": 20,
+      "total": 20,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:44.006Z",
+     "state": "ended",
+     "unit": "mtcacc-p1-production-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:46:09.231Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:42:43.806Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:46:14.325Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:45:43.719Z"
+ },
+ "supervisor": {
+  "invocationId": "2b93063cd4b542cda8b32befdd192f9c",
+  "pid": 3272842,
+  "startedAt": "2026-12-18T18:44:43.856Z",
+  "unit": "mtcacc-p1-production-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:44:43.722Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "2b93063cd4b542cda8b32befdd192f9c",
+  "reason": "watchdog: supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s",
+  "unit": "mtcacc-p1-production-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:46:14.291Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "b4e27222447cafc6",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:46:14.325Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-18T18:44:43.686Z",
+   "why": "supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-18T18:44:43.686Z",
+    "finishedAt": "2026-12-18T18:44:43.749Z",
+    "id": "r1797619483686-22c72a",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-p1-production-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 59 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-18T18:44:43.686Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

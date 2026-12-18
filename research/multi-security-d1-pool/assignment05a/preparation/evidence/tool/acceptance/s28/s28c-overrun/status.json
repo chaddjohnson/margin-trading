@@ -1,0 +1,136 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s28c-overrun",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:44:38.584Z",
+  "class": "budget",
+  "detail": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-006ab4f9c9ec144b (overrun): gpuJobSeconds: charged 1.00374 > reserved 0.2)",
+  "stage": "a"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 107023,
+      "lastCpu": 1797619477.4709306,
+      "lastLog": 1797619476.5500093,
+      "lastProgress": null,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619476.412
+      },
+      "nonmono": 0,
+      "peakMemory": 40644608,
+      "peakVramMiB": 0,
+      "progressOffset": 0
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "3",
+      "--job-seconds",
+      "1.0",
+      "--output",
+      "out/c.json",
+      "--reserve",
+      "gpuJobSeconds=0.2"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s28c-overrun-a-a1.service",
+     "endedAt": "2026-12-18T18:44:38.519Z",
+     "exit": {
+      "childPid": 3272620,
+      "cpuUsageUsec": 116000,
+      "exitCode": 3,
+      "invocationId": "3b11f1f3d27747ce93329bdce912a9da",
+      "launchId": "9045c20127c6ea8c",
+      "memoryPeakBytes": 40644608,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:44:37.595Z"
+     },
+     "heapMiB": null,
+     "invocationId": "3b11f1f3d27747ce93329bdce912a9da",
+     "lastProgressAt": "2026-12-18T18:44:38.500Z",
+     "launchAt": "2026-12-18T18:44:36.412Z",
+     "launchId": "9045c20127c6ea8c",
+     "mainPid": "3272618",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "blocked",
+      "class": "budget",
+      "code": 3,
+      "detail": "exit 3 → declared class budget; open budget incident(s): overrun-006ab4f9c9ec144b (overrun): gpuJobSeconds: charged 1.00374 > reserved 0.2",
+      "peakMemoryBytes": 40644608,
+      "peakVramMiB": 0,
+      "progressMark": "1/job-0000",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "31b009fb23c39f37",
+      "why": "budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-006ab4f9c9ec144b (overrun): gpuJobSeconds: charged 1.00374 > reserved 0.2)"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 3,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:44:36.412Z",
+     "state": "ended",
+     "unit": "mtcacc-s28c-overrun-a-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-006ab4f9c9ec144b (overrun): gpuJobSeconds: charged 1.00374 > reserved 0.2)",
+   "retriesUsed": 0,
+   "state": "blocked"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-18T18:44:36.222Z",
+ "state": "blocked",
+ "stateAt": "2026-12-18T18:44:38.661Z",
+ "stateReason": "budget: budget: never retried automatically (exit 3 → declared class budget; open budget incident(s): overrun-006ab4f9c9ec144b (overrun): gpuJobSeconds: charged 1.00374 > reserved 0.2)",
+ "supervisor": {
+  "invocationId": "3446c0e77d43487a97ce6392b6c6b8d1",
+  "pid": 3272609,
+  "startedAt": "2026-12-18T18:44:36.338Z",
+  "unit": "mtcacc-s28c-overrun-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:44:36.248Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "3446c0e77d43487a97ce6392b6c6b8d1",
+  "reason": "start",
+  "unit": "mtcacc-s28c-overrun-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:44:38.661Z",
+ "withoutWatchdog": false
+}

@@ -1,0 +1,17 @@
+{
+ "argv": [
+  "/usr/bin/bash",
+  "-c",
+  "set -euo pipefail; cp -r report export repo/ && cd repo && /usr/bin/git add -A && { /usr/bin/git diff --cached --quiet || /usr/bin/git -c user.name=\"mt-campaign fixture\" -c user.email=fixture@example.invalid -c commit.gpgsign=false -c core.hooksPath=/dev/null commit -q -m \"fixture delivery\"; } && /usr/bin/git rev-parse HEAD > ../delivery-commit.txt"
+ ],
+ "attempt": 1,
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s14-pipeline",
+ "cgroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s14-pipeline-commit-a1.service",
+ "childPid": 3269359,
+ "invocationId": "3de9e9591ec94d659c461116dc63a1ca",
+ "launchId": "b19cfe5fc235476d",
+ "stage": "commit",
+ "t": "2026-12-18T18:42:52.007Z",
+ "wrapperPid": 3269351
+}

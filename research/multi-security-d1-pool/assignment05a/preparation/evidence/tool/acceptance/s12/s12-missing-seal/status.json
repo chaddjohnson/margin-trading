@@ -1,0 +1,113 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s12-missing-seal",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:42:25.822Z",
+  "class": "integrity",
+  "detail": "stage exited 0 but its outputs do not verify: unsealed: /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s12/work/out/ms.json has no ms.json.sha256",
+  "stage": "a"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a": {
+   "attempts": [
+    {
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "1",
+      "--output",
+      "out/ms.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 1,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s12-missing-seal-a-a1.service",
+     "endedAt": "2026-12-18T18:42:25.788Z",
+     "exit": {
+      "childPid": 3268277,
+      "cpuUsageUsec": 113061,
+      "exitCode": 0,
+      "invocationId": "d5f1c48e5c544bde8010ef6630d2df28",
+      "launchId": "ad4c648fd2fb63c8",
+      "memoryPeakBytes": 37175296,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:42:25.374Z"
+     },
+     "heapMiB": null,
+     "invocationId": "d5f1c48e5c544bde8010ef6630d2df28",
+     "lastProgressAt": "2026-12-18T18:42:25.776Z",
+     "launchAt": "2026-12-18T18:42:24.717Z",
+     "launchId": "ad4c648fd2fb63c8",
+     "mainPid": "3268268",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37175296,
+      "peakVramMiB": null,
+      "progressMark": "1/job-0000",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0000",
+      "done": 1,
+      "total": 1,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:24.717Z",
+     "state": "ended",
+     "unit": "mtcacc-s12-missing-seal-a-a1",
+     "unitResult": "success"
+    }
+   ],
+   "reason": "integrity: stage exited 0 but its outputs do not verify: unsealed: /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s12/work/out/ms.json has no ms.json.sha256",
+   "retriesUsed": 0,
+   "state": "failed"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-18T18:42:24.549Z",
+ "state": "failed",
+ "stateAt": "2026-12-18T18:42:25.871Z",
+ "stateReason": "integrity: stage exited 0 but its outputs do not verify: unsealed: /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s12/work/out/ms.json has no ms.json.sha256",
+ "supervisor": {
+  "invocationId": "b8e0f6528a2a4b7db644a22ce12f0f8d",
+  "pid": 3268261,
+  "startedAt": "2026-12-18T18:42:24.663Z",
+  "unit": "mtcacc-s12-missing-seal-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:42:24.575Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "b8e0f6528a2a4b7db644a22ce12f0f8d",
+  "reason": "start",
+  "unit": "mtcacc-s12-missing-seal-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:42:25.871Z",
+ "withoutWatchdog": false
+}

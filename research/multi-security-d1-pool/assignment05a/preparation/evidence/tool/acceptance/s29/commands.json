@@ -1,0 +1,169 @@
+[
+ {
+  "t": "2026-12-18T18:44:43.879Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s29",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s29.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root (snapshot 6726b14b0120aa4c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:45.468Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/s29a-lost-jobs.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s29a-lost-jobs under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\n  manifest sha256 a1be54ca78ebb43471db7c0d492642403130f74499a64cd2024a14b300068aa3\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: work, gate\nnext: mt-campaign preflight s29a-lost-jobs  then  mt-campaign start s29a-lost-jobs\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:45.614Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/s29b-lost-worker.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s29b-lost-worker under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\n  manifest sha256 1f426a296f63e5b001e4870bd069fe6d8179321e4a7dd97de6ef4614938847ac\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: work, gate\nnext: mt-campaign preflight s29b-lost-worker  then  mt-campaign start s29b-lost-worker\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:45.752Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/s29c-transient.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s29c-transient under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\n  manifest sha256 3ad4f22ec59249ce23823ce98dfe74c8cc07ca7d0c33b2ca321d19a58f821908\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: work, gate\nnext: mt-campaign preflight s29c-transient  then  mt-campaign start s29c-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:45.892Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/s29d-healthy.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s29d-healthy under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\n  manifest sha256 8c008f433e44b5ff192a3fdc6bf0a7b4c6131e492947fd2fdbc02afa6208f624\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: work, gate\nnext: mt-campaign preflight s29d-healthy  then  mt-campaign start s29d-healthy\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:46.026Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s29a-lost-jobs"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\npreflight: 0 error(s), 1 warning(s)\ns29a-lost-jobs: supervisor started; heartbeat seen\nwatch: mt-campaign status s29a-lost-jobs\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:46.656Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s29b-lost-worker"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\npreflight: 0 error(s), 1 warning(s)\ns29b-lost-worker: supervisor started; heartbeat seen\nwatch: mt-campaign status s29b-lost-worker\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:47.287Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s29c-transient"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\npreflight: 0 error(s), 1 warning(s)\ns29c-transient: supervisor started; heartbeat seen\nwatch: mt-campaign status s29c-transient\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:44:47.941Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s29d-healthy"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.10 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     work: command executable               /usr/bin/python3.14\n  OK     work: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   work: hard duration                    no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root\npreflight: 0 error(s), 1 warning(s)\ns29d-healthy: supervisor started; heartbeat seen\nwatch: mt-campaign status s29d-healthy\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:01.097Z",
+  "argv": [
+   "campaign.py",
+   "status",
+   "s29a-lost-jobs"
+  ],
+  "exit": 0,
+  "stdout": "-18T18:44:46.108Z\n  supervisor  mtcacc-s29a-lost-jobs-supervisor: active (pid 3273013), heartbeat 0 s ago\n  watchdog    last pass 0 s ago; linger yes\n  supervision DEGRADED: 2 consecutive failed watchdog check(s) of this campaign since 2026-12-18T18:44:55.550Z (last 2026-12-18T18:45:00.591Z: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer); escalation to the critical state at 20 s; last successful check 2026-12-18T18:44:50.361Z\n  identity    manifest a1be54ca78ebb434\u2026  tool 6726b14b0120aa4c\u2026  git \u2014 \n  current     work attempt 1  unit mtcacc-s29a-lost-jobs-work-a1 active (pid 3273029)  started 2026-12-18T18:44:46.274Z\n              progress 13/90 jobs  last progress 0 s ago  memory 38.07 MiB (peak 39.31 MiB, max 512.00 MiB)  heap None MiB\n  stages\n    work                 running     attempts 1  retries 0  mem-step 0  last \u2014            \n    gate                 pending     attempts 0  retries 0  mem-step 0  last \u2014            \n  budget      requestedEvaluations: spent 130 + reserved 10 of cap 100000 (remaining 99860)\n  notifications queued 1 sent 0 delivery-errors 0 rate-limited 0 pending 0\n  storage     opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  next        DEGRADED: the campaign's units cannot be checked (systemctl --user: is the user manager answering?); nothing new starts while it is unknown, and it escalates to the critical state at its bound\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:01.187Z",
+  "argv": [
+   "campaign.py",
+   "status"
+  ],
+  "exit": 0,
+  "stdout": "root /home/chad/.cache/mt-campaign-acceptance/20261218T184138Z/s29/root; watchdog last pass 0 s ago\n  s29a-lost-jobs                   running    work           heartbeat 0 s  DEGRADED (supervision) work attempt 1\n  s29b-lost-worker                 running    work           heartbeat 2 s  DEGRADED (supervision) work attempt 1\n  s29c-transient                   running    work           heartbeat 1 s  DEGRADED (supervision) work attempt 1\n  s29d-healthy                     running    work           heartbeat 0 s  work attempt 1\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T18:45:16.275Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s29a-lost-jobs",
+   "--note",
+   "s29 acceptance: must be refused"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: s29a-lost-jobs: resume refused: unresolved critical state since 2026-12-18T18:45:15.924Z \u2014 the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-18T18:44:55.550Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be neither confirmed nor ruled out (unit mtcacc-s29a-lost-jobs-supervisor). Investigate that process; the watchdog records the resolution once it is gone. Nothing starts while it is critical.\n"
+ },
+ {
+  "t": "2026-12-18T18:45:16.358Z",
+  "argv": [
+   "campaign.py",
+   "budget",
+   "reserve",
+   "s29a-lost-jobs",
+   "--job",
+   "s29-probe",
+   "--amount",
+   "requestedEvaluations=1"
+  ],
+  "exit": 3,
+  "stdout": "",
+  "stderr": "mt-campaign: budget refused: unresolved critical state since 2026-12-18T18:45:15.924Z: no job is admitted until the owner has investigated (the watchdog could not check campaign s29a-lost-jobs for 20 s (5 consecutive failed checks since 2026-12-18T18:44:55.550Z; last: SystemdError: systemctl --user show mtcacc-s29a-lost-jobs-supervisor: injected failure (test-only): the user manager did not answer): its supervisor and workers can be nei)\n"
+ },
+ {
+  "t": "2026-12-18T18:45:47.507Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s29",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s29.timer\n",
+  "stderr": ""
+ }
+]

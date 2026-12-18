@@ -1,0 +1,181 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-crash-loop",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 3,
+  "watchdogRestarts": 2
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-18T18:44:29.497Z",
+  "class": "unknown",
+  "detail": "unknown: the supervisor keeps dying or cannot be relaunched (2 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+  "stage": null
+ },
+ "safeStop": {
+  "attempt": 1,
+  "doneAt": "2026-12-18T18:44:34.698Z",
+  "graceUntil": "2026-12-18T18:44:35.488Z",
+  "invocationId": "a445c01165de4f4a8478c38339e4df4e",
+  "method": "safe-point",
+  "phase": "done",
+  "requestedAt": "2026-12-18T18:44:29.584Z",
+  "stage": "work",
+  "unit": "mtcacc-s08-crash-loop-work-a1",
+  "why": "supervisor crash loop: restart allowance exhausted"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 100502,
+      "lastCpu": 1797619454.323097,
+      "lastLog": 1797619464.4948766,
+      "lastProgress": 1797619464.5920255,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619453.264
+      },
+      "nonmono": 0,
+      "peakMemory": 37224448,
+      "peakVramMiB": 0,
+      "progressOffset": 1917
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "120",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/c.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 12,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-crash-loop-work-a1.service",
+     "endedAt": "2026-12-18T18:44:34.698Z",
+     "exit": {
+      "childPid": 3272055,
+      "cpuUsageUsec": 167118,
+      "exitCode": 76,
+      "invocationId": "a445c01165de4f4a8478c38339e4df4e",
+      "launchId": "3f865760251e7766",
+      "memoryPeakBytes": 37285888,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:44:30.558Z"
+     },
+     "heapMiB": null,
+     "invocationId": "a445c01165de4f4a8478c38339e4df4e",
+     "lastProgressAt": "2026-12-18T18:44:25.618Z",
+     "launchAt": "2026-12-18T18:44:13.264Z",
+     "launchId": "3f865760251e7766",
+     "mainPid": "3272052",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "safe-stopped",
+      "code": 76,
+      "detail": "an unsupervised worker was brought to a safe stop after its supervisor could not be restarted",
+      "result": "exit-code",
+      "safeStop": "safe-point",
+      "signal": null,
+      "signature": "a18e0930f10866ac",
+      "why": "stopped at a safe point: supervisor crash loop: restart allowance exhausted"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0011",
+      "done": 12,
+      "total": 120,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:44:13.264Z",
+     "state": "ended",
+     "stopReason": "safe-stop",
+     "stopRequestedAt": "2026-12-18T18:44:29.584Z",
+     "unit": "mtcacc-s08-crash-loop-work-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "safe-stopped: stopped at a safe point: supervisor crash loop: restart allowance exhausted",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-18T18:44:13.059Z",
+ "state": "failed",
+ "stateAt": "2026-12-18T18:44:29.497Z",
+ "stateReason": "unknown: the supervisor keeps dying or cannot be relaunched (2 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:44:24.370Z"
+ },
+ "supervisor": {
+  "invocationId": "71ebd1a4871f49e1828600d006ff9295",
+  "pid": 3272292,
+  "startedAt": "2026-12-18T18:44:24.491Z",
+  "unit": "mtcacc-s08-crash-loop-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:44:24.408Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "71ebd1a4871f49e1828600d006ff9295",
+  "reason": "watchdog: supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s",
+  "unit": "mtcacc-s08-crash-loop-supervisor"
+ },
+ "updatedAt": "2026-12-18T18:44:34.698Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-18T18:44:24.370Z",
+   "why": "supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-18T18:44:18.884Z",
+    "finishedAt": "2026-12-18T18:44:18.948Z",
+    "id": "r1797619458884-3d2ca5",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+   },
+   {
+    "at": "2026-12-18T18:44:24.370Z",
+    "finishedAt": "2026-12-18T18:44:24.433Z",
+    "id": "r1797619464370-2cb620",
+    "result": "started",
+    "state": "started",
+    "why": "supervisor unit mtcacc-s08-crash-loop-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age 5 s"
+   }
+  ],
+  "restarts": [
+   "2026-12-18T18:44:18.884Z",
+   "2026-12-18T18:44:24.370Z"
+  ]
+ },
+ "withoutWatchdog": false
+}

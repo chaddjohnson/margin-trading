@@ -1,0 +1,150 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-watchdog-missing",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-18T18:44:12.750Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 100628,
+      "lastCpu": 1797619350.8455825,
+      "lastLog": 1797619449.571713,
+      "lastProgress": 1797619449.571713,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797619349.782
+      },
+      "nonmono": 0,
+      "peakMemory": 37883904,
+      "peakVramMiB": 0,
+      "progressOffset": 17229
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/projects/margin-trading/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "100",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/b.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 100,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-watchdog-missing-work-a1.service",
+     "endedAt": "2026-12-18T18:44:11.628Z",
+     "exit": {
+      "childPid": 3268612,
+      "cpuUsageUsec": 482464,
+      "exitCode": 0,
+      "invocationId": "f774bf4321d745a9a57e0ab4735acf57",
+      "launchId": "023ab0a8ddaf482c",
+      "memoryPeakBytes": 37883904,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-18T18:44:10.884Z"
+     },
+     "heapMiB": null,
+     "invocationId": "f774bf4321d745a9a57e0ab4735acf57",
+     "lastProgressAt": "2026-12-18T18:44:11.617Z",
+     "launchAt": "2026-12-18T18:42:29.782Z",
+     "launchId": "023ab0a8ddaf482c",
+     "mainPid": "3268610",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37883904,
+      "peakVramMiB": 0,
+      "progressMark": "100/job-0099",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0099",
+      "done": 100,
+      "total": 100,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-18T18:42:29.782Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-watchdog-missing-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-18T18:44:11.672Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-18T18:42:29.595Z",
+ "state": "complete",
+ "stateAt": "2026-12-18T18:44:12.797Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-18T18:44:08.846Z"
+ },
+ "supervisor": {
+  "invocationId": "b8bde81e0bfa4754bfc994e817b2a422",
+  "pid": 3268603,
+  "startedAt": "2026-12-18T18:42:29.710Z",
+  "unit": "mtcacc-s08-watchdog-missing-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-18T18:42:29.620Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "b8bde81e0bfa4754bfc994e817b2a422",
+  "reason": "start",
+  "unit": "mtcacc-s08-watchdog-missing-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-18T18:44:12.750Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "550f3f6ec2103e54",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-18T18:44:12.797Z",
+ "withoutWatchdog": false
+}
