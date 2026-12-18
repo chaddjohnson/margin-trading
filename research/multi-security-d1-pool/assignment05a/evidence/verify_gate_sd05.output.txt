@@ -1,0 +1,61 @@
+# run 2026-12-18T16:48:55Z HEAD 9dd7b4736cedfca015e22d6c413a61f1a6b1a06f branch research/multi-security-d1-pool
+## commits (verified against history, nothing reset)
+PASS  ancestor of HEAD: abe4c5e04ba1bd50ba5220eb8fd35e59fb972257
+PASS  ancestor of HEAD: be7aa9ecbb495a1e4a74833139ebbc3c0d11cf4b
+PASS  ancestor of HEAD: 9dd7b4736cedfca015e22d6c413a61f1a6b1a06f
+PASS  ancestor of HEAD: aad747083
+INFO  11bfd5f3 ancestor of HEAD: no (expected no: integrated into main as single-parent aad74708)
+PASS  tree(11bfd5f3) = tree(aad74708)
+PASS  aad74708 on main
+PASS  tools/campaign on HEAD = 11bfd5f3
+PASS  F1-F3/R1-R7 patch = main integration diff
+## standards and policy
+PASS  branch standard sha256 (5.0.0 pin)
+PASS  branch registry current
+PASS  branch campaign policy version line
+INFO  main 5e13b61009f627b3417628791ed0ffca544b490e: registry current 6.0.0, standard sha256 ff6b90227e1b4d9e386344d19b928c9b510e22f70b09762228a5ed6f98d68e55, policy **Version 2.2.0
+## campaign tool digests
+PASS  branch tools/campaign digest (SD05 pin)
+PASS  deployed watchdog snapshot
+PASS  deployed snapshot content digest
+INFO  main tools/campaign digest 73927f42f038f294e4f8a534a74cc76d9220795d8059a9ed74d40566f2beb554 (campaign policy 2.2.0; not deployed)
+INFO  RF1 guard line on HEAD: 866:            unit_props['RuntimeMaxSec'] = str(max(1, int(guard)))
+INFO  RF1 guard line on main: 866:            unit_props['RuntimeMaxSec'] = str(max(1, int(guard)))
+## SD05 records
+PASS  SD05 ZIP sha256
+PASS  SD05 ZIP size
+PASS  SD05_FREEZE.json file sha256
+PASS  PROTOCOL.md 1.0.0
+PASS  RULES.json 1.0.0
+PASS  freeze content hash (canonical JSON without contentSha256)
+PASS  freeze stored contentSha256
+PASS  registry content hash recorded
+PASS  compositions
+PASS  distinct ids
+PASS  distinct sets
+PASS  sizes 1..5
+PASS  slots B/G1..G5
+PASS  symbols within the 11 eligible names
+PASS  book order canonical
+PASS  no COPX
+PASS  rules pin
+PASS  nine pinned SD04 inputs = file = SD04 CHECKSUMS
+PASS  C24 round records A/B/C pinned in SD04 CHECKSUMS
+PASS  C24 round record files present
+PASS  SD05 CHECKSUMS.sha256 (4625 rows)
+PASS  SD04 CHECKSUMS.sha256 (5616 rows)
+PASS  study CHECKSUMS.sha256 (1253 rows)
+## SD05 ZIP fresh extraction
+PASS  SD05 ZIP SHA256SUMS (4657 rows)
+PASS  SD05 ZIP source commit
+INFO  packaged RESEARCH_RECOVERY top line: # RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD05 IN PROGRESS (brief MSD1-SD05, 2026-12-17: preliminary F1–F3 correction, then the 60-composition fr
+INFO  current RESEARCH_RECOVERY (SD05 top screen) updated: Updated:** 2026-12-17T01:27:27Z
+## campaign state
+INFO  msd1-sd05 state complete | caps {'evaluations': 0, 'gpuJobSeconds': 0} | spent {} | open [] | incidents []
+INFO  handoff attached c0f25469f3bf3d50788097c6fa91b4120875becb497595a90d31c12b45c4b80d 8639644
+INFO  all campaigns:
+      root /home/chad/.local/state/margin-trading/campaigns; watchdog last pass 56 s ago
+        msd1-sd05                        complete                  heartbeat 39 h 24 min  stopped at Gate SD05 for owner review (terminal success; nothing further is started)
+        sm02-cleanup                     complete                  heartbeat 40 h 58 min  stopped at Gate SM02-cleanup for owner review (terminal success; nothing further is started)
+INFO  active mtc units (services): 0
+## result: ALL PASS

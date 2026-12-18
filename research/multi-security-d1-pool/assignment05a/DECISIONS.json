@@ -1,0 +1,89 @@
+{
+ "schema": "msd1-a05a-gate-sd05-decisions/1",
+ "recordedAt": "2026-12-18T16:49:15Z",
+ "brief": {
+  "path": "research/multi-security-d1-pool/assignment05a/brief/BRIEF.md",
+  "sha256": "c5134c799364c5aef0c7a4e19a1bc2b5452806aa819babff2d4db3a6077dc227",
+  "title": "D1 Multi Security | A05A preparation and shared-host pilot on Apollo",
+  "status": "Owner review draft, 18 December 2026",
+  "readInFull": true,
+  "endMarkerPresent": true
+ },
+ "gate": "Gate SD05",
+ "gateState": "open (unresolved)",
+ "outcome": "blocked at Gate SD05 (brief §1.2): no dependent change, runner construction, market-data read, evaluation, host baseline or pilot",
+ "searchedSources": [
+  "research/multi-security-d1-pool/{ROADMAP.md,RESEARCH_RECOVERY.md,NEXT.md,AMENDMENTS.md} at HEAD 9dd7b473 (= origin/research/multi-security-d1-pool)",
+  "research/multi-security-d1-pool/security-discovery05/{NEXT.md,SUMMARY.md,REPORT.md,AMENDMENTS.md,bundle/DELIVERY.md}",
+  "docs/research/ROADMAP.md on HEAD and on main 5e13b610 (= origin/main)",
+  "git log --all since 2026-12-17T01:00 (branches main, ops/new-l0-replay, engineering/storage-maintenance-02, integration/storage-maintenance-02; remote heads via ls-remote)",
+  "all tracked files on every local and remote branch matching a05 / assignment05 / a05a",
+  "uploaded briefs for this conversation (only the A05A draft) and earlier uploads since 2026-12-17 (none mentions Gate SD05 or A05A except the SD05 brief itself)",
+  "campaign state root ~/.local/state/margin-trading/campaigns (msd1-sd05 complete at Gate SD05; no later campaign)"
+ ],
+ "decisions": [
+  {
+   "id": "SD05-G1",
+   "item": "Accept the exact frozen 60 as conditional research membership, unchanged",
+   "requestedBy": "security-discovery05/NEXT.md §1 item 1",
+   "proposedIn": "A05A draft §1.2 bullet 1 (listed among 'proposed decisions awaiting confirmation')",
+   "recordedOwnerDecision": null,
+   "status": "unresolved",
+   "evidence": "results/SD05_FREEZE.json file sha256 cba0f002…, content ea06a208…; 60 distinct sets; sizes 11/12/11/9/17; slots B 40, G1 5, G2 5, G3 3, G4 4, G5 3; all reverified 2026-12-18 (evidence/verify_gate_sd05.output.txt)",
+   "dependentWorkBlocked": "A05A protocol membership, fixtures, pilot subject matrix, projections over the 60"
+  },
+  {
+   "id": "SD05-G2",
+   "item": "Address RF1 within preparation, with its own narrow test and acceptance record",
+   "requestedBy": "security-discovery05/NEXT.md §1 item 2 (SD05 proposed its own small brief)",
+   "proposedIn": "A05A draft §1.2 bullet 2 and §4 RF1",
+   "recordedOwnerDecision": null,
+   "status": "unresolved",
+   "evidence": "RF1 is not fixed: tools/campaign/campaignops/supervisor.py:866 `RuntimeMaxSec = str(max(1, int(guard)))` on HEAD and on main 5e13b610; SD05 rehearsal evidence security-discovery05/rehearsal/rf1/",
+   "dependentWorkBlocked": "RF1 frozen failing test, fix, acceptance rerun, compatibility and policy suites"
+  },
+  {
+   "id": "SD05-G3",
+   "item": "Authorize the A05A preparation scope (§3–§4 of the draft) and identify whether any bounded pilot is also authorized",
+   "requestedBy": "security-discovery05/NEXT.md §1 item 3",
+   "proposedIn": "A05A draft §1.2 bullet 3, §1.3, §1.4, §6",
+   "recordedOwnerDecision": null,
+   "status": "unresolved",
+   "pilotAllowance": "none recorded (no frozen requested-evaluation or GPU-job-second pilot allowance exists)",
+   "evidence": "the A05A direction approved at Gate D3 (study ROADMAP row 2026-12-15) is a direction, not execution or preparation authority; the SD05 brief §1 says A05A is a proposal only under a separate brief",
+   "dependentWorkBlocked": "every A05A preparation item: protocol, runner, adapters, SD04 path reconstruction, host baseline, pilot design freeze, costing"
+  },
+  {
+   "id": "SD05-G4",
+   "item": "Retain strict three-cap chronology; continuous-risk verification and reporting supplementary for A05A; any stronger qualification or deployment rule a separate decision",
+   "requestedBy": "security-discovery05/NEXT.md §1 item 4",
+   "proposedIn": "A05A draft §1.2 bullet 4",
+   "recordedOwnerDecision": null,
+   "status": "unresolved",
+   "evidence": "SD05 SUMMARY: 2 of 204 complete legacy chains pass all three continuous caps (IBB+KBE, EWA); 6 of 8 strict chains fail the continuous banked-DD cap; DE+XBI $54,510.86; flat-start continuous banked DD unavailable",
+   "dependentWorkBlocked": "A05A protocol risk criteria"
+  }
+ ],
+ "settledItemsNotToBeEquated": [
+  {"item": "OPS01B accepted conditionally", "source": "SD05 brief §1 (study ROADMAP row 2026-12-17)", "note": "not SD05 acceptance"},
+  {"item": "SD05 execution authorized through its handoff", "source": "SD05 brief §1", "note": "execution of SD05 is not acceptance of its result"},
+  {"item": "A05A direction (720 jobs, ceilings 50 M / 40 GPU-job h) recorded at Gate D3", "source": "OPS01 brief §1, §6 (study ROADMAP row 2026-12-15)", "note": "direction only; 'subject to its own frozen protocol, sizing and acceptance'"},
+  {"item": "SD05 handoff ZIP delivered (attached)", "source": "security-discovery05/bundle/DELIVERY.md; campaign handoff state attached", "note": "an automated success; not an approval"}
+ ],
+ "highestAuthorizedMilestone": "SD05 complete at Gate SD05 (2026-12-17); nothing after it is authorized",
+ "conflicts": [
+  {
+   "id": "C1",
+   "what": "main 5e13b610 carries optimization standard 6.0.0 (sha256 ff6b9022…, effective 2026-12-17; new [M] §6.6 storage lifecycle) and campaign operations policy 2.2.0 (§18 storage stage; tool digest 73927f42…); the study branch still carries 5.0.0 (68487de7…) and 2.1.1 (tool ad6d5ffc…), the SD05 pins",
+   "effect": "an A05A protocol adopted now would have to adopt 6.0.0 / 2.2.0 (the stricter current rules) by merging main and recording the adoption, or explicitly retain 5.0.0 by amendment; the brief forbids weakening stricter current rules",
+   "resolution": "deferred to preparation (needs G3)"
+  },
+  {
+   "id": "C2",
+   "what": "the deployed watchdog snapshot is ad6d5ffc513907ab (SD05), not main's 2.2.0 tool 73927f42…",
+   "effect": "none for a stopped assignment; a 2.2.0 campaign would install its own snapshot at init and the watchdog deployment question would need checking under policy",
+   "resolution": "deferred; no deployment change made"
+  }
+ ],
+ "spend": {"requestedEvaluations": 0, "gpuJobSeconds": 0, "marketDataReads": 0, "campaigns": 0, "units": 0}
+}

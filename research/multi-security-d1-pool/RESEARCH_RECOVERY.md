@@ -1,4 +1,31 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): SD05 COMPLETE (brief MSD1-SD05, 2026-12-17: preliminary F1–F3 PASS; 60 compositions frozen; stopped at **Gate SD05** for owner review; A05A not begun). Earlier: Gate OPS01B resolved by the SD05 brief; Gate OPS01A RESOLVED (2026-12-16); SD04 AM4 COMPLETE (2026-12-14)
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): A05A preparation draft (2026-12-18) **BLOCKED at Gate SD05** (no recorded owner decision; nothing prepared or spent). Earlier: SD05 COMPLETE (2026-12-17, 60 frozen, Gate SD05 open); Gate OPS01B resolved by the SD05 brief; SD04 AM4 COMPLETE (2026-12-14)
+
+## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared
+
+- **Updated:** 2026-12-18T16:49:15Z (clock, UTC). **Stage:** A05A stage 0 (Gate SD05 check) **complete → blocked**.
+  Brief `assignment05a/brief/BRIEF.md` sha256 `c5134c799364c5aef0c7a4e19a1bc2b5452806aa819babff2d4db3a6077dc227`
+  ("owner review draft", 18 Dec 2026; read in full through its end marker; 32,132 B).
+- **Why blocked:** brief §1.2 makes Gate SD05 first. The four items (SD05-G1 frozen 60, G2 RF1, G3 preparation and
+  pilot scope, G4 continuous risk supplementary) are "proposed decisions awaiting confirmation". No later owner
+  decision exists in any searched source (`assignment05a/DECISIONS.json`), and §1.1 forbids inferring one from the
+  draft. **Highest authorized milestone: SD05 complete at Gate SD05.**
+- **Done (read-only):** `assignment05a/evidence/verify_gate_sd05.sh` → `verify_gate_sd05.output.txt` 39 PASS / 0 FAIL
+  (SD05 commits, ZIP `c0f25469…` fresh extraction, freeze `cba0f002…`/content `ea06a208…`, the 60, nine inputs, 988
+  C24 records, checksums, tool `ad6d5ffc…` on the branch and deployed). Seal check 1,673 / 0 differ
+  (`evidence/seal-protect-check.json`). F1–F3/R1–R7 patch recovered (`evidence/sd05-f1f3-r1r7.patch` `0165c94d…` =
+  `aad74708` diff). RF1 unfixed (`supervisor.py:866`). **Conflict C1:** `main` `5e13b610` has standard 6.0.0 /
+  policy 2.2.0 (tool `73927f42…`, not deployed); the branch has 5.0.0 / 2.1.1.
+- **Not done (needs G3):** RF1 work, the A05A protocol, the runner, SD04 path reconstruction, host baseline, Multica
+  observation, pilot design and costing. Multica VM never inspected or touched. Spend 0 requested / 0 GPU-job s; no
+  campaign, no unit, no market data.
+- **Handoff:** `assignment05a/bundle/multi-security-d1-pool-a05a-blocked-handoff.zip` — status recorded in § A05A
+  delivery below.
+- **Next authorized step: none.** Owner decisions SD05-G1 to G4 (`assignment05a/NEXT.md` §1). Never queue A05A; never
+  relaunch `msd1-sd05` or the SD04 controller.
+
+### A05A delivery
+
+- (pending: built and attached after the source commit)
 
 ## Top screen (SD05) — COMPLETE at Gate SD05; nothing running; A05A not begun
 
