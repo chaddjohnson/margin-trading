@@ -2,7 +2,7 @@
 
 ## Top screen (A05A preparation) — INCOMPLETE; nothing of ours running except where listed below
 
-- **Updated:** 2026-12-18T18:04:14Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+- **Updated:** 2026-12-18T18:18:19Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
   marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
   membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
@@ -46,14 +46,32 @@
      Historical SD05 verifier run informationally on the new tree: 34 PASS / 5 FAIL, every difference attributed to
      C1/SD05-G2 (`evidence/historical/verify_gate_sd05.post-integration.attribution.json`; not the gate, §2.3).
      Worktree `a05a-c1` and scratch `a05a-prep-scratch` removed (`git worktree list`: main + Strategy Lab releases).
-  7. Risk reconstruction tool `tools/multi-security-d1-pool/a05a/risk_reconstruct.py`: self-test PASS
-     (`evidence/risk/risk-reconstruct.selftest.json`); the real reconstruction not yet run.
-- **Running (ours):** nothing.
+  7. **Risk reconstruction** (`tools/multi-security-d1-pool/a05a/risk_reconstruct.py`, self-test PASS 14 fixtures; run
+     18:06:22Z, niced/bounded, reads only SD04 sealed replay records, verified against SD04 CHECKSUMS): 204/204 sealed
+     continuous values to the cent; legacy paths retained 1,709/1,709, flat none; strict 8 compositions; continuous
+     all-three passes (A04D rule) EWA, IBB+KBE; **discrepancy D-R1** (A04D rule ignores boundary gap; gap-aware
+     changes 116 chains; DE+XBI 54,510.86 → 32,124.03) escalated to the owner; 22 C24 nominal exceedances listed
+     (`evidence/risk/c24-nominal-exceedances.json`); six alternatives NOT identifiable in the repository (owner list
+     needed). `preparation/risk/RISK_RECONSTRUCTION.md`; outputs `evidence/risk/continuous-risk-reconstruction.json`
+     `7539f98d9de9c968…`.
+  8. **Plan** (`tools/multi-security-d1-pool/a05a/plan.py`, self-test PASS; `preparation/plan/`): 720 search + 240
+     confirmation jobs; requested subtotal 38,865,156, +1% = **39,253,808** (≤ 50 M; selection families 1,843,200
+     proven outside E=50,000 and priced separately; gates, slice rows, §5.9, §2.6 reruns priced); GPU MODEL central
+     15.35 h / conservative 39.0 h (≤ 40 h; NSGA-II fixed at 8×128×30 before any timing — disclose); pilot proposal
+     **734,569 requested / 3,240 GPU-job s** (worst ordinary + worst paired). plan.json `b8950c3cd8959b9a…`.
+  9. **PROTOCOL.md 1.0.0** `28fbf047e5686387…` and **STANDARD_ADOPTION.json** `25491142730652f4…`
+     (6.0.0 continuation; SD03 D24 door pins copied from SD04, not re-hashed). Preflight in a data-less sparse
+     worktree (no market data read; pins "not present here"): **A05A PASS**; 12 prior MSD1 studies PASS on their 5.0.0
+     pins (`preparation/evidence/preflight/`; run 1 failed only because the sparse pattern omitted the GPU acceptance
+     evidence — kept). Worktree removed.
+- **Running (ours):** background agent (harness id `ac91bfbc38aed0056`, "Campaign tool: D1 resource holds") editing
+  `tools/campaign/` (hostguard.py, manifest resources.hostGuard, supervisor holds, tests, s32, README). Do not edit
+  tools/campaign until it reports; then verify (rf1_regression unchanged `dae714e5…`, unit tests, full acceptance).
 - **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
   observed by host PID/cgroup counters only.
-- **Next:** A05A preparation STANDARD_ADOPTION (6.0.0 / policy 2.2.0) + preflight → risk reconstruction (niced,
-  bounded) → runner (synthetic backend, E2E faults, D1 resource holds) → protocol → pilot design and costing → C2
-  (watchdog upgrade to the final release) → zero-budget preparation campaign to Gate A05A-PREP → handoff ZIP.
+- **Next:** runner `tools/multi-security-d1-pool/a05a/runner.py` (synthetic backend, official backend refusing
+  "pending", inert pilot spec, E2E faults) → hostguard verification + full acceptance + commit → C2 (watchdog upgrade
+  to the final release) → zero-budget preparation campaign to Gate A05A-PREP → documents → push → handoff ZIP.
 
 ## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared (history)
 

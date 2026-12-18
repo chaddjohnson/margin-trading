@@ -1,0 +1,220 @@
+{
+ "kind": "optimization-standard-adoption",
+ "schema": 1,
+ "study": "research/multi-security-d1-pool/assignment05a",
+ "scope": "continuation",
+ "standard": {
+  "path": "docs/research/OPTIMIZATION_STANDARD.md",
+  "version": "6.0.0",
+  "sha256": "ff6b90227e1b4d9e386344d19b928c9b510e22f70b09762228a5ed6f98d68e55"
+ },
+ "readAt": "2026-12-18T18:06:22Z",
+ "adoptedAt": "2026-12-18T18:16:15Z",
+ "protocol": {
+  "path": "research/multi-security-d1-pool/assignment05a/PROTOCOL.md",
+  "sha256": "28fbf047e5686387fa9c21ff9438c37be01faf74e5da873c3be310aa6b15a4c0"
+ },
+ "dateSplit": {
+  "development": {
+   "from": "2016-01-04",
+   "to": "2024-12-31"
+  },
+  "validation": {
+   "from": "2025-01-01",
+   "to": "2026-10-23"
+  },
+  "commonCompleteEndpoint": "2026-10-23"
+ },
+ "dateRanges": {
+  "file": "config/research/date-ranges.json",
+  "id": "R1"
+ },
+ "objective": {
+  "prioritizes": "robust-profit",
+  "primaryRule": "PROTOCOL.md 1.0.0 \u00a78.3: over the selection-ranked centres of the three arms, R = 1/2 P50 + 1/2 P10 of 2 x 128 selection families; within 2 % of the best R the highest selection P10, outside R descending; prescribed ties; the primary is the first centre passing Q1-Q6 on independent 3 x 128 confirmation families (confirmation never ranks).",
+  "roles": [
+   "actual-profit",
+   "robust-profit",
+   "balanced",
+   "lower-drawdown"
+  ]
+ },
+ "risk": {
+  "maximumMinuteDrawdown": 40000,
+  "principalBudget": 100000,
+  "policy": "re-40-25-25@1.0.0",
+  "principalLossLimit": 25000,
+  "bankedDdLimit": 25000,
+  "secondaryMarkedDd": 35000,
+  "denominator": "one fixed $100,000 principal budget, non-compounding (MSD1 program policy); DD % = DD $ / $100,000"
+ },
+ "budget": {
+  "distinctProposals": 36000000,
+  "backendEvaluations": 50000000,
+  "notes": "Ceilings (owner, binding, cumulative incl. preparation and pilot): 50,000,000 requested official GPU evaluations AND 144,000 GPU-job seconds. Planned total 39,253,808 requested (PROTOCOL.md \u00a77.3; preparation/plan/plan.json); distinct proposals <= 720 x 50,000 core-search centres. Preparation spend 0 / 0. Pilot: not authorized (owner decision SD05-G3b); proposed allowance in preparation/pilot/."
+ },
+ "evaluationBackend": {
+  "policy": "gpu-required",
+  "purpose": "official-optimization",
+  "acceptance": "config/gpu-backend/acceptance.json",
+  "notes": "GPU Phase 14 record sha256 76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87 (ACCEPTED; poolCapability maxBooks 5, emergency off/fixed/search, holdCap off/fixed/search); verify-acceptance.sh VERIFIED on the integrated tree 2026-12-18; openOfficialGpuSession -> GpuPool -> EvalLab; openJob; node --no-maglev; no CPU fallback. No official evaluation is authorized at this freeze."
+ },
+ "chronologicalConsequence": "A composition without strict three-cap support (complete chained C19->C21->C23 composition primaries, net > 0, chained marked DD <= $40,000, every slice's liquidation-basis principal loss and reset banked DD <= $25,000) has 'no chronological support: not a deployment-qualified candidate without an explicit owner decision'. Governance label only; continuous risk is supplementary (owner G4) and never a gate.",
+ "dataPins": {
+  "DE": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/DE-DE-D24-989b370f966c8bfd.csv",
+   "bytes": 49472387,
+   "sha256": "989b370f966c8bfd5ef1150d3194b6141fd3301553fc4e7e69ff8f0f08f657ba",
+   "through": "2024-12-31"
+  },
+  "GDX": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/GDX-GDX-D24-f78dbe2a1f88666b.csv",
+   "bytes": 63940594,
+   "sha256": "f78dbe2a1f88666b0095bde886903af4453df79147bc96da7dc916011ff5094c",
+   "through": "2024-12-31"
+  },
+  "IBB": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/IBB-IBB-D24-186986546280a11f.csv",
+   "bytes": 49773297,
+   "sha256": "186986546280a11fbacff7f3eb674024b3f53f73d7de258df6eb5d9438d53604",
+   "through": "2024-12-31"
+  },
+  "XME": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/XME-XME-D24-8277aa86fce22b24.csv",
+   "bytes": 46389037,
+   "sha256": "8277aa86fce22b24f2d7b4393af8a29903da677480aed3c4069cbfa7124ddf7d",
+   "through": "2024-12-31"
+  },
+  "XLB": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/XLB-XLB-D24-1204afbf4f0620eb.csv",
+   "bytes": 47519699,
+   "sha256": "1204afbf4f0620ebc69db3c99fe6604f7f6dbda7aa4d3ffa9c4bfe9c17ebf977",
+   "through": "2024-12-31"
+  },
+  "EWA": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/EWA-EWA-D24-f3a339f04723bb84.csv",
+   "bytes": 41938272,
+   "sha256": "f3a339f04723bb84d17b3e4199455b2db0ab3eea9784561bb1bb8270da2c52aa",
+   "through": "2024-12-31"
+  },
+  "SLV": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/SLV-SLV-D24-2719cb33fa88432c.csv",
+   "bytes": 63115384,
+   "sha256": "2719cb33fa88432c9aa68737f295956b64794f9709a1ae3505e1b1d547b671d1",
+   "through": "2024-12-31"
+  },
+  "XLV": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/XLV-XLV-D24-d0585e227d5a4895.csv",
+   "bytes": 50906954,
+   "sha256": "d0585e227d5a489505ff5fcbb171872e2f7e021e15db96bb49f1a1fb45a34c63",
+   "through": "2024-12-31"
+  },
+  "KBE": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/KBE-KBE-D24-821c314c7ddc2c71.csv",
+   "bytes": 46012498,
+   "sha256": "821c314c7ddc2c716a49580f884a2f0bc8a79630e91e5a7a6feea907c278d7b1",
+   "through": "2024-12-31"
+  },
+  "XBI": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/XBI-XBI-D24-5591efd5a984dcc2.csv",
+   "bytes": 52003696,
+   "sha256": "5591efd5a984dcc242e6458d5035ff6ae8294de111b8cbd4d0d0cd2672c57dfb",
+   "through": "2024-12-31"
+  },
+  "ITB": {
+   "file": "research/multi-security-d1-pool/security-discovery03/cache/doors/ITB-ITB-D24-28aca30e58767785.csv",
+   "bytes": 46279252,
+   "sha256": "28aca30e58767785788bf95d14c18aa4efc0897e890418b9de9967adc2fc432e",
+   "through": "2024-12-31"
+  }
+ },
+ "deviations": [
+  {
+   "id": "DP1",
+   "section": "\u00a72.1",
+   "kind": "departure",
+   "description": "Risk policy re-40-25-25@1.0.0 (liquidation basis: marked DD <= $40,000; per-trade principal loss <= $25,000; banked DD <= $25,000) in Q2, Q3, Q5 and strict chronology, instead of the single $35,000 marked-DD ceiling, which stays a report-only flag.",
+   "justification": "MSD1 program policy carried by SD03-SD05.",
+   "userAgreement": "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md \u00a73 ('Preserve re-40-25-25@1.0.0 on its exact bases \u2026 Keep the $35,000 flags report-only'); security-discovery04/brief/BRIEF.md \u00a72"
+  },
+  {
+   "id": "DP2",
+   "section": "\u00a71.3",
+   "kind": "departure",
+   "description": "dataPins are SD03's eleven D24 door files (verified byte prefixes through 2024-12-31; security-discovery03/data/DOOR_PINS.json), the furthest data A05A may read, instead of pins through the validation end; A05A never reads validation data. The pins are copied from SD04's verified adoption, not re-hashed here (no market data read during preparation); the pilot's P0 verifies them.",
+   "justification": "Owner authorization: R1 development only, doors D19/D21/D23/D24; no 2025 data, no validation reads; no market data reads during preparation.",
+   "userAgreement": "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md \u00a71 ('No market data reads') and \u00a73 (doors D19/D21/D23/D24; 'No FULL, 2025 onward \u2026 or validation reads')"
+  },
+  {
+   "id": "DP3",
+   "section": "\u00a71.4, \u00a71.8",
+   "kind": "departure",
+   "description": "No validation stage: A05A ends at owner review; the validation window stays closed; the validation end 2026-10-23 is declared (MSD1 A01 AD7) and never opened.",
+   "justification": "Validation is outside every authorized MSD1 A05A scope.",
+   "userAgreement": "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md \u00a71 ('No \u2026 validation'); \u00a77 end marker"
+  },
+  {
+   "id": "AD1",
+   "section": "\u00a71.3, \u00a70.3",
+   "kind": "adaptation",
+   "description": "Research date range R1 with the MSD1 validation end 2026-10-23 (A01 AD7, SD04 AD1); the membership universe is discovery-informed (SD02-SD05).",
+   "justification": "Unchanged MSD1 windows."
+  },
+  {
+   "id": "AD2",
+   "section": "\u00a71.8",
+   "kind": "adaptation",
+   "description": "Retrospective conditional membership: the 60 are fixed for every cutoff (SD05 freeze); only training inputs (data, seeds) are cutoff-eligible. Chronology over this universe is conditional evidence.",
+   "justification": "Owner decision SD05-G1 and SD05 AD2."
+  },
+  {
+   "id": "AD3",
+   "section": "\u00a72.5",
+   "kind": "adaptation",
+   "description": "Robust order R = 1/2 P50 + 1/2 P10 (selection), 2 % band with selection P10, prescribed ties (SD03/SD04).",
+   "justification": "Owner authorization \u00a73 (preserve SD03/04 selection)."
+  },
+  {
+   "id": "AD4",
+   "section": "\u00a75.3",
+   "kind": "adaptation",
+   "description": "SD03/A03 instrument applied jointly (14-column block per book, common random numbers); categorical genes, emergency and hold cap fixed at the centre's.",
+   "justification": "SD04 AD4 unchanged."
+  },
+  {
+   "id": "AD5",
+   "section": "\u00a74.1",
+   "kind": "adaptation",
+   "description": "Per job: Sobol screen 12,288, rung 1 1,024, NSGA-II 8 islands x 128 x 30 generations, rungs 2-3, one refinement pass (E = 50,000); no extension rounds; selection families as a separate priced line.",
+   "justification": "Owner-approved planning basis E = 50,000 per (composition, cutoff, arm); island layout fixed before any timing (PROTOCOL.md \u00a77.1)."
+  },
+  {
+   "id": "AD6",
+   "section": "\u00a72.4, \u00a74.7",
+   "kind": "adaptation",
+   "description": "Promotion guard: >= 1/4 of promotion and shortlist slots by centre-profit rank; protected plain-D1 arm instead of a protected stratum; every-book funding is Q6 (as SD03/SD04), no participation quota.",
+   "justification": "SD03/SD04 practice; owner authorization \u00a73 (Q6 every member funded)."
+  },
+  {
+   "id": "AD7",
+   "section": "\u00a73.4",
+   "kind": "adaptation",
+   "description": "Three matched arms per composition and cutoff (seeded / unseeded / plain); arm primaries reported and chained, no superiority claim from one history.",
+   "justification": "Owner authorization \u00a73."
+  },
+  {
+   "id": "AD8",
+   "section": "\u00a71.3",
+   "kind": "adaptation",
+   "description": "Each job's door holds exactly its composition's symbols, assembled from SD03's per-symbol prefix pins; the superset-door identity with SD04 is engineering gate G5.",
+   "justification": "Resolves the open door choice (survey flag 4)."
+  },
+  {
+   "id": "AD9",
+   "section": "\u00a76.2, \u00a76.6",
+   "kind": "adaptation",
+   "description": "One official job at a time inside msd1.slice (44G/48G/0 swap); host guard THRESHOLDS-v2 with persisted holds; storage lifecycle per campaign policy 2.2.0 \u00a718.",
+   "justification": "Owner authorization \u00a75; standard \u00a76.6."
+  }
+ ]
+}

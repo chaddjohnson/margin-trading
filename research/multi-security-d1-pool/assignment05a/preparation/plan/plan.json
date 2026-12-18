@@ -1,0 +1,472 @@
+{
+ "schema": "msd1-a05a-plan/1",
+ "inputs": {
+  "freezeSha256": "cba0f002f7ce70143bcd30e0d49737eeaea750c73de72eed90cc60992ab3806b",
+  "freezeContentSha256": "ea06a20838ff39e27b17b68bebafb6c7405fa02a9e6998b19f33424fa6b047a7",
+  "doorPinsSha256": "b3d62ac496f2f34778609ca11c099cb64bcacee69c77d26f5ae99fcfb6ea7967"
+ },
+ "membership": {
+  "compositions": 60,
+  "sizes1to5": [
+   11,
+   12,
+   11,
+   9,
+   17
+  ],
+  "canonicalOrder": [
+   "DE",
+   "GDX",
+   "IBB",
+   "XME",
+   "XLB",
+   "EWA",
+   "SLV",
+   "XLV",
+   "KBE",
+   "XBI",
+   "ITB"
+  ]
+ },
+ "schedule": {
+  "search": [
+   [
+    "screen",
+    3,
+    4096
+   ],
+   [
+    "rung1",
+    1,
+    1024
+   ],
+   [
+    "nsga2",
+    30,
+    1024
+   ],
+   [
+    "rung2",
+    1,
+    1024
+   ],
+   [
+    "rung3",
+    1,
+    1024
+   ],
+   [
+    "refine",
+    8,
+    490
+   ]
+  ],
+  "eSearch": 50000,
+  "kSel": 10,
+  "selDraws": 256,
+  "kConf": 10,
+  "confPerCentre": 394,
+  "gate": 29,
+  "sliceRows": 8,
+  "nextSliceNbhd": 256
+ },
+ "jobs": {
+  "search": 720,
+  "confirmation": 240,
+  "byCutoff": {
+   "C19": 180,
+   "C21": 180,
+   "C23": 180,
+   "C24": 180
+  }
+ },
+ "budget": {
+  "lines": [
+   {
+    "line": "core search",
+    "unit": "requested evaluations",
+    "jobs": 720,
+    "perJob": 50000,
+    "total": 36000000
+   },
+   {
+    "line": "selection families (2 \u00d7 128 per ranked centre, 10 per job)",
+    "unit": "requested evaluations",
+    "jobs": 720,
+    "perJob": 2560,
+    "total": 1843200
+   },
+   {
+    "line": "confirmation (10 centres \u00d7 394 per composition and cutoff)",
+    "unit": "requested evaluations",
+    "jobs": 240,
+    "perJob": 3940,
+    "total": 945600
+   },
+   {
+    "line": "search-job gate charges",
+    "unit": "requested evaluations",
+    "jobs": 720,
+    "perJob": 29,
+    "total": 20880
+   },
+   {
+    "line": "confirmation-job gate charges",
+    "unit": "requested evaluations",
+    "jobs": 240,
+    "perJob": 29,
+    "total": 6960
+   },
+   {
+    "line": "forward-slice rows (composition + 3 arm primaries, legacy + flat; C19/C21/C23 folds)",
+    "unit": "requested evaluations",
+    "jobs": 180,
+    "perJob": 8,
+    "total": 1440
+   },
+   {
+    "line": "standard \u00a75.9 next-slice neighbourhood of each fold primary (256)",
+    "unit": "requested evaluations",
+    "jobs": 180,
+    "perJob": 256,
+    "total": 46080
+   },
+   {
+    "line": "standard \u00a72.6 causal removal reruns of each composition primary (each book disabled + top episode blacked out)",
+    "unit": "requested evaluations",
+    "jobs": 240,
+    "perJob": "size + 1",
+    "total": 996
+   }
+  ],
+  "subtotal": 38865156,
+  "contingency": 388652,
+  "total": 39253808,
+  "ceiling": 50000000,
+  "marginToCeiling": 10746192,
+  "planningBasis": {
+   "core search": 36000000,
+   "confirmation": 945600,
+   "gate (720 \u00d7 29)": 20880,
+   "subtotal": 36966480,
+   "with 1 % contingency": 37336145
+  },
+  "planningBasisCheck": {
+   "search": true,
+   "confirm": true,
+   "gate": true,
+   "subtotal": true,
+   "contingency": true
+  },
+  "unpricedByBasis": {
+   "selection families": 1843200,
+   "confirmation-job gates": 6960,
+   "forward-slice rows": 1440,
+   "\u00a75.9 next-slice neighbourhoods": 46080,
+   "\u00a72.6 causal removal reruns": 996
+  },
+  "unpricedTotal": 1898676,
+  "contingencyRule": "the 1 % is a forecast margin; it is never retry authority and never counted twice"
+ },
+ "selectionProof": {
+  "question": "Does the 50,000 per job include the selection neighbourhoods?",
+  "answer": "No \u2014 the planning basis does not price them, and A05A does not hide them inside E.",
+  "evidence": [
+   "SD04 NEXT.md \u00a75 and SD05 NEXT.md \u00a72 define the basis: E per (composition, cutoff, arm) job, plus 394 per confirmed centre = detail centre + centre + 8 stresses + 3 \u00d7 128 confirmation draws (SD04 evidence.ts:200-205). 394 contains no selection family.",
+   "Selection R = \u00bd P50 + \u00bd P10 is computed on 2 \u00d7 128 selection families (SD03 select.ts:36-61; SD04 strata.ts:270-294). In SD04 the P1 stage paid them (257 = centre + 256 per centre) and P2 reused them by identity, so P2 = 394 (SD04 evidence.ts:13-18). A05A has no P1 stage: its selection families must be paid somewhere.",
+   "SD03 precedent: \"symbol job = lanes \u00d7 lane caps + 650 per shortlisted member\" (SD03 PROTOCOL.md:153), 650 = 2 + 8 + 2 \u00d7 128 + 3 \u00d7 128: selection families were added to the search budget, not inside it.",
+   "No planning document states that E includes them; the brief requires that extra work is never hidden in E and that the core search is never silently reduced."
+  ],
+  "resolution": "additive line: 10 ranked centres \u00d7 256 per search job = 2560 per job, 1,843,200 over the 720 jobs; the core search keeps E = 50,000.",
+  "alternativeNotProposed": {
+   "inclusive": "E_search = 47,440 (\u22125.12% of the core search) would keep the basis total; it reduces search and needs the owner's decision (standard \u00a74.6)."
+  },
+  "coverage": {
+   "perJobDistinctProposalsAtMost": 50000,
+   "independentSearchPerCompositionAndCutoff": "two independent searches (seeded, unseeded) of E each over the full joint domain + one protected plain-D1 search of E",
+   "comparison": "E = 50,000 is \u2248 2.5 % of one SD03 symbol-cutoff job (\u2248 1.97 M requested) and \u2248 2.8 SD03 broad lanes (17,882 each), for a genome of up to five books; budget exhaustion is never convergence (standard \u00a74.5)."
+  }
+ },
+ "gpuModel": {
+  "planning": {
+   "source": "security-discovery04/NEXT.md \u00a74 (results/plan/job-timing.jsonl, pilot-D19/D24.json, sizing.json); SD04 door-timing.json; survey evidence/survey/SD03_SD04_MECHANICS_SURVEY.md \u00a71",
+   "sessions": {
+    "D19": 1006,
+    "D21": 1511,
+    "D23": 2012,
+    "D24": 2264
+   },
+   "p1BatchedMs": {
+    "D19": 0.659,
+    "D21": 0.858,
+    "D23": 0.983,
+    "D24": 1.081
+   },
+   "p2BatchedMs": {
+    "D19": 1.528,
+    "D21": 2.07,
+    "D23": 2.307,
+    "D24": 2.447
+   },
+   "p1SmallCall5BookMs": {
+    "D19": 1.77,
+    "D21": 2.08,
+    "D23": 2.39,
+    "D24": 2.55
+   },
+   "p2SmallCall5BookMs": {
+    "D19": 2.42,
+    "D24": 3.97
+   },
+   "callFloorS": {
+    "D19": 0.884,
+    "D24": 1.209
+   },
+   "jobOverheadS": {
+    "D19": 6.6,
+    "D21": 10.4,
+    "D23": 14.2,
+    "D24": 15.6
+   },
+   "freshProcessOverheadS": {
+    "D19": 11.5,
+    "D24": 25.0
+   }
+  },
+  "totalS": {
+   "central": 55271.4,
+   "conservative": 140403.6
+  },
+  "totalH": {
+   "central": 15.35,
+   "conservative": 39.0
+  },
+  "byCutoffS": {
+   "central": {
+    "C19": 10380.4,
+    "C21": 13057.1,
+    "C23": 15351.9,
+    "C24": 16482.0
+   },
+   "conservative": {
+    "C19": 27450.9,
+    "C21": 33074.8,
+    "C23": 38544.1,
+    "C24": 41333.8
+   }
+  },
+  "marginS": {
+   "central": 88728.6,
+   "conservative": 3596.4
+  },
+  "model": "per call: central max(floor, n \u00d7 batched rate); conservative floor + n \u00d7 5-book small-call rate; per job: + overhead (central memoized 6.6\u201315.6 s; conservative fresh process 11.5\u201325.0 s)"
+ },
+ "projections": {
+  "totals": {
+   "requested": 38865156,
+   "gpuS_A_central": 55272.0,
+   "gpuS_A_conservative": 140403.7,
+   "gpuS_B10_conservative": 156003.7,
+   "gpuS_B20_conservative": 175504.9,
+   "gpuS_B30_conservative": 200576.6
+  },
+  "hours": {
+   "gpuS_A_central": 15.35,
+   "gpuS_A_conservative": 39.0,
+   "gpuS_B10_conservative": 43.33,
+   "gpuS_B20_conservative": 48.75,
+   "gpuS_B30_conservative": 55.72
+  },
+  "bySize": {
+   "1": {
+    "compositions": 11,
+    "gpuS_A_central": 10133.2
+   },
+   "2": {
+    "compositions": 12,
+    "gpuS_A_central": 11054.4
+   },
+   "3": {
+    "compositions": 11,
+    "gpuS_A_central": 10133.2
+   },
+   "4": {
+    "compositions": 9,
+    "gpuS_A_central": 8290.8
+   },
+   "5": {
+    "compositions": 17,
+    "gpuS_A_central": 15660.4
+   }
+  },
+  "ceilingS": 144000,
+  "label": "MODEL, not measurement: SD04 planning rates; B columns are illustrative loss scenarios at the band edges (10/20/30 %), not measured A/B results; the pilot measures A and B",
+  "sd04Context": "SD04 estimated 12.0\u201325.9 GPU-job hours for the A05A-L basis (context only)"
+ },
+ "pilot": {
+  "representative": "SD05-38",
+  "sizing": [
+   "SD05-01",
+   "SD05-12",
+   "SD05-24",
+   "SD05-32",
+   "SD05-38"
+  ],
+  "truncatedJobRequested": 16384,
+  "fullJobRequested": 52589,
+  "components": [
+   {
+    "component": "P0 smoke and attestation",
+    "purpose": "official gate, device, acceptance, door pins verified (no search)",
+    "jobs": 4,
+    "requestedPerJob": 29,
+    "doors": [
+     "D19",
+     "D21",
+     "D23",
+     "D24"
+    ],
+    "normalRequested": 116,
+    "worstExtraAttempts": 4,
+    "worstRequested": 232,
+    "separateFromSteadyTiming": true,
+    "notes": "one gate per door: 28 parity subjects + smoke on the A05A door; door pins and superset identity",
+    "normalGpuS": 47,
+    "worstGpuS": 152
+   },
+   {
+    "component": "P1 sizing by size \u00d7 door",
+    "purpose": "per-call rates by book count and door",
+    "jobs": 10,
+    "requestedPerJob": 16413,
+    "doors": [
+     "D19",
+     "D24"
+    ],
+    "normalRequested": 164130,
+    "worstExtraAttempts": 2,
+    "worstRequested": 196956,
+    "separateFromSteadyTiming": false,
+    "notes": "one truncated job per size 1\u20135 at D19 and D24: SD05-01, SD05-12, SD05-24, SD05-32, SD05-38",
+    "normalGpuS": 260,
+    "worstGpuS": 732
+   },
+   {
+    "component": "P2 worker/batch sweep",
+    "purpose": "safe GpuPool workers {4, 8} \u00d7 batch {4096, 8192}; stable-throughput rule",
+    "jobs": 4,
+    "requestedPerJob": 16413,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 65652,
+    "worstExtraAttempts": 1,
+    "worstRequested": 82065,
+    "separateFromSteadyTiming": false,
+    "notes": "representative component SD05-38 unseeded at C24, truncated",
+    "normalGpuS": 135,
+    "worstGpuS": 377
+   },
+   {
+    "component": "P3 determinism repeat",
+    "purpose": "canonical records and optimizer state identical on a repeat",
+    "jobs": 1,
+    "requestedPerJob": 16413,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 16413,
+    "worstExtraAttempts": 1,
+    "worstRequested": 32826,
+    "separateFromSteadyTiming": true,
+    "notes": "the uninterrupted control for P4",
+    "normalGpuS": 34,
+    "worstGpuS": 151
+   },
+   {
+    "component": "P4 recovery (graceful, unit kill, worker kill)",
+    "purpose": "identical resumption vs the P3 control",
+    "jobs": 3,
+    "requestedPerJob": 16413,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 49239,
+    "worstExtraAttempts": 3,
+    "worstRequested": 98478,
+    "separateFromSteadyTiming": true,
+    "notes": "each resumed attempt is charged conservatively: planned bound + gate (OPS ledger pairing)",
+    "normalGpuS": 102,
+    "worstGpuS": 452
+   },
+   {
+    "component": "P5 confirmation job sizing",
+    "purpose": "confirmation + slice rows + \u00a75.9 neighbourhood, five-book downstream memory",
+    "jobs": 1,
+    "requestedPerJob": 4239,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 4239,
+    "worstExtraAttempts": 1,
+    "worstRequested": 8478,
+    "separateFromSteadyTiming": true,
+    "notes": "SD05-38 at C24 with synthetic centre list from P2 outputs (never ranked)",
+    "normalGpuS": 30,
+    "worstGpuS": 95
+   },
+   {
+    "component": "PA paired A/B (two pairs, A\u2192B then B\u2192A)",
+    "purpose": "shared-host throughput loss",
+    "jobs": 4,
+    "requestedPerJob": 52589,
+    "doors": [
+     "D24"
+    ],
+    "normalRequested": 210356,
+    "worstExtraAttempts": 2,
+    "worstRequested": 315534,
+    "separateFromSteadyTiming": false,
+    "notes": "one full search job (SD05-38, C24, unseeded) per run; the same workload in every run; rejected/mixed windows count; at most 2 extra attempts",
+    "normalGpuS": 325,
+    "worstGpuS": 1281
+   }
+  ],
+  "allowance": {
+   "ordinaryPilot": {
+    "requested": {
+     "normal": 299789,
+     "worst": 419035
+    },
+    "gpuJobSeconds": {
+     "normal": 608,
+     "worst": 1959
+    }
+   },
+   "pairedIncrement": {
+    "requested": {
+     "normal": 210356,
+     "worst": 315534
+    },
+    "gpuJobSeconds": {
+     "normal": 325,
+     "worst": 1281
+    }
+   },
+   "optionalRetest": {
+    "requested": 105178,
+    "gpuJobSeconds": 427,
+    "note": "one extra matched pair at identical new settings (band 20\u201330 %), only if separately approved"
+   },
+   "proposed": {
+    "requestedEvaluations": 734569,
+    "gpuJobSeconds": 3240,
+    "rule": "ordinary pilot worst case + paired increment worst case (bounded retries included; the optional retest is NOT included and needs its own approval)",
+    "shareOfCeilings": {
+     "requested": 0.01469138,
+     "gpuJobSeconds": 0.0225
+    }
+   }
+  }
+ }
+}
