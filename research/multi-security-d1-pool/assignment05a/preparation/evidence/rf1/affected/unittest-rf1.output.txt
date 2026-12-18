@@ -1,0 +1,82 @@
+F.FFF..F..F.
+======================================================================
+FAIL: test_cpu_zero_gets_the_wall_guard (test_rf1.GuardRf1.test_cpu_zero_gets_the_wall_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 101, in test_cpu_zero_gets_the_wall_guard
+    self.assertEqual((seen.get('guard'), seen.get('kind'), closed), (60, 'stage', []))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Tuples differ: (0, 'budget', []) != (60, 'stage', [])
+
+First differing element 0:
+0
+60
+
+- (0, 'budget', [])
+?      ^^^  -
+
++ (60, 'stage', [])
+?  +    ^^^
+
+
+======================================================================
+FAIL: test_stored_mislabeling_fails_closed_before_reserving (test_rf1.GuardRf1.test_stored_mislabeling_fails_closed_before_reserving) (reserve={'gpuJobSeconds': 6, 'requestedEvaluations': 0}, gpu=False)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 121, in test_stored_mislabeling_fails_closed_before_reserving
+    self.assertEqual(seen, {})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: {'guard': 6, 'kind': 'budget', 'rid': '5398eddc55fcf9a4'} != {}
+- {'guard': 6, 'kind': 'budget', 'rid': '5398eddc55fcf9a4'}
++ {}
+
+======================================================================
+FAIL: test_stored_mislabeling_fails_closed_before_reserving (test_rf1.GuardRf1.test_stored_mislabeling_fails_closed_before_reserving) (reserve={'gpuJobSeconds': 0, 'requestedEvaluations': 0}, gpu=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 121, in test_stored_mislabeling_fails_closed_before_reserving
+    self.assertEqual(seen, {})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: {'guard': 0, 'kind': 'budget', 'rid': 'd9ac7baa218da50c'} != {}
+- {'guard': 0, 'kind': 'budget', 'rid': 'd9ac7baa218da50c'}
++ {}
+
+======================================================================
+FAIL: test_stored_mislabeling_fails_closed_before_reserving (test_rf1.GuardRf1.test_stored_mislabeling_fails_closed_before_reserving) (reserve={'gpuJobSeconds': 0.5, 'requestedEvaluations': 0}, gpu=True)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 121, in test_stored_mislabeling_fails_closed_before_reserving
+    self.assertEqual(seen, {})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^
+AssertionError: {'guard': 0.5, 'kind': 'budget', 'rid': '1a9d942f2e22eb84'} != {}
+- {'guard': 0.5, 'kind': 'budget', 'rid': '1a9d942f2e22eb84'}
++ {}
+
+======================================================================
+FAIL: test_cpu_stage_positive_is_mislabeling (test_rf1.ManifestRf1.test_cpu_stage_positive_is_mislabeling)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 45, in test_cpu_stage_positive_is_mislabeling
+    msg = self.refused({'gpuJobSeconds': 6, 'requestedEvaluations': 0}, gpu=False)
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 35, in refused
+    with self.assertRaises(M.ManifestError) as cm:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ManifestError not raised
+
+======================================================================
+FAIL: test_gpu_stage_zero_and_subsecond_refused (test_rf1.ManifestRf1.test_gpu_stage_zero_and_subsecond_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 57, in test_gpu_stage_zero_and_subsecond_refused
+    self.refused({'gpuJobSeconds': 0, 'requestedEvaluations': 10}, gpu=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign/tests/test_rf1.py", line 35, in refused
+    with self.assertRaises(M.ManifestError) as cm:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: ManifestError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.008s
+
+FAILED (failures=6)
+rc=1

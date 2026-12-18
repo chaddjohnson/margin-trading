@@ -1,0 +1,62 @@
+{
+ "gpuClients": [
+  {
+   "name": "gnome-remote-desktop-daemon",
+   "pid": 10598,
+   "usedMiB": 662.0
+  }
+ ],
+ "gpuProcessTable": [
+  {
+   "MiB": 662,
+   "name": "gnome-remote-desktop-daemon",
+   "pid": 10598,
+   "type": "C+G"
+  },
+  {
+   "MiB": 332,
+   "name": "gnome-shell",
+   "pid": 10640,
+   "type": "G"
+  },
+  {
+   "MiB": 30,
+   "name": "Xwayland",
+   "pid": 11089,
+   "type": "G"
+  }
+ ],
+ "method": [
+  "lspci -Dnnk: kernel driver bound to each NVIDIA display controller (nvidia = host-owned; vfio-pci = passthrough)",
+  "/dev/vfio: IOMMU group nodes present",
+  "for each QEMU process: count of file descriptors pointing at /dev/nvidia*, /dev/vfio/<group>, /dev/dri/* (count only; no other fd, no command line)",
+  "nvidia-smi compute/graphics clients (process names only)"
+ ],
+ "nvidiaDevices": [
+  {
+   "desc": "NVIDIA Corporation GB202 [GeForce RTX 5090] [10de:2b85] (rev a1)",
+   "driver": "nvidia",
+   "slot": "0000:01:00.0"
+  }
+ ],
+ "qemu": [
+  {
+   "byKind": {},
+   "cgroup": "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-com.anthropic.Claude-646008.scope",
+   "fdTableReadable": true,
+   "gpuDeviceFds": 0,
+   "pid": 3086116
+  }
+ ],
+ "schema": "msd1-a05a-gpu-ownership/1",
+ "utc": 1797615451.4619505,
+ "vfioNodes": [
+  "vfio"
+ ],
+ "vmGpuRelation": {
+  "hostDesktopClients": "the GPU is also used by host desktop processes (gpuProcessTable)",
+  "validity": "point-in-time; recheck before every GPU attempt",
+  "verdict": "verified separate",
+  "why": "every NVIDIA device is bound to the host nvidia driver (no vfio-pci passthrough), no QEMU process holds a GPU device node, and no QEMU process is a GPU client"
+ }
+}

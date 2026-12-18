@@ -1,0 +1,149 @@
+{
+ "schema": "msd1-a05a-baseline-attribution/1",
+ "baseline": "baseline-1.raw.jsonl",
+ "finding": "Two transient host memory episodes during baseline-1 (MemAvailable 47 -> 27.5 GiB with swap-out up to 2,000 pages/s, 17:38:05-17:38:50Z; 47 -> 34.8 GiB without paging, 17:42:35-17:43:30Z). Swap-in stayed 0. QEMU RSS stayed at 5.19 GiB (the VM did not cause them). Memory PSI stayed 0.",
+ "attribution": "self (D1 preparation): this session's read-only replay-records survey subagent ran un-niced Python scans that loaded SD04 replay records into memory (tool calls at 17:40:52Z and 17:42:33Z, and earlier untimestamped scans in the same agent). The timing matches; process-level proof is unavailable because the sampler records QEMU and D1 slices only.",
+ "consequence": "baseline-1 is not a clean quiet-host baseline for paging/memory. Thresholds derived from it are kept only where they are not looser than a clean baseline (THRESHOLDS-v2 takes the stricter per trigger). Corrective action: the agent was told to stream and nice its scans; all later D1 analysis runs niced and bounded (and, for heavy work, inside the D1 slice).",
+ "episodes": [
+  {
+   "utc": "2026-12-18T17:38:05Z",
+   "memAvailGiB": 42.26,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:10Z",
+   "memAvailGiB": 39.79,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:15Z",
+   "memAvailGiB": 37.38,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:20Z",
+   "memAvailGiB": 34.26,
+   "pagingPagesPerSecond": 720.8,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:25Z",
+   "memAvailGiB": 31.2,
+   "pagingPagesPerSecond": 1708.8,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:30Z",
+   "memAvailGiB": 29.27,
+   "pagingPagesPerSecond": 1999.8,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:35Z",
+   "memAvailGiB": 28.11,
+   "pagingPagesPerSecond": 781.6,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:40Z",
+   "memAvailGiB": 27.51,
+   "pagingPagesPerSecond": 360.4,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:45Z",
+   "memAvailGiB": 27.51,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.193
+  },
+  {
+   "utc": "2026-12-18T17:38:50Z",
+   "memAvailGiB": 27.53,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.19
+  },
+  {
+   "utc": "2026-12-18T17:42:45Z",
+   "memAvailGiB": 44.32,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:42:50Z",
+   "memAvailGiB": 43.26,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:42:55Z",
+   "memAvailGiB": 41.87,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:00Z",
+   "memAvailGiB": 40.42,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:05Z",
+   "memAvailGiB": 38.41,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:10Z",
+   "memAvailGiB": 36.79,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:15Z",
+   "memAvailGiB": 35.3,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:20Z",
+   "memAvailGiB": 34.8,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:25Z",
+   "memAvailGiB": 34.83,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  },
+  {
+   "utc": "2026-12-18T17:43:30Z",
+   "memAvailGiB": 42.18,
+   "pagingPagesPerSecond": 0.0,
+   "swapInPagesPerSecond": 0.0,
+   "qemuRssGiB": 5.191
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "schema": "msd1-a05a-host-thresholds/1",
+ "version": "1",
+ "frozenAt": "2026-12-18T17:36:13Z",
+ "authority": "assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md §5 (proposed Apollo operating rules) and the stricter existing protections: CAMPAIGN_OPERATIONS.md 2.2.0 §7 (hostMemoryReserve 4G, diskReserveGiB 100, diskWarnGiB 120, gpuHeadroomMiB 3072), OPTIMIZATION_STANDARD 6.0.0 §6.2 (slice MemoryHigh 44G / MemoryMax 48G / MemorySwapMax 0), STORAGE_POLICY §2",
+ "rule": "The stricter of the existing protection and the proposed rule applies to every check. This file is frozen before any measurement or test of this preparation; a later version may only tighten a value (never loosen), and each version is recorded with its reason before it is used.",
+ "units": {"memory": "bytes unless the key ends in GiB/MiB", "rates": "per second", "psi": "percent (avg10/avg60 from /proc/pressure)", "time": "seconds"},
+ "sampling": {
+  "intervalSeconds": 5,
+  "boundarySamples": ["job start", "job end", "batch start", "batch end", "stage transition"],
+  "clocks": ["UTC wall (time.time)", "monotonic (time.monotonic)"],
+  "essentialTelemetry": ["/proc/meminfo MemAvailable", "/proc/vmstat pswpin/pswpout", "/proc/pressure/{cpu,memory,io}", "statvfs of every relevant filesystem", "D1 slice cgroup memory.current/memory.peak/memory.events (when it exists)", "nvidia-smi (only for GPU stages)"],
+  "telemetryMaxAgeSeconds": 15,
+  "missingEssentialTelemetry": "critical: fail closed (stop dispatch, hold); never treated as healthy",
+  "rollingWindowsSeconds": [15, 30, 120],
+  "retainRawSeries": true
+ },
+ "memory": {
+  "admissionFloorGiB": 8,
+  "admissionRule": "host MemAvailable >= additional stage MemoryHigh + max(8 GiB, observed guest burst reserve) (stricter than the campaign default hostMemoryReserve 4G)",
+  "runtimeFloorGiB": 8,
+  "dispatchStopRule": "stop dispatch at the first reading below the runtime floor",
+  "holdBelowFloorSeconds": 15,
+  "slice": {"MemoryHigh": "44G", "MemoryMax": "48G", "MemorySwapMax": "0"},
+  "nearLimitFraction": 0.85,
+  "nearLimitRule": "D1 slice memory.current >= 0.85 x MemoryHigh is a hold trigger (pressure near D1 limits)",
+  "doubleCountingRule": "host MemAvailable, the D1 slice cgroup, D1 process-tree RSS, V8 heap/external/ArrayBuffers and QEMU process RSS are reported separately and never summed"
+ },
+ "cpuIo": {
+  "maxGpuJobsAtOnce": 1,
+  "maxD1HostWorkers": 8,
+  "d1Priority": {"nice": 10, "ioClass": "idle (ionice -c3) for background D1 work where supported"},
+  "boundedFanOut": "helper pools, worker threads and implicit thread fan-out are bounded by the stage's declared worker count"
+ },
+ "storage": {
+  "reserveGiB": 100,
+  "warnGiB": 120,
+  "rule": "for every relevant filesystem (scratch, logs, checkpoints, ZIP staging): available - conservative simultaneous remaining peak writes of BOTH projects > 100 GiB; bytes already written are not counted twice; if foreign growth cannot be bounded, concurrent clearance is withheld",
+  "filesystems": ["/"]
+ },
+ "gpu": {
+  "headroomMiB": 3072,
+  "rule": "free VRAM >= declared peak + 3,072 MiB; no other workload may be evicted; GPU work held if access, availability or isolation cannot be established",
+  "track": ["clients/processes", "utilization", "VRAM free/used/peak", "temperature", "power", "clock event (throttle) reasons", "errors"]
+ },
+ "hold": {
+  "immediate": ["reserve warning that threatens safe operation", "first reading below the memory runtime floor (dispatch stop)", "material platform interference"],
+  "persisted": [
+   {"trigger": "memory below runtime floor", "forSeconds": 15},
+   {"trigger": "sustained paging AND degradation", "forSeconds": 30}
+  ],
+  "baselineRelativeTriggers": {
+   "derivation": "computed mechanically from the >= 5 min passive baseline by tools/multi-security-d1-pool/a05a/hostobs.py summarize; recorded as THRESHOLDS-v2 before any test; each value = max(absolute floor, multiplier x baseline p99) and never looser than the absolute floor",
+   "pagingPagesPerSecond": {"metric": "pswpin + pswpout rate (pages/s), 30 s window", "absoluteFloor": 256, "multiplierOfBaselineP99": 4},
+   "majorFaultsPerSecond": {"metric": "pgmajfault rate, 30 s window", "absoluteFloor": 200, "multiplierOfBaselineP99": 4},
+   "memoryPsiSomeAvg10": {"metric": "/proc/pressure/memory some avg10 (%)", "absoluteFloor": 5.0, "multiplierOfBaselineP99": 3},
+   "memoryPsiFullAvg10": {"metric": "/proc/pressure/memory full avg10 (%)", "absoluteFloor": 2.0, "multiplierOfBaselineP99": 3},
+   "ioPsiFullAvg10": {"metric": "/proc/pressure/io full avg10 (%)", "absoluteFloor": 10.0, "multiplierOfBaselineP99": 3},
+   "cpuPsiSomeAvg10": {"metric": "/proc/pressure/cpu some avg10 (%)", "absoluteFloor": 25.0, "multiplierOfBaselineP99": 3},
+   "diskAwaitMs": {"metric": "nvme await (ms per completed I/O, 30 s window)", "absoluteFloor": 20.0, "multiplierOfBaselineP99": 4},
+   "guestCpuDemand": {"metric": "QEMU process CPU (cores) 30 s window", "rule": "report-only context; a sustained rise above max(2 cores, 3 x baseline p99) during D1 work marks the window 'platform active' (classification, never a control action)"},
+   "slowCheckpointSeconds": {"metric": "durable checkpoint write latency", "absoluteFloor": 30}
+  },
+  "degradationDefinition": "memory PSI some avg10 above its trigger OR disk await above its trigger OR D1 throughput below 50 % of its own warm rolling median for 30 s",
+  "neverWaitOutWhenUnsafe": true
+ },
+ "critical": {
+  "failClosed": ["imminent OOM (projected memory before next safe point > MemAvailable - floor)", "any OOM event (memory.events oom/oom_kill delta > 0)", "threatened hard disk reserve", "threatened GPU VRAM reserve", "lost essential telemetry (age > telemetryMaxAgeSeconds)", "untrusted worker or accounting state", "correctness or parity failure"],
+  "actions": "stop new work; checkpoint only if safe; existing bounded stop/escalation only on verified D1 units; preserve evidence and unresolved reservations; record cause, UTC time, state; local alert; no automatic retry past a hold"
+ },
+ "recovery": {
+  "requireAvailableGiB": 12,
+  "plusStageHeadroom": true,
+  "stableSeconds": 120,
+  "require": ["valid checkpoint", "reconciled ledger", "healthy telemetry", "passing preflight", "safe disk and VRAM margins", "no degraded paging", "no platform interference"],
+  "clearance": "eligibility only; explicit authorized resume under policy; a latched safety hold is never cleared by timer, reboot, retry or progress"
+ },
+ "platform": {
+  "observeOnly": "host PID/cgroup metadata, host process counters (CPU time, RSS, I/O bytes) and host GPU device ownership; never guest contents, disks, console, logs, traffic, memory or agents",
+  "noAction": "never start, stop, pause, resize, reconfigure or reprioritize a VM; never generate load; respect platform timing exclusivity and any user stop immediately",
+  "optionalTimingEvidence": "absence of platform timing evidence is 'unknown', never 'healthy'; missing essential host safety telemetry blocks execution"
+ }
+}

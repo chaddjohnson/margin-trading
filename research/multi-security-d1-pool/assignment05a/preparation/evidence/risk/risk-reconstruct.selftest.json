@@ -1,0 +1,111 @@
+{
+ "schema": "msd1-a05a-risk-reconstruct-selftest/1",
+ "at": "2026-12-18T18:00:32Z",
+ "fixtures": 14,
+ "failed": [],
+ "results": [
+  {
+   "fixture": "peak carried across the boundary (60 > both slice values 40 and 20)",
+   "expected": 60.0,
+   "got": 60.0,
+   "ok": true
+  },
+  {
+   "fixture": "switch charge counted once at the boundary",
+   "expected": 50.0,
+   "got": 50.0,
+   "ok": true
+  },
+  {
+   "fixture": "A04D rule: phantom drawdown equal to -g when a carried profitable lot closes",
+   "expected": 80.0,
+   "got": 80.0,
+   "ok": true
+  },
+  {
+   "fixture": "gap-aware variant: no phantom drawdown",
+   "expected": 0.0,
+   "got": 0.0,
+   "ok": true
+  },
+  {
+   "fixture": "reset rule counts a positive gap at the boundary",
+   "expected": 35.0,
+   "got": 35.0,
+   "ok": true
+  },
+  {
+   "fixture": "reset rule with a negative gap",
+   "expected": 5.0,
+   "got": 5.0,
+   "ok": true
+  },
+  {
+   "fixture": "gap recovered from the reset value (g = 3.0)",
+   "expected": [
+    3.0,
+    true
+   ],
+   "got": [
+    3.0,
+    true
+   ],
+   "ok": true
+  },
+  {
+   "fixture": "gap recovered from the reset value (g = -4.0)",
+   "expected": [
+    -4.0,
+    true
+   ],
+   "got": [
+    -4.0,
+    true
+   ],
+   "ok": true
+  },
+  {
+   "fixture": "gap recovered from the reset value (g = 0.0)",
+   "expected": [
+    0.0,
+    true
+   ],
+   "got": [
+    0.0,
+    true
+   ],
+   "ok": true
+  },
+  {
+   "fixture": "r2(0.125) = 0.13 (half up)",
+   "expected": 0.13,
+   "got": 0.13,
+   "ok": true
+  },
+  {
+   "fixture": "r2(-0.125) = -0.12 (toward +infinity)",
+   "expected": -0.12,
+   "got": -0.12,
+   "ok": true
+  },
+  {
+   "fixture": "r2(1.005) as JavaScript (binary 1.00499...)",
+   "expected": 1.0,
+   "got": 1.0,
+   "ok": true
+  },
+  {
+   "fixture": "continuous DD (120) is not the maximum of slice values (80)",
+   "expected": 120.0,
+   "got": 120.0,
+   "ok": true
+  },
+  {
+   "fixture": "the slice-2 reset value used in that comparison",
+   "expected": 80.0,
+   "got": 80.0,
+   "ok": true
+  }
+ ],
+ "verdict": "PASS"
+}

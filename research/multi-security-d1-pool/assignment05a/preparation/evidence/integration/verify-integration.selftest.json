@@ -1,0 +1,271 @@
+{
+ "schema": "msd1-a05a-verify-integration-selftest/1",
+ "startedAt": "2026-12-18T18:02:48Z",
+ "endedAt": "2026-12-18T18:02:48Z",
+ "scriptSha256": "3437426deca315278c8db69bfd42ae4b7b399817eb96bf1ca77ace35a00fa5a3",
+ "fixtures": 41,
+ "failedFixtures": [],
+ "results": [
+  {
+   "fixture": "baseline (all good)",
+   "expect": "all PASS",
+   "got": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS",
+    "C04": "PASS",
+    "C05": "PASS",
+    "C06": "PASS",
+    "C07": "PASS",
+    "C08": "PASS",
+    "C09": "PASS",
+    "C10": "PASS",
+    "C11": "PASS",
+    "C12": "PASS",
+    "C00": "PASS"
+   },
+   "ok": true
+  },
+  {
+   "fixture": "a file changed on both sides equal to the reviewed merge",
+   "expect": "C02 PASS",
+   "got": "PASS",
+   "ok": true
+  },
+  {
+   "fixture": "lineage: main tip not an ancestor",
+   "expect": "C01 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "unexpected drift: a src file changed",
+   "expect": "C02 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "incoming file no longer equal to main",
+   "expect": "C02 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "git diff failed",
+   "expect": "C02 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "registry: 6.0.0 sha mismatch",
+   "expect": "C03 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "registry: an earlier entry rewritten",
+   "expect": "C03 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "registry unreadable",
+   "expect": "C03 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "policy 2.2.0 missing",
+   "expect": "C04 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "tool digest mismatch",
+   "expect": "C05 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "tool digest command failed",
+   "expect": "C05 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "storage engine differs from main",
+   "expect": "C05 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "two active watchdog timers",
+   "expect": "C06 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "watchdog snapshot digest mismatch",
+   "expect": "C06 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "systemctl listing failed",
+   "expect": "C06 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "sealed science changed",
+   "expect": "C07 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "adoption record changed",
+   "expect": "C07 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "src modified in the working tree",
+   "expect": "C07 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "seal content differs",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a sealed file newly absent",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a new untracked sealed path",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a sealed file changed status (protected -> untracked)",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a new sealed file that is not protected",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "seal record without rows",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "seal check command failed",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "seal baseline missing",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "seal check skipped",
+   "expect": "C08 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "GPU acceptance verify failed",
+   "expect": "C09 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "config changed",
+   "expect": "C09 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "acceptance record not ACCEPTED",
+   "expect": "C09 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "init accepts a manifest without storage",
+   "expect": "C10 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a campaign still running",
+   "expect": "C11 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "SD05 ledger holds a reservation",
+   "expect": "C11 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "SD05 ledger check not ok",
+   "expect": "C11 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "SD05 handoff not delivered",
+   "expect": "C11 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "campaign status unparsable",
+   "expect": "C11 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "incoming file differs from both main and the reviewed merge",
+   "expect": "C02 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "a campaign unit active",
+   "expect": "C12 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "unit listing failed",
+   "expect": "C12 FAIL",
+   "got": "FAIL",
+   "ok": true
+  },
+  {
+   "fixture": "missing evidence file",
+   "expect": "C00 FAIL",
+   "got": "FAIL",
+   "ok": true
+  }
+ ],
+ "verdict": "PASS"
+}

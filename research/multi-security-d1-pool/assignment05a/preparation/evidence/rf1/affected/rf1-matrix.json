@@ -1,0 +1,130 @@
+{
+ "schema": "mt-campaign-rf1-regression/1",
+ "runId": "20261218T175332Z",
+ "startedAt": "2026-12-18T17:53:32.670Z",
+ "endedAt": "2026-12-18T17:54:02.841Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "toolDir": "/home/chad/.local/share/margin-trading-worktrees/a05a-prep-scratch/rf1-affected/tools/campaign",
+ "repoHead": null,
+ "toolDigest": "73927f42f038f294e4f8a534a74cc76d9220795d8059a9ed74d40566f2beb554",
+ "scriptSha256": "dae714e53b608052afd92c595d56cc2c86a29eab5e5ec8478c51ba85d2c91b16",
+ "harnessSha256": "a9a368c99e2f5929634518145309e38eca6c08e9e4adcfe160c71c2a55bb3691",
+ "summary": {
+  "result": "FAIL",
+  "checks": 15,
+  "checksFailed": 6
+ },
+ "unitsLeftAfterRun": [],
+ "scenario": {
+  "id": "rf1",
+  "title": "RF1: zero-GPU CPU-stage runtime guard",
+  "briefItem": "SD05-G2 RF1 regression",
+  "result": "FAIL",
+  "startedAt": "2026-12-18T17:53:32Z",
+  "endedAt": "2026-12-18T17:54:02.834Z",
+  "durationSeconds": 30.2,
+  "campaigns": [
+   "rf1-a-cpu-zero",
+   "rf1-b-cpu-zero-timeout",
+   "rf1-c-cpu-zero-recovery",
+   "rf1-d-omitted",
+   "rf1-e-gpu-cap",
+   "rf1-f-gpu-wall",
+   "rf1-g-no-reservation"
+  ],
+  "checks": [
+   {
+    "check": "A: a CPU-only stage reserving 0 GPU-job seconds completes under its own wall timeout (RuntimeMaxSec = maxSeconds 60, guard \"stage\", ran > 1.5 s, class success)",
+    "ok": false,
+    "detail": "state blocked (budget: budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 0.0 of cap 0; requestedEvaluations committed 0 of cap 0)); runtimeMaxSec 1 guard budget outcome {'action': 'blocked', 'class': 'budget', 'code': None, 'detail': 'the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 0.0 of cap 0; requestedEvaluations committed 0 of cap 0', 'peakMemoryBytes': 36814848, 'peakVramMiB': 0, 'progressMark': 'none', 'result': 'timeout', 'signal': 15, 'signature': '1346"
+   },
+   {
+    "check": "A: the zero reservation is settled at zero and nothing stays reserved",
+    "ok": true,
+    "detail": "spent {'gpuJobSeconds': 0.0, 'requestedEvaluations': 0} reserved {}"
+   },
+   {
+    "check": "B: the wall guard ends an over-running zero-GPU CPU stage (RuntimeMaxSec 5, guard \"stage\", class timeout after >= 4 s; never classified budget)",
+    "ok": false,
+    "detail": "state blocked; runtimeMaxSec 1 guard budget outcome {'action': 'blocked', 'class': 'budget', 'code': None, 'detail': 'the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 0.0 of cap 0; requestedEvaluations committed 0 of cap 0', 'peakMemoryBytes': 36831232, 'peakVramMiB': 0, 'progressMark': 'none', 'result': 'timeout', 'signal': 15, 'signature': '134609f7c517de13', 'why': 'budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 0.0 of cap 0; requestedEvaluations committed"
+   },
+   {
+    "check": "C: a lost worker of a zero-GPU CPU stage is retried and completes (attempt 1 worker-lost, last success, each under the 60 s wall guard)",
+    "ok": false,
+    "detail": "state blocked (budget: budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 0.0 of cap 0; requestedEvaluations committed 0 of cap 0)); attempts [('budget', '1', 'budget')]"
+   },
+   {
+    "check": "C: the ledger is consistent after recovery: spent 0 / 0, nothing reserved, check ok",
+    "ok": true,
+    "detail": "check ok; spent {'gpuJobSeconds': 0.0, 'requestedEvaluations': 0} reserved {}"
+   },
+   {
+    "check": "D: a positive GPU-time reservation on a stage without resources.gpu is refused (mislabeling)",
+    "ok": false,
+    "detail": "exit 0: nder /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root\n  manifest sha256 64ad5abd018bbce07437ae303f5f39c1a97f5384ad84dde6aea6e190bfd96776\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root/.tools/73927f42f038f294 (73927f42f038f294)\n  stages: cpu, gate\nnext: mt-campaign preflight rf1-d-cpu-positive  then  mt-campaign start rf1-d-cpu-positive\n"
+   },
+   {
+    "check": "D: a GPU stage reserving 0 GPU-job seconds is refused",
+    "ok": false,
+    "detail": "exit 0: u-zero under /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root\n  manifest sha256 015952799e7e7394dbde51d683555d0780475a45b1f0ce5cef04fdd2cb8e1084\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root/.tools/73927f42f038f294 (73927f42f038f294)\n  stages: gpu, gate\nnext: mt-campaign preflight rf1-d-gpu-zero  then  mt-campaign start rf1-d-gpu-zero\n"
+   },
+   {
+    "check": "D: a GPU stage reserving a sub-second amount (0.5) is refused",
+    "ok": false,
+    "detail": "exit 0: er /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root\n  manifest sha256 82319dbe5641a42f48994490aa6227a1a0aee91ed777b3293e9a9160ed61a5c5\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root/.tools/73927f42f038f294 (73927f42f038f294)\n  stages: gpu, gate\nnext: mt-campaign preflight rf1-d-gpu-subsecond  then  mt-campaign start rf1-d-gpu-subsecond\n"
+   },
+   {
+    "check": "D: a negative reservation is refused",
+    "ok": true,
+    "detail": "exit 2: mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: -1 is not a finite non-negative real amount\n"
+   },
+   {
+    "check": "D: a non-numeric reservation is refused",
+    "ok": true,
+    "detail": "exit 2: mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: 'six' is not a finite non-negative real amount\n"
+   },
+   {
+    "check": "D: a boolean reservation is refused",
+    "ok": true,
+    "detail": "exit 2: mt-campaign: invalid campaign manifest:\n  - stages[0].budget.reserve.gpuJobSeconds: True is not a finite non-negative real amount\n"
+   },
+   {
+    "check": "D: a reservation that omits a capped counter still fails closed at preflight (nothing launched)",
+    "ok": true,
+    "detail": "c outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/rf1-20261218T175332Z/rf1/root\npreflight: 1 error(s), 0 warning(s)\n"
+   },
+   {
+    "check": "E: a GPU stage is ended by the hard time cap from its reservation (RuntimeMaxSec 6, guard budget, class budget, charged 6, blocked)",
+    "ok": true,
+    "detail": "{'action': 'blocked', 'class': 'budget', 'code': None, 'detail': 'the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6', 'peakMemoryBytes': 37330944, 'peakVramMiB': 0, 'progressMark': '6/job-0005', 'result': 'timeout', 'signal': 15, 'signature': '134609f7c517de13', 'why': 'budget: never retried automatically (the hard time cap (RuntimeMaxSec from the budget) ended the unit; ledger: gpuJobSeconds committed 6.0 of cap 6)'}; runtimeMaxSec 6; spent {'gpuJobSeconds': 6.0}"
+   },
+   {
+    "check": "F: a tighter wall timeout still binds a GPU stage (RuntimeMaxSec 4, guard \"stage\", class timeout)",
+    "ok": true,
+    "detail": "{'action': 'failed', 'class': 'timeout', 'code': None, 'detail': 'the stage exceeded its hard maximum duration (RuntimeMaxSec)', 'peakMemoryBytes': 37076992, 'peakVramMiB': 0, 'progressMark': '4/job-0003', 'result': 'timeout', 'signal': 15, 'signature': '14457535b9ea9176', 'why': 'timeout: never retried automatically (the stage exceeded its hard maximum duration (RuntimeMaxSec))'}; 4"
+   },
+   {
+    "check": "G: a CPU stage without a reservation under zero caps completes unchanged (no runtime guard)",
+    "ok": true,
+    "detail": "complete; {'action': 'complete', 'class': 'success', 'code': 0, 'detail': 'exit 0 \u2192 declared class success', 'peakMemoryBytes': 37552128, 'peakVramMiB': 0, 'progressMark': '3/job-0002', 'result': 'success', 'signal': None, 'signature': 'bfab46c5b4499cdf'}"
+   }
+  ],
+  "notes": [],
+  "metrics": {
+   "A": {
+    "durationSeconds": 2.1,
+    "runtimeMaxSec": "1",
+    "runtimeGuard": "budget",
+    "class": "budget"
+   },
+   "B": {
+    "durationSeconds": 2.1,
+    "class": "budget"
+   }
+  }
+ },
+ "exclusions": [
+  "Synthetic fixtures only on a temporary root; no market data, no strategy code, no GPU work (the GPU-declaring stages only pass the read-only nvidia-smi VRAM admission check)."
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "msd1-a05a-preparation-decisions/1",
+ "recordedAt": "2026-12-18T17:37:57Z",
+ "authority": {
+  "path": "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md",
+  "sha256": "36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d",
+  "bytes": 39090,
+  "title": "MSD1 A05A | Owner authorization to resume preparation on Apollo",
+  "date": "2026-12-18",
+  "readInFull": true,
+  "endMarker": "END OF ASSIGNMENT — Stop at Gate A05A-PREP. Do not start, schedule or reserve budget for the pilot or full A05A. Wait for my separate explicit decision.",
+  "ownerWords": "This message is my explicit decision record. Gate SD05 is resolved. Begin A05A preparation now.",
+  "supersedes": "the earlier draft's approval check, its conditional execution language, its platform evaluation-specific assumptions and the blocked handoff's proposed order wherever they conflict (all existing evidence and stricter protections kept)",
+  "priorDraft": {"path": "research/multi-security-d1-pool/assignment05a/brief/BRIEF.md", "sha256": "c5134c799364c5aef0c7a4e19a1bc2b5452806aa819babff2d4db3a6077dc227", "kept": true}
+ },
+ "history": "assignment05a/DECISIONS.json and assignment05a/NEXT.md record the prior stop (Gate SD05 open). They are preserved unchanged as history; this file records the owner's resolution.",
+ "gateSD05": "resolved 2026-12-18 by the authority above",
+ "decisions": [
+  {"id": "SD05-G1", "decision": "accepted", "scope": "the exact frozen 60 (results/SD05_FREEZE.json content ea06a20838ff39e27b17b68bebafb6c7405fa02a9e6998b19f33424fa6b047a7, file cba0f002f7ce70143bcd30e0d49737eeaea750c73de72eed90cc60992ab3806b) unchanged, for conditional research membership only", "quote": "I accept the exact frozen 60 unchanged for conditional research membership only."},
+  {"id": "SD05-G2", "decision": "approved", "scope": "correct RF1 during preparation with a frozen reproducer, a focused fix and its own acceptance record; never disable budget enforcement", "quote": "I approve correcting RF1 during preparation with a frozen reproducer, a focused fix and its own acceptance record."},
+  {"id": "SD05-G3a", "decision": "authorized", "scope": "complete preparation: reconciliation, scoped implementation, protocol, offline tests, synthetic rehearsals, passive host observation, pilot design and costing", "quote": "I authorize complete preparation, including reconciliation, scoped implementation, protocol, offline tests, synthetic rehearsals, passive host observation, pilot design and costing."},
+  {"id": "SD05-G3b", "decision": "deferred", "scope": "no pilot authorized; current allowance 0 requested strategy evaluations and 0 GPU-job seconds; return exact proposed limits for a separate decision; the deferral does not block preparation", "quote": "Deferred. No pilot is authorized. The current allowance is 0 requested strategy evaluations and 0 GPU-job seconds.", "allowance": {"requestedEvaluations": 0, "gpuJobSeconds": 0}},
+  {"id": "SD05-G4", "decision": "accepted", "scope": "strict three-cap chronology (re-40-25-25@1.0.0) kept; continuous risk verification and reporting mandatory supplementary work; any stronger qualification or deployment rule a separate decision", "quote": "Keep strict three-cap chronology. Continuous risk verification and reporting are mandatory supplementary work. Any stronger qualification or deployment rule requires a separate decision."},
+  {"id": "C1", "decision": "authorized", "scope": "reviewed integration of current main into the study branch (never into main; no push to main); adoption of optimization standard 6.0.0 and campaign policy 2.2.0 subject to compatibility and scientific invariance; prior scientific pins preserved", "quote": "I authorize reviewed integration of current main into the study branch and adoption of optimization standard 6.0.0 and campaign policy 2.2.0 subject to compatibility and scientific invariance. Preserve prior scientific pins."},
+  {"id": "C2", "decision": "authorized", "scope": "reconciliation and a controlled upgrade of the D1 watchdog to the final tested D1 release under brief §2 item 4 (tests, idle boundary, retained prior snapshot, proven rollback, three natural passes)", "quote": "I authorize reconciliation and a controlled upgrade of the D1 watchdog to the final tested D1 release under §2."},
+  {"id": "VC", "decision": "directed", "scope": "historical verification separate from current integration checks; protect whichever independent platform workload is active; preserve the paired pilot design for later review", "quote": "Separate historical verification from current integration checks. Protect whichever independent platform workload is active. Preserve the paired pilot design for later review."}
+ ],
+ "executionScope": {
+  "mode": "run autonomously through the preparation handoff; terminal Gate A05A-PREP",
+  "allowed": ["preparation", "the scoped operational changes C1 (study branch only) and C2 (D1 watchdog only)", "passive GPU telemetry", "reading existing sealed development result records", "synthetic accounting tests in disposable roots", "offline code tests", "policy checks without real strategy execution"],
+  "forbidden": ["market data reads", "replays", "real CPU strategy evaluations", "real GPU computation", "optimization", "pilot warm-ups", "timing trials", "validation", "any executable pilot or full-campaign launch stage", "scheduled jobs", "pending dispatch", "speculative cache population", "transition across the gate (including via restart)", "push to or modification of main", "new remote publication authority"],
+  "manifest": "preparation-only, zero production budgets (caps evaluations 0, gpuJobSeconds 0), terminal owner gate Gate A05A-PREP",
+  "fixtureCounters": "kept separate from real spend (synthetic roots only)",
+  "pendingRule": "a mandatory test that needs real data or charged execution is recorded as pending with its cost and blocks dependent acceptance",
+  "laterApprovals": ["a pilot needs the owner's explicit approval of BOTH limits (requested evaluations and GPU-job seconds)", "a full A05A campaign needs another separate explicit approval after pilot review", "nothing later is authorized"]
+ },
+ "cumulativeA05ALimits": {"requestedEvaluations": 50000000, "gpuJobSeconds": 144000, "binding": "both, including all applicable preparation and pilot charges"},
+ "spendAtRecording": {"requestedEvaluations": 0, "gpuJobSeconds": 0, "marketDataReads": 0}
+}

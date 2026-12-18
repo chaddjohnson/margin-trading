@@ -1,6 +1,61 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): A05A preparation draft (2026-12-18) **BLOCKED at Gate SD05** (no recorded owner decision; nothing prepared or spent). Earlier: SD05 COMPLETE (2026-12-17, 60 frozen, Gate SD05 open); Gate OPS01B resolved by the SD05 brief; SD04 AM4 COMPLETE (2026-12-14)
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): **A05A PREPARATION IN PROGRESS** (owner authorization 2026-12-18; Gate SD05 resolved; terminal **Gate A05A-PREP**; 0 evaluations / 0 GPU-job s). Earlier: A05A draft blocked at Gate SD05 (2026-12-18); SD05 COMPLETE (2026-12-17); SD04 AM4 COMPLETE (2026-12-14)
 
-## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared
+## Top screen (A05A preparation) — INCOMPLETE; nothing of ours running except where listed below
+
+- **Updated:** 2026-12-18T18:04:14Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+  sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
+  marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
+  membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
+  three-cap chronology kept, continuous risk supplementary and mandatory; C1 main → study branch + standard 6.0.0 /
+  policy 2.2.0 adoption; C2 controlled D1 watchdog upgrade. Never launch, schedule or reserve the pilot or A05A.
+- **Work dir:** preparation outputs under `assignment05a/preparation/`; tools under `tools/multi-security-d1-pool/a05a/`
+  (untracked until committed). The blocked-stage files at `assignment05a/` top level are history, not edited.
+- **Done:**
+  1. instruction saved verbatim; historical verification on pre-integration HEAD `bdd1b6f8` with the unchanged
+     `evidence/verify_gate_sd05.sh`: 39 PASS (`preparation/evidence/historical/`); seals 1,673 protected / 0 differ /
+     11 absent / 43 untracked (`seal-protect-check.pre-integration.json`, the baseline for the post-integration check).
+  2. Host: thresholds v1 frozen before any measurement (`preparation/host/THRESHOLDS-v1.json` `7a09e849…`); baseline-1
+     (17:37:35–17:43:40Z, 74 samples) **contaminated by this session's own survey-agent scans** (two MemAvailable dips
+     to 27.5 / 34.8 GiB with swap-out; QEMU unchanged; `evidence/host/baseline-1.attribution.json`); clean baseline-2
+     (17:46:02–17:51:32Z, 67 samples: paging 0, PSI 0, MemAvailable 46.5–47.0 GiB); **THRESHOLDS-v2 frozen**
+     (`preparation/host/THRESHOLDS-v2.json` `bd04a374…`; tightening only: per trigger the stricter of the two
+     baselines; paging 256 p/s, majfault 200/s, mem PSI 5/2, io PSI 10, cpu PSI 25, disk await 40.16 ms). GPU
+     ownership **verified separate** (`evidence/host/gpu-ownership-1.json`).
+  3. Surveys (agents; pointer maps only, to be re-derived): `evidence/survey/SD03_SD04_MECHANICS_SURVEY.md`,
+     `evidence/survey/SD04_REPLAY_RECORDS_SURVEY.md`. **Substantive discrepancy found:** SD04 legacy replay records
+     DO retain slice `path`/`end` (`security-discovery04/results/replay/C19|C21|C23/*.json.gz`), contrary to SD05's
+     "not retained"; the survey reproduced 204/204 sealed continuous values; the A04D continuous rule ignores the
+     boundary gap g (phantom DD for carried profitable lots, e.g. DE+XBI). Independent reconstruction pending (risk/).
+  4. **C1 merge** (isolated sparse worktree, now removed): merge commit `1f0680368ffdf2375a34bd245b8a9eee122efb14`
+     (tree `88f48b1a` = the reviewed trial merge; no conflict; nothing under src/ or config/ changes; `package.json`
+     changed on both sides and equals the reviewed merge blob).
+  5. **RF1** (SD05-G2): frozen reproducer `tools/campaign/acceptance/rf1_regression.py` `dae714e5…`: affected tool
+     `73927f42…` **FAIL 6/15**, fixed **PASS 15/15**; `tests/test_rf1.py` `283ef6ce…` (6 FAIL affected / 10 OK fixed);
+     campaign unit tests 200 OK, storage 40 OK; **full acceptance matrix 32/32 PASS, 215 checks, no unit left**
+     (`evidence/rf1/acceptance/acceptance-matrix.json`, 17:56:23–18:00:59Z, repoHead 1f068036, tool `057762ca…`).
+     Commit **`8c86fdfc69a162f7f3882faee6c3d34aab2b06e2`** (tool digest
+     `057762ca76071f6a0aef54773a78e2afbd0a1541de89c01291d6909b41408c75`).
+  6. **Study branch fast-forwarded** in the main checkout: `bdd1b6f8 → 1f068036 → 8c86fdfc` (not pushed yet).
+     GPU policy test 11/11 pass (merge gate; `evidence/integration/policy-test.output.txt`).
+     **Integration verifier** `tools/multi-security-d1-pool/a05a/verify_integration.py` (self-test PASS; fixtures
+     extended after run-1/run-2 verifier defects: node path, merged-both-sides files, slices counted as units,
+     seal record compared per file — kept as `…post-integration.run1-verifier-defects.json`/`run2-verifier-defect.json`):
+     **post-integration PASS 13/13** on `1f068036` (tool `73927f42`), **post-fixes PASS 13/13** on `8c86fdfc` (tool
+     `057762ca`); seals per-file identical to the baseline; `verify-acceptance.sh` VERIFIED (record `76ff80fd…`
+     ACCEPTED). Approved differences: `preparation/verify/approved-differences.json`.
+     Historical SD05 verifier run informationally on the new tree: 34 PASS / 5 FAIL, every difference attributed to
+     C1/SD05-G2 (`evidence/historical/verify_gate_sd05.post-integration.attribution.json`; not the gate, §2.3).
+     Worktree `a05a-c1` and scratch `a05a-prep-scratch` removed (`git worktree list`: main + Strategy Lab releases).
+  7. Risk reconstruction tool `tools/multi-security-d1-pool/a05a/risk_reconstruct.py`: self-test PASS
+     (`evidence/risk/risk-reconstruct.selftest.json`); the real reconstruction not yet run.
+- **Running (ours):** nothing.
+- **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
+  observed by host PID/cgroup counters only.
+- **Next:** A05A preparation STANDARD_ADOPTION (6.0.0 / policy 2.2.0) + preflight → risk reconstruction (niced,
+  bounded) → runner (synthetic backend, E2E faults, D1 resource holds) → protocol → pilot design and costing → C2
+  (watchdog upgrade to the final release) → zero-budget preparation campaign to Gate A05A-PREP → handoff ZIP.
+
+## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared (history)
 
 - **Updated:** 2026-12-18T16:49:15Z (clock, UTC). **Stage:** A05A stage 0 (Gate SD05 check) **complete → blocked**.
   Brief `assignment05a/brief/BRIEF.md` sha256 `c5134c799364c5aef0c7a4e19a1bc2b5452806aa819babff2d4db3a6077dc227`

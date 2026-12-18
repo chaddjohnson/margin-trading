@@ -1,0 +1,44 @@
+{
+ "schema": "msd1-a05a-approved-differences/1",
+ "authority": "assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md: C1 (main into the study branch), SD05-G2 (RF1 scoped fix), C2 (D1 watchdog release), G3a (preparation)",
+ "baseline": {"preIntegrationHead": "bdd1b6f8ca3238bd02959fd14e40b7ae167f5fb3", "mainTip": "5e13b61009f627b3417628791ed0ffca544b490e"},
+ "rule": "Every path changed since the pre-integration head is either an incoming main path (byte-identical to main unless listed in scopedFixes) or matches one of paths. Research paths outside researchPaths never change.",
+ "scopedFixes": [
+  "tools/campaign/campaignops/manifest.py",
+  "tools/campaign/campaignops/supervisor.py",
+  "tools/campaign/acceptance/run_acceptance.py",
+  "tools/campaign/tests/test_ops01b.py",
+  "tools/campaign/README.md",
+  "docs/research/ROADMAP.md"
+ ],
+ "scopedFixReasons": {
+  "tools/campaign/campaignops/manifest.py": "RF1: GPU-job-time reservations only by GPU stages; GPU stages reserve >= 1 s",
+  "tools/campaign/campaignops/supervisor.py": "RF1: the GPU-time guard binds only GPU stages; fail-closed re-check before reserving; D1 host-resource hold extension if added",
+  "tools/campaign/acceptance/run_acceptance.py": "RF1: s11 time-cap/unknown-counter fixtures declare resources.gpu; scenario s31 (the frozen reproducer)",
+  "tools/campaign/tests/test_ops01b.py": "RF1: setup_campaign declares resources.gpu when it reserves GPU-job seconds",
+  "tools/campaign/README.md": "RF1 and D1 resource-hold documentation",
+  "docs/research/ROADMAP.md": "the MSD1 row (preparation status)"
+ },
+ "paths": [
+  "research/multi-security-d1-pool/assignment05a/preparation/*",
+  "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md",
+  "research/multi-security-d1-pool/RESEARCH_RECOVERY.md",
+  "research/multi-security-d1-pool/ROADMAP.md",
+  "tools/multi-security-d1-pool/a05a/*",
+  "tools/campaign/acceptance/rf1_regression.py",
+  "tools/campaign/tests/test_rf1.py",
+  "tools/campaign/campaignops/hostguard.py",
+  "tools/campaign/tests/test_hostguard.py",
+  "tools/campaign/campaignops/manifest.py",
+  "tools/campaign/campaignops/supervisor.py",
+  "tools/campaign/campaignops/release.py",
+  "tools/campaign/README.md",
+  "docs/research/ROADMAP.md"
+ ],
+ "researchPaths": [
+  "research/multi-security-d1-pool/assignment05a/preparation/*",
+  "research/multi-security-d1-pool/assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md",
+  "research/multi-security-d1-pool/RESEARCH_RECOVERY.md",
+  "research/multi-security-d1-pool/ROADMAP.md"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "schema": "msd1-a05a-historical-verifier-attribution/1",
+ "at": "2026-12-18T18:03:52Z",
+ "note": "Brief \u00a72.3: the historical verifier's unmodified exit status on the new tree is NOT the integration gate and its expectations are not edited. This run is informational; the gate is verify_integration.py (post-integration and post-fixes: PASS).",
+ "preIntegration": {
+  "pass": 36,
+  "fail": 0
+ },
+ "postIntegration": {
+  "pass": 31,
+  "fail": 5,
+  "exit": 1
+ },
+ "changed": {
+  "branch campaign policy version line": {
+   "pre": "PASS",
+   "post": "FAIL",
+   "attribution": "expected: policy 2.2.0 adopted by C1 (C04)"
+  },
+  "tools/campaign on HEAD = 11bfd5f3": {
+   "pre": "PASS",
+   "post": "FAIL",
+   "attribution": "expected: C1 brought main's tools/campaign (policy 2.2.0 storage lifecycle) and SD05-G2 added RF1; both approved (approved-differences.json); verified by verify_integration C02/C05"
+  },
+  "branch tools/campaign digest (SD05 pin)": {
+   "pre": "PASS",
+   "post": "FAIL",
+   "attribution": "expected: tool 057762ca\u2026 = main 73927f42\u2026 + RF1 (C05); the deployed watchdog snapshot still ad6d5ffc\u2026 (PASS in this run) until C2"
+  },
+  "branch standard sha256 (5.0.0 pin)": {
+   "pre": "PASS",
+   "post": "FAIL",
+   "attribution": "expected: C1 adopts standard 6.0.0 (ff6b9022\u2026); the 5.0.0 entry is byte-identical in the registry (verify_integration C03); SD05 keeps its 5.0.0 pin in its own adoption record (C07)"
+  },
+  "branch registry current": {
+   "pre": "PASS",
+   "post": "FAIL",
+   "attribution": "expected: registry current 6.0.0 after C1 (C03)"
+  }
+ },
+ "unexplained": [],
+ "verdict": "all differences attributed to approved C1/SD05-G2 changes",
+ "rawLineCounts": {
+  "preIntegration": {
+   "PASS": 39,
+   "FAIL": 0
+  },
+  "postIntegration": {
+   "PASS": 34,
+   "FAIL": 5
+  },
+  "note": "preIntegration/postIntegration above count distinct check names (some names repeat); these are raw lines"
+ }
+}
