@@ -67,7 +67,7 @@ Expected: exit 5, "not implemented", nothing written. The same with `--backend s
 | RF1 regression (final tool) | `tool/rf1/rf1-matrix.json` | PASS |
 | Host guard scenario (agent runs) | `tool/s32-agent/` | run 2 16/16 (run 1 15/16: its own final unit check raced) |
 | Runner E2E fault matrix (synthetic backend) | `runner/e2e/e2e-matrix.json` | PASS |
-| Integration verifier (final tree) | `integration/verify-integration.final.json` | 13/13 PASS |
+| Integration verifier (final tree) | `integration/verify-integration.final.json.gz` (uncompressed hash in `integration/uncompressed.sha256`) | 13/13 PASS |
 | Watchdog upgrade C2 | `c2/c2-*.json` | every step ok |
 | Preparation campaign verification | `../verify/prep-verify.json` | PASS |
 

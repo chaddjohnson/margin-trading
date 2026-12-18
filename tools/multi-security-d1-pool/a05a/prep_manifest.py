@@ -90,7 +90,9 @@ def main():
             stage('package', 'multi-security-d1-pool-a05a-preparation-handoff.zip from the pushed commit; verified on '
                              'fresh extraction; offline reproduction of the plan and self-tests',
                   [f'{BUNDLE}/prep-package.json'], disk=0.3),
-            {'id': 'storage', 'kind': 'storage-maintenance', 'resources': {'diskPeakGiB': 0.1}},
+            {'id': 'storage', 'kind': 'storage-maintenance',
+             'resources': {'memoryHigh': '1G', 'memoryMax': '2G', 'diskPeakGiB': 0.1},
+             'timeouts': {'stallSeconds': 900, 'maxSeconds': 3600}},
             {'id': 'gate', 'kind': 'gate', 'gate': 'Gate A05A-PREP',
              'description': 'owner review of the A05A preparation; the pilot (G3b) and the full A05A are NOT '
                            'authorized and have no stage, schedule or reservation',

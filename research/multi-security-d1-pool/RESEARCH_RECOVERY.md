@@ -2,7 +2,7 @@
 
 ## Top screen (A05A preparation) — INCOMPLETE; nothing of ours running except where listed below
 
-- **Updated:** 2026-12-18T19:07:31Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+- **Updated:** 2026-12-18T19:08:57Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
   marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
   membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
@@ -101,10 +101,16 @@
       watchdog 6726b14b (run 1 failed C12 only by counting its own transient scope; kept; both gzipped,
       uncompressed hashes in `uncompressed.sha256`). REPORT §2/§7/§9/§10 and SUMMARY filled; prep_stage temp dirs →
       `~/.cache/a05a-prep-tmp` (TMPDIR for children); PINS no longer covers the manifest (circular pin removed).
-- **Running (ours):** none.
-- **Next:** commit docs/evidence → `prep_stage.py pins --tool-digest 6726b14b…` → `prep_manifest.py --out
-  preparation/campaign/msd1-a05a-prep.manifest.json` → commit → `campaign.py preflight` → `init` → `start` (zero budget,
-  host guard, ends at Gate A05A-PREP) → attach ZIP → `handoff mark-delivered` → DELIVERY.md → delivery commit/push.
+  18. Dry runs (outside any campaign, outputs removed): verify stage 25/25 PASS; checksums 2,835 files; package
+      logic on a scratch bundle (5.9 MB, 2,885 entries, fresh-extraction verified, offline reproduction identical).
+      `PINS.json` (44 files, tool digest 6726b14b…), manifest
+      `preparation/campaign/msd1-a05a-prep.manifest.json` sha256 **b28a01cf…** (caps requestedEvaluations 0 /
+      gpuJobSeconds 0; host guard THRESHOLDS-v2; storage roots preparation + bundle, keep-only; stages verify →
+      checksums → commit → push → package → storage → **Gate A05A-PREP**; no pilot or full stage); preflight 0 errors,
+      0 warnings.
+- **Campaign (ours):** `msd1-a05a-prep` (units prefix `mtca5p`), state root `~/.local/state/margin-trading/campaigns/
+  msd1-a05a-prep/`. Status: `python3 tools/campaign/campaign.py status msd1-a05a-prep`. Never relaunch; never start a
+  later stage; after the gate attach the ZIP, `handoff mark-delivered`, DELIVERY.md, delivery commit/push.
 - **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
   observed by host PID/cgroup counters only.
 - **Next:** E2E runner matrix (`e2e_runner.py --evidence preparation/evidence/runner/e2e`) → C2 (precheck, compat,
