@@ -1,8 +1,8 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): **A05A PREPARATION IN PROGRESS** (owner authorization 2026-12-18; Gate SD05 resolved; terminal **Gate A05A-PREP**; 0 evaluations / 0 GPU-job s). Earlier: A05A draft blocked at Gate SD05 (2026-12-18); SD05 COMPLETE (2026-12-17); SD04 AM4 COMPLETE (2026-12-14)
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): **A05A PREPARATION COMPLETE — stopped at Gate A05A-PREP** (owner authorization 2026-12-18; Gate SD05 resolved; 0 evaluations / 0 GPU-job s; handoff ZIP `5ea4e9a4…` attached). Earlier: A05A draft blocked at Gate SD05 (2026-12-18); SD05 COMPLETE (2026-12-17); SD04 AM4 COMPLETE (2026-12-14)
 
-## Top screen (A05A preparation) — INCOMPLETE; nothing of ours running except where listed below
+## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running
 
-- **Updated:** 2026-12-18T19:08:57Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
+- **Updated:** 2026-12-18T19:11:36Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
   marker). Decisions in `assignment05a/preparation/DECISIONS.json`: SD05-G1 accepted (the frozen 60, conditional
   membership); G2 RF1 fix approved; G3a preparation authorized; **G3b deferred (no pilot; allowance 0 / 0)**; G4 strict
@@ -101,22 +101,36 @@
       watchdog 6726b14b (run 1 failed C12 only by counting its own transient scope; kept; both gzipped,
       uncompressed hashes in `uncompressed.sha256`). REPORT §2/§7/§9/§10 and SUMMARY filled; prep_stage temp dirs →
       `~/.cache/a05a-prep-tmp` (TMPDIR for children); PINS no longer covers the manifest (circular pin removed).
-  18. Dry runs (outside any campaign, outputs removed): verify stage 25/25 PASS; checksums 2,835 files; package
+  18. Dry runs (outside any campaign, outputs removed): verify stage 23/23 PASS (the ledger check needs a campaign); checksums 2,835 files; package
       logic on a scratch bundle (5.9 MB, 2,885 entries, fresh-extraction verified, offline reproduction identical).
       `PINS.json` (44 files, tool digest 6726b14b…), manifest
       `preparation/campaign/msd1-a05a-prep.manifest.json` sha256 **b28a01cf…** (caps requestedEvaluations 0 /
       gpuJobSeconds 0; host guard THRESHOLDS-v2; storage roots preparation + bundle, keep-only; stages verify →
       checksums → commit → push → package → storage → **Gate A05A-PREP**; no pilot or full stage); preflight 0 errors,
       0 warnings.
-- **Campaign (ours):** `msd1-a05a-prep` (units prefix `mtca5p`), state root `~/.local/state/margin-trading/campaigns/
-  msd1-a05a-prep/`. Status: `python3 tools/campaign/campaign.py status msd1-a05a-prep`. Never relaunch; never start a
-  later stage; after the gate attach the ZIP, `handoff mark-delivered`, DELIVERY.md, delivery commit/push.
+  19. **Campaign `msd1-a05a-prep` COMPLETE at Gate A05A-PREP** (2026-12-18T19:09:06Z → 19:10:23Z; tool 6726b14b;
+      stored manifest c6f30d34…): verify 24/24 PASS, checksums, commit **`9e098b6e`**, push (verified, remote =
+      9e098b6e), package, storage (clean, 0 actions), gate (12 deliverables); every stage 1 attempt, 0 retries; ledger
+      0 / 0 spent and reserved; host guard ok throughout (MemAvailable ≈ 46.8 GiB). No unit running (only the empty
+      `mtca5p` slices).
+  20. **Handoff:** `assignment05a/bundle/multi-security-d1-pool-a05a-preparation-handoff.zip`, **5,831,355 B, sha256
+      `5ea4e9a4b5c39d8d5c9c3aba75f260c22a1c03d64fed8ce2746f5f7377abfd03`**, 2,885 files + IDENTITY (2,887 entries),
+      fresh-extraction verified, offline reproduction identical; **attached in the conversation** (SendUserFile
+      `93b58809-…`), SHA-256 re-confirmed after attachment; `handoff mark-delivered` at 19:10:56Z; record
+      `bundle/DELIVERY-preparation.md` + `bundle/prep-campaign-record/` (57 files, INDEX.tsv). The blocked handoff
+      `d11e2f7d…` and its DELIVERY.md unchanged.
+- **Deliverables:** `assignment05a/preparation/` SUMMARY, REPORT, VERIFY, NEXT, PINS.json (44 pins), CHECKSUMS.sha256,
+  verify/prep-verify.json, plan/, pilot/, risk/, host/, evidence/; `../PROTOCOL.md` 1.0.0, `../AMENDMENTS.md`,
+  `../STANDARD_ADOPTION.json`.
+- **Do not rerun:** the campaign (complete; `start`/`resume` refused past the gate), C2 (installed and observed), the
+  acceptance/E2E/integration runs (sealed evidence). Never launch, schedule or reserve the pilot or A05A.
+- **Next (owner):** decisions in `assignment05a/preparation/NEXT.md` §2 — P-E1 (official search core), G3b (pilot
+  767,529 requested AND 3,410 GPU-job s), D-R1, ALT6. A full A05A needs another separate approval after the pilot
+  review.
+- **Delivery commit:** this checkpoint, DELIVERY-preparation.md, the ZIP and the campaign record, pushed after the
+  gate (verified by `ls-remote`; see the end of this file's top screen once pushed).
 - **Other workload (never touched):** one QEMU process (cgroup `app.slice/app-com.anthropic.Claude-646008.scope`),
   observed by host PID/cgroup counters only.
-- **Next:** E2E runner matrix (`e2e_runner.py --evidence preparation/evidence/runner/e2e`) → C2 (precheck, compat,
-  rehearse, install from the committed tool, verify, observe ≥ 3 passes; retain ad6d5ffc) → final integration verifier
-  → docs (SUMMARY/REPORT/VERIFY/NEXT, PINS.json) → zero-budget campaign `msd1-a05a-prep` (verify, checksums, commit,
-  push, package, storage, Gate A05A-PREP) → attach ZIP → mark-delivered → delivery commit/push.
 
 ## Top screen (A05A stage 0) — BLOCKED at Gate SD05; nothing running; nothing prepared (history)
 
