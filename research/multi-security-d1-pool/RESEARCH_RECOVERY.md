@@ -18,14 +18,21 @@
 - **Not done (needs G3):** RF1 work, the A05A protocol, the runner, SD04 path reconstruction, host baseline, Multica
   observation, pilot design and costing. Multica VM never inspected or touched. Spend 0 requested / 0 GPU-job s; no
   campaign, no unit, no market data.
-- **Handoff:** `assignment05a/bundle/multi-security-d1-pool-a05a-blocked-handoff.zip` — status recorded in § A05A
-  delivery below.
+- **Handoff:** `assignment05a/bundle/multi-security-d1-pool-a05a-blocked-handoff.zip` `d11e2f7d…` **attached in the
+  conversation** (§ A05A delivery below). **Task state: COMPLETE (blocked handoff delivered); A05A INCOMPLETE pending Gate SD05.**
 - **Next authorized step: none.** Owner decisions SD05-G1 to G4 (`assignment05a/NEXT.md` §1). Never queue A05A; never
   relaunch `msd1-sd05` or the SD04 controller.
 
 ### A05A delivery
 
-- (pending: built and attached after the source commit)
+- Source commit `3ec731c37b27aae0701d0132436bd73f3ae5747d` pushed (ls-remote equal).
+- ZIP `assignment05a/bundle/multi-security-d1-pool-a05a-blocked-handoff.zip`: 250,086 B, sha256
+  `d11e2f7d989fa60496b77bb6dcf148922b6114c1b1182c19c54b318d29cddd3a`; `verify_zip` True (21 files, fresh extraction);
+  **attached in the conversation** (SendUserFile, file id `e10da492-307b-4488-bc6b-ccb2f416a3d5`; SHA-256 recomputed
+  after attachment equal, 2026-12-18T16:52:30Z). Detached record `assignment05a/bundle/DELIVERY.md`. No campaign, so
+  no `handoff mark-delivered`.
+- Delivery commit (ZIP, DELIVERY.md, this checkpoint): pushed and verified by ls-remote; its hash is reported in the
+  conversation (a commit cannot quote its own hash).
 
 ## Top screen (SD05) — COMPLETE at Gate SD05; nothing running; A05A not begun
 
