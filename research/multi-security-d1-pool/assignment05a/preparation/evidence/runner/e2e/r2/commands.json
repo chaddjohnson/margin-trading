@@ -1,0 +1,165 @@
+[
+ {
+  "t": "2026-12-18T19:00:20.987Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-r2",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-r2.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root (snapshot 6726b14b0120aa4c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:23.112Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/a05a-r2-stop.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r2-stop under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\n  manifest sha256 78441e9b2945c868ad047b3b250d150349066b11a067185ebffb42a4e0a59b60\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-r2-stop  then  mt-campaign start a05a-r2-stop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:23.241Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r2-stop"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.17 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\npreflight: 0 error(s), 0 warning(s)\na05a-r2-stop: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r2-stop\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:26.872Z",
+  "argv": [
+   "campaign.py",
+   "stop",
+   "a05a-r2-stop"
+  ],
+  "exit": 0,
+  "stdout": "a05a-r2-stop: stop requested (the running attempt, if any, is interrupted and charged); supervisor already-running\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:28.976Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "a05a-r2-stop",
+   "--note",
+   "e2e: resume after the owner stop"
+  ],
+  "exit": 0,
+  "stdout": "a05a-r2-stop: resumed from stopped; supervisor already-running; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:40.616Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/a05a-r2-unitkill.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r2-unitkill under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\n  manifest sha256 886cb4f0610d95055786e75ac089ac15264a861f169dbcdeec62628f8b55119e\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-r2-unitkill  then  mt-campaign start a05a-r2-unitkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:40.743Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r2-unitkill"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.17 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\npreflight: 0 error(s), 0 warning(s)\na05a-r2-unitkill: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r2-unitkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:58.910Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/a05a-r2-workerkill.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r2-workerkill under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\n  manifest sha256 fc96a5f1d618ddfbcdbc068da22f31ee5aa1c7a66dca46c80a03aeabc76a6d23\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-r2-workerkill  then  mt-campaign start a05a-r2-workerkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:59.039Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r2-workerkill"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.16 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\npreflight: 0 error(s), 0 warning(s)\na05a-r2-workerkill: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r2-workerkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:01:10.202Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/a05a-r2-crashsettle.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r2-crashsettle under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\n  manifest sha256 79180ec889669648d4c5f0eb88473d14640043623561cdc1046ad3b9b327bf99\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-r2-crashsettle  then  mt-campaign start a05a-r2-crashsettle\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:01:10.331Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r2-crashsettle"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.16 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\npreflight: 0 error(s), 0 warning(s)\na05a-r2-crashsettle: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r2-crashsettle\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:01:21.493Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/a05a-r2-supkill.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r2-supkill under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\n  manifest sha256 7318c82739968c718d9db314e340e0e6b21ce06bd9699f0d3c11b8bbdb922d6d\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-r2-supkill  then  mt-campaign start a05a-r2-supkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:01:21.621Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r2-supkill"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root/.tools/6726b14b0120aa4c\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   430.16 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r2/root\npreflight: 0 error(s), 0 warning(s)\na05a-r2-supkill: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r2-supkill\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:01:34.286Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-r2",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-r2.timer\n",
+  "stderr": ""
+ }
+]

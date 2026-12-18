@@ -1,0 +1,243 @@
+{
+ "schema": "msd1-a05a-runner-e2e/1",
+ "runId": "20261218T185958Z",
+ "startedAt": "2026-12-18T18:59:58.755Z",
+ "endedAt": "2026-12-18T19:02:27.204Z",
+ "repoHead": "b11e387053de83ec441d7ee64bba55a03553808c",
+ "toolDigest": "6726b14b0120aa4cd58b01ee2472de8769d02d209df2f25fdf3f9171b30405fb",
+ "runnerSha256": "206afc8cfbfffe86bde01084dafaeac782ca974cc8b6770d29fa036878015633",
+ "selectionSha256": "db34742fa9a0c0cfa882a6ae722f1941d5d38ea7cd1be7610df58146d8ad61b7",
+ "scriptSha256": "f8396e9c19171adca84886d62de7145915aadab8f0cf04be9b24b17c85558fb6",
+ "summary": {
+  "result": "PASS",
+  "groups": 4,
+  "checks": 26,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "groups": [
+  {
+   "id": "r1",
+   "title": "A05A runner: happy path, downstream chain, gate",
+   "briefItem": "G7 r1",
+   "result": "PASS",
+   "startedAt": "2026-12-18T18:59:58Z",
+   "endedAt": "2026-12-18T19:00:20.986Z",
+   "durationSeconds": 22.2,
+   "campaigns": [
+    "a05a-r1"
+   ],
+   "checks": [
+    {
+     "check": "r1: the campaign completes through analysis, report, ZIP, storage maintenance and the gate",
+     "ok": true,
+     "detail": "state complete (stopped at Gate A05A-FIXTURE for owner review (terminal success; nothing further is started))"
+    },
+    {
+     "check": "r1: both cutoffs sealed in causal order (C19 then C21), the final checkpoint verifies",
+     "ok": true,
+     "detail": "seals {'C19': '4ff4847f571d48a6a9ec4771f36767c834c57b11cb88a19830b5a6b8d6044924', 'C21': 'cbf4fbf43302dce93bbec46d4cb2c1acf46d27d783e778883a14a8ffbf982e71'}; verify 0 {'done': 16, 'problems': []}"
+    },
+    {
+     "check": "r1: spend reconciles exactly: spent = \u03a3 reported usage = the planned total; nothing reserved",
+     "ok": true,
+     "detail": "spent {'requestedEvaluations': 638} planned 638 reserved {}"
+    },
+    {
+     "check": "r1: one completion per job (no duplicate), one attempt",
+     "ok": true,
+     "detail": "completions 16 of 16"
+    },
+    {
+     "check": "r1: sealed selection records are read-only (0444)",
+     "ok": true,
+     "detail": "0o444"
+    },
+    {
+     "check": "r1: the storage-maintenance stage completed before the gate",
+     "ok": true,
+     "detail": "storage {}"
+    },
+    {
+     "check": "r1: the handoff ZIP is recorded ready (not yet attached)",
+     "ok": true,
+     "detail": "['supervisor.log.txt', 'stages', 'budget.jsonl', 'status.json', 'terminal.json', 'notifications.jsonl', 'handoff-pending.json', 'events.jsonl', 'supervisor.lock', 'storage', 'manifest.json', 'identity.json', 'heartbeat.json', 'outbox.lock', 'outbox', 'budget.witness.json', 'budget.lock', 'state.lock']"
+    },
+    {
+     "check": "r1: refusal past the gate: resume and start are refused; no unit runs (the completed supervisor exits on its own within 30 s)",
+     "ok": true,
+     "detail": "(2, 'mt-campaign: a05a-r1 is complete at its gate: a later assignment is a new campaign, never a resume', 2, 'mt-campaign: a05a-r1 is complete: `start` is only for a new campaign (use `resume` or `status`)', [])"
+    },
+    {
+     "check": "r1: the runner refuses outside a supervised campaign (exit 5), nothing changes",
+     "ok": true,
+     "detail": "[2026-12-18T19:00:20Z] REFUSED (exit 5): no campaign context (MT_TOOL, MT_CAMPAIGN_ID, MT_STAGE): the runner only runs as a supervised campaign stage\n"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "r1": {
+     "seals": {
+      "C19": "4ff4847f571d48a6a9ec4771f36767c834c57b11cb88a19830b5a6b8d6044924",
+      "C21": "cbf4fbf43302dce93bbec46d4cb2c1acf46d27d783e778883a14a8ffbf982e71"
+     },
+     "spent": {
+      "requestedEvaluations": 638
+     },
+     "jobs": 16
+    }
+   }
+  },
+  {
+   "id": "r2",
+   "title": "A05A runner: interruptions resume to the reference",
+   "briefItem": "G7 r2",
+   "result": "PASS",
+   "startedAt": "2026-12-18T19:00:20Z",
+   "endedAt": "2026-12-18T19:01:34.406Z",
+   "durationSeconds": 73.4,
+   "campaigns": [
+    "a05a-r2-stop",
+    "a05a-r2-unitkill",
+    "a05a-r2-workerkill",
+    "a05a-r2-crashsettle",
+    "a05a-r2-supkill"
+   ],
+   "checks": [
+    {
+     "check": "r2 owner stop: stopped at a safe point (owner-stop), resumed, identical sealed selections, one completion per job, spent \u2265 planned (an interrupted job is charged)",
+     "ok": true,
+     "detail": "state complete; classes ['owner-stop', 'success']; seals {'C19': '4ff4847f571d48a6a9ec4771f36767c834c57b11cb88a19830b5a6b8d6044924', 'C21': 'cbf4fbf43302dce93bbec46d4cb2c1acf46d27d783e778883a14a8ffbf982e71'}; verify 0 {'done': 16, 'problems': []}; spent {'requestedEvaluations': 690}"
+    },
+    {
+     "check": "r2 stage unit SIGKILL: worker-lost, retried from the checkpoint, identical sealed selections, no duplicate completion, ledger closed",
+     "ok": true,
+     "detail": "state complete; classes ['worker-lost', 'success']; verify 0 {'done': 16, 'problems': []}; spent {'requestedEvaluations': 690} reserved {}"
+    },
+    {
+     "check": "r2 backend worker loss in a05a-C19-SD05-02-unseeded: settled as charged, the runner ends as worker-lost, the retry resumes; identical sealed selections; the lost try is charged (spent = planned + that job's bound)",
+     "ok": true,
+     "detail": "classes ['worker-lost', 'success']; spent {'requestedEvaluations': 690} planned 638; verify 0 {'done': 16, 'problems': []}"
+    },
+    {
+     "check": "r2 SIGKILL between the result and the settlement (a05a-C19-SD05-01-confirm, a confirmation job): the open reservation is reconciled (charged), the rerun reproduces the result byte for byte, identical sealed selections",
+     "ok": true,
+     "detail": "classes ['worker-lost', 'success']; spent {'requestedEvaluations': 641}; verify 0 {'done': 16, 'problems': []}"
+    },
+    {
+     "check": "r2 supervisor SIGKILL: the watchdog restarts the supervisor, the stage continues and completes; identical sealed selections; spent = planned",
+     "ok": true,
+     "detail": "state complete; classes ['success']; spent {'requestedEvaluations': 638}; verify 0 {'done': 16, 'problems': []}"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "r3",
+   "title": "A05A runner: fail-closed integrity and accounting",
+   "briefItem": "G7 r3",
+   "result": "PASS",
+   "startedAt": "2026-12-18T19:01:34Z",
+   "endedAt": "2026-12-18T19:02:13.200Z",
+   "durationSeconds": 38.8,
+   "campaigns": [
+    "a05a-r3-corrupt",
+    "a05a-r3-overrun",
+    "a05a-r3-malformed",
+    "a05a-r3-missing",
+    "a05a-r3-nondet",
+    "a05a-r3-escalate",
+    "a05a-r3-exhaust"
+   ],
+   "checks": [
+    {
+     "check": "r3 corrupt checkpoint: never resumed (the verifier or the runner fails closed), the campaign fails for the owner, no further job completes",
+     "ok": true,
+     "detail": "state failed (integrity: checkpoint verification failed before attempt 2: verifier exit 5: [2026-12-18T19:01:43Z] REFUSED (exit 5): corrupt runner checkpoint (self hash mismatch): never resumed; fail closed); classes ['owner-stop']; completions 3 \u2192 3"
+    },
+    {
+     "check": "r3 overrun: fail closed without retry (blocked: budget incident); the job is charged; nothing stays reserved; no later job ran",
+     "ok": true,
+     "detail": "state blocked; classes ['budget']; incidents ['overrun']; spent {'requestedEvaluations': 109}; completions 1"
+    },
+    {
+     "check": "r3 malformed usage: fail closed without retry (exit 4 \u2192 integrity); the job is charged; nothing stays reserved; no later job ran",
+     "ok": true,
+     "detail": "state failed; classes ['integrity']; incidents []; spent {'requestedEvaluations': 104}; completions 1"
+    },
+    {
+     "check": "r3 missing usage: fail closed without retry (exit 4 \u2192 integrity); the job is charged; nothing stays reserved; no later job ran",
+     "ok": true,
+     "detail": "state failed; classes ['integrity']; incidents []; spent {'requestedEvaluations': 104}; completions 1"
+    },
+    {
+     "check": "r3 nondeterministic rerun: the second try does not reproduce the stored result \u2192 exit 5, failed closed",
+     "ok": true,
+     "detail": "state failed; classes ['worker-lost', 'integrity']"
+    },
+    {
+     "check": "r3 identical worker loss without progress: early escalation after 2 attempts (no blind retry), failed; every try charged; nothing reserved",
+     "ok": true,
+     "detail": "state failed (worker-lost: worker-lost: 2 identical failures without progress between them \u2014 no predefined safe action resolves it (early escalation)); classes ['worker-lost', 'worker-lost']; spent {'requestedEvaluations': 104}"
+    },
+    {
+     "check": "r3 retry exhaustion: worker loss with progress between \u2192 1 + 3 retries, then failed (policy exhausted); each attempt resumed from the checkpoint (4 jobs complete, none twice); every lost try charged; nothing reserved",
+     "ok": true,
+     "detail": "state failed (worker-lost: worker-lost: retry policy exhausted (3 of 3 retries used; killed by SIGKILL (not requested by the supervisor))); classes ['worker-lost', 'worker-lost', 'worker-lost', 'worker-lost']; completions 4; spent {'requestedEvaluations': 416}"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  },
+  {
+   "id": "r4",
+   "title": "A05A runner: refusals before spend",
+   "briefItem": "G7 r4",
+   "result": "PASS",
+   "startedAt": "2026-12-18T19:02:13Z",
+   "endedAt": "2026-12-18T19:02:27.197Z",
+   "durationSeconds": 14.0,
+   "campaigns": [
+    "a05a-r4-cap",
+    "a05a-r4-noappr",
+    "a05a-r4-official",
+    "a05a-r4-campaign",
+    "a05a-r4-disk"
+   ],
+   "checks": [
+    {
+     "check": "r4 budget cap: the reservation that would cross the cap is refused \u2192 exit 3 \u2192 blocked for the owner; spent \u2264 cap; nothing reserved",
+     "ok": true,
+     "detail": "state blocked; classes ['protocol-stop']; spent {'requestedEvaluations': 318} cap 319"
+    },
+    {
+     "check": "r4 no approval: refused before any reservation (exit 5 \u2192 integrity, failed); zero spend; no record written",
+     "ok": true,
+     "detail": "state failed; classes ['integrity']; spent {}"
+    },
+    {
+     "check": "r4 official backend pending: refused before any reservation (exit 5 \u2192 integrity, failed); zero spend; no record written",
+     "ok": true,
+     "detail": "state failed; classes ['integrity']; spent {}"
+    },
+    {
+     "check": "r4 campaign phase without pilot review: refused before any reservation (exit 5 \u2192 integrity, failed); zero spend; no record written",
+     "ok": true,
+     "detail": "state failed; classes ['integrity']; spent {}"
+    },
+    {
+     "check": "r4 disk admission: a stage whose declared disk peak cannot fit above the reserve is refused before launch (the start preflight refuses with a disk ERROR); the runner never started, no attempt, no unit",
+     "ok": true,
+     "detail": "start exit 2; ['  ERROR  a05a: disk peak                        1000000 GiB declared']; state created; attempts 0"
+    }
+   ],
+   "notes": [],
+   "metrics": {}
+  }
+ ],
+ "exclusions": [
+  "Synthetic backend and fixture plan on temporary roots; disposable ledgers (fixture counters, never real spend); no market data, no strategy code, no GPU work.",
+  "Real-data gates (G1-G6, G8 on real doors) are pending a funded pilot."
+ ]
+}

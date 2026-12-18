@@ -223,16 +223,32 @@ def _passes_after(root, n, timeout):
     return [t for t in _passes(root, n + 1, timeout) if t != start][:n]
 
 
+def unit_env(texts):
+    """The environment install-watchdog sees: the installed unit's own PATH (install-watchdog writes the caller's
+    PATH into the unit, so the caller's shell PATH would be an unplanned unit difference)."""
+    path = next(ln.split('=', 2)[2] for ln in texts[f'{UNIT}.service'].splitlines() if ln.startswith('Environment=PATH='))
+    env = {k: v for k, v in os.environ.items() if not k.startswith('MT_')}
+    env['PATH'] = path
+    return env
+
+
 def install(a):
     before = unit_files()
-    cp = run([PY, '-I', '-B', os.path.join(os.path.abspath(a.new_tool), 'campaign.py'), 'install-watchdog'])
+    old16 = next(ln for ln in before[f'{UNIT}.service'].splitlines() if ln.startswith('ExecStart=')).split(
+        '/.tools/')[1][:16]
+    new16 = a.digest[:16]
+    cp = run([PY, '-I', '-B', os.path.join(os.path.abspath(a.new_tool), 'campaign.py'), 'install-watchdog'],
+             env=unit_env(before))
     after = unit_files()
+    expected = {k: v.replace(f'/.tools/{old16}/', f'/.tools/{new16}/') for k, v in before.items()}
     diff = {k: [ln for ln in difflib.unified_diff(before[k].splitlines(), after[k].splitlines(), lineterm='', n=0)
                 if ln[:1] in '+-' and not ln.startswith(('+++', '---'))] for k in before}
     return {'t': now(), 'exit': cp.returncode, 'stdout': cp.stdout[-1500:], 'stderr': cp.stderr[-800:],
             'before': {k: hashlib.sha256(v.encode()).hexdigest() for k, v in before.items()},
             'after': {k: hashlib.sha256(v.encode()).hexdigest() for k, v in after.items()}, 'diff': diff,
-            'ok': cp.returncode == 0}
+            'oldSnapshot': old16, 'newSnapshot': new16,
+            'onlyTheSnapshotPathChanged': after == expected and old16 != new16,
+            'ok': cp.returncode == 0 and after == expected and old16 != new16}
 
 
 def verify(a):
@@ -277,9 +293,13 @@ def observe(a):
 
 def rollback(a):
     old = os.path.join(ROOT, '.tools', a.old)
-    cp = run([PY, '-I', '-B', os.path.join(old, 'campaign.py'), 'install-watchdog'])
+    before = unit_files()
+    cp = run([PY, '-I', '-B', os.path.join(old, 'campaign.py'), 'install-watchdog'], env=unit_env(before))
+    after = unit_files()
     return {'t': now(), 'exit': cp.returncode, 'stdout': cp.stdout[-1500:], 'stderr': cp.stderr[-800:],
-            'ok': cp.returncode == 0}
+            'after': {k: hashlib.sha256(v.encode()).hexdigest() for k, v in after.items()},
+            'execStart': next(ln for ln in after[f'{UNIT}.service'].splitlines() if ln.startswith('ExecStart=')),
+            'ok': cp.returncode == 0 and f'/.tools/{a.old}/' in after[f'{UNIT}.service']}
 
 
 def main():

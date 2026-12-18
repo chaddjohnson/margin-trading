@@ -1,0 +1,77 @@
+[
+ {
+  "t": "2026-12-18T18:59:58.755Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-r1",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-r1.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r1/root (snapshot 6726b14b0120aa4c)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:00.883Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r1/a05a-r1.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-r1 under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r1/root\n  manifest sha256 7badcbfafce066282b27593507d1f664a11d53a9d9b6d02980f7d049b9710e9f\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r1/root/.tools/6726b14b0120aa4c (6726b14b0120aa4c)\n  stages: a05a, analysis, report, zip, storage, gate\nnext: mt-campaign preflight a05a-r1  then  mt-campaign start a05a-r1\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:01.018Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r1"
+  ],
+  "exit": 0,
+  "stdout": "n: only the stall detector bounds it\n  OK     report: command executable             /usr/bin/bash\n  OK     report: memory                         MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   report: hard duration                  no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     zip: command executable                /usr/bin/python3.14\n  OK     zip: memory                            MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   zip: hard duration                     no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     storage: command executable            /usr/bin/python3\n  OK     storage: memory                        MemoryHigh 6G / MemoryMax 8G / heap None MiB\n  OK     storage: disk peak                     0.1 GiB declared\n  WARN   storage: hard duration                 no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate A05A-FIXTURE; 0 deliverable(s)\n  OK     storage policy                         1 rule(s) over 1 root(s); maintenance stage storage\n  OK     storage estimate                       PASS: peak 0.29 GiB; reserve kept on every filesystem\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-20261218T185958Z/r1/root\npreflight: 0 error(s), 4 warning(s)\na05a-r1: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-r1\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-18T19:00:19.691Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "a05a-r1",
+   "--note",
+   "past the gate"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: a05a-r1 is complete at its gate: a later assignment is a new campaign, never a resume\n"
+ },
+ {
+  "t": "2026-12-18T19:00:19.778Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-r1"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: a05a-r1 is complete: `start` is only for a new campaign (use `resume` or `status`)\n"
+ },
+ {
+  "t": "2026-12-18T19:00:20.894Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-r1",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-r1.timer\n",
+  "stderr": ""
+ }
+]
