@@ -70,6 +70,8 @@ def setup_campaign(test, caps=None, reserve=None, witness=False, budget_stage=Tr
             'timeouts': {'maxSeconds': 180}}
     if budget_stage:
         work['budget'] = {'reserve': reserve or {E: 80}}
+        if (reserve or {}).get('gpuJobSeconds'):  # RF1: only a GPU-declaring stage reserves GPU-job time
+            work['resources'] = {'gpu': {'vramMiB': 256}}
     m = M.normalize({'schema': SCHEMA, 'campaign': st.cid, 'workdir': st.dir,
                      'budget': {'caps': {E: 100} if caps is None else caps},
                      'stages': [work, {'id': 'gate', 'kind': 'gate', 'gate': 'Gate T'}]})

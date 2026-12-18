@@ -528,6 +528,14 @@ class Supervisor:
         rid = None
         guard, guard_kind = st['timeouts'].get('maxSeconds'), 'stage'
         if st.get('budget'):
+            # RF1: the GPU-job-time reservation is a runtime guard only for a stage that declares its GPU; a CPU-only
+            # stage's zero reservation never becomes a 1-second guard (the manifest refuses mislabeling and
+            # sub-second GPU reservations; this re-check fails closed before anything is reserved)
+            gs = st['budget']['reserve'].get('gpuJobSeconds')
+            is_gpu = bool(st['resources'].get('gpu'))
+            if gs is not None and ((is_gpu and gs < 1) or (not is_gpu and gs > 0)):
+                return self.fail_closed(sid, 'integrity', f'GPU-job-time reservation {gs!r} is invalid for a '
+                                                          f'{"GPU" if is_gpu else "CPU-only"} stage (RF1)')
             try:
                 rid, tot = self.budget.reserve(f'{sid}-a{n}', st['budget']['reserve'],
                                                owner={'stage': sid, 'attempt': n})
@@ -535,8 +543,7 @@ class Supervisor:
                 return self.block(sid, 'budget', f'admission refused: {e.reason}')
             except BudgetError as e:
                 return self.fail_closed(sid, 'integrity', f'budget ledger: {e.reason}')
-            gs = st['budget']['reserve'].get('gpuJobSeconds')
-            if gs is not None and (guard is None or gs < guard):
+            if is_gpu and gs is not None and (guard is None or gs < guard):
                 guard, guard_kind = gs, 'budget'
         elif st['resources'].get('gpu') and 'gpuJobSeconds' in self.budget.caps:
             try:

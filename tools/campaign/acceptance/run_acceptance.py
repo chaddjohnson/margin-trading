@@ -759,8 +759,9 @@ def s11_caps_and_resources(c):
             s['state'] == 'blocked' and t['spent'].get('requestedEvaluations') == 300 and
             t['committed']['requestedEvaluations'] <= 350, f'{s["stateReason"]}; spent {t["spent"]}')
     cid = 's11-time-cap'
+    # RF1 (A05A preparation): only a stage that declares its GPU reserves GPU-job time (VRAM admission check only)
     c.init(cid, [{'id': 'search', 'command': c.worker('--jobs', 30, '--job-seconds', 1, '--output', 'out/t.json'),
-                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem,
+                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': {**mem, 'gpu': {'vramMiB': 256}},
                   'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 60}}, gate()],
            budget={'caps': {'gpuJobSeconds': 6}})
     c.cli('start', cid)
@@ -772,7 +773,7 @@ def s11_caps_and_resources(c):
             t['spent'].get('gpuJobSeconds') == 6, f'{a["outcome"]}; spent {t["spent"]}')
     cid = 's11-unknown-counter'
     c.init(cid, [{'id': 'search', 'command': c.worker('--jobs', 1, '--output', 'out/u.json'),
-                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': mem,
+                  'budget': {'reserve': {'gpuJobSeconds': 6}}, 'resources': {**mem, 'gpu': {'vramMiB': 256}},
                   'progress': {'milestoneSeconds': 30}, 'timeouts': {'stallSeconds': 30, 'maxSeconds': 60}}, gate()],
            budget={'caps': {'gpuJobSeconds': 60, 'requestedEvaluations': 1000}})
     cp = c.cli('start', cid, check=False)
@@ -2388,7 +2389,17 @@ SCENARIOS = [
     ('s29', 'watchdog supervision loss: liveness vs last successful check, bounded escalation', 'SD05 F1',
      s29_supervision_lost),
     ('s30', 'unknown unit enumeration at the gate and at reconciliation', 'SD05 F2', s30_unit_enumeration),
+    ('s31', 'RF1: GPU-time guards bind only GPU work; zero-GPU CPU stages run under their wall timeout',
+     'MSD1 A05A preparation SD05-G2 (RF1)', lambda c: s31_rf1(c)),
 ]
+
+
+def s31_rf1(c):
+    """The frozen RF1 reproducer (rf1_regression.py, unchanged) as a matrix scenario."""
+    if HERE not in sys.path:  # python3 -I leaves the script directory off sys.path
+        sys.path.insert(0, HERE)
+    import rf1_regression
+    rf1_regression.scenario(c)
 
 
 def run_one(spec, base, evidence):

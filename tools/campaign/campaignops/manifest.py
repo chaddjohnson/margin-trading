@@ -372,6 +372,7 @@ def normalize(raw):
                     elif B.check_value(k, v, counters) is None:
                         p.append(f'{where}.budget.reserve.{k}: {v!r} is not a finite non-negative '
                                  f'{B.counter_kind(k, counters)} amount')
+                _gpu_time_reservation(st, rv, where, p)
         _contracts(st, where, p)
         stages.append(st)
     if stages:
@@ -387,6 +388,31 @@ def normalize(raw):
         m['resources']['diskPath'] = m['workdir']
     return m
 
+
+GPU_TIME = 'gpuJobSeconds'  # the counter whose stage reservation is a GPU stage's hard runtime guard (supervisor)
+
+
+def _gpu_time_reservation(st, rv, where, p):
+    """RF1 (MSD1 A05A preparation, owner decision SD05-G2): GPU-job time is reserved only by GPU work.
+
+    A stage without `resources.gpu` may reserve 0 GPU-job seconds (or omit them; a capped counter must still be listed
+    at preflight) and then runs under its own wall timeout; a positive reservation there is mislabeling and is refused.
+    A stage that declares `resources.gpu` must reserve a valid positive amount of at least 1 s: zero or a sub-second
+    amount would otherwise become a 1-second runtime guard (`RuntimeMaxSec` is whole seconds, at least 1).
+    Invalid values (negative, non-numeric, boolean, non-finite) are refused by the generic counter check."""
+    if GPU_TIME not in rv:
+        return
+    v = rv[GPU_TIME]
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v < 0:
+        return  # already reported as invalid
+    if (st['resources'] or {}).get('gpu') is None:
+        if v > 0:
+            p.append(f'{where}.budget.reserve.{GPU_TIME}: {v!r} reserved by a stage without resources.gpu: GPU-job time '
+                     'is reserved only by a stage that declares its GPU (resources.gpu); a CPU-only stage reserves 0 '
+                     'and runs under its own timeouts.maxSeconds (RF1)')
+    elif v < 1:
+        p.append(f'{where}.budget.reserve.{GPU_TIME}: {v!r} for a GPU stage: a GPU stage reserves a positive amount '
+                 'of at least 1 GPU-job second (its hard runtime guard; RF1)')
 
 
 def _positive_or_none(v):
