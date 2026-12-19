@@ -103,7 +103,7 @@ test('synthetic doors open through the production flow; each shorter door is a p
   }
   for (let k = 1; k < opened.length; k++)
     for (const s of syms) {
-      const a = opened[k - 1]!.door.sym[s]!.history;
+      const a: unknown[] = opened[k - 1]!.door.sym[s]!.history;
       const b = opened[k]!.door.sym[s]!.history.slice(0, a.length);
 
       assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.parse(JSON.stringify(b)), `${DOOR_NAMES[k - 1]} ⊂ ${DOOR_NAMES[k]} ${s}`);

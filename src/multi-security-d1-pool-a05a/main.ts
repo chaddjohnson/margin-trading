@@ -1,0 +1,524 @@
+// MSD1-A05A job entry (runner v2's child; npm script `msd1-a05a` through src/gpu-backend/officialRunner.ts):
+//
+//   node --no-maglev … main.ts job --backend fixture|official --spec <try>/job.json --out <try>/result.json --usage <try>/usage.json
+//   node --no-maglev … main.ts clear-guard --state-dir <job>/state --by <who> --note <why>
+//
+// One matrix job — a search (one arm) or a confirmation (pooled ten + segregated arm-leader supplement + previous fold
+// + causal reruns) — through ONE control flow for both backends: the door, the arm's domain, the seed manifest, the
+// Search / Confirmation engines with their per-job state directory (`<job>/state`, shared by every try and attempt:
+// exact continuation), and the E3 guard at every job and batch boundary (guard.ts). Only the evaluator differs:
+//   fixture  — the in-process EvalLab over a synthetic, prefix-consistent calm door (no market data, no GPU);
+//   official — openOfficialEvaluator (openJob → openOfficialGpuSession → GpuPool → EvalLab), DISABLED BY DEFAULT: the
+//              owner's itemized authority (authority.ts) is checked before any door, dataset, job directory or device
+//              is touched; the gate itself is src/gpu-backend/official.ts.
+// Results are canonical JSON without times (the runner compares a rerun's bytes); usage carries both units.
+// Exit codes: 0 done; 2 usage; 4 state; 5 integrity (a recomputed list disagrees, a refused spec); 6 authority;
+// 75 guard dispatch stop; 76 guard hold (latched); 77 guard critical (latched).
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import type { OfficialGpuSession } from '../gpu-backend/official.ts';
+import { requireEngineRuntime } from '../gpu-backend/runtime.ts';
+import { poolDoorPin, type PoolDoor } from '../d1-pools/door.ts';
+import {
+  type Arm,
+  type Cutoff,
+  CUTOFFS,
+  DOOR_OF,
+  FOLDS,
+  MINI,
+  MINI_VERSION,
+  SCHEDULE,
+  type Schedule,
+  prevCutoff,
+  wordsOf
+} from './context.ts';
+import { Space, armDomain } from './domain.ts';
+import { type Evaluator, openInProcessEvaluator } from './evaluator.ts';
+import { openOfficialEvaluator } from './officialEvaluator.ts';
+import { AuthorityError, requireDispatchAuthority } from './authority.ts';
+import { Search } from './search.ts';
+import { Confirmation, type ConfirmCentre } from './confirm.ts';
+import { previousFoldOf, rankedOf, spacesOf } from './flow.ts';
+import { K_CONFIRM, armLeaderSupplement, confirmList } from './select.ts';
+import { buildSeedManifest } from './seeds.ts';
+import { calmFixtureDoor, prefixDoorOf } from './fixtures.ts';
+import { openA05aDoor, sd03DoorSource } from './doors.ts';
+import { checkpointLatency, identityOf } from './state.ts';
+import {
+  GuardStop,
+  JobGuard,
+  LinuxTelemetry,
+  type SafePoint,
+  type TelemetrySource,
+  loadThresholds,
+  nvidiaFreeMiB,
+  ownCgroupDir,
+  writeGuardCause
+} from './guard.ts';
+
+const repoRoot = path.resolve(import.meta.dirname, '../..');
+export const THRESHOLDS_FILE = 'research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json';
+export const THRESHOLDS_SHA256 = 'bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf';
+export const RESULT_SCHEMA = { search: 'msd1-a05a-search-result/1', confirmation: 'msd1-a05a-confirmation-result/1' };
+export const FIXTURE_SESSIONS: Record<string, number> = { D19: 300, D21: 360, D23: 420, D24: 480 };
+// conservative remaining writes per job before its next safe point (E3 storage projection; ER-17)
+const REMAINING_WRITE_BYTES = { search: 256 * 2 ** 20, confirmation: 64 * 2 ** 20 };
+const DECLARED_VRAM_PEAK_MIB = Number(process.env.MSD1_A05A_VRAM_PEAK_MIB ?? 12_288);
+
+class Exit extends Error {
+  constructor(
+    readonly code: number,
+    message: string
+  ) {
+    super(message);
+  }
+}
+
+const sha = (s: string | Buffer) => createHash('sha256').update(s).digest('hex');
+const sortKeys = (x: unknown): unknown =>
+  Array.isArray(x)
+    ? x.map(sortKeys)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(Object.keys(x as object).sort().map((k) => [k, sortKeys((x as Record<string, unknown>)[k])]))
+      : x;
+export const canon = (x: unknown) => JSON.stringify(sortKeys(x)) + '\n';
+
+const arg = (argv: string[], k: string) => {
+  const i = argv.indexOf(k);
+
+  return i >= 0 ? argv[i + 1] : undefined;
+};
+
+// the fixture door of a composition at a door: one long calm synthetic door per composition, cut prefix-consistently
+export const fixtureDoorOf = (books: readonly string[], door: string): PoolDoor => {
+  const seed = Number.parseInt(sha(`msd1-a05a-fixture|${books.join('+')}`).slice(0, 8), 16);
+  const long = calmFixtureDoor(seed, books, FIXTURE_SESSIONS.D24!);
+
+  return prefixDoorOf(long, FIXTURE_SESSIONS[door]!, `a05a-${door}-${books.join('_')}`);
+};
+
+interface JobSpecFile {
+  job: Record<string, any>;
+  prevSelection: Record<string, any> | null;
+  prevSelectionSha256: string | null;
+  planSha256: string;
+  label: string;
+}
+
+const scheduleOf = (backend: string): { schedule: Schedule; version: string } => {
+  if (backend === 'official') return { schedule: SCHEDULE, version: 'msd1-a05a-full/1' };
+  const s = process.env.MSD1_A05A_FIXTURE_SCHEDULE ?? 'mini';
+
+  if (s === 'mini') return { schedule: MINI, version: MINI_VERSION };
+  if (s === 'full') return { schedule: SCHEDULE, version: 'msd1-a05a-full/1' };
+  throw new Exit(2, `MSD1_A05A_FIXTURE_SCHEDULE must be mini or full (got ${s})`);
+};
+
+const telemetryOf = (backend: string, stateDir: string, outDir: string): { source: TelemetrySource; slice: boolean } => {
+  const proc = process.env.MSD1_A05A_GUARD_PROC ?? '/proc';
+  const sliceDir = process.env.MSD1_A05A_SLICE_DIR ?? (backend === 'official' ? ownCgroupDir() : null);
+
+  if (backend === 'official' && (!sliceDir || !fs.existsSync(path.join(sliceDir, 'memory.current'))))
+    throw new Exit(6, 'an official job runs only inside its D1 slice (no readable memory.current): fail closed');
+  return {
+    source: new LinuxTelemetry({ proc, cgroupDir: sliceDir, disks: [...new Set([stateDir, outDir])] }),
+    slice: Boolean(sliceDir)
+  };
+};
+
+const latchFile = (stateDir: string) => path.join(stateDir, 'guard-latch.json');
+
+const runJob = async (argv: string[]) => {
+  const backend = arg(argv, '--backend');
+  const specPath = arg(argv, '--spec');
+  const out = arg(argv, '--out');
+  const usageF = arg(argv, '--usage');
+
+  if ((backend !== 'fixture' && backend !== 'official') || !specPath || !out || !usageF)
+    throw new Exit(2, 'usage: main.ts job --backend fixture|official --spec <job.json> --out <result.json> --usage <usage.json>');
+  requireEngineRuntime(`MSD1-A05A ${backend} job`);
+
+  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8')) as JobSpecFile;
+  const j = spec.job;
+  const label = /^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$/.exec(spec.label);
+
+  if (!label || label[1] !== j.job || !/^[0-9a-f]{64}$/.test(spec.planSha256))
+    throw new Exit(5, `refused spec: label ${spec.label} / job ${j.job} / plan`);
+  const cutoff = j.cutoff as Cutoff;
+
+  if (!CUTOFFS.includes(cutoff) || DOOR_OF[cutoff] !== j.door) throw new Exit(5, `refused spec: door ${j.door} for ${cutoff}`);
+  const books = j.books as string[];
+  const stateDir = path.join(path.dirname(path.dirname(path.resolve(specPath))), 'state');
+  const outDir = path.dirname(path.resolve(out));
+
+  // official: the owner's authority first (fail closed: nothing is written, opened or read before it)
+  if (backend === 'official')
+    requireDispatchAuthority({ scope: (process.env.MSD1_A05A_SCOPE ?? 'campaign') as never, job: j.job, door: j.door, gpu: true, repoRoot });
+  fs.mkdirSync(stateDir, { recursive: true });
+  if (fs.existsSync(latchFile(stateDir)))
+    throw new GuardStop({
+      action: 'hold',
+      cause: 'latched',
+      why: `an earlier guard hold is latched (${latchFile(stateDir)}); clear it after review (main.ts clear-guard)`,
+      warnings: [],
+      latched: true
+    });
+
+  const thrPath = path.join(repoRoot, THRESHOLDS_FILE);
+
+  if (sha(fs.readFileSync(thrPath)) !== THRESHOLDS_SHA256) throw new Exit(5, `${THRESHOLDS_FILE} is not the frozen version`);
+  const T = loadThresholds(thrPath);
+  const { schedule, version } = scheduleOf(backend);
+  const tel = telemetryOf(backend, stateDir, outDir);
+  const t0 = performance.now();
+
+  // the door
+  let door: PoolDoor;
+  let doorPin: string;
+
+  if (backend === 'fixture') {
+    door = fixtureDoorOf(books, j.door);
+    doorPin = poolDoorPin(door);
+  } else {
+    const cache = process.env.MSD1_A05A_SD03_CACHE;
+
+    if (!cache) throw new Exit(6, 'MSD1_A05A_SD03_CACHE (the pinned SD03 door cache) is required for an official job');
+    const d = await openA05aDoor(sd03DoorSource({ root: repoRoot, sd03CacheDir: cache, log: path.join(stateDir, 'doors.jsonl') }), j.door, books, 'official-optimization');
+
+    door = d.door;
+    doorPin = d.pin;
+  }
+
+  const codeDigest = process.env.MSD1_A05A_CODE_DIGEST ?? 'unattested-fixture';
+  const kind = j.kind as 'search' | 'confirmation';
+  const domainArm: Arm = kind === 'search' ? (j.arm as Arm) : 'unseeded';
+  const space = new Space(armDomain(books, domainArm), domainArm);
+  let session: OfficialGpuSession | null = null;
+  let inner: Evaluator;
+
+  if (backend === 'fixture') {
+    inner = await openInProcessEvaluator({
+      kind: 'fixture',
+      job: j.job,
+      door,
+      doorPin,
+      cacheRoot: path.join(stateDir, 'cache'),
+      codeDigest,
+      purpose: process.env.GPU_POLICY_PURPOSE ?? 'parity-test'
+    });
+  } else {
+    const o = await openOfficialEvaluator({
+      scope: (process.env.MSD1_A05A_SCOPE ?? 'campaign') as never,
+      job: j.job,
+      stage: kind,
+      door,
+      doorPin,
+      doorName: j.door,
+      domain: space.domain,
+      identity: { label: spec.label, plan: spec.planSha256 },
+      cacheRoot: path.join(stateDir, 'cache'),
+      resultsRoot: path.join(stateDir, 'official'),
+      resume: true,
+      maxFresh: j.plannedBound,
+      codeDigest,
+      repoRoot
+    });
+
+    inner = o.ev;
+    session = o.session;
+  }
+
+  const guard = new JobGuard(T, tel.source, {
+    sliceExpected: tel.slice,
+    gpuStage: backend === 'official',
+    declaredVramPeakMiB: DECLARED_VRAM_PEAK_MIB
+  });
+
+  if (session) (tel.source as LinuxTelemetry).o.vram = nvidiaFreeMiB(session.info.uuid);
+  const sp = (where: SafePoint['where'], items: number): SafePoint => ({
+    where,
+    items,
+    evalsDone: inner.requested,
+    remainingWriteBytes: REMAINING_WRITE_BYTES[kind],
+    checkpointMs: checkpointLatency.lastMs,
+    stopRequest: process.env.MT_STOP_FILE && fs.existsSync(process.env.MT_STOP_FILE) ? `stop file ${process.env.MT_STOP_FILE}` : null,
+    interference:
+      process.env.MSD1_A05A_INTERFERENCE_FILE && fs.existsSync(process.env.MSD1_A05A_INTERFERENCE_FILE)
+        ? `explicit platform-interference hold (${fs.readFileSync(process.env.MSD1_A05A_INTERFERENCE_FILE, 'utf8').trim().slice(0, 200)})`
+        : null
+  });
+  const gate = (where: SafePoint['where'], items: number) => {
+    const v = guard.check(sp(where, items));
+
+    if (v.action !== 'continue') throw new GuardStop(v);
+  };
+  // fault injection for the integrated crash/guard tests (fixture) and the engineering acceptance's G7 faults (official,
+  // ONLY under an authorized scope "acceptance" — never in a pilot or campaign), one-shot per job:
+  // MSD1_A05A_TS_FAULT=<job>:<kill|stop|interfere>@<requested> — after the evaluation call that reaches <requested>:
+  // SIGKILL this process (before the call's results are journaled), or create the stop / interference request file
+  const fault = ((): ((n: number) => void) | null => {
+    const m = /^([^:]+):(kill|stop|interfere)@(\d+)$/.exec(process.env.MSD1_A05A_TS_FAULT ?? '');
+
+    if (!m || m[1] !== j.job) return null;
+    if (backend !== 'fixture' && (process.env.MSD1_A05A_SCOPE ?? 'campaign') !== 'acceptance') return null;
+    const marker = path.join(stateDir, `fault-fired-${m[2]}`);
+
+    return (n: number) => {
+      if (n < Number(m[3]) || fs.existsSync(marker)) return;
+      fs.writeFileSync(marker, `${n}\n`);
+      if (m[2] === 'kill') process.kill(process.pid, 'SIGKILL');
+      const f = m[2] === 'stop' ? process.env.MT_STOP_FILE : process.env.MSD1_A05A_INTERFERENCE_FILE;
+
+      if (!f) throw new Exit(2, `fault ${m[2]} needs its request file variable`);
+      fs.writeFileSync(f, `test fault after ${n} requested\n`);
+    };
+  })();
+  // the guarded evaluator: every evaluation call is a batch boundary (its items are checkpointed before the call)
+  const ev: Evaluator = {
+    get kind() {
+      return inner.kind;
+    },
+    get door() {
+      return inner.door;
+    },
+    get backend() {
+      return inner.backend;
+    },
+    get requested() {
+      return inner.requested;
+    },
+    set requested(v: number) {
+      inner.requested = v;
+    },
+    get calls() {
+      return inner.calls;
+    },
+    set calls(v: number) {
+      inner.calls = v;
+    },
+    eval: async (items, tag) => {
+      gate('batch', items.length);
+      const recs = await inner.eval(items, tag);
+
+      if (fault) fault(inner.requested);
+      return recs;
+    },
+    stats: () => inner.stats(),
+    requestStop: (r) => inner.requestStop(r),
+    close: (r) => inner.close(r)
+  };
+
+  let result: Record<string, unknown>;
+
+  try {
+    gate('job-start', 0);
+    if (kind === 'search') result = await searchJob(spec, space, ev, stateDir, schedule, version, doorPin, codeDigest);
+    else result = await confirmationJob(spec, books, ev, stateDir, schedule, version, doorPin, door, backend);
+    gate('job-end', 0);
+  } catch (e) {
+    if (e instanceof GuardStop) {
+      writeGuardCause(path.join(outDir, 'guard.json'), j.job, e.verdict, guard.log);
+      if (e.verdict.latched) writeGuardCause(latchFile(stateDir), j.job, e.verdict, guard.log);
+    }
+    await ev.close(e instanceof GuardStop ? `guard ${e.verdict.cause}` : 'error').catch(() => undefined);
+    throw e;
+  }
+  await ev.close('done');
+
+  const seconds = Math.max(1, Math.ceil((performance.now() - t0) / 1000));
+  // exactly the two units (the runner refuses anything else). Basis: official = the job's wall seconds from before the
+  // door opened to the result (conservative GPU-job seconds); fixture = wall seconds standing in for GPU-job seconds.
+  const usage = { requestedEvaluations: inner.requested, gpuJobSeconds: seconds };
+
+  fs.writeFileSync(out, canon(result));
+  fs.writeFileSync(usageF, canon(usage));
+};
+
+const searchJob = async (
+  spec: JobSpecFile,
+  space: Space,
+  ev: Evaluator,
+  stateDir: string,
+  schedule: Schedule,
+  version: string,
+  doorPin: string,
+  codeDigest: string
+) => {
+  const j = spec.job;
+  const seeds =
+    j.arm === 'seeded'
+      ? buildSeedManifest({ repoRoot, cutoff: j.cutoff, composition: j.composition, books: j.books, job: j.job, space })
+      : null;
+  const manifestSha = seeds ? sha(canon(seeds.manifest)) : null;
+  const s = new Search(
+    space,
+    {
+      job: j.job,
+      seed: wordsOf(j.seed.hex),
+      selectionSeeds: [wordsOf(j.selectionSeeds[0]), wordsOf(j.selectionSeeds[1])],
+      schedule,
+      seeds: seeds?.candidates ?? [],
+      identity: identityOf({ job: j.job, seed: j.seed.hex, doorPin, codeDigest, version, seeds: manifestSha })
+    },
+    ev,
+    path.join(stateDir, 'state.json'),
+    path.join(stateDir, 'points.jsonl')
+  );
+  const r = await s.run();
+
+  return {
+    schema: RESULT_SCHEMA.search,
+    engine: 'ts',
+    job: j.job,
+    kind: 'search',
+    cutoff: j.cutoff,
+    composition: j.composition,
+    arm: j.arm,
+    schedule: version,
+    doorPin,
+    seedManifestSha256: manifestSha,
+    seeds: seeds ? seeds.candidates.length : 0,
+    requested: r.requested,
+    calls: r.calls,
+    dropped: r.dropped,
+    core: r.core,
+    coverage: r.coverage,
+    centres: rankedOf(j.arm as Arm, r).map((c) => ({ ...c, composition: j.composition }))
+  };
+};
+
+const confirmationJob = async (
+  spec: JobSpecFile,
+  books: string[],
+  ev: Evaluator,
+  stateDir: string,
+  schedule: Schedule,
+  version: string,
+  doorPin: string,
+  door: PoolDoor,
+  backend: string
+) => {
+  const j = spec.job;
+  const cutoff = j.cutoff as Cutoff;
+  const ranked = (j.ranked ?? []) as ConfirmCentre[];
+
+  if (!Array.isArray(j.ranked) || ranked.length === 0) throw new Exit(5, `${j.job}: the spec carries no ranked pool`);
+  // the independent recomputation: the runner's Python lists (selection.py) must equal select.ts's
+  const pooled = confirmList(ranked, K_CONFIRM);
+  const supplementary = j.supplement === false ? [] : armLeaderSupplement(ranked, pooled.map((c) => c.id));
+  const ids = (xs: { id: string }[]) => xs.map((x) => x.id).join(',');
+
+  if (ids(pooled) !== ids(j.confirmList ?? []) || ids(supplementary) !== ids(j.supplementList ?? []))
+    throw new Exit(5, `${j.job}: the confirmation lists disagree between selection.py and select.ts: blocked`);
+
+  let previous = null;
+  const pc = prevCutoff(cutoff);
+
+  if (pc) {
+    const entry = spec.prevSelection?.compositions?.[j.composition];
+    const prevPooled = (j.previousPooled ?? []) as ConfirmCentre[];
+
+    if (!entry || !Array.isArray(j.previousPooled)) throw new Exit(5, `${j.job}: the previous fold (${pc}) is missing`);
+    if (ids(prevPooled) !== (entry.confirmed as string[]).join(','))
+      throw new Exit(5, `${j.job}: the previous pooled list differs from the sealed ${pc} selection`);
+    let boundary: string;
+    let sliceFirst: string;
+
+    if (backend === 'fixture') {
+      const prev = fixtureDoorOf(books, DOOR_OF[pc]);
+
+      boundary = prev.dates.at(-1)!;
+      sliceFirst = door.dates[prev.dates.length]!;
+    } else {
+      const f = FOLDS.find((x) => x.cut === pc)!;
+
+      boundary = f.boundary;
+      sliceFirst = f.slice[0];
+    }
+    const qualified = new Set(entry.qualified as string[]);
+
+    previous = previousFoldOf(
+      { primary: entry.primary?.id ?? null, pooled: prevPooled.map((c) => ({ id: c.id, arm: c.arm, verdict: { qualified: qualified.has(c.id) } })) },
+      prevPooled,
+      boundary,
+      sliceFirst,
+      entry.armPrimaries
+    );
+  }
+
+  const seeds = (j.confirmationSeeds as string[]).map(wordsOf) as [number[], number[], number[]];
+  const c = new Confirmation(
+    {
+      job: j.job,
+      seed: seeds[0],
+      confirmationSeeds: seeds,
+      schedule,
+      identity: identityOf({ job: j.job, ids: ids(pooled), sup: ids(supplementary), prev: spec.prevSelectionSha256, doorPin, version }),
+      books,
+      ranked,
+      pooled,
+      supplementary,
+      previous,
+      spaces: spacesOf((arm) => new Space(armDomain(books, arm), arm))
+    },
+    ev,
+    path.join(stateDir, 'state.json'),
+    path.join(stateDir, 'journal.jsonl')
+  );
+  const o = await c.run(door.dates);
+  const outcomes = [...o.pooled, ...o.supplementary.outcomes] as { id: string; evidence: unknown }[];
+
+  return {
+    schema: RESULT_SCHEMA.confirmation,
+    engine: 'ts',
+    job: j.job,
+    kind: 'confirmation',
+    cutoff,
+    composition: j.composition,
+    schedule: version,
+    doorPin,
+    primary: o.primary,
+    abstained: o.abstained,
+    evidence: Object.fromEntries(outcomes.map((x) => [x.id, x.evidence])),
+    previousFold: o.previous ?? null,
+    confirmation: o
+  };
+};
+
+const clearGuard = (argv: string[]) => {
+  const dir = arg(argv, '--state-dir');
+  const by = arg(argv, '--by');
+  const note = arg(argv, '--note');
+
+  if (!dir || !by || !note) throw new Exit(2, 'usage: main.ts clear-guard --state-dir <job>/state --by <who> --note <why>');
+  const f = latchFile(dir);
+
+  if (!fs.existsSync(f)) throw new Exit(2, `no latched hold at ${f}`);
+  const stamp = new Date().toISOString().replace(/[:.]/g, '');
+  const latched = JSON.parse(fs.readFileSync(f, 'utf8'));
+
+  fs.writeFileSync(path.join(dir, `guard-clearance-${stamp}.json`), JSON.stringify({ schema: 'msd1-a05a-guard-clearance/1', by, note, at: new Date().toISOString(), latched }, null, 1) + '\n');
+  fs.renameSync(f, path.join(dir, `guard-latch.cleared-${stamp}.json`));
+};
+
+export const main = async (argv: string[]) => {
+  const [cmd, ...rest] = argv;
+
+  try {
+    if (cmd === 'job') await runJob(rest);
+    else if (cmd === 'clear-guard') clearGuard(rest);
+    else throw new Exit(2, 'usage: main.ts job … | clear-guard …');
+    return 0;
+  } catch (e) {
+    const code = e instanceof Exit ? e.code : e instanceof GuardStop ? e.exitCode : e instanceof AuthorityError ? 6 : ((e as { exitCode?: number }).exitCode ?? 1);
+
+    console.error(`❌ ${(e as Error).message}`);
+    return code;
+  }
+};
+
+// run as the entry module, or when src/gpu-backend/officialRunner.ts imports it after setting argv[1] to this file
+// (there import.meta.main is false: a silent no-op would read as success)
+if (import.meta.main || path.resolve(process.argv[1] ?? '') === import.meta.filename)
+  process.exitCode = await main(process.argv.slice(2));

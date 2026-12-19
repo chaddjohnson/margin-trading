@@ -105,7 +105,7 @@ export class LabEvaluator implements Evaluator {
   async eval(items: readonly PoolItem[], tag: string): Promise<Rec[]> {
     this.requested += items.length;
     this.calls++;
-    return (await this.lab.evalMany<Rec>(items as PoolItem[], tag)) as Rec[];
+    return (await this.lab.evalMany(items as PoolItem[], tag)) as unknown as Rec[];
   }
 
   stats() {

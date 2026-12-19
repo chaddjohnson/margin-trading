@@ -72,7 +72,8 @@ JOURNAL_SCHEMA = 'msd1-a05a-journal/1'
 SELECTION_SCHEMA = 'msd1-a05a-selection/2'
 COMPLETE_KEYS = ('schema', 'job', 'cutoff', 'kind', 'composition', 'stage', 'attempt', 'try', 'label', 'reservation',
                  'reserved', 'usage', 'resultSha256', 'inputsSha256', 'position', 'planSha256')
-EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5}
+EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5, 'safety': 6}
+GUARD_EXIT = {75: 'guard-stop', 76: 'guard-hold', 77: 'guard-critical'}  # the TS job's E3 guard (guard.ts)
 CRASH_ENV = 'MSD1_A05A_CRASH'  # fixture fault injection: <boundary>:<job>[:<attempt>] (synthetic/ts-fixture only)
 LABEL_RE = re.compile(r'^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$')
 
@@ -900,11 +901,16 @@ def prev_cutoff(c):
     return CUTOFFS[i - 1] if i else None
 
 
-def lists_of(rec, plan, job, supplement=True):
+def pool_of(rec, plan, job):
     by_id = {j['job']: j for j in plan['jobs']}
     pool = []
     for dep in job['dependsOn']:
         pool += rec.result(by_id[dep])['centres']
+    return pool
+
+
+def lists_of(rec, plan, job, supplement=True):
+    pool = pool_of(rec, plan, job)
     pooled = SEL.confirm_list(pool)
     sup = SEL.arm_leader_supplement(pool, {x['id'] for x in pooled}) if supplement else []
     return pooled, sup
@@ -920,6 +926,10 @@ def selection_for(rec, plan, c, approval=None):
         pooled, sup = lists_of(rec, plan, j, supplement)
         verdicts = {x['id']: SEL.qualify(x, conf['evidence'][x['id']]) for x in pooled}
         p, order = SEL.primary(pooled, verdicts)
+        if conf.get('engine') == 'ts' and conf.get('primary') != (p['id'] if p else None):
+            # the independent recomputation (selection.py) disagrees with the job's select.ts: the seal is blocked
+            raise Refusal(EXIT['integrity'], f'{j["job"]}: primary {conf.get("primary")!r} (select.ts) ≠ '
+                                             f'{p["id"] if p else None!r} (selection.py): seal blocked')
         arms = {arm: next((x['id'] for x in order if x['arm'] == arm), None) for arm in ARMS}
         entry = {'primary': p, 'abstained': p is None, 'confirmed': [x['id'] for x in pooled],
                  'qualified': [x['id'] for x in order], 'armPrimaries': arms,
@@ -1164,9 +1174,20 @@ def run(a):
         spec_job = dict(job)
         if job['kind'] == 'confirmation':
             pooled, sup = lists_of(rec, plan, job, ap.get('supplement', True))
-            spec_job.update(confirmList=pooled, supplementList=sup,
+            prev_pooled = None
+            if prev_cutoff(c):
+                pj = next(x for x in plan['jobs'] if x['kind'] == 'confirmation' and x['cutoff'] == prev_cutoff(c)
+                          and x['composition'] == job['composition'])
+                prev_pooled = lists_of(rec, plan, pj, False)[0]
+            spec_job.update(ranked=pool_of(rec, plan, job), supplement=bool(ap.get('supplement', True)),
+                            previousPooled=prev_pooled, confirmList=pooled, supplementList=sup,
                             dependsOnSha256={d: rec.complete({'job': d, 'cutoff': c})['resultSha256']
                                              for d in job['dependsOn']})
+        latch = os.path.join(rec.job_dir(job), 'state', 'guard-latch.json')
+        if os.path.exists(latch):
+            # a latched guard hold is cleared only by review (main.ts clear-guard), never by a retry: refused BEFORE
+            # any reservation, so a latch never costs a fresh charge
+            raise Refusal(EXIT['safety'], f'{job["job"]}: a guard hold is latched ({latch}); clear it after review')
         t = 1 + sum(1 for x in tries_of(entries).values() if x['job'] == job['job'])
         lab = f'{job["job"]}-a{attempt}-t{t}'
         amounts = reservation_of(job, ap)
@@ -1197,6 +1218,13 @@ def run(a):
                     'worker-lost (retried from the checkpoint)')
                 sys.stderr.flush()
                 os.kill(os.getpid(), signal.SIGKILL)
+            if cp.returncode in GUARD_EXIT:
+                # the job's E3 guard stopped dispatch at a safe point: charged in full, never retried automatically
+                # (75: a dispatch stop, resumable by an authorized resume; 76/77: a latched hold / fail-closed critical)
+                cause = os.path.join(td, 'guard.json')
+                raise Refusal(EXIT['stop'] if cp.returncode == 75 else EXIT['safety'],
+                              f'{job["job"]}: {GUARD_EXIT[cp.returncode]} (see {cause}); charged in full; no automatic '
+                              'retry')
             raise Refusal(EXIT['integrity'], f'{job["job"]}: backend failed (exit {cp.returncode}); charged in full')
         crash_point('after-result-write', job['job'], attempt)
         usage = None

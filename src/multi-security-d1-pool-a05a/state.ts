@@ -22,7 +22,12 @@ export class StateError extends Error {
   }
 }
 
+// the latency of the last durable checkpoint write (E3 slow-checkpoint guard, guard.ts); monotonic milliseconds
+export const checkpointLatency = { lastMs: null as number | null, maxMs: 0, writes: 0 };
+
 export const writeAtomic = (file: string, body: string) => {
+  const t0 = performance.now();
+
   fs.mkdirSync(path.dirname(file), { recursive: true });
 
   const tmp = `${file}.tmp-${process.pid}`;
@@ -43,6 +48,9 @@ export const writeAtomic = (file: string, body: string) => {
   } finally {
     fs.closeSync(dfd);
   }
+  checkpointLatency.lastMs = performance.now() - t0;
+  checkpointLatency.maxMs = Math.max(checkpointLatency.maxMs, checkpointLatency.lastMs);
+  checkpointLatency.writes++;
 };
 
 export class Journal<T> {

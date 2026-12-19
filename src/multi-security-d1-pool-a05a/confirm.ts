@@ -65,7 +65,7 @@ interface Body {
   supplementary: Record<string, CentreOutcome>;
   previous: { rows: unknown[]; nbhd: (Nb & { drawn: number; unique: number }) | null } | null;
   primary: string | null;
-  causal: { variant: string; net: number; dd: number; lots: number; error: string | null }[] | null;
+  causal: { variant: string; net: number; dd: number; lots: number; error: string | null; analytic?: string }[] | null;
   requested: Record<string, number>;
   pending: { step: string; items: PoolItem[] } | null;
 }
@@ -274,8 +274,15 @@ export class Confirmation {
 
       return { ...p.cand, emergency: strip(p.cand.emergency), cap: strip(p.cand.cap) };
     };
+    // ER-16: removing the only book of a one-book composition leaves the empty composition (cash only): its outcome is
+    // known exactly (net 0, drawdown 0, no lots) and is recorded analytically, never dispatched (the evaluator refuses a
+    // pool without an enabled book); the plan's size + 1 pricing stays an upper bound
+    const analytic =
+      this.spec.books.length === 1
+        ? [{ variant: `without ${this.spec.books[0]}`, net: 0, dd: 0, lots: 0, error: null, analytic: 'empty composition: cash only, not evaluated (ER-16)' }]
+        : [];
     const variants: { variant: string; cand: PoolCandidate; options: PoolEvalOptions }[] = [
-      ...this.spec.books.map((b) => ({
+      ...(this.spec.books.length === 1 ? [] : this.spec.books).map((b) => ({
         variant: `without ${b}`,
         cand: without(b),
         options: { enabled: { [`D1:${b}`]: false } }
@@ -290,18 +297,23 @@ export class Confirmation {
           ]
         : [])
     ];
-    const recs = await this.call(
-      'causal',
-      variants.map((v) => ({ pool: v.cand, options: v.options, risk: true }))
-    );
+    const recs = variants.length
+      ? await this.call(
+          'causal',
+          variants.map((v) => ({ pool: v.cand, options: v.options, risk: true }))
+        )
+      : [];
 
-    this.body.causal = recs.map((r, i) => ({
-      variant: variants[i]!.variant,
-      net: r.net,
-      dd: r.dd,
-      lots: r.lots,
-      error: r.error ?? null
-    }));
+    this.body.causal = [
+      ...analytic,
+      ...recs.map((r, i) => ({
+        variant: variants[i]!.variant,
+        net: r.net,
+        dd: r.dd,
+        lots: r.lots,
+        error: r.error ?? null
+      }))
+    ];
   }
 
   async run(dates: readonly string[]) {
