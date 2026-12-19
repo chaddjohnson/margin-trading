@@ -1,0 +1,389 @@
+{
+ "afterReboot": "resume",
+ "budget": {
+  "caps": {
+   "gpuJobSeconds": 1000000,
+   "requestedEvaluations": 10000000
+  },
+  "counters": {},
+  "warnFraction": 0.9
+ },
+ "campaign": "a05a-t1",
+ "env": {
+  "A05A_NODE": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+  "GPU_POLICY_PURPOSE": "parity-test",
+  "MSD1_A05A_FIXTURE_SCHEDULE": "mini",
+  "MSD1_A05A_SLICE_DIR": "own"
+ },
+ "forecast": null,
+ "git": null,
+ "monitor": {
+  "heartbeatRestartSeconds": 16,
+  "heartbeatSeconds": 2,
+  "heartbeatStaleSeconds": 8,
+  "launchGraceSeconds": 60,
+  "launchQueryFailSeconds": 600,
+  "memoryWarnFraction": 0.9,
+  "pollSeconds": 1,
+  "resourceSampleSeconds": 3,
+  "safeStopGraceSeconds": 300,
+  "supervisorRestartLimit": 5,
+  "supervisorRestartWindowSeconds": 3600,
+  "watchdogIntervalSeconds": 5
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "resources": {
+  "admissionRecheckSeconds": 2,
+  "admissionWaitSeconds": 30,
+  "diskPath": "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/work",
+  "diskReserveGiB": 100,
+  "diskWarnGiB": 120,
+  "gpuHeadroomMiB": 3072,
+  "hostMemoryReserve": "4G"
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ],
+  "classes": [
+   "transient",
+   "worker-lost",
+   "stall",
+   "heap-oom",
+   "cgroup-oom"
+  ],
+  "escalateIdenticalNoProgress": 2,
+  "max": 3
+ },
+ "schema": "mt-campaign/1",
+ "stages": [
+  {
+   "budget": null,
+   "checkpoint": {
+    "verify": {
+     "command": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+      "verify",
+      "--results",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/work/research/a05a-ts/results",
+      "--approval",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/fixture-approval.json",
+      "--scope",
+      "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+      "--backend",
+      "ts-fixture",
+      "--campaign-id",
+      "a05a-t1"
+     ],
+     "timeoutSeconds": 300
+    }
+   },
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+    "run",
+    "--results",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/work/research/a05a-ts/results",
+    "--approval",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/fixture-approval.json",
+    "--scope",
+    "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+    "--backend",
+    "ts-fixture"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "2": "integrity",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "5": "integrity",
+    "6": "integrity"
+   },
+   "id": "a05a",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": 120,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "3G",
+    "memoryMax": "4G"
+   },
+   "resume": "continue",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": 1500,
+    "stallSeconds": 300
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+    "analyze",
+    "--results",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/work/research/a05a-ts/results",
+    "--approval",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/fixture-approval.json",
+    "--scope",
+    "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+    "--backend",
+    "ts-fixture",
+    "--out",
+    "out/analysis.json"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {
+    "5": "integrity"
+   },
+   "id": "analysis",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "out/analysis.json"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "3G",
+    "memoryMax": "4G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/bash",
+    "-c",
+    "set -euo pipefail; mkdir -p report && { echo \"# A05A ts-fixture report (synthetic doors)\"; echo; cat out/analysis.json; } > report/REPORT.md"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "report",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "report/REPORT.md"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "3G",
+    "memoryMax": "4G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/fixtures/make_handoff.py",
+    "--out",
+    "out/handoff.zip",
+    "out/analysis.json",
+    "report/REPORT.md"
+   ],
+   "description": "",
+   "env": {},
+   "exitCodes": {},
+   "id": "zip",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [
+    {
+     "path": "out/handoff.zip"
+    }
+   ],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "3G",
+    "memoryMax": "4G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "budget": null,
+   "checkpoint": null,
+   "command": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "${MT_TOOL}",
+    "storage-maintain",
+    "--campaign-dir",
+    "${MT_CAMPAIGN_DIR}"
+   ],
+   "description": "post-campaign storage maintenance (policy 2.2.0): inventory, classification, verified lossless compression / duplicate removal, verification, record",
+   "env": {},
+   "exitCodes": {
+    "2": "protocol-stop",
+    "3": "integrity",
+    "4": "resource",
+    "5": "transient"
+   },
+   "id": "storage",
+   "inputs": [],
+   "kind": "command",
+   "memoryRetry": [],
+   "outputs": [],
+   "preconditions": [],
+   "progress": {
+    "cpuIsProgress": true,
+    "logIsProgress": true,
+    "maxPhaseSeconds": null,
+    "milestoneSeconds": null,
+    "stallCpuSeconds": 5,
+    "startupSeconds": null
+   },
+   "resources": {
+    "cpuQuota": null,
+    "diskPeakGiB": 0.5,
+    "gpu": null,
+    "heapMiB": null,
+    "memoryHigh": "6G",
+    "memoryMax": "8G"
+   },
+   "resume": "restart",
+   "resumeCommand": null,
+   "retry": null,
+   "storageMaintenance": true,
+   "timeouts": {
+    "maxSeconds": null,
+    "stallSeconds": 1800
+   },
+   "verify": null
+  },
+  {
+   "deliverables": [],
+   "description": "",
+   "gate": "Gate A05A-TS-FIXTURE",
+   "handoff": {
+    "kind": "final",
+    "path": "out/handoff.zip"
+   },
+   "id": "gate",
+   "kind": "gate"
+  }
+ ],
+ "storage": {
+  "estimate": "storage-estimate.json",
+  "estimateSha256": "bd11d88c1e9016cfc42d1e8aee288235cfbe8ffa257241b6ba9ba3477c9c649b",
+  "owner": "a05a-e2e-v2",
+  "roots": [
+   "research/a05a-ts"
+  ],
+  "rules": [
+   {
+    "class": "keep",
+    "glob": "research/a05a-ts/results/*",
+    "why": "sealed fixture selection records, job records, journal and checkpoint"
+   }
+  ]
+ },
+ "units": {
+  "controlSlice": "mtcaccctl.slice",
+  "prefix": "mtcacc",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "stopTimeoutSeconds": 10,
+  "supervisorMemoryMax": "256M",
+  "workSlice": "mtcaccwork.slice"
+ },
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124848Z/t1/work"
+}

@@ -1,0 +1,393 @@
+{
+ "schema": "msd1-a05a-engineering-matrix/1",
+ "source": "MATRIX.md",
+ "sourceSha256": "b6bf6c6159c0983da953c0defbcec438a914db888af1e3bc51418973276889b8",
+ "gate": "Gate A05A-ENG-READY",
+ "kind": "partial",
+ "spend": {
+  "requestedEvaluations": 0,
+  "gpuJobSeconds": 0,
+  "marketDataReads": 0
+ },
+ "allowance": {
+  "requestedEvaluations": 0,
+  "gpuJobSeconds": 0,
+  "marketData": "none"
+ },
+ "counts": {
+  "completed": 30,
+  "partial": 2,
+  "blocked": 0,
+  "pending": 7
+ },
+ "brief": [
+  {
+   "section": "1",
+   "requirement": "Accept the verified preparation work and leave its campaign terminal",
+   "status": "completed",
+   "evidence": "`msd1-a05a-prep` complete and untouched (`campaign.py status`)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "P-E1 amended: E1+E2+E3 together (TS backend, seed importer, worker safeguards, acceptance harness); all offline acceptance",
+   "status": "completed offline",
+   "evidence": "`src/multi-security-d1-pool-a05a/` (TS 44/44); `runner_v2.py` (18/18); integration 7/7; `e2e_v2.py` (A); regressions 39/39 [M, A, R]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "Real acceptance: 0 / 0 / no data until an itemized approval; one concise decision request",
+   "status": "pending",
+   "evidence": "request sent 2026-12-19T11:52:50Z (`acceptance/DECISION_REQUEST.md` `8be50af2…`, `ACCEPTANCE_REQUEST.json` `73c686f3…`). No answer, so nothing ran",
+   "statusClasses": [
+    "pending"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "G3b deferred; revise and price the pilot only",
+   "status": "completed",
+   "evidence": "`pilot/PILOT_SPEC.v2.json`, `FORECAST.v2.json`, `PILOT_V2.md` [D]; inert, nothing queued or reserved",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D-R1: A04D preserved, corrected measure added, no replay of 612 subjects",
+   "status": "completed (library) / pending (path retention, see §5)",
+   "evidence": "`risk/MEASURE_B.md` [M]",
+   "statusClasses": [
+    "completed",
+    "pending"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "ALT6 resolved by the CSV; arm-leader confirmation approved within the limits",
+   "status": "completed",
+   "evidence": "`alt6/alt6-reconciliation.json` (6/6, 0 disagreements) [R]; ER-14, priced 283,680 [M]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Isolated D1 worktree and focused commits; user's checkout and main untouched; no force push",
+   "status": "completed",
+   "evidence": "worktree branch `work/msd1-a05a-eng`; the user's checkout stays at `b05367f0`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Watchdog left protecting existing work; changed tooling tested on disposable roots; a new snapshot documented for approval",
+   "status": "completed / pending (install)",
+   "evidence": "`6726b14b0120aa4c` unchanged; HG-2 not installed (`hostguard/HG2_UPGRADE.md`); the handoff campaign runs from `6726b14b`",
+   "statusClasses": [
+    "completed",
+    "pending"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Verify `9e098b6e`, `a8029ee1`, `b05367f0`, the prior ZIP `5ea4e9a4…`, ledger closure, watchdog identity; never overwrite handoffs",
+   "status": "completed",
+   "evidence": "checkpoint \"Verified at start\"; the new ZIP has a new unique name",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Review ZIP sha256 and SHA256SUMS; scripts inspected; probes reproduced unchanged on the pinned version; SD05 inputs verified; outputs preserved",
+   "status": "completed",
+   "evidence": "`review/REPRO.md`, `review/repro/outputs/` [R]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Component (mocked) vs integrated findings distinguished; disagreements documented",
+   "status": "completed",
+   "evidence": "`review/REPRO.md`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Regressions frozen before repair; run on old and new",
+   "status": "completed",
+   "evidence": "`regressions/FREEZE.json` (39); old 10 PASS / 29 FAIL; repaired 39/39 (`repaired-622bcb03.json`; rerun at `aa128d4c`: 39/39) [R]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3.1",
+   "requirement": "Accounting: complete schemas, bijective binding (attempt ↔ reservation ↔ usage ↔ settlement ↔ result ↔ inputs), rejections, abandoned and failed attempts charged, rechecks, seals at use, matrix validation",
+   "status": "completed offline",
+   "evidence": "`runner_v2.py`; `tests/test_runner_v2.py`; R01–R16 regressions; e2e t1 (campaign ledger) [M, A]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3.2",
+   "requirement": "Crash safety at every boundary; exactly once or block; exact search continuation; no double billing; holds survive restart; no gate crossing",
+   "status": "completed offline",
+   "evidence": "11 boundaries × 2 jobs; torn journal; double crash; holds survive restart; owner gate closes the ledger; worker kill (integration); stage-unit SIGKILL (e2e t2) [M, A]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3.3",
+   "requirement": "Host guard: essential cgroup files fresh and valid; each omission alone and together; stale and invalid values; races; lifecycle evidence; fail closed; E3 at job and batch boundaries",
+   "status": "completed offline / pending (HG-2 install)",
+   "evidence": "campaign HG-2: 18 tests; TS E3: `tests/guard.test.ts` 20/20, integration (missing `memory.peak` fails closed, holds latched), e2e t1 (real cgroup v2 files of disposable units) [M, A]",
+   "statusClasses": [
+    "completed",
+    "pending"
+   ]
+  },
+  {
+   "section": "3.4",
+   "requirement": "Integrity: successor records, recursive nested pins with negatives, attribution 39/0 and 34/5, skipped tests distinguished, storage helpers in the handoff",
+   "status": "completed",
+   "evidence": "`integrity/PINS.v2.json`, `nested-pins.v2.json`, `pins.py` (9 tests), `verify_gate_sd05.attribution.v2.json`; `tests/*.output.txt` (258 OK, 2 skipped and run separately 2/2); ZIP includes `tools/storage/` [R, M]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "TS core through officialRunner → openOfficialGpuSession → GpuPool → EvalLab → openJob; dispatch disabled by default; fail closed without authority or attestation",
+   "status": "completed offline / partial (device)",
+   "evidence": "`npm run msd1-a05a`; runner_v2's official child = that script (test); refusals before any write (integration) [M]; the official device path is unexercised (EA)",
+   "statusClasses": [
+    "completed",
+    "partial"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Whole flow: search, confirmation, causal replay, diagnosis, storage, sealed analysis",
+   "status": "completed offline",
+   "evidence": "search (Sobol, rungs, NSGA-II, refinement, selection), confirmation (394 per centre, stresses, families), causal reruns (ER-12, ER-16), slice rows, §5.9 neighbourhoods, sealed selections, analysis [M, A]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Reporting: the study report generator (chains C19→C24, strict/legacy/flat, continuous risk with both measures, concentration, per-arm, like-for-like benchmark)",
+   "status": "partial",
+   "evidence": "per-arm report (`armLeaderReport`), analysis summary and measure-B library exist; the integrated report generator is still to be built **before the campaign's analysis** (not needed for EA or the pilot)",
+   "statusClasses": [
+    "partial"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Scope: 60 compositions, universe, ≤ 5 books, $100k / 11 % / 5 bps, joint genes, hold cap, emergency OFF/ON and 975/1/100; 720 + 240 jobs; 50,000 core",
+   "status": "completed",
+   "evidence": "job matrix validated (720/240/60, seeds, negative mutations); `context.ts` schedule = PROTOCOL §7.1",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Underspecified choices resolved prospectively; material changes escalated",
+   "status": "completed / pending (confirm)",
+   "evidence": "`ENGINEERING_RESOLUTIONS.md` ER-1…ER-17; ER-4, ER-5, ER-6, ER-9, ER-16 flagged for confirmation",
+   "statusClasses": [
+    "completed",
+    "pending"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Data: pinned SD03 prefixes only; wrong, truncated or later inputs, prefix invariance and future-seed rejection tested offline; cutoff-specific seed manifests",
+   "status": "completed offline",
+   "evidence": "`doors.ts` and tests (synthetic); seed manifests (10,696 seeds, 0 rejected); later-cutoff refusal [M]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "A1, Q1–Q6, pooled ten, plain protection and composition primary unchanged and reproducible",
+   "status": "completed",
+   "evidence": "TS `select.ts` = Python `selection.py` (12/12); the runner checks primaries agree; the supplement leaves the pooled result unchanged (test) [M]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "Supplementary within-arm leaders: segregated, report-only, no backfill, statuses distinguished, priced",
+   "status": "completed",
+   "evidence": "ER-14; `armLeaderReport` statuses (qualified, failed, unconfirmed, abstained, in-pooled-*) [M]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "re-40-25-25@1.0.0 unchanged",
+   "status": "completed",
+   "evidence": "`fitness.ts` LIMITS (unchanged constants)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "Measure B: definitions, +80/+60/+100 → 0/0, independent single-pass ledger, all cases, rounding inversion, 37 empty C23 paths, no \"independent recovery\" label",
+   "status": "completed",
+   "evidence": "`risk/MEASURE_B.md`; `test_measure_b.py` 14/14; 3,000 random chains; TS twin 3/3; `c23-empty-paths.json` [M, R]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "Retain boundary state, paths and prefix results for both bases **in future runs**",
+   "status": "pending",
+   "evidence": "Per-session paths are produced inside the accepted evaluation path (`src/d1-pools/evaluate.ts` → `src/vg-l0-risk-metrics/metrics.ts` `portfolioPath`, evaluation-manifest files) and are not returned. Option (a): return them, a §2 full parity cycle. Option (b), recommended: a report-only CPU diagnostic replay (purpose `diagnostic`) of each sealed composition primary's slices, after each seal, on the same pinned doors; it needs the owner's approval and its own limits",
+   "statusClasses": [
+    "pending"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "Apollo safeguards (passive observation, D1-owned paths, low priority, ≤ 8 workers, 44/48 GiB, zero swap, admission, holds, reserves, no second watchdog, no automatic retry of safety failures)",
+   "status": "completed for this work",
+   "evidence": "every helper ran in `d1eng.slice` scopes with nice 10, idle I/O and MemorySwapMax 0; no VM or guest inspected; the watchdog unchanged; E3 + HG-2 implement the runtime rules [A]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "7",
+   "requirement": "Offline tests: regressions, RF1, release compatibility, faults, restart, reconciliation, fixture rehearsal through reports, packaging and gate; ambiguous launches, enumeration failure, corrupt tails, stale supervision, exhausted retries, overrun, invalid usage",
+   "status": "completed offline",
+   "evidence": "campaign suite 258 (e.g. `test_idempotent_retry_of_an_ambiguous_settlement`, `test_reconcile_unknown_enumeration_prevents_work`, `test_probe_missing_tail_stops_before_duplicate_work`, `test_stale_missing_and_oom_are_critical`, `test_original_five_attempt_exhaustion_unchanged`, `test_overrun_recorded_truthfully_with_incident`, `test_snapshot_carries_engine_and_old_snapshots_verify`); runner `test_usage_faults_fail_closed_and_charge`; e2e t1/t2 [M, A]. RF1 and the real-systemd acceptance harness were run at preparation on `6726b14b`; they were **not rerun** for HG-2 (disclosed)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "7",
+   "requirement": "Parity branch from the actual diff",
+   "status": "completed",
+   "evidence": "`parity/PARITY_BRANCH.v2.json`: **neither §2 nor §2a** (0 evaluation-manifest, 0 enforcement files) [R]",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "7",
+   "requirement": "Line-item acceptance request: subjects, data, CPU-reference mini-optimization, coverage, charges, maxima, CPU and wall time, storage, retries, stops; P-E1 vs P4/G7 resolved",
+   "status": "completed",
+   "evidence": "`acceptance/ACCEPTANCE_REQUEST.json` (EA-0…EA-5: 7,968 requested, 13 GPU jobs, 1,170 GPU-job s, 8 prefix files)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "7",
+   "requirement": "Acceptance only after express approval, as a separate acceptance-only manifest with a hard gate",
+   "status": "pending",
+   "evidence": "nothing launched, queued or reserved",
+   "statusClasses": [
+    "pending"
+   ]
+  },
+  {
+   "section": "8",
+   "requirement": "Inert pilot v2 with regenerating code; P0–P7 and PA mapped; P3/P4/P5 resolved; matched PA sequence ≥ 300 s; forecast from job boundaries; 38,865,156 / 39,253,808 reconciled; §7.3 margins",
+   "status": "completed",
+   "evidence": "`pilot/` [D] (central +83,201.46 s; conservative −10,443.96 s at prior 0)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "9",
+   "requirement": "Roadmap, recovery and decision records; this matrix; storage lifecycle; one uniquely named verified ZIP attached; stop at the gate",
+   "status": "completed at handoff",
+   "evidence": "`DECISIONS.v2.json`; study ROADMAP; checkpoint; zero-budget handoff campaign with `storage-maintenance` → Gate A05A-ENG-READY",
+   "statusClasses": [
+    "completed"
+   ]
+  }
+ ],
+ "review": [
+  {
+   "finding": "§1 the pilot's amendments pin matches only 2,250 bytes before O2",
+   "reproduced": "yes (Q02)",
+   "status": "repaired (successor + recursive checker)",
+   "where": "`integrity/`, `pins.py`"
+  },
+  {
+   "finding": "§1 attribution undercount by 3",
+   "reproduced": "yes (Q03)",
+   "status": "repaired; root cause: the v1 key truncated at `:`",
+   "where": "`integrity/verify_gate_sd05.attribution.v2.json`"
+  },
+  {
+   "finding": "§2 runner accepts empty, duplicate, wrong and changed records",
+   "reproduced": "yes (R01–R16)",
+   "status": "repaired (runner v2)",
+   "where": "`runner_v2.py`, regressions"
+  },
+  {
+   "finding": "§3 missing cgroup files leave the verdict ok",
+   "reproduced": "yes (H01–H07)",
+   "status": "repaired (HG-2, not installed; E3 TS guard)",
+   "where": "`tools/campaign`, `guard.ts`"
+  },
+  {
+   "finding": "§3 the ≈ 46.5 GiB baseline cannot admit a 44 GiB stage + 8 GiB",
+   "reproduced": "yes",
+   "status": "sizing constraint, kept in the request and the pilot",
+   "where": "`ACCEPTANCE_REQUEST.json`, `PILOT_V2.md`"
+  },
+  {
+   "finding": "§4 plain protection p1 vs within-plain winner p2",
+   "reproduced": "yes (Q01)",
+   "status": "supplementary confirmation implemented as directed",
+   "where": "ER-14"
+  },
+  {
+   "finding": "§5 GapAware split 20 vs unsplit 0",
+   "reproduced": "yes (Q00)",
+   "status": "corrected measure B gives 0 / 0",
+   "where": "`risk/MEASURE_B.md`"
+  },
+  {
+   "finding": "§6 pilot sizing items (retries, P4, P5, PA overlap)",
+   "reproduced": "n/a (no probe)",
+   "status": "repriced",
+   "where": "`pilot/PILOT_V2.md`"
+  },
+  {
+   "finding": "The archive lacks both storage helpers",
+   "reproduced": "yes",
+   "status": "included in the engineering ZIP",
+   "where": "`tools/storage/`"
+  }
+ ],
+ "nextDecision": "NEXT.md D1: approve, amend or decline EA as itemized (7,968 requested; 13 GPU jobs; 1,170 GPU-job s; 120 s per job; CPU 90 min; total 4 h; 3 GiB; 8 SD03 prefix files)"
+}

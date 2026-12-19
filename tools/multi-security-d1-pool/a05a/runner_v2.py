@@ -641,7 +641,9 @@ def verify_all(rec, plan, entries, ledger_entries, phase, expect_done=None, appr
         P.append('the completed jobs are not a contiguous prefix of the plan order')
     if len(set(done)) != len(done):
         P.append('a job completed twice in the journal')
-    if expect_done is not None and (ck is None or len(ck['done']) < expect_done):
+    # the campaign's recorded high-water mark (MT_CHECKPOINT_EXPECT_DONE): fewer checkpointed jobs is a lost tail; a
+    # fresh start (no checkpoint yet) is consistent only with a recorded 0 (e2e_v2 t1 attempt 2 found the off-by-zero)
+    if expect_done is not None and (0 if ck is None else len(ck['done'])) < expect_done:
         P.append(f'{0 if ck is None else len(ck["done"])} jobs checkpointed < the campaign\'s recorded {expect_done}: '
                  'a lost checkpoint tail is never resumed')
     T = tries_of(entries)

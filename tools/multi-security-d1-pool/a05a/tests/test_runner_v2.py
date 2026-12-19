@@ -350,6 +350,22 @@ class V2(unittest.TestCase):
 
 
 
+class ExpectedCountFreshStart(unittest.TestCase):
+    """The supervisor passes MT_CHECKPOINT_EXPECT_DONE on every launch, including the first (0): a fresh start with no
+    checkpoint must run; a recorded count above the checkpoint must refuse (lost tail). Found by e2e_v2.py t1."""
+
+    def test_fresh_start_with_expected_zero_runs_and_lost_tail_refused(self):
+        td = tempfile.mkdtemp(prefix='a05a-expect-', dir=TMP)
+        try:
+            cp = run(td, expect=0)
+            self.assertEqual(cp.returncode, 0, cp.stdout[-600:] + cp.stderr[-600:])
+            cp = run(td, 2, expect=10 ** 6)
+            self.assertEqual(cp.returncode, 4, cp.stdout[-600:] + cp.stderr[-600:])
+            self.assertIn('a lost checkpoint tail is never resumed', cp.stdout + cp.stderr)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+
 class OfficialChildCommand(unittest.TestCase):
     """The official child is exactly `npm run msd1-a05a -- job …` (officialRunner.ts first, official purpose, repo cwd);
     a fixture child never runs through the official wrapper."""

@@ -1,0 +1,144 @@
+{
+ "schema": "msd1-a05a-ts-e2e/1",
+ "runId": "20261219T124848Z",
+ "startedAt": "2026-12-19T12:48:48.532Z",
+ "endedAt": "2026-12-19T12:58:58.931Z",
+ "repoHead": "f116bdf1b0da7962842fdc53f751857df3953c6d",
+ "trackedChangesAtRun": [
+  "M docs/research/ROADMAP.md",
+  " M research/multi-security-d1-pool/ROADMAP.md",
+  " M tools/multi-security-d1-pool/a05a/runner_v2.py",
+  " M tools/multi-security-d1-pool/a05a/tests/test_runner_v2.py"
+ ],
+ "toolDigest": "ccffd9aca95119c995ea6734771307a3d2cc33bf23eb4902b917229c4e423ffc",
+ "sha256": {
+  "runner_v2.py": "a4510634f7bf55c3329c6e79f5865e634566dffd78bd70fe2751045963f7a00e",
+  "selection.py": "cbede16bd24d485fdbf6e516993a1049e304e5bfaa3f9b85422b2d4619054aee",
+  "e2e_v2.py": "ccd3da6ec309ac8278f29522c737e1741dc47e92e972ab4f2aeb0f6efa626cf0",
+  "src/multi-security-d1-pool-a05a/authority.ts": "92dacbc3ef217c467747d894a70ce1deec442aa8362e0f8b440e490fb26efc57",
+  "src/multi-security-d1-pool-a05a/confirm.ts": "cfa09af9f3c8ce8ced31569ac67ac5b6cc49acdef950d121659651bbd615accb",
+  "src/multi-security-d1-pool-a05a/context.ts": "072dde1abdbb6cba26c45ce8470694d69e9fb2101d3b2dee2df0d216d6dd9a2f",
+  "src/multi-security-d1-pool-a05a/domain.ts": "54f3f3c10a26f01c8475f106519a30121e7d88ec5bd5b5b25bbf9a52cc282094",
+  "src/multi-security-d1-pool-a05a/doors.ts": "36b6032b090cfdda620cf6d62c3e73a5b5a3f02170b02583aa1ec6c92f5d6919",
+  "src/multi-security-d1-pool-a05a/evaluator.ts": "47e09b3369144e9345cb6b7d6576c043109674f15fe0feb4a775a570ce77b292",
+  "src/multi-security-d1-pool-a05a/fitness.ts": "c941ee3ef8fd375771ab6889dfb18ef08e074e8305e5c0479a87fdb74da33331",
+  "src/multi-security-d1-pool-a05a/fixtures.ts": "cecfa6a877f52b9f48f2df46bc1dc184b31feac1ba1982dd34acacbd49db4c43",
+  "src/multi-security-d1-pool-a05a/flow.ts": "744299565cede5cf378bcfbbaad3bb7ed5e383e7ee0020542d03ba72b38ab624",
+  "src/multi-security-d1-pool-a05a/guard.ts": "5a49a10c3d818a15174e925055734fe2eb1afa0b65f8984a2c4e592183404050",
+  "src/multi-security-d1-pool-a05a/instrument.ts": "ac770e3c326504cb4b3c15fa7d592d8bbfe817aec2ebf575e6217f492c65f754",
+  "src/multi-security-d1-pool-a05a/main.ts": "641179c9a1ca47c863dbc11b4509005a7e2311af87f3c56494da50c8e683197f",
+  "src/multi-security-d1-pool-a05a/matrix.ts": "3c92fc23d1f9a82bbff9be7d2bb357fffe6fa7f43c59b5ee030c92b6f4c113d8",
+  "src/multi-security-d1-pool-a05a/measureB.ts": "703322f6c626b3f3382671fc9a71cbc61a8f6bf32bd9bc35d4fa319de3cb1a82",
+  "src/multi-security-d1-pool-a05a/officialEvaluator.ts": "a0d3a2dba972bad3499b60946fdc08d92bd7726661a7fd2d7e7d0db538b9dade",
+  "src/multi-security-d1-pool-a05a/search.ts": "d62f25d67e8aef9db3f0526dc6c9dba20066314c80191a99ab4a070ddd1147f8",
+  "src/multi-security-d1-pool-a05a/seeds.ts": "12ed66aa370179f35defd73cfe9c3cd2a57815292112caf2af25a9ead2dddf20",
+  "src/multi-security-d1-pool-a05a/select.ts": "efdad46cd84164178f821181b6f8d23c0f38602cc73a31319011e44d9831ba2f",
+  "src/multi-security-d1-pool-a05a/state.ts": "80b0aa018bb665d6f7b908e277e5c3eb3bf56945fd9b8a9338221d91256982f1"
+ },
+ "scope": "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+ "summary": {
+  "result": "FAIL",
+  "groups": 2,
+  "checks": 10,
+  "checksFailed": 9
+ },
+ "unitsLeftAfterRun": [],
+ "groups": [
+  {
+   "id": "t1",
+   "title": "A05A ts-fixture: happy path through the gate",
+   "briefItem": "brief \u00a77 t1",
+   "result": "FAIL",
+   "startedAt": "2026-12-19T12:48:48Z",
+   "endedAt": "2026-12-19T12:48:56.285Z",
+   "durationSeconds": 7.8,
+   "campaigns": [
+    "a05a-t1"
+   ],
+   "checks": [
+    {
+     "check": "t1: the campaign completes through analysis, report, ZIP, storage maintenance and the gate",
+     "ok": false,
+     "detail": "state failed (integrity: integrity: never retried automatically (exit 4 \u2192 declared class integrity))"
+    },
+    {
+     "check": "t1: both cutoffs sealed in causal order (C19 then C21); the final verification (campaign ledger) is clean",
+     "ok": false,
+     "detail": "seals {}; verify 1 {'done': 0, 'problems': ['final: 0 of 16 jobs complete']}"
+    },
+    {
+     "check": "t1: one reservation per job (both units), every one closed complete; nothing reserved; spent = \u03a3 settled",
+     "ok": false,
+     "detail": "reservations 0 of 16; outcomes []; reserved {}; spent {}"
+    },
+    {
+     "check": "t1: the analysis reads only the sealed selections (both cutoffs, primaries + abstentions = 2 each)",
+     "ok": false,
+     "detail": "{}"
+    },
+    {
+     "check": "t1: every job try ran its E3 guard on the REAL cgroup v2 files of its disposable unit (memory.current, memory.peak, memory.high read; no OOM kill; only continue verdicts)",
+     "ok": false,
+     "detail": "0 summaries; e.g. []"
+    },
+    {
+     "check": "t1: sealed selection records are read-only (0444)",
+     "ok": false,
+     "detail": "missing"
+    },
+    {
+     "check": "t1: the storage-maintenance stage completed before the gate; the handoff ZIP is recorded ready",
+     "ok": false,
+     "detail": "storage None"
+    },
+    {
+     "check": "t1: refusal past the gate: resume and start refused; no unit left",
+     "ok": false,
+     "detail": "(0, 2, [])"
+    },
+    {
+     "check": "t1: the runner refuses outside a supervised campaign (exit 5); nothing changes",
+     "ok": true,
+     "detail": "[2026-12-19T12:48:56Z] REFUSED (exit 5): no campaign context (MT_TOOL, MT_CAMPAIGN_ID, MT_STAGE): the runner only runs as a supervised campaign stage\n"
+    }
+   ],
+   "notes": [],
+   "metrics": {
+    "t1": {
+     "seals": {},
+     "spent": {},
+     "jobs": 16,
+     "guardSummaries": 0,
+     "guardExample": []
+    }
+   }
+  },
+  {
+   "id": "t2",
+   "title": "A05A ts-fixture: stage unit SIGKILL resumes identically",
+   "briefItem": "brief \u00a73.2/\u00a77 t2",
+   "result": "FAIL",
+   "startedAt": "2026-12-19T12:48:56Z",
+   "endedAt": "2026-12-19T12:58:58.910Z",
+   "durationSeconds": 602.6,
+   "campaigns": [
+    "a05a-t2"
+   ],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "Timeout: t2: timeout after 600 s waiting for 2 jobs complete"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 2419, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/e2e_v2.py\", line 248, in t2_unit_kill\n    c.wait(lambda: ((c.attempts(cid, 'a05a') or [{}])[-1].get('progress') or {}).get('done', 0) >= 2, 600,\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n           '2 jobs complete')\n           ^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 149, in wait\n    raise Timeout(f'{self.id}: timeout after {timeout} s waiting for {what}')\nrun_acceptance.Timeout: t2: timeout after 600 s waiting for 2 jobs complete\n"
+   ],
+   "metrics": {}
+  }
+ ],
+ "exclusions": [
+  "TypeScript core on the fixture evaluator (calm synthetic doors, MINI schedule) on temporary roots; disposable campaign ledgers under a fixture approval (never real spend); no market data, no GPU work.",
+  "Real-data and official-device gates (EA-0\u2026EA-5, G1-G8 on real doors) need the owner's approval of the acceptance request."
+ ]
+}
