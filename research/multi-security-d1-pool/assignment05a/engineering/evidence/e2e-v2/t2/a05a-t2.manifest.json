@@ -1,0 +1,119 @@
+{
+ "schema": "mt-campaign/1",
+ "campaign": "a05a-t2",
+ "workdir": "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130703Z/t2/work",
+ "units": {
+  "prefix": "mtcacc",
+  "workSlice": "mtcaccwork.slice",
+  "controlSlice": "mtcaccctl.slice",
+  "sliceMemoryHigh": "6G",
+  "sliceMemoryMax": "8G",
+  "supervisorMemoryMax": "256M",
+  "stopTimeoutSeconds": 10
+ },
+ "monitor": {
+  "pollSeconds": 1,
+  "heartbeatSeconds": 2,
+  "resourceSampleSeconds": 3,
+  "heartbeatStaleSeconds": 8,
+  "heartbeatRestartSeconds": 16,
+  "watchdogIntervalSeconds": 5
+ },
+ "retry": {
+  "backoffSeconds": [
+   2,
+   3,
+   4
+  ]
+ },
+ "resources": {
+  "admissionWaitSeconds": 30,
+  "admissionRecheckSeconds": 2
+ },
+ "notifications": {
+  "rateLimitSeconds": 60
+ },
+ "stages": [
+  {
+   "id": "a05a",
+   "command": [
+    "/usr/bin/python3.14",
+    "-I",
+    "-B",
+    "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+    "run",
+    "--results",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130703Z/t2/work/research/a05a-ts/results",
+    "--approval",
+    "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130703Z/t2/fixture-approval.json",
+    "--scope",
+    "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+    "--backend",
+    "ts-fixture"
+   ],
+   "exitCodes": {
+    "2": "integrity",
+    "3": "protocol-stop",
+    "4": "integrity",
+    "5": "integrity",
+    "6": "integrity"
+   },
+   "resources": {
+    "memoryHigh": "3G",
+    "memoryMax": "4G"
+   },
+   "resume": "continue",
+   "checkpoint": {
+    "verify": {
+     "command": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+      "verify",
+      "--results",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130703Z/t2/work/research/a05a-ts/results",
+      "--approval",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130703Z/t2/fixture-approval.json",
+      "--scope",
+      "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+      "--backend",
+      "ts-fixture",
+      "--campaign-id",
+      "a05a-t2"
+     ]
+    }
+   },
+   "progress": {
+    "milestoneSeconds": 120
+   },
+   "timeouts": {
+    "stallSeconds": 300,
+    "maxSeconds": 1500
+   }
+  },
+  {
+   "id": "gate",
+   "kind": "gate",
+   "gate": "Gate ACCEPTANCE"
+  }
+ ],
+ "storage": {
+  "optOut": {
+   "kind": "test-fixture",
+   "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+  }
+ },
+ "budget": {
+  "caps": {
+   "requestedEvaluations": 10000000,
+   "gpuJobSeconds": 1000000
+  }
+ },
+ "env": {
+  "A05A_NODE": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+  "GPU_POLICY_PURPOSE": "parity-test",
+  "MSD1_A05A_SLICE_DIR": "own",
+  "MSD1_A05A_FIXTURE_SCHEDULE": "mini"
+ }
+}

@@ -206,7 +206,7 @@ def st_verify(a):
             check(name, r.returncode == 0, (r.stdout + r.stderr)[-300:])
     progress(3, 8, 'verify')
     # 4. offline suites
-    for name, pat, want in (('runner v2 suite', 'test_runner_v2.py', 19), ('TS integration suite', 'test_ts_integration.py', 7),
+    for name, pat, want in (('runner v2 suite', 'test_runner_v2.py', 20), ('TS integration suite', 'test_ts_integration.py', 7),
                             ('pins suite', 'test_pins.py', 9), ('measure B suite', 'test_measure_b.py', 14)):
         r = keep(name, py(repo, '-m', 'unittest', 'discover', '-s', f'{TOOLS}/tests', '-p', pat,
                           env={'A05A_NODE': node()}))

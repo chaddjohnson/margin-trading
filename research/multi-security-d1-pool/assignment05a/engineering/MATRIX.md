@@ -22,7 +22,7 @@ Against `../brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` (sha256 `89
 | § | Requirement | Status | Evidence |
 |---|---|---|---|
 | 1 | Accept the verified preparation work and leave its campaign terminal | completed | `msd1-a05a-prep` complete and untouched (`campaign.py status`) |
-| 1 | P-E1 amended: E1+E2+E3 together (TS backend, seed importer, worker safeguards, acceptance harness); all offline acceptance | completed offline | `src/multi-security-d1-pool-a05a/` (TS 44/44); `runner_v2.py` (18/18); integration 7/7; `e2e_v2.py` (A); regressions 39/39 [M, A, R] |
+| 1 | P-E1 amended: E1+E2+E3 together (TS backend, seed importer, worker safeguards, acceptance harness); all offline acceptance | completed offline | `src/multi-security-d1-pool-a05a/` (TS 44/44); `runner_v2.py` (20/20); integration 7/7; `e2e_v2.py` (A); regressions 39/39 [M, A, R] |
 | 1 | Real acceptance: 0 / 0 / no data until an itemized approval; one concise decision request | **pending** | request sent 2026-12-19T11:52:50Z (`acceptance/DECISION_REQUEST.md` `8be50af2…`, `ACCEPTANCE_REQUEST.json` `73c686f3…`). No answer, so nothing ran |
 | 1 | G3b deferred; revise and price the pilot only | completed | `pilot/PILOT_SPEC.v2.json`, `FORECAST.v2.json`, `PILOT_V2.md` [D]; inert, nothing queued or reserved |
 | 1 | D-R1: A04D preserved, corrected measure added, no replay of 612 subjects | completed (library) / **pending** (path retention, see §5) | `risk/MEASURE_B.md` [M] |
@@ -82,9 +82,17 @@ Against `../brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` (sha256 `89
 - **Rehearsal attempt 2** (2026-12-19 12:48Z) found a real `runner_v2.py` defect. The supervisor passes
   `MT_CHECKPOINT_EXPECT_DONE=0` on a fresh first launch, and the runner refused it as a lost checkpoint tail, because
   "no checkpoint" short-circuited the comparison. The unit tests had passed the expected count only after a
-  checkpoint existed. It is fixed, and the regression test `ExpectedCountFreshStart` covers it (runner v2: 19/19).
-  The evidence is preserved in `evidence/e2e-v2/attempt-2-fresh-start-refused/`. This defect is the reason for the
-  real-supervisor rehearsal.
+  checkpoint existed. It is fixed, and the regression test `ExpectedCountFreshStart` covers it. The evidence is
+  preserved in `evidence/e2e-v2/attempt-2-fresh-start-refused/`.
+- **Rehearsal attempt 3** (13:02Z) passed t1, which runs the whole flow to the gate. It failed t2 on a second real
+  defect. Runner v2 no longer wrote runner v1's campaign-side checkpoint pointer (`MT_CHECKPOINT_DIR/
+  runner-checkpoint.ref.json`), so after the SIGKILL the supervisor found an empty checkpoint directory despite
+  reported progress, and it correctly failed closed. The pointer is ported and checked by `run` and `verify`, and a
+  tampered pointer fails closed. The regression test is `CampaignCheckpointPointer` (runner v2: 20/20). Evidence is in
+  `evidence/e2e-v2/attempt-3-resume-pointer-missing/`.
+- **Rehearsal attempt 4** (13:07Z) passed both scenarios: 12 checks, 0 failed, and no unit left. Both defects were
+  invisible to the mocked-ledger unit tests. They are the reason for the real-supervisor rehearsal, and the reason
+  EA runs under a real campaign.
 - **The handoff campaign runs with the installed tool snapshot `6726b14b`.** That snapshot does not have the HG-2
   host-guard repairs (H01–H07). This is acceptable for a zero-budget verification campaign, and it is required so
   that HG-2 is not put into production without approval.
