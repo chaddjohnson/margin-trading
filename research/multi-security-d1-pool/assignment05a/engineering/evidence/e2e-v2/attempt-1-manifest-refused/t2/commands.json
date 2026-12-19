@@ -1,0 +1,42 @@
+[
+ {
+  "t": "2026-12-19T12:47:04.022Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-t2",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-t2.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t2/root (snapshot ccffd9aca95119c9)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-19T12:47:06.122Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t2/a05a-t2.manifest.json"
+  ],
+  "exit": 2,
+  "stdout": "",
+  "stderr": "mt-campaign: invalid campaign manifest:\n  - stages[0].checkpoint.verify: required for resume \"continue\" (a continuation starts only from a checkpoint that its stage verifier accepts; policy \u00a74.2)\n"
+ },
+ {
+  "t": "2026-12-19T12:47:06.206Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-t2",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-t2.timer\n",
+  "stderr": ""
+ }
+]

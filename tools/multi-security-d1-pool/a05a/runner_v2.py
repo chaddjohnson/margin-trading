@@ -416,6 +416,26 @@ class CampaignLedger:
         return B.Budget.for_campaign(os.path.join(root, self.cid)).entries()
 
 
+class CampaignLedgerView:
+    """Read-only view of a campaign's budget ledger for `verify` and `analyze` run OUTSIDE a stage (the supervisor's
+    checkpoint verifier, an operator's check): the campaign id is named explicitly (--campaign-id), the root comes
+    from MT_CAMPAIGN_ROOT. It never reserves or settles."""
+
+    def __init__(self, cid):
+        self.root, self.cid = os.environ.get('MT_CAMPAIGN_ROOT'), cid
+        if not self.root:
+            raise Refusal(EXIT['integrity'], f'--campaign-id {cid}: MT_CAMPAIGN_ROOT is not set')
+
+    def reserve(self, label, amounts):
+        raise Refusal(EXIT['integrity'], 'a read-only ledger view never reserves')
+
+    def settle(self, rid, outcome, usage):
+        raise Refusal(EXIT['integrity'], 'a read-only ledger view never settles')
+
+    def entries(self):
+        return _budget_mod().Budget.for_campaign(os.path.join(self.root, self.cid)).entries()
+
+
 class DirectLedger:
     """Fixtures: the campaign tool's own Budget class on a disposable ledger directory (A05A_TEST_LEDGER=<dir>)."""
 
@@ -988,13 +1008,16 @@ def pooled_part(sel):
 
 # ------------------------------------------------------------------------------------------------------- recovery
 
-def ledger_for(backend):
+def ledger_for(backend, view=None):
+    """view: a campaign id for a read-only view (verify/analyze outside a stage); never used by `run`."""
     d = os.environ.get('A05A_TEST_LEDGER')
     if d:
         if backend == 'official':
             raise Refusal(EXIT['integrity'], 'a test ledger never serves the official backend')
         caps = os.environ.get('A05A_TEST_LEDGER_CAPS')
         return DirectLedger(d, json.loads(caps) if caps else None)
+    if view:
+        return CampaignLedgerView(view)
     return CampaignLedger()
 
 
@@ -1304,7 +1327,7 @@ def verify(a):
     rec = Records(a.results)
     entries = rec.journal.read()
     expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
-    ledger = ledger_for(a.backend)
+    ledger = ledger_for(a.backend, getattr(a, 'campaign_id', None))
     P = verify_all(rec, plan, entries, ledger.entries(), os.environ.get('MT_VERIFY_PHASE', 'resume'),
                    int(expect) if expect and expect.strip().isdigit() else None, ap)
     ck = rec.load_checkpoint(plan['planSha256'])
@@ -1319,7 +1342,7 @@ def analyze(a):
         ap = json.loads(f.read())
     rec = Records(a.results)
     entries = rec.journal.read()
-    P = verify_all(rec, plan, entries, ledger_for(a.backend).entries(), 'final', None, ap)
+    P = verify_all(rec, plan, entries, ledger_for(a.backend, getattr(a, 'campaign_id', None)).entries(), 'final', None, ap)
     if P:
         print('analysis refused: ' + '; '.join(P[:6]), file=sys.stderr)
         return EXIT['integrity']
@@ -1361,6 +1384,8 @@ def main():
             x.add_argument('--inject', action='append')
         if name == 'analyze':
             x.add_argument('--out', required=True)
+        if name in ('verify', 'analyze'):
+            x.add_argument('--campaign-id', help='read-only view of this campaign\'s ledger (MT_CAMPAIGN_ROOT)')
     x = sp.add_parser('child')
     x.add_argument('--job-file', required=True)
     x.add_argument('--out', required=True)

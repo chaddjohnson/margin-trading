@@ -19,7 +19,7 @@
 - **Verified at start (2026-12-19):** remote study branch = `b05367f0`; main `5e13b610` untouched; campaigns msd1-a05a-prep,
   msd1-sd05, sm02-cleanup complete (terminal); watchdog timer active, snapshot `6726b14b0120aa4c`; MemAvailable ≈ 39 GiB
   at 10:55Z (below the 46.5 GiB baseline-2: another workload; passive observation only).
-- **Running (ours):** nothing (the survey agents finished; pointer map `assignment05a/engineering/notes/API_SURVEY.md`).
+- **Running (ours), launched 2026-12-19T12:47:07Z:** the ts-fixture campaign rehearsal `tools/multi-security-d1-pool/a05a/e2e_v2.py` (harness task `bl166b45h`, scope `d1eng-e2ev2-*` in d1eng.slice; disposable roots `~/.cache/mt-campaign-acceptance/a05a-e2e-v2-*`, units prefix `mtcacc`; output `assignment05a/engineering/evidence/e2e-v2/run.output.txt` ending `exit=N`, matrix `e2e-v2-matrix.json`). Finished when the output's last line is `exit=…`; check `systemctl --user list-units 'mtcacc*'` is empty afterwards. Earlier survey agents finished (pointer map `assignment05a/engineering/notes/API_SURVEY.md`).
 - **Done (commit `d6b13bb49`, local only):** brief saved verbatim; review ZIP verified; probes reproduced unchanged
   (`engineering/review/REPRO.md`; all outputs identical except one glob-order line); **regressions frozen before repair**
   (`engineering/regressions/FREEZE.json` `be389686…`: 39 scenarios, old snapshot 9e098b6e and pre-repair worktree both

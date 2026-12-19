@@ -1,0 +1,89 @@
+{
+ "schema": "msd1-a05a-ts-e2e/1",
+ "runId": "20261219T124701Z",
+ "startedAt": "2026-12-19T12:47:01.741Z",
+ "endedAt": "2026-12-19T12:47:06.315Z",
+ "repoHead": "721b0f084dd5fc94024949e5cd9c70c1828c73e5",
+ "trackedChangesAtRun": [],
+ "toolDigest": "ccffd9aca95119c995ea6734771307a3d2cc33bf23eb4902b917229c4e423ffc",
+ "sha256": {
+  "runner_v2.py": "914a8465c667243b7c02e4cf03dce111d81f088c34eb7334021eca8f59a01d39",
+  "selection.py": "cbede16bd24d485fdbf6e516993a1049e304e5bfaa3f9b85422b2d4619054aee",
+  "e2e_v2.py": "6e1c8480126b4fe04edba10ed64d69e4ca8f2bf5a730798c9eed319eb1c37005",
+  "src/multi-security-d1-pool-a05a/authority.ts": "92dacbc3ef217c467747d894a70ce1deec442aa8362e0f8b440e490fb26efc57",
+  "src/multi-security-d1-pool-a05a/confirm.ts": "cfa09af9f3c8ce8ced31569ac67ac5b6cc49acdef950d121659651bbd615accb",
+  "src/multi-security-d1-pool-a05a/context.ts": "072dde1abdbb6cba26c45ce8470694d69e9fb2101d3b2dee2df0d216d6dd9a2f",
+  "src/multi-security-d1-pool-a05a/domain.ts": "54f3f3c10a26f01c8475f106519a30121e7d88ec5bd5b5b25bbf9a52cc282094",
+  "src/multi-security-d1-pool-a05a/doors.ts": "36b6032b090cfdda620cf6d62c3e73a5b5a3f02170b02583aa1ec6c92f5d6919",
+  "src/multi-security-d1-pool-a05a/evaluator.ts": "47e09b3369144e9345cb6b7d6576c043109674f15fe0feb4a775a570ce77b292",
+  "src/multi-security-d1-pool-a05a/fitness.ts": "c941ee3ef8fd375771ab6889dfb18ef08e074e8305e5c0479a87fdb74da33331",
+  "src/multi-security-d1-pool-a05a/fixtures.ts": "cecfa6a877f52b9f48f2df46bc1dc184b31feac1ba1982dd34acacbd49db4c43",
+  "src/multi-security-d1-pool-a05a/flow.ts": "744299565cede5cf378bcfbbaad3bb7ed5e383e7ee0020542d03ba72b38ab624",
+  "src/multi-security-d1-pool-a05a/guard.ts": "5a49a10c3d818a15174e925055734fe2eb1afa0b65f8984a2c4e592183404050",
+  "src/multi-security-d1-pool-a05a/instrument.ts": "ac770e3c326504cb4b3c15fa7d592d8bbfe817aec2ebf575e6217f492c65f754",
+  "src/multi-security-d1-pool-a05a/main.ts": "641179c9a1ca47c863dbc11b4509005a7e2311af87f3c56494da50c8e683197f",
+  "src/multi-security-d1-pool-a05a/matrix.ts": "3c92fc23d1f9a82bbff9be7d2bb357fffe6fa7f43c59b5ee030c92b6f4c113d8",
+  "src/multi-security-d1-pool-a05a/measureB.ts": "703322f6c626b3f3382671fc9a71cbc61a8f6bf32bd9bc35d4fa319de3cb1a82",
+  "src/multi-security-d1-pool-a05a/officialEvaluator.ts": "a0d3a2dba972bad3499b60946fdc08d92bd7726661a7fd2d7e7d0db538b9dade",
+  "src/multi-security-d1-pool-a05a/search.ts": "d62f25d67e8aef9db3f0526dc6c9dba20066314c80191a99ab4a070ddd1147f8",
+  "src/multi-security-d1-pool-a05a/seeds.ts": "12ed66aa370179f35defd73cfe9c3cd2a57815292112caf2af25a9ead2dddf20",
+  "src/multi-security-d1-pool-a05a/select.ts": "efdad46cd84164178f821181b6f8d23c0f38602cc73a31319011e44d9831ba2f",
+  "src/multi-security-d1-pool-a05a/state.ts": "80b0aa018bb665d6f7b908e277e5c3eb3bf56945fd9b8a9338221d91256982f1"
+ },
+ "scope": "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+ "summary": {
+  "result": "FAIL",
+  "groups": 2,
+  "checks": 2,
+  "checksFailed": 2
+ },
+ "unitsLeftAfterRun": [],
+ "groups": [
+  {
+   "id": "t1",
+   "title": "A05A ts-fixture: happy path through the gate",
+   "briefItem": "brief \u00a77 t1",
+   "result": "FAIL",
+   "startedAt": "2026-12-19T12:47:01Z",
+   "endedAt": "2026-12-19T12:47:04.022Z",
+   "durationSeconds": 2.3,
+   "campaigns": [],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "RuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t1/a05a-t1.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - storage.roots: 'results' must lie under research/, .cache/ or evaluations/ (never source, data, config, state or tools)\n  - stages[0].checkpoint.verify: required for resume \"continue\" (a continuation starts only from a checkpoint that its stage verifier accepts; policy \u00a74.2)\n"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 2419, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/e2e_v2.py\", line 179, in t1_happy\n    c.cli('init', path)\n    ~~~~~^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 106, in cli\n    raise RuntimeError(f'campaign.py {\" \".join(map(str, args))} \u2192 {cp.returncode}: {cp.stdout}{cp.stderr}')\nRuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t1/a05a-t1.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - storage.roots: 'results' must lie under research/, .cache/ or evaluations/ (never source, data, config, state or tools)\n  - stages[0].checkpoint.verify: required for resume \"continue\" (a continuation starts only from a checkpoint that its stage verifier accepts; policy \u00a74.2)\n\n"
+   ],
+   "metrics": {}
+  },
+  {
+   "id": "t2",
+   "title": "A05A ts-fixture: stage unit SIGKILL resumes identically",
+   "briefItem": "brief \u00a73.2/\u00a77 t2",
+   "result": "FAIL",
+   "startedAt": "2026-12-19T12:47:04Z",
+   "endedAt": "2026-12-19T12:47:06.296Z",
+   "durationSeconds": 2.3,
+   "campaigns": [],
+   "checks": [
+    {
+     "check": "scenario ran to the end without an exception",
+     "ok": false,
+     "detail": "RuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t2/a05a-t2.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].checkpoint.verify: required for resume \"continue\" (a continuation starts only from a checkpoint that its stage verifier accepts; policy \u00a74.2)\n"
+    }
+   ],
+   "notes": [
+    "Traceback (most recent call last):\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 2419, in run_one\n    fn(c)\n    ~~^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/e2e_v2.py\", line 241, in t2_unit_kill\n    c.init(cid, [stage(results, appr), RA.gate()], budget={'caps': dict(CAPS)}, env=env_of())\n    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 131, in init\n    self.cli('init', p)\n    ~~~~~~~~^^^^^^^^^^^\n  File \"/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/campaign/acceptance/run_acceptance.py\", line 106, in cli\n    raise RuntimeError(f'campaign.py {\" \".join(map(str, args))} \u2192 {cp.returncode}: {cp.stdout}{cp.stderr}')\nRuntimeError: campaign.py init /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T124701Z/t2/a05a-t2.manifest.json \u2192 2: mt-campaign: invalid campaign manifest:\n  - stages[0].checkpoint.verify: required for resume \"continue\" (a continuation starts only from a checkpoint that its stage verifier accepts; policy \u00a74.2)\n\n"
+   ],
+   "metrics": {}
+  }
+ ],
+ "exclusions": [
+  "TypeScript core on the fixture evaluator (calm synthetic doors, MINI schedule) on temporary roots; disposable campaign ledgers under a fixture approval (never real spend); no market data, no GPU work.",
+  "Real-data and official-device gates (EA-0\u2026EA-5, G1-G8 on real doors) need the owner's approval of the acceptance request."
+ ]
+}

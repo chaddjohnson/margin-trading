@@ -69,11 +69,15 @@ def env_of():
             'MSD1_A05A_FIXTURE_SCHEDULE': 'mini'}
 
 
-def stage(results, appr):
+def stage(results, appr, cid):
     return {'id': 'a05a',
             'command': [PY, '-I', '-B', RUNNER, 'run', '--results', results, '--approval', appr, '--scope', SCOPE,
                         '--backend', 'ts-fixture'],
             'exitCodes': dict(EXITS), 'resources': dict(MEM), 'resume': 'continue',
+            # the supervisor's checkpoint verifier: runner_v2 verify over a read-only view of this campaign's ledger
+            'checkpoint': {'verify': {'command': [PY, '-I', '-B', RUNNER, 'verify', '--results', results, '--approval',
+                                                  appr, '--scope', SCOPE, '--backend', 'ts-fixture', '--campaign-id',
+                                                  cid]}},
             'progress': {'milestoneSeconds': 120}, 'timeouts': {'stallSeconds': 300, 'maxSeconds': 1500}}
 
 
@@ -94,10 +98,11 @@ def seals(results):
 
 
 def verify(c, cid, results, appr, cmd='verify', extra=()):
-    env = dict(os.environ, **env_of(), MT_TOOL=RA.CAMPAIGN, MT_CAMPAIGN_ID=cid, MT_STAGE='a05a',
-               MT_CAMPAIGN_ROOT=c.root, MT_VERIFY_PHASE='final')
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('MT_', 'A05A_TEST'))}
+    env.update(env_of(), MT_CAMPAIGN_ROOT=c.root, MT_VERIFY_PHASE='final')
     cp = subprocess.run([PY, '-I', '-B', RUNNER, cmd, '--results', results, '--approval', appr, '--scope', SCOPE,
-                         '--backend', 'ts-fixture', *extra], capture_output=True, text=True, env=env, cwd=c.work)
+                         '--backend', 'ts-fixture', '--campaign-id', cid, *extra], capture_output=True, text=True,
+                        env=env, cwd=c.work)
     try:
         return cp.returncode, json.loads(cp.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):
@@ -138,7 +143,7 @@ def git_work(c):
     for args in (['init', '-q'], ['config', 'user.email', 'fixture@example.invalid'], ['config', 'user.name', 'f']):
         subprocess.run(['/usr/bin/git', '-C', w] + args, check=True, capture_output=True)
     with open(os.path.join(w, '.gitignore'), 'w') as f:
-        f.write('results/\nout/\nreport/\n')
+        f.write('research/a05a-ts/\nout/\nreport/\n')
 
 
 # ---------------------------------------------------------------------------------------------------------- t1
@@ -147,19 +152,19 @@ def t1_happy(c):
     c.watchdog()
     git_work(c)
     appr, plan = approval(c)
-    results = os.path.join(c.work, 'results')
+    results = os.path.join(c.work, 'research', 'a05a-ts', 'results')
     est = os.path.join(c.work, 'storage-estimate.json')
     with open(est, 'w') as f:
-        json.dump({'campaign': 'a05a-t1', 'items': [{'name': k, 'category': k, 'path': 'results', 'bytes': '200MiB',
+        json.dump({'campaign': 'a05a-t1', 'items': [{'name': k, 'category': k, 'path': 'research/a05a-ts', 'bytes': '200MiB',
                                                      'basis': 'fixture'} for k in SG.ESTIMATE_CATEGORIES]}, f)
     storage = {'estimate': 'storage-estimate.json', 'estimateSha256': sha256_file(est), 'owner': 'a05a-e2e-v2',
-               'roots': ['results'],
-               'rules': [{'glob': 'results/*', 'class': 'keep',
+               'roots': ['research/a05a-ts'],
+               'rules': [{'glob': 'research/a05a-ts/results/*', 'class': 'keep',
                           'why': 'sealed fixture selection records, job records, journal and checkpoint'}]}
     bash = lambda s: ['/usr/bin/bash', '-c', 'set -euo pipefail; ' + s]  # noqa: E731
     cid = 'a05a-t1'
     path = c.manifest(cid, [
-        stage(results, appr),
+        stage(results, appr, cid),
         {'id': 'analysis', 'command': [PY, '-I', '-B', RUNNER, 'analyze', '--results', results, '--approval', appr,
                                        '--scope', SCOPE, '--backend', 'ts-fixture', '--out', 'out/analysis.json'],
          'exitCodes': {'5': 'integrity'}, 'resources': dict(MEM), 'outputs': [{'path': 'out/analysis.json'}]},
@@ -236,9 +241,9 @@ def t2_unit_kill(c):
     c.watchdog()
     git_work(c)
     appr, plan = approval(c)
-    results = os.path.join(c.work, 'results')
+    results = os.path.join(c.work, 'research', 'a05a-ts', 'results')
     cid = 'a05a-t2'
-    c.init(cid, [stage(results, appr), RA.gate()], budget={'caps': dict(CAPS)}, env=env_of())
+    c.init(cid, [stage(results, appr, cid), RA.gate()], budget={'caps': dict(CAPS)}, env=env_of())
     c.cli('start', cid)
     c.wait(lambda: ((c.attempts(cid, 'a05a') or [{}])[-1].get('progress') or {}).get('done', 0) >= 2, 600,
            '2 jobs complete')
