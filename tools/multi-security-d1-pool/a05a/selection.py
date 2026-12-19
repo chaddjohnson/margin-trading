@@ -14,6 +14,11 @@ vg-d1-growth-joint quantile); this file never decides an official selection.
   qualify           Q1-Q6 (re-40-25-25@1.0.0; unrounded P90/P10)
   primary           the first of the robust order RECOMPUTED over the QUALIFIED confirmed centres (SD04 strata.ts:
                     "SELECTION of a subset: the first of the robust order of its QUALIFIED P2 centres"); none = abstain
+  arm_leader_supplement  (2026-12-19 §5, report-only) each arm's own-band leader absent from the pooled ten
+
+Since the engineering completion (2026-12-19) the official job flow uses the TypeScript port
+src/multi-security-d1-pool-a05a/select.ts; this file is the independent reference the sealing step recomputes with
+(any disagreement blocks the seal).
 """
 import math
 
@@ -104,6 +109,20 @@ def primary(confirmed, verdicts):
     return (order[0] if order else None), order
 
 
+ARMS = ('seeded', 'unseeded', 'plain')
+
+
+def arm_leader_supplement(pool, pooled_ids):
+    """Brief 2026-12-19 §5 (report-only, segregated): each arm ranked within its own ten with its own band; its leader
+    is listed for supplementary confirmation when absent from the pooled ten. The pooled list is never changed."""
+    out = []
+    for arm in ARMS:
+        order = robust_order([c for c in pool if c['arm'] == arm])
+        if order and order[0]['id'] not in pooled_ids:
+            out.append(order[0])
+    return out
+
+
 def self_test():
     out = []
 
@@ -147,6 +166,14 @@ def self_test():
     p, _ = primary(cs, ver)
     check('primary = robust order recomputed over the qualified (SD04)', p['id'] == 'z')
     check('abstention when none qualifies', primary(cs, {k: {'qualified': False} for k in ver})[0] is None)
+    # arm leaders: the plain arm's own band picks p2 (P10 490) over p1 (R 500); the pooled ten keep p1
+    pool = [c(f's{i}', 1000 - i, 800 - i, arm='seeded') for i in range(10)] + \
+        [c('u', 900, 850), c('p1', 500, 400, arm='plain'), c('p2', 495, 490, arm='plain')]
+    pooled = [x['id'] for x in confirm_list(pool)]
+    sup = [x['id'] for x in arm_leader_supplement(pool, pooled)]
+    check('arm leaders: within-arm band, supplementary only when absent from the pooled ten',
+          sup == ['u', 'p2'] and pooled == [f's{i}' for i in range(9)] + ['p1'] and
+          [x['id'] for x in confirm_list(pool)] == pooled)
     return out
 
 
