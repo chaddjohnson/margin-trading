@@ -1,0 +1,512 @@
+{
+ "schema": "msd1-a05a-pilot-spec/2",
+ "supersedes": {
+  "path": "research/multi-security-d1-pool/assignment05a/preparation/pilot/PILOT_SPEC.json",
+  "sha256": "80b291459b8e231c086d5b0aec354d3b33bc87db68fd5ea94a8db6b7dd3542da",
+  "role": "superseded, preserved",
+  "recurse": false,
+  "why": "its amendments pin matched only the first 2,250 bytes of AMENDMENTS.md (before O2); retry allocation, P4 completion, P5 concentration call and PA overlap repriced (review §6); the v1 record is preserved unchanged"
+ },
+ "status": "INERT: not authorized (G3b deferred). Allowance 0 requested evaluations / 0 GPU-job seconds. Neither the old 767,529 / 3,410 proposal nor unused headroom is a spending allowance. No pilot, paired measurement, campaign, A05B–D or validation may start, queue or reserve resources.",
+ "pins": {
+  "protocol": {
+   "path": "research/multi-security-d1-pool/assignment05a/PROTOCOL.md",
+   "sha256": "28fbf047e5686387fa9c21ff9438c37be01faf74e5da873c3be310aa6b15a4c0",
+   "bytes": 20792,
+   "role": "frozen protocol"
+  },
+  "amendments": {
+   "path": "research/multi-security-d1-pool/assignment05a/AMENDMENTS.md",
+   "sha256": "aa55b547d009953024fc388be8a51beb6578b863fa0fed1f0f465925909aea3d",
+   "bytes": 3166,
+   "role": "amendment log, full current bytes"
+  },
+  "jobMatrix": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/plan/job-matrix.json",
+   "sha256": "b59e6cc6ab3b498622f8ea4b3d0504d19b8549918e683b1301fbf23cbfdbc1ee",
+   "bytes": 1098470,
+   "role": "the 960-job matrix"
+  },
+  "plan": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/plan/plan.json",
+   "sha256": "8447740a8ee264ac399094af2d03d718ee1b1588b3a76bae26705c0ecbe4220b",
+   "bytes": 13768,
+   "role": "planning model (MODEL)"
+  },
+  "hostThresholds": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json",
+   "sha256": "bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf",
+   "bytes": 10890,
+   "role": "host guard thresholds"
+  },
+  "acceptanceRequest": {
+   "path": "research/multi-security-d1-pool/assignment05a/engineering/acceptance/ACCEPTANCE_REQUEST.json",
+   "sha256": "73c686f398d9fac036ae6e3e2ea44e1ee4cde8b568074af2ac38327e195df00b",
+   "bytes": 8587,
+   "role": "pre-pilot engineering acceptance (EA) request"
+  },
+  "pilotSpecV1": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/pilot/PILOT_SPEC.json",
+   "sha256": "80b291459b8e231c086d5b0aec354d3b33bc87db68fd5ea94a8db6b7dd3542da",
+   "bytes": 12902,
+   "role": "superseded, preserved",
+   "recurse": false
+  }
+ },
+ "representative": {
+  "composition": "SD05-38",
+  "cutoff": "C24",
+  "arm": "unseeded",
+  "rule": "the first size-5 composition in registry order; fixed before any outcome"
+ },
+ "sizingSubjects": [
+  "SD05-01",
+  "SD05-12",
+  "SD05-24",
+  "SD05-32",
+  "SD05-38"
+ ],
+ "jobRequested": {
+  "truncated": 16413,
+  "full": 52589,
+  "confirmation5WithSupplement": 5421
+ },
+ "components": [
+  {
+   "component": "P0 smoke and attestation",
+   "purpose": "official gate, device, acceptance record and door pins per door (no search)",
+   "normal": null,
+   "extra": null,
+   "notes": "retries allocated explicitly: one per door (each a full gate)",
+   "conditional": null,
+   "attempts": {
+    "normal": 4,
+    "extra": 4
+   },
+   "extraDoors": {
+    "D19": 1,
+    "D21": 1,
+    "D23": 1,
+    "D24": 1
+   },
+   "normalRequested": 116,
+   "worstRequested": 232,
+   "normalGpuS": 47,
+   "worstGpuS": 152
+  },
+  {
+   "component": "P1 sizing by size × door",
+   "purpose": "per-call rates by book count and door (timing)",
+   "normal": null,
+   "extra": null,
+   "notes": "one truncated job per size 1–5 at D19 and D24 (SD05-01, SD05-12, SD05-24, SD05-32, SD05-38); both retries allocated to D24, the most expensive door",
+   "conditional": null,
+   "attempts": {
+    "normal": 10,
+    "extra": 2
+   },
+   "extraDoors": {
+    "D24": 2
+   },
+   "normalRequested": 164130,
+   "worstRequested": 196956,
+   "normalGpuS": 260,
+   "worstGpuS": 761
+  },
+  {
+   "component": "P2 worker/batch sweep",
+   "purpose": "GpuPool workers {4, 8} × batch {4096, 8192}; the stable-throughput rule",
+   "normal": null,
+   "extra": null,
+   "notes": "SD05-38 unseeded at C24, truncated",
+   "conditional": null,
+   "attempts": {
+    "normal": 4,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 65652,
+   "worstRequested": 82065,
+   "normalGpuS": 135,
+   "worstGpuS": 377
+  },
+  {
+   "component": "P3 determinism repeat (G8)",
+   "purpose": "canonical records and optimizer state identical on a repeat",
+   "normal": null,
+   "extra": null,
+   "notes": "the uninterrupted control for P4",
+   "conditional": "satisfied by EA-3 (G8 repeat on the official backend) when the engineering acceptance passes",
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 16413,
+   "worstRequested": 32826,
+   "normalGpuS": 34,
+   "worstGpuS": 151
+  },
+  {
+   "component": "P4 recovery (graceful, unit kill, worker kill) (G7)",
+   "purpose": "identical resumption vs the P3 control",
+   "normal": null,
+   "extra": null,
+   "notes": "ordinary case: each of the three interruptions is an interrupted attempt AND its resumed completion, each charged planned bound + gate; worst: one more attempt per interruption",
+   "conditional": "satisfied by EA-3 (G7 faults on the official backend) when the engineering acceptance passes",
+   "attempts": {
+    "normal": 6,
+    "extra": 3
+   },
+   "extraDoors": {
+    "D24": 3
+   },
+   "normalRequested": 98478,
+   "worstRequested": 147717,
+   "normalGpuS": 203,
+   "worstGpuS": 678
+  },
+  {
+   "component": "P5 confirmation job sizing",
+   "purpose": "confirmation + arm-leader supplement + slice rows + §5.9 neighbourhood + causal reruns, five-book downstream memory",
+   "normal": null,
+   "extra": null,
+   "notes": "SD05-38 at C24 with a synthetic centre list from P2 outputs (never ranked); the separate concentration call is priced (review §6)",
+   "conditional": null,
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 5421,
+   "worstRequested": 10842,
+   "normalGpuS": 34,
+   "worstGpuS": 107
+  },
+  {
+   "component": "P6 causal prefix invariance (G2)",
+   "purpose": "a C19 truncated job rerun on the D21 door with its training window cut at C19 equals its D19 run decision for decision",
+   "normal": null,
+   "extra": null,
+   "notes": "SD05-01 at C19",
+   "conditional": "satisfied by EA-5 (G2 on D19 vs D21) when the engineering acceptance passes",
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D21": 1
+   },
+   "normalRequested": 16413,
+   "worstRequested": 32826,
+   "normalGpuS": 26,
+   "worstGpuS": 117
+  },
+  {
+   "component": "P7 identity checks (G4, G5)",
+   "purpose": "single-book identity and superset-door identity",
+   "normal": null,
+   "extra": null,
+   "notes": "SD05-01, SD05-12, SD05-24, SD05-32, SD05-38",
+   "conditional": "satisfied by EA-5 (G4, G5) when the engineering acceptance passes",
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 67,
+   "worstRequested": 134,
+   "normalGpuS": 17,
+   "worstGpuS": 53
+  },
+  {
+   "component": "PA paired A/B as matched sequences",
+   "purpose": "shared-host throughput loss (two pairs, A→B then B→A)",
+   "sequence": {
+    "job": "SD05-38 C24 unseeded full search job",
+    "nPlanned": 5,
+    "nRule": "n = max(5, ceil(375 s / the measured full-job wall time from P1/P2)), at most 8; fixed before PA starts; above 8 → stop for an owner decision",
+    "centralJobGpuS": 81.22,
+    "conservativeJobGpuS": 213.43,
+    "windowWallS": {
+     "centralFloor": 406.1
+    }
+   },
+   "runs": {
+    "normal": 4,
+    "extra": 2
+   },
+   "normalRequested": 1051780,
+   "worstRequested": 2524272,
+   "normalGpuS": 1625,
+   "worstGpuS": 6403,
+   "overlapRule": "validity is measured in WALL time from the runner's timestamped milestones (UTC and monotonic), never inferred from GPU-job seconds: a B window needs ≥ 300 s of confirmed platform activity overlapping measured D1 work and ≥ 80 % coverage; a shorter or mixed window is kept, classified and charged; at most 2 extra runs in total",
+   "conditional": null
+  }
+ ],
+ "totals": {
+  "timingOnlyAfterEA": {
+   "normalRequested": 1287099,
+   "worstRequested": 2814367,
+   "normalGpuS": 2101,
+   "worstGpuS": 7800
+  },
+  "allComponents": {
+   "normalRequested": 1418470,
+   "worstRequested": 3027870,
+   "normalGpuS": 2381,
+   "worstGpuS": 8799
+  },
+  "conditionalOnly": {
+   "normalRequested": 131371,
+   "worstRequested": 213503,
+   "normalGpuS": 280,
+   "worstGpuS": 999
+  }
+ },
+ "resolution": "P-E1 vs P4/G7: G7 and G8 (P4, P3) and G2, G4, G5 (P6, P7) are engineering acceptance, run pre-pilot in miniature (EA-3, EA-5). When EA passes, the pilot is timing-only (P0, P1, P2, P5, PA); otherwise the conditional components stay in the pilot as priced. G1 on D23/D24 comes with P0 (one official gate per door).",
+ "sizingRule": {
+  "rule": "prior actual spend + 1.10 × remaining forecast ≤ 144,000 GPU-job seconds, evaluated before the campaign and at every job boundary; requested ≤ 50,000,000 cumulatively",
+  "scenarios": {
+   "central": {
+    "remainingS": 55271.4,
+    "prior0": {
+     "prior": 0,
+     "remaining": 55271.4,
+     "sized": 60798.54,
+     "margin": 83201.46,
+     "passes": true
+    },
+    "priorEA": {
+     "prior": 1170,
+     "remaining": 55271.4,
+     "sized": 61968.54,
+     "margin": 82031.46,
+     "passes": true
+    },
+    "priorEA+pilotTimingWorst": {
+     "prior": 8970,
+     "remaining": 55271.4,
+     "sized": 69768.54,
+     "margin": 74231.46,
+     "passes": true
+    },
+    "priorEA+pilotAllWorst": {
+     "prior": 9969,
+     "remaining": 55271.4,
+     "sized": 70767.54,
+     "margin": 73232.46,
+     "passes": true
+    }
+   },
+   "central+supplement": {
+    "remainingS": 55848.7,
+    "prior0": {
+     "prior": 0,
+     "remaining": 55848.7,
+     "sized": 61433.57,
+     "margin": 82566.43,
+     "passes": true
+    },
+    "priorEA": {
+     "prior": 1170,
+     "remaining": 55848.7,
+     "sized": 62603.57,
+     "margin": 81396.43,
+     "passes": true
+    },
+    "priorEA+pilotTimingWorst": {
+     "prior": 8970,
+     "remaining": 55848.7,
+     "sized": 70403.57,
+     "margin": 73596.43,
+     "passes": true
+    },
+    "priorEA+pilotAllWorst": {
+     "prior": 9969,
+     "remaining": 55848.7,
+     "sized": 71402.57,
+     "margin": 72597.43,
+     "passes": true
+    }
+   },
+   "conservative": {
+    "remainingS": 140403.6,
+    "prior0": {
+     "prior": 0,
+     "remaining": 140403.6,
+     "sized": 154443.96,
+     "margin": -10443.96,
+     "passes": false
+    },
+    "priorEA": {
+     "prior": 1170,
+     "remaining": 140403.6,
+     "sized": 155613.96,
+     "margin": -11613.96,
+     "passes": false
+    },
+    "priorEA+pilotTimingWorst": {
+     "prior": 8970,
+     "remaining": 140403.6,
+     "sized": 163413.96,
+     "margin": -19413.96,
+     "passes": false
+    },
+    "priorEA+pilotAllWorst": {
+     "prior": 9969,
+     "remaining": 140403.6,
+     "sized": 164412.96,
+     "margin": -20412.96,
+     "passes": false
+    },
+    "B10prior0": {
+     "prior": 0,
+     "remaining": 156004.0,
+     "sized": 171604.4,
+     "margin": -27604.4,
+     "passes": false
+    },
+    "B20prior0": {
+     "prior": 0,
+     "remaining": 175504.5,
+     "sized": 193054.95,
+     "margin": -49054.95,
+     "passes": false
+    },
+    "B30prior0": {
+     "prior": 0,
+     "remaining": 200576.5,
+     "sized": 220634.15,
+     "margin": -76634.15,
+     "passes": false
+    }
+   },
+   "conservative+supplement": {
+    "remainingS": 141332.0,
+    "prior0": {
+     "prior": 0,
+     "remaining": 141332.0,
+     "sized": 155465.2,
+     "margin": -11465.2,
+     "passes": false
+    },
+    "priorEA": {
+     "prior": 1170,
+     "remaining": 141332.0,
+     "sized": 156635.2,
+     "margin": -12635.2,
+     "passes": false
+    },
+    "priorEA+pilotTimingWorst": {
+     "prior": 8970,
+     "remaining": 141332.0,
+     "sized": 164435.2,
+     "margin": -20435.2,
+     "passes": false
+    },
+    "priorEA+pilotAllWorst": {
+     "prior": 9969,
+     "remaining": 141332.0,
+     "sized": 165434.2,
+     "margin": -21434.2,
+     "passes": false
+    },
+    "B10prior0": {
+     "prior": 0,
+     "remaining": 157035.6,
+     "sized": 172739.16,
+     "margin": -28739.16,
+     "passes": false
+    },
+    "B20prior0": {
+     "prior": 0,
+     "remaining": 176665.0,
+     "sized": 194331.5,
+     "margin": -50331.5,
+     "passes": false
+    },
+    "B30prior0": {
+     "prior": 0,
+     "remaining": 201902.9,
+     "sized": 222093.19,
+     "margin": -78093.19,
+     "passes": false
+    }
+   }
+  },
+  "largestAdmissibleRemainingS": {
+   "prior0": 130909.1,
+   "priorEA": 129845.5
+  },
+  "statement": "the historical conservative estimate fails the rule even with zero prior spend; the pilot measures the rates that replace the MODEL; nothing is removed or shrunk to fit: a failing measured forecast stops at the sizing gate for an owner decision"
+ },
+ "requestedReconciliation": {
+  "matrixSearch": {
+   "jobs": 720,
+   "perJob": 52589,
+   "total": 37864080
+  },
+  "matrixConfirmation": {
+   "jobs": 240,
+   "total": 1001076,
+   "lines": {
+    "confirmation": 945600,
+    "previousFoldSliceRows": 1440,
+    "previousFoldNextSliceNbhd": 46080,
+    "concentrationReruns": 996,
+    "gate": 6960
+   }
+  },
+  "matrixTotal": 38865156,
+  "planSubtotal": 38865156,
+  "equal": true,
+  "planContingency": 388652,
+  "planTotal": 39253808,
+  "contingencyCheck": true,
+  "supplementMaximum": 283680,
+  "withSupplement": 39148836,
+  "withSupplementAndContingency": 39540325,
+  "eaMaximum": 7968,
+  "pilotV2Worst": {
+   "timingOnlyAfterEA": 2814367,
+   "allComponents": 3027870
+  },
+  "cumulativeWorst": {
+   "campaign+supplement+EA+pilotTiming": 41971171,
+   "campaign+supplement+EA+pilotAll": 42184674
+  },
+  "rule": "the 1 % contingency is a forecast margin, never retry authority, never counted twice",
+  "marginToCeiling": {
+   "campaign+supplement+EA+pilotTiming": 8028829,
+   "campaign+supplement+EA+pilotAll": 7815326
+  }
+ },
+ "stableThroughputRule": "unchanged from v1 (fastest safe setting with three consecutive steady batch rates within ±5 % of their median, inside THRESHOLDS-v2; ties → fewer workers, smaller batch)",
+ "pairedComparison": "unchanged from v1 except the matched sequence (PA above): conditions A/B, windows, order, metrics, loss formula, bands and override as in the superseded record, which stays the text of record for them",
+ "approvalTemplate": {
+  "schema": "msd1-a05a-approval/2",
+  "phase": "pilot",
+  "fixture": false,
+  "limits": {
+   "requestedEvaluations": "<integer, owner>",
+   "gpuJobSeconds": "<integer, owner>"
+  },
+  "perJobGpuSeconds": {
+   "search": "<integer>",
+   "confirmation": "<integer>"
+  },
+  "decision": {
+   "path": "<decision record>",
+   "sha256": "<sha256>"
+  }
+ }
+}
