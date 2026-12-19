@@ -1,0 +1,1341 @@
+#!/usr/bin/env python3
+"""MSD1-A05A campaign runner, version 2 (brief 2026-12-19 §3.1 accounting, §3.2 crash safety; PROTOCOL.md 1.0.0 §§4,
+7, 8, 10; AMENDMENTS A1). It replaces the reviewed preparation runner (runner.py, kept unchanged as the reviewed
+snapshot) for every new run. Nothing here reads market data: the backends are the deterministic synthetic fixture,
+the TypeScript core on a fixture evaluator (ts-fixture) and the official TypeScript path (official; refused unless an
+owner decision record and the dispatch authority exist — the TypeScript side checks them again).
+
+Accounting model. Every attempt to run a job is one TRY with a unique label `<job>-a<attempt>-t<try>`, one
+reservation in the campaign budget ledger (the authority, written by the campaign tool) in BOTH units
+(requestedEvaluations, gpuJobSeconds) and one closing entry there. The runner keeps its own hash-chained receipt
+journal (journal.jsonl): intent → reserve → result → settle → complete per try, seal per cutoff; the checkpoint records
+the journal's length and head, so a lost journal tail is detected. A successful settlement carries the result's and
+the inputs' sha256 in its outcome (`complete;result=<64>;inputs=<64>`), so the external ledger binds the scientific
+result: a locally rewritten result cannot match it. A reservation closed any other way (failed, reconciled after a
+crash) is charged in full and never certifies a result.
+
+Order per try (each step is a crash boundary, tested): intent → ledger reserve → journal reserve → job spec → backend
+child (result.json + usage.json in the try directory) → usage check → journal result → ledger settle (complete, with
+hashes) → journal settle → final result.json + complete.json → journal complete → (last job of a cutoff: selection
+record 0444, seals.jsonl, journal seal) → checkpoint → progress record.
+
+Recovery (before any dispatch): the journal chain and the checkpoint prefix are verified; every unfinished try is
+resolved from the journal and the ledger exactly once — an intent without a reservation is void; a reservation without
+a journaled result is abandoned (closed as failed, charged in full, unless the ledger already closed it); a journaled
+result whose file still matches is settled and completed if its reservation is still open (exactly once), otherwise
+it is abandoned and the job reruns (the rerun must reproduce it byte for byte); a settled try is completed; an
+unsealed complete cutoff is sealed (a pure function of its completions). Anything else is ambiguous: blocked for
+review (exit 5). The full verification then runs before the first dispatch, before each later cutoff, before analysis
+and at final success.
+
+Exit codes: 0 complete · 2 usage · 3 safe stop (stop request, budget refusal, scope end) · 4 accounting mismatch ·
+5 integrity, authorization or policy refusal, ambiguous state.
+
+  runner_v2.py run     --results DIR --approval APPROVAL.json --backend synthetic|ts-fixture|official
+                       [--matrix FILE] [--scope C19:SD05-01,SD05-12;C21:*]   (approval `supplement`: false
+                       disables the §5 arm-leader diagnostic; default on)
+  runner_v2.py verify  --results DIR --approval APPROVAL.json [--matrix FILE]   (MT_VERIFY_PHASE resume|final)
+  runner_v2.py analyze --results DIR --approval APPROVAL.json --out FILE
+  runner_v2.py self-test
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import selection as SEL  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+MATRIX_FILE = os.path.join(REPO, 'research/multi-security-d1-pool/assignment05a/preparation/plan/job-matrix.json')
+NS = 'msd1-a05a'
+CUTOFFS = ('C19', 'C21', 'C23', 'C24')
+DOOR_OF = {'C19': 'D19', 'C21': 'D21', 'C23': 'D23', 'C24': 'D24'}
+ARMS = ('seeded', 'unseeded', 'plain')
+CANON = ('DE', 'GDX', 'IBB', 'XME', 'XLB', 'EWA', 'SLV', 'XLV', 'KBE', 'XBI', 'ITB')
+SIZES = {1: 11, 2: 12, 3: 11, 4: 9, 5: 17}
+GATE = 29
+PER_CONFIRMED = 394
+SUPPLEMENT_BOUND = 3 * PER_CONFIRMED  # §5 arm-leader confirmations: at most one per arm, report-only
+UNITS = ('requestedEvaluations', 'gpuJobSeconds')
+APPROVAL_SCHEMA = 'msd1-a05a-approval/2'
+CK_SCHEMA = 'msd1-a05a-runner-checkpoint/2'
+COMPLETE_SCHEMA = 'msd1-a05a-complete/2'
+JOURNAL_SCHEMA = 'msd1-a05a-journal/1'
+SELECTION_SCHEMA = 'msd1-a05a-selection/2'
+COMPLETE_KEYS = ('schema', 'job', 'cutoff', 'kind', 'composition', 'stage', 'attempt', 'try', 'label', 'reservation',
+                 'reserved', 'usage', 'resultSha256', 'inputsSha256', 'position', 'planSha256')
+EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5}
+CRASH_ENV = 'MSD1_A05A_CRASH'  # fixture fault injection: <boundary>:<job>[:<attempt>] (synthetic/ts-fixture only)
+LABEL_RE = re.compile(r'^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$')
+
+
+class Refusal(Exception):
+    def __init__(self, code, msg):
+        super().__init__(msg)
+        self.code = code
+
+
+def now():
+    return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+
+
+def sha(b):
+    return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+
+
+def sha_file(p):
+    h = hashlib.sha256()
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+def canon(o):
+    return json.dumps(o, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False) + '\n'
+
+
+def write_atomic(path, data, mode=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = f'{path}.tmp-{os.getpid()}'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    if mode is not None:
+        os.chmod(tmp, mode)
+    os.replace(tmp, path)
+    fd = os.open(os.path.dirname(path), os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def log(msg):
+    print(f'[{now()}] {msg}', file=sys.stderr, flush=True)
+
+
+def progress(rec):
+    p = os.environ.get('MT_PROGRESS_FILE')
+    if p:
+        with open(p, 'a') as f:
+            f.write(json.dumps(rec) + '\n')
+
+
+def crash_point(boundary, job, attempt):
+    """Fixture fault injection: SIGKILL this process at a named crash boundary (never with the official backend)."""
+    spec = os.environ.get(CRASH_ENV)
+    if not spec:
+        return
+    parts = spec.split(':')
+    if parts[0] == boundary and parts[1] in (job, '*') and (len(parts) < 3 or parts[2] == str(attempt)):
+        log(f'injected crash at {boundary} ({job}, attempt {attempt})')
+        sys.stderr.flush()
+        os.kill(os.getpid(), signal.SIGKILL)
+
+
+# --------------------------------------------------------------------------------------------------------- matrix
+
+def seed_hex(*labels):
+    d = hashlib.sha256('|'.join([NS] + [str(x) for x in labels]).encode()).digest()
+    return '-'.join(f'{int.from_bytes(d[o:o + 4], "little"):08x}' for o in (0, 4, 8, 12))
+
+
+def validate_matrix(m):
+    """The full matrix rules (the TypeScript matrix.ts applies the same rules independently). Returns problems."""
+    e = []
+    if not isinstance(m, dict) or m.get('schema') != 'msd1-a05a-job-matrix/1':
+        return ['not an A05A job matrix (schema msd1-a05a-job-matrix/1)']
+    S, C = m.get('search'), m.get('confirmation')
+    if not isinstance(S, list) or not isinstance(C, list):
+        return ['search/confirmation lists missing']
+    if len(S) != 720:
+        e.append(f'{len(S)} search jobs, 720 required')
+    if len(C) != 240:
+        e.append(f'{len(C)} confirmation jobs, 240 required')
+    ids, comps = set(), {}
+    for j in S + C:
+        if not isinstance(j, dict) or not isinstance(j.get('job'), str):
+            e.append('a malformed job entry')
+            continue
+        jid = j['job']
+        if jid in ids:
+            e.append(f'duplicate job {jid}')
+        ids.add(jid)
+        c = j.get('cutoff')
+        if c not in CUTOFFS:
+            e.append(f'{jid}: cutoff {c!r}')
+        elif j.get('door') != DOOR_OF[c]:
+            e.append(f'{jid}: door {j.get("door")!r} is not {DOOR_OF[c]} (wrong door)')
+        b, n = j.get('books'), j.get('size')
+        if not isinstance(b, list) or not isinstance(n, int) or len(b) != n or not 1 <= n <= 5:
+            e.append(f'{jid}: books/size malformed')
+        elif any(x not in CANON for x in b) or b != sorted(b, key=CANON.index):
+            e.append(f'{jid}: books not in the canonical order')
+        elif j.get('composition') in comps and comps[j['composition']] != b:
+            e.append(f'{jid}: composition {j.get("composition")} books differ')
+        else:
+            comps[j.get('composition')] = b
+    for j in S:
+        if not isinstance(j, dict):
+            continue
+        jid = j.get('job')
+        if j.get('kind') != 'search' or j.get('arm') not in ARMS:
+            e.append(f'{jid}: kind/arm malformed')
+            continue
+        if jid != f'a05a-{j.get("cutoff")}-{j.get("composition")}-{j["arm"]}':
+            e.append(f'{jid}: id is not a05a-<C>-<comp>-<arm>')
+        r = j.get('requested')
+        if not isinstance(r, dict) or (r.get('search'), r.get('selection'), r.get('gate')) != (50_000, 2_560, GATE) \
+                or len(r) != 3:
+            e.append(f'{jid}: requested lines differ from the frozen schedule')
+        elif j.get('plannedBound') != 50_000 + 2_560 + GATE:
+            e.append(f'{jid}: plannedBound {j.get("plannedBound")} ≠ Σ requested')
+        sd = j.get('seed')
+        want = seed_hex(j.get('cutoff'), j.get('composition'), j['arm'], 'search')
+        if not isinstance(sd, dict) or sd.get('hex') != want:
+            e.append(f'{jid}: search seed missing or ≠ derived {want}')
+        ss = j.get('selectionSeeds')
+        if not isinstance(ss, list) or len(ss) != 2:
+            e.append(f'{jid}: two selection seeds')
+        else:
+            for k, h in enumerate(ss):
+                if h != seed_hex(j['cutoff'], j['composition'], j['arm'], 'select', k + 1):
+                    e.append(f'{jid}: selection seed {k + 1} differs from its derivation')
+    for j in C:
+        if not isinstance(j, dict):
+            continue
+        jid = j.get('job')
+        if j.get('kind') != 'confirmation' or jid != f'a05a-{j.get("cutoff")}-{j.get("composition")}-confirm':
+            e.append(f'{jid}: kind/id malformed')
+        deps = [f'a05a-{j.get("cutoff")}-{j.get("composition")}-{a}' for a in ARMS]
+        if j.get('dependsOn') != deps:
+            e.append(f'{jid}: dependsOn ≠ its three arms')
+        for d in j.get('dependsOn') or []:
+            if d not in ids:
+                e.append(f'{jid}: missing job {d}')
+        cs = j.get('confirmationSeeds')
+        if not isinstance(cs, list) or len(cs) != 3:
+            e.append(f'{jid}: three confirmation seeds')
+        else:
+            for k, h in enumerate(cs):
+                if h != seed_hex(j.get('cutoff'), j.get('composition'), 'confirm', k + 1):
+                    e.append(f'{jid}: confirmation seed {k + 1} differs from its derivation')
+        r = j.get('requested')
+        if not isinstance(r, dict) or any(not isinstance(v, int) or isinstance(v, bool) or v < 0 for v in r.values()):
+            e.append(f'{jid}: requested lines malformed')
+        elif j.get('plannedBound') != sum(r.values()):
+            e.append(f'{jid}: plannedBound {j.get("plannedBound")} ≠ Σ requested {sum(r.values())}')
+        elif r.get('gate') != GATE or r.get('confirmation') != 10 * PER_CONFIRMED:
+            e.append(f'{jid}: confirmation/gate lines differ from the frozen schedule')
+        pc = CUTOFFS[CUTOFFS.index(j['cutoff']) - 1] if j.get('cutoff') in CUTOFFS[1:] else None
+        if j.get('carriesForwardSliceOf') != pc and not (pc is None and j.get('carriesForwardSliceOf') is None):
+            e.append(f'{jid}: carriesForwardSliceOf {j.get("carriesForwardSliceOf")!r} ≠ {pc!r}')
+    by = {}
+    for b in comps.values():
+        by[len(b)] = by.get(len(b), 0) + 1
+    for k, n in SIZES.items():
+        if by.get(k, 0) != n:
+            e.append(f'size {k}: {by.get(k, 0)} compositions, {n} frozen')
+    if len(comps) != 60:
+        e.append(f'{len(comps)} compositions, 60 frozen')
+    for c in comps:
+        for cut in CUTOFFS:
+            for a in ARMS + ('confirm',):
+                if f'a05a-{cut}-{c}-{a}' not in ids:
+                    e.append(f'missing job a05a-{cut}-{c}-{a}')
+    return e
+
+
+def load_matrix(path):
+    """The validated matrix in causal order (per cutoff: search jobs, then confirmation jobs). Raises Refusal(5)."""
+    try:
+        with open(path, 'rb') as f:
+            raw = f.read()
+        m = json.loads(raw)
+    except (OSError, ValueError) as x:
+        raise Refusal(EXIT['integrity'], f'job matrix unreadable: {x}')
+    probs = validate_matrix(m)
+    if probs:
+        raise Refusal(EXIT['integrity'], f'job matrix refused ({len(probs)}): ' + '; '.join(probs[:10]))
+    order = []
+    for c in CUTOFFS:
+        order += [j for j in m['search'] if j['cutoff'] == c] + [j for j in m['confirmation'] if j['cutoff'] == c]
+    return order, sha(raw)
+
+
+def parse_scope(s):
+    """'C19:SD05-01,SD05-12;C21:*' → {cutoff: [compositions] or '*'}; 'all' = every job."""
+    if s in (None, '', 'all'):
+        return {c: '*' for c in CUTOFFS}
+    out = {}
+    for part in s.split(';'):
+        c, _, comps = part.partition(':')
+        if c not in CUTOFFS or not comps:
+            raise Refusal(EXIT['usage'], f'scope part {part!r}: <cutoff>:<comp,…|*>')
+        out[c] = '*' if comps == '*' else sorted(comps.split(','))
+    return out
+
+
+def plan_of(matrix_path, scope):
+    jobs, msha = load_matrix(matrix_path)
+    sc = parse_scope(scope) if isinstance(scope, (str, type(None))) else scope
+    keep = [j for j in jobs if j['cutoff'] in sc and (sc[j['cutoff']] == '*' or j['composition'] in sc[j['cutoff']])]
+    have = {j['composition'] for j in jobs}
+    for c, comps in sc.items():
+        if comps != '*' and not set(comps) <= have:
+            raise Refusal(EXIT['usage'], f'scope names unknown compositions {sorted(set(comps) - have)}')
+    # a confirmation's dependencies and the previous fold's cutoff must be inside the plan
+    for c in sc:
+        i = CUTOFFS.index(c)
+        if i and CUTOFFS[i - 1] not in sc:
+            raise Refusal(EXIT['usage'], f'scope {c} without {CUTOFFS[i - 1]}: the cutoffs run in causal order')
+    plan_sha = sha(canon({'matrixSha256': msha, 'scope': sc}))
+    return {'jobs': keep, 'matrixSha256': msha, 'scope': sc, 'planSha256': plan_sha,
+            'position': {j['job']: k for k, j in enumerate(keep)}}
+
+
+def reservation_of(job, approval):
+    """Both units of one try's reservation: the frozen planned bound (+ the §5 arm-leader supplement bound for a
+    confirmation unless disabled) and the approved per-job GPU-second maximum."""
+    req = job['plannedBound'] + (SUPPLEMENT_BOUND if job['kind'] == 'confirmation' and approval.get('supplement', True)
+                                 else 0)
+    return {'requestedEvaluations': req, 'gpuJobSeconds': int(approval['perJobGpuSeconds'][job['kind']])}
+
+
+# ---------------------------------------------------------------------------------------------------- approval
+
+def check_approval(path, backend, plan, results):
+    if not path or not os.path.exists(path):
+        raise Refusal(EXIT['integrity'], 'no owner approval: the allowance is 0 requested evaluations / 0 GPU-job '
+                                         'seconds; nothing runs')
+    try:
+        with open(path, 'rb') as f:
+            ap = json.loads(f.read())
+    except (OSError, ValueError) as x:
+        raise Refusal(EXIT['integrity'], f'approval unreadable: {x}')
+    p = []
+    if ap.get('schema') != APPROVAL_SCHEMA:
+        p.append(f'schema must be {APPROVAL_SCHEMA}')
+    lim = ap.get('limits') or {}
+    for k in UNITS:
+        v = lim.get(k)
+        if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+            p.append(f'limits.{k} must be an explicit positive integer (both units are required)')
+    pj = ap.get('perJobGpuSeconds') or {}
+    for k in ('search', 'confirmation'):
+        v = pj.get(k)
+        if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
+            p.append(f'perJobGpuSeconds.{k} must be a positive integer')
+    if ap.get('scope') != plan['scope']:
+        p.append(f'the plan scope {plan["scope"]} is not the approved scope {ap.get("scope")}')
+    if ap.get('matrixSha256') != plan['matrixSha256']:
+        p.append('the approval names another job matrix')
+    fixture = ap.get('fixture') is True
+    if backend in ('synthetic', 'ts-fixture'):
+        if not fixture:
+            p.append(f'the {backend} backend accepts only a fixture approval (fixture counters stay separate)')
+        res = os.path.realpath(results)
+        if backend == 'synthetic' and (res == REPO or res.startswith(REPO + os.sep)):
+            p.append('the synthetic backend never writes inside the repository (disposable roots only)')
+    elif backend == 'official':
+        if fixture:
+            p.append('a fixture approval never authorizes the official backend')
+        d = ap.get('decision') or {}
+        if not d.get('path') or not os.path.exists(d['path']) or sha_file(d['path']) != d.get('sha256'):
+            p.append('the official backend needs the owner decision record {path, sha256} (missing or changed)')
+        if os.environ.get('MSD1_A05A_DISPATCH') != 'enabled':
+            p.append('official dispatch is disabled by default (MSD1_A05A_DISPATCH)')
+    else:
+        p.append(f'unknown backend {backend!r}')
+    if not p:
+        tot = {u: sum(reservation_of(j, ap)[u] for j in plan['jobs']) for u in UNITS}
+        for u in UNITS:
+            if tot[u] > lim[u]:
+                p.append(f'the planned {u} {tot[u]:,} exceeds the approved {lim[u]:,} (no silent reduction)')
+    if p:
+        raise Refusal(EXIT['integrity'], 'approval refused: ' + '; '.join(p))
+    return ap
+
+
+# ------------------------------------------------------------------------------------------------------ ledgers
+
+def _budget_mod():
+    sys.path.insert(0, os.path.join(REPO, 'tools', 'campaign'))
+    from campaignops import budget as B  # noqa: E402
+    return B
+
+
+class CampaignLedger:
+    """Production: reservations through the campaign tool's budget CLI (MT_TOOL); entries read from its ledger."""
+
+    def __init__(self):
+        self.tool, self.cid, self.stage = os.environ.get('MT_TOOL'), os.environ.get('MT_CAMPAIGN_ID'), \
+            os.environ.get('MT_STAGE')
+        self.py = os.environ.get('MT_PYTHON') or sys.executable
+        self.attempt = int(os.environ.get('MT_ATTEMPT', '1'))
+        if not (self.tool and self.cid and self.stage):
+            raise Refusal(EXIT['integrity'], 'no campaign context (MT_TOOL, MT_CAMPAIGN_ID, MT_STAGE): the runner '
+                                             'only runs as a supervised campaign stage')
+
+    def _cli(self, *args):
+        return subprocess.run([self.py, '-I', '-B', self.tool, 'budget'] + [str(x) for x in args],
+                              capture_output=True, text=True, timeout=120)
+
+    def reserve(self, label, amounts):
+        cp = self._cli('reserve', self.cid, '--job', label, *sum((['--amount', f'{k}={v}'] for k, v in
+                                                                 sorted(amounts.items())), []),
+                       '--stage', self.stage, '--attempt', self.attempt)
+        if cp.returncode == 3:
+            raise Refusal(EXIT['stop'], f'budget refused before {label}: {cp.stderr.strip()[-300:]}')
+        if cp.returncode != 0:
+            raise Refusal(EXIT['accounting'], f'budget reserve error ({cp.returncode}): {cp.stderr.strip()[-300:]}')
+        return cp.stdout.strip().splitlines()[-1]
+
+    def settle(self, rid, outcome, usage):
+        amt = [] if usage is None else sum((['--amount', f'{k}={v}'] for k, v in sorted(usage.items())), [])
+        cp = self._cli('settle', self.cid, '--reservation', rid, '--outcome', outcome, *amt)
+        if cp.returncode != 0:
+            raise Refusal(EXIT['accounting'], f'settlement of {rid} failed ({cp.returncode}): '
+                                              f'{cp.stderr.strip()[-300:]}')
+
+    def entries(self):
+        B = _budget_mod()
+        root = os.environ.get('MT_CAMPAIGN_ROOT') or os.path.dirname(os.environ['MT_CAMPAIGN_DIR'])
+        return B.Budget.for_campaign(os.path.join(root, self.cid)).entries()
+
+
+class DirectLedger:
+    """Fixtures: the campaign tool's own Budget class on a disposable ledger directory (A05A_TEST_LEDGER=<dir>)."""
+
+    def __init__(self, cdir, caps=None):
+        B = _budget_mod()
+        self.B = B
+        self.b = B.Budget(cdir, caps or {'requestedEvaluations': 10 ** 9, 'gpuJobSeconds': 10 ** 7},
+                          counters={'requestedEvaluations': 'integer', 'gpuJobSeconds': 'integer'}, witness='legacy')
+        self.attempt = int(os.environ.get('MT_ATTEMPT', '1'))
+
+    def reserve(self, label, amounts):
+        try:
+            rid, _ = self.b.reserve(label, amounts, owner={'stage': 'fixture', 'attempt': self.attempt,
+                                                           'pid': os.getpid()})
+        except self.B.BudgetRefused as x:
+            raise Refusal(EXIT['stop'], f'budget refused before {label}: {x.reason}')
+        return rid
+
+    def settle(self, rid, outcome, usage):
+        self.b.settle(rid, usage, outcome)
+
+    def entries(self):
+        return self.b.entries()
+
+
+def ledger_view(entries):
+    """reservations {rid: entry}, closes {rid: [entries]} — every close kind (settle, reconcile)."""
+    res, closes = {}, {}
+    for e in entries:
+        if e.get('kind') == 'reserve':
+            res[e['id']] = e
+        elif e.get('kind') in ('settle', 'reconcile'):
+            closes.setdefault(e['id'], []).append(e)
+    return res, closes
+
+
+def success_outcome(result_sha, inputs_sha):
+    return f'complete;result={result_sha};inputs={inputs_sha}'
+
+
+def parse_success(outcome):
+    m = re.fullmatch(r'complete;result=([0-9a-f]{64});inputs=([0-9a-f]{64})', str(outcome or ''))
+    return (m.group(1), m.group(2)) if m else None
+
+
+def int_amounts(x):
+    return isinstance(x, dict) and set(x) == set(UNITS) and all(
+        isinstance(v, int) and not isinstance(v, bool) and v >= 0 for v in x.values())
+
+
+# ------------------------------------------------------------------------------------------------------ journal
+
+class Journal:
+    """Hash-chained, append-only receipt journal (one fsynced write per entry)."""
+
+    def __init__(self, path):
+        self.path = path
+
+    def read(self):
+        if not os.path.exists(self.path):
+            return []
+        with open(self.path, 'rb') as f:
+            raw = f.read()
+        if raw and not raw.endswith(b'\n'):
+            raise Refusal(EXIT['integrity'], f'{self.path}: a torn final entry (no newline): blocked for review')
+        out, prev = [], '0' * 64
+        for n, line in enumerate(raw.decode().splitlines()):
+            try:
+                e = json.loads(line)
+            except ValueError:
+                raise Refusal(EXIT['integrity'], f'{self.path}: entry {n} unreadable: blocked for review')
+            body = {k: v for k, v in e.items() if k != 'sha'}
+            if e.get('n') != n or e.get('prev') != prev or sha(canon(body)) != e.get('sha'):
+                raise Refusal(EXIT['integrity'], f'{self.path}: the hash chain breaks at entry {n}: blocked for review')
+            out.append(e)
+            prev = e['sha']
+        return out
+
+    def append(self, entries, kind, **body):
+        prev = entries[-1]['sha'] if entries else '0' * 64
+        if 'try_' in body:  # `try` is a Python keyword
+            body['try'] = body.pop('try_')
+        e = dict(body, schema=JOURNAL_SCHEMA, n=len(entries), prev=prev, kind=kind, at=now())
+        e['sha'] = sha(canon(e))
+        fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        try:
+            os.write(fd, (json.dumps(e, sort_keys=True, ensure_ascii=False) + '\n').encode())
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        entries.append(e)
+        return e
+
+
+# ------------------------------------------------------------------------------------------------------ records
+
+class Records:
+    def __init__(self, results):
+        self.root = os.path.abspath(results)
+        self.ck = os.path.join(self.root, 'runner-checkpoint.json')
+        self.seals = os.path.join(self.root, 'seals.jsonl')
+        self.journal = Journal(os.path.join(self.root, 'journal.jsonl'))
+
+    def job_dir(self, job):
+        return os.path.join(self.root, job['cutoff'], 'jobs', job['job'])
+
+    def try_dir(self, job, attempt, t):
+        return os.path.join(self.job_dir(job), f'try-{t:02d}-a{attempt}')
+
+    def selection_path(self, c):
+        return os.path.join(self.root, c, 'selection.json')
+
+    def complete(self, job):
+        p = os.path.join(self.job_dir(job), 'complete.json')
+        if not os.path.exists(p):
+            return None
+        try:
+            with open(p) as f:
+                return json.load(f)
+        except ValueError:
+            return {'__unreadable__': True}
+
+    def result(self, job):
+        with open(os.path.join(self.job_dir(job), 'result.json')) as f:
+            return json.load(f)
+
+    def seal_list(self):
+        if not os.path.exists(self.seals):
+            return []
+        with open(self.seals) as f:
+            return [json.loads(x) for x in f if x.strip()]
+
+    def load_checkpoint(self, plan_sha):
+        if not os.path.exists(self.ck):
+            return None
+        try:
+            with open(self.ck) as f:
+                d = json.load(f)
+            body = {k: v for k, v in d.items() if k != 'selfSha256'}
+            if sha(canon(body)) != d.get('selfSha256') or d.get('schema') != CK_SCHEMA:
+                raise ValueError('self hash or schema mismatch')
+        except (OSError, ValueError) as x:
+            raise Refusal(EXIT['integrity'], f'corrupt runner checkpoint ({x}): never resumed; fail closed')
+        if d.get('planSha256') != plan_sha:
+            raise Refusal(EXIT['integrity'], 'the checkpoint belongs to another plan: never resumed')
+        return d
+
+    def save_checkpoint(self, plan_sha, done, sealed, entries):
+        body = {'schema': CK_SCHEMA, 'planSha256': plan_sha, 'done': done, 'sealed': sealed,
+                'journal': {'entries': len(entries), 'head': entries[-1]['sha'] if entries else '0' * 64}}
+        write_atomic(self.ck, canon(dict(body, selfSha256=sha(canon(body)))))
+
+
+# ------------------------------------------------------------------------------------------------- the journal
+
+def tries_of(entries):
+    """{label: {'job','attempt','try', 'intent', 'reserve', 'result', 'settle', 'complete', 'void'}}"""
+    t = {}
+    for e in entries:
+        lab = e.get('label')
+        if not lab:
+            continue
+        x = t.setdefault(lab, {'job': e.get('job'), 'attempt': e.get('attempt'), 'try': e.get('try')})
+        x[e['kind']] = e
+    return t
+
+
+def done_of(entries):
+    return [e['job'] for e in entries if e['kind'] == 'complete']
+
+
+def sealed_of(entries):
+    return {e['cutoff']: e['sha256'] for e in entries if e['kind'] == 'seal'}
+
+
+# ------------------------------------------------------------------------------------------------- verification
+
+def verify_all(rec, plan, entries, ledger_entries, phase, expect_done=None, approval=None):
+    """Every accounting and integrity rule of brief §3.1, in both directions. Returns problems (empty = consistent).
+    phase: 'pre-recovery' (before recovery: the in-flight states recovery resolves are allowed — after the
+    checkpointed journal prefix only: one intent whose ledger reservation was made, a successful settlement of a
+    journaled result, a complete cutoff whose seal line was written) | 'resume' (after recovery, before each cutoff,
+    before dispatch: none of those) | 'final'."""
+    P = []
+    pre = phase == 'pre-recovery'
+    jobs, pos = plan['jobs'], plan['position']
+    by_id = {j['job']: j for j in jobs}
+    ck = rec.load_checkpoint(plan['planSha256'])
+    ck_n = ck['journal']['entries'] if ck else 0
+    if ck is not None:
+        n, head = ck['journal']['entries'], ck['journal']['head']
+        if len(entries) < n or (n and entries[n - 1]['sha'] != head) or (not n and head != '0' * 64):
+            P.append(f'the journal ({len(entries)} entries) does not contain the checkpointed prefix ({n}, '
+                     f'{head[:12]}): lost tail or rewrite')
+        elif ck['done'] != done_of(entries[:n]) or ck['sealed'] != sealed_of(entries[:n]):
+            P.append('the checkpoint summary differs from its journal prefix')
+        if phase == 'final' and len(entries) != n:
+            P.append(f'final: {len(entries) - n} journal entries after the last checkpoint')
+    elif entries and phase == 'final':
+        P.append('final: no checkpoint')
+    done = done_of(entries)
+    if done != [j['job'] for j in jobs[:len(done)]]:
+        P.append('the completed jobs are not a contiguous prefix of the plan order')
+    if len(set(done)) != len(done):
+        P.append('a job completed twice in the journal')
+    if expect_done is not None and (ck is None or len(ck['done']) < expect_done):
+        P.append(f'{0 if ck is None else len(ck["done"])} jobs checkpointed < the campaign\'s recorded {expect_done}: '
+                 'a lost checkpoint tail is never resumed')
+    T = tries_of(entries)
+    res, closes = ledger_view(ledger_entries)
+    rid_label = {r: e['job'] for r, e in res.items()}
+    j_rids = {}
+    for lab, x in T.items():
+        m = LABEL_RE.match(lab)
+        if not m or m.group(1) != x['job'] or int(m.group(2)) != x['attempt'] or int(m.group(3)) != x['try'] \
+                or x['job'] not in by_id:
+            P.append(f'journal try {lab}: label, job, attempt or try malformed or outside the plan')
+            continue
+        r = x.get('reserve')
+        if r:
+            rid = r['reservation']
+            if rid in j_rids:
+                P.append(f'reservation {rid} claimed by two tries ({j_rids[rid]}, {lab})')
+            j_rids[rid] = lab
+            le = res.get(rid)
+            if le is None:
+                P.append(f'{lab}: reservation {rid} absent from the campaign ledger')
+            elif le['job'] != lab or le.get('amounts') != r['reserved']:
+                P.append(f'{lab}: the ledger reservation {rid} names {le["job"]} / {le.get("amounts")}, the journal '
+                         f'{lab} / {r["reserved"]}')
+            cl = closes.get(rid, [])
+            if len(cl) > 1:
+                P.append(f'{lab}: reservation {rid} closed {len(cl)} times')
+            if not cl and (phase == 'final' or 'settle' in x):
+                P.append(f'{lab}: reservation {rid} has no closing entry in the campaign ledger')
+            if cl and 'settle' not in x and phase == 'final':
+                P.append(f'{lab}: the ledger closed {rid} but the journal has no settlement')
+            for c in cl:
+                ok = parse_success(c.get('outcome'))
+                if c.get('kind') != 'settle' and ok:
+                    P.append(f'{lab}: a reconcile entry carries a success outcome')
+                if not ok and c.get('charged') != r['reserved'] and not _covers(c.get('charged'), r['reserved']):
+                    P.append(f'{lab}: the non-successful close of {rid} is not charged in full ({c.get("charged")} < '
+                             f'{r["reserved"]}): no free retries')
+        elif 'result' in x or 'settle' in x or 'complete' in x:
+            P.append(f'{lab}: results or settlements without a journaled reservation')
+        elif 'intent' in x and 'void' not in x and phase == 'final':
+            P.append(f'{lab}: an unresolved intent')
+    # the ledger → journal direction: every reservation of this plan's labels is a journal try
+    plan_jobs = set(by_id)
+    in_flight = {lab for lab, x in T.items() if 'intent' in x and 'reserve' not in x and 'void' not in x
+                 and x['intent']['n'] >= ck_n}
+    for rid, le in res.items():
+        m = LABEL_RE.match(str(le.get('job')))
+        if m and m.group(1) in plan_jobs and rid not in j_rids:
+            if pre and le['job'] in in_flight:
+                continue  # recovery journals it (reservation made, crash before the journal line)
+            P.append(f'orphan ledger reservation {rid} ({le["job"]}): not in the runner journal')
+    # successful settlements: exactly one per completed job, bound to its completion
+    succ = {}
+    for rid, cl in closes.items():
+        for c in cl:
+            if parse_success(c.get('outcome')):
+                m = LABEL_RE.match(str(c.get('job')))
+                if not m:
+                    continue
+                succ.setdefault(m.group(1), []).append((rid, c))
+    for jid, lst in succ.items():
+        if jid not in plan_jobs:
+            continue
+        if jid not in done and not (pre and len(lst) == 1 and _in_flight_success(T, lst[0][0], ck_n)):
+            P.append(f'{jid}: a successful settlement without a completion (orphan success)')
+        if len(lst) > 1:
+            P.append(f'{jid}: {len(lst)} successful settlements (orphan success)')
+    cks = {}
+    for jid in done:
+        j = by_id.get(jid)
+        if j is None:
+            P.append(f'{jid}: completed but not in the plan')
+            continue
+        c = rec.complete(j)
+        q = _check_completion(rec, plan, j, c, T, res, closes, succ.get(jid, []))
+        P += q
+        if c and not q:
+            cks[jid] = c['resultSha256']
+    # failed and abandoned tries: each has its own closed charge (checked above); a completed job's other tries are
+    # never successful (checked through succ)
+    # seals
+    seals = {}
+    for s in rec.seal_list():
+        if s.get('cutoff') in seals:
+            P.append(f'{s.get("cutoff")}: sealed twice in seals.jsonl')
+        seals[s.get('cutoff')] = s
+    jseal = sealed_of(entries)
+    for c in CUTOFFS:
+        cj = [j for j in jobs if j['cutoff'] == c]
+        if not cj:
+            continue
+        complete_c = all(j['job'] in done for j in cj)
+        if c in jseal:
+            if not complete_c:
+                P.append(f'{c}: sealed before all its jobs completed')
+            p = rec.selection_path(c)
+            s = seals.get(c)
+            if not s or s.get('sha256') != jseal[c] or not os.path.exists(p) or sha_file(p) != jseal[c]:
+                P.append(f'{c}: sealed selection record missing or changed (journal {jseal[c][:12]})')
+            elif os.stat(p).st_mode & 0o777 != 0o444:
+                P.append(f'{c}: sealed selection record is not read-only (0444)')
+            elif all(j['job'] in cks for j in cj):
+                want = canon(selection_for(rec, plan, c, approval))
+                if sha(want) != jseal[c]:
+                    P.append(f'{c}: the sealed selection is not the function of its completions (inputs differ)')
+        elif seals.get(c):
+            p = rec.selection_path(c)
+            if not (pre and complete_c and os.path.exists(p) and sha_file(p) == seals[c].get('sha256')):
+                P.append(f'{c}: seals.jsonl names a seal the journal does not')
+        elif complete_c and phase == 'final':
+            P.append(f'{c}: complete but never sealed')
+    if phase == 'final':
+        if len(done) != len(jobs):
+            P.append(f'final: {len(done)} of {len(jobs)} jobs complete')
+        for rid in j_rids:
+            if not closes.get(rid):
+                P.append(f'final: reservation {rid} still open')
+    return P
+
+
+def _covers(charged, reserved):
+    return isinstance(charged, dict) and all(isinstance(charged.get(u), (int, float)) and charged[u] >= reserved[u]
+                                             for u in UNITS)
+
+
+def _in_flight_success(T, rid, ck_n):
+    for x in T.values():
+        if x.get('reserve', {}).get('reservation') == rid and 'complete' not in x and 'result' in x \
+                and x['result']['n'] >= ck_n:
+            return True
+    return False
+
+
+def _check_completion(rec, plan, j, c, T, res, closes, succ):
+    jid = j['job']
+    if not isinstance(c, dict) or c.get('__unreadable__'):
+        return [f'{jid}: complete.json missing or unreadable']
+    P = []
+    if set(c) != set(COMPLETE_KEYS) or c.get('schema') != COMPLETE_SCHEMA:
+        return [f'{jid}: complete.json schema incomplete or wrong (keys {sorted(c)[:6]}…)']
+    for k in ('job', 'cutoff', 'kind', 'composition'):
+        if c[k] != j[k]:
+            P.append(f'{jid}: complete.json {k} {c[k]!r} ≠ the plan\'s {j[k]!r}')
+    if c['planSha256'] != plan['planSha256'] or c['position'] != plan['position'][jid]:
+        P.append(f'{jid}: complete.json plan or position differs')
+    lab = f'{jid}-a{c["attempt"]}-t{c["try"]}'
+    if c['label'] != lab:
+        P.append(f'{jid}: label {c["label"]} ≠ {lab}')
+    x = T.get(c['label'], {})
+    r, s, cm, rs = x.get('reserve'), x.get('settle'), x.get('complete'), x.get('result')
+    if not (r and s and cm and rs):
+        return P + [f'{jid}: the journal does not hold the full receipt chain of {c["label"]}']
+    if r['reservation'] != c['reservation'] or r['reserved'] != c['reserved']:
+        P.append(f'{jid}: completion reservation {c["reservation"]} ≠ the journal\'s {r["reservation"]}')
+    if not int_amounts(c['usage']) or any(c['usage'][u] > c['reserved'][u] for u in UNITS):
+        P.append(f'{jid}: usage {c["usage"]} malformed or above its reservation')
+    if rs['usage'] != c['usage'] or rs['resultSha256'] != c['resultSha256'] or rs['inputsSha256'] != c['inputsSha256']:
+        P.append(f'{jid}: completion usage/result/inputs differ from the journaled result')
+    if cm.get('completeSha256') != sha_file(os.path.join(rec.job_dir(j), 'complete.json')):
+        P.append(f'{jid}: complete.json differs from the journaled completion')
+    p = os.path.join(rec.job_dir(j), 'result.json')
+    if not os.path.exists(p) or sha_file(p) != c['resultSha256']:
+        P.append(f'{jid}: result.json does not match its completion')
+    tp = os.path.join(rec.try_dir(j, c['attempt'], c['try']), 'job.json')
+    if not os.path.exists(tp) or sha_file(tp) != c['inputsSha256']:
+        P.append(f'{jid}: the try\'s job spec does not match the completion\'s inputs hash')
+    le = res.get(c['reservation'])
+    if not le or le['job'] != lab or le.get('amounts') != c['reserved']:
+        P.append(f'{jid}: the ledger reservation {c["reservation"]} is not {lab} / {c["reserved"]}')
+    cl = closes.get(c['reservation'], [])
+    good = [e for e in cl if e.get('kind') == 'settle' and parse_success(e.get('outcome'))
+            == (c['resultSha256'], c['inputsSha256']) and e.get('job') == lab]
+    if len(good) != 1 or len(cl) != 1:
+        P.append(f'{jid}: no single successful settlement of {c["reservation"]} bound to this result and inputs '
+                 f'(closes: {[(e.get("kind"), str(e.get("outcome"))[:20]) for e in cl]})')
+    elif {u: good[0].get('charged', {}).get(u) for u in UNITS} != c['usage']:
+        P.append(f'{jid}: settled charge {good[0].get("charged")} ≠ usage {c["usage"]}')
+    if [rid for rid, _ in succ] != [c['reservation']]:
+        P.append(f'{jid}: successful settlements {[rid for rid, _ in succ]} ≠ its completion\'s reservation')
+    return P
+
+
+# ------------------------------------------------------------------------------------------------------ backends
+
+def _u(*tag):
+    return int.from_bytes(hashlib.sha256('|'.join(str(t) for t in tag).encode()).digest()[:8], 'big') / 2 ** 64
+
+
+def synthetic_job(job, prev_selection):
+    """Deterministic fixture results from the job's seeds (no market data, no strategy code)."""
+    if job['kind'] == 'search':
+        seed = job['seed']['hex']
+        cs = []
+        for i in range(SEL.K_CONFIRM):
+            r = 30000 * (_u(seed, i, 'R') - 0.25)
+            cs.append({'id': f'{job["job"]}#{i}', 'key': f'k{_u(seed, i, "key"):.12f}', 'arm': job['arm'],
+                       'composition': job['composition'], 'selR': round(r, 2),
+                       'selP10': round(r - 8000 * _u(seed, i, 'p10'), 2),
+                       'selP90Dd': round(12000 + 30000 * _u(seed, i, 'dd'), 2),
+                       'centreBankedDd': round(8000 + 20000 * _u(seed, i, 'bd'), 2),
+                       'centreMarkedDd': round(10000 + 30000 * _u(seed, i, 'md'), 2),
+                       'centrePrincipalLoss': round(6000 + 20000 * _u(seed, i, 'pl'), 2),
+                       'activeInputs': 3 * job['size'] + int(10 * _u(seed, i, 'ai'))})
+        usage = {'requestedEvaluations': job['plannedBound'], 'gpuJobSeconds': 1 + int(20 * _u(seed, 'gpu'))}
+        return {'job': job['job'], 'kind': 'search', 'centres': cs}, usage
+    seeds = job['confirmationSeeds']
+    ev = {}
+    for c in job['confirmList'] + job['supplementList']:
+        u = lambda t: _u(seeds[0], c['id'], t)  # noqa: E731
+        net = c['selR'] + 4000 * (u('net') - 0.5)
+        ev[c['id']] = {
+            'centre': {'net': round(net, 2), 'markedDd': c['centreMarkedDd'], 'principalLoss': c['centrePrincipalLoss'],
+                       'bankedDd': c['centreBankedDd']},
+            'confirm': {'p90MarkedDd': round(c['selP90Dd'] * (0.8 + 0.5 * u('cd')), 2),
+                        'p90PrincipalLoss': round(c['centrePrincipalLoss'] * (0.9 + 0.3 * u('cp')), 2),
+                        'p90BankedDd': round(c['centreBankedDd'] * (0.9 + 0.3 * u('cb')), 2),
+                        'p10Net': round(c['selP10'] + 3000 * (u('c10') - 0.5), 2)},
+            'stress10': {'net': round(net - 600, 2), 'pass': u('s10') > 0.1},
+            'fundedBooks': job['size'] if u('fb') > 0.08 else job['size'] - 1, 'books': job['size'],
+            'detailIdentity': True}
+    prev = None
+    rq = job['requested']
+    extra = rq.get('concentrationReruns', 0) + rq['gate']
+    if prev_selection is not None:
+        p = prev_selection['compositions'].get(job['composition']) or {}
+        if p.get('primary'):
+            pid = p['primary']['id']
+            extra += rq.get('previousFoldSliceRows', 0) + rq.get('previousFoldNextSliceNbhd', 0)
+            prev = {'fold': job['carriesForwardSliceOf'], 'primary': pid,
+                    'legacy': {'net': round(20000 * (_u(seeds[1], pid, 'ln') - 0.3), 2),
+                               'markedDd': round(5000 + 40000 * _u(seeds[1], pid, 'ld'), 2)},
+                    'flat': {'net': round(20000 * (_u(seeds[2], pid, 'fn') - 0.3), 2),
+                             'markedDd': round(5000 + 40000 * _u(seeds[2], pid, 'fd'), 2)}}
+    usage = {'requestedEvaluations': PER_CONFIRMED * (len(job['confirmList']) + len(job['supplementList'])) + extra,
+             'gpuJobSeconds': 1 + int(10 * _u(seeds[0], 'gpu'))}
+    return {'job': job['job'], 'kind': 'confirmation', 'evidence': ev, 'previousFold': prev,
+            'supplementary': [c['id'] for c in job['supplementList']]}, usage
+
+
+def child_main(a):
+    with open(a.job_file) as f:
+        spec = json.load(f)
+    mode = a.mode or 'normal'
+    if mode == 'kill-child':
+        os.kill(os.getpid(), signal.SIGKILL)
+    res, usage = synthetic_job(spec['job'], spec.get('prevSelection'))
+    if mode == 'nondeterministic':
+        res['noise'] = time.time()
+    write_atomic(a.out, canon(res))
+    if mode == 'missing-usage':
+        return 0
+    if mode == 'malformed-usage':
+        usage = {'requestedEvaluations': 'abc', 'gpuJobSeconds': 1}
+    elif mode == 'overrun':
+        usage = dict(usage, requestedEvaluations=10 ** 9)
+    elif mode == 'one-unit':
+        usage = {'requestedEvaluations': usage['requestedEvaluations']}
+    write_atomic(a.usage, canon(usage))
+    return 0
+
+
+def backend_command(backend, spec, out, usage_f, mode):
+    if backend == 'synthetic':
+        return [sys.executable, '-I', '-B', os.path.abspath(__file__), 'child', '--job-file', spec, '--out', out,
+                '--usage', usage_f, '--mode', mode]
+    node = os.environ.get('A05A_NODE') or 'node'
+    main = os.path.join(REPO, 'src', 'multi-security-d1-pool-a05a', 'main.ts')
+    return [node, '--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning', main, 'job',
+            '--backend', 'fixture' if backend == 'ts-fixture' else 'official', '--spec', spec, '--out', out,
+            '--usage', usage_f]
+
+
+# ---------------------------------------------------------------------------------------------------- selection
+
+def prev_cutoff(c):
+    i = CUTOFFS.index(c)
+    return CUTOFFS[i - 1] if i else None
+
+
+def lists_of(rec, plan, job, supplement=True):
+    by_id = {j['job']: j for j in plan['jobs']}
+    pool = []
+    for dep in job['dependsOn']:
+        pool += rec.result(by_id[dep])['centres']
+    pooled = SEL.confirm_list(pool)
+    sup = SEL.arm_leader_supplement(pool, {x['id'] for x in pooled}) if supplement else []
+    return pooled, sup
+
+
+def selection_for(rec, plan, c, approval=None):
+    """The cutoff's selection record: the pooled primary exactly as PROTOCOL §8.3 + A1 (selection.py), and the
+    segregated, report-only arm-leader diagnostic (§5 of the 2026-12-19 brief) under `supplementary`."""
+    supplement = (approval or {}).get('supplement', True)
+    comps = {}
+    for j in [j for j in plan['jobs'] if j['cutoff'] == c and j['kind'] == 'confirmation']:
+        conf = rec.result(j)
+        pooled, sup = lists_of(rec, plan, j, supplement)
+        verdicts = {x['id']: SEL.qualify(x, conf['evidence'][x['id']]) for x in pooled}
+        p, order = SEL.primary(pooled, verdicts)
+        arms = {arm: next((x['id'] for x in order if x['arm'] == arm), None) for arm in ARMS}
+        entry = {'primary': p, 'abstained': p is None, 'confirmed': [x['id'] for x in pooled],
+                 'qualified': [x['id'] for x in order], 'armPrimaries': arms,
+                 'failedGates': {k: v['failed'] for k, v in verdicts.items() if v['failed']},
+                 'previousFold': conf.get('previousFold')}
+        if supplement:
+            s = {}
+            pool_by_arm = {}
+            for dep in j['dependsOn']:
+                for x in rec.result({'job': dep, 'cutoff': c}).get('centres', []):
+                    pool_by_arm.setdefault(x['arm'], []).append(x)
+            for arm in ARMS:
+                lead = SEL.robust_order(pool_by_arm.get(arm, []))
+                if not lead:
+                    s[arm] = {'status': 'abstained', 'why': 'no centre in its own ten'}
+                    continue
+                lid = lead[0]['id']
+                if lid in entry['confirmed']:
+                    v = verdicts[lid]
+                    s[arm] = {'leader': lid, 'status': 'in-pooled-' + ('qualified' if v['qualified'] else 'failed'),
+                              'evidence': 'pooled'}
+                elif lid in conf['evidence']:
+                    v = SEL.qualify(lead[0], conf['evidence'][lid])
+                    s[arm] = {'leader': lid, 'status': 'qualified' if v['qualified'] else 'failed',
+                              'failedGates': v['failed'], 'evidence': 'supplementary'}
+                else:
+                    s[arm] = {'leader': lid, 'status': 'unconfirmed'}
+            entry['supplementary'] = {'reportOnly': True, 'arms': s}
+        comps[j['composition']] = entry
+    inputs = {j['job']: rec.complete(j)['resultSha256'] for j in plan['jobs'] if j['cutoff'] == c}
+    return {'schema': SELECTION_SCHEMA, 'cutoff': c, 'compositions': comps, 'inputs': inputs,
+            'supplement': bool(supplement),
+            'rule': 'PROTOCOL.md §8.3 with AMENDMENTS A1 (selection.py); arm-leader diagnostic report-only'}
+
+
+def pooled_part(sel):
+    return {k: {x: v[x] for x in v if x != 'supplementary'} for k, v in sel['compositions'].items()}
+
+
+# ------------------------------------------------------------------------------------------------------- recovery
+
+def ledger_for(backend):
+    d = os.environ.get('A05A_TEST_LEDGER')
+    if d:
+        if backend == 'official':
+            raise Refusal(EXIT['integrity'], 'a test ledger never serves the official backend')
+        caps = os.environ.get('A05A_TEST_LEDGER_CAPS')
+        return DirectLedger(d, json.loads(caps) if caps else None)
+    return CampaignLedger()
+
+
+def recover(rec, plan, ledger, entries, approval):
+    """Resolve every unfinished try exactly once (see the module docstring); returns the actions taken."""
+    acts = []
+    res, closes = ledger_view(ledger.entries())
+    by_id = {j['job']: j for j in plan['jobs']}
+    for lab, x in tries_of(entries).items():
+        if 'complete' in x or 'void' in x:
+            continue
+        j = by_id.get(x['job'])
+        if j is None:
+            raise Refusal(EXIT['integrity'], f'{lab}: a journal try outside the plan: blocked for review')
+        if 'reserve' not in x:
+            found = [r for r, e in res.items() if e['job'] == lab]
+            if not found:
+                rec.journal.append(entries, 'void', label=lab, job=x['job'], attempt=x['attempt'], try_=x['try'],
+                                   why='intent without a ledger reservation')
+                acts.append(f'{lab}: void (no reservation was made)')
+                continue
+            if len(found) > 1:
+                raise Refusal(EXIT['integrity'], f'{lab}: {len(found)} ledger reservations: blocked for review')
+            rid = found[0]
+            if res[rid].get('amounts') != reservation_of(j, approval):
+                raise Refusal(EXIT['integrity'], f'{lab}: the recovered reservation amounts differ: blocked')
+            x['reserve'] = rec.journal.append(entries, 'reserve', label=lab, job=x['job'], attempt=x['attempt'],
+                                              try_=x['try'], reservation=rid, reserved=res[rid]['amounts'],
+                                              recovered=True)
+            acts.append(f'{lab}: reservation {rid} recovered from the ledger')
+        rid = x['reserve']['reservation']
+        cl = closes.get(rid, [])
+        if len(cl) > 1:
+            raise Refusal(EXIT['integrity'], f'{lab}: reservation {rid} closed {len(cl)} times: blocked for review')
+        if 'settle' not in x:
+            if cl:  # the ledger closed it (our settle before a crash, or the supervisor's reconcile)
+                c = cl[0]
+                ok = parse_success(c.get('outcome'))
+                if ok:
+                    rs = x.get('result')
+                    if not rs or ok != (rs['resultSha256'], rs['inputsSha256']):
+                        raise Refusal(EXIT['integrity'], f'{lab}: a successful ledger settlement that the journal '
+                                                         'cannot bind: blocked for review')
+                x['settle'] = rec.journal.append(entries, 'settle', label=lab, job=x['job'], attempt=x['attempt'],
+                                                 try_=x['try'], reservation=rid, outcome=c.get('outcome'),
+                                                 charged=c.get('charged'), observed=c.get('kind'))
+                acts.append(f'{lab}: ledger close observed ({c.get("kind")}, {str(c.get("outcome"))[:20]})')
+            elif 'result' in x:
+                rs = x['result']
+                tp = os.path.join(rec.try_dir(j, x['attempt'], x['try']), 'result.json')
+                if not os.path.exists(tp) or sha_file(tp) != rs['resultSha256']:
+                    raise Refusal(EXIT['integrity'], f'{lab}: the journaled result file is missing or changed: '
+                                                     'blocked for review')
+                out = success_outcome(rs['resultSha256'], rs['inputsSha256'])
+                ledger.settle(rid, out, rs['usage'])
+                x['settle'] = rec.journal.append(entries, 'settle', label=lab, job=x['job'], attempt=x['attempt'],
+                                                 try_=x['try'], reservation=rid, outcome=out, charged=rs['usage'],
+                                                 observed='recovery')
+                acts.append(f'{lab}: provable result settled once on recovery')
+            else:
+                ledger.settle(rid, 'failed;abandoned', None)
+                x['settle'] = rec.journal.append(entries, 'settle', label=lab, job=x['job'], attempt=x['attempt'],
+                                                 try_=x['try'], reservation=rid, outcome='failed;abandoned',
+                                                 charged=x['reserve']['reserved'], observed='recovery')
+                acts.append(f'{lab}: abandoned before its result: charged in full')
+        if parse_success(x['settle'].get('outcome')):
+            finish(rec, plan, j, x, entries)
+            acts.append(f'{lab}: completed from its settled try')
+    seal_ready(rec, plan, entries, approval, acts)
+    return acts
+
+
+def finish(rec, plan, j, x, entries):
+    """Final result.json + complete.json from a settled try; journal complete (idempotent for the same bytes)."""
+    rs, r = x['result'], x['reserve']
+    td = rec.try_dir(j, x['attempt'], x['try'])
+    final = os.path.join(rec.job_dir(j), 'result.json')
+    with open(os.path.join(td, 'result.json')) as f:
+        data = f.read()
+    if sha(data) != rs['resultSha256']:
+        raise Refusal(EXIT['integrity'], f'{x["job"]}: the try result changed after settlement: blocked for review')
+    if os.path.exists(final) and sha_file(final) != rs['resultSha256']:
+        raise Refusal(EXIT['integrity'], f'{x["job"]}: an earlier final result differs (nondeterminism): blocked')
+    write_atomic(final, data)
+    crash_point('after-final-result', x['job'], x['attempt'])
+    comp = {'schema': COMPLETE_SCHEMA, 'job': j['job'], 'cutoff': j['cutoff'], 'kind': j['kind'],
+            'composition': j['composition'], 'stage': os.environ.get('MT_STAGE', 'fixture'),
+            'attempt': x['attempt'], 'try': x['try'], 'label': f'{j["job"]}-a{x["attempt"]}-t{x["try"]}',
+            'reservation': r['reservation'], 'reserved': r['reserved'], 'usage': rs['usage'],
+            'resultSha256': rs['resultSha256'], 'inputsSha256': rs['inputsSha256'],
+            'position': plan['position'][j['job']], 'planSha256': plan['planSha256']}
+    cp = os.path.join(rec.job_dir(j), 'complete.json')
+    write_atomic(cp, canon(comp))
+    crash_point('after-complete-write', x['job'], x['attempt'])
+    x['complete'] = rec.journal.append(entries, 'complete', label=comp['label'], job=j['job'], attempt=x['attempt'],
+                                       try_=x['try'], completeSha256=sha_file(cp))
+    crash_point('after-complete-journal', x['job'], x['attempt'])
+
+
+def seal_ready(rec, plan, entries, approval, acts=None):
+    done = set(done_of(entries))
+    sealed = sealed_of(entries)
+    for c in CUTOFFS:
+        cj = [j for j in plan['jobs'] if j['cutoff'] == c]
+        if not cj or c in sealed or not all(j['job'] in done for j in cj):
+            continue
+        sel = selection_for(rec, plan, c, approval)
+        data = canon(sel)
+        p = rec.selection_path(c)
+        if os.path.exists(p):
+            if sha_file(p) != sha(data):
+                raise Refusal(EXIT['integrity'], f'{c}: an existing selection record differs: blocked for review')
+        else:
+            write_atomic(p, data, mode=0o444)
+        crash_point('after-selection-write', c, '*')
+        if c not in {s['cutoff'] for s in rec.seal_list()}:
+            with open(rec.seals, 'a') as f:
+                f.write(json.dumps({'cutoff': c, 'path': os.path.relpath(p, rec.root), 'sha256': sha(data),
+                                    'at': now()}) + '\n')
+                f.flush()
+                os.fsync(f.fileno())
+        crash_point('after-seal-append', c, '*')
+        rec.journal.append(entries, 'seal', cutoff=c, sha256=sha(data))
+        if acts is not None:
+            acts.append(f'{c}: sealed {sha(data)[:12]}')
+        log(f'{c}: selection sealed {sha(data)[:12]} ({sum(not v["abstained"] for v in sel["compositions"].values())} '
+            f'primaries, {sum(v["abstained"] for v in sel["compositions"].values())} abstentions)')
+
+
+def verified_prev_selection(rec, plan, c, entries):
+    """A previous cutoff's sealed selection, verified at use: journal seal, seals.jsonl, file hash, mode 0444."""
+    pc = prev_cutoff(c)
+    if not pc or not any(j['cutoff'] == pc for j in plan['jobs']):
+        return None
+    h = sealed_of(entries).get(pc)
+    s = {x['cutoff']: x for x in rec.seal_list()}.get(pc)
+    p = rec.selection_path(pc)
+    if not h or not s or s['sha256'] != h or not os.path.exists(p) or sha_file(p) != h \
+            or os.stat(p).st_mode & 0o777 != 0o444:
+        raise Refusal(EXIT['integrity'], f'door guard: {c} needs {pc} sealed and unchanged (verified at use)')
+    with open(p) as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------------------------------------------------- run
+
+def run(a):
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
+    ap = check_approval(a.approval, a.backend, plan, a.results)
+    if a.backend == 'official' and os.environ.get(CRASH_ENV):
+        raise Refusal(EXIT['integrity'], 'fault injection is refused with the official backend')
+    rec = Records(a.results)
+    os.makedirs(rec.root, exist_ok=True)
+    ledger = ledger_for(a.backend)
+    attempt = int(os.environ.get('MT_ATTEMPT', '1'))
+    entries = rec.journal.read()
+    rec.load_checkpoint(plan['planSha256'])
+    expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
+    expect = int(expect) if expect and expect.strip().isdigit() else None
+    pre = verify_all(rec, plan, entries, ledger.entries(), 'pre-recovery', expect, ap)
+    if pre:
+        raise Refusal(EXIT['accounting'], 'verification before resume failed: ' + '; '.join(pre[:6]))
+    acts = recover(rec, plan, ledger, entries, ap)
+    for x in acts:
+        log(f'recovery: {x}')
+    rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+    post = verify_all(rec, plan, entries, ledger.entries(), 'resume', expect, ap)
+    if post:
+        raise Refusal(EXIT['integrity'], 'verification after recovery failed: ' + '; '.join(post[:6]))
+    inject = {}
+    for s in a.inject or []:
+        atts, job, mode = s.split(':', 2)
+        if atts == '*' or str(attempt) in atts.split(','):
+            inject[job] = mode
+    stop = os.environ.get('MT_STOP_FILE')
+    total = len(plan['jobs'])
+    log(f'runner v2: plan {plan["planSha256"][:12]}, {total} jobs, {len(done_of(entries))} done, attempt {attempt}, '
+        f'backend {a.backend}')
+    last_cut = None
+    for job in plan['jobs']:
+        if job['job'] in done_of(entries):
+            continue
+        c = job['cutoff']
+        if stop and os.path.exists(stop):
+            log(f'stop requested before {job["job"]}: safe point')
+            return EXIT['stop']
+        if c != last_cut:
+            # recheck before the next cutoff: the whole record so far, against the ledger
+            q = verify_all(rec, plan, entries, ledger.entries(), 'resume', None, ap)
+            if q:
+                raise Refusal(EXIT['accounting'], f'verification before {c} failed: ' + '; '.join(q[:6]))
+            last_cut = c
+        prev_sel = verified_prev_selection(rec, plan, c, entries)
+        spec_job = dict(job)
+        if job['kind'] == 'confirmation':
+            pooled, sup = lists_of(rec, plan, job, ap.get('supplement', True))
+            spec_job.update(confirmList=pooled, supplementList=sup,
+                            dependsOnSha256={d: rec.complete({'job': d, 'cutoff': c})['resultSha256']
+                                             for d in job['dependsOn']})
+        t = 1 + sum(1 for x in tries_of(entries).values() if x['job'] == job['job'])
+        lab = f'{job["job"]}-a{attempt}-t{t}'
+        amounts = reservation_of(job, ap)
+        rec.journal.append(entries, 'intent', label=lab, job=job['job'], attempt=attempt, try_=t)
+        crash_point('after-intent', job['job'], attempt)
+        rid = ledger.reserve(lab, amounts)
+        crash_point('after-reserve', job['job'], attempt)
+        rec.journal.append(entries, 'reserve', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
+                           reserved=amounts)
+        td = rec.try_dir(job, attempt, t)
+        os.makedirs(td, exist_ok=False)
+        spec = os.path.join(td, 'job.json')
+        write_atomic(spec, canon({'job': spec_job, 'prevSelection': prev_sel,
+                                  'prevSelectionSha256': sealed_of(entries).get(prev_cutoff(c) or '', None),
+                                  'planSha256': plan['planSha256'], 'label': lab}))
+        inputs_sha = sha_file(spec)
+        out, usage_f = os.path.join(td, 'result.json'), os.path.join(td, 'usage.json')
+        with open(os.path.join(td, 'child.output.txt'), 'w') as lf:
+            cp = subprocess.run(backend_command(a.backend, spec, out, usage_f, inject.get(job['job'], 'normal')),
+                                stdout=lf, stderr=subprocess.STDOUT)
+        if cp.returncode != 0 or not os.path.exists(out):
+            ledger.settle(rid, f'failed;exit={cp.returncode}', None)
+            rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
+                               outcome=f'failed;exit={cp.returncode}', charged=amounts, observed='runner')
+            rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+            if cp.returncode < 0:
+                log(f'{job["job"]}: backend worker lost (signal {-cp.returncode}); charged in full; ending as '
+                    'worker-lost (retried from the checkpoint)')
+                sys.stderr.flush()
+                os.kill(os.getpid(), signal.SIGKILL)
+            raise Refusal(EXIT['integrity'], f'{job["job"]}: backend failed (exit {cp.returncode}); charged in full')
+        crash_point('after-result-write', job['job'], attempt)
+        usage = None
+        try:
+            with open(usage_f) as f:
+                usage = json.load(f)
+        except (OSError, ValueError):
+            pass
+        if not int_amounts(usage) or any(usage[u] > amounts[u] for u in UNITS):
+            ledger.settle(rid, 'failed;usage-invalid', None)
+            rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
+                               outcome='failed;usage-invalid', charged=amounts, observed='runner', reported=usage)
+            rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+            raise Refusal(EXIT['accounting'], f'{job["job"]}: reported usage {usage!r} is missing, malformed, one unit '
+                                              f'only or above its reservation {amounts}: charged in full; fail closed')
+        rsha = sha_file(out)
+        final = os.path.join(rec.job_dir(job), 'result.json')
+        prior = [x for x in tries_of(entries).values() if x['job'] == job['job'] and 'result' in x]
+        for x in prior:
+            if x['result']['resultSha256'] != rsha:
+                ledger.settle(rid, 'failed;nondeterministic', None)
+                rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t,
+                                   reservation=rid, outcome='failed;nondeterministic', charged=amounts,
+                                   observed='runner')
+                rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+                raise Refusal(EXIT['integrity'], f'{job["job"]}: the rerun does not reproduce try {x["try"]}\'s result '
+                                                 '(nondeterminism): fail closed')
+        if os.path.exists(final) and sha_file(final) != rsha:
+            raise Refusal(EXIT['integrity'], f'{job["job"]}: an existing final result differs: fail closed')
+        rec.journal.append(entries, 'result', label=lab, job=job['job'], attempt=attempt, try_=t, resultSha256=rsha,
+                           inputsSha256=inputs_sha, usage=usage)
+        crash_point('after-result-journal', job['job'], attempt)
+        outcome = success_outcome(rsha, inputs_sha)
+        ledger.settle(rid, outcome, usage)
+        crash_point('after-settle', job['job'], attempt)
+        x = tries_of(entries)[lab]
+        x['settle'] = rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t,
+                                         reservation=rid, outcome=outcome, charged=usage, observed='runner')
+        crash_point('after-settle-journal', job['job'], attempt)
+        finish(rec, plan, job, tries_of(entries)[lab], entries)
+        seal_ready(rec, plan, entries, ap)
+        crash_point('before-checkpoint', job['job'], attempt)
+        rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+        crash_point('after-checkpoint', job['job'], attempt)
+        progress({'kind': 'checkpoint', 'done': len(done_of(entries)), 'total': total, 'unit': 'jobs',
+                  'checkpoint': job['job'], 'journalHead': entries[-1]['sha']})
+        log(f'{job["job"]}: complete ({usage["requestedEvaluations"]:,} requested, {usage["gpuJobSeconds"]} GPU-job s; '
+            f'{len(done_of(entries))}/{total})')
+    fin = verify_all(rec, plan, entries, ledger.entries(), 'final', None, ap)
+    if fin:
+        raise Refusal(EXIT['accounting'], 'final verification failed: ' + '; '.join(fin[:6]))
+    return EXIT['ok']
+
+
+def verify(a):
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
+    with open(a.approval, 'rb') as f:
+        ap = json.loads(f.read())
+    rec = Records(a.results)
+    entries = rec.journal.read()
+    expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
+    ledger = ledger_for(a.backend)
+    P = verify_all(rec, plan, entries, ledger.entries(), os.environ.get('MT_VERIFY_PHASE', 'resume'),
+                   int(expect) if expect and expect.strip().isdigit() else None, ap)
+    ck = rec.load_checkpoint(plan['planSha256'])
+    print(json.dumps({'done': len(ck['done']) if ck else 0, 'problems': P}))
+    return 0 if not P else 1
+
+
+def analyze(a):
+    """Downstream analysis: refused unless the final verification passes; reads only sealed selections."""
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
+    with open(a.approval, 'rb') as f:
+        ap = json.loads(f.read())
+    rec = Records(a.results)
+    entries = rec.journal.read()
+    P = verify_all(rec, plan, entries, ledger_for(a.backend).entries(), 'final', None, ap)
+    if P:
+        print('analysis refused: ' + '; '.join(P[:6]), file=sys.stderr)
+        return EXIT['integrity']
+    out = {'schema': 'msd1-a05a-analysis/2', 'cutoffs': {}}
+    for c, h in sealed_of(entries).items():
+        with open(rec.selection_path(c)) as f:
+            sel = json.load(f)
+        comps = sel['compositions']
+        out['cutoffs'][c] = {
+            'selectionSha256': h, 'primaries': sum(not v['abstained'] for v in comps.values()),
+            'abstentions': sum(v['abstained'] for v in comps.values()),
+            'armPrimaryCounts': {arm: sum(1 for v in comps.values() if v['primary'] and v['primary']['arm'] == arm)
+                                 for arm in ARMS},
+            'supplementary': {st: sum(1 for v in comps.values() for s in (v.get('supplementary') or {}).get(
+                'arms', {}).values() if s['status'] == st) for st in ('qualified', 'failed', 'unconfirmed', 'abstained',
+                                                                       'in-pooled-qualified', 'in-pooled-failed')}}
+    write_atomic(a.out, canon(out))
+    return 0
+
+
+def self_test():
+    jobs, _ = load_matrix(MATRIX_FILE)
+    ok = len(jobs) == 960 and seed_hex('C19', 'SD05-01', 'seeded', 'search') == jobs[0]['seed']['hex']
+    print(json.dumps({'matrix': len(jobs), 'seedDerivation': ok}))
+    return 0 if ok else 1
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest='cmd', required=True)
+    for name in ('run', 'verify', 'analyze'):
+        x = sp.add_parser(name)
+        x.add_argument('--results', required=True)
+        x.add_argument('--approval', required=True)
+        x.add_argument('--matrix')
+        x.add_argument('--scope')
+        x.add_argument('--backend', default='synthetic', choices=('synthetic', 'ts-fixture', 'official'))
+        if name == 'run':
+            x.add_argument('--inject', action='append')
+        if name == 'analyze':
+            x.add_argument('--out', required=True)
+    x = sp.add_parser('child')
+    x.add_argument('--job-file', required=True)
+    x.add_argument('--out', required=True)
+    x.add_argument('--usage', required=True)
+    x.add_argument('--mode', default='normal')
+    sp.add_parser('self-test')
+    a = ap.parse_args()
+    try:
+        if a.cmd == 'run':
+            return run(a)
+        if a.cmd == 'verify':
+            return verify(a)
+        if a.cmd == 'analyze':
+            return analyze(a)
+        if a.cmd == 'child':
+            return child_main(a)
+        return self_test()
+    except Refusal as x:
+        log(f'REFUSED (exit {x.code}): {x}')
+        return x.code
+
+
+if __name__ == '__main__':
+    sys.exit(main())

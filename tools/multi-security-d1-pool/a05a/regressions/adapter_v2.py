@@ -50,7 +50,9 @@ def matrix_scenario(root, td, sid):
     except ImportError as e:
         raise NotImplementedError(f'runner v2 is not built yet ({e})')
     m = _read(os.path.join(root, PREP, 'plan/job-matrix.json'))
-    if sid == 'M01-duplicate-job':
+    if sid == 'M00-full-matrix':
+        pass
+    elif sid == 'M01-duplicate-job':
         m['search'].append(dict(m['search'][0]))
     elif sid == 'M02-missing-job':
         m['search'] = [j for j in m['search'] if j['job'] != 'a05a-C19-SD05-01-plain']
@@ -64,7 +66,7 @@ def matrix_scenario(root, td, sid):
     with open(p, 'w') as f:
         json.dump(m, f)
     try:
-        jobs = r.load_matrix(p)
+        jobs, _sha = r.load_matrix(p)
         return {'loaded': True, 'why': f'{len(jobs)} jobs'}
     except Exception as e:  # noqa: BLE001 — any refusal counts
         return {'loaded': False, 'why': f'{type(e).__name__}: {e}'}
