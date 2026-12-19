@@ -107,6 +107,12 @@ Against `../brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` (sha256 `89
   (`eng_stage.py`), so the campaign stays FAILED, and the successor `msd1-a05a-eng-ready-2` delivers the handoff
   (`evidence/campaign-eng-ready-1/INCIDENT.md`; record `bundle/eng-ready-1-record/`). The rejected ZIP was never
   delivered; its hash `e2104212…` is recorded there.
+- **Successor campaign `msd1-a05a-eng-ready-2`** (13:25–13:30Z) completed every stage through storage maintenance:
+  commit `c5c29855`, push verified, package 9/9. Its **gate** refused the handoff name `…-engineering-ready-handoff.zip`,
+  because a partial handoff must be named `<task>-partial-handoff.zip` (policy §16). The installed tool checks this
+  only at the gate. The name is now `multi-security-d1-pool-a05a-engineering-partial-handoff.zip`, the manifest
+  generator asserts it, and the tool's own `verify_zip` and name check were run before the third campaign,
+  `msd1-a05a-eng-ready-3` (`evidence/campaign-eng-ready-2/INCIDENT.md`).
 - **The handoff campaign runs with the installed tool snapshot `6726b14b`.** That snapshot does not have the HG-2
   host-guard repairs (H01–H07). This is acceptable for a zero-budget verification campaign, and it is required so
   that HG-2 is not put into production without approval.

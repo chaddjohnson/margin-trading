@@ -24,8 +24,7 @@ reproduction steps were identical, including `pins.py check PINS.v2` and `test_p
 **The rejected ZIP** (never attached or delivered; not a handoff) is
 `multi-security-d1-pool-a05a-engineering-ready-handoff.zip` from package a1: 6,591,582 B, sha256
 `e210421232790dccb58a4bd3db8742a113d95adc8b2e144f8dc11129f44c9652`. It was moved out of the repository to
-`~/.cache/a05a-eng-tmp/rejected/` and is not committed. The successor builds the handoff under the same never-delivered
-name.
+`~/.cache/a05a-eng-tmp/rejected/` and is not committed. The successor's handoff has a new name: see `../campaign-eng-ready-2/INCIDENT.md`.
 
 The failed campaign stays FAILED in `campaign.py status` as the truthful record. It is never resumed, and nothing of it
 is running.

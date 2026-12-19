@@ -18,7 +18,7 @@ ENG = f'{STUDY}/engineering'
 BUNDLE = f'{STUDY}/bundle'
 TOOLS = 'tools/multi-security-d1-pool/a05a'
 CID = 'msd1-a05a-eng-ready'
-ZIP = 'multi-security-d1-pool-a05a-engineering-ready-handoff.zip'
+ZIP = 'multi-security-d1-pool-a05a-engineering-partial-handoff.zip'  # policy §16 partial name
 PY = '/usr/bin/python3'
 EXITS = {'0': 'success', '3': 'protocol-stop', '4': 'integrity', '75': 'transient', '77': 'resource'}
 
@@ -34,6 +34,9 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--cid', default=CID, help='campaign id (a successor campaign gets a new id; never reuse one)')
     a = ap.parse_args()
+    # the installed tool checks the handoff name only at the gate (campaign msd1-a05a-eng-ready-2 failed there)
+    import re
+    assert re.search(r'-partial-handoff(?:-\d+)?\.zip$', ZIP), f'{ZIP} is not a policy §16 partial handoff name'
     repo = os.path.abspath(a.repo)
     assert os.path.realpath(shutil.which('python3') or PY) and os.path.exists(PY)
 
