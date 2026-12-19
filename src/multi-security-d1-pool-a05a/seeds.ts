@@ -18,6 +18,8 @@ import type { Cutoff } from './context.ts';
 import type { Space } from './domain.ts';
 
 export const SEED_SCHEMA = 'msd1-a05a-seed-manifest/1';
+// SD04's subset name: the books in canonical order joined by '+' (e.g. DE+GDX; a single book is its symbol)
+export const subsetOf = (books: readonly string[]) => books.join('+');
 export const MAX_SEEDS = 64;
 
 const sha256 = (f: string) => createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -25,7 +27,7 @@ const sha256 = (f: string) => createHash('sha256').update(fs.readFileSync(f)).di
 export interface SeedEntry {
   rank: number;
   source: 'SD04-selection' | 'SD03-bank';
-  key: string; // SYMS#i.j… (bank indices in book order)
+  key: string; // SD04's subset key form: SYM+SYM…#i.j… (bank indices in book order)
   members: { symbol: string; index: number; label: string; id: string }[];
   candidateId: string;
 }
@@ -119,7 +121,7 @@ export const buildSeedManifest = (o: {
   const add = (source: SeedEntry['source'], idx: number[], expectId?: string) => {
     considered++;
 
-    const key = `${o.books.join('_')}#${idx.join('.')}`;
+    const key = `${subsetOf(o.books)}#${idx.join('.')}`;
     const ms = o.books.map((s, i) => banks[s]![idx[i]!]!);
     const cand = poolCandidate(ms.map((m) => ({ symbol: m.symbol, cfg: m.cfg })) as never);
     const id = candidateId(cand);
@@ -142,12 +144,12 @@ export const buildSeedManifest = (o: {
     });
     candidates.push(cand);
   };
-  const sub = sel.subsets.find((x) => x.subset === o.books.join('_'));
+  const sub = sel.subsets.find((x) => x.subset === subsetOf(o.books));
 
   if (sub?.selected) {
     const [syms, ix] = sub.selected.key.split('#');
 
-    if (syms !== o.books.join('_')) throw new Error(`SD04 ${o.cutoff} ${sub.subset}: key ${sub.selected.key}`);
+    if (syms !== subsetOf(o.books)) throw new Error(`SD04 ${o.cutoff} ${sub.subset}: key ${sub.selected.key}`);
     add('SD04-selection', ix!.split('.').map(Number), sub.selected.id);
   }
   for (const idx of comboOrder(o.books.map((s) => banks[s]!.length))) {

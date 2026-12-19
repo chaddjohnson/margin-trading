@@ -84,6 +84,24 @@ test('seed manifests: SD04 selection first, SD03 combinations, ≤64 distinct, i
   }
 });
 
+test('a multi-book composition with an SD04 selection at its cutoff gets it as its FIRST seed (SD04 subset naming)', () => {
+  // SD05-12 = DE+SLV: SD04 selected DE+SLV#0.3 at C19 (sealed record); SD05-38 = DE+GDX+IBB+XME+KBE
+  const counts = { sd04: 0, jobs: 0 };
+
+  for (const j of m.search.filter((x) => x.arm === 'seeded' && x.cutoff === 'C19')) {
+    const space = new Space(armDomain(j.books, 'seeded'), 'seeded');
+    const mf = buildSeedManifest({ repoRoot: root, cutoff: 'C19', composition: j.composition, books: j.books, job: j.job, space }).manifest;
+
+    counts.jobs++;
+    if (mf.seeds[0]?.source === 'SD04-selection') counts.sd04++;
+    if (j.composition === 'SD05-12') {
+      assert.equal(mf.seeds[0]!.source, 'SD04-selection');
+      assert.equal(mf.seeds[0]!.key, 'DE+SLV#0.3');
+    }
+  }
+  assert.deepEqual(counts, { sd04: 58, jobs: 60 }, '58 of 60 compositions have an SD04 C19 selection');
+});
+
 test('future, foreign, changed and out-of-domain seeds are refused', () => {
   const j19 = jobOf('C19', 'SD05-38');
   const j21 = jobOf('C21', 'SD05-38');

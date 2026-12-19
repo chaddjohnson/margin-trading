@@ -1710,7 +1710,15 @@ class Supervisor:
         cur = s.get('current')
         att = s['stages'][cur['stage']]['attempts'][-1] if cur else None
         try:
-            v = hg.observe(where, attempt_cgroup=(att or {}).get('controlGroup'))
+            v = hg.observe(where, attempt_cgroup=(att or {}).get('controlGroup'), lifecycle=self.lifecycle_of(cur, att))
+            if v['verdict'] == 'critical' and v.get('cause') == 'telemetry-lost' and att:
+                # a teardown race (HG-2): the attempt may have ended between the status read and the sample. Only its
+                # RECORDED end makes the absence legitimate; then one fresh sample with that evidence decides.
+                s2 = self.status()
+                cur2 = s2.get('current')
+                att2 = s2['stages'][att.get('stage') or cur['stage']]['attempts'][-1] if cur else None
+                if att2 and att2.get('attempt') == att.get('attempt') and att2.get('state') == 'ended':
+                    v = hg.observe(where, attempt_cgroup=None, lifecycle=self.lifecycle_of(cur2, att2, ended=True))
         except HG.HostGuardError as e:  # the thresholds no longer match their pin: an untrusted state
             hg.last_mono, hg.forced = HG._mono(), None
             v = HG.untrusted_verdict(f'host guard thresholds: {e}')
@@ -1720,6 +1728,19 @@ class Supervisor:
                             [], None)
         self.hostguard_act(v, s, cur, att)
         return v
+
+    @staticmethod
+    def lifecycle_of(cur, att, ended=False):
+        """The attempt's lifecycle evidence for the host guard (HG-2), from the supervisor's own status record."""
+        if not cur or not att:
+            return {'state': 'none', 'source': 'supervisor status: no current attempt'}
+        st = att.get('state')
+        src = f'supervisor status: {cur.get("stage")} attempt {att.get("attempt")} {st}'
+        if ended or st == 'ended':
+            return {'state': 'ended', 'source': src, 'endedAt': att.get('endedAt')}
+        if st in ('starting', 'uncertain'):
+            return {'state': st, 'source': src, 'launchTs': ts_of(att.get('launchAt') or att.get('startedAt'))}
+        return {'state': 'running', 'source': src}
 
     def hostguard_latch(self, v, sid, n):
         rec, changed = HG.latch(self.st.dir, self.st.cid, v, stage=sid, attempt=n, source='supervisor',

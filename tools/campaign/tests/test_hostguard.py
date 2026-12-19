@@ -131,6 +131,24 @@ class Host:
         write(self.path, d)
 
 
+NONE = {'state': 'none', 'source': 'test: no attempt'}  # HG-2 lifecycle evidence (MSD1 A05A engineering)
+
+
+def cgroup_tree(test, slice_path='/user.slice/mt-hg.slice', unit='mtc-hg-w-a1.service'):
+    """A disposable cgroup-like tree (HG-2): the work slice with memory.current/peak/high/events and the attempt's
+    memory.events. Returns (root, attempt cgroup path)."""
+    root = tmpdir(test)
+    sd = root + slice_path
+    os.makedirs(os.path.join(sd, unit))
+    for k, v in (('memory.current', str(GiB)), ('memory.peak', str(GiB)), ('memory.high', str(44 * GiB)),
+                 ('memory.events', 'low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n')):
+        with open(os.path.join(sd, k), 'w') as f:
+            f.write(v)
+    with open(os.path.join(sd, unit, 'memory.events'), 'w') as f:
+        f.write('low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\n')
+    return root, f'{slice_path}/{unit}'
+
+
 def smp(mono, mem=40 * GiB, paging=0.0, faults=0.0, psi=None, await_ms=1.0, **extra):
     x = {'t': iso_of(1.8e9 + mono), 'mono': mono, 'bootId': 'b', 'where': 'test', 'source': 'test', 'missing': [],
          'errors': [], 'memAvailableBytes': mem, 'pagingPerSecond': paging, 'majorFaultsPerSecond': faults,
@@ -175,9 +193,16 @@ def campaign(test, state='running', current=False, guard=True):
                                   'toolDigest': 'test-fixture', 'manifestSha256': M.manifest_sha256(m),
                                   'env': {'PATH': os.defpath, 'HOME': root}})
     w = {'state': 'running' if current else 'pending', 'attempts': []}
+    cg = None
     if current:
+        # HG-2: a running attempt has a recorded cgroup whose essential counters exist (a disposable tree); the
+        # pre-HG-2 fixture recorded controlGroup None, which the guard now refuses as missing telemetry
+        cgroot, cg = cgroup_tree(test)
+        p = patch.object(HG, 'CGROUP_ROOT', cgroot)
+        p.start()
+        test.addCleanup(p.stop)
         w['attempts'] = [{'attempt': 1, 'unit': 'mtc-hg-w-a1', 'state': 'running', 'invocationId': 'inv-1',
-                          'startedAt': iso_of(1.8e9), 'bootId': 'b', 'controlGroup': None}]
+                          'startedAt': iso_of(1.8e9), 'bootId': 'b', 'controlGroup': cg}]
     st.update(lambda x: x.update({'state': state, 'stateAt': iso_of(0), 'stages': {'w': w, 'gate': {
         'state': 'pending', 'attempts': []}}, 'current': {'stage': 'w', 'attempt': 1} if current else None}))
     with patch.object(S, 'show', return_value={}):
@@ -352,14 +377,14 @@ class Telemetry(unittest.TestCase):
         clk = Clock().patch(self)
         proc = self.fake_proc()
         sm = HG.Sampler(proc=proc)
-        a = sm.sample()
+        a = sm.sample(lifecycle=NONE)
         self.assertEqual((a['missing'], a['pagingPerSecond']), ([], None))  # warming: no interval yet, not missing
         self.assertEqual(a['memAvailableBytes'], 20 * GiB)
         self.assertEqual(a['psi']['memoryFullAvg10'], 0.25)
         with open(os.path.join(proc, 'vmstat'), 'w') as f:
             f.write('pswpin 600\npswpout 1700\npgmajfault 2000\n')
         clk.t += 5
-        b = sm.sample()
+        b = sm.sample(lifecycle=NONE)
         self.assertEqual((b['pagingPerSecond'], b['majorFaultsPerSecond'], b['rateSeconds']), (400.0, 200.0, 5.0))
         self.assertEqual(b['source'], 'proc')
 
@@ -395,7 +420,7 @@ class Telemetry(unittest.TestCase):
     def test_injected_values_and_unreadable_file(self):
         h = Host(self)
         h.set(memAvailableBytes=6 * GiB)
-        x = HG.Sampler().sample()
+        x = HG.Sampler().sample(lifecycle=NONE)
         self.assertEqual((x['source'], x['memAvailableBytes'], x['missing']), ('injected', 6 * GiB, []))
         h.set(drop=('memAvailableBytes',))
         self.assertIn('meminfo', HG.Sampler().sample()['missing'])

@@ -35,6 +35,17 @@ samples (recovery.stableSeconds, 120 s) in which every sample shows MemAvailable
 GiB) + the next stage's MemoryHigh, no paging, major-fault or degradation trigger, complete telemetry and no OOM event;
 otherwise it refuses with the reason and the hold stays latched. Clearing and refusals are recorded in the hold record.
 
+Lifecycle (MSD1 A05A engineering, brief 2026-12-19 §3.3; HG-2): every sample carries the attempt's lifecycle evidence
+(`lifecycle`: state none | starting | running | uncertain | ended, its source and times). While an attempt is running,
+the attempt cgroup's memory.events and its work slice's memory.current, memory.peak and memory.events are ESSENTIAL:
+each must exist, be readable and hold a valid value (memory.current/peak a non-negative integer, never "max";
+memory.events with integer oom and oom_kill), else it is missing telemetry (critical, no dispatch, no retry). Absence is
+legitimate only with explicit evidence: no current attempt (state none, recorded by the supervisor from its status),
+an attempt still `starting` (or `uncertain`) for at most START_GRACE_SECONDS after its launch record, or an attempt
+whose end is recorded (state ended; the supervisor re-reads the attempt after a teardown race and samples again with
+that evidence). A sample without lifecycle evidence while no attempt cgroup is named is missing telemetry
+(`lifecycle`), never a healthy idle reading.
+
 Test override (acceptance and unit tests only): MT_CAMPAIGN_TEST_HOST_FILE names a JSON file whose values replace the
 host readings: memAvailableBytes, pagingPerSecond, majorFaultsPerSecond, psi {cpuSomeAvg10, memorySomeAvg10,
 memoryFullAvg10, ioFullAvg10}; an absent or null essential value is missing telemetry. Optional: diskAwaitMs,
@@ -76,6 +87,9 @@ PSI = (('cpu', 'some', 'cpuSomeAvg10'), ('cpu', 'full', 'cpuFullAvg10'), ('memor
        ('memory', 'full', 'memoryFullAvg10'), ('io', 'some', 'ioSomeAvg10'), ('io', 'full', 'ioFullAvg10'))
 PSI_REQUIRED = ('cpuSomeAvg10', 'memorySomeAvg10', 'memoryFullAvg10', 'ioFullAvg10')
 SEVERITY = {'hold': 1, 'critical': 2}
+LIFECYCLE_STATES = ('none', 'starting', 'running', 'uncertain', 'ended')
+START_GRACE_SECONDS = 30   # an attempt may run without a known cgroup this long after its launch record (HG-2)
+ESSENTIAL_SLICE = ('memory.current', 'memory.peak', 'memory.events')
 
 
 class HostGuardError(Exception):
@@ -331,6 +345,38 @@ def _cg_read(d, name):
         return None
 
 
+def _cg_strict(d, name, allow_max=False):
+    """(value, problem): a cgroup counter that must exist and hold a non-negative integer ("max" only when allowed)."""
+    try:
+        with open(os.path.join(d, name)) as f:
+            s = f.read().strip()
+    except OSError as e:
+        return None, f'unreadable ({e.__class__.__name__})'
+    if s == 'max':
+        return (None, None) if allow_max else (None, 'invalid value "max"')
+    if not re.fullmatch(r'[0-9]+', s):
+        return None, f'invalid value {s[:40]!r}'
+    return int(s), None
+
+
+def _cg_events_strict(d):
+    """(events, problem): memory.events must exist and carry integer oom and oom_kill lines."""
+    try:
+        with open(os.path.join(d, 'memory.events')) as f:
+            text = f.read()
+    except OSError as e:
+        return None, f'unreadable ({e.__class__.__name__})'
+    ev = {}
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) != 2 or not re.fullmatch(r'[0-9]+', parts[1]):
+            return None, f'invalid line {line[:60]!r}'
+        ev[parts[0]] = int(parts[1])
+    if 'oom' not in ev or 'oom_kill' not in ev:
+        return None, 'no oom / oom_kill counters'
+    return {'oom': ev['oom'], 'oomKill': ev['oom_kill']}, None
+
+
 def _cg_events(d):
     try:
         ev = _read_kv_file(os.path.join(d, 'memory.events'))
@@ -358,7 +404,10 @@ class Sampler:
         self.dev, self.dev_why = (block_device(disk_path, sys_root) if disk_path else (None, 'no disk path'))
         self.slice_oom_base = {}
 
-    def sample(self, where='periodic', attempt_cgroup=None, slice_high_bytes=None):
+    def sample(self, where='periodic', attempt_cgroup=None, slice_high_bytes=None, lifecycle=None):
+        """One sample. `lifecycle` is the attempt's lifecycle evidence (HG-2): {'state': none|starting|running|
+        uncertain|ended, 'source': str, 'launchTs': UTC seconds (starting/uncertain), 'endedAt': str (ended)}. Naming an
+        attempt cgroup implies state running."""
         now, mono = _wall(), _mono()
         from .util import iso_of
         x = {'t': iso_of(now), 'ts': round(now, 3), 'mono': round(mono, 3), 'bootId': boot_id(), 'where': where,
@@ -378,8 +427,74 @@ class Sampler:
             self._proc(x, raw)
         self._disk(x, raw, d if inj else None)
         self._cgroups(x, attempt_cgroup, slice_high_bytes, d if inj else None)
+        self._lifecycle(x, attempt_cgroup, lifecycle, now)
         self.prev = raw
         return x
+
+    # ----- the attempt's lifecycle evidence and the essential cgroup counters (HG-2) -----
+    def _lifecycle(self, x, attempt_cgroup, lifecycle, now):
+        lc = dict(lifecycle) if isinstance(lifecycle, dict) else None
+        if attempt_cgroup:
+            if lc is not None and lc.get('state') not in (None, 'running'):
+                x['missing'].append('lifecycle')
+                x['errors'].append(f'lifecycle {lc.get("state")!r} contradicts the named attempt cgroup')
+            lc = dict(lc or {}, state='running')
+            lc.setdefault('source', 'attempt cgroup named')
+        x['lifecycle'] = lc
+        if lc is None or lc.get('state') not in LIFECYCLE_STATES:
+            x['missing'].append('lifecycle')
+            x['errors'].append('no attempt lifecycle evidence: absence of the attempt and slice counters cannot be '
+                               'told from loss')
+            return
+        st = lc['state']
+        if st in ('starting', 'uncertain'):
+            launch = lc.get('launchTs')
+            if not _finite(launch, positive=False):
+                x['missing'].append('lifecycle')
+                x['errors'].append(f'{st} attempt without a launch time')
+            elif now - launch > START_GRACE_SECONDS:
+                x['missing'].append('attempt-cgroup')
+                x['errors'].append(f'{st} attempt without a known cgroup {now - launch:.0f} s after its launch '
+                                   f'(> {START_GRACE_SECONDS} s)')
+            return
+        if st == 'ended' and not lc.get('endedAt'):
+            x['missing'].append('lifecycle')
+            x['errors'].append('ended attempt without its recorded end')
+        if st != 'running':
+            return
+        # running: the attempt's and the slice's essential counters
+        if (x.get('slice') or {}).get('path') == 'injected':
+            return  # test override of the slice readings (marked injected)
+        if not attempt_cgroup:
+            x['missing'].append('attempt-cgroup')
+            x['errors'].append('a running attempt without a recorded cgroup')
+            return
+        ad = self.cgroup_root + attempt_cgroup
+        if not os.path.isdir(ad):
+            x['missing'].append('attempt-cgroup')
+            x['errors'].append(f'attempt cgroup {attempt_cgroup} absent while the attempt runs')
+        elif x.get('attemptOom') is None:
+            _, why = _cg_events_strict(ad)
+            x['missing'].append('attempt-memory.events')
+            x['errors'].append(f'{attempt_cgroup}/memory.events: {why}')
+        sp = os.path.dirname(attempt_cgroup)
+        sd = self.cgroup_root + sp
+        if not sp.endswith('.slice') or not os.path.isdir(sd):
+            x['missing'].append('slice')
+            x['errors'].append(f'work slice {sp} absent while the attempt runs')
+            return
+        for name in ESSENTIAL_SLICE:
+            if name == 'memory.events':
+                _, why = _cg_events_strict(sd)
+            else:
+                _, why = _cg_strict(sd, name)
+            if why:
+                x['missing'].append(f'slice-{name}')
+                x['errors'].append(f'{sp}/{name}: {why}')
+        _, why = _cg_strict(sd, 'memory.high', allow_max=True)
+        if why:
+            x['missing'].append('slice-memory.high')
+            x['errors'].append(f'{sp}/memory.high: {why}')
 
     # ----- the real host -----
     def _proc(self, x, raw):
@@ -497,7 +612,7 @@ class Sampler:
         elif attempt_cgroup:
             ad = self.cgroup_root + attempt_cgroup
             if os.path.isdir(ad):
-                ev = _cg_events(ad)
+                ev, _why = _cg_events_strict(ad)
                 if ev is not None:
                     x['attemptOom'] = ev['oom'] + ev['oomKill']
                     x['attemptCgroup'] = {'path': attempt_cgroup, **ev}
@@ -509,7 +624,7 @@ class Sampler:
             sp = os.path.dirname(attempt_cgroup)
             sd = self.cgroup_root + sp
             if sp.endswith('.slice') and os.path.isdir(sd):
-                ev = _cg_events(sd) or {}
+                ev = _cg_events_strict(sd)[0] or {}
                 x['slice'] = {'path': sp, 'memoryCurrentBytes': _cg_read(sd, 'memory.current'),
                               'memoryPeakBytes': _cg_read(sd, 'memory.peak'),
                               'memoryHighBytes': _cg_read(sd, 'memory.high'), **ev}
@@ -812,7 +927,8 @@ class Guard:
 
     def __init__(self, cdir, cid, m):
         self.cdir, self.cid, self.m = cdir, cid, m
-        self.sampler = Sampler(disk_path=(m.get('resources') or {}).get('diskPath') or m.get('workdir'))
+        self.sampler = Sampler(disk_path=(m.get('resources') or {}).get('diskPath') or m.get('workdir'),
+                               cgroup_root=CGROUP_ROOT)  # looked up at construction (tests use a disposable tree)
         self.history = []
         self.last_mono = None
         self.forced = None
@@ -841,14 +957,15 @@ class Guard:
     def force(self, where):
         self.forced = where
 
-    def observe(self, where='periodic', attempt_cgroup=None):
+    def observe(self, where='periodic', attempt_cgroup=None, lifecycle=None):
         """Verify the thresholds, take and record one sample, evaluate the window. Raises HostGuardError when the
         thresholds cannot be trusted."""
         T, ref = self.thresholds()
         if self.forced and where == 'periodic':
             where = self.forced
         self.forced = None
-        x = self.sampler.sample(where, attempt_cgroup=attempt_cgroup, slice_high_bytes=self.slice_high)
+        x = self.sampler.sample(where, attempt_cgroup=attempt_cgroup, slice_high_bytes=self.slice_high,
+                                lifecycle=lifecycle)
         self.last_mono = x['mono']
         try:
             append_sample(self.cdir, x)
@@ -876,9 +993,10 @@ def one_sample_verdict(T, m, where, cdir=None):
     the window rules need the supervisor's history, so a reading below the floor is a dispatch stop here. The readings
     are appended to the campaign's raw series when `cdir` is given."""
     s = Sampler(disk_path=(m.get('resources') or {}).get('diskPath') or m.get('workdir'))
-    a = s.sample(where)
+    none = {'state': 'none', 'source': f'{where}: a check outside any running attempt'}
+    a = s.sample(where, lifecycle=none)
     _sleep(1)
-    b = s.sample(where)
+    b = s.sample(where, lifecycle=none)
     for x in (a, b):
         if cdir:
             try:
@@ -901,7 +1019,7 @@ def collect_recovery(cdir, m, need_bytes, out=None, where='resume-recovery'):
         out(f'host guard: collecting {T["recoveryStableSeconds"]:g} s of fresh samples (every '
             f'{T["intervalSeconds"]:g} s; MemAvailable ≥ {fmt_bytes(need_bytes)}, no paging/degradation trigger)')
     while True:
-        x = s.sample(where)
+        x = s.sample(where, lifecycle={'state': 'none', 'source': f'{where}: recovery window (no running attempt)'})
         try:
             append_sample(cdir, x)
         except OSError:
