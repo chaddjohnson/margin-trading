@@ -32,6 +32,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--repo', required=True)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--cid', default=CID, help='campaign id (a successor campaign gets a new id; never reuse one)')
     a = ap.parse_args()
     repo = os.path.abspath(a.repo)
     assert os.path.realpath(shutil.which('python3') or PY) and os.path.exists(PY)
@@ -53,7 +54,7 @@ def main():
     est = f'{ENG}/campaign/storage-estimate.json'
     thr = f'{PREP}/host/THRESHOLDS-v2.json'
     m = {
-        'schema': 'mt-campaign/1', 'campaign': CID,
+        'schema': 'mt-campaign/1', 'campaign': a.cid,
         'description': 'MSD1-A05A engineering completion (brief 2026-12-19): verification of every engineering '
                        'deliverable (pins, regenerations, final-diff parity, offline suites, frozen regressions, '
                        'recorded rehearsals), checksums, commit, fast-forward push of the worktree branch onto the '

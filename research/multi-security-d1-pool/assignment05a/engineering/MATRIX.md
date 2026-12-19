@@ -101,6 +101,12 @@ Against `../brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` (sha256 `89
   deterministic: `evidence/f1-onset-rounding/repro.py`, output `repro.output.json`. Only the test was changed, to use
   an exact-millisecond onset. The tool is unchanged, because a tool fix needs its own tested and approved release; the
   fix is proposed in `NEXT.md` D5. The campaign then resumed with a note.
+- **Handoff campaign package attempt 1** (13:23Z) failed closed. The ZIP's offline reproduction could not verify the
+  recursive pins, because `docs/research/OPTIMIZATION_STANDARD.md` (pinned by `STANDARD_ADOPTION.json`) was not
+  packaged. Verify, checksums, commit `d31cb8cd` and the verified push had completed. The fix changes a pinned input
+  (`eng_stage.py`), so the campaign stays FAILED, and the successor `msd1-a05a-eng-ready-2` delivers the handoff
+  (`evidence/campaign-eng-ready-1/INCIDENT.md`; record `bundle/eng-ready-1-record/`). The rejected ZIP was never
+  delivered; its hash `e2104212…` is recorded there.
 - **The handoff campaign runs with the installed tool snapshot `6726b14b`.** That snapshot does not have the HG-2
   host-guard repairs (H01–H07). This is acceptable for a zero-budget verification campaign, and it is required so
   that HG-2 is not put into production without approval.

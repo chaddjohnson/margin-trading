@@ -49,7 +49,10 @@ PACKAGE_PATHS = [STUDY, TOOLS, TS, 'tools/campaign', 'tools/storage', 'package.j
                  'research/multi-security-d1-pool/RESEARCH_RECOVERY.md', 'research/multi-security-d1-pool/ROADMAP.md',
                  'research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json',
                  'research/multi-security-d1-pool/security-discovery03/data/DOOR_PINS.json',
-                 'config/gpu-backend/acceptance.json']
+                 'config/gpu-backend/acceptance.json',
+                 # pinned by assignment05a/STANDARD_ADOPTION.json: the extraction's recursive pin check needs them
+                 # (campaign msd1-a05a-eng-ready package attempt 1 failed closed without the standard)
+                 'docs/research/OPTIMIZATION_STANDARD.md', 'docs/research/optimization-standard.versions.json']
 FORBIDDEN_SUFFIXES = ('.zst', '.sqlite', '.gb3ds', '.env', '.pyc', '.csv.gz')
 FORBIDDEN_NAMES = ('data.csv',)
 EXIT = {'protocol': 3, 'integrity': 4, 'transient': 75, 'resource': 77}
