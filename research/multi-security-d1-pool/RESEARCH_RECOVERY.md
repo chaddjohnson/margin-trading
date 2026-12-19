@@ -2,7 +2,7 @@
 
 ## Top screen (A05A engineering completion) — INCOMPLETE
 
-- **Updated:** 2026-12-19T12:19:58Z (clock; a third compaction, shortly before this update, was recovered from this file, the commits and the files on disk). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
+- **Updated:** 2026-12-19T12:38:02Z (clock; a fourth compaction before this update was recovered from this file, the commits and the files on disk; no campaign of ours active, `campaign.py status` checked). Earlier update 2026-12-19T12:19:58Z after a third compaction. Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
   `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
   `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
   ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
@@ -68,8 +68,18 @@
   the old snapshot and repaired, 0 attention). Suites: campaign 258 OK (2 skipped = SM02 opt-in real-systemd runs, run
   separately with MT_CAMPAIGN_E2E=1 on an isolated root: 2/2 OK, no unit left), storage helpers 40/40
   (`engineering/tests/*.output.txt`).
-- **Next:** E3 TS worker guard → `src/multi-security-d1-pool-a05a/main.ts` job CLI (fixture/official) + integrated
-  ts-fixture runner-v2 e2e → docs (MEASURE_B.md, ENGINEERING_RESOLUTIONS.md, matrix, roadmap, DECISIONS successor) →
+- **Done since 12:20Z (local commit `aa128d4c5`):** `src/multi-security-d1-pool-a05a/main.ts` job CLI (one control flow,
+  `--backend fixture|official`; official needs the owner's authority BEFORE any write or open, and is reached through
+  `npm run msd1-a05a` → `src/gpu-backend/officialRunner.ts`; entry detection fixed so the runner's import is never a silent
+  no-op), `guard.ts` E3 in-job guard (frozen THRESHOLDS-v2; per-file cgroup reads; most severe of concurrent conditions
+  wins, others reported; latched hold/critical; `clear-guard` by the owner), runner v2 seam (ranked pool, previous fold,
+  guard exits 75/76/77 → stop/safety, latch pre-check before any reservation, TS primary must equal the Python primary),
+  ER-16 analytic one-book causal removal. Tests: tsc 0 errors; A05A TS 44/44 (guard 20/20); integrated runner-v2 + TS
+  fixture 7/7 (`tools/multi-security-d1-pool/a05a/tests/test_ts_integration.py`: control, byte-identical rerun, worker
+  kill resume with the failed attempt charged, dispatch stop, interference hold + refused retry + clear, missing
+  memory.peak fail-closed, official refused without authority incl. through npm); runner v2 16/16; policy 11/11; frozen
+  regressions 39/39 at `aa128d4c`.
+- **Next:** docs (MEASURE_B.md, ENGINEERING_RESOLUTIONS.md, matrix, roadmap, DECISIONS successor) →
   final verification → zero-budget handoff campaign to Gate A05A-ENG-READY → ZIP (new unique name) → push → remove
   worktree. Decision request still unanswered: allowance 0/0/no data.
 
