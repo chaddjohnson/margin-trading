@@ -139,6 +139,38 @@ export class JobGuard {
     return this.latchedVerdict;
   }
 
+  // sanitized telemetry of this job (host counters only: ranges over the samples, verdict counts); kept beside the job's
+  // state, never inside its result (results are byte-compared on rerun)
+  summary() {
+    const xs = this.history.map((h) => h.s);
+    const range = (f: (s: Sample) => number | null | undefined) => {
+      const v = xs.map(f).filter((x): x is number => typeof x === 'number' && Number.isFinite(x));
+
+      return v.length ? { min: v.reduce((a, b) => Math.min(a, b)), max: v.reduce((a, b) => Math.max(a, b)), n: v.length } : null;
+    };
+    const actions: Record<string, number> = {};
+
+    for (const l of this.log) actions[l.verdict.action] = (actions[l.verdict.action] ?? 0) + 1;
+    return {
+      schema: 'msd1-a05a-guard-summary/1',
+      checks: this.log.length,
+      actions,
+      warnings: this.log.reduce((a, l) => a + l.verdict.warnings.length, 0),
+      sliceExpected: this.ctx.sliceExpected,
+      gpuStage: this.ctx.gpuStage,
+      memAvailableBytes: range((s) => s.memAvailable),
+      sliceCurrentBytes: range((s) => s.slice?.current),
+      slicePeakBytes: range((s) => s.slice?.peak),
+      sliceHighBytes: range((s) => s.slice?.high),
+      sliceOomKill: range((s) => s.slice?.oomKill),
+      psiMemorySomeAvg10: range((s) => s.psiMemorySome),
+      diskFreeMinBytes: range((s) => (s.disks?.length ? Math.min(...s.disks.map((d) => d.freeBytes)) : null)),
+      vramFreeMiB: range((s) => s.vramFreeMiB),
+      learnedBytesPerItem: this.bytesPerItem,
+      latched: this.latchedVerdict?.cause ?? null
+    };
+  }
+
   check(sp: SafePoint): Verdict {
     if (this.latchedVerdict) return this.latchedVerdict; // a latched hold is never cleared by progress or retry
     let s: Sample | null = null;

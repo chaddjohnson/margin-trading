@@ -117,8 +117,12 @@ const scheduleOf = (backend: string): { schedule: Schedule; version: string } =>
 
 const telemetryOf = (backend: string, stateDir: string, outDir: string): { source: TelemetrySource; slice: boolean } => {
   const proc = process.env.MSD1_A05A_GUARD_PROC ?? '/proc';
-  const sliceDir = process.env.MSD1_A05A_SLICE_DIR ?? (backend === 'official' ? ownCgroupDir() : null);
+  // MSD1_A05A_SLICE_DIR: a directory (tests: a fake cgroup), "own" (the process's own cgroup v2 directory: a fixture job
+  // inside a real disposable unit reads the real files) or unset (official: its own cgroup; fixture: no slice)
+  const raw = process.env.MSD1_A05A_SLICE_DIR;
+  const sliceDir = raw === 'own' ? ownCgroupDir() : (raw ?? (backend === 'official' ? ownCgroupDir() : null));
 
+  if (raw === 'own' && !sliceDir) throw new Exit(6, 'MSD1_A05A_SLICE_DIR=own but no cgroup v2 directory is readable: fail closed');
   if (backend === 'official' && (!sliceDir || !fs.existsSync(path.join(sliceDir, 'memory.current'))))
     throw new Exit(6, 'an official job runs only inside its D1 slice (no readable memory.current): fail closed');
   return {
@@ -310,6 +314,11 @@ const runJob = async (argv: string[]) => {
   };
 
   let result: Record<string, unknown>;
+  const summarize = (outcome: string) =>
+    fs.appendFileSync(
+      path.join(stateDir, 'guard-summary.jsonl'),
+      JSON.stringify({ label: spec.label, at: new Date().toISOString(), outcome, ...guard.summary() }) + '\n'
+    );
 
   try {
     gate('job-start', 0);
@@ -317,6 +326,7 @@ const runJob = async (argv: string[]) => {
     else result = await confirmationJob(spec, books, ev, stateDir, schedule, version, doorPin, door, backend);
     gate('job-end', 0);
   } catch (e) {
+    summarize(e instanceof GuardStop ? `guard ${e.verdict.action} ${e.verdict.cause}` : 'error');
     if (e instanceof GuardStop) {
       writeGuardCause(path.join(outDir, 'guard.json'), j.job, e.verdict, guard.log);
       if (e.verdict.latched) writeGuardCause(latchFile(stateDir), j.job, e.verdict, guard.log);
@@ -325,6 +335,7 @@ const runJob = async (argv: string[]) => {
     throw e;
   }
   await ev.close('done');
+  summarize('done');
 
   const seconds = Math.max(1, Math.ceil((performance.now() - t0) / 1000));
   // exactly the two units (the runner refuses anything else). Basis: official = the job's wall seconds from before the

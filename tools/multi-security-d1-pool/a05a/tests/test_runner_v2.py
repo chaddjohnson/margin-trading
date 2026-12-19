@@ -349,5 +349,27 @@ class V2(unittest.TestCase):
                 self.assertEqual(results_of(td)[j['job']], self.ref[j['job']])
 
 
+
+class OfficialChildCommand(unittest.TestCase):
+    """The official child is exactly `npm run msd1-a05a -- job …` (officialRunner.ts first, official purpose, repo cwd);
+    a fixture child never runs through the official wrapper."""
+
+    def test_official_child_equals_the_npm_script(self):
+        with open(os.path.join(R.REPO, 'package.json')) as f:
+            script = json.load(f)['scripts']['msd1-a05a'].split()
+        argv = R.backend_command('official', 'S', 'O', 'U', 'normal')
+        rel = [os.path.relpath(x, R.REPO) if os.path.isabs(x) and x.startswith(R.REPO) else x for x in argv[1:]]
+        self.assertEqual(rel[:len(script) - 1], script[1:])
+        self.assertEqual(rel[len(script) - 1:], ['job', '--backend', 'official', '--spec', 'S', '--out', 'O',
+                                                 '--usage', 'U'])
+        self.assertEqual(R.backend_env('official')['GPU_POLICY_PURPOSE'], 'official-optimization')
+
+    def test_fixture_child_is_not_wrapped(self):
+        argv = R.backend_command('ts-fixture', 'S', 'O', 'U', 'normal')
+        self.assertFalse(any('officialRunner' in x for x in argv))
+        self.assertIn('--no-maglev', argv)
+        self.assertEqual(argv[-8:-6], ['--backend', 'fixture'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -74,6 +74,7 @@ COMPLETE_KEYS = ('schema', 'job', 'cutoff', 'kind', 'composition', 'stage', 'att
                  'reserved', 'usage', 'resultSha256', 'inputsSha256', 'position', 'planSha256')
 EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5, 'safety': 6}
 GUARD_EXIT = {75: 'guard-stop', 76: 'guard-hold', 77: 'guard-critical'}  # the TS job's E3 guard (guard.ts)
+OFFICIAL_HEAP_MIB = 12288  # package.json msd1-a05a (the same flags)
 CRASH_ENV = 'MSD1_A05A_CRASH'  # fixture fault injection: <boundary>:<job>[:<attempt>] (synthetic/ts-fixture only)
 LABEL_RE = re.compile(r'^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$')
 
@@ -888,10 +889,26 @@ def backend_command(backend, spec, out, usage_f, mode):
         return [sys.executable, '-I', '-B', os.path.abspath(__file__), 'child', '--job-file', spec, '--out', out,
                 '--usage', usage_f, '--mode', mode]
     node = os.environ.get('A05A_NODE') or 'node'
-    main = os.path.join(REPO, 'src', 'multi-security-d1-pool-a05a', 'main.ts')
-    return [node, '--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning', main, 'job',
-            '--backend', 'fixture' if backend == 'ts-fixture' else 'official', '--spec', spec, '--out', out,
+    flags = [node, '--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning']
+    args = ['job', '--backend', 'fixture' if backend == 'ts-fixture' else 'official', '--spec', spec, '--out', out,
             '--usage', usage_f]
+    if backend == 'official':
+        # exactly `npm run msd1-a05a` (package.json): the official purpose gate, the study's adoption preflight and the
+        # gate-import check of src/gpu-backend/officialRunner.ts before main.ts is imported
+        return flags[:2] + ['--expose-gc'] + flags[2:] + [
+            f'--max-old-space-size={OFFICIAL_HEAP_MIB}', os.path.join(REPO, 'src', 'gpu-backend', 'officialRunner.ts'),
+            'research/multi-security-d1-pool/assignment05a', 'src/multi-security-d1-pool-a05a/main.ts'] + args
+    return flags + [os.path.join(REPO, 'src', 'multi-security-d1-pool-a05a', 'main.ts')] + args
+
+
+def backend_env(backend):
+    """The child's environment: the official child always declares the official purpose (the wrapper refuses
+    anything else); a fixture child keeps the stage's non-official purpose (the fixture evaluator refuses an official
+    one)."""
+    e = dict(os.environ)
+    if backend == 'official':
+        e['GPU_POLICY_PURPOSE'] = 'official-optimization'
+    return e
 
 
 # ---------------------------------------------------------------------------------------------------- selection
@@ -1207,7 +1224,8 @@ def run(a):
         out, usage_f = os.path.join(td, 'result.json'), os.path.join(td, 'usage.json')
         with open(os.path.join(td, 'child.output.txt'), 'w') as lf:
             cp = subprocess.run(backend_command(a.backend, spec, out, usage_f, inject.get(job['job'], 'normal')),
-                                stdout=lf, stderr=subprocess.STDOUT)
+                                stdout=lf, stderr=subprocess.STDOUT, env=backend_env(a.backend),
+                                cwd=None if a.backend == 'synthetic' else REPO)
         if cp.returncode != 0 or not os.path.exists(out):
             ledger.settle(rid, f'failed;exit={cp.returncode}', None)
             rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
