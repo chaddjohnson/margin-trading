@@ -1,0 +1,472 @@
+{
+ "schema": "msd1-a05a-regression-comparison/1",
+ "suiteSha256": "2851207d4e1cfbf72bd69d69c4c1eed172acee3dd57031fe0666d6692a98908e",
+ "runs": {
+  "old": {
+   "file": "old-snapshot-9e098b6e.json",
+   "sha256": "4b6480a55a0c5b7365f29528d7f77062adc3e36a17ee422b1ffb7c440de0c490",
+   "implementation": {
+    "gitHead": null,
+    "identityTxt": "MSD1-A05A preparation handoff (final for the preparation assignment)\nstudy: research/multi-security-d1-pool/assignment05a\nbranch: research/multi-security-d1-pool\nsource commit: 9e098b6e3e099ec41ca3f93251cdf31a65f79230\nremote branch at packaging: 9e098b6e3e099ec41ca3f93251cdf31a65f79230 (equal to the source commit; push evidence verified)\ncampaign: msd1-a05a-prep\nfiles from the commit: 2884 (resear",
+    "root": "/home/chad/.cache/a05a-eng-tmp/review-repro/a05/multi-security-d1-pool-a05a-preparation-handoff"
+   },
+   "summary": {
+    "fail": 29,
+    "failed": [
+     "R01-duplicate-reservation",
+     "R02-wrong-usage-and-job",
+     "R03-empty-completion",
+     "R05-missing-settlement-resume",
+     "R07-reconciled-only",
+     "R08-changed-output-local-rehash",
+     "R09-full-local-rewrite",
+     "R10-orphan-success",
+     "R11-settlement-amount-mismatch",
+     "R12-settlement-wrong-job",
+     "R13-attempt-mismatch",
+     "R14-runner-ledger-tail-loss",
+     "R15-failed-attempt-uncharged",
+     "R16-selection-inputs-mismatch",
+     "M02-missing-job",
+     "M03-wrong-door",
+     "M04-malformed-job",
+     "M05-wrong-plan-bound",
+     "H01-missing-memory.current",
+     "H02-missing-memory.peak",
+     "H03-missing-memory.events",
+     "H04-missing-all-three",
+     "H05-invalid-memory.current",
+     "H06-attempt-events-missing",
+     "H07-slice-absent-while-active",
+     "Q00-banked-split-invariance",
+     "Q01-arm-leader-supplement",
+     "Q02-nested-pin-current",
+     "Q03-attribution-counts"
+    ],
+    "pass": 10,
+    "scenarios": 39
+   }
+  },
+  "preRepair": {
+   "file": "worktree-pre-repair-b05367f0.json",
+   "sha256": "5895285454417ef7c0402876cce56664c7dc81b46d2c72de75ae64d92e6d33f4",
+   "implementation": {
+    "gitHead": "b05367f0931a72cbb7af90196e1781f451df4266",
+    "identityTxt": null,
+    "root": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng"
+   },
+   "summary": {
+    "fail": 29,
+    "failed": [
+     "R01-duplicate-reservation",
+     "R02-wrong-usage-and-job",
+     "R03-empty-completion",
+     "R05-missing-settlement-resume",
+     "R07-reconciled-only",
+     "R08-changed-output-local-rehash",
+     "R09-full-local-rewrite",
+     "R10-orphan-success",
+     "R11-settlement-amount-mismatch",
+     "R12-settlement-wrong-job",
+     "R13-attempt-mismatch",
+     "R14-runner-ledger-tail-loss",
+     "R15-failed-attempt-uncharged",
+     "R16-selection-inputs-mismatch",
+     "M02-missing-job",
+     "M03-wrong-door",
+     "M04-malformed-job",
+     "M05-wrong-plan-bound",
+     "H01-missing-memory.current",
+     "H02-missing-memory.peak",
+     "H03-missing-memory.events",
+     "H04-missing-all-three",
+     "H05-invalid-memory.current",
+     "H06-attempt-events-missing",
+     "H07-slice-absent-while-active",
+     "Q00-banked-split-invariance",
+     "Q01-arm-leader-supplement",
+     "Q02-nested-pin-current",
+     "Q03-attribution-counts"
+    ],
+    "pass": 10,
+    "scenarios": 39
+   }
+  },
+  "repaired": {
+   "file": "repaired-622bcb03.json",
+   "sha256": "bce9ed43bbd1a40f3bd56bcceeeb10fcfca899ab5ec002eb44e704364437800a",
+   "adapter": "adapter_v2.py",
+   "adapterSha256": "affdf41350d9b4f239166b876e8c75a68fc5a24ee633c5f332fc833873ecea34",
+   "implementation": {
+    "dirtyToolsOrSrc": false,
+    "gitHead": "622bcb0301d3dd98713963db1e4fbef54d7b8b7c",
+    "root": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng"
+   },
+   "summary": {
+    "fail": 0,
+    "failed": [],
+    "pass": 39,
+    "scenarios": 39
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "R00-clean-final",
+   "group": "runner",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "R01-duplicate-reservation",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R02-wrong-usage-and-job",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R03-empty-completion",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R04-broken-local-hash",
+   "group": "runner",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "R05-missing-settlement-resume",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R06-missing-settlement-final",
+   "group": "runner",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "R07-reconciled-only",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R08-changed-output-local-rehash",
+   "group": "runner",
+   "finding": "README §2",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R09-full-local-rewrite",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R10-orphan-success",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R11-settlement-amount-mismatch",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R12-settlement-wrong-job",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R13-attempt-mismatch",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R14-runner-ledger-tail-loss",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R15-failed-attempt-uncharged",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R16-selection-inputs-mismatch",
+   "group": "runner",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "R17-checkpoint-tail-loss",
+   "group": "runner",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "M00-full-matrix",
+   "group": "matrix",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "M01-duplicate-job",
+   "group": "matrix",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "M02-missing-job",
+   "group": "matrix",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "M03-wrong-door",
+   "group": "matrix",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "M04-malformed-job",
+   "group": "matrix",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "M05-wrong-plan-bound",
+   "group": "matrix",
+   "finding": "brief §3.1",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H00-healthy",
+   "group": "host",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "H01-missing-memory.current",
+   "group": "host",
+   "finding": "README §3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H02-missing-memory.peak",
+   "group": "host",
+   "finding": "README §3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H03-missing-memory.events",
+   "group": "host",
+   "finding": "README §3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H04-missing-all-three",
+   "group": "host",
+   "finding": "brief §3.3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H05-invalid-memory.current",
+   "group": "host",
+   "finding": "brief §3.3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H06-attempt-events-missing",
+   "group": "host",
+   "finding": "brief §3.3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H07-slice-absent-while-active",
+   "group": "host",
+   "finding": "brief §3.3",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "H08-stale-sample",
+   "group": "host",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "H09-before-creation",
+   "group": "host",
+   "finding": "brief §3.3",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "H10-meminfo-missing",
+   "group": "host",
+   "finding": "control",
+   "old9e098b6e": "PASS",
+   "preRepairB05367f0": "PASS",
+   "repaired": "PASS",
+   "reading": "control"
+  },
+  {
+   "id": "Q00-banked-split-invariance",
+   "group": "method",
+   "finding": "README §5, brief §5",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "Q01-arm-leader-supplement",
+   "group": "method",
+   "finding": "README §4, brief §5",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "Q02-nested-pin-current",
+   "group": "method",
+   "finding": "README §1, brief §3.4",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  },
+  {
+   "id": "Q03-attribution-counts",
+   "group": "method",
+   "finding": "README §1, brief §3.4",
+   "old9e098b6e": "FAIL",
+   "preRepairB05367f0": "FAIL",
+   "repaired": "PASS",
+   "reading": "defect demonstrated, repaired"
+  }
+ ],
+ "counts": {
+  "control": 10,
+  "defect demonstrated, repaired": 29,
+  "ATTENTION": 0
+ },
+ "scope": "component findings (mocked ledger view, injected host counters, disposable cgroup-like trees, synthetic fixtures); integrated behaviour is covered by tests/test_runner_v2.py (real ledger class, real child processes, crash injection) — no market data, systemd unit, GPU or real campaign ledger"
+}

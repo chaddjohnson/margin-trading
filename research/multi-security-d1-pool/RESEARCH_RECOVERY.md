@@ -2,7 +2,7 @@
 
 ## Top screen (A05A engineering completion) — INCOMPLETE
 
-- **Updated:** 2026-12-19T11:52:50Z (clock). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
+- **Updated:** 2026-12-19T12:19:58Z (clock; a third compaction ≈12:55Z was recovered from this file, the commits and the files on disk). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
   `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
   `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
   ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
@@ -50,9 +50,28 @@
   subset naming fix (208/240 seeded jobs now start with their SD04 selection); `4577d02f9` acceptance package,
   decision request, `engineering/hostguard/HG2_UPGRADE.md`, `regressions/adapter_v2.py` (Q01, Q03 PASS; runner/matrix,
   Q00, Q02 pending their components).
-- **Next:** runner v2 (receipt journal, both units, bijective binding, failed attempts charged, rechecks) + adapter_v2
-  runner/matrix → crash-safety tests → E3 TS safeguards → integrity (PILOT_SPEC v2, recursive pins, storage helpers)
-  → §5 measure B + independent ledger → §8 pilot v2 + forecast → main.ts/EA harness → §9 records, matrix, ZIP, push.
+- **Done since 11:52Z (local commits):** `a6208f8ac`/`a3e8d4eec` runner v2 (`tools/multi-security-d1-pool/a05a/runner_v2.py`:
+  hash-chained journal, both units reserved, bijective reservation↔settlement↔completion binding, failed/abandoned
+  attempts charged in full, rechecks pre-recovery/resume/final, exact-once recovery; `tests/test_runner_v2.py` 16/16
+  incl. 11 crash boundaries × 2 jobs); `b9a3dd300` measure B + independent single-pass event ledger (`measure_b.py`
+  self-test 3,000 chains; `tests/test_measure_b.py` 14/14; TS twin `src/multi-security-d1-pool-a05a/measureB.ts` 3/3 on
+  100 shared vectors); `eb3e36675` C23 37 empty paths explained (`engineering/risk/c23-empty-paths.json`), ALT6
+  reconciled 6/6, 0 disagreements (`engineering/alt6/alt6-reconciliation.json`); `622bcb030` §3.4/§8: inert
+  `engineering/pilot/PILOT_SPEC.v2.json` (0659309c1e135ef6…, timing-only after EA; matched PA sequence n=5 ≥ 375 s) and
+  job-boundary `FORECAST.v2.json` (3493fae0f50a3397…; 38,865,156 = matrix exactly; GPU central 55,271.4 / conservative 140,403.6 s =
+  v1 model; §7.3 margin at prior 0: central +83,201.46 s, conservative −10,443.96 s), recursive pin checker
+  `tools/multi-security-d1-pool/a05a/pins.py` (`tests/test_pins.py` 9/9 incl. a real-chain negative), successor
+  `engineering/integrity/PINS.v2.json` (c82257533ae7127b…) + `nested-pins.v2.json` (581edcbeeeb66e7a…; old PINS 3 stale, old PILOT_SPEC 1 =
+  2,250-of-3,166-byte prefix; new all current; selection.py change additive).
+- **Frozen regressions on the repaired implementation (HEAD 622bcb03, clean): 39/39 PASS**
+  (`engineering/regressions/repaired-622bcb03.json` bce9ed43bbd1a40f…; `COMPARISON.json`: 10 controls, 29 defects demonstrated on
+  the old snapshot and repaired, 0 attention). Suites: campaign 258 OK (2 skipped = SM02 opt-in real-systemd runs, run
+  separately with MT_CAMPAIGN_E2E=1 on an isolated root: 2/2 OK, no unit left), storage helpers 40/40
+  (`engineering/tests/*.output.txt`).
+- **Next:** E3 TS worker guard → `src/multi-security-d1-pool-a05a/main.ts` job CLI (fixture/official) + integrated
+  ts-fixture runner-v2 e2e → docs (MEASURE_B.md, ENGINEERING_RESOLUTIONS.md, matrix, roadmap, DECISIONS successor) →
+  final verification → zero-budget handoff campaign to Gate A05A-ENG-READY → ZIP (new unique name) → push → remove
+  worktree. Decision request still unanswered: allowance 0/0/no data.
 
 ## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running (history)
 
