@@ -2,7 +2,7 @@
 
 ## Top screen (A05A engineering completion) — INCOMPLETE
 
-- **Updated:** 2026-12-19T11:41:45Z (clock). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
+- **Updated:** 2026-12-19T11:52:50Z (clock). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
   `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
   `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
   ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
@@ -40,10 +40,19 @@
   out-of-band pin `76ff80fd…`; binary skipped, data-less worktree); `engineering/parity/policy-test.output.txt` 11/11.
   **Parity branch: neither §2 nor §2a** (no evaluation-manifest, enforcement or job-module file changed; A05A only
   consumes accepted capabilities).
-- **Next:** acceptance package generator + host-guard fix (new snapshot, NOT installed) → ONE decision request →
-  runner v2 (receipt journal, both units, bijective binding) + regression suite old/new → crash-safety tests → E3 TS
-  safeguards → integrity (PILOT_SPEC v2, recursive pins) → §5 measure B + ledger → §8 pilot v2 + forecast → §9 records,
-  matrix, ZIP, push, worktree removal.
+- **Decision request SENT 2026-12-19T11:52:50Z** (attached in the conversation): `assignment05a/engineering/acceptance/
+  DECISION_REQUEST.md` sha256 `8be50af21afd36a8f5c368422bf704a50c71429d1e3e0ec36153b14699efcbeb`, `ACCEPTANCE_REQUEST.json` sha256 `73c686f398d9fac036ae6e3e2ea44e1ee4cde8b568074af2ac38327e195df00b` (generator
+  `tools/multi-security-d1-pool/a05a/acceptance_package.py`). Maxima: requested 7,968 (GPU 5,613 + CPU 2,355), 13 GPU
+  jobs, 1,170 GPU-job s (120 s hard stop per job), CPU wall 90 min, total 4 h, 3 GiB, 8 prefix files (D19 DE GDX IBB
+  XME SLV KBE XLB; D21 DE). **Awaiting the owner's answer; allowance still 0/0/no data. Do NOT run any EA item without
+  an explicit approval quoted in a decision record.**
+- **Also done:** `299271f6f` HG-2 host guard (258/258 campaign tests; frozen H00–H10 PASS via adapter_v2), SD04 '+'
+  subset naming fix (208/240 seeded jobs now start with their SD04 selection); `4577d02f9` acceptance package,
+  decision request, `engineering/hostguard/HG2_UPGRADE.md`, `regressions/adapter_v2.py` (Q01, Q03 PASS; runner/matrix,
+  Q00, Q02 pending their components).
+- **Next:** runner v2 (receipt journal, both units, bijective binding, failed attempts charged, rechecks) + adapter_v2
+  runner/matrix → crash-safety tests → E3 TS safeguards → integrity (PILOT_SPEC v2, recursive pins, storage helpers)
+  → §5 measure B + independent ledger → §8 pilot v2 + forecast → main.ts/EA harness → §9 records, matrix, ZIP, push.
 
 ## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running (history)
 
