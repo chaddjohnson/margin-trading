@@ -1,0 +1,301 @@
+{
+ "schema": "msd1-a05a-acceptance-request/1",
+ "status": "REQUEST — nothing is authorized until the owner approves these itemized limits",
+ "parity": {
+  "base": "b05367f0",
+  "changedFiles": 55,
+  "evaluationManifestHits": [],
+  "enforcementHits": [],
+  "branch": "neither §2 nor §2a",
+  "recordSha256": "76ff80fddfc83c39a559ac3cf1f75b415fbac48382048566c96884ede7521e87",
+  "compatDigest": "21bd42724585f39b0f251f2029b5d8e503df350fa3b37347b443072cd2faab86",
+  "changedSrcDirs": [
+   "src/multi-security-d1-pool-a05a",
+   "tools/campaign",
+   "tools/multi-security-d1-pool"
+  ]
+ },
+ "sd04SelectionC19": {
+  "file": "research/multi-security-d1-pool/security-discovery04/results/C19/selection.json",
+  "sha256": "97957f79257d88f6c8c041db88691de7b8ede55939d522e57fafb83a595863a3"
+ },
+ "mini": {
+  "version": "msd1-a05a-mini/1",
+  "core": 352,
+  "selection": 64,
+  "gate": 29,
+  "perConfirmed": 34,
+  "k": 4,
+  "nbhd": 16
+ },
+ "dataScope": {
+  "doors": [
+   "D19",
+   "D21"
+  ],
+  "files": [
+   {
+    "symbol": "DE",
+    "door": "D19"
+   },
+   {
+    "symbol": "GDX",
+    "door": "D19"
+   },
+   {
+    "symbol": "IBB",
+    "door": "D19"
+   },
+   {
+    "symbol": "XME",
+    "door": "D19"
+   },
+   {
+    "symbol": "XLB",
+    "door": "D19"
+   },
+   {
+    "symbol": "SLV",
+    "door": "D19"
+   },
+   {
+    "symbol": "KBE",
+    "door": "D19"
+   },
+   {
+    "symbol": "DE",
+    "door": "D21"
+   }
+  ],
+  "refused": "D23, D24, FULL, any 2025+ data, validation inputs, refreshed data"
+ },
+ "subjects": {
+  "search": [
+   "a05a-ea-C19-SD05-38-seeded",
+   "a05a-ea-C19-SD05-38-unseeded",
+   "a05a-ea-C19-SD05-38-plain",
+   "a05a-ea-C19-SD05-01-unseeded"
+  ],
+  "confirmation": [
+   "SD05-38 C19"
+  ],
+  "G4": [
+   "SD05-38"
+  ],
+  "G5": [
+   "SD05-01",
+   "SD05-12",
+   "SD05-24",
+   "SD05-32",
+   "SD05-38"
+  ],
+  "G2": [
+   "SD05-01"
+  ],
+  "books": {
+   "SD05-01": [
+    "DE"
+   ],
+   "SD05-12": [
+    "DE",
+    "SLV"
+   ],
+   "SD05-24": [
+    "DE",
+    "XLB",
+    "SLV"
+   ],
+   "SD05-32": [
+    "DE",
+    "GDX",
+    "XME",
+    "KBE"
+   ],
+   "SD05-38": [
+    "DE",
+    "GDX",
+    "IBB",
+    "XME",
+    "KBE"
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "EA-0",
+   "title": "preflight (no evaluation)",
+   "gates": [
+    "G1 (pins)"
+   ],
+   "what": [
+    "research-preflight for the study; repository acceptance record in force",
+    "tools/gpu-backend/verify-acceptance.sh --rebuild --expect-record-sha256 76ff80fd… (reproducible gb14 build, CPU compile only; binary sha256 3bdfc8bd… required)",
+    "door pins: read and verify 8 SD03 verified prefix files (size, sha256, last row, splits, sessions) — the ONLY market-data reads of the package",
+    "host admission (MemAvailable ≥ stage MemoryHigh + 8 GiB; disk ≥ 120 GiB; VRAM headroom ≥ 3,072 MiB); HG-2 tool snapshot verified"
+   ],
+   "gpuRequested": 0,
+   "cpuRequested": 0,
+   "gpuJobs": 0
+  },
+  {
+   "id": "EA-1",
+   "title": "official MINI searches on D19 (GPU)",
+   "gates": [
+    "G1",
+    "G3",
+    "G6"
+   ],
+   "jobs": [
+    "a05a-ea-C19-SD05-38-seeded",
+    "a05a-ea-C19-SD05-38-unseeded",
+    "a05a-ea-C19-SD05-38-plain",
+    "a05a-ea-C19-SD05-01-unseeded"
+   ],
+   "perJob": {
+    "requested": 416,
+    "gate": 29,
+    "charged": 445
+   },
+   "what": [
+    "openOfficialGpuSession → GpuPool → EvalLab via openJob; seeded arm imports its real C19 seed manifest; plain arm without emergency/cap; 5-book and 1-book domains; MINI schedule"
+   ],
+   "gpuRequested": 1780,
+   "cpuRequested": 0,
+   "gpuJobs": 4
+  },
+  {
+   "id": "EA-2",
+   "title": "CPU-reference mini-optimization (parity-test)",
+   "gates": [
+    "parity"
+   ],
+   "jobs": [
+    "a05a-ea-C19-SD05-38-seeded-cpuref",
+    "a05a-ea-C19-SD05-38-unseeded-cpuref",
+    "a05a-ea-C19-SD05-38-plain-cpuref",
+    "a05a-ea-C19-SD05-01-unseeded-cpuref"
+   ],
+   "what": [
+    "the same four job definitions on the CPU reference evaluator; every requested record, the optimizer state and the shortlist/selection must equal the GPU run bit for bit"
+   ],
+   "gpuRequested": 0,
+   "cpuRequested": 1664,
+   "gpuJobs": 0
+  },
+  {
+   "id": "EA-3",
+   "title": "G8 determinism repeat + G7 official-backend faults",
+   "gates": [
+    "G7",
+    "G8"
+   ],
+   "control": "a05a-ea-C19-SD05-38-unseeded (EA-1)",
+   "runs": [
+    {
+     "run": "repeat",
+     "attempts": 1
+    },
+    {
+     "run": "graceful stop at 150 fresh, resume",
+     "attempts": 2
+    },
+    {
+     "run": "SIGKILL of the D1 job unit at 250 fresh, resume",
+     "attempts": 2
+    },
+    {
+     "run": "SIGKILL of the job's own GPU server child at 100 fresh (lost server), resume",
+     "attempts": 2
+    }
+   ],
+   "what": [
+    "each attempt charged its planned bound + gate (conservative); resumed results, records and optimizer state must equal the control; no double charge of one attempt, no free retry"
+   ],
+   "gpuRequested": 3115,
+   "cpuRequested": 0,
+   "gpuJobs": 7
+  },
+  {
+   "id": "EA-4",
+   "title": "MINI confirmation SD05-38 C19 (GPU) + CPU reference",
+   "gates": [
+    "G1",
+    "G3",
+    "G6"
+   ],
+   "jobs": [
+    "a05a-ea-C19-SD05-38-confirm"
+   ],
+   "what": [
+    "pooled k = 4 × 34 = 136; arm-leader supplement ≤ 3 × 34 = 102; causal reruns ≤ 5 + 1; gate 29; the same non-gate items on the CPU reference, bit for bit"
+   ],
+   "gpuRequested": 273,
+   "cpuRequested": 244,
+   "gpuJobs": 1
+  },
+  {
+   "id": "EA-5",
+   "title": "identities and causal access (CPU reference)",
+   "gates": [
+    "G2",
+    "G4",
+    "G5"
+   ],
+   "what": [
+    "G4: SD05-38's SD04 C19 selection with all but one book disabled (5) = each member's standalone 1-book run on its own door (5)",
+    "G5: SD04's sealed C19 selection of SD05-01/-12/-24/-32/-38 evaluated on the A05A own door (5) = SD04's sealed superset-door row",
+    "G2: 8 SD05-01 candidates (EA-1 shortlist + seeds) on D19 and on D21: every decision on or before 2019-12-31 identical (16)"
+   ],
+   "gpuRequested": 0,
+   "cpuRequested": 31,
+   "gpuJobs": 0
+  }
+ ],
+ "totals": {
+  "gpuRequested": 5168,
+  "cpuRequested": 1939,
+  "gpuJobs": 12
+ },
+ "retry": {
+  "gpuRequested": 445,
+  "cpuRequested": 416,
+  "gpuJobs": 1,
+  "rule": "at most ONE automatic retry in the whole package, of a scientifically neutral, classified failure (e.g. a transient unit start failure before any evaluation); never of a safety, integrity, authorization, parity or budget failure"
+ },
+ "maxima": {
+  "gpuRequestedEvaluations": 5613,
+  "cpuReferenceEvaluations": 2355,
+  "requestedEvaluations": 7968,
+  "gpuJobs": 13,
+  "gpuJobSeconds": 1170,
+  "perJobHardStopSeconds": 120,
+  "cpuWallMinutes": 90,
+  "totalWallHours": 4,
+  "storageGiB": 3,
+  "marketDataFiles": 8
+ },
+ "shareOfCeilings": {
+  "requested": 0.00015936,
+  "gpuJobSeconds": 0.008125
+ },
+ "stopConditions": [
+  "any GPU ≠ CPU difference in a compared record, state or selection (parity)",
+  "an official gate, attestation or acceptance-record failure (STALE), or a door pin mismatch",
+  "any G2/G4/G5/G7/G8 mismatch",
+  "actuals + open reservations + the next item's worst charge above an item maximum or a package maximum (checked before every job; never spend past a limit)",
+  "a GPU job reaching 120 s; CPU wall above 90 min; total wall above 4 h",
+  "a host-guard hold or critical verdict (HG-2), MemAvailable < stage MemoryHigh + 8 GiB at admission, disk < 100 GiB (warn 120), VRAM headroom < 3,072 MiB, any D1 swap",
+  "any attempt to open a door or file outside the data scope"
+ ],
+ "execution": {
+  "manifest": "a separate supervised ACCEPTANCE-ONLY campaign manifest (policy 2.2.0), written only after approval; terminal owner gate A05A-ENG; nothing later queued",
+  "resources": "one GPU job at a time; ≤ 8 host workers; slice MemoryHigh 44 GiB / MemoryMax 48 GiB, swap 0; nice 10, idle I/O class",
+  "tooling": "the campaign tool snapshot of the approved commit (HG-2 host guard); the installed watchdog (6726b14b…) is unchanged — it does not import the host guard",
+  "cumulative": "every charge counts toward 50,000,000 requested evaluations and 144,000 GPU-job seconds"
+ },
+ "pilotOnly": [
+  "G1 on D23 and D24 (each official job runs its gate; first pilot job per door)",
+  "per-call rates by size × door (P1), worker/batch sweep (P2), confirmation-job sizing (P5), the paired shared-host comparison (PA): timing only"
+ ],
+ "resolution": "P-E1 vs P4/G7: G7 (official-backend faults) and G8 (resume/rerun equivalence) are ENGINEERING acceptance and run here in miniature (EA-3), with G2, G4 and G5 (EA-5); the pilot v2 drops P3, P4, P6 and P7 and keeps only timing components. P-E1 is complete only after this package passes; the pilot remains deferred (G3b)."
+}
