@@ -22,6 +22,7 @@ import type { Task } from '../gpu-backend/encode.ts';
 import { assertNonOfficialCpuRun } from '../gpu-backend/purpose.ts';
 import { STUDY } from './context.ts';
 import type { Rec } from './fitness.ts';
+import { AuthorityError, type Scope, requireDispatchAuthority } from './authority.ts';
 
 export type EvaluatorKind = 'fixture' | 'cpu-reference' | 'official';
 
@@ -136,6 +137,8 @@ export interface InProcessOptions {
   purpose?: string; // default GPU_POLICY_PURPOSE; must be non-official
   fault?: FaultPlan;
   maxFresh?: number;
+  // a real (pinned) door: the owner's itemized authority, checked here (fail closed) before the Lab opens
+  authority?: { scope: Scope; doorName: string; repoRoot: string; env?: NodeJS.ProcessEnv };
 }
 
 // the fixture / CPU-reference evaluator (CPU, non-official purpose; a real door needs the caller's authority check)
@@ -146,6 +149,10 @@ export const openInProcessEvaluator = async (o: InProcessOptions): Promise<LabEv
     throw new Error(`the fixture evaluator runs only on a synthetic door (got ${o.door.name})`);
   if (o.kind === 'cpu-reference' && o.door.name.startsWith('fixture:'))
     throw new Error('the CPU reference evaluator is for a real pinned door');
+  if (o.kind === 'cpu-reference') {
+    if (!o.authority) throw new AuthorityError('NO-AUTHORITY', 'a CPU reference evaluation on a real door needs authority');
+    requireDispatchAuthority({ scope: o.authority.scope, job: o.job, door: o.authority.doorName, gpu: false, repoRoot: o.authority.repoRoot, env: o.authority.env });
+  }
 
   const pool = new InProcessPool(o.door, o.fault);
   const backend = `cpu:in-process:${o.kind}:${os.hostname()}`;
