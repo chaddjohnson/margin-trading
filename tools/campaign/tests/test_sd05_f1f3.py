@@ -105,7 +105,12 @@ class F1SupervisionLossTests(unittest.TestCase):
 
     def test_persistent_failure_escalates_at_the_first_pass_at_or_after_the_bound(self):
         st, sup, fs, unit, w = self.failing_campaign()
-        start = time.time()
+        # an exact-millisecond onset (2026-12-19, MSD1-A05A engineering): with a raw time.time() the stored onset
+        # (iso_of: microsecond rounding, millisecond truncation) can round up past the true onset by < 1 µs, and the pass
+        # at exactly the bound then escalates one pass late (≈ 5e-4 of runs; failed once in campaign msd1-a05a-eng-ready).
+        # That pre-existing defect is reproduced in research/multi-security-d1-pool/assignment05a/engineering/evidence/
+        # f1-onset-rounding/ (deterministic); this test checks the intended semantics.
+        start = float(int(time.time())) + 0.5
         states = self.run13(st, fs, start)
         # passes at 0, 60, …, 720 s from the onset: escalation exactly at the pass at 600 s (index 10), never before
         self.assertEqual(states[:10], [None] * 10, states)

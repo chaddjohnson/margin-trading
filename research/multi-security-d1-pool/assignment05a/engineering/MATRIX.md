@@ -93,6 +93,14 @@ Against `../brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` (sha256 `89
 - **Rehearsal attempt 4** (13:07Z) passed both scenarios: 12 checks, 0 failed, and no unit left. Both defects were
   invisible to the mocked-ledger unit tests. They are the reason for the real-supervisor rehearsal, and the reason
   EA runs under a real campaign.
+- **Handoff campaign verify attempt 1** (13:12Z) failed closed (integrity) on one campaign-suite test,
+  `test_sd05_f1f3 … escalates_at_the_first_pass_at_or_after_the_bound`, which escalated one pass late. It is not a
+  regression. It is a **pre-existing defect in the SD05 F1 watchdog code**, identical in the installed snapshot
+  `6726b14b`: `iso_of` rounds microseconds and can store a failure onset up to 1 µs after the true onset, so an
+  escalation due exactly at the bound comes one 60 s pass late (Monte Carlo rate 2.95e-4). The reproduction is
+  deterministic: `evidence/f1-onset-rounding/repro.py`, output `repro.output.json`. Only the test was changed, to use
+  an exact-millisecond onset. The tool is unchanged, because a tool fix needs its own tested and approved release; the
+  fix is proposed in `NEXT.md` D5. The campaign then resumed with a note.
 - **The handoff campaign runs with the installed tool snapshot `6726b14b`.** That snapshot does not have the HG-2
   host-guard repairs (H01–H07). This is acceptable for a zero-budget verification campaign, and it is required so
   that HG-2 is not put into production without approval.

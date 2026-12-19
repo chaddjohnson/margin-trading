@@ -46,6 +46,13 @@ realized and liquidation paths, because the path is computed inside the accepted
 - **(a):** return `portfolioPath` points from the evaluation path. This changes evaluation-manifest files, so it needs a
   §2 full parity cycle.
 
+## D5. Campaign-tool fix for a pre-existing defect (optional; with the HG-2 release or later)
+
+The SD05 F1 supervision-loss escalation can come one 60 s watchdog pass late. The cause is that `util.iso_of` rounds
+the failure onset up past its true time (rate ≈ 3e-4 of failure streaks; `evidence/f1-onset-rounding/`). The proposed
+fix is to measure the elapsed time from the stored onset, with a 1 ms tolerance. It needs a tested tool release and
+your approval before installation. It is not applied: neither the installed `6726b14b` nor the HG-2 tree contains it.
+
 ## D4. Later, not now: the pilot (G3b)
 
 The pilot spec is `pilot/PILOT_SPEC.v2.json`, inert. If EA passes, the pilot is timing-only (P0, P1, P2, P5, PA):
