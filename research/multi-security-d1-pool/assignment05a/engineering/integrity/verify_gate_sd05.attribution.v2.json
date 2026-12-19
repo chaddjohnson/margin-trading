@@ -1,0 +1,88 @@
+{
+ "schema": "msd1-a05a-historical-verifier-attribution/2",
+ "at": "2026-12-19T11:08:18Z",
+ "supersedes": {
+  "path": "research/multi-security-d1-pool/assignment05a/preparation/evidence/historical/verify_gate_sd05.post-integration.attribution.json",
+  "sha256": "d938a5a0332049378a2f93fdf1e5c6c4bb4933a6c24fd840eaf38da9dfd40444",
+  "schema": "msd1-a05a-historical-verifier-attribution/1",
+  "kept": "unchanged (history)"
+ },
+ "authority": "brief 2026-12-19 §3.4 (reconcile 39/0 and 34/5 versus 36/0 and 31/5; distinguish skipped tests)",
+ "inputs": {
+  "pre": {
+   "path": "…/verify_gate_sd05.pre-integration.output.txt",
+   "sha256": "5c5ffbdb50eb4c7872119436c400997dd91a63ac17c036340dda05a6a10ef61f"
+  },
+  "post": {
+   "path": "…/verify_gate_sd05.post-integration.INFORMATIONAL.output.txt",
+   "sha256": "3e3c4b7f9a513dac8fb2f737892ef8f2aa4325870f7c95eeecd0442e55785de1"
+  }
+ },
+ "statusLines": {
+  "pre": {
+   "PASS": 39,
+   "INFO": 11
+  },
+  "post": {
+   "PASS": 34,
+   "INFO": 11,
+   "FAIL": 5
+  }
+ },
+ "checks": {
+  "pre": {
+   "distinctNames": 39,
+   "PASS": 39
+  },
+  "post": {
+   "distinctNames": 39,
+   "PASS": 34,
+   "FAIL": 5
+  }
+ },
+ "repeatedFullNames": {
+  "pre": [],
+  "post": []
+ },
+ "skipped": {
+  "pre": 0,
+  "post": 0,
+  "note": "the historical verifier has no SKIP status; INFO lines are informational observations, not checks, and are excluded from PASS/FAIL counts"
+ },
+ "rootCauseOfVersion1Counts": {
+  "version1": {
+   "pre": [
+    36,
+    0
+   ],
+   "post": [
+    31,
+    5
+   ]
+  },
+  "reproducedDefectiveKey": {
+   "pre": {
+    "PASS": 36
+   },
+   "post": {
+    "PASS": 31,
+    "FAIL": 5
+   }
+  },
+  "cause": "version 1 keyed each check by its name truncated at the first ':' (re.sub(r':.*','',name)); the four distinct checks 'ancestor of HEAD: <commit>' collapsed into one key (4 → 1), so both PASS totals were 3 short. Its note ('some names repeat') was wrong: no full check name repeats.",
+  "collapsedKeys": {
+   "ancestor of HEAD": 4
+  }
+ },
+ "differences": [
+  "branch campaign policy version line",
+  "branch registry current",
+  "branch standard sha256 (5.0.0 pin)",
+  "branch tools/campaign digest (SD05 pin)",
+  "tools/campaign on HEAD = 11bfd5f3"
+ ],
+ "differencesEqualVersion1": true,
+ "verdict": "unchanged: the same five checks differ, each attributed in version 1 to the approved C1/SD05-G2 changes; nothing was hidden by the key collision (the collapsed ancestry checks PASS in both runs)",
+ "checkKey": "the full check name; a FAIL line's trailing ': expected …, got …' detail is not part of the name (the verifier appends it only on failure)",
+ "onlyInOneRun": []
+}

@@ -1,0 +1,93 @@
+{
+ "schema": "msd1-a05a-regression-freeze/1",
+ "frozenAt": "2026-12-19T11:07:58Z",
+ "rule": "brief 2026-12-19 \u00a72: assertion-based regressions frozen before any repair; never edited afterwards. A repaired implementation is exercised only through a NEW adapter (adapter_v2.py); the suite and adapter_v1 stay byte-identical.",
+ "files": {
+  "tools/multi-security-d1-pool/a05a/regressions/review_regressions.py": "2851207d4e1cfbf72bd69d69c4c1eed172acee3dd57031fe0666d6692a98908e",
+  "tools/multi-security-d1-pool/a05a/regressions/adapter_v1.py": "236623e8f8a7140dcccb312eb4cb71c038fd21678952006f2662f50789cb14b1"
+ },
+ "oldImplementation": {
+  "root": "A05A preparation handoff ZIP 5ea4e9a4\u2026 extracted (source 9e098b6e)",
+  "result": "old-snapshot-9e098b6e.json",
+  "resultSha256": "4b6480a55a0c5b7365f29528d7f77062adc3e36a17ee422b1ffb7c440de0c490",
+  "summary": {
+   "fail": 29,
+   "failed": [
+    "R01-duplicate-reservation",
+    "R02-wrong-usage-and-job",
+    "R03-empty-completion",
+    "R05-missing-settlement-resume",
+    "R07-reconciled-only",
+    "R08-changed-output-local-rehash",
+    "R09-full-local-rewrite",
+    "R10-orphan-success",
+    "R11-settlement-amount-mismatch",
+    "R12-settlement-wrong-job",
+    "R13-attempt-mismatch",
+    "R14-runner-ledger-tail-loss",
+    "R15-failed-attempt-uncharged",
+    "R16-selection-inputs-mismatch",
+    "M02-missing-job",
+    "M03-wrong-door",
+    "M04-malformed-job",
+    "M05-wrong-plan-bound",
+    "H01-missing-memory.current",
+    "H02-missing-memory.peak",
+    "H03-missing-memory.events",
+    "H04-missing-all-three",
+    "H05-invalid-memory.current",
+    "H06-attempt-events-missing",
+    "H07-slice-absent-while-active",
+    "Q00-banked-split-invariance",
+    "Q01-arm-leader-supplement",
+    "Q02-nested-pin-current",
+    "Q03-attribution-counts"
+   ],
+   "pass": 10,
+   "scenarios": 39
+  }
+ },
+ "preRepairWorktree": {
+  "head": "b05367f0",
+  "result": "worktree-pre-repair-b05367f0.json",
+  "resultSha256": "5895285454417ef7c0402876cce56664c7dc81b46d2c72de75ae64d92e6d33f4",
+  "summary": {
+   "fail": 29,
+   "failed": [
+    "R01-duplicate-reservation",
+    "R02-wrong-usage-and-job",
+    "R03-empty-completion",
+    "R05-missing-settlement-resume",
+    "R07-reconciled-only",
+    "R08-changed-output-local-rehash",
+    "R09-full-local-rewrite",
+    "R10-orphan-success",
+    "R11-settlement-amount-mismatch",
+    "R12-settlement-wrong-job",
+    "R13-attempt-mismatch",
+    "R14-runner-ledger-tail-loss",
+    "R15-failed-attempt-uncharged",
+    "R16-selection-inputs-mismatch",
+    "M02-missing-job",
+    "M03-wrong-door",
+    "M04-malformed-job",
+    "M05-wrong-plan-bound",
+    "H01-missing-memory.current",
+    "H02-missing-memory.peak",
+    "H03-missing-memory.events",
+    "H04-missing-all-three",
+    "H05-invalid-memory.current",
+    "H06-attempt-events-missing",
+    "H07-slice-absent-while-active",
+    "Q00-banked-split-invariance",
+    "Q01-arm-leader-supplement",
+    "Q02-nested-pin-current",
+    "Q03-attribution-counts"
+   ],
+   "pass": 10,
+   "scenarios": 39
+  },
+  "identicalVerdicts": true
+ },
+ "reading": "Every control passes on the old implementation (R00, R04, R06, R17, M00, M01, H00, H08, H09, H10); every FAIL is a demonstrated defect of the component (mocked ledger lookup / injected ambient counters, real disposable cgroup-like files): component findings, not an integrated false success."
+}

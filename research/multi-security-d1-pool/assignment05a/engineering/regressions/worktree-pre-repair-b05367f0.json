@@ -1,0 +1,362 @@
+{
+ "adapter": "adapter_v1.py",
+ "adapterSha256": "236623e8f8a7140dcccb312eb4cb71c038fd21678952006f2662f50789cb14b1",
+ "implementation": {
+  "gitHead": "b05367f0931a72cbb7af90196e1781f451df4266",
+  "identityTxt": null,
+  "root": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng"
+ },
+ "results": [
+  {
+   "assertion": "a clean, fully settled and sealed run is accepted at final verification",
+   "detail": "accepted",
+   "finding": "control",
+   "group": "runner",
+   "id": "R00-clean-final",
+   "result": "PASS"
+  },
+  {
+   "assertion": "two jobs claiming one reservation are rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R01-duplicate-reservation",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a completion naming another job with usage 0 is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R02-wrong-usage-and-job",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "an empty complete.json is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R03-empty-completion",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a result whose local completion hash differs is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: result.json does not match its complete.json",
+   "finding": "control",
+   "group": "runner",
+   "id": "R04-broken-local-hash",
+   "result": "PASS"
+  },
+  {
+   "assertion": "resume verification rejects a done job without a settlement",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R05-missing-settlement-resume",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "final verification rejects a done job without a settlement",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: reservation id0 not closed in the campaign ledger",
+   "finding": "control",
+   "group": "runner",
+   "id": "R06-missing-settlement-final",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a reservation closed only by reconcile (no successful settlement) cannot certify a completed job",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R07-reconciled-only",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a changed result with a rewritten local completion hash is rejected (the sealed selection input differs)",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R08-changed-output-local-rehash",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a changed result with every local hash rewritten (completion, selection, seal list, checkpoint) is rejected against the external campaign record",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R09-full-local-rewrite",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a second successful settlement for a job (not bound to its completion) is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R10-orphan-success",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a settlement whose charged amount differs from the completion usage is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R11-settlement-amount-mismatch",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a settlement recorded for another job label is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R12-settlement-wrong-job",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a completion naming an attempt other than its reservation is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R13-attempt-mismatch",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "silent loss of the runner ledger tail is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R14-runner-ledger-tail-loss",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "an abandoned attempt without its own closed charge is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R15-failed-attempt-uncharged",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a sealed selection whose inputs differ from the completions is rejected",
+   "detail": "ACCEPTED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R16-selection-inputs-mismatch",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a checkpoint shorter than the recorded count is rejected",
+   "detail": "rejected: 3 checkpointed < recorded 4",
+   "finding": "control",
+   "group": "runner",
+   "id": "R17-checkpoint-tail-loss",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the real 960-job matrix loads",
+   "detail": "960 jobs",
+   "finding": "control",
+   "group": "matrix",
+   "id": "M00-full-matrix",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a duplicate job identity is refused",
+   "detail": "refused: Refusal: duplicate job identities in the plan",
+   "finding": "control",
+   "group": "matrix",
+   "id": "M01-duplicate-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a matrix missing one of the 720 + 240 jobs is refused",
+   "detail": "LOADED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M02-missing-job",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a job whose door does not belong to its cutoff is refused",
+   "detail": "LOADED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M03-wrong-door",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a job without its seed is refused",
+   "detail": "LOADED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M04-malformed-job",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a job whose planned bound differs from its itemised requests is refused",
+   "detail": "LOADED (the defect)",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M05-wrong-plan-bound",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "healthy readings with every essential cgroup file \u2192 ok",
+   "detail": "ok (None)",
+   "finding": "control",
+   "group": "host",
+   "id": "H00-healthy",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing slice memory.current while the attempt runs \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H01-missing-memory.current",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "missing slice memory.peak while the attempt runs \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H02-missing-memory.peak",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "missing slice memory.events while the attempt runs \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H03-missing-memory.events",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "all three missing \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H04-missing-all-three",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a non-numeric memory.current \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H05-invalid-memory.current",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "missing attempt memory.events while the attempt runs \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H06-attempt-events-missing",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "the slice directory absent while an attempt runs \u2192 critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H07-slice-absent-while-active",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "a sample older than the maximum age \u2192 critical",
+   "detail": "critical (telemetry-stale)",
+   "finding": "control",
+   "group": "host",
+   "id": "H08-stale-sample",
+   "result": "PASS"
+  },
+  {
+   "assertion": "no attempt has started (lifecycle evidence) and no slice exists \u2192 not critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H09-before-creation",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing MemAvailable \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "control",
+   "group": "host",
+   "id": "H10-meminfo-missing",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the banked measure of the unchanged +80/+60/+100 carried lot is 0 split and 0 unsplit",
+   "detail": "split 20.0 unsplit 0.0",
+   "finding": "README \u00a75, brief \u00a75",
+   "group": "method",
+   "id": "Q00-banked-split-invariance",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "the within-arm leader missing from the pooled ten is listed for supplementary confirmation; the pooled ten are unchanged",
+   "detail": "pooled ['0', '1', '2', '3', '4', '5', '6', '7', '8', 'p1'] supplementary None unchanged True",
+   "finding": "README \u00a74, brief \u00a75",
+   "group": "method",
+   "id": "Q01-arm-leader-supplement",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "every nested pin of the current pilot specification matches the file it names",
+   "detail": "stale ['amendments']",
+   "finding": "README \u00a71, brief \u00a73.4",
+   "group": "method",
+   "id": "Q02-nested-pin-current",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "the historical attribution record counts equal the raw logs (pre 39/0, post 34/5)",
+   "detail": "pre [36, 0] post [31, 5]",
+   "finding": "README \u00a71, brief \u00a73.4",
+   "group": "method",
+   "id": "Q03-attribution-counts",
+   "result": "FAIL"
+  }
+ ],
+ "schema": "msd1-a05a-review-regressions/1",
+ "suite": "review_regressions.py",
+ "suiteSha256": "2851207d4e1cfbf72bd69d69c4c1eed172acee3dd57031fe0666d6692a98908e",
+ "summary": {
+  "fail": 29,
+  "failed": [
+   "R01-duplicate-reservation",
+   "R02-wrong-usage-and-job",
+   "R03-empty-completion",
+   "R05-missing-settlement-resume",
+   "R07-reconciled-only",
+   "R08-changed-output-local-rehash",
+   "R09-full-local-rewrite",
+   "R10-orphan-success",
+   "R11-settlement-amount-mismatch",
+   "R12-settlement-wrong-job",
+   "R13-attempt-mismatch",
+   "R14-runner-ledger-tail-loss",
+   "R15-failed-attempt-uncharged",
+   "R16-selection-inputs-mismatch",
+   "M02-missing-job",
+   "M03-wrong-door",
+   "M04-malformed-job",
+   "M05-wrong-plan-bound",
+   "H01-missing-memory.current",
+   "H02-missing-memory.peak",
+   "H03-missing-memory.events",
+   "H04-missing-all-three",
+   "H05-invalid-memory.current",
+   "H06-attempt-events-missing",
+   "H07-slice-absent-while-active",
+   "Q00-banked-split-invariance",
+   "Q01-arm-leader-supplement",
+   "Q02-nested-pin-current",
+   "Q03-attribution-counts"
+  ],
+  "pass": 10,
+  "scenarios": 39
+ }
+}

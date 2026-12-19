@@ -1,6 +1,28 @@
-# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): **A05A PREPARATION COMPLETE — stopped at Gate A05A-PREP** (owner authorization 2026-12-18; Gate SD05 resolved; 0 evaluations / 0 GPU-job s; handoff ZIP `5ea4e9a4…` attached). Earlier: A05A draft blocked at Gate SD05 (2026-12-18); SD05 COMPLETE (2026-12-17); SD04 AM4 COMPLETE (2026-12-14)
+# RESEARCH_RECOVERY — MSD1 (multi-security D1 pool): **A05A ENGINEERING COMPLETION IN PROGRESS** (owner instruction 2026-12-19; worktree `~/.local/share/margin-trading-worktrees/msd1-a05a-eng`, branch `work/msd1-a05a-eng`; real-acceptance allowance 0 / 0 / no market data; gates A05A-ENG-READY or A05A-ENG). Earlier: A05A preparation COMPLETE at Gate A05A-PREP (2026-12-18, ZIP `5ea4e9a4…`).
 
-## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running
+## Top screen (A05A engineering completion) — INCOMPLETE
+
+- **Updated:** 2026-12-19T10:58:52Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
+  `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
+  ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
+  `3a2841709631ba25491313399492ebe0e304aae7cd3c25b0afa4eb00b33ecf3f` (SHA256SUMS 8/8 OK).
+- **Authorization:** E1+E2+E3 implementation and all OFFLINE acceptance. **Real acceptance: 0 requested evaluations, 0
+  GPU-job s, no market-data reads** until the owner approves itemized limits in this session. G3b deferred (no pilot,
+  paired run, full A05A, A05B–D, validation; nothing queued or reserved). Stop at **Gate A05A-ENG-READY** (partial, with
+  exact proposed limits) or, only after an explicit approval and the bounded acceptance, **Gate A05A-ENG**.
+- **Where:** isolated D1 worktree `/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng` (full checkout,
+  9.1 GiB; real `node_modules` copy; ignored `src/four-family/generated` copied), local branch `work/msd1-a05a-eng` from
+  `b05367f0`. The user's checkout `/home/chad/projects/margin-trading` (branch `research/multi-security-d1-pool` at
+  `b05367f0`) is NOT switched or edited. Delivery: push `work/msd1-a05a-eng` fast-forward onto
+  `origin/research/multi-security-d1-pool` (study-branch permission only); never main.
+- **Verified at start (2026-12-19):** remote study branch = `b05367f0`; main `5e13b610` untouched; campaigns msd1-a05a-prep,
+  msd1-sd05, sm02-cleanup complete (terminal); watchdog timer active, snapshot `6726b14b0120aa4c`; MemAvailable ≈ 39 GiB
+  at 10:55Z (below the 46.5 GiB baseline-2: another workload; passive observation only).
+- **Running (ours):** two read-only survey agents (src/ only). Nothing else.
+- **Next:** reproduce the review probes unchanged (pinned 9e098b6e snapshot) → freeze assertion regressions → fixes and
+  the official TypeScript core (see the stage table below as it is written).
+
+## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running (history)
 
 - **Updated:** 2026-12-18T19:12:19Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-18_PREPARATION_AUTHORIZATION.md`
   sha256 `36816b0f98aaa47840e519bc13a542b4e570c31f1442f63e71b049b798dd3d4d` (39,090 B, read in full through its end
