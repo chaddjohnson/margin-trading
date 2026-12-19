@@ -2,7 +2,7 @@
 
 ## Top screen (A05A engineering completion) — INCOMPLETE
 
-- **Updated:** 2026-12-19T12:19:58Z (clock; a third compaction ≈12:55Z was recovered from this file, the commits and the files on disk). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
+- **Updated:** 2026-12-19T12:19:58Z (clock; a third compaction, shortly before this update, was recovered from this file, the commits and the files on disk). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below. **Authority:**
   `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
   `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
   ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
