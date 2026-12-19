@@ -1,0 +1,135 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "a05a-t2",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "lastFailure": {
+  "at": "2026-12-19T13:03:08.859Z",
+  "class": "integrity",
+  "detail": "checkpoint: the checkpoint of a05a is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+  "stage": "a05a"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "a05a": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 1634827,
+      "lastCpu": 1797685382.6489227,
+      "lastLog": 1797685385.721407,
+      "lastProgress": 1797685385.721407,
+      "milestones": {
+       "count": 3,
+       "lastAt": 1797685385.7214403,
+       "lastDone": 3,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797685381.589
+      },
+      "nonmono": 0,
+      "peakMemory": 209694720,
+      "peakVramMiB": 0,
+      "progressOffset": 562
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng/tools/multi-security-d1-pool/a05a/runner_v2.py",
+      "run",
+      "--results",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/work/research/a05a-ts/results",
+      "--approval",
+      "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/fixture-approval.json",
+      "--scope",
+      "C19:SD05-01,SD05-38;C21:SD05-01,SD05-38",
+      "--backend",
+      "ts-fixture"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 3,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-a05a-t2-a05a-a1.service",
+     "endedAt": "2026-12-19T13:03:06.764Z",
+     "exit": null,
+     "heapMiB": null,
+     "invocationId": "6f0466a7a8f3457b8bdc3fc8809dc75f",
+     "lastProgressAt": "2026-12-19T13:03:05.721Z",
+     "launchAt": "2026-12-19T13:03:01.589Z",
+     "launchId": "19d942c5e83fbc5d",
+     "mainPid": "3895916",
+     "memoryHigh": "3G",
+     "memoryMax": "4G",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "retry",
+      "backoffSeconds": 2,
+      "class": "worker-lost",
+      "code": null,
+      "detail": "killed by SIGKILL (not requested by the supervisor)",
+      "peakMemoryBytes": 209694720,
+      "peakVramMiB": 0,
+      "progressMark": "3/a05a-C19-SD05-01-plain",
+      "result": "signal",
+      "signal": 9,
+      "signature": "1f91aededff84c7d",
+      "why": "worker-lost: retry 1 of 3 after 2 s"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "a05a-C19-SD05-01-plain",
+      "done": 3,
+      "total": 16,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": "stage",
+     "runtimeMaxSec": "1500",
+     "startedAt": "2026-12-19T13:03:01.589Z",
+     "state": "ended",
+     "unit": "mtcacc-a05a-t2-a05a-a1",
+     "unitResult": "signal"
+    }
+   ],
+   "nextAttemptAt": "2026-12-19T13:03:08.801Z",
+   "reason": "integrity: checkpoint: the checkpoint of a05a is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+   "retriesUsed": 1,
+   "state": "failed"
+  },
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  }
+ },
+ "startedAt": "2026-12-19T13:03:01.426Z",
+ "state": "failed",
+ "stateAt": "2026-12-19T13:03:08.899Z",
+ "stateReason": "integrity: checkpoint: the checkpoint of a05a is missing although attempt(s) [1] reported checkpointed progress: a continuation requires it (never silently restarted)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-19T13:03:05.812Z"
+ },
+ "supervisor": {
+  "invocationId": "7b2af53fde2a4899a3adc18cf310485d",
+  "pid": 3895908,
+  "startedAt": "2026-12-19T13:03:01.536Z",
+  "unit": "mtcacc-a05a-t2-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-19T13:03:01.451Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "7b2af53fde2a4899a3adc18cf310485d",
+  "reason": "start",
+  "unit": "mtcacc-a05a-t2-supervisor"
+ },
+ "updatedAt": "2026-12-19T13:03:08.899Z",
+ "withoutWatchdog": false
+}

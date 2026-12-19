@@ -539,6 +539,31 @@ class Records:
         self.seals = os.path.join(self.root, 'seals.jsonl')
         self.journal = Journal(os.path.join(self.root, 'journal.jsonl'))
 
+    def pointer(self, plan_sha, write):
+        """The campaign-side record of this runner's checkpoint (MT_CHECKPOINT_DIR/runner-checkpoint.ref.json; ported
+        from runner v1, found missing by e2e_v2.py t2): it names the results root and the plan, so the campaign tool
+        knows a checkpoint exists and runs `verify` before any continuation (an empty checkpoint directory after
+        reported progress fails closed). Written once, after the first verified recovery; a pointer naming another
+        root or plan is an integrity failure."""
+        d = os.environ.get('MT_CHECKPOINT_DIR')
+        if not d:
+            return
+        p = os.path.join(d, 'runner-checkpoint.ref.json')
+        want = {'schema': 'msd1-a05a-runner-checkpoint-ref/2', 'results': self.root, 'checkpoint': self.ck,
+                'journal': self.journal.path, 'planSha256': plan_sha}
+        if os.path.exists(p):
+            try:
+                with open(p) as f:
+                    got = json.load(f)
+            except (OSError, ValueError) as e:
+                raise Refusal(EXIT['integrity'], f'unreadable checkpoint pointer {p} ({e}): fail closed')
+            if got != want:
+                raise Refusal(EXIT['integrity'], f'the checkpoint pointer names {got.get("results")} / '
+                                                 f'{str(got.get("planSha256"))[:12]}, not this run: fail closed')
+        elif write:
+            os.makedirs(d, exist_ok=True)
+            write_atomic(p, canon(want))
+
     def job_dir(self, job):
         return os.path.join(self.root, job['cutoff'], 'jobs', job['job'])
 
@@ -1175,6 +1200,7 @@ def run(a):
     os.makedirs(rec.root, exist_ok=True)
     ledger = ledger_for(a.backend)
     attempt = int(os.environ.get('MT_ATTEMPT', '1'))
+    rec.pointer(plan['planSha256'], write=False)
     entries = rec.journal.read()
     rec.load_checkpoint(plan['planSha256'])
     expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
@@ -1189,6 +1215,7 @@ def run(a):
     post = verify_all(rec, plan, entries, ledger.entries(), 'resume', expect, ap)
     if post:
         raise Refusal(EXIT['integrity'], 'verification after recovery failed: ' + '; '.join(post[:6]))
+    rec.pointer(plan['planSha256'], write=True)
     inject = {}
     for s in a.inject or []:
         atts, job, mode = s.split(':', 2)
@@ -1327,6 +1354,7 @@ def verify(a):
     with open(a.approval, 'rb') as f:
         ap = json.loads(f.read())
     rec = Records(a.results)
+    rec.pointer(plan['planSha256'], write=False)
     entries = rec.journal.read()
     expect = os.environ.get('MT_CHECKPOINT_EXPECT_DONE')
     ledger = ledger_for(a.backend, getattr(a, 'campaign_id', None))

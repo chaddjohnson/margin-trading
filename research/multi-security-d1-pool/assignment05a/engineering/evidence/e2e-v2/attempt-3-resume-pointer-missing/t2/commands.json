@@ -1,0 +1,53 @@
+[
+ {
+  "t": "2026-12-19T13:02:59.109Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-t2",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-t2.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/root (snapshot ccffd9aca95119c9)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-19T13:03:01.212Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/a05a-t2.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized a05a-t2 under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/root\n  manifest sha256 44e4dda22a76161a2e929a4c543c25b99b2866eaaeb6eabbaf47b253175ad91d\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/root/.tools/ccffd9aca95119c9 (ccffd9aca95119c9)\n  stages: a05a, gate\nnext: mt-campaign preflight a05a-t2  then  mt-campaign start a05a-t2\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-19T13:03:01.343Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "a05a-t2"
+  ],
+  "exit": 0,
+  "stdout": "  OK     systemd user manager                   running\n  OK     linger                                 Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/root/.tools/ccffd9aca95119c9\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   422.79 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a05a: command executable               /usr/bin/python3.14\n  OK     a05a: memory                           MemoryHigh 3G / MemoryMax 4G / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     watchdog                               last pass 0 s ago under /home/chad/.cache/mt-campaign-acceptance/a05a-e2e-v2-20261219T130221Z/t2/root\npreflight: 0 error(s), 0 warning(s)\na05a-t2: supervisor started; heartbeat seen\nwatch: mt-campaign status a05a-t2\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-19T13:03:09.028Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-t2",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-t2.timer\n",
+  "stderr": ""
+ }
+]

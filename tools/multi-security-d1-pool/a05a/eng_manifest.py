@@ -42,10 +42,10 @@ def main():
     tool_inputs = [pin(f'{TOOLS}/{fn}') for fn in sorted(os.listdir(os.path.join(repo, TOOLS)))
                    if fn.endswith(('.py', '.sh'))]
 
-    def stage(sid, desc, outputs, inputs=(), timeout=3600, disk=0.05):
+    def stage(sid, desc, outputs, inputs=(), timeout=3600, disk=0.05, mem=('1G', '2G')):
         return {'id': sid, 'description': desc,
                 'command': [PY, '-I', '-B', f'{repo}/{TOOLS}/eng_stage.py', sid, '--repo', repo],
-                'resources': {'memoryHigh': '1G', 'memoryMax': '2G', 'diskPeakGiB': disk},
+                'resources': {'memoryHigh': mem[0], 'memoryMax': mem[1], 'diskPeakGiB': disk},
                 'timeouts': {'stallSeconds': 900, 'maxSeconds': timeout}, 'progress': {'milestoneSeconds': 1200},
                 'exitCodes': dict(EXITS), 'inputs': list(inputs),
                 'outputs': [{'path': o, 'seal': 'record'} for o in outputs]}
@@ -89,7 +89,7 @@ def main():
                             '39/39; verify-acceptance; recorded rehearsal verdicts; watchdog identity; HG-2 not '
                             'installed; no EA authority; no market-data path; zero ledger',
                   [f'{ENG}/verify/eng-verify.json'], [pin(f'{ENG}/integrity/PINS.v2.json'), *tool_inputs],
-                  timeout=7200, disk=0.5),
+                  timeout=7200, disk=0.5, mem=('4G', '5G')),  # tsc --noEmit peaks at 2.0 GB (measured 13:05Z)
             stage('checksums', 'CHECKSUMS.sha256 over the engineering tree, the A05A tools and the A05A TypeScript',
                   [f'{ENG}/CHECKSUMS.sha256']),
             stage('commit', 'commit only the task paths on the worktree branch (no duplicate commit on a retry)',

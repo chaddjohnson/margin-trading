@@ -32,8 +32,8 @@ SEAL_BOUNDARIES = ['after-selection-write', 'after-seal-append']
 TMP = os.environ.get('A05A_TMP')
 
 
-def run(td, attempt=1, crash=None, inject=(), caps=None, ap=None, scope=SCOPE, expect=None):
-    env = dict(os.environ, A05A_TEST_LEDGER=os.path.join(td, 'ledger'), MT_ATTEMPT=str(attempt))
+def run(td, attempt=1, crash=None, inject=(), caps=None, ap=None, scope=SCOPE, expect=None, env_extra=None):
+    env = dict(os.environ, A05A_TEST_LEDGER=os.path.join(td, 'ledger'), MT_ATTEMPT=str(attempt), **(env_extra or {}))
     env.pop(R.CRASH_ENV, None)
     if crash:
         env[R.CRASH_ENV] = crash
@@ -360,8 +360,36 @@ class ExpectedCountFreshStart(unittest.TestCase):
             cp = run(td, expect=0)
             self.assertEqual(cp.returncode, 0, cp.stdout[-600:] + cp.stderr[-600:])
             cp = run(td, 2, expect=10 ** 6)
-            self.assertEqual(cp.returncode, 4, cp.stdout[-600:] + cp.stderr[-600:])
+            self.assertEqual(cp.returncode, R.EXIT['accounting'], cp.stdout[-600:] + cp.stderr[-600:])
             self.assertIn('a lost checkpoint tail is never resumed', cp.stdout + cp.stderr)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+
+class CampaignCheckpointPointer(unittest.TestCase):
+    """The supervisor resumes a continue-stage only if MT_CHECKPOINT_DIR holds something after reported progress: the
+    runner writes runner-checkpoint.ref.json there (ported from runner v1; found missing by e2e_v2.py t2), the verifier
+    and the next run check it, and a pointer naming another root or plan fails closed."""
+
+    def test_pointer_written_checked_and_tamper_refused(self):
+        td = tempfile.mkdtemp(prefix='a05a-ptr-', dir=TMP)
+        try:
+            ck = os.path.join(td, 'campaign-ckpt')
+            cp = run(td, crash='after-complete-journal:a05a-C19-SD05-01-unseeded:1', env_extra={'MT_CHECKPOINT_DIR': ck})
+            self.assertNotEqual(cp.returncode, 0)
+            p = os.path.join(ck, 'runner-checkpoint.ref.json')
+            self.assertTrue(os.path.exists(p), 'the pointer exists after the first verified recovery')
+            with open(p) as f:
+                ref = json.load(f)
+            self.assertEqual(ref['results'], os.path.abspath(os.path.join(td, 'res')))
+            cp = run(td, 2, env_extra={'MT_CHECKPOINT_DIR': ck})
+            self.assertEqual(cp.returncode, 0, cp.stdout[-600:] + cp.stderr[-600:])
+            ref['planSha256'] = '0' * 64
+            with open(p, 'w') as f:
+                json.dump(ref, f)
+            cp = run(td, 3, env_extra={'MT_CHECKPOINT_DIR': ck})
+            self.assertEqual(cp.returncode, R.EXIT['integrity'], cp.stdout[-600:] + cp.stderr[-600:])
+            self.assertIn('checkpoint pointer', cp.stdout + cp.stderr)
         finally:
             shutil.rmtree(td, ignore_errors=True)
 
