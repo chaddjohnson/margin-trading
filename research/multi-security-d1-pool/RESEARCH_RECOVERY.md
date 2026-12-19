@@ -2,7 +2,7 @@
 
 ## Top screen (A05A engineering completion) — INCOMPLETE
 
-- **Updated:** 2026-12-19T10:58:52Z (clock). **Authority:** `assignment05a/brief/CONTINUATION_2026-12-19_ENGINEERING_COMPLETION.md` sha256
+- **Updated:** 2026-12-19T11:41:45Z (clock). Earlier recovery after a context compaction at ≈11:15Z (checkpoint, campaigns, worktree re-verified); a second compaction at ≈11:30Z was recovered from this file and the commits below.
   `8918f8fde6894692a331e794c7ee24de95b1470932ba13da5de900f2d0118f19` (23,339 B, 92 lines, read in full through "END OF
   ASSIGNMENT"). Evidence (no authority): `assignment05a/engineering/review/A05A_PREP_independent_review.zip` sha256
   `3a2841709631ba25491313399492ebe0e304aae7cd3c25b0afa4eb00b33ecf3f` (SHA256SUMS 8/8 OK).
@@ -18,9 +18,31 @@
 - **Verified at start (2026-12-19):** remote study branch = `b05367f0`; main `5e13b610` untouched; campaigns msd1-a05a-prep,
   msd1-sd05, sm02-cleanup complete (terminal); watchdog timer active, snapshot `6726b14b0120aa4c`; MemAvailable ≈ 39 GiB
   at 10:55Z (below the 46.5 GiB baseline-2: another workload; passive observation only).
-- **Running (ours):** two read-only survey agents (src/ only). Nothing else.
-- **Next:** reproduce the review probes unchanged (pinned 9e098b6e snapshot) → freeze assertion regressions → fixes and
-  the official TypeScript core (see the stage table below as it is written).
+- **Running (ours):** nothing (the survey agents finished; pointer map `assignment05a/engineering/notes/API_SURVEY.md`).
+- **Done (commit `d6b13bb49`, local only):** brief saved verbatim; review ZIP verified; probes reproduced unchanged
+  (`engineering/review/REPRO.md`; all outputs identical except one glob-order line); **regressions frozen before repair**
+  (`engineering/regressions/FREEZE.json` `be389686…`: 39 scenarios, old snapshot 9e098b6e and pre-repair worktree both
+  10 PASS / 29 FAIL, identical verdicts, controls pass); attribution successor v2 (`engineering/integrity/
+  verify_gate_sd05.attribution.v2.json` `271e6ff9…`: 39/39 PASS pre, 34 PASS/5 FAIL post; v1 key collapsed 4 ancestor checks).
+- **Done (commits, local only, branch `work/msd1-a05a-eng`):** `dc8c6b686` TS core (context incl. MINI schedule
+  `msd1-a05a-mini/1`, domain, instrument, fitness, authority, evaluator, officialEvaluator, journal/state, search with
+  resume equivalence); `db7441655` confirmation job (394 per centre; segregated arm-leader supplement; slice rows;
+  §5.9 neighbourhood; causal reruns, ER-12 disabled book drops its own emergency/cap), TS selection port + Python
+  `arm_leader_supplement` (self-test 12/12), calm synthetic fixture, end-to-end C19→C21 fixture flow; `002b660e0` job
+  matrix validation (720/240/60, derived seeds, negative mutations), seed manifests (SD04 selection first, SD03 bank
+  combinations by index sum, ≤64; all 240 seeded jobs: 10,696 seeds, 3–64 per job, 0 rejected, 44 with an SD04
+  selection), doors (SD03 pins reused, never cut into SD03's cache; synthetic wrong/truncated/later/prefix-invariance
+  tests), `tools/multi-security-d1-pool/a05a/restore_seal_modes.py` (5,872 SD03/SD04 sealed records restored to 0444
+  in this worktree, 0 differ; `engineering/seeds/seal-mode-restore.json`; gpu-phase5 seal-protect --apply restored
+  1,673, 0 differ); `32cfcdb99` mocked official-path tests, CPU reference requires authority, latinOffsets identity.
+  **A05A tests 20/20 pass.** Parity: `engineering/parity/verify-acceptance.output.txt` VERIFIED (record sha256 =
+  out-of-band pin `76ff80fd…`; binary skipped, data-less worktree); `engineering/parity/policy-test.output.txt` 11/11.
+  **Parity branch: neither §2 nor §2a** (no evaluation-manifest, enforcement or job-module file changed; A05A only
+  consumes accepted capabilities).
+- **Next:** acceptance package generator + host-guard fix (new snapshot, NOT installed) → ONE decision request →
+  runner v2 (receipt journal, both units, bijective binding) + regression suite old/new → crash-safety tests → E3 TS
+  safeguards → integrity (PILOT_SPEC v2, recursive pins) → §5 measure B + ledger → §8 pilot v2 + forecast → §9 records,
+  matrix, ZIP, push, worktree removal.
 
 ## Top screen (A05A preparation) — COMPLETE at Gate A05A-PREP; nothing of ours running (history)
 
