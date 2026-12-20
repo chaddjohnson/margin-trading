@@ -122,7 +122,9 @@ class TsIntegration(unittest.TestCase):
         cl = closes(td, JOBS[1])
         self.assertEqual(sorted(o.split(';')[0] for _, o, _ in cl), ['complete', 'failed'])
         failed = [c for _, o, c in cl if o.startswith('failed')]
-        self.assertEqual(failed, [52589], 'the killed attempt is charged its full reservation, separately')
+        # amended 2026-12-20 (review 2 §3A): the MINI fixture job reserves its MINI bound (352 + 64 + 29), never the full
+        # 52,589 of the matrix line
+        self.assertEqual(failed, [445], 'the killed attempt is charged its full reservation, separately')
         self.assertEqual(run(td, 'verify').returncode, 0)
 
     def test_guard_dispatch_stop_then_authorized_resume(self):

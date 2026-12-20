@@ -23,6 +23,7 @@ export interface GuardThresholds {
   runtimeFloorBytes: number; // memory.runtimeFloorGiB (8)
   holdBelowFloorMs: number; // hold.persisted below floor (15 s)
   memoryHighBytes: number; // slice MemoryHigh (44 G)
+  memoryMaxBytes: number; // slice MemoryMax (48 G)
   nearLimitFraction: number; // 0.85
   telemetryMaxAgeMs: number; // 15 s
   pagingPagesPerSecond: number; // frozen 256
@@ -57,6 +58,7 @@ export const thresholdsOf = (doc: Record<string, any>): GuardThresholds => {
     runtimeFloorBytes: num(doc.memory?.runtimeFloorGiB, 'memory.runtimeFloorGiB') * GiB,
     holdBelowFloorMs: num(doc.memory?.holdBelowFloorSeconds, 'memory.holdBelowFloorSeconds') * 1000,
     memoryHighBytes: gib(doc.memory?.slice?.MemoryHigh, 'memory.slice.MemoryHigh'),
+    memoryMaxBytes: gib(doc.memory?.slice?.MemoryMax, 'memory.slice.MemoryMax'),
     nearLimitFraction: num(doc.memory?.nearLimitFraction, 'memory.nearLimitFraction'),
     telemetryMaxAgeMs: num(doc.sampling?.telemetryMaxAgeSeconds, 'sampling.telemetryMaxAgeSeconds') * 1000,
     pagingPagesPerSecond: num(f.pagingPagesPerSecond?.value, 'frozen pagingPagesPerSecond'),
@@ -80,7 +82,19 @@ export interface Sample {
   pagesInOut: number | null; // cumulative pswpin + pswpout
   psiMemorySome: number | null; // avg10 %
   diskAwaitMs?: number | null; // optional (not essential)
-  slice: { current: number | null; peak: number | null; high: number | null; oom: number | null; oomKill: number | null } | null;
+  // high: the EFFECTIVE MemoryHigh of the job's cgroup — the smallest numeric memory.high of the cgroup and its ancestors
+  // ("max" = no limit at that level, inherited from above); null when the job's own file is missing or invalid, or no
+  // level sets a limit (lost telemetry: never the planning value). max / swapCurrent: the same for memory.max and the
+  // job cgroup's memory.swap.current (optional readings; absent = not reported).
+  slice: {
+    current: number | null;
+    peak: number | null;
+    high: number | null;
+    oom: number | null;
+    oomKill: number | null;
+    max?: number | null;
+    swapCurrent?: number | null;
+  } | null;
   disks: { path: string; freeBytes: number }[] | null;
   vramFreeMiB: number | null;
 }
@@ -214,6 +228,7 @@ export class JobGuard {
         if (this.bad(c.current)) missing.push('memory.current');
         if (this.bad(c.peak)) missing.push('memory.peak');
         if (this.bad(c.oom) || this.bad(c.oomKill)) missing.push('memory.events');
+        if (this.bad(c.high)) missing.push('memory.high (no effective MemoryHigh: the job cgroup\'s file is missing or invalid, or no level sets one)');
       }
     }
     if (this.ctx.gpuStage && this.bad(s.vramFreeMiB)) missing.push('nvidia-smi VRAM');
@@ -260,12 +275,19 @@ export class JobGuard {
     if (!belowFloor && growth > s.memAvailable! - T.runtimeFloorBytes)
       found.push(crit('imminent-oom', `projected growth ${growth} B before the next safe point > MemAvailable ${s.memAvailable} B − floor ${T.runtimeFloorBytes} B`));
     if (s.slice) {
-      const high = s.slice.high ?? T.memoryHighBytes;
+      // the stricter of the effective limit and the frozen planning value; a missing limit never reaches here unnoticed
+      // (it is lost telemetry above when the slice is expected; an unexpected slice reading without one uses the frozen
+      // value only for its warning projection)
+      const high = s.slice.high === null ? T.memoryHighBytes : Math.min(s.slice.high, T.memoryHighBytes);
       const projected = s.slice.current! + growth;
 
       if (projected >= high) found.push(crit('imminent-oom', `projected slice memory ${projected} B ≥ MemoryHigh ${high} B`));
       else if (projected >= T.nearLimitFraction * high)
         found.push(hold('near-limit', `projected slice memory ${projected} B ≥ ${T.nearLimitFraction} × MemoryHigh ${high} B`));
+      if (typeof s.slice.max === 'number' && projected >= s.slice.max)
+        found.push(crit('imminent-oom', `projected slice memory ${projected} B ≥ MemoryMax ${s.slice.max} B`));
+      if (typeof s.slice.swapCurrent === 'number' && s.slice.swapCurrent > 0)
+        found.push(hold('swap-in-use', `memory.swap.current ${s.slice.swapCurrent} B > 0 (the D1 slice runs with zero swap)`));
     }
 
     // 5. storage and GPU reserves (projected after this job's remaining writes)
@@ -402,14 +424,16 @@ export class LinuxTelemetry implements TelemetrySource {
       };
       const evText = tryRead(path.join(d, 'memory.events'));
       const ev = evText === null ? null : kv(evText);
-      const highText = tryRead(path.join(d, 'memory.high'));
+      const lim = effectiveLimits(d);
 
       slice = {
         current: int('memory.current'),
         peak: int('memory.peak'),
-        high: highText && /^\d+$/.test(highText.trim()) ? Number(highText.trim()) : null,
+        high: lim.high ?? null,
         oom: ev?.get('oom') ?? null,
-        oomKill: ev?.get('oom_kill') ?? null
+        oomKill: ev?.get('oom_kill') ?? null,
+        max: lim.max ?? null,
+        ...(fs.existsSync(path.join(d, 'memory.swap.current')) ? { swapCurrent: int('memory.swap.current') } : {})
       };
     }
     let disks: Sample['disks'] = [];
@@ -443,6 +467,67 @@ export class LinuxTelemetry implements TelemetrySource {
     };
   }
 }
+
+// the cgroup and its ancestors that carry the memory controller files (cgroup v2: the root has no memory.high)
+export const cgroupChain = (dir: string) => {
+  const out = [dir];
+
+  for (let p = path.dirname(dir); p !== path.dirname(p) && fs.existsSync(path.join(p, 'memory.high')); p = path.dirname(p))
+    out.push(p);
+  return out;
+};
+
+// one limit file over the chain: the smallest numeric value ("max" = no limit at that level). undefined = the job's own
+// file is missing, or any level's file is unreadable/invalid (lost telemetry); null = no level sets a limit.
+export const effectiveLimit = (chain: readonly string[], name: string): number | null | undefined => {
+  let eff: number | null = null;
+
+  for (const dir of chain) {
+    let t: string;
+
+    try {
+      t = fs.readFileSync(path.join(dir, name), 'utf8').trim();
+    } catch {
+      return undefined; // the job's own file, or an ancestor's, is missing or unreadable
+    }
+    if (t === 'max') continue;
+    if (!/^\d+$/.test(t)) return undefined;
+    eff = eff === null ? Number(t) : Math.min(eff, Number(t));
+  }
+  return eff;
+};
+
+export const effectiveLimits = (dir: string) => {
+  const chain = cgroupChain(dir);
+
+  return {
+    chain,
+    high: effectiveLimit(chain, 'memory.high'),
+    max: effectiveLimit(chain, 'memory.max'),
+    swapMax: fs.existsSync(path.join(dir, 'memory.swap.max')) ? effectiveLimit(chain, 'memory.swap.max') : undefined
+  };
+};
+
+// the admission identity of a real job's cgroup (review 2 §3D: checked BEFORE any door, dataset or evaluator opens): a
+// systemd unit (.service/.scope) inside a slice (.slice), with effective MemoryHigh ≤ the frozen 44 G, MemoryMax ≤ 48 G
+// and zero swap. Returns problems (empty = admitted).
+export const cgroupAdmission = (dir: string | null, T: GuardThresholds): string[] => {
+  if (!dir || !fs.existsSync(path.join(dir, 'memory.current'))) return ['no readable cgroup v2 directory with memory.current'];
+  const P: string[] = [];
+  const child = path.basename(dir);
+  const parent = path.basename(path.dirname(dir));
+
+  if (!/\.(service|scope)$/.test(child)) P.push(`the job cgroup ${child} is not a systemd unit (.service/.scope)`);
+  if (!/\.slice$/.test(parent)) P.push(`the job's parent cgroup ${parent} is not a slice`);
+  const L = effectiveLimits(dir);
+
+  if (typeof L.high !== 'number') P.push(`effective MemoryHigh ${L.high === undefined ? 'missing or invalid' : 'unlimited'}`);
+  else if (L.high > T.memoryHighBytes) P.push(`effective MemoryHigh ${L.high} B > the frozen ${T.memoryHighBytes} B`);
+  if (typeof L.max !== 'number') P.push(`effective MemoryMax ${L.max === undefined ? 'missing or invalid' : 'unlimited'}`);
+  else if (L.max > T.memoryMaxBytes) P.push(`effective MemoryMax ${L.max} B > the frozen ${T.memoryMaxBytes} B`);
+  if (L.swapMax !== 0) P.push(`effective MemorySwapMax ${String(L.swapMax)} ≠ 0`);
+  return P;
+};
 
 // the job's own cgroup directory (cgroup v2): /proc/self/cgroup "0::/user.slice/…" → /sys/fs/cgroup/…
 export const ownCgroupDir = (proc = '/proc', root = '/sys/fs/cgroup') => {

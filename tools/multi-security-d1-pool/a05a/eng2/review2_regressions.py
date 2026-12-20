@@ -514,9 +514,10 @@ def s41(T):
 
 
 @scenario('S42', 'integrated', 'a multi-book C21 confirmation killed after its causal call (the second causal call of the '
-                               'old flow) resumes to the identical result (SD05-12 C21)')
+                               'old flow) resumes to the identical result (SD05-23 C21; amendment T1: SD05-12 C21 has no '
+                               'causal call once MINI confirms 4 pooled centres)')
 def s42(T):
-    return _resume_case(T, 'C19:SD05-12;C21:SD05-12', 'a05a-C21-SD05-12-confirm', 'causal')
+    return _resume_case(T, 'C19:SD05-23;C21:SD05-23', 'a05a-C21-SD05-23-confirm', 'causal')
 
 
 @scenario('S43', 'control', 'a confirmation killed after its pooled centres resumes to the identical result (SD05-01 C19)')

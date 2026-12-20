@@ -78,7 +78,19 @@ export interface Verdict {
   detailIdentity: boolean;
 }
 
+export class EvidenceError extends Error {
+  readonly exitCode = 5;
+}
+const count = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x);
+
+// detailIdentity must be a recorded verdict and the book counts sane (books ≥ 1, 0 ≤ funded ≤ books): otherwise the
+// evidence cannot be qualified at all (EvidenceError blocks the job; review 2: absent detailIdentity and 0 of 0 books
+// qualified)
 export const qualify = (e: Evidence): Verdict => {
+  if (typeof (e as { detailIdentity?: unknown }).detailIdentity !== 'boolean')
+    throw new EvidenceError('evidence without a detailIdentity verdict: blocked');
+  if (!count(e.books) || e.books < 1 || !count(e.fundedBooks) || e.fundedBooks < 0 || e.fundedBooks > e.books)
+    throw new EvidenceError(`evidence books ${String(e.books)} / funded ${String(e.fundedBooks)}: blocked`);
   const ce = e.centre;
   const cf = e.confirm;
   const gates = {
@@ -94,7 +106,7 @@ export const qualify = (e: Evidence): Verdict => {
   };
 
   return {
-    qualified: Object.values(gates).every(Boolean) && e.detailIdentity,
+    qualified: Object.values(gates).every(Boolean) && e.detailIdentity === true,
     gates,
     failed: Object.entries(gates)
       .filter(([, v]) => !v)

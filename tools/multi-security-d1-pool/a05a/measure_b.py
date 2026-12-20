@@ -11,8 +11,11 @@ Definitions (dollars; one chain of slices; every value relative to the chain's s
         or anywhere else.
   DD_B  max over every evaluated point of H(t) − L(t) (≥ 0 by the flat start), rounded once at the end: first to
         1e-9 dollars (removes floating summation-order noise, so a half-cent tie cannot round differently in two
-        correct implementations), then to cents half-up — rd(x) = r2(floor(x·1e9 + 0.5)/1e9), r2 = JavaScript
-        Math.round(x·100)/100.
+        correct implementations), then to cents half-up — rd(x) = floor(floor(x·1e9 + ½)/1e7 + ½)/100 in EXACT decimal
+        arithmetic on x's shortest round-trip decimal (review 2: the binary formula rounded 1.005 to 1.00; now 1.01,
+        2.675 → 2.68; measureB.ts uses the same decimal rule). The sealed A04D comparison keeps its own r2.
+  Inputs are validated: every r and liq present and finite, charges finite and ≥ 0, and timestamps (where given)
+  non-decreasing within and ACROSS slices (boundary, path, end).
 
 Boundaries (the start of slice k ≥ 1; each slice record carries its kind, explicitly):
   carry        the same configuration continues with its open lots: nothing is realized, nothing is charged (a charge
@@ -37,6 +40,7 @@ chains with every boundary kind, is the verification; it is not an independent r
   python3 -I -B measure_b.py self-test [--vectors FILE]     (writes the cross-language vectors for measureB.ts)
 """
 import argparse
+import decimal
 import json
 import math
 import os
@@ -52,13 +56,32 @@ def r2(x):
     return math.floor(x * 100 + 0.5) / 100
 
 
-def rd(x):
-    """Measure B's rounding: nano-dollar snap, then cents half-up (measureB.ts: the same IEEE operations)."""
-    return r2(math.floor(x * 1e9 + 0.5) / 1e9)
-
-
 class MeasureError(ValueError):
     pass
+
+
+_CTX = decimal.Context(prec=80, rounding=decimal.ROUND_FLOOR)
+
+
+def _floor_half(d, places):
+    """floor(d · 10^places + ½) / 10^places, exactly (d a Decimal)."""
+    q = decimal.Decimal(1).scaleb(-places)
+    return (_CTX.divide(d, q) + decimal.Decimal('0.5')).to_integral_value(rounding=decimal.ROUND_FLOOR, context=_CTX) * q
+
+
+def rd(x):
+    """Measure B's rounding: nano-dollar snap, then cents half-up, in exact decimal arithmetic on the shortest
+    round-trip decimal of x (measureB.ts implements the same rule with BigInt)."""
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+        raise MeasureError(f'rd: not a finite number ({x!r})')
+    d = decimal.Decimal(repr(float(x)))
+    return float(_floor_half(_floor_half(d, 9), 2))
+
+
+def _num(x, what):
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x):
+        raise MeasureError(f'{what}: missing or not a finite number ({x!r})')
+    return x
 
 
 class MeasureB:
@@ -67,7 +90,20 @@ class MeasureB:
     def __init__(self):
         self.R = self.L = self.H = self.DD = 0.0
         self.k = 0
+        self.last_t = None  # the last timestamp seen, across slices
         self.prefix = []  # per slice: the boundary state and the running value (retained for future runs)
+
+    def _t(self, t, where):
+        if t is None:
+            return
+        if isinstance(t, bool) or not isinstance(t, (int, float, str)) or (isinstance(t, float) and not math.isfinite(t)):
+            raise MeasureError(f'slice {self.k}: {where} timestamp {t!r} invalid')
+        if self.last_t is not None:
+            if type(t) is not type(self.last_t) and not (isinstance(t, (int, float)) and isinstance(self.last_t, (int, float))):
+                raise MeasureError(f'slice {self.k}: {where} timestamp {t!r} of another type than {self.last_t!r}')
+            if t < self.last_t:
+                raise MeasureError(f'slice {self.k}: {where} timestamp {t!r} before {self.last_t!r} (out of order)')
+        self.last_t = t
 
     def _point(self, R, L):
         if R > self.H:
@@ -82,8 +118,19 @@ class MeasureB:
         if kind not in KINDS or (self.k == 0) != (kind == 'start'):
             raise MeasureError(f'slice {self.k}: boundary kind {kind!r} (the first slice is "start", later ones carry, '
                                'close-adopt or adopt-carry)')
-        if not isinstance(c, (int, float)) or c < 0 or (kind in ('start', 'carry') and c != 0):
+        if isinstance(c, bool) or not isinstance(c, (int, float)) or not math.isfinite(c) or c < 0 or \
+                (kind in ('start', 'carry') and c != 0):
             raise MeasureError(f'slice {self.k}: charge {c!r} at a {kind} boundary (charges only at an actual switch)')
+        if not isinstance(rec.get('path'), list) or not isinstance(rec.get('end'), dict):
+            raise MeasureError(f'slice {self.k}: path list and end point required')
+        self._t(b.get('t'), 'boundary')
+        for i, p in enumerate(rec['path']):
+            _num(p.get('r'), f'slice {self.k} path {i} r')
+            _num(p.get('liq'), f'slice {self.k} path {i} liq')
+            self._t(p.get('t'), f'path {i}')
+        _num(rec['end'].get('r'), f'slice {self.k} end r')
+        _num(rec['end'].get('liq'), f'slice {self.k} end liq')
+        self._t(rec['end'].get('t'), 'end')
         before = {'R': self.R, 'L': self.L, 'H': self.H}
         if kind == 'close-adopt':
             self.R = self.L
@@ -91,12 +138,7 @@ class MeasureB:
         self.L -= c
         self._point(self.R, self.L)
         Rb, Lb = self.R, self.L
-        t0 = b.get('t')
-        last_t = t0
         for p in rec['path']:
-            if t0 is not None and p.get('t') is not None and (p['t'] < last_t):
-                raise MeasureError(f'slice {self.k}: path timestamps out of order')
-            last_t = p.get('t', last_t)
             self._point(Rb + p['r'], Lb + p['liq'])
         e = rec['end']
         self.R, self.L = Rb + e['r'], Lb + e['liq']

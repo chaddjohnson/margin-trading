@@ -126,7 +126,8 @@ test('a stale reading is critical; a read error is critical', () => {
 
 test('an OOM event during the job is critical', () => {
   clock = 0;
-  const g = guard([() => healthy(), () => healthy({ slice: { current: 1, peak: 1, high: null, oom: 0, oomKill: 1 } })]);
+  // amended 2026-12-20 (review 2 §3D): high null is now lost telemetry; this test is about the OOM event only
+  const g = guard([() => healthy(), () => healthy({ slice: { current: 1, peak: 1, high: 44 * GiB, oom: 0, oomKill: 1 } })]);
 
   assert.equal(g.check(sp()).action, 'continue');
   assert.equal(g.check(sp()).cause, 'oom-event');
@@ -301,7 +302,8 @@ test('Linux reader: a healthy fake tree continues', () => {
   assert.equal(s.memAvailable, 41000000 * 1024);
   assert.equal(s.pagesInOut, 30);
   assert.equal(s.psiMemorySome, 0.5);
-  assert.deepEqual(s.slice, { current: 1048576, peak: 2097152, high: 47244640256, oom: 0, oomKill: 0 });
+  // amended 2026-12-20 (review 2 §3D): the reader also reports the effective memory.max (max here: no limit → null)
+  assert.deepEqual(s.slice, { current: 1048576, peak: 2097152, high: 47244640256, oom: 0, oomKill: 0, max: null });
   assert.equal(g.check(sp({ items: 0 })).action, 'continue');
 });
 

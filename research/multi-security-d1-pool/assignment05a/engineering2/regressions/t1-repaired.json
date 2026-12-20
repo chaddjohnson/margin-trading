@@ -1,0 +1,43 @@
+{
+ "schema": "msd1-a05a-review2-regressions/1",
+ "label": "t1",
+ "tree": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2",
+ "gitHead": "fe75c2bbd5346d448437454b8fb1ac032928c8ca",
+ "harnessSha256": "e8a5e024793f13b3ab307178fbdc2e68e1d129f067817456d58067fd12bd6ad3",
+ "node": "v24.21.0",
+ "python": "3.14.4",
+ "scenarios": 1,
+ "pass": 1,
+ "fail": 0,
+ "rows": [
+  {
+   "id": "S42",
+   "kind": "integrated",
+   "title": "a multi-book C21 confirmation killed after its causal call (the second causal call of the old flow) resumes to the identical result (SD05-23 C21; amendment T1: SD05-12 C21 has no causal call once MINI confirms 4 pooled centres)",
+   "pass": true,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": true,
+    "killedAt": 159,
+    "step": "causal",
+    "control": {
+     "causal": 3,
+     "nbhd": 16,
+     "pooled": 136,
+     "slices": 4
+    },
+    "resumed": {
+     "causal": 3,
+     "nbhd": 16,
+     "pooled": 136,
+     "slices": 4
+    }
+   },
+   "seconds": 11.4
+  }
+ ]
+}

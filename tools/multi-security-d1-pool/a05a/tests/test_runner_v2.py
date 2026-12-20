@@ -201,17 +201,37 @@ class V2(unittest.TestCase):
         self.assertEqual([f['outcome'] for f in failed], ['failed;exit=-9'])
 
     def test_usage_faults_fail_closed_and_charge(self):
+        # amended 2026-12-20 (review 2 §3B): the outcome names the fault and keeps the uncertainty visible; a VALID report
+        # above the reservation (overrun) is charged as reported, recorded as an incident and stops the run (exit 3)
+        want = {'missing-usage': ('failed;usage-missing;uncertain', R.EXIT['accounting']),
+                'malformed-usage': ('failed;usage-invalid;uncertain', R.EXIT['accounting']),
+                'overrun': ('failed;over-limit', R.EXIT['stop']),
+                'one-unit': ('failed;usage-invalid;uncertain', R.EXIT['accounting'])}
         for mode in ('missing-usage', 'malformed-usage', 'overrun', 'one-unit'):
             with self.subTest(mode=mode):
                 td = self.td('usage-' + mode)
                 cp = run(td, 1, inject=[f'1:a05a-C19-SD05-01-seeded:{mode}'])
-                self.assertEqual(cp.returncode, R.EXIT['accounting'], cp.stderr[-500:])
+                self.assertEqual(cp.returncode, want[mode][1], cp.stderr[-500:])
                 plan, rec, led, ents, view, ap = state(td)
                 cl = R.ledger_view(view)[1]
                 self.assertEqual(len(cl), 1)
                 c = list(cl.values())[0][0]
-                self.assertEqual(c['outcome'], 'failed;usage-invalid')
+                self.assertEqual(c['outcome'], want[mode][0])
+                res = R.ledger_view(view)[0][c['id']]
+                self.assertTrue(all(c['charged'][u] >= res['amounts'][u] for u in R.UNITS), 'never below the reservation')
+                if mode == 'overrun':
+                    self.assertEqual(c['charged']['requestedEvaluations'], 10 ** 9, 'charged as reported')
+                    with open(os.path.join(td, 'res', 'incidents.jsonl')) as f:
+                        self.assertIn('over-limit', f.read())
                 self.assertEqual(R.verify_all(rec, plan, ents, view, 'resume', None, ap), [])
+                if mode == 'overrun':
+                    # the charge exhausted the approval: a second invocation is refused before any reservation
+                    n = len(R.DirectLedger(os.path.join(td, 'ledger')).entries())
+                    cp2 = run(td, 2)
+                    self.assertEqual(cp2.returncode, R.EXIT['stop'], cp2.stderr[-500:])
+                    self.assertIn('approval cap', cp2.stderr)
+                    self.assertEqual(len(R.DirectLedger(os.path.join(td, 'ledger')).entries()), n)
+                    continue
                 self.assertEqual(run(td, 2).returncode, 0)
                 self.final_ok(td)
 

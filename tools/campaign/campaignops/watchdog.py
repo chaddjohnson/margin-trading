@@ -333,6 +333,21 @@ def _supervised(s):
     return bool(atts) and atts[-1].get('state') != 'ended'
 
 
+# F1 onset precision (A05A review 2 D5; repro research/multi-security-d1-pool/assignment05a/engineering/evidence/
+# f1-onset-rounding): an ISO onset (iso_of: microsecond rounding, then millisecond truncation) can lie up to 1 µs AFTER
+# the true onset, so a streak reached its bound one pass late. The onset is now also stored exactly (epoch seconds,
+# `failingSinceEpoch`); a legacy record with only the ISO onset is compared with a 1 µs allowance.
+ONSET_ISO_SLACK = 1e-6
+
+
+def _onset_elapsed(now, rec, first):
+    ep = rec.get('failingSinceEpoch')
+    if isinstance(ep, (int, float)) and not isinstance(ep, bool):
+        return now - ep
+    t = ts_of(first)
+    return 0.0 if t is None else now - t + ONSET_ISO_SLACK
+
+
 def _record_check(store, now, launch, ok, err):
     """Persist the outcome of this pass's check of one campaign (F1); returns its summary for watchdog.json."""
     s = store.status() or {}
@@ -342,7 +357,8 @@ def _record_check(store, now, launch, ok, err):
     if ok:
         streak = sv.get('failingSince')
         if launch and (streak or s.get('state') in ACTIVE):
-            rec = {'lastSuccessAt': iso_of(now), 'failures': 0, 'failingSince': None, 'boundSeconds': bound}
+            rec = {'lastSuccessAt': iso_of(now), 'failures': 0, 'failingSince': None, 'failingSinceEpoch': None,
+                   'boundSeconds': bound}
             if streak:
                 rec['previous'] = {k: sv.get(k) for k in ('failingSince', 'failures', 'lastError', 'lastFailureAt',
                                                           'escalatedAt')}
@@ -360,10 +376,12 @@ def _record_check(store, now, launch, ok, err):
         return {'lastSuccessAt': sv.get('lastSuccessAt'), 'failures': sv.get('failures') or 0,
                 'failingSince': sv.get('failingSince'), 'dryRunError': str(err)[:300]}
     first = sv.get('failingSince') or iso_of(now)
+    if not sv.get('failingSince'):
+        sv['failingSinceEpoch'] = now
     n = (sv.get('failures') or 0) + 1
     sv.update({'failingSince': first, 'failures': n, 'lastError': str(err)[:500], 'lastFailureAt': iso_of(now),
                'boundSeconds': bound})
-    elapsed = now - (ts_of(first) or now)
+    elapsed = _onset_elapsed(now, sv, first)
     escalate = elapsed >= bound and not sv.get('escalatedAt') and _supervised(s)
     if escalate:
         sv['escalatedAt'] = iso_of(now)
@@ -404,10 +422,11 @@ def _record_unreadable(store, now, launch, prev, err, rerr):
         return {**rec, 'failures': prev.get('failures') or 0, 'failingSince': prev.get('failingSince'),
                 'dryRunError': (err or rerr)[:300]}
     first = prev.get('failingSince') or iso_of(now)
+    rec['failingSinceEpoch'] = prev.get('failingSinceEpoch') if prev.get('failingSince') else now
     n = (prev.get('failures') or 0) + 1
     bound = UNREADABLE_BOUND
     rec.update({'failingSince': first, 'failures': n, 'lastError': (err or rerr)[:300], 'boundSeconds': bound})
-    elapsed = now - (ts_of(first) or now)
+    elapsed = _onset_elapsed(now, rec, first)
     if elapsed >= bound:
         rec['escalated'] = prev.get('escalated') or iso_of(now)
         try:

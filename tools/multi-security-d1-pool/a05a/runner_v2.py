@@ -39,8 +39,10 @@ Exit codes: 0 complete · 2 usage · 3 safe stop (stop request, budget refusal, 
   runner_v2.py self-test
 """
 import argparse
+import copy
 import hashlib
 import json
+import math
 import os
 import re
 import signal
@@ -76,7 +78,34 @@ EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5, 'safety
 GUARD_EXIT = {75: 'guard-stop', 76: 'guard-hold', 77: 'guard-critical'}  # the TS job's E3 guard (guard.ts)
 OFFICIAL_HEAP_MIB = 12288  # package.json msd1-a05a (the same flags)
 CRASH_ENV = 'MSD1_A05A_CRASH'  # fixture fault injection: <boundary>:<job>[:<attempt>] (synthetic/ts-fixture only)
-LABEL_RE = re.compile(r'^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$')
+# a try label: <job>-a<attempt>-t<try>; a job is a matrix job, or its engineering-acceptance copy (namespace `ea`: the
+# a05a-ea- prefix, optionally the -cpuref CPU-reference variant). The label is an ATTEMPT identity, never a scientific one
+# (the job's state, results and official job identity are keyed by the job id and its inputs, never by the label).
+LABEL_RE = re.compile(r'^(a05a-(?:ea-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)(?:-cpuref)?)'
+                      r'-a(\d+)-t(\d+)$')
+# the two schedules, mirrored from context.ts (SCHEDULE, MINI; tests/test_schedule_mirror.py compares them with the
+# TypeScript constants). A plan is bound to exactly one of them by its approval; the job spec carries it to main.ts.
+SCHEDULES = {
+    'full': {'version': 'msd1-a05a-full/1', 'core': 50_000, 'selection': 2_560, 'perConfirmed': 394, 'pooledK': 10,
+             'shortlist': 10, 'sliceRows': 8, 'nbhd': 256},
+    'mini': {'version': 'msd1-a05a-mini/1', 'core': 352, 'selection': 64, 'perConfirmed': 34, 'pooledK': 4,
+             'shortlist': 4, 'sliceRows': 8, 'nbhd': 16},
+}
+NAMESPACES = {None: '', 'ea': 'ea-'}
+VARIANTS = {None: '', 'cpuref': '-cpuref'}
+# independent pins of the matrix's content (PROTOCOL.md §2, §3; preparation DECISIONS SD05-G1)
+SD05_FREEZE_FILE = os.path.join(REPO, 'research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json')
+SD05_FREEZE_SHA256 = 'cba0f002f7ce70143bcd30e0d49737eeaea750c73de72eed90cc60992ab3806b'
+DOOR_PINS_FILE = os.path.join(REPO, 'research/multi-security-d1-pool/security-discovery03/data/DOOR_PINS.json')
+DOOR_PINS_SHA256 = 'b3d62ac496f2f34778609ca11c099cb64bcacee69c77d26f5ae99fcfb6ea7967'
+RESULT_SCHEMA = {'search': 'msd1-a05a-search-result/1', 'confirmation': 'msd1-a05a-confirmation-result/1'}
+INCIDENT_SCHEMA = 'msd1-a05a-incident/1'
+
+
+def deadline_of(limit):
+    """The live wall-clock deadline of one child: its per-job GPU-second limit plus a bounded grace (10 %, 5–60 s) for
+    process start and teardown. A child still running then is killed (its process group) and charged conservatively."""
+    return limit + max(5, min(60, limit // 10))
 
 
 class Refusal(Exception):
@@ -255,6 +284,66 @@ def validate_matrix(m):
             for a in ARMS + ('confirm',):
                 if f'a05a-{cut}-{c}-{a}' not in ids:
                     e.append(f'missing job a05a-{cut}-{c}-{a}')
+    return e + pin_problems(S, C, comps)
+
+
+def _pinned_json(path, want):
+    try:
+        with open(path, 'rb') as f:
+            raw = f.read()
+    except OSError as x:
+        return None, f'{os.path.relpath(path, REPO)} unreadable ({x})'
+    if sha(raw) != want:
+        return None, f'{os.path.relpath(path, REPO)} is not the pinned {want[:12]}…'
+    return json.loads(raw), None
+
+
+def pin_problems(S, C, comps):
+    """The matrix against INDEPENDENT pins (review 2: structure alone accepted a missing or changed door pin, a zeroed
+    forward or causal line and a duplicated membership): the SD05 freeze (membership and book order), SD03's door pins
+    (every search job's per-book byte prefix) and the line items derived from the frozen schedule (§7.2: slice rows and
+    the next-slice neighbourhood exactly when a previous fold exists; size + 1 concentration reruns)."""
+    e = []
+    fz, err = _pinned_json(SD05_FREEZE_FILE, SD05_FREEZE_SHA256)
+    if err:
+        return [err]
+    dp, err = _pinned_json(DOOR_PINS_FILE, DOOR_PINS_SHA256)
+    if err:
+        return [err]
+    frozen = {x['id']: list(x['bookOrder']) for x in fz.get('freeze', [])}
+    if len(frozen) != 60:
+        e.append(f'the SD05 freeze lists {len(frozen)} compositions, 60 pinned')
+    for c, b in comps.items():
+        if frozen.get(c) != b:
+            e.append(f'{c}: books {b} ≠ the SD05 freeze {frozen.get(c)}')
+    seen = {}
+    for c, b in comps.items():
+        k = tuple(sorted(b))
+        if k in seen:
+            e.append(f'{c}: the same membership as {seen[k]} (duplicate composition)')
+        seen[k] = c
+    keys = ('bytes', 'sha256', 'lastRowUtc', 'sessions')
+    for j in S:
+        if not isinstance(j, dict):
+            continue
+        pins = j.get('doorPins')
+        if not isinstance(pins, dict) or sorted(pins) != sorted(j.get('books') or []):
+            e.append(f'{j.get("job")}: door pins missing or not one per book')
+            continue
+        for s, p in pins.items():
+            ref = ((dp.get('symbols') or {}).get(s) or {}).get('doors', {}).get(j.get('door'))
+            if not isinstance(ref, dict) or not isinstance(p, dict) or {k: p.get(k) for k in keys} != \
+                    {k: ref.get(k) for k in keys} or set(p) != set(keys):
+                e.append(f'{j.get("job")}: door pin {s}@{j.get("door")} differs from DOOR_PINS.json')
+    for j in C:
+        if not isinstance(j, dict) or not isinstance(j.get('requested'), dict):
+            continue
+        r, carry = j['requested'], j.get('carriesForwardSliceOf') is not None
+        want = {'confirmation': 10 * PER_CONFIRMED, 'previousFoldSliceRows': 8 if carry else 0,
+                'previousFoldNextSliceNbhd': 256 if carry else 0, 'concentrationReruns': (j.get('size') or 0) + 1,
+                'gate': GATE}
+        if r != want:
+            e.append(f'{j.get("job")}: requested lines {r} ≠ the derived {want}')
     return e
 
 
@@ -288,7 +377,59 @@ def parse_scope(s):
     return out
 
 
-def plan_of(matrix_path, scope):
+def fixture_default_schedule():
+    """Fixture tooling only (an approval with `fixture: true` that names no schedule): MSD1_A05A_FIXTURE_SCHEDULE or
+    mini. An official approval always names its schedule (check_approval)."""
+    s = os.environ.get('MSD1_A05A_FIXTURE_SCHEDULE') or 'mini'
+    if s not in SCHEDULES:
+        raise Refusal(EXIT['usage'], f'MSD1_A05A_FIXTURE_SCHEDULE must be one of {sorted(SCHEDULES)} (got {s!r})')
+    return s
+
+
+def schedule_of(ap):
+    """The schedule an approval binds (explicit `schedule`; a fixture approval may leave it to the fixture default)."""
+    s = ap.get('schedule')
+    if s is None:
+        if ap.get('fixture') is True:
+            return fixture_default_schedule()
+        raise Refusal(EXIT['integrity'], 'approval refused: a non-fixture approval must name its schedule (full|mini)')
+    if s not in SCHEDULES:
+        raise Refusal(EXIT['integrity'], f'approval refused: unknown schedule {s!r}')
+    return s
+
+
+def scheduled(j, schedule, namespace=None, variant=None):
+    """One plan job: the matrix job bound to a schedule (MINI: the same line items at the miniature sizes, so the
+    reservation is the MINI bound, never the full one) and, for the engineering acceptance, renamed into its namespace."""
+    x = copy.deepcopy(j)
+    x['schedule'] = schedule
+    if schedule != 'full':
+        S = SCHEDULES[schedule]
+        if x['kind'] == 'search':
+            x['requested'] = {'search': S['core'], 'selection': S['selection'], 'gate': GATE}
+        else:
+            carry = x.get('carriesForwardSliceOf') is not None
+            x['requested'] = {'confirmation': S['pooledK'] * S['perConfirmed'],
+                              'previousFoldSliceRows': S['sliceRows'] if carry else 0,
+                              'previousFoldNextSliceNbhd': S['nbhd'] if carry else 0,
+                              'concentrationReruns': x['size'] + 1, 'gate': GATE}
+        x['plannedBound'] = sum(x['requested'].values())
+    if namespace or variant:
+        ren = lambda s: s.replace('a05a-', 'a05a-' + NAMESPACES[namespace], 1) + VARIANTS[variant]  # noqa: E731
+        x['job'] = ren(x['job'])
+        if 'dependsOn' in x:
+            x['dependsOn'] = [ren(d) for d in x['dependsOn']]
+        x['matrixJob'] = j['job']
+    return x
+
+
+def plan_of(matrix_path, scope, schedule=None, namespace=None, variant=None):
+    """schedule None = the fixture default (fixture tooling and tests only; `run` passes the approval's)."""
+    schedule = fixture_default_schedule() if schedule is None else schedule
+    if schedule not in SCHEDULES or namespace not in NAMESPACES or variant not in VARIANTS:
+        raise Refusal(EXIT['usage'], f'plan: schedule {schedule!r} / namespace {namespace!r} / variant {variant!r}')
+    if namespace == 'ea' and schedule != 'mini':
+        raise Refusal(EXIT['usage'], 'the engineering acceptance namespace runs the MINI schedule only')
     jobs, msha = load_matrix(matrix_path)
     sc = parse_scope(scope) if isinstance(scope, (str, type(None))) else scope
     keep = [j for j in jobs if j['cutoff'] in sc and (sc[j['cutoff']] == '*' or j['composition'] in sc[j['cutoff']])]
@@ -301,20 +442,48 @@ def plan_of(matrix_path, scope):
         i = CUTOFFS.index(c)
         if i and CUTOFFS[i - 1] not in sc:
             raise Refusal(EXIT['usage'], f'scope {c} without {CUTOFFS[i - 1]}: the cutoffs run in causal order')
-    plan_sha = sha(canon({'matrixSha256': msha, 'scope': sc}))
-    return {'jobs': keep, 'matrixSha256': msha, 'scope': sc, 'planSha256': plan_sha,
+    keep = [scheduled(j, schedule, namespace, variant) for j in keep]
+    key = {'matrixSha256': msha, 'scope': sc}
+    if schedule != 'full':
+        key['schedule'] = schedule
+    if namespace or variant:
+        key.update(namespace=namespace, variant=variant)
+    plan_sha = sha(canon(key))
+    return {'jobs': keep, 'matrixSha256': msha, 'scope': sc, 'planSha256': plan_sha, 'schedule': schedule,
+            'namespace': namespace, 'variant': variant, 'matrixPath': os.path.abspath(matrix_path),
             'position': {j['job']: k for k, j in enumerate(keep)}}
 
 
+def plan_for_approval(plan, ap):
+    """The plan an approval binds (verification re-derives it, so a caller's plan of another schedule never passes)."""
+    s, ns, v = schedule_of(ap), ap.get('namespace'), ap.get('variant')
+    if (plan.get('schedule'), plan.get('namespace'), plan.get('variant')) == (s, ns, v):
+        return plan
+    return plan_of(plan.get('matrixPath') or MATRIX_FILE, plan['scope'], s, ns, v)
+
+
 def reservation_of(job, approval):
-    """Both units of one try's reservation: the frozen planned bound (+ the §5 arm-leader supplement bound for a
-    confirmation unless disabled) and the approved per-job GPU-second maximum."""
-    req = job['plannedBound'] + (SUPPLEMENT_BOUND if job['kind'] == 'confirmation' and approval.get('supplement', True)
-                                 else 0)
-    return {'requestedEvaluations': req, 'gpuJobSeconds': int(approval['perJobGpuSeconds'][job['kind']])}
+    """Both units of one try's reservation: the job's planned bound under its schedule (+ the §5 arm-leader supplement
+    bound, three confirmations at the schedule's per-centre cost, unless disabled) and the approved per-job GPU-second
+    maximum."""
+    S = SCHEDULES[job.get('schedule', 'full')]
+    sup = 3 * S['perConfirmed'] if job['kind'] == 'confirmation' and approval.get('supplement', True) else 0
+    return {'requestedEvaluations': job['plannedBound'] + sup,
+            'gpuJobSeconds': int(approval['perJobGpuSeconds'][job['kind']])}
 
 
 # ---------------------------------------------------------------------------------------------------- approval
+
+def read_approval(path):
+    if not path or not os.path.exists(path):
+        raise Refusal(EXIT['integrity'], 'no owner approval: the allowance is 0 requested evaluations / 0 GPU-job '
+                                         'seconds; nothing runs')
+    try:
+        with open(path, 'rb') as f:
+            return json.loads(f.read())
+    except (OSError, ValueError) as x:
+        raise Refusal(EXIT['integrity'], f'approval unreadable: {x}')
+
 
 def check_approval(path, backend, plan, results):
     if not path or not os.path.exists(path):
@@ -340,6 +509,28 @@ def check_approval(path, backend, plan, results):
             p.append(f'perJobGpuSeconds.{k} must be a positive integer')
     if ap.get('scope') != plan['scope']:
         p.append(f'the plan scope {plan["scope"]} is not the approved scope {ap.get("scope")}')
+    try:
+        if schedule_of(ap) != plan.get('schedule'):
+            p.append(f'the plan schedule {plan.get("schedule")} is not the approved {schedule_of(ap)}')
+    except Refusal as x:
+        p.append(str(x))
+    if (ap.get('namespace'), ap.get('variant')) != (plan.get('namespace'), plan.get('variant')):
+        p.append('the plan namespace/variant is not the approved one')
+    if ap.get('schedule') == 'mini' and ap.get('fixture') is not True and ap.get('dispatchScope') != 'acceptance':
+        p.append('the MINI schedule runs on a real backend only under the engineering acceptance (dispatchScope)')
+    caps = ap.get('caps', {})
+    if not isinstance(caps, dict) or set(caps) - {'jobs', 'elapsedSeconds', 'byKind', 'byItem', 'maxTriesPerJob'}:
+        p.append('caps: only jobs, elapsedSeconds, byKind, byItem, maxTriesPerJob')
+    else:
+        for k in ('jobs', 'elapsedSeconds', 'maxTriesPerJob'):
+            if k in caps and (not isinstance(caps[k], int) or isinstance(caps[k], bool) or caps[k] <= 0):
+                p.append(f'caps.{k} must be a positive integer')
+        for g in ('byKind', 'byItem'):
+            for name, lim_g in (caps.get(g) or {}).items():
+                if not isinstance(lim_g, dict) or not lim_g or any(
+                        u not in UNITS or not isinstance(v, int) or isinstance(v, bool) or v <= 0
+                        for u, v in lim_g.items()):
+                    p.append(f'caps.{g}.{name}: positive integer limits per unit')
     if ap.get('matrixSha256') != plan['matrixSha256']:
         p.append('the approval names another job matrix')
     fixture = ap.get('fixture') is True
@@ -646,6 +837,8 @@ def verify_all(rec, plan, entries, ledger_entries, phase, expect_done=None, appr
     before dispatch: none of those) | 'final'."""
     P = []
     pre = phase == 'pre-recovery'
+    if approval is not None:
+        plan = plan_for_approval(plan, approval)
     jobs, pos = plan['jobs'], plan['position']
     by_id = {j['job']: j for j in jobs}
     ck = rec.load_checkpoint(plan['planSha256'])
@@ -852,6 +1045,179 @@ def _check_completion(rec, plan, j, c, T, res, closes, succ):
     return P
 
 
+# ---------------------------------------------------------------------------------------- accounting and results
+
+def conservative(reserved, reported):
+    """The charge of a try whose usage cannot certify a result: per unit the larger of its reservation and any valid
+    reported amount (review 2: never less than the reservation, never less than a valid report above it)."""
+    rep = reported if isinstance(reported, dict) else {}
+    return {u: max(reserved[u], rep[u]) if isinstance(rep.get(u), int) and not isinstance(rep.get(u), bool)
+            and rep[u] >= 0 else reserved[u] for u in UNITS}
+
+
+def usage_verdict(usage, amounts):
+    """None (a usable report) or (outcome, exit, why). Order: missing → malformed → implausible → above the
+    reservation (a VALID report above it is charged as reported, an incident, and the run stops)."""
+    if usage is None:
+        return 'failed;usage-missing;uncertain', EXIT['accounting'], 'no usage report'
+    if not int_amounts(usage):
+        return 'failed;usage-invalid;uncertain', EXIT['accounting'], f'malformed or one-unit usage {usage!r}'
+    if usage['requestedEvaluations'] < GATE + 1 or usage['gpuJobSeconds'] < 1:
+        return 'failed;usage-implausible;uncertain', EXIT['accounting'], \
+            f'implausible usage {usage} (every job submits ≥ 1 item and the {GATE} gate checks, and takes ≥ 1 s)'
+    over = [u for u in UNITS if usage[u] > amounts[u]]
+    if over:
+        return 'failed;over-limit', EXIT['stop'], f'usage {usage} above the reservation {amounts} in {over}'
+    return None
+
+
+def submitted_of(r, kind):
+    rq = r.get('requested') if kind == 'search' else (r.get('confirmation') or {}).get('requested')
+    if isinstance(rq, dict) and all(isinstance(v, int) and not isinstance(v, bool) for v in rq.values()):
+        return sum(rq.values())
+    return None
+
+
+def result_problems(path, job, usage, backend, detail_path=None, first_try=True):
+    """Semantic checks of a child's result BEFORE it is journaled or settled as a success (review 2: a result naming
+    another job, a zero usage and a 0-book confirmation were accepted). Returns problems (empty = acceptable)."""
+    try:
+        with open(path) as f:
+            r = json.load(f)
+    except (OSError, ValueError) as x:
+        return [f'result unreadable ({x})']
+    if not isinstance(r, dict):
+        return ['the result is not an object']
+    P = []
+    kind = job['kind']
+    if r.get('job') != job['job'] or r.get('kind') != kind:
+        P.append(f'the result names job {r.get("job")!r} / kind {r.get("kind")!r}, not {job["job"]} / {kind}')
+    if backend != 'synthetic':
+        for k, want in (('schema', RESULT_SCHEMA[kind]), ('cutoff', job['cutoff']), ('composition', job['composition']),
+                        ('schedule', SCHEDULES[job.get('schedule', 'full')]['version'])):
+            if r.get(k) != want:
+                P.append(f'result {k} {r.get(k)!r} ≠ {want!r}')
+        # usage = THIS try's submitted items + its session's 29 gate checks (usage-detail.json); the result counts every
+        # try of the job (exact continuation), so they are equal on a first try and this try's part never exceeds it
+        sub = submitted_of(r, kind)
+        try:
+            with open(detail_path) as f:
+                d = json.load(f)
+        except (OSError, TypeError, ValueError):
+            d = None
+        if not isinstance(d, dict) or d.get('job') != job['job'] or d.get('gate') != GATE or \
+                not isinstance(d.get('submitted'), int) or d['submitted'] + GATE != usage['requestedEvaluations']:
+            P.append(f'usage-detail.json missing or inconsistent with usage {usage} (submitted + {GATE} gate checks)')
+        elif sub is None or d['submitted'] > sub or (first_try and d['submitted'] != sub):
+            P.append(f'this try submitted {d["submitted"]}, the result records {sub} for the job'
+                     + (' (a first try: they must be equal)' if first_try else ''))
+    if kind == 'search':
+        cs = r.get('centres')
+        if not isinstance(cs, list) or not cs:
+            P.append('a search result without ranked centres')
+        elif any(not isinstance(c, dict) or c.get('arm') != job['arm'] or c.get('composition') != job['composition']
+                 or not isinstance(c.get('id'), str) for c in cs):
+            P.append('a ranked centre of another arm or composition, or without an id')
+    else:
+        ev = r.get('evidence')
+        want = [c['id'] for c in job.get('confirmList', []) + job.get('supplementList', [])]
+        if not isinstance(ev, dict) or sorted(ev) != sorted(want):
+            P.append(f'evidence for {sorted(ev) if isinstance(ev, dict) else ev!r}, the spec confirms {sorted(want)}')
+        else:
+            for cid, e in ev.items():
+                b, fb = (e or {}).get('books'), (e or {}).get('fundedBooks')
+                if not isinstance(b, int) or isinstance(b, bool) or b != job['size']:
+                    P.append(f'{cid}: evidence books {b!r} ≠ the planned size {job["size"]}')
+                elif not isinstance(fb, int) or isinstance(fb, bool) or not 0 <= fb <= b:
+                    P.append(f'{cid}: funded books {fb!r} outside 0…{b}')
+                if not isinstance((e or {}).get('detailIdentity'), bool):
+                    P.append(f'{cid}: evidence without a detailIdentity verdict')
+    return P
+
+
+def incident(rec, entries, kind, subject, detail, **kw):
+    """An accounting or safety incident: results/incidents.jsonl (fsynced) and a journal entry (no try label, so it
+    never joins a try's receipt chain)."""
+    e = dict(kw, schema=INCIDENT_SCHEMA, kind=kind, subject=subject, detail=detail, at=now())
+    with open(os.path.join(rec.root, 'incidents.jsonl'), 'a') as f:
+        f.write(json.dumps(e, sort_keys=True) + '\n')
+        f.flush()
+        os.fsync(f.fileno())
+    rec.journal.append(entries, 'incident', subject=subject, incident=kind, detail=detail, **kw)
+    log(f'INCIDENT {kind} {subject}: {detail}')
+
+
+def spent_of(plan, ledger_entries, jobs=None):
+    """Cumulative consumption of this plan's labels in the ledger (every invocation): closed tries at their charge,
+    open ones at their reservation. jobs: restrict to these job ids."""
+    res, closes = ledger_view(ledger_entries)
+    ids = set(jobs) if jobs is not None else {j['job'] for j in plan['jobs']}
+    used, n = {u: 0 for u in UNITS}, 0
+    for rid, le in res.items():
+        m = LABEL_RE.match(str(le.get('job')))
+        if not m or m.group(1) not in ids:
+            continue
+        n += 1
+        cl = closes.get(rid)
+        amt = (cl[0].get('charged') if cl else None) or le.get('amounts') or {}
+        for u in UNITS:
+            used[u] += int(amt.get(u, 0) or 0)
+    return used, n
+
+
+def cap_refusal(plan, ap, entries, ledger_entries, job, t):
+    """Before each reservation: the approval's caps hold CUMULATIVELY (every earlier invocation's charges and holds),
+    with room kept for every remaining mandatory job at its full reservation. Returns a reason or None."""
+    done = set(done_of(entries))
+    remaining = [j for j in plan['jobs'] if j['job'] not in done]
+    lim, caps = ap['limits'], ap.get('caps') or {}
+    used, n = spent_of(plan, ledger_entries)
+    need = {u: sum(reservation_of(j, ap)[u] for j in remaining) for u in UNITS}
+    for u in UNITS:
+        if used[u] + need[u] > lim[u]:
+            return f'approval cap {u}: {used[u]:,} used + {need[u]:,} for the {len(remaining)} remaining jobs > ' \
+                   f'{lim[u]:,} approved'
+    if 'maxTriesPerJob' in caps and t > caps['maxTriesPerJob']:
+        return f'{job["job"]}: try {t} > {caps["maxTriesPerJob"]} allowed (one neutral retry at most)'
+    if 'jobs' in caps and n + len(remaining) > caps['jobs']:
+        return f'job-count cap: {n} reservations made + {len(remaining)} remaining > {caps["jobs"]}'
+    if 'elapsedSeconds' in caps:
+        el = sum(float(e.get('wallSeconds') or 0) for e in entries if e.get('kind') == 'settle')
+        nd = sum(deadline_of(reservation_of(j, ap)['gpuJobSeconds']) for j in remaining)
+        if el + nd > caps['elapsedSeconds']:
+            return f'elapsed cap: {el:.0f} s used + {nd} s of remaining deadlines > {caps["elapsedSeconds"]} s'
+    for g, key in (('byKind', lambda j: j['kind']), ('byItem', lambda j: j.get('item'))):
+        for name, lim_g in (caps.get(g) or {}).items():
+            members = [j['job'] for j in plan['jobs'] if key(j) == name]
+            used_g, _ = spent_of(plan, ledger_entries, members)
+            rem_g = [j for j in remaining if key(j) == name]
+            for u, v in lim_g.items():
+                need_g = sum(reservation_of(j, ap)[u] for j in rem_g)
+                if used_g[u] + need_g > v:
+                    return f'{g} cap {name}.{u}: {used_g[u]:,} used + {need_g:,} remaining > {v:,}'
+    return None
+
+
+def run_child(cmd, lf, env, cwd, deadline):
+    """The child in its own process group with a LIVE deadline (review 2: subprocess.run waited without one). Returns
+    (returncode, killed_at_deadline)."""
+    p = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, env=env, cwd=cwd, start_new_session=True)
+    try:
+        return p.wait(timeout=deadline), False
+    except subprocess.TimeoutExpired:
+        for sig, grace in ((signal.SIGTERM, 5), (signal.SIGKILL, 30)):
+            try:
+                os.killpg(p.pid, sig)
+            except ProcessLookupError:
+                pass
+            try:
+                p.wait(timeout=grace)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        return p.returncode, True
+
+
 # ------------------------------------------------------------------------------------------------------ backends
 
 def _u(*tag):
@@ -860,10 +1226,11 @@ def _u(*tag):
 
 def synthetic_job(job, prev_selection):
     """Deterministic fixture results from the job's seeds (no market data, no strategy code)."""
+    S = SCHEDULES[job.get('schedule', 'full')]
     if job['kind'] == 'search':
         seed = job['seed']['hex']
         cs = []
-        for i in range(SEL.K_CONFIRM):
+        for i in range(S['shortlist']):
             r = 30000 * (_u(seed, i, 'R') - 0.25)
             cs.append({'id': f'{job["job"]}#{i}', 'key': f'k{_u(seed, i, "key"):.12f}', 'arm': job['arm'],
                        'composition': job['composition'], 'selR': round(r, 2),
@@ -903,7 +1270,7 @@ def synthetic_job(job, prev_selection):
                                'markedDd': round(5000 + 40000 * _u(seeds[1], pid, 'ld'), 2)},
                     'flat': {'net': round(20000 * (_u(seeds[2], pid, 'fn') - 0.3), 2),
                              'markedDd': round(5000 + 40000 * _u(seeds[2], pid, 'fd'), 2)}}
-    usage = {'requestedEvaluations': PER_CONFIRMED * (len(job['confirmList']) + len(job['supplementList'])) + extra,
+    usage = {'requestedEvaluations': S['perConfirmed'] * (len(job['confirmList']) + len(job['supplementList'])) + extra,
              'gpuJobSeconds': 1 + int(10 * _u(seeds[0], 'gpu'))}
     return {'job': job['job'], 'kind': 'confirmation', 'evidence': ev, 'previousFold': prev,
             'supplementary': [c['id'] for c in job['supplementList']]}, usage
@@ -975,12 +1342,19 @@ def pool_of(rec, plan, job):
 
 def lists_of(rec, plan, job, supplement=True):
     pool = pool_of(rec, plan, job)
-    pooled = SEL.confirm_list(pool)
+    pooled = SEL.confirm_list(pool, SCHEDULES[job.get('schedule', 'full')]['pooledK'])
     sup = SEL.arm_leader_supplement(pool, {x['id'] for x in pooled}) if supplement else []
     return pooled, sup
 
 
 def selection_for(rec, plan, c, approval=None):
+    try:
+        return _selection_for(rec, plan, c, approval)
+    except SEL.EvidenceError as x:
+        raise Refusal(EXIT['integrity'], f'{c}: evidence cannot be qualified ({x}): seal blocked')
+
+
+def _selection_for(rec, plan, c, approval=None):
     """The cutoff's selection record: the pooled primary exactly as PROTOCOL §8.3 + A1 (selection.py), and the
     segregated, report-only arm-leader diagnostic (§5 of the 2026-12-19 brief) under `supplementary`."""
     supplement = (approval or {}).get('supplement', True)
@@ -1192,7 +1566,13 @@ def verified_prev_selection(rec, plan, c, entries):
 # ---------------------------------------------------------------------------------------------------------- run
 
 def run(a):
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
+    ap0 = read_approval(a.approval)
+    # the plan under the approval's schedule; an approval that cannot bind one (a non-fixture approval without it) is
+    # refused by check_approval with every other problem it has
+    s0 = ap0.get('schedule') if ap0.get('schedule') in SCHEDULES else (
+        fixture_default_schedule() if ap0.get('fixture') is True else 'full')
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, s0, ap0.get('namespace') if ap0.get('namespace') in NAMESPACES
+                   else None, ap0.get('variant') if ap0.get('variant') in VARIANTS else None)
     ap = check_approval(a.approval, a.backend, plan, a.results)
     if a.backend == 'official' and os.environ.get(CRASH_ENV):
         raise Refusal(EXIT['integrity'], 'fault injection is refused with the official backend')
@@ -1260,6 +1640,9 @@ def run(a):
         t = 1 + sum(1 for x in tries_of(entries).values() if x['job'] == job['job'])
         lab = f'{job["job"]}-a{attempt}-t{t}'
         amounts = reservation_of(job, ap)
+        why = cap_refusal(plan, ap, entries, ledger.entries(), job, t)
+        if why:
+            raise Refusal(EXIT['stop'], f'before {lab}: {why}: safe stop, nothing reserved')
         rec.journal.append(entries, 'intent', label=lab, job=job['job'], attempt=attempt, try_=t)
         crash_point('after-intent', job['job'], attempt)
         rid = ledger.reserve(lab, amounts)
@@ -1274,42 +1657,70 @@ def run(a):
                                   'planSha256': plan['planSha256'], 'label': lab}))
         inputs_sha = sha_file(spec)
         out, usage_f = os.path.join(td, 'result.json'), os.path.join(td, 'usage.json')
+        deadline = deadline_of(amounts['gpuJobSeconds'])
+        t_child = time.monotonic()
         with open(os.path.join(td, 'child.output.txt'), 'w') as lf:
-            cp = subprocess.run(backend_command(a.backend, spec, out, usage_f, inject.get(job['job'], 'normal')),
-                                stdout=lf, stderr=subprocess.STDOUT, env=backend_env(a.backend),
-                                cwd=None if a.backend == 'synthetic' else REPO)
-        if cp.returncode != 0 or not os.path.exists(out):
-            ledger.settle(rid, f'failed;exit={cp.returncode}', None)
-            rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
-                               outcome=f'failed;exit={cp.returncode}', charged=amounts, observed='runner')
-            rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
-            if cp.returncode < 0:
-                log(f'{job["job"]}: backend worker lost (signal {-cp.returncode}); charged in full; ending as '
-                    'worker-lost (retried from the checkpoint)')
-                sys.stderr.flush()
-                os.kill(os.getpid(), signal.SIGKILL)
-            if cp.returncode in GUARD_EXIT:
-                # the job's E3 guard stopped dispatch at a safe point: charged in full, never retried automatically
-                # (75: a dispatch stop, resumable by an authorized resume; 76/77: a latched hold / fail-closed critical)
-                cause = os.path.join(td, 'guard.json')
-                raise Refusal(EXIT['stop'] if cp.returncode == 75 else EXIT['safety'],
-                              f'{job["job"]}: {GUARD_EXIT[cp.returncode]} (see {cause}); charged in full; no automatic '
-                              'retry')
-            raise Refusal(EXIT['integrity'], f'{job["job"]}: backend failed (exit {cp.returncode}); charged in full')
-        crash_point('after-result-write', job['job'], attempt)
+            rc, killed = run_child(backend_command(a.backend, spec, out, usage_f, inject.get(job['job'], 'normal')),
+                                   lf, backend_env(a.backend), None if a.backend == 'synthetic' else REPO, deadline)
+        wall = round(time.monotonic() - t_child, 3)
         usage = None
         try:
             with open(usage_f) as f:
                 usage = json.load(f)
         except (OSError, ValueError):
             pass
-        if not int_amounts(usage) or any(usage[u] > amounts[u] for u in UNITS):
-            ledger.settle(rid, 'failed;usage-invalid', None)
+
+        def close(outcome, charged, **kw):
+            # one conservative, non-successful close of this try (ledger first, then the journal and checkpoint)
+            ledger.settle(rid, outcome, charged)
             rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t, reservation=rid,
-                               outcome='failed;usage-invalid', charged=amounts, observed='runner', reported=usage)
+                               outcome=outcome, charged=charged, observed='runner', wallSeconds=wall, **kw)
             rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
-            raise Refusal(EXIT['accounting'], f'{job["job"]}: reported usage {usage!r} is missing, malformed, one unit '
-                                              f'only or above its reservation {amounts}: charged in full; fail closed')
+
+        if killed:
+            charged = conservative(amounts, {'gpuJobSeconds': max(1, math.ceil(wall))})
+            close('failed;deadline;uncertain', charged, reported=usage)
+            incident(rec, entries, 'deadline', lab, f'the child ran past its live deadline of {deadline} s (per-job '
+                     f'limit {amounts["gpuJobSeconds"]} s + grace) and was killed after {wall} s; charged {charged}',
+                     charged=charged, reserved=amounts)
+            rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+            raise Refusal(EXIT['stop'], f'{job["job"]}: killed at its live deadline ({wall} s); charged {charged}; '
+                                        'incident recorded; stop')
+        if rc != 0 or not os.path.exists(out):
+            close(f'failed;exit={rc}', conservative(amounts, usage))
+            if rc < 0:
+                log(f'{job["job"]}: backend worker lost (signal {-rc}); charged in full; ending as '
+                    'worker-lost (retried from the checkpoint)')
+                sys.stderr.flush()
+                os.kill(os.getpid(), signal.SIGKILL)
+            if rc in GUARD_EXIT:
+                # the job's E3 guard stopped dispatch at a safe point: charged in full, never retried automatically
+                # (75: a dispatch stop, resumable by an authorized resume; 76/77: a latched hold / fail-closed critical)
+                cause = os.path.join(td, 'guard.json')
+                raise Refusal(EXIT['stop'] if rc == 75 else EXIT['safety'],
+                              f'{job["job"]}: {GUARD_EXIT[rc]} (see {cause}); charged in full; no automatic '
+                              'retry')
+            raise Refusal(EXIT['integrity'], f'{job["job"]}: backend failed (exit {rc}); charged in full')
+        crash_point('after-result-write', job['job'], attempt)
+        uv = usage_verdict(usage, amounts)
+        if uv:
+            outcome, code, why = uv
+            charged = conservative(amounts, usage)
+            close(outcome, charged, reported=usage)
+            if outcome == 'failed;over-limit':
+                incident(rec, entries, 'over-limit', lab, f'{why}; charged {charged} (the reported amount, never the '
+                         'reservation alone); the result is not accepted', charged=charged, reserved=amounts,
+                         reported=usage)
+                rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
+            raise Refusal(code, f'{job["job"]}: {why}: charged {charged}; outcome {outcome}; '
+                                + ('incident recorded; stop' if code == EXIT['stop'] else 'fail closed'))
+        rp = result_problems(out, spec_job, usage, a.backend, os.path.join(td, 'usage-detail.json'),
+                             first_try=t == 1)
+        if rp:
+            charged = conservative(amounts, usage)
+            close('failed;result-invalid', charged, reported=usage, problems=rp[:8])
+            raise Refusal(EXIT['integrity'], f'{job["job"]}: result refused before any success ({"; ".join(rp[:4])}); '
+                                             f'charged {charged}')
         rsha = sha_file(out)
         final = os.path.join(rec.job_dir(job), 'result.json')
         prior = [x for x in tries_of(entries).values() if x['job'] == job['job'] and 'result' in x]
@@ -1318,7 +1729,7 @@ def run(a):
                 ledger.settle(rid, 'failed;nondeterministic', None)
                 rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t,
                                    reservation=rid, outcome='failed;nondeterministic', charged=amounts,
-                                   observed='runner')
+                                   observed='runner', wallSeconds=wall)
                 rec.save_checkpoint(plan['planSha256'], done_of(entries), sealed_of(entries), entries)
                 raise Refusal(EXIT['integrity'], f'{job["job"]}: the rerun does not reproduce try {x["try"]}\'s result '
                                                  '(nondeterminism): fail closed')
@@ -1332,7 +1743,8 @@ def run(a):
         crash_point('after-settle', job['job'], attempt)
         x = tries_of(entries)[lab]
         x['settle'] = rec.journal.append(entries, 'settle', label=lab, job=job['job'], attempt=attempt, try_=t,
-                                         reservation=rid, outcome=outcome, charged=usage, observed='runner')
+                                         reservation=rid, outcome=outcome, charged=usage, observed='runner',
+                                         wallSeconds=wall)
         crash_point('after-settle-journal', job['job'], attempt)
         finish(rec, plan, job, tries_of(entries)[lab], entries)
         seal_ready(rec, plan, entries, ap)
@@ -1350,9 +1762,9 @@ def run(a):
 
 
 def verify(a):
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
     with open(a.approval, 'rb') as f:
         ap = json.loads(f.read())
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, schedule_of(ap), ap.get('namespace'), ap.get('variant'))
     rec = Records(a.results)
     rec.pointer(plan['planSha256'], write=False)
     entries = rec.journal.read()
@@ -1367,9 +1779,9 @@ def verify(a):
 
 def analyze(a):
     """Downstream analysis: refused unless the final verification passes; reads only sealed selections."""
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope)
     with open(a.approval, 'rb') as f:
         ap = json.loads(f.read())
+    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, schedule_of(ap), ap.get('namespace'), ap.get('variant'))
     rec = Records(a.results)
     entries = rec.journal.read()
     P = verify_all(rec, plan, entries, ledger_for(a.backend, getattr(a, 'campaign_id', None)).entries(), 'final', None, ap)

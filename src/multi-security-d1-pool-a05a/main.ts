@@ -1,17 +1,24 @@
 // MSD1-A05A job entry (runner v2's child; npm script `msd1-a05a` through src/gpu-backend/officialRunner.ts):
 //
-//   node --no-maglev … main.ts job --backend fixture|official --spec <try>/job.json --out <try>/result.json --usage <try>/usage.json
+//   node --no-maglev … main.ts job --backend fixture|cpu-reference|official --spec <try>/job.json --out <try>/result.json --usage <try>/usage.json
 //   node --no-maglev … main.ts clear-guard --state-dir <job>/state --by <who> --note <why>
 //
 // One matrix job — a search (one arm) or a confirmation (pooled ten + segregated arm-leader supplement + previous fold
 // + causal reruns) — through ONE control flow for both backends: the door, the arm's domain, the seed manifest, the
 // Search / Confirmation engines with their per-job state directory (`<job>/state`, shared by every try and attempt:
 // exact continuation), and the E3 guard at every job and batch boundary (guard.ts). Only the evaluator differs:
-//   fixture  — the in-process EvalLab over a synthetic, prefix-consistent calm door (no market data, no GPU);
-//   official — openOfficialEvaluator (openJob → openOfficialGpuSession → GpuPool → EvalLab), DISABLED BY DEFAULT: the
-//              owner's itemized authority (authority.ts) is checked before any door, dataset, job directory or device
-//              is touched; the gate itself is src/gpu-backend/official.ts.
-// Results are canonical JSON without times (the runner compares a rerun's bytes); usage carries both units.
+//   fixture       — the in-process EvalLab over a synthetic, prefix-consistent calm door (no market data, no GPU);
+//   cpu-reference — the same in-process CPU pool on the real pinned SD03 door (purpose cpu-reference; DISABLED BY
+//                   DEFAULT: the owner's itemized authority is checked first, before any side effect);
+//   official      — openOfficialEvaluator (openJob → openOfficialGpuSession → GpuPool → EvalLab), DISABLED BY DEFAULT:
+//                   the owner's itemized authority (authority.ts) is checked before any door, dataset, job directory or
+//                   device is touched; the gate itself is src/gpu-backend/official.ts.
+// Order (review 2 §3D): authority → state directory → latch → thresholds → the spec's schedule → cgroup admission (a
+// real backend: the job's unit and slice, effective MemoryHigh/MemoryMax, zero swap) → the admission guard reading →
+// only then the door, the evaluator and any cache. The schedule comes from the spec (the runner's approval binds it),
+// never from the environment. Usage = the items this job submitted + the 29 gate checks of its official session (for a
+// fixture the gate is simulated and said so in usage-detail.json). Results are canonical JSON without times (the
+// runner compares a rerun's bytes); usage carries both units.
 // Exit codes: 0 done; 2 usage; 4 state; 5 integrity (a recomputed list disagrees, a refused spec); 6 authority;
 // 75 guard dispatch stop; 76 guard hold (latched); 77 guard critical (latched).
 import fs from 'node:fs';
@@ -26,10 +33,10 @@ import {
   CUTOFFS,
   DOOR_OF,
   FOLDS,
-  MINI,
-  MINI_VERSION,
-  SCHEDULE,
+  SCHEDULES,
   type Schedule,
+  GATE_CHARGE,
+  plannedBoundOf,
   prevCutoff,
   wordsOf
 } from './context.ts';
@@ -40,7 +47,7 @@ import { AuthorityError, requireDispatchAuthority } from './authority.ts';
 import { Search } from './search.ts';
 import { Confirmation, type ConfirmCentre } from './confirm.ts';
 import { previousFoldOf, rankedOf, spacesOf } from './flow.ts';
-import { K_CONFIRM, armLeaderSupplement, confirmList } from './select.ts';
+import { armLeaderSupplement, confirmList } from './select.ts';
 import { buildSeedManifest } from './seeds.ts';
 import { calmFixtureDoor, prefixDoorOf } from './fixtures.ts';
 import { openA05aDoor, sd03DoorSource } from './doors.ts';
@@ -51,6 +58,8 @@ import {
   LinuxTelemetry,
   type SafePoint,
   type TelemetrySource,
+  type GuardThresholds,
+  cgroupAdmission,
   loadThresholds,
   nvidiaFreeMiB,
   ownCgroupDir,
@@ -106,25 +115,39 @@ interface JobSpecFile {
   label: string;
 }
 
-const scheduleOf = (backend: string): { schedule: Schedule; version: string } => {
-  if (backend === 'official') return { schedule: SCHEDULE, version: 'msd1-a05a-full/1' };
-  const s = process.env.MSD1_A05A_FIXTURE_SCHEDULE ?? 'mini';
+export const LABEL_RE = /^(a05a-(?:ea-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)(?:-cpuref)?)-a(\d+)-t(\d+)$/;
+const scopeOf = () => (process.env.MSD1_A05A_SCOPE ?? 'campaign') as 'acceptance' | 'pilot' | 'campaign';
 
-  if (s === 'mini') return { schedule: MINI, version: MINI_VERSION };
-  if (s === 'full') return { schedule: SCHEDULE, version: 'msd1-a05a-full/1' };
-  throw new Exit(2, `MSD1_A05A_FIXTURE_SCHEDULE must be mini or full (got ${s})`);
+// the job's schedule, bound by the runner's approval and carried by the spec (review 2: MINI vs full was decided by an
+// environment variable on one side and by the matrix bound on the other). The spec's planned bound must be the
+// schedule's; MINI on a real backend only under the engineering acceptance's authority scope.
+export const scheduleOf = (j: Record<string, any>, backend: string): { schedule: Schedule; version: string } => {
+  const name = j.schedule as string;
+
+  if (name !== 'full' && name !== 'mini') throw new Exit(5, `refused spec: schedule ${String(name)} (full|mini, from the approval)`);
+  if (name === 'mini' && backend !== 'fixture' && scopeOf() !== 'acceptance')
+    throw new Exit(6, 'the MINI schedule runs on a real backend only under the engineering acceptance scope');
+  const s = SCHEDULES[name];
+  const want = plannedBoundOf(s.schedule, j.kind, j.size, j.carriesForwardSliceOf != null);
+
+  if (j.plannedBound !== want) throw new Exit(5, `refused spec: plannedBound ${String(j.plannedBound)} ≠ the ${name} bound ${want}`);
+  return s;
 };
 
-const telemetryOf = (backend: string, stateDir: string, outDir: string): { source: TelemetrySource; slice: boolean } => {
+const telemetryOf = (backend: string, stateDir: string, outDir: string, T: GuardThresholds): { source: TelemetrySource; slice: boolean } => {
   const proc = process.env.MSD1_A05A_GUARD_PROC ?? '/proc';
   // MSD1_A05A_SLICE_DIR: a directory (tests: a fake cgroup), "own" (the process's own cgroup v2 directory: a fixture job
-  // inside a real disposable unit reads the real files) or unset (official: its own cgroup; fixture: no slice)
+  // inside a real disposable unit reads the real files) or unset (a real backend: its own cgroup; fixture: no slice)
   const raw = process.env.MSD1_A05A_SLICE_DIR;
-  const sliceDir = raw === 'own' ? ownCgroupDir() : (raw ?? (backend === 'official' ? ownCgroupDir() : null));
+  const real = backend !== 'fixture';
+  const sliceDir = raw === 'own' ? ownCgroupDir() : (raw ?? (real ? ownCgroupDir() : null));
 
   if (raw === 'own' && !sliceDir) throw new Exit(6, 'MSD1_A05A_SLICE_DIR=own but no cgroup v2 directory is readable: fail closed');
-  if (backend === 'official' && (!sliceDir || !fs.existsSync(path.join(sliceDir, 'memory.current'))))
-    throw new Exit(6, 'an official job runs only inside its D1 slice (no readable memory.current): fail closed');
+  if (real || process.env.MSD1_A05A_REQUIRE_SLICE === '1') {
+    const P = cgroupAdmission(sliceDir, T);
+
+    if (P.length) throw new Exit(6, `cgroup admission refused (before any door or evaluator): ${P.join('; ')}`);
+  }
   return {
     source: new LinuxTelemetry({ proc, cgroupDir: sliceDir, disks: [...new Set([stateDir, outDir])] }),
     slice: Boolean(sliceDir)
@@ -139,13 +162,13 @@ const runJob = async (argv: string[]) => {
   const out = arg(argv, '--out');
   const usageF = arg(argv, '--usage');
 
-  if ((backend !== 'fixture' && backend !== 'official') || !specPath || !out || !usageF)
-    throw new Exit(2, 'usage: main.ts job --backend fixture|official --spec <job.json> --out <result.json> --usage <usage.json>');
+  if (!['fixture', 'cpu-reference', 'official'].includes(backend ?? '') || !specPath || !out || !usageF)
+    throw new Exit(2, 'usage: main.ts job --backend fixture|cpu-reference|official --spec <job.json> --out <result.json> --usage <usage.json>');
   requireEngineRuntime(`MSD1-A05A ${backend} job`);
 
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8')) as JobSpecFile;
   const j = spec.job;
-  const label = /^(a05a-C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm))-a(\d+)-t(\d+)$/.exec(spec.label);
+  const label = LABEL_RE.exec(spec.label);
 
   if (!label || label[1] !== j.job || !/^[0-9a-f]{64}$/.test(spec.planSha256))
     throw new Exit(5, `refused spec: label ${spec.label} / job ${j.job} / plan`);
@@ -156,9 +179,9 @@ const runJob = async (argv: string[]) => {
   const stateDir = path.join(path.dirname(path.dirname(path.resolve(specPath))), 'state');
   const outDir = path.dirname(path.resolve(out));
 
-  // official: the owner's authority first (fail closed: nothing is written, opened or read before it)
-  if (backend === 'official')
-    requireDispatchAuthority({ scope: (process.env.MSD1_A05A_SCOPE ?? 'campaign') as never, job: j.job, door: j.door, gpu: true, repoRoot });
+  // a real backend: the owner's authority first (fail closed: nothing is written, opened or read before it)
+  if (backend !== 'fixture')
+    requireDispatchAuthority({ scope: scopeOf(), job: j.job, door: j.door, gpu: backend === 'official', repoRoot });
   fs.mkdirSync(stateDir, { recursive: true });
   if (fs.existsSync(latchFile(stateDir)))
     throw new GuardStop({
@@ -173,9 +196,39 @@ const runJob = async (argv: string[]) => {
 
   if (sha(fs.readFileSync(thrPath)) !== THRESHOLDS_SHA256) throw new Exit(5, `${THRESHOLDS_FILE} is not the frozen version`);
   const T = loadThresholds(thrPath);
-  const { schedule, version } = scheduleOf(backend);
-  const tel = telemetryOf(backend, stateDir, outDir);
+  const { schedule, version } = scheduleOf(j, backend);
+  const tel = telemetryOf(backend, stateDir, outDir, T);
   const t0 = performance.now();
+  let inner: Evaluator | null = null;
+  const sp = (where: SafePoint['where'], items: number): SafePoint => ({
+    where,
+    items,
+    evalsDone: inner?.requested ?? 0,
+    remainingWriteBytes: REMAINING_WRITE_BYTES[j.kind as 'search' | 'confirmation'],
+    checkpointMs: checkpointLatency.lastMs,
+    stopRequest: process.env.MT_STOP_FILE && fs.existsSync(process.env.MT_STOP_FILE) ? `stop file ${process.env.MT_STOP_FILE}` : null,
+    interference:
+      process.env.MSD1_A05A_INTERFERENCE_FILE && fs.existsSync(process.env.MSD1_A05A_INTERFERENCE_FILE)
+        ? `explicit platform-interference hold (${fs.readFileSync(process.env.MSD1_A05A_INTERFERENCE_FILE, 'utf8').trim().slice(0, 200)})`
+        : null
+  });
+
+  // the admission reading: BEFORE the door, any dataset, evaluator or cache (review 2: the cache existed before a
+  // critical admission stop). Host and slice only (the device is read once its session is open).
+  {
+    const admission = new JobGuard(T, tel.source, { sliceExpected: tel.slice, gpuStage: false, declaredVramPeakMiB: DECLARED_VRAM_PEAK_MIB });
+    const v = admission.check(sp('job-start', 0));
+
+    if (v.action !== 'continue') {
+      fs.appendFileSync(
+        path.join(stateDir, 'guard-summary.jsonl'),
+        JSON.stringify({ label: spec.label, at: new Date().toISOString(), outcome: `admission ${v.action} ${v.cause}`, ...admission.summary() }) + '\n'
+      );
+      writeGuardCause(path.join(outDir, 'guard.json'), j.job, v, admission.log);
+      if (v.latched) writeGuardCause(latchFile(stateDir), j.job, v, admission.log);
+      throw new GuardStop(v);
+    }
+  }
 
   // the door
   let door: PoolDoor;
@@ -187,8 +240,13 @@ const runJob = async (argv: string[]) => {
   } else {
     const cache = process.env.MSD1_A05A_SD03_CACHE;
 
-    if (!cache) throw new Exit(6, 'MSD1_A05A_SD03_CACHE (the pinned SD03 door cache) is required for an official job');
-    const d = await openA05aDoor(sd03DoorSource({ root: repoRoot, sd03CacheDir: cache, log: path.join(stateDir, 'doors.jsonl') }), j.door, books, 'official-optimization');
+    if (!cache) throw new Exit(6, `MSD1_A05A_SD03_CACHE (the pinned SD03 door cache) is required for a ${backend} job`);
+    const d = await openA05aDoor(
+      sd03DoorSource({ root: repoRoot, sd03CacheDir: cache, log: path.join(stateDir, 'doors.jsonl') }),
+      j.door,
+      books,
+      backend === 'official' ? 'official-optimization' : 'cpu-reference'
+    );
 
     door = d.door;
     doorPin = d.pin;
@@ -199,28 +257,30 @@ const runJob = async (argv: string[]) => {
   const domainArm: Arm = kind === 'search' ? (j.arm as Arm) : 'unseeded';
   const space = new Space(armDomain(books, domainArm), domainArm);
   let session: OfficialGpuSession | null = null;
-  let inner: Evaluator;
 
-  if (backend === 'fixture') {
+  if (backend !== 'official') {
     inner = await openInProcessEvaluator({
-      kind: 'fixture',
+      kind: backend === 'fixture' ? 'fixture' : 'cpu-reference',
       job: j.job,
       door,
       doorPin,
       cacheRoot: path.join(stateDir, 'cache'),
       codeDigest,
-      purpose: process.env.GPU_POLICY_PURPOSE ?? 'parity-test'
+      purpose: process.env.GPU_POLICY_PURPOSE ?? 'parity-test',
+      ...(backend === 'cpu-reference' ? { maxFresh: j.plannedBound, authority: { scope: scopeOf(), doorName: j.door, repoRoot } } : {})
     });
   } else {
+    // the job identity (openJob) is the scientific identity — job, plan, schedule — never the attempt label, which
+    // changes with every try (review 2: a retry would have opened a different official job)
     const o = await openOfficialEvaluator({
-      scope: (process.env.MSD1_A05A_SCOPE ?? 'campaign') as never,
+      scope: scopeOf() as never,
       job: j.job,
       stage: kind,
       door,
       doorPin,
       doorName: j.door,
       domain: space.domain,
-      identity: { label: spec.label, plan: spec.planSha256 },
+      identity: { job: j.job, plan: spec.planSha256, schedule: version },
       cacheRoot: path.join(stateDir, 'cache'),
       resultsRoot: path.join(stateDir, 'official'),
       resume: true,
@@ -240,18 +300,7 @@ const runJob = async (argv: string[]) => {
   });
 
   if (session) (tel.source as LinuxTelemetry).o.vram = nvidiaFreeMiB(session.info.uuid);
-  const sp = (where: SafePoint['where'], items: number): SafePoint => ({
-    where,
-    items,
-    evalsDone: inner.requested,
-    remainingWriteBytes: REMAINING_WRITE_BYTES[kind],
-    checkpointMs: checkpointLatency.lastMs,
-    stopRequest: process.env.MT_STOP_FILE && fs.existsSync(process.env.MT_STOP_FILE) ? `stop file ${process.env.MT_STOP_FILE}` : null,
-    interference:
-      process.env.MSD1_A05A_INTERFERENCE_FILE && fs.existsSync(process.env.MSD1_A05A_INTERFERENCE_FILE)
-        ? `explicit platform-interference hold (${fs.readFileSync(process.env.MSD1_A05A_INTERFERENCE_FILE, 'utf8').trim().slice(0, 200)})`
-        : null
-  });
+  const opened: Evaluator = inner!;
   const gate = (where: SafePoint['where'], items: number) => {
     const v = guard.check(sp(where, items));
 
@@ -265,7 +314,7 @@ const runJob = async (argv: string[]) => {
     const m = /^([^:]+):(kill|stop|interfere)@(\d+)$/.exec(process.env.MSD1_A05A_TS_FAULT ?? '');
 
     if (!m || m[1] !== j.job) return null;
-    if (backend !== 'fixture' && (process.env.MSD1_A05A_SCOPE ?? 'campaign') !== 'acceptance') return null;
+    if (backend !== 'fixture' && scopeOf() !== 'acceptance') return null;
     const marker = path.join(stateDir, `fault-fired-${m[2]}`);
 
     return (n: number) => {
@@ -281,36 +330,36 @@ const runJob = async (argv: string[]) => {
   // the guarded evaluator: every evaluation call is a batch boundary (its items are checkpointed before the call)
   const ev: Evaluator = {
     get kind() {
-      return inner.kind;
+      return opened.kind;
     },
     get door() {
-      return inner.door;
+      return opened.door;
     },
     get backend() {
-      return inner.backend;
+      return opened.backend;
     },
     get requested() {
-      return inner.requested;
+      return opened.requested;
     },
     set requested(v: number) {
-      inner.requested = v;
+      opened.requested = v;
     },
     get calls() {
-      return inner.calls;
+      return opened.calls;
     },
     set calls(v: number) {
-      inner.calls = v;
+      opened.calls = v;
     },
     eval: async (items, tag) => {
       gate('batch', items.length);
-      const recs = await inner.eval(items, tag);
+      const recs = await opened.eval(items, tag);
 
-      if (fault) fault(inner.requested);
+      if (fault) fault(opened.requested);
       return recs;
     },
-    stats: () => inner.stats(),
-    requestStop: (r) => inner.requestStop(r),
-    close: (r) => inner.close(r)
+    stats: () => opened.stats(),
+    requestStop: (r) => opened.requestStop(r),
+    close: (r) => opened.close(r)
   };
 
   let result: Record<string, unknown>;
@@ -340,9 +389,28 @@ const runJob = async (argv: string[]) => {
   const seconds = Math.max(1, Math.ceil((performance.now() - t0) / 1000));
   // exactly the two units (the runner refuses anything else). Basis: official = the job's wall seconds from before the
   // door opened to the result (conservative GPU-job seconds); fixture = wall seconds standing in for GPU-job seconds.
-  const usage = { requestedEvaluations: inner.requested, gpuJobSeconds: seconds };
+  // requested = the items this job submitted + the 29 checks of its session's gate (official.ts: 28 parity subjects + 1
+  // smoke; review 2: the gate was never charged). A fixture or CPU-reference job runs no GPU gate: the 29 are charged as
+  // the reservation's line item and marked simulated, so the ledger's accounting is identical for every backend.
+  const submitted = opened.requested;
+  const usage = { requestedEvaluations: submitted + GATE_CHARGE, gpuJobSeconds: seconds };
 
   fs.writeFileSync(out, canon(result));
+  fs.writeFileSync(
+    path.join(outDir, 'usage-detail.json'),
+    canon({
+      schema: 'msd1-a05a-usage-detail/1',
+      job: j.job,
+      backend,
+      schedule: version,
+      submitted,
+      gate: GATE_CHARGE,
+      gateSimulated: backend !== 'official',
+      requestedEvaluations: usage.requestedEvaluations,
+      gpuJobSeconds: seconds,
+      gpuJobSecondsBasis: backend === 'official' ? 'job wall seconds from before the door opened (conservative)' : 'wall seconds standing in for GPU-job seconds (no GPU)'
+    })
+  );
   fs.writeFileSync(usageF, canon(usage));
 };
 
@@ -416,7 +484,7 @@ const confirmationJob = async (
 
   if (!Array.isArray(j.ranked) || ranked.length === 0) throw new Exit(5, `${j.job}: the spec carries no ranked pool`);
   // the independent recomputation: the runner's Python lists (selection.py) must equal select.ts's
-  const pooled = confirmList(ranked, K_CONFIRM);
+  const pooled = confirmList(ranked, schedule.pooledK);
   const supplementary = j.supplement === false ? [] : armLeaderSupplement(ranked, pooled.map((c) => c.id));
   const ids = (xs: { id: string }[]) => xs.map((x) => x.id).join(',');
 

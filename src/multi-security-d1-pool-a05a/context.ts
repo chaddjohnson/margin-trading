@@ -57,6 +57,7 @@ export interface Schedule {
   confirmation: { families: number; n: number };
   nbhd: { families: number; n: number };
   maxSeeds: number;
+  pooledK: number; // the pooled confirmation list's length (§8.3: ten; MINI: four) — the runner reserves exactly this
 }
 export const SCHEDULE: Schedule = {
   screen: { calls: 3, size: 4096 },
@@ -69,7 +70,8 @@ export const SCHEDULE: Schedule = {
   selection: { families: 2, n: 128 },
   confirmation: { families: 3, n: 128 },
   nbhd: { families: 2, n: 128 },
-  maxSeeds: 64
+  maxSeeds: 64,
+  pooledK: 10
 };
 // the miniature schedule (engineering resolution ER-10, versioned `msd1-a05a-mini/1`): the SAME control flow with small
 // stage sizes, for the fixture acceptance and — only if the owner approves it — the bounded real engineering acceptance
@@ -86,7 +88,13 @@ export const MINI: Schedule = {
   selection: { families: 2, n: 8 },
   confirmation: { families: 3, n: 8 },
   nbhd: { families: 2, n: 8 },
-  maxSeeds: 8
+  maxSeeds: 8,
+  pooledK: 4
+};
+export const FULL_VERSION = 'msd1-a05a-full/1';
+export const SCHEDULES: Record<'full' | 'mini', { schedule: Schedule; version: string }> = {
+  full: { schedule: SCHEDULE, version: FULL_VERSION },
+  mini: { schedule: MINI, version: MINI_VERSION }
 };
 
 export const coreRequested = (s: Schedule) =>
@@ -98,6 +106,13 @@ export const coreRequested = (s: Schedule) =>
   s.refine.starts * s.refine.moves;
 export const selectionRequested = (s: Schedule) => s.shortlist.size * s.selection.families * s.selection.n;
 export const GATE_CHARGE = 29; // 28 parity subjects + 1 smoke (official.ts; SD04 jobs.ts)
+// per confirmed centre: detail centre, centre, the eight stresses, families × n confirmation draws
+export const perConfirmedOf = (s: Schedule) => 1 + 1 + 8 + s.confirmation.families * s.confirmation.n;
+// a job's planned bound under a schedule (the runner's reservation without the §5 supplement; PROTOCOL §7.2 lines)
+export const plannedBoundOf = (s: Schedule, kind: 'search' | 'confirmation', size: number, carry: boolean) =>
+  kind === 'search'
+    ? coreRequested(s) + selectionRequested(s) + GATE_CHARGE
+    : s.pooledK * perConfirmedOf(s) + (carry ? 8 + s.nbhd.families * s.nbhd.n : 0) + size + 1 + GATE_CHARGE;
 export const PER_CONFIRMED = 1 + 1 + 8 + SCHEDULE.confirmation.families * SCHEDULE.confirmation.n; // 394
 if (coreRequested(SCHEDULE) !== 50_000) throw new Error('the frozen schedule must request 50,000 core evaluations');
 if (selectionRequested(SCHEDULE) !== 2_560) throw new Error('the frozen selection line must request 2,560 evaluations');

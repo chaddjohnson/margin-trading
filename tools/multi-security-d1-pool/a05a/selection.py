@@ -84,9 +84,24 @@ def confirm_list(cs, k=K_CONFIRM):
     return out
 
 
+class EvidenceError(ValueError):
+    """Evidence that cannot be qualified at all (blocks the seal; review 2: a missing detailIdentity and 0 of 0
+    funded books qualified)."""
+
+
+def _count(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
 def qualify(c, conf):
     """conf: the centre's confirmation evidence: centre {net, markedDd, principalLoss, bankedDd}, detailIdentity,
-    confirm {p90MarkedDd, p90PrincipalLoss, p90BankedDd, p10Net}, stress10 {net, pass}, fundedBooks, books."""
+    confirm {p90MarkedDd, p90PrincipalLoss, p90BankedDd, p10Net}, stress10 {net, pass}, fundedBooks, books.
+    detailIdentity must be present (a bool); books ≥ 1 and 0 ≤ fundedBooks ≤ books — otherwise EvidenceError."""
+    if not isinstance(conf.get('detailIdentity'), bool):
+        raise EvidenceError(f'{c.get("id", "?")}: evidence without a detailIdentity verdict')
+    if not _count(conf.get('books')) or conf['books'] < 1 or not _count(conf.get('fundedBooks')) \
+            or not 0 <= conf['fundedBooks'] <= conf['books']:
+        raise EvidenceError(f'{c.get("id", "?")}: books {conf.get("books")!r} / funded {conf.get("fundedBooks")!r}')
     ce, cf = conf['centre'], conf['confirm']
     q = {
         'Q1': ce['net'] > 0,
@@ -98,7 +113,7 @@ def qualify(c, conf):
         'Q5': conf['stress10']['net'] > 0 and conf['stress10']['pass'],
         'Q6': conf['fundedBooks'] == conf['books'],
     }
-    return {'qualified': all(q.values()) and conf.get('detailIdentity', True), 'gates': q,
+    return {'qualified': all(q.values()) and conf['detailIdentity'] is True, 'gates': q,
             'failed': [k for k, v in q.items() if not v]}
 
 

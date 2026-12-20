@@ -8,8 +8,11 @@
 //                 flat start, boundary = the previous cutoff close) and the §5.9 next-slice neighbourhood (2 × 128
 //                 around the previous composition primary; seeds derived under the confirmation job: ER-11)
 //   causal        §2.6 reruns of THIS cutoff's composition primary: each book disabled, the top pool-level episode
-//                 blacked out (size + 1)
-// Each step is one call, checkpointed (state.ts); a resumed job re-submits the pending call unchanged.
+//                 blacked out (size + 1). The top episode comes from the primary's own pooled detail rows (ER-18: the
+//                 pooled centre's detail call is the same item; no separate detail call, so size + 1 is never exceeded)
+// Each step is one call, checkpointed (state.ts) together with every value a later step needs (the previous fold's
+// slice rows, each centre's top episode); a resumed job re-submits the pending call unchanged and never repeats a
+// completed call (review 2: the causal-detail and slice calls were repeated after a crash).
 import type { PoolCandidate, PoolEvalOptions } from '../d1-pools/config.ts';
 import type { PoolItem } from '../gpu-backend/lab.ts';
 import { deriveSeed } from '../optimizer/rng.ts';
@@ -68,6 +71,7 @@ interface Body {
   causal: { variant: string; net: number; dd: number; lots: number; error: string | null; analytic?: string }[] | null;
   requested: Record<string, number>;
   pending: { step: string; items: PoolItem[] } | null;
+  episodes: Record<string, { first: string; last: string; net: number } | null>; // per confirmed centre (ER-18)
 }
 
 const envPass = (p: Point) =>
@@ -76,6 +80,7 @@ const eq = (a: number, b: number) => a === b || Math.abs(a - b) < 1e-9;
 
 export class Confirmation {
   private body!: Body;
+  private dates: readonly string[] = [];
   private readonly journal: Journal<{ step: string; n: number }>;
 
   constructor(
@@ -97,7 +102,11 @@ export class Confirmation {
   }
 
   private async call(step: string, items: PoolItem[]): Promise<Rec[]> {
-    if (!this.body.pending || this.body.pending.step !== step) {
+    // a pending call is always the next one the control flow reaches; any other step means the checkpoint and the
+    // flow disagree (integrity: never overwrite a pending call, which would re-submit a different set of items)
+    if (this.body.pending && this.body.pending.step !== step)
+      throw new Error(`${this.spec.job}: integrity: the checkpoint's pending call ${this.body.pending.step} is not the flow's ${step}`);
+    if (!this.body.pending) {
       this.body.pending = { step, items };
       this.save();
     }
@@ -133,7 +142,10 @@ export class Confirmation {
       ...draws.map((d) => ({ pool: d.cand, options: {}, risk: true }))
     ];
     const recs = await this.call(`${kind}:${c.id}`, items);
-    const detail = recs[0]! as Rec & { risk?: unknown };
+    const detail = recs[0]! as Rec & { risk?: { rows?: { entry: string; exit: string | null; net: number }[] } };
+
+    // ER-18: the centre's top pool-level episode from its own detail rows (used by the causal reruns if it is primary)
+    this.body.episodes[c.id] = Confirmation.topEpisode(detail.risk?.rows ?? [], this.dates);
     const centre = pointOf(g, recs[1]!);
     const dPoint = pointOf(g, detail);
     const stresses = STRESSES.map((s, i) => {
@@ -179,6 +191,18 @@ export class Confirmation {
 
   private async previousFold() {
     const P = this.spec.previous!;
+
+    if (!this.body.done.includes('previous:slices')) {
+      this.body.previous = { rows: await this.sliceRows(P), nbhd: null };
+      this.finish('previous:slices'); // the rows are durable before the neighbourhood call
+    }
+    if (P.nbhdCentre && !this.body.done.includes('previous:nbhd')) {
+      this.body.previous = { rows: this.body.previous!.rows, nbhd: await this.nextSliceNbhd(P) };
+      this.finish('previous:nbhd');
+    }
+  }
+
+  private async sliceRows(P: PreviousFold) {
     const items: PoolItem[] = [];
     const tags: { role: string; mode: 'legacy' | 'flat' }[] = [];
 
@@ -195,7 +219,8 @@ export class Confirmation {
         }
 
     const recs = items.length ? await this.call('slices', items) : [];
-    const rows = recs.map((r, i) => ({
+
+    return recs.map((r, i) => ({
       ...tags[i],
       id: r.id,
       error: r.error ?? null,
@@ -203,29 +228,27 @@ export class Confirmation {
       net: r.net,
       dd: r.dd,
       envelope: r.envelope ?? null
-    }));
-    let nbhd: (Nb & { drawn: number; unique: number }) | null = null;
+    })) as unknown[];
+  }
 
-    if (P.nbhdCentre) {
-      const space = this.spec.spaces[P.nbhdCentre.arm];
-      const g = space.of(P.nbhdCentre.genes);
-      const N = this.spec.schedule.nbhd;
-      const fams = Array.from({ length: N.families }, (_v, k) => familyOf(space, g, unitsOf(this.sub('nbhd', k + 1), N.n)));
-      const draws = pooled(fams);
-      const recs2 = await this.call(
-        'nbhd',
-        draws.map((d) => ({ pool: d.cand, options: { boundaries: [P.boundary] }, risk: true }))
-      );
-      // the §5.9 exposure: the SLICE net of every neighbour (the period after the boundary), failed at −C0
-      const slice = recs2.map((r, i) => {
-        const p = pointOf(draws[i]!, r);
+  private async nextSliceNbhd(P: PreviousFold): Promise<Nb & { drawn: number; unique: number }> {
+    const space = this.spec.spaces[P.nbhdCentre!.arm];
+    const g = space.of(P.nbhdCentre!.genes);
+    const N = this.spec.schedule.nbhd;
+    const fams = Array.from({ length: N.families }, (_v, k) => familyOf(space, g, unitsOf(this.sub('nbhd', k + 1), N.n)));
+    const draws = pooled(fams);
+    const recs2 = await this.call(
+      'nbhd',
+      draws.map((d) => ({ pool: d.cand, options: { boundaries: [P.boundary] }, risk: true }))
+    );
+    // the §5.9 exposure: the SLICE net of every neighbour (the period after the boundary), failed at −C0
+    const slice = recs2.map((r, i) => {
+      const p = pointOf(draws[i]!, r);
 
-        return { ...p, net: r.error ? -C0 : (r.periods?.[0]?.after ?? -C0), dd: r.error ? C0 : (r.periods?.[0]?.dd ?? C0) };
-      });
+      return { ...p, net: r.error ? -C0 : (r.periods?.[0]?.after ?? -C0), dd: r.error ? C0 : (r.periods?.[0]?.dd ?? C0) };
+    });
 
-      nbhd = { ...nbOf(slice), drawn: fams.reduce((a, f) => a + f.drawn, 0), unique: draws.length };
-    }
-    this.body.previous = { rows, nbhd };
+    return { ...nbOf(slice), drawn: fams.reduce((a, f) => a + f.drawn, 0), unique: draws.length };
   }
 
   // the top pool-level episode (src/vg-d1-growth-joint/evaluate.ts episodesOf on the detail lot rows: lots sorted by
@@ -256,10 +279,11 @@ export class Confirmation {
 
   private async causal(dates: readonly string[]) {
     const p = this.spec.pooled.find((c) => c.id === this.body.primary)!;
-    const det = (await this.call(`causal-detail:${p.id}`, [{ pool: p.cand, options: {}, detail: true, risk: true }]))[0] as Rec & {
-      risk?: { rows?: { entry: string; exit: string | null; net: number }[] };
-    };
-    const top = Confirmation.topEpisode(det.risk?.rows ?? [], dates);
+
+    if (!(p.id in this.body.episodes))
+      throw new Error(`${this.spec.job}: integrity: the primary ${p.id} has no recorded detail episode (ER-18)`);
+    void dates;
+    const top = this.body.episodes[p.id] ?? null;
     // ER-12: a disabled book's own emergency policy and hold cap are removed with it (they cannot act on a book that
     // never runs; the evaluator refuses a policy without its book) — the other books' policies are unchanged
     const without = (b: string): PoolCandidate => {
@@ -320,6 +344,7 @@ export class Confirmation {
     const env = readState<Body>(this.stateFile, this.spec.job, this.spec.identity);
 
     this.journal.open(env ? env.journal : null);
+    this.dates = dates;
     this.body = env?.body ?? {
       done: [],
       pooled: {},
@@ -328,7 +353,8 @@ export class Confirmation {
       primary: null,
       causal: null,
       requested: {},
-      pending: null
+      pending: null,
+      episodes: {}
     };
     for (const c of this.spec.pooled)
       if (!this.body.done.includes(`pooled:${c.id}`)) {
