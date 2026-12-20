@@ -109,10 +109,11 @@ export const GATE_CHARGE = 29; // 28 parity subjects + 1 smoke (official.ts; SD0
 // per confirmed centre: detail centre, centre, the eight stresses, families × n confirmation draws
 export const perConfirmedOf = (s: Schedule) => 1 + 1 + 8 + s.confirmation.families * s.confirmation.n;
 // a job's planned bound under a schedule (the runner's reservation without the §5 supplement; PROTOCOL §7.2 lines)
-export const plannedBoundOf = (s: Schedule, kind: 'search' | 'confirmation', size: number, carry: boolean) =>
+// gate: the job's session gate charge (GATE_CHARGE on the GPU; 0 for a CPU-reference job, which opens no GPU session)
+export const plannedBoundOf = (s: Schedule, kind: 'search' | 'confirmation', size: number, carry: boolean, gate = GATE_CHARGE) =>
   kind === 'search'
-    ? coreRequested(s) + selectionRequested(s) + GATE_CHARGE
-    : s.pooledK * perConfirmedOf(s) + (carry ? 8 + s.nbhd.families * s.nbhd.n : 0) + size + 1 + GATE_CHARGE;
+    ? coreRequested(s) + selectionRequested(s) + gate
+    : s.pooledK * perConfirmedOf(s) + (carry ? 8 + s.nbhd.families * s.nbhd.n : 0) + size + 1 + gate;
 export const PER_CONFIRMED = 1 + 1 + 8 + SCHEDULE.confirmation.families * SCHEDULE.confirmation.n; // 394
 if (coreRequested(SCHEDULE) !== 50_000) throw new Error('the frozen schedule must request 50,000 core evaluations');
 if (selectionRequested(SCHEDULE) !== 2_560) throw new Error('the frozen selection line must request 2,560 evaluations');

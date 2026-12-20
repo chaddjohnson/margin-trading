@@ -23,6 +23,7 @@
 // 75 guard dispatch stop; 76 guard hold (latched); 77 guard critical (latched).
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawn as spawnChild } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import type { OfficialGpuSession } from '../gpu-backend/official.ts';
 import { requireEngineRuntime } from '../gpu-backend/runtime.ts';
@@ -42,6 +43,7 @@ import {
 } from './context.ts';
 import { Space, armDomain } from './domain.ts';
 import { type Evaluator, openInProcessEvaluator } from './evaluator.ts';
+import type { Rec } from './fitness.ts';
 import { openOfficialEvaluator } from './officialEvaluator.ts';
 import { AuthorityError, requireDispatchAuthority } from './authority.ts';
 import { Search } from './search.ts';
@@ -84,6 +86,33 @@ class Exit extends Error {
   }
 }
 
+// the job's OWN evaluator server child was lost (a GPU server death, or the EA-3 fault that kills it): exit 78, a
+// checkpointed stop the runner charges conservatively and never retries automatically (no CPU fallback)
+export const EVALUATOR_LOST_EXIT = 78;
+class EvaluatorLost extends Error {
+  readonly exitCode = EVALUATOR_LOST_EXIT;
+}
+// the server child of an opened evaluator: official = the GpuPool's server (workerStats()[0].pid); fixture = the EA-3
+// stand-in child (main.ts spawns it only for a `lose` fault); null otherwise
+const serverPidOf = (ev: Evaluator, standIn: number | null): number | null => {
+  if (standIn !== null) return standIn;
+  const pool = (ev as unknown as { lab?: { pool?: { workerStats?: () => { pid: number }[] } } }).lab?.pool;
+  const pid = ev.kind === 'official' ? pool?.workerStats?.()[0]?.pid : undefined;
+
+  return typeof pid === 'number' && pid > 0 ? pid : null;
+};
+// the parent pid of a live process (/proc/<pid>/stat field 4, after the parenthesized command), or null
+const ppidOf = (pid: number): number | null => {
+  try {
+    const st = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    const rest = st.slice(st.lastIndexOf(')') + 2).split(' ');
+
+    return rest[0] === 'Z' ? null : Number(rest[1]);
+  } catch {
+    return null;
+  }
+};
+
 const sha = (s: string | Buffer) => createHash('sha256').update(s).digest('hex');
 const sortKeys = (x: unknown): unknown =>
   Array.isArray(x)
@@ -115,7 +144,10 @@ interface JobSpecFile {
   label: string;
 }
 
-export const LABEL_RE = /^(a05a-(?:ea-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)(?:-cpuref)?)-a(\d+)-t(\d+)$/;
+export const LABEL_RE = /^(a05a-(?:ea(?:3[rskl])?-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)(?:-cpuref)?)-a(\d+)-t(\d+)$/;
+// a CPU-reference job (variant cpuref, label suffix -cpuref): no GPU session, so no gate and no GPU-job seconds
+export const isCpuRef = (j: Record<string, any>) => j.variant === 'cpuref';
+export const gateOf = (j: Record<string, any>) => (isCpuRef(j) ? 0 : GATE_CHARGE);
 const scopeOf = () => (process.env.MSD1_A05A_SCOPE ?? 'campaign') as 'acceptance' | 'pilot' | 'campaign';
 
 // the job's schedule, bound by the runner's approval and carried by the spec (review 2: MINI vs full was decided by an
@@ -127,8 +159,12 @@ export const scheduleOf = (j: Record<string, any>, backend: string): { schedule:
   if (name !== 'full' && name !== 'mini') throw new Exit(5, `refused spec: schedule ${String(name)} (full|mini, from the approval)`);
   if (name === 'mini' && backend !== 'fixture' && scopeOf() !== 'acceptance')
     throw new Exit(6, 'the MINI schedule runs on a real backend only under the engineering acceptance scope');
+  if (j.variant !== undefined && j.variant !== 'cpuref') throw new Exit(5, `refused spec: variant ${String(j.variant)}`);
+  if (isCpuRef(j) !== /-cpuref$/.test(String(j.job))) throw new Exit(5, `refused spec: variant / job id ${String(j.job)} disagree`);
+  if (backend === 'official' && isCpuRef(j)) throw new Exit(6, 'a CPU-reference job never runs on the official GPU backend');
+  if (backend === 'cpu-reference' && !isCpuRef(j)) throw new Exit(6, 'the cpu-reference backend runs only CPU-reference jobs (variant cpuref)');
   const s = SCHEDULES[name];
-  const want = plannedBoundOf(s.schedule, j.kind, j.size, j.carriesForwardSliceOf != null);
+  const want = plannedBoundOf(s.schedule, j.kind, j.size, j.carriesForwardSliceOf != null, gateOf(j));
 
   if (j.plannedBound !== want) throw new Exit(5, `refused spec: plannedBound ${String(j.plannedBound)} ≠ the ${name} bound ${want}`);
   return s;
@@ -308,18 +344,52 @@ const runJob = async (argv: string[]) => {
   };
   // fault injection for the integrated crash/guard tests (fixture) and the engineering acceptance's G7 faults (official,
   // ONLY under an authorized scope "acceptance" — never in a pilot or campaign), one-shot per job:
-  // MSD1_A05A_TS_FAULT=<job>:<kill|stop|interfere>@<requested> — after the evaluation call that reaches <requested>:
-  // SIGKILL this process (before the call's results are journaled), or create the stop / interference request file
-  const fault = ((): ((n: number) => void) | null => {
-    const m = /^([^:]+):(kill|stop|interfere)@(\d+)$/.exec(process.env.MSD1_A05A_TS_FAULT ?? '');
+  // MSD1_A05A_TS_FAULT=<job>:<kill|stop|interfere|lose>@<n>[fresh] — after the evaluation call at which the counter
+  // reaches <n> (requested items of this attempt; with the suffix `fresh`, FRESH evaluations — the EA-3 counter, review
+  // 2): SIGKILL this process (before the call's results are journaled), create the stop / interference request file,
+  // or `lose`: SIGKILL the job's OWN evaluator server child (its parent must be this process — never another process),
+  // after which the job ends as evaluator-lost (exit 78). The marker records the counter, the value and the target.
+  let standIn: number | null = null;
+  const fault = ((): ((n: number, fresh: number) => void) | null => {
+    const m = /^([^:]+):(kill|stop|interfere|lose)@(\d+)(fresh)?$/.exec(process.env.MSD1_A05A_TS_FAULT ?? '');
 
     if (!m || m[1] !== j.job) return null;
     if (backend !== 'fixture' && scopeOf() !== 'acceptance') return null;
+    if (m[2] === 'lose' && backend === 'cpu-reference') throw new Exit(2, 'a lose fault needs an evaluator server child');
     const marker = path.join(stateDir, `fault-fired-${m[2]}`);
 
-    return (n: number) => {
-      if (n < Number(m[3]) || fs.existsSync(marker)) return;
-      fs.writeFileSync(marker, `${n}\n`);
+    if (m[2] === 'lose' && backend === 'fixture' && !fs.existsSync(marker)) {
+      // the fixture has no server: an owned stand-in child takes its place (killed by the fault, nothing else)
+      const c = spawnChild(process.execPath, ['-e', 'setInterval(() => {}, 1e6)'], { stdio: 'ignore' });
+
+      standIn = c.pid ?? null;
+      c.unref();
+      process.on('exit', () => {
+        try {
+          if (standIn !== null && ppidOf(standIn) === process.pid) process.kill(standIn, 'SIGKILL');
+        } catch {
+          /* already gone */
+        }
+      });
+    }
+    return (n: number, fresh: number) => {
+      const v = m[4] ? fresh : n;
+
+      if (v < Number(m[3]) || fs.existsSync(marker)) return;
+      const rec: Record<string, unknown> = { mode: m[2], counter: m[4] ? 'fresh' : 'requested', at: v, requested: n, fresh };
+
+      if (m[2] === 'lose') {
+        const pid = serverPidOf(inner!, standIn);
+        const parent = pid === null ? null : ppidOf(pid);
+
+        if (pid === null || parent !== process.pid)
+          throw new Exit(6, `lose fault refused: target ${String(pid)} is not this job's own server child (parent ${String(parent)})`);
+        rec.target = { pid, parent };
+        fs.writeFileSync(marker, JSON.stringify(rec) + '\n');
+        process.kill(pid, 'SIGKILL');
+        throw new EvaluatorLost(`evaluator server child ${pid} lost (EA-3 fault at ${rec.counter} ${v})`);
+      }
+      fs.writeFileSync(marker, JSON.stringify(rec) + '\n');
       if (m[2] === 'kill') process.kill(process.pid, 'SIGKILL');
       const f = m[2] === 'stop' ? process.env.MT_STOP_FILE : process.env.MSD1_A05A_INTERFERENCE_FILE;
 
@@ -352,9 +422,19 @@ const runJob = async (argv: string[]) => {
     },
     eval: async (items, tag) => {
       gate('batch', items.length);
-      const recs = await opened.eval(items, tag);
+      let recs: Rec[];
 
-      if (fault) fault(opened.requested);
+      try {
+        recs = await opened.eval(items, tag);
+      } catch (e) {
+        // a failed call whose server child is gone is an evaluator loss (exit 78), not a generic error
+        const pid = serverPidOf(opened, standIn);
+
+        if (pid !== null && ppidOf(pid) === null && !(e instanceof EvaluatorLost))
+          throw new EvaluatorLost(`evaluator server child ${pid} lost: ${(e as Error).message}`);
+        throw e;
+      }
+      if (fault) fault(opened.requested, opened.stats().fresh);
       return recs;
     },
     stats: () => opened.stats(),
@@ -393,7 +473,8 @@ const runJob = async (argv: string[]) => {
   // smoke; review 2: the gate was never charged). A fixture or CPU-reference job runs no GPU gate: the 29 are charged as
   // the reservation's line item and marked simulated, so the ledger's accounting is identical for every backend.
   const submitted = opened.requested;
-  const usage = { requestedEvaluations: submitted + GATE_CHARGE, gpuJobSeconds: seconds };
+  const gateCharge = gateOf(j);
+  const usage = { requestedEvaluations: submitted + gateCharge, gpuJobSeconds: isCpuRef(j) ? 0 : seconds };
 
   fs.writeFileSync(out, canon(result));
   fs.writeFileSync(
@@ -404,11 +485,19 @@ const runJob = async (argv: string[]) => {
       backend,
       schedule: version,
       submitted,
-      gate: GATE_CHARGE,
-      gateSimulated: backend !== 'official',
+      gate: gateCharge,
+      gateSimulated: backend !== 'official' && gateCharge > 0,
       requestedEvaluations: usage.requestedEvaluations,
-      gpuJobSeconds: seconds,
-      gpuJobSecondsBasis: backend === 'official' ? 'job wall seconds from before the door opened (conservative)' : 'wall seconds standing in for GPU-job seconds (no GPU)'
+      gpuJobSeconds: usage.gpuJobSeconds,
+      cpuWallSeconds: isCpuRef(j) ? seconds : 0,
+      // this attempt's evaluator counters (passive): fresh evaluations and cache hits of its submitted items
+      fresh: opened.stats().fresh,
+      hits: opened.stats().hits,
+      gpuJobSecondsBasis: isCpuRef(j)
+        ? 'none: a CPU-reference job (its wall seconds are cpuWallSeconds, tracked separately)'
+        : backend === 'official'
+          ? 'job wall seconds from before the door opened (conservative)'
+          : 'wall seconds standing in for GPU-job seconds (no GPU)'
     })
   );
   fs.writeFileSync(usageF, canon(usage));
@@ -427,7 +516,7 @@ const searchJob = async (
   const j = spec.job;
   const seeds =
     j.arm === 'seeded'
-      ? buildSeedManifest({ repoRoot, cutoff: j.cutoff, composition: j.composition, books: j.books, job: j.job, space })
+      ? buildSeedManifest({ repoRoot, cutoff: j.cutoff, composition: j.composition, books: j.books, job: (j.matrixJob as string | undefined) ?? j.job, space })
       : null;
   const manifestSha = seeds ? sha(canon(seeds.manifest)) : null;
   const s = new Search(

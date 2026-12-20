@@ -76,13 +76,14 @@ COMPLETE_KEYS = ('schema', 'job', 'cutoff', 'kind', 'composition', 'stage', 'att
                  'reserved', 'usage', 'resultSha256', 'inputsSha256', 'position', 'planSha256')
 EXIT = {'ok': 0, 'usage': 2, 'stop': 3, 'accounting': 4, 'integrity': 5, 'safety': 6}
 GUARD_EXIT = {75: 'guard-stop', 76: 'guard-hold', 77: 'guard-critical'}  # the TS job's E3 guard (guard.ts)
+EVALUATOR_LOST_EXIT = 78  # main.ts: the job's own evaluator server child was lost (a checkpointed stop, no retry)
 OFFICIAL_HEAP_MIB = 12288  # package.json msd1-a05a (the same flags)
 CRASH_ENV = 'MSD1_A05A_CRASH'  # fixture fault injection: <boundary>:<job>[:<attempt>] (synthetic/ts-fixture only)
 # a try label: <job>-a<attempt>-t<try>; a job is a matrix job, or its engineering-acceptance copy (namespace `ea`: the
 # a05a-ea- prefix, optionally the -cpuref CPU-reference variant). The label is an ATTEMPT identity, never a scientific one
 # (the job's state, results and official job identity are keyed by the job id and its inputs, never by the label).
-LABEL_RE = re.compile(r'^(a05a-(?:ea-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)(?:-cpuref)?)'
-                      r'-a(\d+)-t(\d+)$')
+LABEL_RE = re.compile(r'^(a05a-(?:ea(?:3[rskl])?-)?C(?:19|21|23|24)-SD05-\d\d-(?:seeded|unseeded|plain|confirm)'
+                      r'(?:-cpuref)?)-a(\d+)-t(\d+)$')
 # the two schedules, mirrored from context.ts (SCHEDULE, MINI; tests/test_schedule_mirror.py compares them with the
 # TypeScript constants). A plan is bound to exactly one of them by its approval; the job spec carries it to main.ts.
 SCHEDULES = {
@@ -91,7 +92,9 @@ SCHEDULES = {
     'mini': {'version': 'msd1-a05a-mini/1', 'core': 352, 'selection': 64, 'perConfirmed': 34, 'pooledK': 4,
              'shortlist': 4, 'sliceRows': 8, 'nbhd': 16},
 }
-NAMESPACES = {None: '', 'ea': 'ea-'}
+# the engineering acceptance (EA, MINI only): `ea` (EA-1/2/4/5 subjects) and one namespace per EA-3 run (repeat, stop,
+# kill, lose), so every run has its own job ids, state, labels and official job identity in one shared ledger
+NAMESPACES = {None: '', 'ea': 'ea-', 'ea3r': 'ea3r-', 'ea3s': 'ea3s-', 'ea3k': 'ea3k-', 'ea3l': 'ea3l-'}
 VARIANTS = {None: '', 'cpuref': '-cpuref'}
 # independent pins of the matrix's content (PROTOCOL.md §2, §3; preparation DECISIONS SD05-G1)
 SD05_FREEZE_FILE = os.path.join(REPO, 'research/multi-security-d1-pool/security-discovery05/results/SD05_FREEZE.json')
@@ -398,11 +401,22 @@ def schedule_of(ap):
     return s
 
 
+def is_cpu(job):
+    """A CPU-reference job (variant cpuref): no GPU gate, no GPU-job seconds; its wall time is tracked separately."""
+    return job.get('variant') == 'cpuref'
+
+
+def gate_of(job):
+    return 0 if is_cpu(job) else GATE
+
+
 def scheduled(j, schedule, namespace=None, variant=None):
     """One plan job: the matrix job bound to a schedule (MINI: the same line items at the miniature sizes, so the
     reservation is the MINI bound, never the full one) and, for the engineering acceptance, renamed into its namespace."""
     x = copy.deepcopy(j)
     x['schedule'] = schedule
+    if variant:
+        x['variant'] = variant
     if schedule != 'full':
         S = SCHEDULES[schedule]
         if x['kind'] == 'search':
@@ -414,6 +428,9 @@ def scheduled(j, schedule, namespace=None, variant=None):
                               'previousFoldNextSliceNbhd': S['nbhd'] if carry else 0,
                               'concentrationReruns': x['size'] + 1, 'gate': GATE}
         x['plannedBound'] = sum(x['requested'].values())
+    if variant == 'cpuref':
+        x['requested'] = dict(x['requested'], gate=0)  # no GPU session, no gate checks
+        x['plannedBound'] = sum(x['requested'].values())
     if namespace or variant:
         ren = lambda s: s.replace('a05a-', 'a05a-' + NAMESPACES[namespace], 1) + VARIANTS[variant]  # noqa: E731
         x['job'] = ren(x['job'])
@@ -423,8 +440,10 @@ def scheduled(j, schedule, namespace=None, variant=None):
     return x
 
 
-def plan_of(matrix_path, scope, schedule=None, namespace=None, variant=None):
-    """schedule None = the fixture default (fixture tooling and tests only; `run` passes the approval's)."""
+def plan_of(matrix_path, scope, schedule=None, namespace=None, variant=None, subset=None, items=None):
+    """schedule None = the fixture default (fixture tooling and tests only; `run` passes the approval's). subset: an
+    explicit subset of matrix job ids (the engineering acceptance's subjects; a confirmation needs its three arms);
+    items: {matrix job id: acceptance item} (byItem caps and the accounting report)."""
     schedule = fixture_default_schedule() if schedule is None else schedule
     if schedule not in SCHEDULES or namespace not in NAMESPACES or variant not in VARIANTS:
         raise Refusal(EXIT['usage'], f'plan: schedule {schedule!r} / namespace {namespace!r} / variant {variant!r}')
@@ -442,24 +461,41 @@ def plan_of(matrix_path, scope, schedule=None, namespace=None, variant=None):
         i = CUTOFFS.index(c)
         if i and CUTOFFS[i - 1] not in sc:
             raise Refusal(EXIT['usage'], f'scope {c} without {CUTOFFS[i - 1]}: the cutoffs run in causal order')
+    if subset is not None:
+        want = set(subset)
+        if not want <= {j['job'] for j in keep}:
+            raise Refusal(EXIT['usage'], f'plan jobs outside the scope: {sorted(want - {j["job"] for j in keep})}')
+        keep = [j for j in keep if j['job'] in want]
+        for j in keep:
+            if j['kind'] == 'confirmation' and not set(j['dependsOn']) <= want:
+                raise Refusal(EXIT['usage'], f'{j["job"]} needs its three arms in the plan')
     keep = [scheduled(j, schedule, namespace, variant) for j in keep]
+    for j in keep:
+        if items and j.get('matrixJob', j['job']) in items:
+            j['item'] = items[j.get('matrixJob', j['job'])]
     key = {'matrixSha256': msha, 'scope': sc}
     if schedule != 'full':
         key['schedule'] = schedule
     if namespace or variant:
         key.update(namespace=namespace, variant=variant)
+    if subset is not None:
+        key['jobs'] = sorted(subset)
+    if items:
+        key['items'] = dict(sorted(items.items()))
     plan_sha = sha(canon(key))
     return {'jobs': keep, 'matrixSha256': msha, 'scope': sc, 'planSha256': plan_sha, 'schedule': schedule,
-            'namespace': namespace, 'variant': variant, 'matrixPath': os.path.abspath(matrix_path),
+            'namespace': namespace, 'variant': variant, 'subset': None if subset is None else sorted(subset),
+            'items': items or None, 'matrixPath': os.path.abspath(matrix_path),
             'position': {j['job']: k for k, j in enumerate(keep)}}
 
 
 def plan_for_approval(plan, ap):
     """The plan an approval binds (verification re-derives it, so a caller's plan of another schedule never passes)."""
-    s, ns, v = schedule_of(ap), ap.get('namespace'), ap.get('variant')
-    if (plan.get('schedule'), plan.get('namespace'), plan.get('variant')) == (s, ns, v):
+    s, ns, v, js, it = schedule_of(ap), ap.get('namespace'), ap.get('variant'), ap.get('jobs'), ap.get('items')
+    if (plan.get('schedule'), plan.get('namespace'), plan.get('variant'), plan.get('subset'), plan.get('items')) == \
+            (s, ns, v, None if js is None else sorted(js), it or None):
         return plan
-    return plan_of(plan.get('matrixPath') or MATRIX_FILE, plan['scope'], s, ns, v)
+    return plan_of(plan.get('matrixPath') or MATRIX_FILE, plan['scope'], s, ns, v, js, it)
 
 
 def reservation_of(job, approval):
@@ -469,7 +505,14 @@ def reservation_of(job, approval):
     S = SCHEDULES[job.get('schedule', 'full')]
     sup = 3 * S['perConfirmed'] if job['kind'] == 'confirmation' and approval.get('supplement', True) else 0
     return {'requestedEvaluations': job['plannedBound'] + sup,
-            'gpuJobSeconds': int(approval['perJobGpuSeconds'][job['kind']])}
+            'gpuJobSeconds': 0 if is_cpu(job) else int(approval['perJobGpuSeconds'][job['kind']])}
+
+
+def wall_limit_of(job, approval):
+    """The live deadline's base: the per-job wall limit of a CPU job (perJobWallSeconds), else its GPU-second limit."""
+    if is_cpu(job):
+        return int(approval['perJobWallSeconds'][job['kind']])
+    return int(approval['perJobGpuSeconds'][job['kind']])
 
 
 # ---------------------------------------------------------------------------------------------------- approval
@@ -507,6 +550,8 @@ def check_approval(path, backend, plan, results):
         v = pj.get(k)
         if not isinstance(v, int) or isinstance(v, bool) or v <= 0:
             p.append(f'perJobGpuSeconds.{k} must be a positive integer')
+    if backend == 'cpu-reference' and ap.get('variant') != 'cpuref':
+        p.append('the cpu-reference backend runs only a CPU-reference plan (variant cpuref)')
     if ap.get('scope') != plan['scope']:
         p.append(f'the plan scope {plan["scope"]} is not the approved scope {ap.get("scope")}')
     try:
@@ -514,18 +559,30 @@ def check_approval(path, backend, plan, results):
             p.append(f'the plan schedule {plan.get("schedule")} is not the approved {schedule_of(ap)}')
     except Refusal as x:
         p.append(str(x))
-    if (ap.get('namespace'), ap.get('variant')) != (plan.get('namespace'), plan.get('variant')):
-        p.append('the plan namespace/variant is not the approved one')
+    if (ap.get('namespace'), ap.get('variant')) != (plan.get('namespace'), plan.get('variant')) or \
+            (None if ap.get('jobs') is None else sorted(ap['jobs'])) != plan.get('subset') or \
+            (ap.get('items') or None) != plan.get('items'):
+        p.append('the plan namespace/variant/jobs/items are not the approved ones')
+    if ap.get('variant') == 'cpuref':
+        pw = ap.get('perJobWallSeconds') or {}
+        if any(not isinstance(pw.get(k), int) or isinstance(pw.get(k), bool) or pw.get(k) <= 0
+               for k in ('search', 'confirmation')):
+            p.append('a CPU-reference plan needs perJobWallSeconds.search/confirmation (positive integers)')
+        if backend == 'official':
+            p.append('a CPU-reference plan never runs on the official GPU backend')
     if ap.get('schedule') == 'mini' and ap.get('fixture') is not True and ap.get('dispatchScope') != 'acceptance':
         p.append('the MINI schedule runs on a real backend only under the engineering acceptance (dispatchScope)')
     caps = ap.get('caps', {})
-    if not isinstance(caps, dict) or set(caps) - {'jobs', 'elapsedSeconds', 'byKind', 'byItem', 'maxTriesPerJob'}:
-        p.append('caps: only jobs, elapsedSeconds, byKind, byItem, maxTriesPerJob')
+    if not isinstance(caps, dict) or set(caps) - {'jobs', 'elapsedSeconds', 'byKind', 'byItem', 'byBackend',
+                                                  'maxTriesPerJob'}:
+        p.append('caps: only jobs, elapsedSeconds, byKind, byItem, byBackend, maxTriesPerJob')
+    elif set(caps.get('byBackend') or {}) - {'gpu', 'cpu'}:
+        p.append('caps.byBackend: only gpu and cpu')
     else:
         for k in ('jobs', 'elapsedSeconds', 'maxTriesPerJob'):
             if k in caps and (not isinstance(caps[k], int) or isinstance(caps[k], bool) or caps[k] <= 0):
                 p.append(f'caps.{k} must be a positive integer')
-        for g in ('byKind', 'byItem'):
+        for g in ('byKind', 'byItem', 'byBackend'):
             for name, lim_g in (caps.get(g) or {}).items():
                 if not isinstance(lim_g, dict) or not lim_g or any(
                         u not in UNITS or not isinstance(v, int) or isinstance(v, bool) or v <= 0
@@ -540,14 +597,14 @@ def check_approval(path, backend, plan, results):
         res = os.path.realpath(results)
         if backend == 'synthetic' and (res == REPO or res.startswith(REPO + os.sep)):
             p.append('the synthetic backend never writes inside the repository (disposable roots only)')
-    elif backend == 'official':
+    elif backend in ('official', 'cpu-reference'):
         if fixture:
-            p.append('a fixture approval never authorizes the official backend')
+            p.append(f'a fixture approval never authorizes the {backend} backend')
         d = ap.get('decision') or {}
         if not d.get('path') or not os.path.exists(d['path']) or sha_file(d['path']) != d.get('sha256'):
             p.append('the official backend needs the owner decision record {path, sha256} (missing or changed)')
         if os.environ.get('MSD1_A05A_DISPATCH') != 'enabled':
-            p.append('official dispatch is disabled by default (MSD1_A05A_DISPATCH)')
+            p.append(f'{backend} dispatch is disabled by default (MSD1_A05A_DISPATCH)')
     else:
         p.append(f'unknown backend {backend!r}')
     if not p:
@@ -1055,14 +1112,18 @@ def conservative(reserved, reported):
             and rep[u] >= 0 else reserved[u] for u in UNITS}
 
 
-def usage_verdict(usage, amounts):
+def usage_verdict(usage, amounts, cpu=False):
     """None (a usable report) or (outcome, exit, why). Order: missing → malformed → implausible → above the
-    reservation (a VALID report above it is charged as reported, an incident, and the run stops)."""
+    reservation (a VALID report above it is charged as reported, an incident, and the run stops). A CPU-reference job
+    (cpu) submits ≥ 1 item, runs no gate and reports 0 GPU-job seconds."""
     if usage is None:
         return 'failed;usage-missing;uncertain', EXIT['accounting'], 'no usage report'
     if not int_amounts(usage):
         return 'failed;usage-invalid;uncertain', EXIT['accounting'], f'malformed or one-unit usage {usage!r}'
-    if usage['requestedEvaluations'] < GATE + 1 or usage['gpuJobSeconds'] < 1:
+    if cpu and (usage['requestedEvaluations'] < 1 or usage['gpuJobSeconds'] != 0):
+        return 'failed;usage-implausible;uncertain', EXIT['accounting'], \
+            f'implausible CPU-reference usage {usage} (≥ 1 item, no gate, 0 GPU-job seconds)'
+    if not cpu and (usage['requestedEvaluations'] < GATE + 1 or usage['gpuJobSeconds'] < 1):
         return 'failed;usage-implausible;uncertain', EXIT['accounting'], \
             f'implausible usage {usage} (every job submits ≥ 1 item and the {GATE} gate checks, and takes ≥ 1 s)'
     over = [u for u in UNITS if usage[u] > amounts[u]]
@@ -1105,9 +1166,10 @@ def result_problems(path, job, usage, backend, detail_path=None, first_try=True)
                 d = json.load(f)
         except (OSError, TypeError, ValueError):
             d = None
-        if not isinstance(d, dict) or d.get('job') != job['job'] or d.get('gate') != GATE or \
-                not isinstance(d.get('submitted'), int) or d['submitted'] + GATE != usage['requestedEvaluations']:
-            P.append(f'usage-detail.json missing or inconsistent with usage {usage} (submitted + {GATE} gate checks)')
+        g = gate_of(job)
+        if not isinstance(d, dict) or d.get('job') != job['job'] or d.get('gate') != g or \
+                not isinstance(d.get('submitted'), int) or d['submitted'] + g != usage['requestedEvaluations']:
+            P.append(f'usage-detail.json missing or inconsistent with usage {usage} (submitted + {g} gate checks)')
         elif sub is None or d['submitted'] > sub or (first_try and d['submitted'] != sub):
             P.append(f'this try submitted {d["submitted"]}, the result records {sub} for the job'
                      + (' (a first try: they must be equal)' if first_try else ''))
@@ -1183,10 +1245,11 @@ def cap_refusal(plan, ap, entries, ledger_entries, job, t):
         return f'job-count cap: {n} reservations made + {len(remaining)} remaining > {caps["jobs"]}'
     if 'elapsedSeconds' in caps:
         el = sum(float(e.get('wallSeconds') or 0) for e in entries if e.get('kind') == 'settle')
-        nd = sum(deadline_of(reservation_of(j, ap)['gpuJobSeconds']) for j in remaining)
+        nd = sum(deadline_of(wall_limit_of(j, ap)) for j in remaining)
         if el + nd > caps['elapsedSeconds']:
             return f'elapsed cap: {el:.0f} s used + {nd} s of remaining deadlines > {caps["elapsedSeconds"]} s'
-    for g, key in (('byKind', lambda j: j['kind']), ('byItem', lambda j: j.get('item'))):
+    for g, key in (('byKind', lambda j: j['kind']), ('byItem', lambda j: j.get('item')),
+                   ('byBackend', lambda j: 'cpu' if is_cpu(j) else 'gpu')):
         for name, lim_g in (caps.get(g) or {}).items():
             members = [j['job'] for j in plan['jobs'] if key(j) == name]
             used_g, _ = spent_of(plan, ledger_entries, members)
@@ -1240,7 +1303,8 @@ def synthetic_job(job, prev_selection):
                        'centreMarkedDd': round(10000 + 30000 * _u(seed, i, 'md'), 2),
                        'centrePrincipalLoss': round(6000 + 20000 * _u(seed, i, 'pl'), 2),
                        'activeInputs': 3 * job['size'] + int(10 * _u(seed, i, 'ai'))})
-        usage = {'requestedEvaluations': job['plannedBound'], 'gpuJobSeconds': 1 + int(20 * _u(seed, 'gpu'))}
+        usage = {'requestedEvaluations': job['plannedBound'],
+                 'gpuJobSeconds': 0 if is_cpu(job) else 1 + int(20 * _u(seed, 'gpu'))}
         return {'job': job['job'], 'kind': 'search', 'centres': cs}, usage
     seeds = job['confirmationSeeds']
     ev = {}
@@ -1271,7 +1335,7 @@ def synthetic_job(job, prev_selection):
                     'flat': {'net': round(20000 * (_u(seeds[2], pid, 'fn') - 0.3), 2),
                              'markedDd': round(5000 + 40000 * _u(seeds[2], pid, 'fd'), 2)}}
     usage = {'requestedEvaluations': S['perConfirmed'] * (len(job['confirmList']) + len(job['supplementList'])) + extra,
-             'gpuJobSeconds': 1 + int(10 * _u(seeds[0], 'gpu'))}
+             'gpuJobSeconds': 0 if is_cpu(job) else 1 + int(10 * _u(seeds[0], 'gpu'))}
     return {'job': job['job'], 'kind': 'confirmation', 'evidence': ev, 'previousFold': prev,
             'supplementary': [c['id'] for c in job['supplementList']]}, usage
 
@@ -1304,7 +1368,7 @@ def backend_command(backend, spec, out, usage_f, mode):
                 '--usage', usage_f, '--mode', mode]
     node = os.environ.get('A05A_NODE') or 'node'
     flags = [node, '--no-maglev', '--experimental-transform-types', '--disable-warning=ExperimentalWarning']
-    args = ['job', '--backend', 'fixture' if backend == 'ts-fixture' else 'official', '--spec', spec, '--out', out,
+    args = ['job', '--backend', {'ts-fixture': 'fixture'}.get(backend, backend), '--spec', spec, '--out', out,
             '--usage', usage_f]
     if backend == 'official':
         # exactly `npm run msd1-a05a` (package.json): the official purpose gate, the study's adoption preflight and the
@@ -1322,6 +1386,8 @@ def backend_env(backend):
     e = dict(os.environ)
     if backend == 'official':
         e['GPU_POLICY_PURPOSE'] = 'official-optimization'
+    elif backend == 'cpu-reference':
+        e['GPU_POLICY_PURPOSE'] = 'cpu-reference'
     return e
 
 
@@ -1413,8 +1479,8 @@ def ledger_for(backend, view=None):
     """view: a campaign id for a read-only view (verify/analyze outside a stage); never used by `run`."""
     d = os.environ.get('A05A_TEST_LEDGER')
     if d:
-        if backend == 'official':
-            raise Refusal(EXIT['integrity'], 'a test ledger never serves the official backend')
+        if backend in ('official', 'cpu-reference'):
+            raise Refusal(EXIT['integrity'], f'a test ledger never serves the {backend} backend')
         caps = os.environ.get('A05A_TEST_LEDGER_CAPS')
         return DirectLedger(d, json.loads(caps) if caps else None)
     if view:
@@ -1565,17 +1631,26 @@ def verified_prev_selection(rec, plan, c, entries):
 
 # ---------------------------------------------------------------------------------------------------------- run
 
+def plan_from_approval(matrix_path, scope, ap):
+    """THE plan of an approval, for run, verify and analyze alike (review 2 follow-up: verify built its plan without
+    the approval's job subset and items, so a subset plan's checkpoint read as another plan's). Fields an approval
+    cannot bind fall back so that check_approval reports every problem it has."""
+    s0 = ap.get('schedule') if ap.get('schedule') in SCHEDULES else (
+        fixture_default_schedule() if ap.get('fixture') is True else 'full')
+    js = ap.get('jobs') if isinstance(ap.get('jobs'), list) and all(isinstance(x, str) for x in ap['jobs']) else None
+    it = ap.get('items') if isinstance(ap.get('items'), dict) else None
+    return plan_of(matrix_path, scope, s0, ap.get('namespace') if ap.get('namespace') in NAMESPACES else None,
+                   ap.get('variant') if ap.get('variant') in VARIANTS else None, js, it)
+
+
 def run(a):
     ap0 = read_approval(a.approval)
     # the plan under the approval's schedule; an approval that cannot bind one (a non-fixture approval without it) is
     # refused by check_approval with every other problem it has
-    s0 = ap0.get('schedule') if ap0.get('schedule') in SCHEDULES else (
-        fixture_default_schedule() if ap0.get('fixture') is True else 'full')
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, s0, ap0.get('namespace') if ap0.get('namespace') in NAMESPACES
-                   else None, ap0.get('variant') if ap0.get('variant') in VARIANTS else None)
+    plan = plan_from_approval(a.matrix or MATRIX_FILE, a.scope, ap0)
     ap = check_approval(a.approval, a.backend, plan, a.results)
-    if a.backend == 'official' and os.environ.get(CRASH_ENV):
-        raise Refusal(EXIT['integrity'], 'fault injection is refused with the official backend')
+    if a.backend in ('official', 'cpu-reference') and os.environ.get(CRASH_ENV):
+        raise Refusal(EXIT['integrity'], f'fault injection is refused with the {a.backend} backend')
     rec = Records(a.results)
     os.makedirs(rec.root, exist_ok=True)
     ledger = ledger_for(a.backend)
@@ -1657,7 +1732,7 @@ def run(a):
                                   'planSha256': plan['planSha256'], 'label': lab}))
         inputs_sha = sha_file(spec)
         out, usage_f = os.path.join(td, 'result.json'), os.path.join(td, 'usage.json')
-        deadline = deadline_of(amounts['gpuJobSeconds'])
+        deadline = deadline_of(wall_limit_of(job, ap))
         t_child = time.monotonic()
         with open(os.path.join(td, 'child.output.txt'), 'w') as lf:
             rc, killed = run_child(backend_command(a.backend, spec, out, usage_f, inject.get(job['job'], 'normal')),
@@ -1700,9 +1775,14 @@ def run(a):
                 raise Refusal(EXIT['stop'] if rc == 75 else EXIT['safety'],
                               f'{job["job"]}: {GUARD_EXIT[rc]} (see {cause}); charged in full; no automatic '
                               'retry')
+            if rc == EVALUATOR_LOST_EXIT:
+                # lost device/server: a checkpointed stop with an explicit error, charged in full, never retried or
+                # replaced automatically (no CPU fallback); an authorized resume continues from the checkpoint
+                raise Refusal(EXIT['stop'], f'{job["job"]}: evaluator server lost (exit 78); charged in full; '
+                                            'checkpointed stop, no automatic retry')
             raise Refusal(EXIT['integrity'], f'{job["job"]}: backend failed (exit {rc}); charged in full')
         crash_point('after-result-write', job['job'], attempt)
-        uv = usage_verdict(usage, amounts)
+        uv = usage_verdict(usage, amounts, is_cpu(job))
         if uv:
             outcome, code, why = uv
             charged = conservative(amounts, usage)
@@ -1764,7 +1844,8 @@ def run(a):
 def verify(a):
     with open(a.approval, 'rb') as f:
         ap = json.loads(f.read())
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, schedule_of(ap), ap.get('namespace'), ap.get('variant'))
+    schedule_of(ap)  # an approval without a bindable schedule is refused (exit 5)
+    plan = plan_from_approval(a.matrix or MATRIX_FILE, a.scope, ap)
     rec = Records(a.results)
     rec.pointer(plan['planSha256'], write=False)
     entries = rec.journal.read()
@@ -1781,7 +1862,8 @@ def analyze(a):
     """Downstream analysis: refused unless the final verification passes; reads only sealed selections."""
     with open(a.approval, 'rb') as f:
         ap = json.loads(f.read())
-    plan = plan_of(a.matrix or MATRIX_FILE, a.scope, schedule_of(ap), ap.get('namespace'), ap.get('variant'))
+    schedule_of(ap)  # an approval without a bindable schedule is refused (exit 5)
+    plan = plan_from_approval(a.matrix or MATRIX_FILE, a.scope, ap)
     rec = Records(a.results)
     entries = rec.journal.read()
     P = verify_all(rec, plan, entries, ledger_for(a.backend, getattr(a, 'campaign_id', None)).entries(), 'final', None, ap)
@@ -1821,7 +1903,7 @@ def main():
         x.add_argument('--approval', required=True)
         x.add_argument('--matrix')
         x.add_argument('--scope')
-        x.add_argument('--backend', default='synthetic', choices=('synthetic', 'ts-fixture', 'official'))
+        x.add_argument('--backend', default='synthetic', choices=('synthetic', 'ts-fixture', 'cpu-reference', 'official'))
         if name == 'run':
             x.add_argument('--inject', action='append')
         if name == 'analyze':
