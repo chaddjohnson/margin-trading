@@ -1,0 +1,375 @@
+{
+ "schema": "msd1-a05a-review2-freeze/1",
+ "frozenAt": "2026-12-20T23:05:21Z",
+ "harness": {
+  "path": "tools/multi-security-d1-pool/a05a/eng2/review2_regressions.py",
+  "sha256": "8152320f8371a0aec41ae1f0d8d0c1a04e4358a3a70d1a61a6b8d729ec0fb6c8"
+ },
+ "old": {
+  "file": "old-a6ec9dd6.json",
+  "sha256": "d242d65293a12ca33ad72db53fa0c679366dca2a870f357ebe93fa5ab979476b",
+  "tree": "git archive of a6ec9dd6 (= reviewed source 7bb4d6d4 for every code path)"
+ },
+ "preRepair": {
+  "file": "pre-repair-worktree.json",
+  "sha256": "f1cbbf581c57a2ece20cd5a4b3bb583d011028fb7a8b08feb53bd6db023bd842",
+  "gitHead": "3140fdcecf20837ca2d4e10c54ed528e19e5d946"
+ },
+ "counts": {
+  "scenarios": 43,
+  "controls": 11,
+  "defectAssertions": 32,
+  "oldPass": 11,
+  "oldFail": 32
+ },
+ "controlsFailingOnOld": [],
+ "defectAssertionsNotDemonstrated": [],
+ "oldVersusPreRepairDifferences": [],
+ "rows": [
+  {
+   "id": "S01",
+   "kind": "control",
+   "title": "a clean synthetic C19:SD05-01 run completes and passes final verification",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S02",
+   "kind": "integrated",
+   "title": "a result naming another job is rejected before any successful settlement",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S03",
+   "kind": "integrated",
+   "title": "an impossible zero usage (0 requested, 0 GPU-job s) is rejected, never settled as success",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S04",
+   "kind": "integrated",
+   "title": "a valid 121 s report against a 120 s per-job limit is charged 121, recorded as an incident, and the run stops",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S05",
+   "kind": "integrated",
+   "title": "an explicit second invocation after a failed try never charges past the approval (cumulative, across invocations, under a looser outer ledger)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S06",
+   "kind": "integrated",
+   "title": "missing usage is charged conservatively (at least the reservation) and the uncertainty stays visible in the ledger outcome",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S07",
+   "kind": "integrated",
+   "title": "a child running past its per-job limit is stopped by a live deadline (no unbounded wait)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S08",
+   "kind": "integrated",
+   "title": "a confirmation result whose evidence has 0 books (planned size 1) is blocked before success",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S09",
+   "kind": "control",
+   "title": "two successful settlements of one job are reported by verification (orphan success)",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S10",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: missing pins",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S11",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: changed door hash",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S12",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: zero forward charge",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S13",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: empty causal charge",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S14",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: duplicate membership",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S15",
+   "kind": "control",
+   "title": "the frozen job matrix validates (720 search + 240 confirmation)",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S16",
+   "kind": "component",
+   "title": "selection.py: evidence without detailIdentity never qualifies",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S17",
+   "kind": "component",
+   "title": "selection.py: 0 funded of 0 books never qualifies",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S18",
+   "kind": "control",
+   "title": "selection.py: complete good evidence qualifies; 1 of 2 funded is Q6 attrition",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S19",
+   "kind": "component",
+   "title": "select.ts: 0 funded of 0 books never qualifies",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S20",
+   "kind": "component",
+   "title": "the EA-1 job names are valid runner labels",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S21",
+   "kind": "component",
+   "title": "a MINI plan never expands to full jobs: C19:SD05-38 under schedule mini reserves \u2264 445 per search and \u2264 273 per confirmation",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S22",
+   "kind": "integrated",
+   "title": "the MINI fixture confirmation of SD05-38 C19 confirms \u2264 4 pooled centres and requests \u2264 244 non-gate items",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S23",
+   "kind": "integrated",
+   "title": "every settled MINI fixture job charges its submitted items plus the 29 gate checks",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S24",
+   "kind": "integrated",
+   "title": "a confirmation killed after its causal call resumes to the identical result (counters included; SD05-01 C19)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S25",
+   "kind": "integrated",
+   "title": "a C21 confirmation killed after its next-slice neighbourhood call resumes to the identical result (previous-fold sequence, second call; SD05-01 C21)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S26",
+   "kind": "static",
+   "title": "the official job identity (openJob) does not contain the changing attempt label",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S27",
+   "kind": "control",
+   "title": "guard: 29 GiB under an explicit child MemoryHigh of 32 GiB holds",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S28",
+   "kind": "component",
+   "title": "guard: a child memory.high of \"max\" inherits the parent slice's 32 GiB (29 GiB holds), never the 44 GiB planning value",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S29",
+   "kind": "component",
+   "title": "guard: a MISSING child memory.high file is lost telemetry (critical), never a silent 44 GiB",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S30",
+   "kind": "integrated",
+   "title": "main.ts: a critical host reading at admission stops the job before any evaluator cache, door log or result is created",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S31",
+   "kind": "component",
+   "title": "measureB.ts rejects decreasing timestamps across slices",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S32",
+   "kind": "component",
+   "title": "measureB.ts rejects a missing liquidation value",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S33",
+   "kind": "component",
+   "title": "measureB.ts rounds exact cent ties half-up: rd(1.005) = 1.01, rd(2.675) = 2.68",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S34",
+   "kind": "component",
+   "title": "measure_b.py rounds exact cent ties half-up and rejects missing liquidation values and decreasing cross-slice times",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S35",
+   "kind": "control",
+   "title": "measure B: the +80/+60/+100 split example composes to the single-ledger value",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S36",
+   "kind": "component",
+   "title": "watchdog F1: an onset whose sub-microsecond part rounds up escalates at the first pass at or after the bound (pass 10, never 11)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S37",
+   "kind": "control",
+   "title": "watchdog F1: a mid-millisecond onset escalates at pass 10",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S38",
+   "kind": "integrated",
+   "title": "main.ts --backend cpu-reference exists and refuses without authority before any side effect (exit 6)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S39",
+   "kind": "control",
+   "title": "main.ts --backend official refuses without authority before any side effect (exit 6)",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S40",
+   "kind": "control",
+   "title": "the seeded arm's manifests regenerate from the sealed SD03/SD04 records: 240 jobs, 10,696 seeds, 0 rejected",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S41",
+   "kind": "control",
+   "title": "a C21 confirmation killed after its forward-slice rows call resumes to the identical result (previous-fold sequence, first call; SD05-01 C21)",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  },
+  {
+   "id": "S42",
+   "kind": "integrated",
+   "title": "a multi-book C21 confirmation killed after its causal call (the second causal call of the old flow) resumes to the identical result (SD05-12 C21)",
+   "old": "FAIL",
+   "preRepair": "FAIL",
+   "role": "defect assertion"
+  },
+  {
+   "id": "S43",
+   "kind": "control",
+   "title": "a confirmation killed after its pooled centres resumes to the identical result (SD05-01 C19)",
+   "old": "PASS",
+   "preRepair": "PASS",
+   "role": "positive control"
+  }
+ ],
+ "rule": "a repair must turn each defect assertion into PASS without editing its assertion; every adapter change is a recorded test amendment; controls must stay PASS"
+}

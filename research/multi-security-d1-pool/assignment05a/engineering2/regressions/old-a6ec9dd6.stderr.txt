@@ -1,0 +1,44 @@
+S01 PASS a clean synthetic C19:SD05-01 run completes and passes final verification
+S02 FAIL a result naming another job is rejected before any successful settlement
+S03 FAIL an impossible zero usage (0 requested, 0 GPU-job s) is rejected, never settled as success
+S04 FAIL a valid 121 s report against a 120 s per-job limit is charged 121, recorded as an incident
+S05 FAIL an explicit second invocation after a failed try never charges past the approval (cumulati
+S06 FAIL missing usage is charged conservatively (at least the reservation) and the uncertainty sta
+S07 FAIL a child running past its per-job limit is stopped by a live deadline (no unbounded wait)
+S08 FAIL a confirmation result whose evidence has 0 books (planned size 1) is blocked before succes
+S09 PASS two successful settlements of one job are reported by verification (orphan success)
+S10 FAIL the job-matrix validator rejects: missing pins
+S11 FAIL the job-matrix validator rejects: changed door hash
+S12 FAIL the job-matrix validator rejects: zero forward charge
+S13 FAIL the job-matrix validator rejects: empty causal charge
+S14 FAIL the job-matrix validator rejects: duplicate membership
+S15 PASS the frozen job matrix validates (720 search + 240 confirmation)
+S16 FAIL selection.py: evidence without detailIdentity never qualifies
+S17 FAIL selection.py: 0 funded of 0 books never qualifies
+S18 PASS selection.py: complete good evidence qualifies; 1 of 2 funded is Q6 attrition
+S19 FAIL select.ts: 0 funded of 0 books never qualifies
+S20 FAIL the EA-1 job names are valid runner labels
+S21 FAIL a MINI plan never expands to full jobs: C19:SD05-38 under schedule mini reserves ≤ 445 per
+S22 FAIL the MINI fixture confirmation of SD05-38 C19 confirms ≤ 4 pooled centres and requests ≤ 24
+S23 FAIL every settled MINI fixture job charges its submitted items plus the 29 gate checks
+S24 FAIL a confirmation killed after its causal call resumes to the identical result (counters incl
+S25 FAIL a C21 confirmation killed after its next-slice neighbourhood call resumes to the identical
+S41 PASS a C21 confirmation killed after its forward-slice rows call resumes to the identical resul
+S42 FAIL a multi-book C21 confirmation killed after its causal call (the second causal call of the 
+S43 PASS a confirmation killed after its pooled centres resumes to the identical result (SD05-01 C1
+S26 FAIL the official job identity (openJob) does not contain the changing attempt label
+S27 PASS guard: 29 GiB under an explicit child MemoryHigh of 32 GiB holds
+S28 FAIL guard: a child memory.high of "max" inherits the parent slice's 32 GiB (29 GiB holds), nev
+S29 FAIL guard: a MISSING child memory.high file is lost telemetry (critical), never a silent 44 Gi
+S30 FAIL main.ts: a critical host reading at admission stops the job before any evaluator cache, do
+S31 FAIL measureB.ts rejects decreasing timestamps across slices
+S32 FAIL measureB.ts rejects a missing liquidation value
+S33 FAIL measureB.ts rounds exact cent ties half-up: rd(1.005) = 1.01, rd(2.675) = 2.68
+S34 FAIL measure_b.py rounds exact cent ties half-up and rejects missing liquidation values and dec
+S35 PASS measure B: the +80/+60/+100 split example composes to the single-ledger value
+S36 FAIL watchdog F1: an onset whose sub-microsecond part rounds up escalates at the first pass at 
+S37 PASS watchdog F1: a mid-millisecond onset escalates at pass 10
+S38 FAIL main.ts --backend cpu-reference exists and refuses without authority before any side effec
+S39 PASS main.ts --backend official refuses without authority before any side effect (exit 6)
+S40 PASS the seeded arm's manifests regenerate from the sealed SD03/SD04 records: 240 jobs, 10,696 
+{"label": "old-a6ec9dd6", "scenarios": 43, "pass": 11, "fail": 32}

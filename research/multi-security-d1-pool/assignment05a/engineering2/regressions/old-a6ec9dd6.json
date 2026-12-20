@@ -1,0 +1,662 @@
+{
+ "schema": "msd1-a05a-review2-regressions/1",
+ "label": "old-a6ec9dd6",
+ "tree": "/home/chad/.cache/a05a-eng2-tmp/old-a6ec9dd6",
+ "gitHead": null,
+ "harnessSha256": "8152320f8371a0aec41ae1f0d8d0c1a04e4358a3a70d1a61a6b8d729ec0fb6c8",
+ "node": "v24.21.0",
+ "python": "3.14.4",
+ "scenarios": 43,
+ "pass": 11,
+ "fail": 32,
+ "rows": [
+  {
+   "id": "S01",
+   "kind": "control",
+   "title": "a clean synthetic C19:SD05-01 run completes and passes final verification",
+   "pass": true,
+   "observed": {
+    "rc": 0,
+    "final": []
+   },
+   "seconds": 0.59
+  },
+  {
+   "id": "S02",
+   "kind": "integrated",
+   "title": "a result naming another job is rejected before any successful settlement",
+   "pass": false,
+   "observed": {
+    "rc": 0,
+    "successfulSettlementsOfTheJob": 1,
+    "final": []
+   },
+   "seconds": 0.6
+  },
+  {
+   "id": "S03",
+   "kind": "integrated",
+   "title": "an impossible zero usage (0 requested, 0 GPU-job s) is rejected, never settled as success",
+   "pass": false,
+   "observed": {
+    "rc": 0,
+    "zeroSuccesses": 1
+   },
+   "seconds": 0.58
+  },
+  {
+   "id": "S04",
+   "kind": "integrated",
+   "title": "a valid 121 s report against a 120 s per-job limit is charged 121, recorded as an incident, and the run stops",
+   "pass": false,
+   "observed": {
+    "rc": 4,
+    "chargedGpuJobSeconds": 120,
+    "incidents": 0
+   },
+   "seconds": 0.14
+  },
+  {
+   "id": "S05",
+   "kind": "integrated",
+   "title": "an explicit second invocation after a failed try never charges past the approval (cumulative, across invocations, under a looser outer ledger)",
+   "pass": false,
+   "observed": {
+    "charged": {
+     "requestedEvaluations": 214327,
+     "gpuJobSeconds": 144
+    },
+    "approval": {
+     "requestedEvaluations": 162920,
+     "gpuJobSeconds": 420
+    },
+    "rcs": [
+     4,
+     0
+    ],
+    "final": []
+   },
+   "seconds": 0.69
+  },
+  {
+   "id": "S06",
+   "kind": "integrated",
+   "title": "missing usage is charged conservatively (at least the reservation) and the uncertainty stays visible in the ledger outcome",
+   "pass": false,
+   "observed": {
+    "outcome": "failed;usage-invalid",
+    "charged": {
+     "gpuJobSeconds": 120,
+     "requestedEvaluations": 52589
+    },
+    "reserved": {
+     "gpuJobSeconds": 120,
+     "requestedEvaluations": 52589
+    }
+   },
+   "seconds": 0.12
+  },
+  {
+   "id": "S07",
+   "kind": "integrated",
+   "title": "a child running past its per-job limit is stopped by a live deadline (no unbounded wait)",
+   "pass": false,
+   "observed": {
+    "wall": 40.07,
+    "rc": 5,
+    "charged": [
+     {
+      "gpuJobSeconds": 3,
+      "requestedEvaluations": 52589
+     }
+    ]
+   },
+   "seconds": 40.08
+  },
+  {
+   "id": "S08",
+   "kind": "integrated",
+   "title": "a confirmation result whose evidence has 0 books (planned size 1) is blocked before success",
+   "pass": false,
+   "observed": {
+    "rc": 0,
+    "confirmSuccesses": 1
+   },
+   "seconds": 0.59
+  },
+  {
+   "id": "S09",
+   "kind": "control",
+   "title": "two successful settlements of one job are reported by verification (orphan success)",
+   "pass": true,
+   "observed": {
+    "problems": [
+     "orphan ledger reservation d2d31a585d11442c (a05a-C19-SD05-01-seeded-a1-t9): not in the runner journal",
+     "a05a-C19-SD05-01-seeded: 2 successful settlements (orphan success)",
+     "a05a-C19-SD05-01-seeded: successful settlements ['66ce6a3f24a3b6ac', 'd2d31a585d11442c'] \u2260 its completion's reservation"
+    ]
+   },
+   "seconds": 0.57
+  },
+  {
+   "id": "S10",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: missing pins",
+   "pass": false,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S11",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: changed door hash",
+   "pass": false,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S12",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: zero forward charge",
+   "pass": false,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S13",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: empty causal charge",
+   "pass": false,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S14",
+   "kind": "component",
+   "title": "the job-matrix validator rejects: duplicate membership",
+   "pass": false,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S15",
+   "kind": "control",
+   "title": "the frozen job matrix validates (720 search + 240 confirmation)",
+   "pass": true,
+   "observed": {
+    "problems": []
+   },
+   "seconds": 0.01
+  },
+  {
+   "id": "S16",
+   "kind": "component",
+   "title": "selection.py: evidence without detailIdentity never qualifies",
+   "pass": false,
+   "observed": {
+    "outcome": "qualified"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S17",
+   "kind": "component",
+   "title": "selection.py: 0 funded of 0 books never qualifies",
+   "pass": false,
+   "observed": {
+    "outcome": "qualified"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S18",
+   "kind": "control",
+   "title": "selection.py: complete good evidence qualifies; 1 of 2 funded is Q6 attrition",
+   "pass": true,
+   "observed": {
+    "good": true,
+    "attrition": [
+     "Q6"
+    ]
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S19",
+   "kind": "component",
+   "title": "select.ts: 0 funded of 0 books never qualifies",
+   "pass": false,
+   "observed": {
+    "outcome": "qualified"
+   },
+   "seconds": 0.2
+  },
+  {
+   "id": "S20",
+   "kind": "component",
+   "title": "the EA-1 job names are valid runner labels",
+   "pass": false,
+   "observed": {
+    "matches": [
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S21",
+   "kind": "component",
+   "title": "a MINI plan never expands to full jobs: C19:SD05-38 under schedule mini reserves \u2264 445 per search and \u2264 273 per confirmation",
+   "pass": false,
+   "observed": {
+    "error": "TypeError: plan_of() got an unexpected keyword argument 'schedule'"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S22",
+   "kind": "integrated",
+   "title": "the MINI fixture confirmation of SD05-38 C19 confirms \u2264 4 pooled centres and requests \u2264 244 non-gate items",
+   "pass": false,
+   "observed": {
+    "pooled": 10,
+    "nonGateRequested": 340,
+    "byStep": {
+     "pooled": 340
+    }
+   },
+   "seconds": 5.83
+  },
+  {
+   "id": "S23",
+   "kind": "integrated",
+   "title": "every settled MINI fixture job charges its submitted items plus the 29 gate checks",
+   "pass": false,
+   "observed": {
+    "jobs": {
+     "a05a-C19-SD05-38-seeded": {
+      "submitted": 416,
+      "charged": 416
+     },
+     "a05a-C19-SD05-38-unseeded": {
+      "submitted": 416,
+      "charged": 416
+     },
+     "a05a-C19-SD05-38-plain": {
+      "submitted": 416,
+      "charged": 416
+     },
+     "a05a-C19-SD05-38-confirm": {
+      "submitted": 340,
+      "charged": 340
+     }
+    }
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S24",
+   "kind": "integrated",
+   "title": "a confirmation killed after its causal call resumes to the identical result (counters included; SD05-01 C19)",
+   "pass": false,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": false,
+    "killedAt": 342,
+    "step": "causal",
+    "control": {
+     "causal": 1,
+     "causal-detail": 1,
+     "pooled": 340
+    },
+    "resumed": {
+     "causal": 1,
+     "causal-detail": 2,
+     "pooled": 340
+    }
+   },
+   "seconds": 6.33
+  },
+  {
+   "id": "S25",
+   "kind": "integrated",
+   "title": "a C21 confirmation killed after its next-slice neighbourhood call resumes to the identical result (previous-fold sequence, second call; SD05-01 C21)",
+   "pass": false,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": false,
+    "killedAt": 364,
+    "step": "nbhd",
+    "control": {
+     "causal": 1,
+     "causal-detail": 1,
+     "nbhd": 16,
+     "pooled": 340,
+     "slices": 8
+    },
+    "resumed": {
+     "causal": 1,
+     "causal-detail": 1,
+     "nbhd": 16,
+     "pooled": 340,
+     "slices": 16
+    }
+   },
+   "seconds": 10.96
+  },
+  {
+   "id": "S41",
+   "kind": "control",
+   "title": "a C21 confirmation killed after its forward-slice rows call resumes to the identical result (previous-fold sequence, first call; SD05-01 C21)",
+   "pass": true,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": true,
+    "killedAt": 348,
+    "step": "slices",
+    "control": {
+     "causal": 1,
+     "causal-detail": 1,
+     "nbhd": 16,
+     "pooled": 340,
+     "slices": 8
+    },
+    "resumed": {
+     "causal": 1,
+     "causal-detail": 1,
+     "nbhd": 16,
+     "pooled": 340,
+     "slices": 8
+    }
+   },
+   "seconds": 2.44
+  },
+  {
+   "id": "S42",
+   "kind": "integrated",
+   "title": "a multi-book C21 confirmation killed after its causal call (the second causal call of the old flow) resumes to the identical result (SD05-12 C21)",
+   "pass": false,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": false,
+    "killedAt": 344,
+    "step": "causal",
+    "control": {
+     "causal": 3,
+     "causal-detail": 1,
+     "pooled": 340
+    },
+    "resumed": {
+     "causal": 3,
+     "causal-detail": 2,
+     "pooled": 340
+    }
+   },
+   "seconds": 11.64
+  },
+  {
+   "id": "S43",
+   "kind": "control",
+   "title": "a confirmation killed after its pooled centres resumes to the identical result (SD05-01 C19)",
+   "pass": true,
+   "observed": {
+    "rcs": [
+     0,
+     -9,
+     0
+    ],
+    "identical": true,
+    "killedAt": 340,
+    "step": "pooled",
+    "control": {
+     "causal": 1,
+     "causal-detail": 1,
+     "pooled": 340
+    },
+    "resumed": {
+     "causal": 1,
+     "causal-detail": 1,
+     "pooled": 340
+    }
+   },
+   "seconds": 2.2
+  },
+  {
+   "id": "S26",
+   "kind": "static",
+   "title": "the official job identity (openJob) does not contain the changing attempt label",
+   "pass": false,
+   "observed": {
+    "found": true
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S27",
+   "kind": "control",
+   "title": "guard: 29 GiB under an explicit child MemoryHigh of 32 GiB holds",
+   "pass": true,
+   "observed": {
+    "verdict": {
+     "action": "hold",
+     "cause": "near-limit"
+    }
+   },
+   "seconds": 0.06
+  },
+  {
+   "id": "S28",
+   "kind": "component",
+   "title": "guard: a child memory.high of \"max\" inherits the parent slice's 32 GiB (29 GiB holds), never the 44 GiB planning value",
+   "pass": false,
+   "observed": {
+    "verdict": {
+     "action": "continue",
+     "cause": "ok"
+    }
+   },
+   "seconds": 0.06
+  },
+  {
+   "id": "S29",
+   "kind": "component",
+   "title": "guard: a MISSING child memory.high file is lost telemetry (critical), never a silent 44 GiB",
+   "pass": false,
+   "observed": {
+    "verdict": {
+     "action": "continue",
+     "cause": "ok"
+    }
+   },
+   "seconds": 0.06
+  },
+  {
+   "id": "S30",
+   "kind": "integrated",
+   "title": "main.ts: a critical host reading at admission stops the job before any evaluator cache, door log or result is created",
+   "pass": false,
+   "observed": {
+    "rc": 75,
+    "stateEntries": [
+     "cache",
+     "guard-summary.jsonl"
+    ]
+   },
+   "seconds": 0.37
+  },
+  {
+   "id": "S31",
+   "kind": "component",
+   "title": "measureB.ts rejects decreasing timestamps across slices",
+   "pass": false,
+   "observed": {
+    "out": {
+     "decreasing": "accepted 0",
+     "missingLiq": "accepted 0",
+     "half": 1,
+     "half2": 2.68,
+     "neg": -1
+    }
+   },
+   "seconds": 0.05
+  },
+  {
+   "id": "S32",
+   "kind": "component",
+   "title": "measureB.ts rejects a missing liquidation value",
+   "pass": false,
+   "observed": {
+    "out": {
+     "decreasing": "accepted 0",
+     "missingLiq": "accepted 0",
+     "half": 1,
+     "half2": 2.68,
+     "neg": -1
+    }
+   },
+   "seconds": 0.04
+  },
+  {
+   "id": "S33",
+   "kind": "component",
+   "title": "measureB.ts rounds exact cent ties half-up: rd(1.005) = 1.01, rd(2.675) = 2.68",
+   "pass": false,
+   "observed": {
+    "out": {
+     "decreasing": "accepted 0",
+     "missingLiq": "accepted 0",
+     "half": 1,
+     "half2": 2.68,
+     "neg": -1
+    }
+   },
+   "seconds": 0.04
+  },
+  {
+   "id": "S34",
+   "kind": "component",
+   "title": "measure_b.py rounds exact cent ties half-up and rejects missing liquidation values and decreasing cross-slice times",
+   "pass": false,
+   "observed": {
+    "half": 1.0,
+    "missingLiq": "rejected (KeyError)",
+    "decreasing": "accepted 0.0"
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S35",
+   "kind": "control",
+   "title": "measure B: the +80/+60/+100 split example composes to the single-ledger value",
+   "pass": true,
+   "observed": {
+    "values": {
+     "split": 0.0,
+     "unsplit": 0.0,
+     "a04dSplit": 80.0,
+     "a04dUnsplit": 0.0
+    }
+   },
+   "seconds": 0.0
+  },
+  {
+   "id": "S36",
+   "kind": "component",
+   "title": "watchdog F1: an onset whose sub-microsecond part rounds up escalates at the first pass at or after the bound (pass 10, never 11)",
+   "pass": false,
+   "observed": {
+    "passes": {
+     "0.5": 10,
+     "0.1239996": 11,
+     "0.0009996": 11
+    }
+   },
+   "seconds": 1.95
+  },
+  {
+   "id": "S37",
+   "kind": "control",
+   "title": "watchdog F1: a mid-millisecond onset escalates at pass 10",
+   "pass": true,
+   "observed": {
+    "passes": {
+     "0.5": 10,
+     "0.1239996": 11,
+     "0.0009996": 11
+    }
+   },
+   "seconds": 1.78
+  },
+  {
+   "id": "S38",
+   "kind": "integrated",
+   "title": "main.ts --backend cpu-reference exists and refuses without authority before any side effect (exit 6)",
+   "pass": false,
+   "observed": {
+    "rc": 2,
+    "jobDirEntries": [
+     "try-01-a1"
+    ],
+    "stderr": "\u274c usage: main.ts job --backend fixture|official --spec <job.json> --out <result.json> --usage <usage.json>\n"
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "S39",
+   "kind": "control",
+   "title": "main.ts --backend official refuses without authority before any side effect (exit 6)",
+   "pass": true,
+   "observed": {
+    "rc": 6,
+    "jobDirEntries": [
+     "try-01-a1"
+    ],
+    "stderr": "\u274c A05A-AUTHORITY-DISABLED: real dispatch is disabled by default (MSD1_A05A_DISPATCH is not \"enabled\")\n"
+   },
+   "seconds": 0.3
+  },
+  {
+   "id": "S40",
+   "kind": "control",
+   "title": "the seeded arm's manifests regenerate from the sealed SD03/SD04 records: 240 jobs, 10,696 seeds, 0 rejected",
+   "pass": true,
+   "observed": {
+    "out": {
+     "jobs": 240,
+     "total": 10696,
+     "rejected": 0
+    }
+   },
+   "seconds": 3.28
+  }
+ ]
+}
