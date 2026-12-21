@@ -27,6 +27,14 @@ The campaign's verify stage (`tools/multi-security-d1-pool/a05a/eng2/eng2_stage.
 | Accounting | `python3 -I -B tools/multi-security-d1-pool/a05a/eng2/accounting.py --ea EA_WORK --chain CHAIN_WORK --regressions R2.json --matrix research/multi-security-d1-pool/assignment05a/preparation/plan/job-matrix.json --out DIR`. EA_WORK is the `--work` of ea_mini; CHAIN_WORK is the work root of `eng2/fixture_chain.py` | PASS |
 | Host tests (Apollo, disposable units only) | `python3 -I -B tools/campaign/acceptance/run_acceptance.py --evidence DIR`; `rf1_regression.py --evidence DIR`; `hostguard_scenario.py --evidence DIR` | see `hostguard/HOST_TESTS.md` |
 
+## From a fresh extraction of the handoff ZIP
+
+Every command above runs inside the extracted tree after `npm ci`. There are three exceptions, which need the full checkout at the source commit and were verified there by the verify stage:
+
+- the policy merge gate, which checks the GPU acceptance record against git and the whole tree;
+- `tsc` over the whole `tsconfig`;
+- the exit-6 assertion of `test_official_backend_refused_without_authority`. Without git, the official job is refused earlier, by the optimization-standard preflight (exit 3). It is refused either way, and the package stage accepts exactly that one failure.
+
 ## Recorded results
 
 - `verify/eng2-verify.json`: written by the campaign's verify stage at the source commit.
