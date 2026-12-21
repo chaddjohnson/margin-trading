@@ -1,0 +1,178 @@
+{
+ "schema": "mt-campaign-hostguard-scenario/1",
+ "runId": "20261221T010319Z",
+ "startedAt": "2026-12-21T01:03:19.793Z",
+ "endedAt": "2026-12-21T01:07:14.817Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "toolDir": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/tools/campaign",
+ "repoHead": "427c6f61ffd726035117e6ff5891e18806cf22a8",
+ "toolDigest": "9dce154c98434a88eae4b7b93ec42ed07f9857bcef032bdf8814e8c23d85a8c2",
+ "scriptSha256": "020b67fe2e33e11863fa4373c8a00a70791f70444b79c92fc72435aaa75adf1d",
+ "harnessSha256": "312d27381547a14688c7880ea72a6e731ad614992339822ff8accf312c9c2630",
+ "thresholds": {
+  "path": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json",
+  "sha256": "bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf"
+ },
+ "summary": {
+  "result": "FAIL",
+  "checks": 16,
+  "checksFailed": 3
+ },
+ "unitsLeftAfterRun": [],
+ "scenario": {
+  "id": "s32",
+  "title": "D1 host-resource hold: mocked pressure latches a persisted hold that survives a simulated host restart; resume refused until recovery",
+  "briefItem": "MSD1 A05A preparation \u00a74/\u00a75 (host guard)",
+  "result": "FAIL",
+  "startedAt": "2026-12-21T01:03:19Z",
+  "endedAt": "2026-12-21T01:07:14.810Z",
+  "durationSeconds": 235.0,
+  "campaigns": [
+   "s32-a-start",
+   "s32-b-dispatch",
+   "s32-c-hold",
+   "s32-d-critical",
+   "s32-e-restart"
+  ],
+  "checks": [
+   {
+    "check": "the frozen thresholds file THRESHOLDS-v2.json is present and matches its pin bd04a374\u2026",
+    "ok": true,
+    "detail": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json"
+   },
+   {
+    "check": "A: init keeps a read-only snapshot of the pinned thresholds",
+    "ok": true,
+    "detail": "/home/chad/.cache/mt-campaign-acceptance/hostguard-20261221T010319Z/s32/root/s32-a-start/hostguard/thresholds.json"
+   },
+   {
+    "check": "A: start refused before detachment while MemAvailable (6 GiB) is below the 8 GiB floor; nothing launched",
+    "ok": true,
+    "detail": "exit 2:   ERROR  host guard now                         dispatch-stop (memory-below-floor): host MemAvailable 6.00 GiB below the 8.00 GiB runtime floor (since 2026-12-21T01:03:22.095Z) (MemAvailable 6.00 GiB, injected test telemetry)"
+   },
+   {
+    "check": "B: a dip below the floor stops dispatch: stage b waits at admission (host guard), stage a continues",
+    "ok": false,
+    "detail": "waits []; verdicts ['ok', 'critical', 'dispatch-stop']"
+   },
+   {
+    "check": "B: the dip (< 15 s) latches nothing and the campaign completes once the host recovers",
+    "ok": false,
+    "detail": "failed (resource-critical: host guard critical (telemetry-lost): essential host telemetry missing: attempt-cgroup; attempt cgroup /user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-b-dispatch-a-a1.service absent while the attempt runs); dip 10.0 s"
+   },
+   {
+    "check": "C: below the floor for >= 15 s latches the hold (memory-below-floor; first trigger = first low sample; latched 15-25 s after it; a dispatch stop came first)",
+    "ok": true,
+    "detail": "{'state': 'latched', 'cause': 'memory-below-floor', 'firstTriggerAt': '2026-12-21T01:03:42.510Z', 'latchedAt': '2026-12-21T01:03:57.947Z'} span 15.437000036239624"
+   },
+   {
+    "check": "C: the attempt stopped at its safe point (STOP_REQUESTED host-hold, exit 76, never escalated or killed); campaign blocked resource-hold; no retry",
+    "ok": true,
+    "detail": "blocked resource-hold: resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)); {'action': 'blocked', 'class': 'resource-hold', 'code': 76, 'detail': 'a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)', 'peakMemoryBytes': 37814272, 'peakVramMiB': 0, 'progressMark': '22/job-0021', 'result': 'exit-code', 'signal': None, 'signature': 'aa38c59c050e8152', 'why': 'resource-hold: never retried automatically (a "
+   },
+   {
+    "check": "C: the raw series and the hold record carry the triggering (injected) samples",
+    "ok": true,
+    "detail": "6"
+   },
+   {
+    "check": "C: after a simulated host restart (new boot id, watchdog restarted, reconcile) the hold stays latched and the campaign blocked; nothing was started",
+    "ok": true,
+    "detail": "blocked; s32-c-hold is blocked: supervisor not-needed; latched"
+   },
+   {
+    "check": "C: resume refused while MemAvailable 11 GiB < 12 GiB + MemoryHigh (the hold stays latched; refusal recorded)",
+    "ok": true,
+    "detail": "mt-campaign: s32-c-hold: resume refused: the host hold (memory-below-floor, latched 2026-12-21T01:03:57.947Z) stays latched \u2014 recovery criteria not met: sample 2026-12-21T01:04:15.536Z: MemAvailable 11.00 GiB < 12.25 GiB (the recovery level plus the next stage's MemoryHigh)\n"
+   },
+   {
+    "check": "C: resume refused when paging with degradation appears before 120 s of stable samples (hold latched)",
+    "ok": true,
+    "detail": "exit 2 after 20 s: mt-campaign: s32-c-hold: resume refused: the host hold (memory-below-floor, latched 2026-12-21T01:03:57.947Z) stays latched \u2014 recovery criteria not met: sample 2026-12-21T01:04:35.687Z: paging/degradation trigger: pagingPagesPerSecond 900 > 256; memoryPsiSomeAvg10 12 > 5\n"
+   },
+   {
+    "check": "C: resume accepted after >= 120 s of stable samples; the clearing is recorded (by, note, evidence)",
+    "ok": true,
+    "detail": "exit 0 after 121 s; {'at': '2026-12-21T01:06:36.048Z', 'by': 'chad', 'event': 'cleared', 'evidence': {'firstSampleAt': '2026-12-21T01:04:35.796Z', 'injected': True, 'lastSampleAt': '2026-12-21T01:06:36.040Z', 'maxMajorFaultsPerSecond': 0, 'maxPagingPerSecond': 0, 'minMemAvailableBytes': 42949672960, 'nextStage': 'long', 'nextStageMemoryHighBytes': 268435456, 'requiredAvailableBytes': 13153337344, 'samples': 25, 'samplesFile': '/home/chad/.cache/mt-campaign-acceptance/hostguard-20261221T010319Z/s32/root/s32-c-hold/hostguard/samples.jsonl', 'spanSeconds': 120.244, 'stableSecondsRequired': 120, '"
+   },
+   {
+    "check": "C: after the resume the stage continues from its verified checkpoint and the campaign completes",
+    "ok": false,
+    "detail": "failed (resource-critical: host guard critical (telemetry-lost): essential host telemetry missing: attempt-cgroup; attempt cgroup /user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-c-hold-long-a2.service absent while the attempt runs); done at hold 22"
+   },
+   {
+    "check": "D: lost essential telemetry latches a critical hold; the attempt stops at its safe point; the campaign fails closed (resource-critical), never retried",
+    "ok": true,
+    "detail": "failed resource-critical: resource-critical: never retried automatically (a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically)); telemetry-lost"
+   },
+   {
+    "check": "E: `hold` latches at once (interference); the next supervisor adopts the running attempt, stops it at a safe point and blocks the campaign",
+    "ok": true,
+    "detail": "blocked resource-hold: resource-hold: never retried automatically (a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)); starts 2; {'action': 'blocked', 'class': 'resource-hold', 'code': 76, 'detail': 'a latched D1 host-resource hold stopped the stage at a safe point (hostguard.py; cleared only by resume --note after recovery)', 'peakMemoryBytes': 37904384, 'peakVramMiB': 0, 'progressMark': '5/job-0004', 'result': 'exit-code', 'signal': None, 'signature': 'aa38c59c050e8152', 'why': 'resource-hold: never retried automati"
+   },
+   {
+    "check": "s32: no unit of any s32 campaign left running (supervisors exit on their own after the terminal state)",
+    "ok": true,
+    "detail": "[]; waited 1 s"
+   }
+  ],
+  "notes": [
+   "Host pressure was injected through MT_CAMPAIGN_TEST_HOST_FILE (test-only; samples marked injected): no memory was consumed and no paging induced. The frozen THRESHOLDS-v2.json (sha256 bd04a374\u2026) was used unchanged. The host restart was simulated (units SIGKILLed, boot id overridden for the restarted watchdog and supervisors); Apollo was not rebooted."
+  ],
+  "metrics": {
+   "B": {
+    "dipSeconds": 10.0,
+    "verdicts": [
+     "ok",
+     "critical",
+     "dispatch-stop"
+    ]
+   },
+   "C-latch": {
+    "secondsFromFirstLowSample": 15.44,
+    "samplesInRecord": 6,
+    "event": {
+     "attempt": 1,
+     "campaign": "s32-c-hold",
+     "cause": "memory-below-floor",
+     "firstTriggerAt": "2026-12-21T01:03:42.510Z",
+     "hold": "/home/chad/.cache/mt-campaign-acceptance/hostguard-20261221T010319Z/s32/root/s32-c-hold/hold.json",
+     "injected": true,
+     "kind": "host-hold-latched",
+     "samples": 6,
+     "severity": "hold",
+     "spanSeconds": 15.43,
+     "stage": "long",
+     "t": "2026-12-21T01:03:57.957Z",
+     "why": "host MemAvailable below the 8.00 GiB runtime floor for 15.4 s (\u2265 15 s; last 6.00 GiB)"
+    }
+   },
+   "C-resume": {
+    "acceptedAfterSeconds": 120.9,
+    "evidence": {
+     "firstSampleAt": "2026-12-21T01:04:35.796Z",
+     "injected": true,
+     "lastSampleAt": "2026-12-21T01:06:36.040Z",
+     "maxMajorFaultsPerSecond": 0,
+     "maxPagingPerSecond": 0,
+     "minMemAvailableBytes": 42949672960,
+     "nextStage": "long",
+     "nextStageMemoryHighBytes": 268435456,
+     "requiredAvailableBytes": 13153337344,
+     "samples": 25,
+     "samplesFile": "/home/chad/.cache/mt-campaign-acceptance/hostguard-20261221T010319Z/s32/root/s32-c-hold/hostguard/samples.jsonl",
+     "spanSeconds": 120.244,
+     "stableSecondsRequired": 120,
+     "thresholds": {
+      "path": "/home/chad/.cache/mt-campaign-acceptance/hostguard-20261221T010319Z/s32/root/s32-c-hold/hostguard/thresholds.json",
+      "sha256": "bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf"
+     }
+    }
+   }
+  }
+ },
+ "exclusions": [
+  "Mocked host telemetry only (MT_CAMPAIGN_TEST_HOST_FILE); synthetic fixtures on a temporary root; no market data, no strategy code, no GPU work; the host restart is simulated (Apollo is not rebooted)."
+ ]
+}

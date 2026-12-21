@@ -32,3 +32,23 @@ The brief (§2) requires that every failing assertion and positive control be fr
 - **Pins tests (`tests/test_pins.py`):**
   - `test_real_records`: old expectation "PILOT_SPEC.v2 has no stale pin". New expectation: PILOT_SPEC.v3, PINS.v3 and EA_PROPOSAL.v2 have none. PILOT_SPEC.v2 is stale through exactly one pin (AMENDMENTS.md, "prefix pin: matches only the first 3,166 of …"). PINS.v2 is stale through exactly AMENDMENTS.md and the repaired `selection.py`, and these equal PINS.v3's `changesSinceV2`. The v1 prefix diagnosis is now computed against the current file size: still exactly "the first 2,250 of" bytes, which the old literal "of 3,166 bytes" assumed. **Stricter:** three new exact assertions.
   - `test_real_successor_chain_negative`: the top record moves from PINS.v2 to its successor PINS.v3. The test's own closure walker had a defect: a file reached first through a non-recursing pin was never recursed, even when another pin recursed into it. Copying and recursion are now tracked separately. The assertions (a clean copy, the one-byte change found with its chain, the changed evidence found at its own pin) are unchanged.
+
+## T3: acceptance s08 notification read race (recorded 2026-12-21T01:16:09Z, clock)
+
+- **Where:** `tools/campaign/acceptance/run_acceptance.py`, scenario s08 (b) "missing watchdog detected by the supervisor and notified". The harness is outside the tool's release digest, so the candidate snapshot is unchanged.
+- **Old assertion:** a `watchdog-missing` event exists, **and** the notifications file holds a `watchdog-missing` entry. The file was read **once**, right after the event appeared.
+- **New assertion:** unchanged (detected **and** notified). The file is now polled for up to 10 s after the event, instead of read once.
+- **Why:** the supervisor writes the event first and queues the notification after it. In pass 2 (repaired candidate `9dce154c…`) the event is at 01:09:14.375Z and the notification queued at 01:09:14.380Z, 5 ms later. The single read fell between them, so the check failed even though the notification was written (`hostguard/evidence/pass2-repaired/s08/s08-watchdog-missing/notifications.jsonl`). In pass 1 the same check passed ("after 46 s"). This is a read race in the test, not a product defect.
+- **Raw outcomes kept:** pass 1 (s08 failed on W1, an unrelated product race, now repaired) and pass 2 (s08 failed only on this check). The rerun of s08 alone after T3 is in `hostguard/evidence/pass2b-s08-after-T3/`.
+
+## T4: selection.py built-in self-test fixture; main.ts type narrowing (recorded 2026-12-21T01:30:58Z, clock)
+
+- **Found by:** the dry run of the handoff campaign's verify stage (2026-12-21, before any commit of the handoff).
+  - `selection.py` self-test exited 1 with `EvidenceError: ?: evidence without a detailIdentity verdict`.
+  - `tsc --noEmit` reported 3 errors (TS2345, `main.ts` lines 235, 236 and 455: `backend` typed `string | undefined`).
+  - Neither was covered by the unit suites, which passed.
+- **selection.py:** the review-2 repair (in `169401de0`) made a boolean `detailIdentity` verdict mandatory, and made 0-of-0 funded books an `EvidenceError`. The module's own self-test fixture `good` predates that, so the self-test failed on the intended behaviour.
+  - **Old assertion:** `qualify({}, good)` qualifies a fixture without `detailIdentity`.
+  - **New assertion:** the same fixture with `detailIdentity: True` qualifies. Two checks are added: a missing or `None` `detailIdentity` is refused, and 0 of 0 funded books is refused.
+  - No qualification rule changed, and nothing was relaxed. The self-test now has 14 checks, all passing.
+- **main.ts:** `includes(backend ?? '')` did not narrow the type. The guard is now `!backend || !includes(backend)`. Behaviour is identical: an absent or empty `--backend` is refused with the same usage exit, before any side effect.

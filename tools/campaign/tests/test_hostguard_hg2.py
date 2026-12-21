@@ -6,6 +6,7 @@ telemetry only (no unit, no real pressure, no foreign process).
 Run: python3 -I -B -m unittest discover -s tools/campaign/tests -p test_hostguard_hg2.py -v
 """
 import itertools
+import json
 import os
 import shutil
 import sys
@@ -195,6 +196,45 @@ class SupervisorLifecycle(unittest.TestCase):
         st, sup, _m = campaign(self, current=True)
         cg = st.status()['stages']['w']['attempts'][-1]['controlGroup']
         shutil.rmtree(HG.CGROUP_ROOT + cg)
+        v = sup.hostguard_tick(force=True)
+        self.assertEqual((v['verdict'], v['cause']), ('critical', 'telemetry-lost'))
+
+    # Frozen 2026-12-21 before the repair (MSD1 A05A offline continuation §3D; acceptance s32-B on disposable units): a
+    # normally ending attempt's wrapper writes exit.json, exits, and systemd removes the unit's cgroup BEFORE the
+    # supervisor's own loop records the end. The supervisor's status (its own record) cannot change between the guard's
+    # two reads, so only the wrapper's exit record, verified against this attempt's launch id, can prove the end.
+    def _wrapper_exit(self, st, launch):
+        att = st.status()['stages']['w']['attempts'][-1]
+        st.update(lambda x: x['stages']['w']['attempts'][-1].update({'launchId': 'L-1'}))
+        adir = st.attempt_dir('w', att['attempt'])
+        os.makedirs(adir, exist_ok=True)
+        with open(os.path.join(adir, 'exit.json'), 'w') as f:
+            json.dump({'t': '2026-12-21T00:58:45.900Z', 'exitCode': 0, 'signal': None, 'launchId': launch,
+                       'invocationId': 'inv-1'}, f)
+        return att['controlGroup']
+
+    def test_teardown_race_before_the_supervisor_records_the_end(self):
+        st, sup, _m = campaign(self, current=True)
+        cg = self._wrapper_exit(st, 'L-1')
+        shutil.rmtree(HG.CGROUP_ROOT + cg)  # the unit is gone; the supervisor has not finalized it yet
+        v = sup.hostguard_tick(force=True)
+        self.assertEqual(v['verdict'], 'ok', v.get('why'))
+        self.assertEqual(v['sample']['lifecycle']['state'], 'ended')
+        self.assertIn('exit.json', v['sample']['lifecycle']['source'])
+        self.assertIsNone(HG.read_hold(st.dir))
+        self.assertEqual(st.status()['stages']['w']['attempts'][-1]['state'], 'running')  # finalize still decides
+
+    def test_teardown_race_with_a_foreign_exit_record_fails_closed(self):
+        st, sup, _m = campaign(self, current=True)
+        cg = self._wrapper_exit(st, 'L-other')  # not this attempt's launch: never adopted
+        shutil.rmtree(HG.CGROUP_ROOT + cg)
+        v = sup.hostguard_tick(force=True)
+        self.assertEqual((v['verdict'], v['cause']), ('critical', 'telemetry-lost'))
+
+    def test_exit_record_never_excuses_a_missing_counter_of_a_live_cgroup(self):
+        st, sup, _m = campaign(self, current=True)
+        cg = self._wrapper_exit(st, 'L-1')
+        os.unlink(HG.CGROUP_ROOT + os.path.dirname(cg) + '/memory.peak')  # cgroup still present: not a teardown
         v = sup.hostguard_tick(force=True)
         self.assertEqual((v['verdict'], v['cause']), ('critical', 'telemetry-lost'))
 

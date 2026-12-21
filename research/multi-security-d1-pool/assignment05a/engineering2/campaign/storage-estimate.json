@@ -1,0 +1,47 @@
+{
+ "campaign": "msd1-a05a-eng-ready2-h1: zero-budget A05A offline engineering continuation handoff campaign to Gate A05A-ENG-READY-2",
+ "items": [
+  {
+   "name": "verification record and checksums",
+   "category": "outputs",
+   "path": "research/multi-security-d1-pool/assignment05a/engineering2",
+   "bytes": "5MiB",
+   "basis": "eng2-verify.json (suite output tails, < 300 KiB) + CHECKSUMS.sha256 (< 200 KiB for ~600 files)"
+  },
+  {
+   "name": "offline suite and regeneration temporaries",
+   "category": "temporary",
+   "path": "/home/chad/.cache/a05a-eng2-tmp",
+   "bytes": "1GiB",
+   "basis": "A05A, campaign and storage suites, ea_mini, review-2 regressions: their own temporary roots (< 300 MiB per suite, removed by the tests); regenerations < 10 MiB"
+  },
+  {
+   "name": "verification scratch (fresh ZIP extractions)",
+   "category": "verification",
+   "path": "/home/chad/.cache/a05a-eng2-tmp",
+   "bytes": "300MiB",
+   "basis": "one extraction of a ZIP of the package paths (< 80 MiB uncompressed source tree) plus the fresh-extraction suites' temporaries"
+  },
+  {
+   "name": "archive restore check",
+   "category": "archive-restore",
+   "path": "/home/chad/.cache/a05a-eng2-tmp",
+   "bytes": "200MiB",
+   "basis": "one fresh extraction plus the offline reproduction's outputs"
+  },
+  {
+   "name": "campaign evidence (state, logs, attempts)",
+   "category": "evidence",
+   "path": "/home/chad/.local/state/margin-trading/campaigns",
+   "bytes": "20MiB",
+   "basis": "msd1-a05a-eng-ready-3 campaign state < 2 MiB measured"
+  },
+  {
+   "name": "handoff ZIP",
+   "category": "handoff",
+   "path": "research/multi-security-d1-pool/assignment05a/bundle",
+   "bytes": "80MiB",
+   "basis": "deflated package paths; upper bound"
+  }
+ ]
+}

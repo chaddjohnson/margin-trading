@@ -572,8 +572,16 @@ def s08_restart(c):
     c.stop_watchdog()
     t_wd = time.time()
     ev = c.wait_event(cid, 'watchdog-missing', 3 * WD_INTERVAL + 30 + 3 * WD_INTERVAL + 10)
-    c.check('missing watchdog detected by the supervisor and notified', ev and
-            any(n['kind'] == 'watchdog-missing' for n in read_jsonl(Store(c.root, cid).p('notifications.jsonl'))[0]),
+    # amendment T3 (MSD1 A05A continuation, 2026-12-21; engineering2/regressions/AMENDMENTS.md): the supervisor writes
+    # the event, then queues the notification (5 ms later in the failing run): the check now waits up to 10 s for the
+    # queued notification instead of reading the file once, at the event. The assertion (detected AND notified) is
+    # unchanged.
+    try:
+        noted = bool(ev) and bool(c.wait(lambda: any(n['kind'] == 'watchdog-missing' for n in read_jsonl(
+            Store(c.root, cid).p('notifications.jsonl'))[0]), 10, f'{cid} watchdog-missing notification'))
+    except Timeout:
+        noted = False
+    c.check('missing watchdog detected by the supervisor and notified', ev and noted,
             f'after {ts_of(ev["t"]) - t_wd:.0f} s')
     c.watchdog()
     s = c.wait_state(cid, 'complete', 120)

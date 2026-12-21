@@ -198,7 +198,7 @@ const runJob = async (argv: string[]) => {
   const out = arg(argv, '--out');
   const usageF = arg(argv, '--usage');
 
-  if (!['fixture', 'cpu-reference', 'official'].includes(backend ?? '') || !specPath || !out || !usageF)
+  if (!backend || !['fixture', 'cpu-reference', 'official'].includes(backend) || !specPath || !out || !usageF)
     throw new Exit(2, 'usage: main.ts job --backend fixture|cpu-reference|official --spec <job.json> --out <result.json> --usage <usage.json>');
   requireEngineRuntime(`MSD1-A05A ${backend} job`);
 

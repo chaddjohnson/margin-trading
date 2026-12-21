@@ -1,0 +1,138 @@
+{
+ "schema": "mt-campaign-acceptance/1",
+ "runId": "20261221T011952Z",
+ "startedAt": "2026-12-21T01:19:52.914Z",
+ "endedAt": "2026-12-21T01:23:14.579Z",
+ "host": "apollo",
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "repoHead": "427c6f61ffd726035117e6ff5891e18806cf22a8",
+ "toolDigest": "9dce154c98434a88eae4b7b93ec42ed07f9857bcef032bdf8814e8c23d85a8c2",
+ "python": "/usr/bin/python3.14",
+ "node": "/home/chad/.local/share/fnm/node-versions/v24.21.0/installation/bin/node",
+ "linger": "yes",
+ "parallel": 6,
+ "intervals": {
+  "compressed": {
+   "pollSeconds": 1,
+   "heartbeatSeconds": 2,
+   "resourceSampleSeconds": 3,
+   "heartbeatStaleSeconds": 8,
+   "heartbeatRestartSeconds": 16,
+   "watchdogIntervalSeconds": 5,
+   "transientWatchdogSeconds": 5
+  },
+  "production": {
+   "heartbeatSeconds": 15,
+   "watchdogIntervalSeconds": 60,
+   "heartbeatStaleSeconds": 300,
+   "heartbeatRestartSeconds": 600
+  }
+ },
+ "summary": {
+  "pass": 1,
+  "fail": 0,
+  "checks": 14,
+  "checksFailed": 0
+ },
+ "unitsLeftAfterRun": [],
+ "exclusions": [
+  "No reboot of Apollo and no logout (not authorized): host restart simulated (all units SIGKILLed, boot id overridden for the restarted watchdog/supervisor); logout persistence evidenced by Linger=yes and unit placement under user@.service.",
+  "No phone/off-host notification delivery: only a local 127.0.0.1 HTTP sink and an unavailable sink.",
+  "No GPU work: the GPU-like stage is a synthetic CPU fixture; only the read-only nvidia-smi VRAM admission check touched the GPU.",
+  "No market data, no strategy code, no study evidence touched: fixtures write only under /home/chad/.cache/mt-campaign-acceptance."
+ ],
+ "scenarios": [
+  {
+   "id": "s08",
+   "title": "supervisor/watchdog restart; simulated host restart",
+   "briefItem": "\u00a75.8 supervisor/watchdog restart",
+   "result": "PASS",
+   "startedAt": "2026-12-21T01:19:52Z",
+   "endedAt": "2026-12-21T01:23:14.570Z",
+   "durationSeconds": 201.7,
+   "campaigns": [
+    "s08-hung",
+    "s08-watchdog-missing",
+    "s08-crash-loop",
+    "s08-reboot-resume",
+    "s08-reboot-hold"
+   ],
+   "checks": [
+    {
+     "check": "stopped supervisor: stale heartbeat investigated (>8 s), process state recorded",
+     "ok": true,
+     "detail": "{'campaign': 's08-hung', 'heartbeatAgeSeconds': 9.2, 'initial': False, 'invocationId': 'f70644fe7fe64046a4a8a2e0b2490517', 'kind': 'heartbeat-stale', 'mainPid': '681133', 'measuredFrom': 'heartbeat', 'procState': 'T', 'recognized': True, 't': '2026-12-21T01:20:06.695Z', 'unitState': 'active/running'}"
+    },
+    {
+     "check": "hung supervisor restarted after >16 s without heartbeat (worker untouched)",
+     "ok": true,
+     "detail": "{'action': 'stop-and-restart', 'campaign': 's08-hung', 'heartbeatAgeSeconds': 21.2, 'initial': False, 'invocationId': 'f70644fe7fe64046a4a8a2e0b2490517', 'kind': 'watchdog-hung-supervisor', 'mainPid': '681133', 'measuredFrom': 'heartbeat', 'procState': 'T', 'recognized': True, 't': '2026-12-21T01:20:18.696Z', 'unitState': 'active/running', 'why': 'heartbeat stale for 21 s'}"
+    },
+    {
+     "check": "worker adopted and completed in one attempt",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "missing watchdog detected by the supervisor and notified",
+     "ok": true,
+     "detail": "after 46 s"
+    },
+    {
+     "check": "campaign unaffected",
+     "ok": true,
+     "detail": ""
+    },
+    {
+     "check": "crash loop escalated: campaign failed after the restart limit (2) was used",
+     "ok": true,
+     "detail": "unknown: the supervisor keeps dying or cannot be relaunched (2 relaunch attempts within 3600 s): needs a human; see supervisor.log.txt and status.watchdog.restartAttempts"
+    },
+    {
+     "check": "never killed blindly: ownership (unit, InvocationID, boot id) verified before the stop request",
+     "ok": true,
+     "detail": "{'attempt': 1, 'campaign': 's08-crash-loop', 'graceSeconds': 6, 'invocationId': '3ab090e8fc33458bb8cc1274ff291fbf', 'kind': 'safe-stop-requested', 'ownership': {'ok': True, 'why': 'unit name, InvocationID and boot id match the attempt record'}, 'stage': 'work', 't': '2026-12-21T01:22:29.758Z', 'unit': 'mtcacc-s08-crash-loop-work-a1', 'why': 'supervisor crash loop: restart allowance exhausted'}"
+    },
+    {
+     "check": "leftover worker brought to a safe stop by the product (STOP_REQUESTED \u2192 safe point), no harness stop",
+     "ok": true,
+     "detail": "{'attempt': 1, 'campaign': 's08-crash-loop', 'cls': 'safe-stopped', 'exitCode': 76, 'kind': 'safe-stop-complete', 'method': 'safe-point', 'signal': None, 'stage': 'work', 't': '2026-12-21T01:22:35.720Z', 'unit': 'mtcacc-s08-crash-loop-work-a1'}"
+    },
+    {
+     "check": "attempt finalized with evidence preserved (outcome recorded, log kept, campaign stays failed)",
+     "ok": true,
+     "detail": "{'action': 'failed', 'class': 'safe-stopped', 'code': 76, 'detail': 'an unsupervised worker was brought to a safe stop after its supervisor could not be restarted', 'result': 'exit-code', 'safeStop': 'safe-point', 'signal': None, 'signature': 'a18e0930f10866ac', 'why': 'stopped at a safe point: supervisor crash loop: restart allowance exhausted'}"
+    },
+    {
+     "check": "resume: host restart detected (boot id changed) and the lost attempt classified worker-lost",
+     "ok": true,
+     "detail": "{'action': 'retry', 'backoffSeconds': 2, 'class': 'worker-lost', 'code': None, 'detail': 'host restart: the unit did not survive it', 'peakMemoryBytes': None, 'peakVramMiB': None, 'progressMark': '4/job-0003', 'result': 'signal', 'signal': 9, 'signature': '1f91aededff84c7d', 'why': 'worker-lost: retry 1 of 3 after 2 s'}"
+    },
+    {
+     "check": "resume: attempt 2 continued from the checkpoint and the campaign completed",
+     "ok": true,
+     "detail": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)"
+    },
+    {
+     "check": "hold: host restart detected (boot id changed) and the lost attempt classified worker-lost",
+     "ok": true,
+     "detail": "{'action': 'retry', 'backoffSeconds': 2, 'class': 'worker-lost', 'code': None, 'detail': 'host restart: the unit did not survive it', 'peakMemoryBytes': None, 'peakVramMiB': None, 'progressMark': '4/job-0003', 'result': 'signal', 'signal': 9, 'signature': '1f91aededff84c7d', 'why': 'worker-lost: retry 1 of 3 after 2 s'}"
+    },
+    {
+     "check": "hold: campaign paused for the owner after the restart",
+     "ok": true,
+     "detail": "host restart with afterReboot=hold: resume by hand after checking"
+    },
+    {
+     "check": "hold: owner resume completes it",
+     "ok": true,
+     "detail": ""
+    }
+   ],
+   "notes": [
+    "A real reboot of Apollo was not performed (not authorized for this assignment); it was simulated by SIGKILLing every unit of the campaign (no exit records) and changing the boot id the restarted watchdog and supervisor see (MT_CAMPAIGN_TEST_BOOT_ID, test-only). After a real boot the installed timer (OnBootSec=60s, lingering user manager) runs the same pass."
+   ],
+   "metrics": {}
+  }
+ ]
+}

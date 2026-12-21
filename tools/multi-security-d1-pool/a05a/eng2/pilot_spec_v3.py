@@ -226,7 +226,7 @@ def components(by_size, rep):
         'top 13 distinct centres (never ranked); peak host RSS and VRAM recorded')
     add('P5c CPU detail sample (option b, report-only)', 'the §9.2 CPU detail of the P5 prior fold (8 rows: composition '
         '+ 3 stand-ins × legacy/flat): CPU time per row-path for the separately priced report-only diagnostic',
-        ['G6'], [('D24', 'cpu', 8)], [('D24', 'cpu', 8)], ['a05a-pilot-P5c-D24-SD05-38-detail (CPU reference)'],
+        ['G6'], [('D24', 'cpu', 8)], [('D24', 'cpu', 8)], ['a05a-pilot-P5c-D24-SD05-38-detail-cpuref'],
         'CPU only: no GPU-job seconds')
     add('P6 causal prefix invariance (G2)', 'a C19 truncated job on the D21 door with its training window cut at C19 '
         'equals its D19 run decision for decision (optimizer trajectory)', ['G2'], [('D21', 'trunc', trunc)],
@@ -448,7 +448,8 @@ def main(argv=None):
     with open(fp, 'w') as f:
         json.dump(fold, f, indent=1, sort_keys=True, ensure_ascii=False)
         f.write('\n')
-    spec['pins']['priorFold'] = pin(os.path.relpath(fp, REPO), 'sealed prior-fold fixture for P5', False)
+    spec['pins']['priorFold'] = dict(pin(os.path.relpath(fp, REPO), 'sealed prior-fold fixture for P5', False),
+                                     path=f'{E2}/pilot/P5_PRIOR_FOLD.v3.json')  # canonical path, whatever --out
     for name, doc in (('PILOT_SPEC.v3.json', spec), ('FORECAST.v3.json', fc)):
         with open(os.path.join(a.out, name), 'w') as f:
             json.dump(doc, f, indent=1, ensure_ascii=False)

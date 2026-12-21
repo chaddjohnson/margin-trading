@@ -1719,6 +1719,18 @@ class Supervisor:
                 att2 = s2['stages'][att.get('stage') or cur['stage']]['attempts'][-1] if cur else None
                 if att2 and att2.get('attempt') == att.get('attempt') and att2.get('state') == 'ended':
                     v = hg.observe(where, attempt_cgroup=None, lifecycle=self.lifecycle_of(cur2, att2, ended=True))
+                elif not os.path.isdir(HG.CGROUP_ROOT + (att.get('controlGroup') or '/')) or not att.get('controlGroup'):
+                    # the attempt's wrapper records its end (exit.json, this attempt's launch id) before it exits and
+                    # systemd removes the unit's cgroup; the supervisor's own record follows in its next step (MSD1
+                    # A05A continuation §3D, acceptance s32-B). Only a verified exit record makes the absence
+                    # legitimate; a foreign or missing record, or a cgroup that still exists, stays a loss.
+                    xr, xp = launch_evidence(self.st.attempt_dir(att.get('stage') or cur['stage'], att['attempt']),
+                                             att, 'exit.json')
+                    if xr is not None and xp is None and xr.get('t'):
+                        lc = {'state': 'ended', 'endedAt': xr['t'],
+                              'source': f'attempt {att["attempt"]} exit.json (wrapper exit record, launch '
+                                        f'{att.get("launchId")}); supervisor finalization pending'}
+                        v = hg.observe(where, attempt_cgroup=None, lifecycle=lc)
         except HG.HostGuardError as e:  # the thresholds no longer match their pin: an untrusted state
             hg.last_mono, hg.forced = HG._mono(), None
             v = HG.untrusted_verdict(f'host guard thresholds: {e}')

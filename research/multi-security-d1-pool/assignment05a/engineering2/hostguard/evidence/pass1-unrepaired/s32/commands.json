@@ -1,0 +1,262 @@
+[
+ {
+  "t": "2026-12-21T00:58:38.569Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s32.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root (snapshot 902fdb8de80b2888)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:58:40.157Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/s32-a-start.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s32-a-start under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\n  manifest sha256 6eb50291573043beee1cbed04d2a0e5d0b8c5a0c92bc285836bfd93a919b6840\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888 (902fdb8de80b2888)\n  stages: a, gate\nnext: mt-campaign preflight s32-a-start  then  mt-campaign start s32-a-start\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:58:40.310Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s32-a-start"
+  ],
+  "exit": 2,
+  "stdout": "ot/.tools/902fdb8de80b2888\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   421.24 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     host guard thresholds                  /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-a-start/hostguard/thresholds.json (sha256 bd04a3743969d107\u2026; floor 8.00 GiB, hold 15 s / 30 s)\n  ERROR  host guard now                         dispatch-stop (memory-below-floor): host MemAvailable 6.00 GiB below the 8.00 GiB runtime floor (since 2026-12-21T00:58:40.392Z) (MemAvailable 6.00 GiB, injected test telemetry)\n  OK     watchdog                               last pass 1 s ago under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\npreflight: 1 error(s), 1 warning(s)\n",
+  "stderr": "mt-campaign: preflight failed: not started (fix the errors above; nothing was launched)\n"
+ },
+ {
+  "t": "2026-12-21T00:58:41.419Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/s32-b-dispatch.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s32-b-dispatch under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\n  manifest sha256 169d84c75ca2afebf3bbab232edb35cdbc84e0e93483e3b12a39cb82b9e10634\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888 (902fdb8de80b2888)\n  stages: a, b, gate\nnext: mt-campaign preflight s32-b-dispatch  then  mt-campaign start s32-b-dispatch\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:58:41.548Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s32-b-dispatch"
+  ],
+  "exit": 0,
+  "stdout": "g 120 GiB)\n  OK     a: command executable                  /usr/bin/python3.14\n  OK     a: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   a: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     b: command executable                  /usr/bin/python3.14\n  OK     b: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   b: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     host guard thresholds                  /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-b-dispatch/hostguard/thresholds.json (sha256 bd04a3743969d107\u2026; floor 8.00 GiB, hold 15 s / 30 s)\n  OK     host guard now                         ok: within the thresholds (MemAvailable 40.00 GiB, injected test telemetry)\n  OK     watchdog                               last pass 2 s ago under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\npreflight: 0 error(s), 2 warning(s)\ns32-b-dispatch: supervisor started; heartbeat seen\nwatch: mt-campaign status s32-b-dispatch\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:58:53.202Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/s32-c-hold.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s32-c-hold under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\n  manifest sha256 1a7afd429a047cbcbb52a99ee39af82a64d5e0efe469903b06b5932821a3f3d4\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888 (902fdb8de80b2888)\n  stages: long, gate\nnext: mt-campaign preflight s32-c-hold  then  mt-campaign start s32-c-hold\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:58:53.365Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s32-c-hold"
+  ],
+  "exit": 0,
+  "stdout": "                   Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   421.24 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     long: command executable               /usr/bin/python3.14\n  OK     long: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     host guard thresholds                  /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-c-hold/hostguard/thresholds.json (sha256 bd04a3743969d107\u2026; floor 8.00 GiB, hold 15 s / 30 s)\n  OK     host guard now                         ok: within the thresholds (MemAvailable 40.00 GiB, injected test telemetry)\n  OK     watchdog                               last pass 4 s ago under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\npreflight: 0 error(s), 0 warning(s)\ns32-c-hold: supervisor started; heartbeat seen\nwatch: mt-campaign status s32-c-hold\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:59:18.031Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s32.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:59:19.125Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s32.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root (snapshot 902fdb8de80b2888)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:59:34.213Z",
+  "argv": [
+   "campaign.py",
+   "reconcile",
+   "s32-c-hold"
+  ],
+  "exit": 0,
+  "stdout": "s32-c-hold is blocked: supervisor not-needed\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T00:59:34.298Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s32-c-hold",
+   "--note",
+   "acceptance: host at 11 GiB"
+  ],
+  "exit": 2,
+  "stdout": "s32-c-hold: host hold latched 2026-12-21T00:59:16.281Z (memory-below-floor: host MemAvailable below the 8.00 GiB runtime floor for 15.4 s (\u2265 15 s; last 6.00 GiB))\nhost guard: collecting 120 s of fresh samples (every 5 s; MemAvailable \u2265 12.25 GiB, no paging/degradation trigger)\n",
+  "stderr": "mt-campaign: s32-c-hold: resume refused: the host hold (memory-below-floor, latched 2026-12-21T00:59:16.281Z) stays latched \u2014 recovery criteria not met: sample 2026-12-21T00:59:34.375Z: MemAvailable 11.00 GiB < 12.25 GiB (the recovery level plus the next stage's MemoryHigh)\n"
+ },
+ {
+  "t": "2026-12-21T00:59:34.403Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s32-c-hold",
+   "--note",
+   "acceptance: stability broken mid-window"
+  ],
+  "exit": 2,
+  "stdout": "s32-c-hold: host hold latched 2026-12-21T00:59:16.281Z (memory-below-floor: host MemAvailable below the 8.00 GiB runtime floor for 15.4 s (\u2265 15 s; last 6.00 GiB))\nhost guard: collecting 120 s of fresh samples (every 5 s; MemAvailable \u2265 12.25 GiB, no paging/degradation trigger)\n",
+  "stderr": "mt-campaign: s32-c-hold: resume refused: the host hold (memory-below-floor, latched 2026-12-21T00:59:16.281Z) stays latched \u2014 recovery criteria not met: sample 2026-12-21T00:59:54.513Z: paging/degradation trigger: pagingPagesPerSecond 900 > 256; memoryPsiSomeAvg10 12 > 5\n"
+ },
+ {
+  "t": "2026-12-21T00:59:54.543Z",
+  "argv": [
+   "campaign.py",
+   "resume",
+   "s32-c-hold",
+   "--note",
+   "acceptance: the host recovered (mocked telemetry)"
+  ],
+  "exit": 0,
+  "stdout": "s32-c-hold: host hold latched 2026-12-21T00:59:16.281Z (memory-below-floor: host MemAvailable below the 8.00 GiB runtime floor for 15.4 s (\u2265 15 s; last 6.00 GiB))\nhost guard: collecting 120 s of fresh samples (every 5 s; MemAvailable \u2265 12.25 GiB, no paging/degradation trigger)\nhost guard: 25 samples over 120.2 s met every recovery criterion; the hold is cleared (recorded in /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-c-hold/hold.json)\ns32-c-hold: resumed from blocked; supervisor started; heartbeat seen\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:15.457Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s32.timer\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:15.551Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--interval",
+   "5",
+   "--slice",
+   "mtcaccctl.slice"
+  ],
+  "exit": 0,
+  "stdout": "started mtcacc-wd-s32.timer every 5 s on /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root (snapshot 902fdb8de80b2888)\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:15.637Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/s32-d-critical.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s32-d-critical under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\n  manifest sha256 97bfcf38d3240e376d1cfd2ddb85a2b6c2124236205aa579d9ffbaa0a9b5dbc8\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888 (902fdb8de80b2888)\n  stages: w, gate\nnext: mt-campaign preflight s32-d-critical  then  mt-campaign start s32-d-critical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:15.777Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s32-d-critical"
+  ],
+  "exit": 0,
+  "stdout": "/s32/root/.tools/902fdb8de80b2888\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   421.24 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     w: command executable                  /usr/bin/python3.14\n  OK     w: memory                              MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  WARN   w: hard duration                       no maxSeconds and no budget reservation: only the stall detector bounds it\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     host guard thresholds                  /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-d-critical/hostguard/thresholds.json (sha256 bd04a3743969d107\u2026; floor 8.00 GiB, hold 15 s / 30 s)\n  OK     host guard now                         ok: within the thresholds (MemAvailable 40.00 GiB, injected test telemetry)\n  OK     watchdog                               last pass 6 s ago under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\npreflight: 0 error(s), 1 warning(s)\ns32-d-critical: supervisor started; heartbeat seen\nwatch: mt-campaign status s32-d-critical\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:24.930Z",
+  "argv": [
+   "campaign.py",
+   "init",
+   "/home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/s32-e-restart.manifest.json"
+  ],
+  "exit": 0,
+  "stdout": "initialized s32-e-restart under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\n  manifest sha256 8cf39dd32793841a7abcfeeca89b35c51a08ce3dd0d4f8d81a00ad007af2e8a2\n  tool snapshot /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888 (902fdb8de80b2888)\n  stages: long, gate\nnext: mt-campaign preflight s32-e-restart  then  mt-campaign start s32-e-restart\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:25.058Z",
+  "argv": [
+   "campaign.py",
+   "start",
+   "s32-e-restart"
+  ],
+  "exit": 0,
+  "stdout": "          Linger=yes\n  OK     tool snapshot                          /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/.tools/902fdb8de80b2888\n  OK     python                                 /usr/bin/python3.14\n  OK     work slice MemoryMax                   8G vs host 59.43 GiB \u2212 reserve 4.00 GiB\n  OK     disk                                   421.23 GiB available on / (reserve 100 GiB, warning 120 GiB)\n  OK     long: command executable               /usr/bin/python3.14\n  OK     long: memory                           MemoryHigh 256M / MemoryMax 512M / heap None MiB\n  OK     gate: gate                             Gate ACCEPTANCE; 0 deliverable(s)\n  OK     storage policy                         opted out (test-fixture): acceptance fixture: synthetic outputs in a temporary root only\n  OK     storage estimate                       no estimate: opted out (test-fixture)\n  OK     host guard thresholds                  /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root/s32-e-restart/hostguard/thresholds.json (sha256 bd04a3743969d107\u2026; floor 8.00 GiB, hold 15 s / 30 s)\n  OK     host guard now                         ok: within the thresholds (MemAvailable 40.00 GiB, injected test telemetry)\n  OK     watchdog                               last pass 3 s ago under /home/chad/.cache/mt-campaign-acceptance/20261221T005526Z/s32/root\npreflight: 0 error(s), 0 warning(s)\ns32-e-restart: supervisor started; heartbeat seen\nwatch: mt-campaign status s32-e-restart\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:30.709Z",
+  "argv": [
+   "campaign.py",
+   "hold",
+   "s32-e-restart",
+   "--note",
+   "acceptance: simulated material platform interference"
+  ],
+  "exit": 0,
+  "stdout": "s32-e-restart: host hold latched (interference); supervisor started: the running attempt, if any, stops at its next safe point; resume --note clears it only after recovery\n",
+  "stderr": ""
+ },
+ {
+  "t": "2026-12-21T01:02:33.363Z",
+  "argv": [
+   "campaign.py",
+   "watchdog-transient",
+   "--unit",
+   "mtcacc-wd-s32",
+   "--stop"
+  ],
+  "exit": 0,
+  "stdout": "stopped mtcacc-wd-s32.timer\n",
+  "stderr": ""
+ }
+]

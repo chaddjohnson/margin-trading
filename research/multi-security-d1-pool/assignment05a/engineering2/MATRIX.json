@@ -1,0 +1,592 @@
+{
+ "schema": "msd1-a05a-engineering-matrix/2",
+ "source": "MATRIX.md",
+ "sourceSha256": "cd6a726bafe91f288d3f92f9f44bcd9fd1c8154a05fe3cac0afa24b63c9f642a",
+ "gate": "Gate A05A-ENG-READY-2",
+ "kind": "partial",
+ "finalStatus": "WAIT FOR PLATFORM EVALUATION",
+ "spend": {
+  "requestedEvaluations": 0,
+  "gpuJobs": 0,
+  "gpuJobSeconds": 0,
+  "marketDataReads": 0
+ },
+ "allowance": {
+  "requestedEvaluations": 0,
+  "gpuJobs": 0,
+  "gpuJobSeconds": 0,
+  "marketData": "none"
+ },
+ "counts": {
+  "completed": 44,
+  "partial": 2,
+  "blocked": 0,
+  "pending": 1
+ },
+ "brief": [
+  {
+   "section": "1",
+   "requirement": "D1: allowance 0 / 0 / 0 / no market data; simulated counters separate from actual spend; never a real dispatch credential or usable approval",
+   "status": "completed",
+   "evidence": "`DECISIONS.v3.json` D1. Every fixture record says `simulated: true` and `actualSpend` 0. Approval templates use schema `msd1-a05a-approval-template/2`, which the runner refuses on official, cpu-reference and ts-fixture (`tests/test_ea_proposal.py`) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D2: ER-4/5/6/9/16 confirmed as matched ceilings",
+   "status": "completed",
+   "evidence": "`DECISIONS.v3.json` D2; `ENGINEERING_RESOLUTIONS.md`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D3: option (b), a supplementary report-only CPU diagnostic after seals, priced separately",
+   "status": "completed offline",
+   "evidence": "`diag_b.py` (segregated interface, written once, never read by selection; `tests/test_report.py` 32/32). Priced in `pilot/FORECAST.v3.json` (1,440 slice-detail CPU rows) (M, D)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D4: PA retired; no Multica burst awaited, provoked or measured",
+   "status": "completed",
+   "evidence": "`pilot/PILOT_SPEC.v3.json` `paRetired`. No PA in active components, defaults, charges or templates (`tests/test_pilot_v3.py`). Frozen v2 generators kept as history (D)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D5: watchdog onset fix offline only; nothing installed or deployed",
+   "status": "completed",
+   "evidence": "F1 `failingSinceEpoch` repair in the worktree tool only. Production watchdog `6726b14b0120aa4c` unchanged; HG-2 not installed (verify stage checks both) (A)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "Hard stop at Gate A05A-ENG-READY-2; nothing queued, reserved, scheduled or reachable by automatic recovery",
+   "status": "completed",
+   "evidence": "Campaign `msd1-a05a-eng-ready2-h1` (zero budget) ends at the gate, with no EA, pilot or A05B stage in its manifest",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Isolated worktree from the verified remote lineage; refs, ancestry, units, locks, storage, ledgers checked; user checkout untouched",
+   "status": "completed",
+   "evidence": "`RESEARCH_RECOVERY.md` top screen. Worktree from `a6ec9dd6c` = origin at start; the user's checkout stays at `b05367f0` (R)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Reconcile pre-package snapshots with terminal records; earlier campaigns preserved; zero real spend; no dangling reservation; pins; installed snapshot",
+   "status": "completed",
+   "evidence": "`campaign.py status`: eng-ready / -2 failed (preserved), -3 complete. Ledgers 0/0. Prior ZIP `d3d915e7…` recovered byte-exact. Snapshot `6726b14b` (R)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Review ZIP SHA256SUMS; probes.py, resume.mjs, boundaries.mjs unchanged against an isolated copy; outputs kept; differences recorded",
+   "status": "completed",
+   "evidence": "SHA256SUMS 11/11. `review/repro/*`: all three outputs byte-identical to the review's (Node 24.21.0 / Python 3.14.4 vs 24.24.0 / 3.12) (R)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2",
+   "requirement": "Freeze failing assertions and positive controls before repair; old and new outcomes kept; amendments recorded; no relaxed checks",
+   "status": "completed",
+   "evidence": "`regressions/FREEZE.json` `e999e953…` (43 scenarios: 11 controls PASS, 32 defects FAIL on old and pre-repair). Amendments T1–T4 in `regressions/AMENDMENTS.md` (T3: host-harness read race; T4: selection self-test fixture and a main.ts type narrowing, found by the verify dry run). Final: 43/43 (R, M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "EA-0…EA-5 end to end through the real planner, CLI, runner, control flow, authority checks and reports; fixtures at the data and device boundaries",
+   "status": "completed offline / partial (device)",
+   "evidence": "`eng2/ea_mini.py`: 48/48 at `427c6f61f` (`ea-mini/ea-mini-final-427c6f61f.json`). Real data and device remain pending (M)",
+   "statusClasses": [
+    "completed",
+    "partial"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "Refusal of unapproved official dispatch before side effects; synthetic authority isolated from production",
+   "status": "completed",
+   "evidence": "S38/S39 (exit 6, no file written); G1 refusals in ea_mini; approval templates refused (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "Job labels and scope; MINI vs full scheduling; cpu-reference entry; matched subjects; no expansion to eight full jobs or a ten-centre confirmation; 340 vs 244 explained",
+   "status": "completed",
+   "evidence": "S20–S23. MINI reservation 445 per search and 273 per confirmation. The 340 vs 244 split is explained in `accounting/ACCOUNTING.md` §4 (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "EA-3: independent control; declared fresh-work points; distinct stop, unit loss and server-child loss; exact resume; 150/250/100 reachability",
+   "status": "completed offline (correction priced)",
+   "evidence": "Points 150/250/**200**: at 100 the server-child loss fired at the stop's own checkpoint (160), so the faults were not distinct. At 200 they fire at 160/256/224 (`ea-mini/ea-mini-corrected-points.json`). EA proposal v2 prices the correction (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "EA-4 exact MINI pooled four, arm leaders, causal and detail; EA-5 membership 1–5, own door, single-book equivalence, prefix",
+   "status": "completed offline",
+   "evidence": "ea_mini G4 (3/3, including a non-vacuity control), G5 1/1, G2 2/2 (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "G1–G8 item by item; real claims pending",
+   "status": "completed offline / partial (device)",
+   "evidence": "`ea-mini-final` byGate: G1 5, G2 2, G3 2, G4 3, G5 1, G6 3, G7 8, G8 1, ledger 16, parity 7 (M)",
+   "statusClasses": [
+    "completed",
+    "partial"
+   ]
+  },
+  {
+   "section": "3A",
+   "requirement": "Parity branch recomputed from the complete cumulative diff and actual pins",
+   "status": "completed",
+   "evidence": "`parity/PARITY_BRANCH.v3.*.json`: **neither §2 nor §2a** against main's merge-base `5e13b610` and against `b05367f0`. verify-acceptance VERIFIED against the out-of-band pin `76ff80fd…` (R)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3B",
+   "requirement": "Bind job, subject, composition, cutoff, arm, schedule, seeds, inputs, code, seals, attempt, reservation, usage, result, checkpoint and settlement; validate before publication and on every recovery step",
+   "status": "completed",
+   "evidence": "runner_v2 semantic validation (S02, S03, S08). `test_runner_v2.py`, `test_eng2_repairs.py` (20/20) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3B",
+   "requirement": "Independent item, phase, job-count, elapsed and cumulative caps across fresh starts, retries, reinvocation and crashes; room for mandatory work",
+   "status": "completed",
+   "evidence": "S05; `cap_refusal` with plannedTries and package-wide `caps.retries` (ER-19). The 214,327 vs 162,920 case is regressed (S05) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3B",
+   "requirement": "Live child deadline; 121 s against 120 charged as 121 with an incident and a stop; ambiguous usage charged conservatively and visibly",
+   "status": "completed",
+   "evidence": "S04, S06, S07: `results/incidents.jsonl`, exit 3, `usage-missing;uncertain` (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3B",
+   "requirement": "29 gate checks traced; 27,840 over 960 jobs without double counting; CPU tracked separately; requested, distinct, executed, hit, reserved, settled and outstanding shown separately; independent reconstruction",
+   "status": "completed",
+   "evidence": "`accounting/ACCOUNTING.json` PASS. The reconstruction imports nothing from the runner (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3C",
+   "requirement": "Exact substeps and pending calls for causal detail, variants and previousFold; each boundary interrupted, including the second causal call; canonical outputs, counters and seals equal the control",
+   "status": "completed",
+   "evidence": "S24, S25, S41, S42 (amended T1), S43. ER-18 removes the causal-detail call (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3C",
+   "requirement": "openJob contract; attempt label outside the scientific identity; repeated crashes and competing restarts",
+   "status": "completed",
+   "evidence": "S26; runner exactly-once recovery (11 crash boundaries × 2 jobs) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3C",
+   "requirement": "Frozen mapping and line items against independent pins; duplicates, door hashes, omitted forward/causal work, cross-cutoff inputs rejected",
+   "status": "completed",
+   "evidence": "S10–S15 (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3C",
+   "requirement": "Nonempty books, funding, full detail identity in TS and Python; missing identity blocks; funding failure is Q6 attrition; cross-arm duplicates",
+   "status": "completed",
+   "evidence": "S16–S19 (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3C",
+   "requirement": "Cutoff seed manifests regenerated; 10,696 seeds over 240 jobs explained",
+   "status": "completed",
+   "evidence": "`seeds/seed-manifests-C19…C24.json`, `SEED_SUMMARY.json`: 10,696 = reported, 0 rejected, 208 start with their SD04 selection (S40) (R)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3D",
+   "requirement": "Cgroup identity, effective limits and fresh telemetry checked before data or evaluator, after admission and at batch boundaries; inheritance vs missing telemetry; the 29 GiB case",
+   "status": "completed",
+   "evidence": "S27–S30; `guard.ts` effective MemoryHigh/Max over the cgroup chain (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3D",
+   "requirement": "Onset rounding reproduced; no premature or late escalation, including submillisecond boundaries, persistence and recovery",
+   "status": "completed offline",
+   "evidence": "S36, S37; campaign suite 264 OK (2 opt-in skips) with the worktree F1 fix and the ER-26 repairs (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3D",
+   "requirement": "Campaign acceptance harness, supervised RF1, prior fault tests and HG-2 integration on disposable D1 units against the final candidate snapshot",
+   "status": "completed (A)",
+   "evidence": "`hostguard/HOST_TESTS.md`. Pass 1 (unrepaired `902fdb8d…`): s08 (W1) and s32 (HG-2 teardown) FAIL. Both frozen and repaired (ER-26). Pass 2 (`9dce154c…`): 32/33, RF1 PASS, HG-2 s32 PASS; s08 failed only on a test read race (T3). s08 after T3: PASS. No unit left",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "3D",
+   "requirement": "Compatibility and rollback in isolation; what needs production approval recorded; production watchdog left in place",
+   "status": "completed / pending (install)",
+   "evidence": "`hostguard/HOST_TESTS.md` (Release state); `NEXT.md` R1 (A, D)",
+   "statusClasses": [
+    "completed",
+    "pending"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Preserve the frozen 60, the 11 names, 720/240 jobs, cutoffs, arms, domains, costs, one $100,000 slot and the exclusions; no validation or later data",
+   "status": "completed",
+   "evidence": "Matrix validation S15. No market-data path in any A05A tool (verify stage) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Integrated analysis and report generator on compact sealed fixtures: all cutoffs, sizes and arms; forward slices; blocked row; abstention; incomplete and unsupported chains; positive controls; no C24 forward slice",
+   "status": "completed offline",
+   "evidence": "`report.py`; `report/fixture-campaign` + `report/example` (REPORT.md, ARMS.md); `tests/test_report.py` 32/32 (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Unresolved integrity failure prevents publication; regeneration from seals alone; forged or incomplete evidence rejected",
+   "status": "completed",
+   "evidence": "test_report forgeries (selection byte, consistent reseal caught by Q1–Q6 recomputation, primary, supplement, missing result, causal order, journal, incident, detail, C24 slice, chain reference, diagnostic) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Protocol §§9, 12, 13; concentration and causal removals; §5.9; robustness; occupancy; net per held session; benchmark comparability; distinct pooled and arm reports; ALT6 context only",
+   "status": "completed offline",
+   "evidence": "REPORT.md sections; ALT6 shown as context (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Option (b) diagnostic: timing, signed gaps, boundary lots, carry vs switch, one-time costs, decimal half-up including 1.005, out-of-order and missing liquidation rejected, independent event ledger, +80/+60/+100",
+   "status": "completed",
+   "evidence": "`diag_b.py`; test_report diagnostic cases (400 random chains equal `MB.EventLedger`) (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Strict re-40-25-25@1.0.0 unchanged; $35,000 flags supplementary; strict, legacy, flat and continuous distinct; no feedback to selection",
+   "status": "completed",
+   "evidence": "Segregation grep test; selection bytes unchanged with and without the diagnostic (M)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5.1",
+   "requirement": "EA proposal: line items, doors, subjects, bounds, stop rules, retry, storage, CPU and total wall; old figures reconciled; one neutral retry; every allowed sequence fits or a precise refusal point and the smallest compliant revision; aggregate binding",
+   "status": "completed (inert)",
+   "evidence": "`acceptance/EA_PROPOSAL.v2.{json,md}` and `EA_RESULT_TEMPLATE.v2.json`. 19 allowed sequences all fit (worst 7,562 requested and 1,170 s); 171 second-retry placements refused. The v1 120 s shape is refused at reservation 1 (package room), or at reservation 15 on the ledger alone. Smallest compliant revision: **90 s per try**, which keeps 1,170 binding; at 91 s exactly the 12 GPU-retry sequences are refused (M, D)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5.2",
+   "requirement": "Standalone pilot without PA: P0–P7 to exact jobs and gates; EA credit only at matching fidelity; uncovered controls priced; prior sealed fold for P5; five-book memory; repeated and interrupted attempts; stability rule; full-length calibration; truncated vs full timing; inconclusive outcome",
+   "status": "completed (inert)",
+   "evidence": "`pilot/PILOT_SPEC.v3.json`, `PILOT_V3.md`, `P5_PRIOR_FOLD.v3.json` (SD04 C23 selection `fce95869…`), `PILOT_RESULT_TEMPLATE.v3.json`. Normal 419,279 requested and 850 GPU s; worst 608,776 and 2,905 GPU s; with the P0 D19 credit 419,250 (D)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5.3",
+   "requirement": "All 60: per-centre calls, detail reuse, 720 supplement centres, causal variants, CPU, gates, retries, storage, checkpoints, wall; reconciled; §7.3 margins at 1.10×; modeled infeasibility and the sizing stop flagged",
+   "status": "completed (inert)",
+   "evidence": "`pilot/FORECAST.v3.json`: GPU s central 57,157.8, conservative 151,039.0. Cumulative requested 40,460,502 (margin 9,539,498 to 50 M). §7.3 at prior 0: central **+81,126.5 s**, conservative **−22,142.9 s → MODELED INFEASIBILITY**, flagged; the measured sizing stop applies (D)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "D1 paths only; low priority; ≤ 8 workers; 44/48 GiB; zero swap; ≥ 8 GiB available; disk reserves; no guest inspection or artificial load",
+   "status": "completed",
+   "evidence": "Helpers ran under `nice`/`ionice`; harness units in disposable 6–8 GiB slices; passive `/proc/meminfo` and `df` only (A)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "Existing OPS supervision: unique zero-real-budget campaign, independent 60 s watchdog, 15 s heartbeats, terminal state verified",
+   "status": "completed",
+   "evidence": "`campaign/msd1-a05a-eng-ready2-h1.manifest.json` under the installed tool `6726b14b`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "Roadmap and evidence matrix; reproducers; old/new assertions and raw outcomes; gaps; decisions; manifests; spend; projections; verification commands",
+   "status": "completed",
+   "evidence": "This file, `SUMMARY.md`, `NEXT.md`, `VERIFY.md`, `regressions/`; the study `ROADMAP.md`; `docs/research/ROADMAP.md`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "Sufficient source, policy documents and storage helpers for independent offline checks; fresh-extraction test; external dependencies pinned",
+   "status": "completed",
+   "evidence": "The package stage runs the offline reproduction on a fresh extraction (`bundle/eng2-package.json`). `docs/research/ROADMAP.md` and the policy documents are enclosed: the review found the roadmap missing from the prior package",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "6",
+   "requirement": "One uniquely named, verified ZIP attached; safe paths, membership, sizes, nested hashes, regeneration, delivery",
+   "status": "completed at delivery",
+   "evidence": "`multi-security-d1-pool-a05a-engineering-partial-handoff-2.zip`; see the final report and `RESEARCH_RECOVERY.md`",
+   "statusClasses": [
+    "completed"
+   ]
+  }
+ ],
+ "priorBrief": [
+  {
+   "section": "1",
+   "requirement": "Real acceptance: 0 / 0 / no data until an itemized approval",
+   "status": "pending",
+   "evidence": "D1 keeps 0/0. EA proposal v2 is the inert successor of `ACCEPTANCE_REQUEST.json`",
+   "statusClasses": [
+    "pending"
+   ]
+  },
+  {
+   "section": "1",
+   "requirement": "D-R1 path retention (measure B)",
+   "status": "completed",
+   "evidence": "D3 option (b): `diag_b.py`",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "2 / 3.3",
+   "requirement": "HG-2 install; new snapshot",
+   "status": "pending (install)",
+   "evidence": "D5: not installed. Retested on disposable units (`hostguard/HOST_TESTS.md`)",
+   "statusClasses": [
+    "pending"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "TS core on the device",
+   "status": "partial (device)",
+   "evidence": "Unchanged: real device evidence needs an approved EA",
+   "statusClasses": [
+    "partial"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Study report generator",
+   "status": "completed offline",
+   "evidence": "`report.py` (above)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "4",
+   "requirement": "Underspecified choices escalated",
+   "status": "completed",
+   "evidence": "ER-4/5/6/9/16 confirmed (D2); ER-19 to ER-22 recorded",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "5",
+   "requirement": "Retain boundary state, paths and prefix results in future runs",
+   "status": "completed offline",
+   "evidence": "The confirmation writes the slice-detail rows that `diag_b.py` consumes (`report/fixture-campaign/details`)",
+   "statusClasses": [
+    "completed"
+   ]
+  },
+  {
+   "section": "7",
+   "requirement": "Acceptance only after express approval, as a separate acceptance-only manifest",
+   "status": "pending",
+   "evidence": "`NEXT.md` A1",
+   "statusClasses": [
+    "pending"
+   ]
+  }
+ ],
+ "review": [
+  {
+   "finding": "1 EA program vs the entry point: EA-1 names fail LABEL_RE; MINI expands to full; 340 vs 244",
+   "reproduced": "yes (probes.py; S20–S23)",
+   "status": "repaired",
+   "where": "runner_v2 labels and namespaces, schedule bound by the approval; `accounting/ACCOUNTING.md`"
+  },
+  {
+   "finding": "2 Accounting: 29 gate checks not debited (27,840 over 960 jobs); 121 s vs 120; free retry 214,327 vs 162,920",
+   "reproduced": "yes (S04, S05, S23)",
+   "status": "repaired",
+   "where": "main.ts usage = submitted + gate; overrun incident; cumulative caps; ACCOUNTING PASS"
+  },
+  {
+   "finding": "3 Wrong-job result and 0/0 usage pass verification; missing detailIdentity and 0 funded qualify",
+   "reproduced": "yes (S02, S03, S08, S16–S19)",
+   "status": "repaired",
+   "where": "runner_v2 semantic validation; selection.py/select.ts EvidenceError"
+  },
+  {
+   "finding": "4 Restart identity: causal-detail overwrite (detail count 1 → 2); previousFold second call",
+   "reproduced": "yes (resume.mjs; S24, S25, S42)",
+   "status": "repaired",
+   "where": "confirm.ts durable substeps; ER-18"
+  },
+  {
+   "finding": "5 Host admission after door and evaluator; missing high → 44 GiB",
+   "reproduced": "yes (boundaries.mjs; S28–S30)",
+   "status": "repaired",
+   "where": "main.ts admission before door/evaluator; guard.ts effective limits"
+  },
+  {
+   "finding": "6 Reporting unfinished; C19-only cannot prove a forward slice; measure-B tie rounding",
+   "reproduced": "yes (S31–S35)",
+   "status": "repaired offline",
+   "where": "`report.py`, `diag_b.py`, measure B exact decimal (`measure-b/VECTOR_AMENDMENT.json`)"
+  },
+  {
+   "finding": "Planning: the broad retry reserve vs one neutral retry",
+   "reproduced": "n/a (model)",
+   "status": "resolved",
+   "where": "Package-wide `caps.retries = 1` (ER-19); EA proposal v2"
+  },
+  {
+   "finding": "Planning: causal-detail request missing from the size + 1 bound",
+   "reproduced": "yes (code reading)",
+   "status": "resolved by ER-18",
+   "where": "No causal-detail call: the episode comes from the pooled detail rows"
+  },
+  {
+   "finding": "Planning: the GPU model's 3 + 1 calls vs per-centre calls, primary detail and variants",
+   "reproduced": "n/a (model)",
+   "status": "repriced",
+   "where": "FORECAST.v3 per-centre calls"
+  },
+  {
+   "finding": "Planning: pilot_spec_v2 6 × max(5 × conservative, 8 × central) vs 8 jobs per window (10,245 / 11,642 s)",
+   "reproduced": "n/a (model)",
+   "status": "superseded",
+   "where": "PA retired (D4); pilot v3 prices each component's own jobs"
+  },
+  {
+   "finding": "Verification note: `docs/research/ROADMAP.md` listed as changed but absent from the ZIP",
+   "reproduced": "yes",
+   "status": "repaired",
+   "where": "Enclosed in the new package (PACKAGE_PATHS)"
+  },
+  {
+   "finding": "Verification note: suites could not start (missing source and policy documents; 100 GiB reserve on a small volume)",
+   "reproduced": "yes (environmental)",
+   "status": "mitigated",
+   "where": "The package encloses the policy documents and the campaign/storage tools. Reserves are never relaxed; the fresh-extraction reproduction lists the suites it can run"
+  }
+ ],
+ "regressions": [
+  {
+   "set": "Review 2 (`regressions/FREEZE.json`)",
+   "scenarios": "43 (11 controls, 32 defects)",
+   "old": "11 PASS / 32 FAIL",
+   "preRepair": "11 PASS / 32 FAIL",
+   "final": "43 / 43 PASS (S42 amended T1)"
+  },
+  {
+   "set": "Review 1 (frozen `review_regressions.py`)",
+   "scenarios": "39",
+   "old": "—",
+   "preRepair": "—",
+   "final": "adapter_v2 38/39 (Q02: superseded PILOT_SPEC.v2 pins the old AMENDMENTS prefix); adapter_v3 39/39 (T2)"
+  }
+ ],
+ "nextDecision": "NEXT.md A1 (after the platform evaluation): approve, amend or decline the inert EA proposal v2 (worst 7,562 requested = GPU 5,613 / CPU 2,365 maxima; 13 GPU reservations; 1,170 GPU-job s aggregate; 90 s per try; one neutral retry; CPU 90 min; total 4 h; 3 GiB; 8 SD03 prefix files); R1 the candidate tool release (HG-2, F1, §3D race fixes)"
+}

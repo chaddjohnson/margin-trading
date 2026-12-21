@@ -233,6 +233,12 @@ def check_campaign(store, now, launch):
     if hb and inv and hb.get('invocationId') and hb.get('invocationId') != inv:
         hb = None  # a heartbeat of an earlier invocation says nothing about this one
     hb_age = None if not hb else now - (ts_of(hb.get('t')) or 0)
+    if not S.is_running(props) and s.get('stateReason') == 'started' and not inv and hb is None and \
+            now - (ts_of(s.get('stateAt')) or 0) < mon['heartbeatStaleSeconds']:
+        # `campaign.py start` writes `running` and then launches the supervisor: a pass inside that window is not a
+        # dead supervisor (MSD1 A05A continuation §3D, acceptance s08). Bounded by the stale-heartbeat interval; a
+        # supervisor that has run (an InvocationID) or beaten, or any later transition, is judged as before.
+        return 'start-settling'
     if not S.is_running(props):
         ok, recent = _restart_allowed(store, m, now)
         why = f'supervisor unit {unit} not running (ActiveState={props.get("ActiveState")}, ' \

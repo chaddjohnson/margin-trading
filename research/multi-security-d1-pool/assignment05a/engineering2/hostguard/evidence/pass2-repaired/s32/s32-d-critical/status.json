@@ -1,0 +1,155 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s32-d-critical",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 1
+ },
+ "current": null,
+ "hostGuard": {
+  "at": "2026-12-21T01:19:29.097Z",
+  "cause": "telemetry-lost",
+  "hold": "latched",
+  "injected": true,
+  "memAvailableBytes": null,
+  "since": "2026-12-21T01:19:29.043Z",
+  "verdict": "critical",
+  "where": "periodic",
+  "why": "essential host telemetry missing: meminfo, pressure"
+ },
+ "lastFailure": {
+  "at": "2026-12-21T01:19:30.251Z",
+  "class": "resource-critical",
+  "detail": "resource-critical: never retried automatically (a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically))",
+  "stage": "w"
+ },
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "retriesUsed": 0,
+   "state": "pending"
+  },
+  "w": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 101958,
+      "lastCpu": 1797815963.8952763,
+      "lastLog": 1797815966.9831839,
+      "lastProgress": 1797815966.9831839,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797815962.826
+      },
+      "nonmono": 0,
+      "peakMemory": 37773312,
+      "peakVramMiB": 0,
+      "progressOffset": 519
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/d.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 7,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s32-d-critical-w-a1.service",
+     "endedAt": "2026-12-21T01:19:30.209Z",
+     "exit": {
+      "childPid": 680839,
+      "cpuUsageUsec": 131533,
+      "exitCode": 76,
+      "invocationId": "332eae8b5b7e45abba8d25f65c8099ff",
+      "launchId": "e467ddcdf48d5269",
+      "memoryPeakBytes": 37773312,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-21T01:19:30.049Z"
+     },
+     "heapMiB": null,
+     "invocationId": "332eae8b5b7e45abba8d25f65c8099ff",
+     "lastProgressAt": "2026-12-21T01:19:30.192Z",
+     "launchAt": "2026-12-21T01:19:22.826Z",
+     "launchId": "e467ddcdf48d5269",
+     "mainPid": "680837",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "failed",
+      "class": "resource-critical",
+      "code": 76,
+      "detail": "a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically)",
+      "peakMemoryBytes": 37773312,
+      "peakVramMiB": 0,
+      "progressMark": "7/job-0006",
+      "result": "exit-code",
+      "signal": null,
+      "signature": "3c68c570659b8cc5",
+      "why": "resource-critical: never retried automatically (a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically))"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0006",
+      "done": 7,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "safeStopUntil": "2026-12-21T01:24:29.114Z",
+     "startedAt": "2026-12-21T01:19:22.826Z",
+     "state": "ended",
+     "stopReason": "host-critical",
+     "stopRequestedAt": "2026-12-21T01:19:29.127Z",
+     "unit": "mtcacc-s32-d-critical-w-a1",
+     "unitResult": "exit-code"
+    }
+   ],
+   "reason": "resource-critical: resource-critical: never retried automatically (a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically))",
+   "retriesUsed": 0,
+   "state": "failed"
+  }
+ },
+ "startedAt": "2026-12-21T01:19:22.608Z",
+ "state": "failed",
+ "stateAt": "2026-12-21T01:19:30.296Z",
+ "stateReason": "resource-critical: resource-critical: never retried automatically (a critical host-resource state stopped the stage at a safe point (fail closed; never retried automatically))",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failingSinceEpoch": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-21T01:19:28.113Z"
+ },
+ "supervisor": {
+  "invocationId": "41d376829218493abb36be94654e2d0b",
+  "pid": 680827,
+  "startedAt": "2026-12-21T01:19:22.722Z",
+  "unit": "mtcacc-s32-d-critical-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-21T01:19:22.637Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "41d376829218493abb36be94654e2d0b",
+  "reason": "start",
+  "unit": "mtcacc-s32-d-critical-supervisor"
+ },
+ "updatedAt": "2026-12-21T01:19:30.296Z",
+ "withoutWatchdog": false
+}

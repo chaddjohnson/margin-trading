@@ -1,0 +1,30 @@
+test_control_absent_supervisor_after_the_window_is_restarted (test_a05a_eng2_host.StartRace.test_control_absent_supervisor_after_the_window_is_restarted) ... ok
+test_control_resumed_campaign_without_supervisor_is_restarted (test_a05a_eng2_host.StartRace.test_control_resumed_campaign_without_supervisor_is_restarted) ... ok
+test_pass_during_start_never_counts_a_restart (test_a05a_eng2_host.StartRace.test_pass_during_start_never_counts_a_restart) ... FAIL
+
+======================================================================
+FAIL: test_pass_during_start_never_counts_a_restart (test_a05a_eng2_host.StartRace.test_pass_during_start_never_counts_a_restart)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/tools/campaign/tests/test_a05a_eng2_host.py", line 51, in test_pass_during_start_never_counts_a_restart
+    self.assertEqual(restarts(st), [], r)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [{'campaign': 'review', 'kind': 'watchdog-[218 chars] s'}] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+{'campaign': 'review', 'kind': 'watchdog-restart', 'previousResult': 'success', 't': '2026-12-21T01:06:18.573Z', 'why': 'supervisor unit mtc-review-supervisor not running (ActiveState=inactive, Result=success) while the campaign is running; heartbeat age None s'}
+
++ []
+- [{'campaign': 'review',
+-   'kind': 'watchdog-restart',
+-   'previousResult': 'success',
+-   't': '2026-12-21T01:06:18.573Z',
+-   'why': 'supervisor unit mtc-review-supervisor not running '
+-          '(ActiveState=inactive, Result=success) while the campaign is '
+-          'running; heartbeat age None s'}] : restarted (started)
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.219s
+
+FAILED (failures=1)

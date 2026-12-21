@@ -167,8 +167,19 @@ def self_test():
           [x['id'] for x in lst[:9]] == [f's{i:02d}' for i in range(9)])
     good = {'centre': {'net': 5, 'markedDd': 1, 'principalLoss': 1, 'bankedDd': 1},
             'confirm': {'p90MarkedDd': 40000, 'p90PrincipalLoss': 25000, 'p90BankedDd': 25000, 'p10Net': 1},
-            'stress10': {'net': 1, 'pass': True}, 'fundedBooks': 2, 'books': 2}
+            'stress10': {'net': 1, 'pass': True}, 'fundedBooks': 2, 'books': 2, 'detailIdentity': True}
     check('Q limits inclusive', qualify({}, good)['qualified'])
+
+    def refused(conf):
+        try:
+            qualify({}, conf)
+        except EvidenceError:
+            return True
+        return False
+    # review 2 (amendment T4): a missing detailIdentity verdict and 0 of 0 funded books are refused, never qualified
+    check('evidence without a detailIdentity verdict is refused',
+          refused({k: v for k, v in good.items() if k != 'detailIdentity'}) and refused(dict(good, detailIdentity=None)))
+    check('0 of 0 funded books is refused', refused(dict(good, fundedBooks=0, books=0)))
     bad = dict(good, confirm=dict(good['confirm'], p90BankedDd=25000.01))
     check('Q3 unrounded', qualify({}, bad)['failed'] == ['Q3'])
     bad = dict(good, fundedBooks=1)

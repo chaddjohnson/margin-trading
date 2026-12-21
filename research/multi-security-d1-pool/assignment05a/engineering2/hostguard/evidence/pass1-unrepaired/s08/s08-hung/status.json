@@ -1,0 +1,171 @@
+{
+ "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+ "campaign": "s08-hung",
+ "control": {},
+ "counters": {
+  "supervisorStarts": 2,
+  "watchdogRestarts": 1
+ },
+ "current": null,
+ "schema": "mt-campaign-status/1",
+ "stages": {
+  "gate": {
+   "attempts": [],
+   "completedAt": "2026-12-21T00:56:17.267Z",
+   "retriesUsed": 0,
+   "state": "complete"
+  },
+  "work": {
+   "attempts": [
+    {
+     "activity": {
+      "cpuMark": 104667,
+      "lastCpu": 1797814546.138564,
+      "lastLog": 1797814574.0979753,
+      "lastProgress": 1797814574.0979753,
+      "milestones": {
+       "count": 0,
+       "lastAt": null,
+       "lastDone": null,
+       "phaseUntil": null,
+       "phaseUsed": false,
+       "start": 1797814545.077
+      },
+      "nonmono": 0,
+      "peakMemory": 37789696,
+      "peakVramMiB": 0,
+      "progressOffset": 4881
+     },
+     "argv": [
+      "/usr/bin/python3.14",
+      "-I",
+      "-B",
+      "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2/tools/campaign/fixtures/worker.py",
+      "--jobs",
+      "30",
+      "--job-seconds",
+      "1",
+      "--output",
+      "out/a.json"
+     ],
+     "attempt": 1,
+     "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+     "checkpointDone": 30,
+     "controlGroup": "/user.slice/user-1000.slice/user@1000.service/mtcaccwork.slice/mtcacc-s08-hung-work-a1.service",
+     "endedAt": "2026-12-21T00:56:16.155Z",
+     "exit": {
+      "childPid": 658122,
+      "cpuUsageUsec": 224689,
+      "exitCode": 0,
+      "invocationId": "4bc4c1fea34d44e0863afea947209044",
+      "launchId": "0c63616bb88a1147",
+      "memoryPeakBytes": 37789696,
+      "oomKill": 0,
+      "signal": null,
+      "t": "2026-12-21T00:56:15.517Z"
+     },
+     "heapMiB": null,
+     "invocationId": "4bc4c1fea34d44e0863afea947209044",
+     "lastProgressAt": "2026-12-21T00:56:16.145Z",
+     "launchAt": "2026-12-21T00:55:45.077Z",
+     "launchId": "0c63616bb88a1147",
+     "mainPid": "658065",
+     "memoryHigh": "256M",
+     "memoryMax": "512M",
+     "memoryStep": 0,
+     "outcome": {
+      "action": "complete",
+      "class": "success",
+      "code": 0,
+      "detail": "exit 0 → declared class success",
+      "peakMemoryBytes": 37789696,
+      "peakVramMiB": 0,
+      "progressMark": "30/job-0029",
+      "result": "success",
+      "signal": null,
+      "signature": "bfab46c5b4499cdf"
+     },
+     "preexistingSeals": {},
+     "progress": {
+      "checkpoint": "job-0029",
+      "done": 30,
+      "total": 30,
+      "unit": "jobs"
+     },
+     "reservation": null,
+     "resume": false,
+     "runtimeGuard": null,
+     "runtimeMaxSec": null,
+     "startedAt": "2026-12-21T00:55:45.077Z",
+     "state": "ended",
+     "unit": "mtcacc-s08-hung-work-a1",
+     "unitResult": "success"
+    }
+   ],
+   "completedAt": "2026-12-21T00:56:16.191Z",
+   "recoveredFromOutputs": false,
+   "retriesUsed": 0,
+   "state": "complete"
+  }
+ },
+ "startedAt": "2026-12-21T00:55:44.911Z",
+ "state": "complete",
+ "stateAt": "2026-12-21T00:56:17.330Z",
+ "stateReason": "stopped at Gate ACCEPTANCE for owner review (terminal success; nothing further is started)",
+ "supervision": {
+  "boundSeconds": 600,
+  "failingSince": null,
+  "failingSinceEpoch": null,
+  "failures": 0,
+  "lastSuccessAt": "2026-12-21T00:56:14.799Z"
+ },
+ "supervisor": {
+  "invocationId": "15f415b294614d80b1e218c8ac95943c",
+  "pid": 658690,
+  "startedAt": "2026-12-21T00:56:04.825Z",
+  "unit": "mtcacc-s08-hung-supervisor"
+ },
+ "supervisorLaunch": {
+  "at": "2026-12-21T00:56:04.735Z",
+  "bootId": "e3c1c36e-c658-41e7-915e-cdd303a9d25b",
+  "invocationId": "15f415b294614d80b1e218c8ac95943c",
+  "reason": "watchdog: hung supervisor (heartbeat stale: 17 s, state T)",
+  "unit": "mtcacc-s08-hung-supervisor"
+ },
+ "terminal": {
+  "at": "2026-12-21T00:56:17.267Z",
+  "budget": null,
+  "deliverables": [],
+  "gate": "Gate ACCEPTANCE",
+  "ledgerClose": "15c28b20a90993ff",
+  "state": "complete",
+  "storage": {
+   "optOut": {
+    "kind": "test-fixture",
+    "reason": "acceptance fixture: synthetic outputs in a temporary root only"
+   },
+   "policy": "2.2.0"
+  }
+ },
+ "updatedAt": "2026-12-21T00:56:17.330Z",
+ "watchdog": {
+  "lastRestart": {
+   "at": "2026-12-21T00:56:04.677Z",
+   "why": "hung supervisor (heartbeat stale: 17 s, state T)"
+  },
+  "restartAttempts": [
+   {
+    "at": "2026-12-21T00:56:04.677Z",
+    "finishedAt": "2026-12-21T00:56:04.752Z",
+    "id": "r1797814564677-3b9c46",
+    "result": "started",
+    "state": "started",
+    "why": "hung supervisor (heartbeat stale: 17 s, state T)"
+   }
+  ],
+  "restarts": [
+   "2026-12-21T00:56:04.677Z"
+  ]
+ },
+ "withoutWatchdog": false
+}
