@@ -504,6 +504,16 @@ def st_push(a):
 
 # ------------------------------------------------------------------------------------------------------ package
 
+def extract_with_modes(zpath, d):
+    """extractall, then the recorded unix modes (as `unzip` restores them; Python's extractall does not)."""
+    with zipfile.ZipFile(zpath) as z:
+        z.extractall(d)
+        for zi in z.infolist():
+            m = (zi.external_attr >> 16) & 0o777
+            if m and not zi.is_dir():
+                os.chmod(os.path.join(d, zi.filename), m)
+
+
 def verify_zip_tree(zpath):
     with tmpdir('a05a-eng-zip-') as d:
         with zipfile.ZipFile(zpath) as z:
@@ -535,8 +545,7 @@ def offline_reproduction(zpath, node_modules=None):
     tree only. The TypeScript suites need node_modules (not enclosed: `npm ci` from package-lock.json); the campaign
     reuses this checkout's, read-only, through a symlink in the extraction (never into data/)."""
     with tmpdir('a05a-eng2-repro-') as d:
-        with zipfile.ZipFile(zpath) as z:
-            z.extractall(d)
+        extract_with_modes(zpath, d)
         root = os.path.join(d, ZIP_TOP)
         if node_modules:
             os.symlink(node_modules, os.path.join(root, 'node_modules'))
@@ -707,11 +716,19 @@ def st_package(a, dry=None):
                 f.write('path\tbytes\tsha256\n')
                 f.writelines(f'{rel}\t{n}\t{h}\n' for rel, n, h in rows)
             tmp = zpath + '.tmp'
+            # sealed files keep their read-only mode (0444) in the ZIP: the seed importer refuses a writable seal.
+            # A file is 0444 when its checkout copy is not owner-writable AND holds exactly the committed bytes.
+            hashes = {rel: h for rel, _n, h in rows}
+
+            def mode(rel):
+                wp = os.path.join(repo, rel)
+                return 0o444 if (rel in listed and os.path.isfile(wp) and not os.stat(wp).st_mode & 0o200
+                                 and sha(wp) == hashes[rel]) else 0o644
             with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
                 for rel in [r[0] for r in rows] + ['MANIFEST.tsv', 'SHA256SUMS']:
                     zi = zipfile.ZipInfo(f'{ZIP_TOP}/{rel}', date_time=dt)
                     zi.compress_type = zipfile.ZIP_DEFLATED
-                    zi.external_attr = 0o644 << 16
+                    zi.external_attr = (0o644 if rel in ('MANIFEST.tsv', 'SHA256SUMS') else mode(rel)) << 16
                     with open(os.path.join(stage, rel), 'rb') as f:
                         z.writestr(zi, f.read())
         ok, why = verify_zip_tree(tmp)

@@ -29,7 +29,7 @@ The campaign's verify stage (`tools/multi-security-d1-pool/a05a/eng2/eng2_stage.
 
 ## From a fresh extraction of the handoff ZIP
 
-Every command above runs inside the extracted tree after `npm ci`. There are three exceptions, which need the full checkout at the source commit and were verified there by the verify stage:
+Extract with `unzip`, which restores the recorded modes. The ZIP records 0444 for sealed files, and the seed importer refuses a writable seal. Python's `zipfile.extractall` drops modes; the package stage restores them itself. Every command above runs inside the extracted tree after `npm ci`. There are three exceptions, which need the full checkout at the source commit and were verified there by the verify stage:
 
 - the policy merge gate, which checks the GPU acceptance record against git and the whole tree;
 - `tsc` over the whole `tsconfig`;
