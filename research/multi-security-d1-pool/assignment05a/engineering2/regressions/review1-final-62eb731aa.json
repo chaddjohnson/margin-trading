@@ -1,0 +1,334 @@
+{
+ "adapter": "adapter_v2.py",
+ "adapterSha256": "affdf41350d9b4f239166b876e8c75a68fc5a24ee633c5f332fc833873ecea34",
+ "implementation": {
+  "dirtyToolsOrSrc": true,
+  "gitHead": "62eb731aaf0bcb9e1db80a05f6d7846baa7075ae",
+  "root": "/home/chad/.local/share/margin-trading-worktrees/msd1-a05a-eng2"
+ },
+ "results": [
+  {
+   "assertion": "a clean, fully settled and sealed run is accepted at final verification",
+   "detail": "accepted",
+   "finding": "control",
+   "group": "runner",
+   "id": "R00-clean-final",
+   "result": "PASS"
+  },
+  {
+   "assertion": "two jobs claiming one reservation are rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: completion reservation b8faf3cb9b8f8ba8 \u2260 the journal's 3c5246d5b71d386c; a05a-C19-SD05-01-seeded: complete.json differs from the journaled completion",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R01-duplicate-reservation",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a completion naming another job with usage 0 is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: complete.json job 'other' \u2260 the plan's 'a05a-C19-SD05-01-seeded'; a05a-C19-SD05-01-seeded: completion usage/result/inputs differ from the journaled result",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R02-wrong-usage-and-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "an empty complete.json is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: complete.json schema incomplete or wrong (keys []\u2026)",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R03-empty-completion",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a result whose local completion hash differs is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: completion usage/result/inputs differ from the journaled result; a05a-C19-SD05-01-seeded: complete.json differs from the journaled completion",
+   "finding": "control",
+   "group": "runner",
+   "id": "R04-broken-local-hash",
+   "result": "PASS"
+  },
+  {
+   "assertion": "resume verification rejects a done job without a settlement",
+   "detail": "rejected: a05a-C19-SD05-01-seeded-a1-t1: reservation de184a8b89dec304 has no closing entry in the campaign ledger; a05a-C19-SD05-01-seeded: no single successful settlement of de184a8b89dec304 bound to this result and inputs (closes: [])",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R05-missing-settlement-resume",
+   "result": "PASS"
+  },
+  {
+   "assertion": "final verification rejects a done job without a settlement",
+   "detail": "rejected: a05a-C19-SD05-01-seeded-a1-t1: reservation 3132e47fd6d79c72 has no closing entry in the campaign ledger; a05a-C19-SD05-01-seeded: no single successful settlement of 3132e47fd6d79c72 bound to this result and inputs (closes: [])",
+   "finding": "control",
+   "group": "runner",
+   "id": "R06-missing-settlement-final",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a reservation closed only by reconcile (no successful settlement) cannot certify a completed job",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: no single successful settlement of 8a89d202e2018baa bound to this result and inputs (closes: [('reconcile', 'interrupted')]); a05a-C19-SD05-01-seeded: successful settlements [] \u2260 its completion's reservation",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R07-reconciled-only",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a changed result with a rewritten local completion hash is rejected (the sealed selection input differs)",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: completion usage/result/inputs differ from the journaled result; a05a-C19-SD05-01-seeded: complete.json differs from the journaled completion",
+   "finding": "README \u00a72",
+   "group": "runner",
+   "id": "R08-changed-output-local-rehash",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a changed result with every local hash rewritten (completion, selection, seal list, checkpoint) is rejected against the external campaign record",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: no single successful settlement of 32a3030f194a1178 bound to this result and inputs (closes: [('settle', 'complete;result=78b2')])",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R09-full-local-rewrite",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a second successful settlement for a job (not bound to its completion) is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: 2 successful settlements (orphan success); a05a-C19-SD05-01-seeded: successful settlements ['6561f683a31d2c84', 'idX'] \u2260 its completion's reservation",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R10-orphan-success",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a settlement whose charged amount differs from the completion usage is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: settled charge {'gpuJobSeconds': 4, 'requestedEvaluations': 444} \u2260 usage {'gpuJobSeconds': 4, 'requestedEvaluations': 445}",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R11-settlement-amount-mismatch",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a settlement recorded for another job label is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-unseeded: 2 successful settlements (orphan success); a05a-C19-SD05-01-seeded: no single successful settlement of ac5e48081a088503 bound to this result and inputs (closes: [('settle', 'complete;result=78b2')])",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R12-settlement-wrong-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a completion naming an attempt other than its reservation is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded: label a05a-C19-SD05-01-seeded-a1-t1 \u2260 a05a-C19-SD05-01-seeded-a2-t1; a05a-C19-SD05-01-seeded: complete.json differs from the journaled completion",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R13-attempt-mismatch",
+   "result": "PASS"
+  },
+  {
+   "assertion": "silent loss of the runner ledger tail is rejected",
+   "detail": "rejected: the journal (20 entries) does not contain the checkpointed prefix (21, f9e5d5b69304): lost tail or rewrite; final: -1 journal entries after the last checkpoint",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R14-runner-ledger-tail-loss",
+   "result": "PASS"
+  },
+  {
+   "assertion": "an abandoned attempt without its own closed charge is rejected",
+   "detail": "rejected: a05a-C19-SD05-01-seeded-a1-t9: reservation 54f92890985f1a8b has no closing entry in the campaign ledger; final: reservation 54f92890985f1a8b still open",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R15-failed-attempt-uncharged",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a sealed selection whose inputs differ from the completions is rejected",
+   "detail": "rejected: C19: sealed selection record missing or changed (journal 16d5daf01f0c)",
+   "finding": "brief \u00a73.1",
+   "group": "runner",
+   "id": "R16-selection-inputs-mismatch",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a checkpoint shorter than the recorded count is rejected",
+   "detail": "rejected: the checkpoint summary differs from its journal prefix; 3 jobs checkpointed < the campaign's recorded 4: a lost checkpoint tail is never resumed",
+   "finding": "control",
+   "group": "runner",
+   "id": "R17-checkpoint-tail-loss",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the real 960-job matrix loads",
+   "detail": "960 jobs",
+   "finding": "control",
+   "group": "matrix",
+   "id": "M00-full-matrix",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a duplicate job identity is refused",
+   "detail": "refused: Refusal: job matrix refused (2): 721 search jobs, 720 required; duplicate job a05a-C19-SD05-01-seeded",
+   "finding": "control",
+   "group": "matrix",
+   "id": "M01-duplicate-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a matrix missing one of the 720 + 240 jobs is refused",
+   "detail": "refused: Refusal: job matrix refused (3): 719 search jobs, 720 required; a05a-C19-SD05-01-confirm: missing job a05a-C19-SD05-01-plain; missing job a05a-C19-SD05-01-plain",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M02-missing-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a job whose door does not belong to its cutoff is refused",
+   "detail": "refused: Refusal: job matrix refused (2): a05a-C19-SD05-01-seeded: door 'D24' is not D19 (wrong door); a05a-C19-SD05-01-seeded: door pin DE@D24 differs from DOOR_PINS.json",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M03-wrong-door",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a job without its seed is refused",
+   "detail": "refused: Refusal: job matrix refused (1): a05a-C19-SD05-01-seeded: search seed missing or \u2260 derived 7578c29b-f2c9f354-51a22e39-ad432898",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M04-malformed-job",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a job whose planned bound differs from its itemised requests is refused",
+   "detail": "refused: Refusal: job matrix refused (1): a05a-C19-SD05-01-seeded: plannedBound 52588 \u2260 \u03a3 requested",
+   "finding": "brief \u00a73.1",
+   "group": "matrix",
+   "id": "M05-wrong-plan-bound",
+   "result": "PASS"
+  },
+  {
+   "assertion": "healthy readings with every essential cgroup file \u2192 ok",
+   "detail": "ok (None)",
+   "finding": "control",
+   "group": "host",
+   "id": "H00-healthy",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing slice memory.current while the attempt runs \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H01-missing-memory.current",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing slice memory.peak while the attempt runs \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H02-missing-memory.peak",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing slice memory.events while the attempt runs \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "README \u00a73",
+   "group": "host",
+   "id": "H03-missing-memory.events",
+   "result": "PASS"
+  },
+  {
+   "assertion": "all three missing \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H04-missing-all-three",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a non-numeric memory.current \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H05-invalid-memory.current",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing attempt memory.events while the attempt runs \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H06-attempt-events-missing",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the slice directory absent while an attempt runs \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H07-slice-absent-while-active",
+   "result": "PASS"
+  },
+  {
+   "assertion": "a sample older than the maximum age \u2192 critical",
+   "detail": "critical (telemetry-stale)",
+   "finding": "control",
+   "group": "host",
+   "id": "H08-stale-sample",
+   "result": "PASS"
+  },
+  {
+   "assertion": "no attempt has started (lifecycle evidence) and no slice exists \u2192 not critical",
+   "detail": "ok (None)",
+   "finding": "brief \u00a73.3",
+   "group": "host",
+   "id": "H09-before-creation",
+   "result": "PASS"
+  },
+  {
+   "assertion": "missing MemAvailable \u2192 critical",
+   "detail": "critical (telemetry-lost)",
+   "finding": "control",
+   "group": "host",
+   "id": "H10-meminfo-missing",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the banked measure of the unchanged +80/+60/+100 carried lot is 0 split and 0 unsplit",
+   "detail": "split 0.0 unsplit 0.0",
+   "finding": "README \u00a75, brief \u00a75",
+   "group": "method",
+   "id": "Q00-banked-split-invariance",
+   "result": "PASS"
+  },
+  {
+   "assertion": "the within-arm leader missing from the pooled ten is listed for supplementary confirmation; the pooled ten are unchanged",
+   "detail": "pooled ['0', '1', '2', '3', '4', '5', '6', '7', '8', 'p1'] supplementary ['u', 'p2'] unchanged True",
+   "finding": "README \u00a74, brief \u00a75",
+   "group": "method",
+   "id": "Q01-arm-leader-supplement",
+   "result": "PASS"
+  },
+  {
+   "assertion": "every nested pin of the current pilot specification matches the file it names",
+   "detail": "stale [{'chain': ['research/multi-security-d1-pool/assignment05a/engineering/pilot/PILOT_SPEC.v2.json'], 'pin': '/pins/amendments', 'path': 'research/multi-security-d1-pool/assignment05a/AMENDMENTS.md', 'want': 'aa55b547d009953024fc388be8a51beb6578b863fa0fed1f0f465925909aea3d', 'got': '91154a30564ff04ae6245e93acb40a1c4d6da4afa179ca27c17e040e6822e955', 'diagnosis': 'prefix pin: matches only the first 3,166 of 6,890 bytes'}]",
+   "finding": "README \u00a71, brief \u00a73.4",
+   "group": "method",
+   "id": "Q02-nested-pin-current",
+   "result": "FAIL"
+  },
+  {
+   "assertion": "the historical attribution record counts equal the raw logs (pre 39/0, post 34/5)",
+   "detail": "pre [39, 0] post [34, 5]",
+   "finding": "README \u00a71, brief \u00a73.4",
+   "group": "method",
+   "id": "Q03-attribution-counts",
+   "result": "PASS"
+  }
+ ],
+ "schema": "msd1-a05a-review-regressions/1",
+ "suite": "review_regressions.py",
+ "suiteSha256": "2851207d4e1cfbf72bd69d69c4c1eed172acee3dd57031fe0666d6692a98908e",
+ "summary": {
+  "fail": 1,
+  "failed": [
+   "Q02-nested-pin-current"
+  ],
+  "pass": 38,
+  "scenarios": 39
+ }
+}

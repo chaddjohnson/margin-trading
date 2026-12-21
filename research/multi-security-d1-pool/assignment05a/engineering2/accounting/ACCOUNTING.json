@@ -1,0 +1,695 @@
+{
+ "gateTrace": {
+  "checks": 29,
+  "composition": "28 precommitted pool parity subjects (official.ts poolParitySet(poolDomain, 2 \u00d7 parityMiniSet 14)) + 1 smoke kernel",
+  "countedOnce": "the gate subjects never pass through LabEvaluator.eval, so submitted excludes them; main.ts adds them once per try; a retry opens a new session and pays its own 29 (actual work, reserved in its own reservation)",
+  "path": [
+   "openJob (src/gpu-jobs/jobs.ts) \u2192 openOfficialGpuSession runs smoke + parity on the server directly, before any study item (official.ts steps 5 and 8)",
+   "officialEvaluator.ts constructs LabEvaluator AFTER the session opened: requested = 0",
+   "LabEvaluator.eval counts submitted items only (evaluator.ts: requested += items.length)",
+   "main.ts: usage.requestedEvaluations = submitted + gateOf(job) (29 GPU; 0 CPU-reference)",
+   "usage.json \u2192 runner_v2 result \u2192 ledger settle (charged once per try)"
+  ]
+ },
+ "ledgerCrossCheck": {
+  "eaLedgerReserved": 7076,
+  "eaLedgerSettled": 6270,
+  "equal": true,
+  "reconstructedSettled": 6270
+ },
+ "matrix": {
+  "confirmation": 240,
+  "everyJobGate29": true,
+  "gateTotal": 27840,
+  "gateTotalEquals27840": true,
+  "itemsTotal": 38837316,
+  "jobs": 960,
+  "plannedBoundIsItemsPlusGateOnce": true,
+  "plannedBoundTotal": 38865156,
+  "search": 720
+ },
+ "miniConfirmation": {
+  "allC19WithinBound": true,
+  "boundNonGateC19": 244,
+  "confirmations": [
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-01-confirm",
+    "submitted": 137
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-12-confirm",
+    "submitted": 170
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-23-confirm",
+    "submitted": 139
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-24-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-32-confirm",
+    "submitted": 170
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C19-SD05-38-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-01-confirm",
+    "submitted": 195
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-12-confirm",
+    "submitted": 204
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-23-confirm",
+    "submitted": 159
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-24-confirm",
+    "submitted": 170
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-32-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C21-SD05-38-confirm",
+    "submitted": 170
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-01-confirm",
+    "submitted": 159
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-12-confirm",
+    "submitted": 173
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-23-confirm",
+    "submitted": 195
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-24-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-32-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C23-SD05-38-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-01-confirm",
+    "submitted": 195
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-12-confirm",
+    "submitted": 161
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-23-confirm",
+    "submitted": 161
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-24-confirm",
+    "submitted": 170
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-32-confirm",
+    "submitted": 136
+   },
+   {
+    "gate": 29,
+    "job": "a05a-C24-SD05-38-confirm",
+    "submitted": 136
+   }
+  ],
+  "maxObservedNonGateC19": 170,
+  "oldFixtureNonGate": 340,
+  "rule": "MINI: 4 \u00d7 34 pooled + \u2264 3 \u00d7 34 arm-leader supplement + \u2264 6 concentration (C19: no previous fold)"
+ },
+ "note": "fixture evaluators, DirectLedger: every count is simulated; real spend this assignment is 0 requested evaluations, 0 GPU jobs, 0 GPU-job seconds, 0 market-data reads",
+ "problems": [],
+ "regressions": {
+  "S03": {
+   "assert": "an impossible zero usage (0 requested, 0 GPU-job s) is rejected, never settled as success",
+   "kind": "integrated",
+   "observed": {
+    "rc": 4,
+    "zeroSuccesses": 0
+   },
+   "verdict": "PASS"
+  },
+  "S04": {
+   "assert": "a valid 121 s report against a 120 s per-job limit is charged 121, recorded as an incident, and the run stops",
+   "kind": "integrated",
+   "observed": {
+    "chargedGpuJobSeconds": 121,
+    "incidents": 2,
+    "rc": 3
+   },
+   "verdict": "PASS"
+  },
+  "S05": {
+   "assert": "an explicit second invocation after a failed try never charges past the approval (cumulative, across invocations, under a looser outer ledger)",
+   "kind": "integrated",
+   "observed": {
+    "approval": {
+     "gpuJobSeconds": 420,
+     "requestedEvaluations": 2684
+    },
+    "charged": {
+     "gpuJobSeconds": 120,
+     "requestedEvaluations": 445
+    },
+    "final": [
+     "final: 0 of 4 jobs complete"
+    ],
+    "rcs": [
+     4,
+     3
+    ]
+   },
+   "verdict": "PASS"
+  },
+  "S06": {
+   "assert": "missing usage is charged conservatively (at least the reservation) and the uncertainty stays visible in the ledger outcome",
+   "kind": "integrated",
+   "observed": {
+    "charged": {
+     "gpuJobSeconds": 120,
+     "requestedEvaluations": 445
+    },
+    "outcome": "failed;usage-missing;uncertain",
+    "reserved": {
+     "gpuJobSeconds": 120,
+     "requestedEvaluations": 445
+    }
+   },
+   "verdict": "PASS"
+  },
+  "S07": {
+   "assert": "a child running past its per-job limit is stopped by a live deadline (no unbounded wait)",
+   "kind": "integrated",
+   "observed": {
+    "charged": [
+     {
+      "gpuJobSeconds": 9,
+      "requestedEvaluations": 445
+     }
+    ],
+    "rc": 3,
+    "wall": 8.09
+   },
+   "verdict": "PASS"
+  },
+  "S09": {
+   "assert": "two successful settlements of one job are reported by verification (orphan success)",
+   "kind": "control",
+   "observed": {
+    "problems": [
+     "orphan ledger reservation 33830cbefeb3677f (a05a-C19-SD05-01-seeded-a1-t9): not in the runner journal",
+     "a05a-C19-SD05-01-seeded: 2 successful settlements (orphan success)",
+     "a05a-C19-SD05-01-seeded: successful settlements ['e67fb652e2b37296', '33830cbefeb3677f'] \u2260 its completion's reservation"
+    ]
+   },
+   "verdict": "PASS"
+  },
+  "S21": {
+   "assert": "a MINI plan never expands to full jobs: C19:SD05-38 under schedule mini reserves \u2264 445 per search and \u2264 273 per confirmation",
+   "kind": "component",
+   "observed": {
+    "bounds": {
+     "a05a-C19-SD05-38-confirm": 273,
+     "a05a-C19-SD05-38-plain": 445,
+     "a05a-C19-SD05-38-seeded": 445,
+     "a05a-C19-SD05-38-unseeded": 445
+    }
+   },
+   "verdict": "PASS"
+  },
+  "S22": {
+   "assert": "the MINI fixture confirmation of SD05-38 C19 confirms \u2264 4 pooled centres and requests \u2264 244 non-gate items",
+   "kind": "integrated",
+   "observed": {
+    "byStep": {
+     "pooled": 136
+    },
+    "nonGateRequested": 136,
+    "pooled": 4
+   },
+   "verdict": "PASS"
+  },
+  "S23": {
+   "assert": "every settled MINI fixture job charges its submitted items plus the 29 gate checks",
+   "kind": "integrated",
+   "observed": {
+    "jobs": {
+     "a05a-C19-SD05-38-confirm": {
+      "charged": 165,
+      "submitted": 136
+     },
+     "a05a-C19-SD05-38-plain": {
+      "charged": 445,
+      "submitted": 416
+     },
+     "a05a-C19-SD05-38-seeded": {
+      "charged": 445,
+      "submitted": 416
+     },
+     "a05a-C19-SD05-38-unseeded": {
+      "charged": 445,
+      "submitted": 416
+     }
+    }
+   },
+   "verdict": "PASS"
+  }
+ },
+ "roots": [
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 26,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea-gpu",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 1657,
+     "executed": 1793,
+     "gate": 145,
+     "gpuJobSecondsReserved": 600,
+     "gpuJobSecondsSettled": 7,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 1793,
+     "reserved": 2053,
+     "settled": 1938,
+     "tries": 5
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 1657,
+     "executed": 1793,
+     "gate": 145,
+     "gpuJobSecondsReserved": 600,
+     "gpuJobSecondsSettled": 7,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 1793,
+     "reserved": 2053,
+     "settled": 1938,
+     "tries": 5
+    }
+   },
+   "tries": 5
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 26,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea-cpu",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 7,
+     "distinctPhenotypes": 1657,
+     "executed": 1793,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 1793,
+     "reserved": 1908,
+     "settled": 1793,
+     "tries": 5
+    },
+    "cpu": {
+     "cpuWallSeconds": 7,
+     "distinctPhenotypes": 1657,
+     "executed": 1793,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 1793,
+     "reserved": 1908,
+     "settled": 1793,
+     "tries": 5
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    }
+   },
+   "tries": 5
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 6,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea3r",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 416,
+     "gate": 29,
+     "gpuJobSecondsReserved": 120,
+     "gpuJobSecondsSettled": 2,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 416,
+     "reserved": 445,
+     "settled": 445,
+     "tries": 1
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 416,
+     "gate": 29,
+     "gpuJobSecondsReserved": 120,
+     "gpuJobSecondsSettled": 2,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 416,
+     "reserved": 445,
+     "settled": 445,
+     "tries": 1
+    }
+   },
+   "tries": 1
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 9,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea3s",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 256,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 256,
+     "reserved": 890,
+     "settled": 730,
+     "tries": 2
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 256,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 256,
+     "reserved": 890,
+     "settled": 730,
+     "tries": 2
+    }
+   },
+   "tries": 2
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 9,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea3k",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 192,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 192,
+     "reserved": 890,
+     "settled": 666,
+     "tries": 2
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 192,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 192,
+     "reserved": 890,
+     "settled": 666,
+     "tries": 2
+    }
+   },
+   "tries": 2
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 9,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "ea3l",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 192,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 32,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 224,
+     "reserved": 890,
+     "settled": 698,
+     "tries": 2
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 416,
+     "executed": 192,
+     "gate": 29,
+     "gpuJobSecondsReserved": 240,
+     "gpuJobSecondsSettled": 121,
+     "hit": 32,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 224,
+     "reserved": 890,
+     "settled": 698,
+     "tries": 2
+    }
+   },
+   "tries": 2
+  },
+  {
+   "duplicateSettlements": [],
+   "journalChain": true,
+   "journalEntries": 484,
+   "orphanSettlements": [],
+   "problems": [],
+   "root": "fixture-chain",
+   "totals": {
+    "all": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 29786,
+     "executed": 33570,
+     "gate": 2784,
+     "gpuJobSecondsReserved": 11520,
+     "gpuJobSecondsSettled": 120,
+     "hit": 50,
+     "inCallDuplicates": 30,
+     "outstanding": 0,
+     "requested": 33650,
+     "reserved": 38972,
+     "settled": 36434,
+     "tries": 96
+    },
+    "cpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 0,
+     "executed": 0,
+     "gate": 0,
+     "gpuJobSecondsReserved": 0,
+     "gpuJobSecondsSettled": 0,
+     "hit": 0,
+     "inCallDuplicates": 0,
+     "outstanding": 0,
+     "requested": 0,
+     "reserved": 0,
+     "settled": 0,
+     "tries": 0
+    },
+    "gpu": {
+     "cpuWallSeconds": 0,
+     "distinctPhenotypes": 29786,
+     "executed": 33570,
+     "gate": 2784,
+     "gpuJobSecondsReserved": 11520,
+     "gpuJobSecondsSettled": 120,
+     "hit": 50,
+     "inCallDuplicates": 30,
+     "outstanding": 0,
+     "requested": 33650,
+     "reserved": 38972,
+     "settled": 36434,
+     "tries": 96
+    }
+   },
+   "tries": 96
+  }
+ ],
+ "schema": "msd1-a05a-accounting-reconciliation/1",
+ "simulated": true,
+ "verdict": "PASS"
+}
