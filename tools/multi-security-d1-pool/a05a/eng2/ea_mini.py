@@ -168,6 +168,34 @@ def fault_marks(res, job):
     return out
 
 
+def counters(res, job, ledger):
+    """The separately reported counters of one job (review 2 §3B): requested (items submitted, every try), distinct
+    (distinct phenotypes in the job's evaluation log), executed (fresh evaluations), hit (cache hits), reserved,
+    settled (charged) and outstanding (reserved, not yet settled). All SIMULATED (fixture)."""
+    det = detail_files(res, job)
+    led = closes_of(ledger, job)
+    ids, n = set(), 0
+    pts = os.path.join(job_dir(res, job), 'state', 'points.jsonl')
+    if os.path.exists(pts):
+        with open(pts) as f:
+            for line in f:
+                if line.strip():
+                    n += 1
+                    v = json.loads(line).get('v') or {}
+                    pid = (v.get('p') or {}).get('id')
+                    if pid:
+                        ids.add(pid)
+    return {'requested': sum(d['submitted'] for d in det), 'distinct': len(ids), 'loggedPoints': n,
+            'executed': sum(d.get('fresh', 0) for d in det), 'hit': sum(d.get('hits', 0) for d in det),
+            'gate': sum(d['gate'] for d in det),
+            'reserved': sum(x['reserved']['requestedEvaluations'] for x in led),
+            'settled': sum(x['charged']['requestedEvaluations'] for x in led if x['charged']),
+            'outstanding': sum(x['reserved']['requestedEvaluations'] for x in led if not x['charged']),
+            'gpuJobSecondsReserved': sum(x['reserved']['gpuJobSeconds'] for x in led),
+            'gpuJobSecondsSettled': sum(x['charged']['gpuJobSeconds'] for x in led if x['charged']),
+            'cpuWallSeconds': sum(d.get('cpuWallSeconds', 0) for d in det), 'tries': len(led)}
+
+
 class Checks:
     def __init__(self):
         self.rows = []
@@ -232,7 +260,8 @@ def main():
                   {k: LIMITS[k] for k in ('EA-1', 'EA-4')})
     out['runs']['EA-1+EA-4'] = runner('run', gpu_res, ap, ledger)
     out['runs']['EA-1+EA-4 verify'] = runner('verify', gpu_res, ap, ledger)
-    C('G3', 'EA-1/EA-4: the GPU-namespace plan completes and verifies', out['runs']['EA-1+EA-4']['rc'] == 0 and
+    C('G6', 'EA-1/EA-4: the GPU-namespace plan completes and its sealed form verifies (final verification from the '
+      'journal, ledger and seals)', out['runs']['EA-1+EA-4']['rc'] == 0 and
       out['runs']['EA-1+EA-4 verify']['rc'] == 0, out['runs']['EA-1+EA-4'])
 
     # EA-2 + EA-4 CPU: the CPU-reference copy
@@ -244,6 +273,25 @@ def main():
     C('parity', 'EA-2: the CPU-reference plan completes and verifies', out['runs']['EA-2']['rc'] == 0 and
       out['runs']['EA-2 verify']['rc'] == 0, out['runs']['EA-2'])
 
+    # G6: the downstream analysis regenerated from the seals alone, identical for the GPU-namespace and CPU copies
+    an = {}
+    for name, res_, ap__ in (('gpu', gpu_res, ap), ('cpu', cpu_res, apc)):
+        f = os.path.join(work, f'analysis-{name}.json')
+        env = {k: v for k, v in os.environ.items() if not k.startswith('MSD1_A05A_')}
+        env.update(A05A_TEST_LEDGER=ledger, GPU_POLICY_PURPOSE='parity-test', A05A_NODE=NODE)
+        cp = subprocess.run([sys.executable, '-I', '-B', os.path.join(A05A, 'runner_v2.py'), 'analyze', '--results',
+                             res_, '--approval', ap__, '--scope', SCOPE, '--backend', 'ts-fixture', '--out', f],
+                            env=env, capture_output=True, text=True, timeout=600)
+        an[name] = json.load(open(f)) if cp.returncode == 0 and os.path.exists(f) else {'rc': cp.returncode,
+                                                                                         'err': cp.stderr[-400:]}
+    an_c = {k: {kk: vv for kk, vv in v.items() if kk != 'selectionSha256'} for k, v in
+            (an['cpu'].get('cutoffs') or {}).items()}
+    an_g = {k: {kk: vv for kk, vv in v.items() if kk != 'selectionSha256'} for k, v in
+            (an['gpu'].get('cutoffs') or {}).items()}
+    C('G6', 'G6: the analysis regenerates from the seals alone (both copies) and agrees between them',
+      'cutoffs' in an['gpu'] and 'cutoffs' in an['cpu'] and an_c == an_g, an)
+    out['analysis'] = an
+
     acct = {}
     if out['runs']['EA-1+EA-4']['rc'] == 0 and out['runs']['EA-2']['rc'] == 0:
         for j in SEARCH + [CONFIRM]:
@@ -253,22 +301,24 @@ def main():
             C('parity', f'EA-2 parity recompute: {c} = {g} bit for bit (after the job-id normalization)', same,
               None if same else 'results differ')
             dg, dc = detail_files(gpu_res, g), detail_files(cpu_res, c)
-            acct[g] = {'item': GPU_ITEMS[j], 'detail': dg, 'ledger': closes_of(ledger, g)}
-            acct[c] = {'item': CPU_ITEMS[j], 'detail': dc, 'ledger': closes_of(ledger, c)}
+            acct[g] = {'item': GPU_ITEMS[j], 'detail': dg, 'ledger': closes_of(ledger, g),
+                       'counters': counters(gpu_res, g, ledger), 'backend': 'gpu'}
+            acct[c] = {'item': CPU_ITEMS[j], 'detail': dc, 'ledger': closes_of(ledger, c),
+                       'counters': counters(cpu_res, c, ledger), 'backend': 'cpu'}
             kind = 'confirmation' if j == CONFIRM else 'search'
             res_g = acct[g]['ledger'][0]['reserved']['requestedEvaluations']
             res_c = acct[c]['ledger'][0]['reserved']['requestedEvaluations']
             if kind == 'search':
-                C('G6', f'{g}: reserved 445 = 352 + 64 + 29 (MINI), charged submitted + 29', res_g == 445 and
+                C('ledger', f'{g}: reserved 445 = 352 + 64 + 29 (MINI), charged submitted + 29', res_g == 445 and
                   dg[0]['submitted'] + 29 == acct[g]['ledger'][0]['charged']['requestedEvaluations'],
                   {'reserved': res_g, 'detail': dg[0]})
-                C('G6', f'{c}: reserved 416 (no gate), 0 GPU-job seconds; charged = submitted', res_c == 416 and
+                C('ledger', f'{c}: reserved 416 (no gate), 0 GPU-job seconds; charged = submitted', res_c == 416 and
                   acct[c]['ledger'][0]['charged'] == {'requestedEvaluations': dc[0]['submitted'], 'gpuJobSeconds': 0},
                   {'reserved': res_c, 'detail': dc[0]})
             else:
-                C('G6', f'{g}: reserved 273 = 136 + 102 + 6 + 29; charged ≤ 273', res_g == 273 and
+                C('ledger', f'{g}: reserved 273 = 136 + 102 + 6 + 29; charged ≤ 273', res_g == 273 and
                   acct[g]['ledger'][0]['charged']['requestedEvaluations'] <= 273, {'reserved': res_g, 'detail': dg[0]})
-                C('G6', f'{c}: reserved 244 = 136 + 102 + 6 (the 340 of review 2 was 10 × 34 pooled: the full k = 10 '
+                C('ledger', f'{c}: reserved 244 = 136 + 102 + 6 (the 340 of review 2 was 10 × 34 pooled: the full k = 10 '
                   'under MINI)', res_c == 244 and acct[c]['ledger'][0]['charged']['requestedEvaluations'] <= 244,
                   {'reserved': res_c, 'detail': dc[0]})
         sg = os.path.join(gpu_res, 'C19', 'selection.json')
@@ -286,6 +336,11 @@ def main():
             C('parity', 'EA-2: the C19 selection of the CPU copy = the GPU-namespace selection (all but the '
               'job-named input file hashes)', same and sorted(selc_n.get('inputs', {})) == sorted(selg.get('inputs', {})))
     out['accounting'] = acct
+
+    # the ledger never holds an unsettled reservation at the end, and no settlement is duplicated
+    res_all, closes_all = R.ledger_view(ledger_entries(ledger))
+    C('ledger', 'the shared fixture ledger: every reservation settled exactly once at the end of the GPU/CPU plans',
+      all(len(closes_all.get(r, [])) == 1 for r in res_all), {'reservations': len(res_all)})
 
     # EA-3: the G8 repeat and the G7 faults, each against the independent control (EA-1's unseeded SD05-38)
     ctrl = ns_id(CONTROL, 'ea')
@@ -314,6 +369,9 @@ def main():
         rr['verify'] = runner('verify', res, ap3, ledger)
         rr['ledger'] = closes_of(ledger, j)
         rr['detail'] = detail_files(res, j)
+        rr['counters'] = counters(res, j, ledger)
+        out['accounting'][j] = {'item': 'EA-3', 'detail': rr['detail'], 'ledger': rr['ledger'],
+                                'counters': rr['counters'], 'backend': 'gpu'}
         ok_end = rr['attempts'][-1]['rc'] == 0 and rr['verify']['rc'] == 0
         same = ok_end and ctrl_res is not None and norm(result_of(res, j), j, ctrl) == ctrl_res
         gate = 'G8' if mode is None else 'G7'
@@ -329,13 +387,13 @@ def main():
                 C('G7', 'EA-3 ea3l: the killed process was the job\'s OWN server child (its parent was the job)',
                   tgt and tgt[0] and tgt[0]['parent'] not in (None, 1, os.getpid()), tgt)
             outs = [x['outcome'] for x in rr['ledger']]
-            C('G6', f'EA-3 {ns}: two separate reservations, the interrupted one charged its full 445 (conservative), '
+            C('ledger', f'EA-3 {ns}: two separate reservations, the interrupted one charged its full 445 (conservative), '
               'no double charge, no free retry',
               len(rr['ledger']) == 2 and sorted(o.split(';')[0] for o in outs) == ['complete', 'failed'] and
               [x['charged']['requestedEvaluations'] for x in rr['ledger'] if x['outcome'].startswith('failed')]
               == [445], rr['ledger'])
         else:
-            C('G6', 'EA-3 ea3r: one reservation, settled once', len(rr['ledger']) == 1, rr['ledger'])
+            C('ledger', 'EA-3 ea3r: one reservation, settled once', len(rr['ledger']) == 1, rr['ledger'])
         out['ea3']['runs'][ns] = rr
     out['ea3']['controlFreshPerTry'] = ctrl_fresh
     # the EA-3 counter: faults are checked at evaluation-call boundaries, so a point fires at the first boundary at
@@ -363,6 +421,15 @@ def main():
         C('G2', 'EA-5 identities ran', False, cp.stderr[-1500:])
     out['ea5'] = ea5
 
+    res_all, closes_all = R.ledger_view(ledger_entries(ledger))
+    C('ledger', 'the whole package: every reservation settled exactly once (no duplicate settlement, nothing outstanding)',
+      all(len(closes_all.get(r, [])) == 1 for r in res_all), {'reservations': len(res_all)})
+    tot = {}
+    for jid, x in out['accounting'].items():
+        t = tot.setdefault(f'{x["item"]}|{x["backend"]}', {})
+        for f, v in x['counters'].items():
+            t[f] = t.get(f, 0) + v
+    out['totals'] = tot
     out['checks'] = C.rows
     out['summary'] = {'checks': len(C.rows), 'pass': sum(r['ok'] for r in C.rows),
                       'fail': sum(not r['ok'] for r in C.rows),

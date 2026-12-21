@@ -25,7 +25,7 @@ import { Space, armDomain, compositionTopology } from './domain.ts';
 import { buildSeedManifest } from './seeds.ts';
 import { calmFixtureDoor, prefixDoorOf } from './fixtures.ts';
 import { FIXTURE_SESSIONS, fixtureDoorOf } from './main.ts';
-import { CANON } from './context.ts';
+import { C0, CANON } from './context.ts';
 
 const arg = (k: string) => {
   const i = process.argv.indexOf(k);
@@ -171,6 +171,25 @@ const main = () => {
     });
   }
 
+  // G3 — accounting reconciliation of every detail record evaluated here (protocol §12: Σ lots = net; principal ≤ the
+  // fixed $100,000 slot), on the G2 records (no extra evaluation)
+  const g3: { id: string; lots: number; sumLots: number; net: number; peakPrincipal: number; ok: boolean }[] = [];
+  const g3Of = (d: Record<string, any>, id: string) => {
+    const rows = (d.risk?.rows ?? []) as { net: number }[];
+    const sumLots = rows.reduce((t, r) => t + r.net, 0);
+    const net = d.risk?.net as number;
+
+    return {
+      id,
+      lots: rows.length,
+      sumLots,
+      net,
+      peakPrincipal: d.peakPrincipal as number,
+      // the record's net is rounded to cents: Σ of the unrounded lot nets must round to within half a cent of it
+      ok: Math.abs(sumLots - net) <= 0.005 + 1e-9 && d.peakPrincipal <= C0 + 1e-6
+    };
+  };
+
   // G2
   {
     const books = BOOKS['SD05-01']!;
@@ -190,6 +209,7 @@ const main = () => {
       const b = evaluatePoolDetail(long, c.cand, {}) as Record<string, any>;
 
       evals.G2 += 2;
+      for (const d of [a, b]) g3.push(g3Of(d, c.id));
       const x = decisions(a.risk?.rows ?? [], d19.to);
       const y = decisions(b.risk?.rows ?? [], long.to);
 
@@ -205,6 +225,13 @@ const main = () => {
     checks.push({ gate: 'G2', check: 'G2: the causal check is not vacuous (decisions before the cutoff exist)', ok: rows.some((r) => r.entries > 0), detail: rows.map((r) => r.entries) });
   }
 
+  checks.push({
+    gate: 'G3',
+    check: 'G3: Σ lot net = the record net and peak principal ≤ $100,000 on every G2 detail record (16)',
+    ok: g3.length === 16 && g3.every((r) => r.ok),
+    detail: g3
+  });
+  checks.push({ gate: 'G3', check: 'G3: not vacuous (some record has lots)', ok: g3.some((r) => r.lots > 0) });
   const total = evals.G4 + evals.G5 + evals.G2; // the proposal's subjects (controls are fixture-only)
 
   checks.push({ gate: 'G6', check: `EA-5: ${total} simulated CPU-reference evaluations = the proposal's 31 (G4 10, G5 5, G2 16)`, ok: total === 31, detail: evals });
