@@ -98,24 +98,42 @@ class Pins(unittest.TestCase):
         self.assertEqual([x['path'] for x in P_], ['A.json'])
 
     def test_real_records(self):
+        # amended 2026-12-21 (engineering2/regressions/AMENDMENTS.md T2): the current records are the v3 successors;
+        # the v2 records are stale exactly through the AMENDMENTS.md append (a byte-prefix pin) and, for PINS.v2, the
+        # repaired selection.py (both recorded in PINS.v3 changesSinceV2)
+        for cur in (f'{P}/engineering2/pilot/PILOT_SPEC.v3.json', f'{P}/engineering2/integrity/PINS.v3.json',
+                    f'{P}/engineering2/acceptance/EA_PROPOSAL.v2.json'):
+            self.assertEqual(pins.stale_recursive(REPO, cur), [], cur)
         v2 = f'{P}/engineering/pilot/PILOT_SPEC.v2.json'
-        self.assertEqual(pins.stale_recursive(REPO, v2), [])
+        st = pins.stale_recursive(REPO, v2)
+        self.assertEqual([x['path'] for x in st], [f'{P}/AMENDMENTS.md'])
+        self.assertIn('prefix pin: matches only the first 3,166 of', st[0]['diagnosis'])
+        st = pins.stale_recursive(REPO, f'{P}/engineering/integrity/PINS.v2.json')
+        self.assertEqual(sorted({x['path'] for x in st}), [f'{P}/AMENDMENTS.md', 'tools/multi-security-d1-pool/a05a/selection.py'])
+        ch = json.load(open(os.path.join(REPO, P, 'engineering2/integrity/PINS.v3.json')))['changesSinceV2']
+        self.assertEqual(sorted(c['path'] for c in ch), sorted({x['path'] for x in st}))
         for old in (f'{P}/preparation/pilot/PILOT_SPEC.json', f'{P}/preparation/PINS.json'):
             P_ = pins.stale_recursive(REPO, old)
-            self.assertTrue(any(x['path'].endswith('AMENDMENTS.md') and 'first 2,250 of 3,166 bytes' in x['diagnosis']
+            # amended 2026-12-21 (T2): AMENDMENTS.md grew past 3,166 bytes (A2/A3/O3/O4); the v1 prefix is still exactly
+            # the first 2,250 bytes, now of the current size
+            size = os.path.getsize(os.path.join(REPO, P, 'AMENDMENTS.md'))
+            self.assertTrue(any(x['path'].endswith('AMENDMENTS.md') and f'first 2,250 of {size:,} bytes' in x['diagnosis']
                                 for x in P_), (old, P_))
 
 
     def test_real_successor_chain_negative(self):
-        """Copy the pinned closure of PINS.v2 into a disposable root; a one-byte change two levels down (plan.json,
-        pinned by PILOT_SPEC.v2, pinned by PINS.v2) is found with its chain; a changed evidence file is found at its
-        own pin; the successor never reaches through the superseded v1 record."""
-        top = f'{P}/engineering/integrity/PINS.v2.json'
-        need, todo = set(), [top]
+        """Copy the pinned closure of PINS.v3 into a disposable root; a one-byte change two levels down (plan.json,
+        pinned by PILOT_SPEC.v3, pinned by PINS.v3) is found with its chain; a changed evidence file is found at its
+        own pin; the successor never reaches through a superseded record. (Amended 2026-12-21, T2: v2 → v3.)"""
+        top = f'{P}/engineering2/integrity/PINS.v3.json'
+        # (amended 2026-12-21, T2) a file reached first through a non-recursing pin is still recursed when another pin
+        # recurses into it: copying (need) and recursion (done) are tracked separately
+        need, done, todo = set(), set(), [top]
         while todo:
             rel = todo.pop()
-            if rel in need:
+            if rel in done:
                 continue
+            done.add(rel)
             need.add(rel)
             if rel.endswith('.json'):
                 with open(os.path.join(REPO, rel)) as f:
@@ -136,7 +154,7 @@ class Pins(unittest.TestCase):
         b[-2] ^= 1
         open(plan, 'wb').write(bytes(b))
         P_ = pins.stale_recursive(self.r, top)
-        self.assertIn([top, f'{P}/engineering/pilot/PILOT_SPEC.v2.json'],
+        self.assertIn([top, f'{P}/engineering2/pilot/PILOT_SPEC.v3.json'],
                       [x['chain'] for x in P_ if x['path'].endswith('plan/plan.json')])
         ev = os.path.join(self.r, P, 'preparation/evidence/c2/c2-compat.json')
         with open(ev, 'ab') as f:

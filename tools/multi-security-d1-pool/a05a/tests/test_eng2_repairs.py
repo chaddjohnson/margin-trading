@@ -94,6 +94,53 @@ class Caps(unittest.TestCase):
         self.assertIsNone(self.refusal(ap(caps={'maxTriesPerJob': 2}), t=2))
         self.assertIn('try 3 > 2', self.refusal(ap(caps={'maxTriesPerJob': 2}), t=3))
 
+    def ledger(self, *tries):
+        """reserve (+ settle at the full reservation) entries for (job, n) pairs: n tries of the job"""
+        out, k = [], 0
+        for job, n in tries:
+            amt = R.reservation_of(next(j for j in self.plan['jobs'] if j['job'] == job), ap())
+            for t in range(1, n + 1):
+                k += 1
+                out.append({'kind': 'reserve', 'id': f'r{k}', 'job': f'{job}-a{t}-t{t}', 'amounts': amt})
+                out.append({'kind': 'settle', 'id': f'r{k}', 'charged': amt})
+        return out
+
+    def test_planned_tries_keep_room_for_an_interrupted_control(self):
+        # SUB[1] is a control interrupted on purpose: 2 planned tries; all four jobs need 5 reservations of room
+        a = ap(plannedTries={SUB[1]: 2}, limits={'requestedEvaluations': 4 * 445 + 273, 'gpuJobSeconds': 600})
+        self.assertIsNone(self.refusal(a))
+        a['limits']['requestedEvaluations'] -= 1
+        self.assertIn('approval cap requestedEvaluations', self.refusal(a))
+        self.assertIn('approval cap gpuJobSeconds',
+                      self.refusal(ap(plannedTries={SUB[1]: 2}, limits={'requestedEvaluations': 10 ** 6, 'gpuJobSeconds': 599})))
+        # without plannedTries the old room (one try per remaining job) is unchanged
+        self.assertIsNone(self.refusal(ap(limits={'requestedEvaluations': 3 * 445 + 273, 'gpuJobSeconds': 480})))
+        self.assertIn('job-count cap', self.refusal(ap(plannedTries={SUB[1]: 2}, caps={'jobs': 4})))
+        self.assertIsNone(self.refusal(ap(plannedTries={SUB[1]: 2}, caps={'jobs': 5})))
+        self.assertIn('elapsed cap', self.refusal(ap(plannedTries={SUB[1]: 2},
+                                                    caps={'elapsedSeconds': 5 * R.deadline_of(120) - 1})))
+
+    def test_one_neutral_retry_across_the_package(self):
+        a = ap(plannedTries={SUB[1]: 2}, caps={'retries': 1})
+        # the control's planned second try is not a retry
+        self.assertIsNone(R.cap_refusal(self.plan, a, [], self.ledger((SUB[1], 1)), self.plan['jobs'][1], 2))
+        # one retry of SUB[0] is allowed, a second (anywhere in the package) is refused
+        self.assertIsNone(self.refusal(a, ledger=self.ledger((SUB[0], 1)), t=2))
+        self.assertIn('neutral retry 2', self.refusal(a, ledger=self.ledger((SUB[0], 2)), t=3))
+        self.assertIn('neutral retry 2', R.cap_refusal(self.plan, a, [], self.ledger((SUB[0], 2), (SUB[1], 2)),
+                                                       self.plan['jobs'][1], 3))
+        # retryPool: retries of another plan's job (sharing the ledger) count against this one
+        other = 'a05a-C19-SD05-38-unseeded-cpuref'
+        b = ap(plannedTries={SUB[1]: 2}, caps={'retries': 1}, retryPool=SUB + [other])
+        # a planned second try of another plan's job is not a retry once plannedTries names it (pool-wide)
+        c = ap(plannedTries={SUB[1]: 2, other: 2}, caps={'retries': 1}, retryPool=SUB + [other])
+        led = [{'kind': 'reserve', 'id': 'x1', 'job': f'{other}-a1-t1', 'amounts': {}},
+               {'kind': 'reserve', 'id': 'x2', 'job': f'{other}-a2-t2', 'amounts': {}}]
+        self.assertIsNone(self.refusal(a, ledger=led + self.ledger((SUB[0], 1)), t=2))
+        self.assertIn('neutral retry 2', self.refusal(b, ledger=led + self.ledger((SUB[0], 1)), t=2))
+        self.assertIsNone(self.refusal(c, ledger=led + self.ledger((SUB[0], 1)), t=2))
+        self.assertIn('0 allowed', self.refusal(ap(caps={'retries': 0}), ledger=self.ledger((SUB[0], 1)), t=2))
+
     def test_deadline_grace(self):
         self.assertEqual([R.deadline_of(x) for x in (10, 120, 1000)], [15, 132, 1060])
 
@@ -101,12 +148,23 @@ class Caps(unittest.TestCase):
         p = R.plan_of(R.MATRIX_FILE, 'C19:SD05-38', 'mini')
         with tempfile.TemporaryDirectory() as td:
             for bad in ({'byBackend': {'tpu': {'requestedEvaluations': 1}}}, {'jobs': 0}, {'unknown': 1},
-                        {'byItem': {'I1': {'requestedEvaluations': -1}}}):
+                        {'byItem': {'I1': {'requestedEvaluations': -1}}}, {'retries': -1}, {'retries': True}):
                 f = os.path.join(td, 'a.json')
                 with open(f, 'w') as fh:
                     json.dump(ap(caps=bad), fh)
                 with self.assertRaises(R.Refusal, msg=str(bad)):
                     R.check_approval(f, 'synthetic', p, os.path.join(td, 'res'))
+            for extra in ({'plannedTries': {SUB[0]: 0}}, {'plannedTries': {'a05a-C21-SD05-01-plain': 2}},
+                          {'plannedTries': [2]}, {'retryPool': ['x']}, {'retryPool': [SUB[0]]}):
+                f = os.path.join(td, 'b.json')
+                with open(f, 'w') as fh:
+                    json.dump(ap(**extra), fh)
+                with self.assertRaises(R.Refusal, msg=str(extra)):
+                    R.check_approval(f, 'synthetic', p, os.path.join(td, 'res'))
+            f = os.path.join(td, 'c.json')
+            with open(f, 'w') as fh:
+                json.dump(ap(plannedTries={SUB[1]: 2}, caps={'retries': 1}, retryPool=SUB), fh)
+            R.check_approval(f, 'synthetic', p, os.path.join(td, 'res'))
 
 
 class Pins(unittest.TestCase):

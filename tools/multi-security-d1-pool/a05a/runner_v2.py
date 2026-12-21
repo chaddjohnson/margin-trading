@@ -574,20 +574,35 @@ def check_approval(path, backend, plan, results):
         p.append('the MINI schedule runs on a real backend only under the engineering acceptance (dispatchScope)')
     caps = ap.get('caps', {})
     if not isinstance(caps, dict) or set(caps) - {'jobs', 'elapsedSeconds', 'byKind', 'byItem', 'byBackend',
-                                                  'maxTriesPerJob'}:
-        p.append('caps: only jobs, elapsedSeconds, byKind, byItem, byBackend, maxTriesPerJob')
+                                                  'maxTriesPerJob', 'retries'}:
+        p.append('caps: only jobs, elapsedSeconds, byKind, byItem, byBackend, maxTriesPerJob, retries')
     elif set(caps.get('byBackend') or {}) - {'gpu', 'cpu'}:
         p.append('caps.byBackend: only gpu and cpu')
     else:
         for k in ('jobs', 'elapsedSeconds', 'maxTriesPerJob'):
             if k in caps and (not isinstance(caps[k], int) or isinstance(caps[k], bool) or caps[k] <= 0):
                 p.append(f'caps.{k} must be a positive integer')
+        if 'retries' in caps and (not isinstance(caps['retries'], int) or isinstance(caps['retries'], bool)
+                                  or caps['retries'] < 0):
+            p.append('caps.retries must be a non-negative integer')
         for g in ('byKind', 'byItem', 'byBackend'):
             for name, lim_g in (caps.get(g) or {}).items():
                 if not isinstance(lim_g, dict) or not lim_g or any(
                         u not in UNITS or not isinstance(v, int) or isinstance(v, bool) or v <= 0
                         for u, v in lim_g.items()):
                     p.append(f'caps.{g}.{name}: positive integer limits per unit')
+    pt = ap.get('plannedTries')
+    if pt is not None and (not isinstance(pt, dict) or any(
+            not isinstance(v, int) or isinstance(v, bool) or v < 1 for v in pt.values())):
+        p.append('plannedTries: {job: positive integer} (the planned attempts of an interrupted control)')
+    elif pt and set(pt) - {j['job'] for j in plan['jobs']} - set(ap.get('retryPool') or []):
+        p.append('plannedTries names a job outside the plan and its retryPool')
+    rp = ap.get('retryPool')
+    if rp is not None and (not isinstance(rp, list) or not all(isinstance(x, str) and LABEL_RE.match(x + '-a1-t1')
+                                                               for x in rp)):
+        p.append('retryPool: a list of job ids (the package whose neutral retries caps.retries counts)')
+    elif rp is not None and 'retries' not in caps:
+        p.append('retryPool needs caps.retries')
     if ap.get('matrixSha256') != plan['matrixSha256']:
         p.append('the approval names another job matrix')
     fixture = ap.get('fixture') is True
@@ -1227,6 +1242,22 @@ def spent_of(plan, ledger_entries, jobs=None):
     return used, n
 
 
+def planned_tries(ap, job_id):
+    """The planned tries of a job (approval plannedTries; default 1): an EA-3 control interrupted on purpose plans 2."""
+    return int((ap.get('plannedTries') or {}).get(job_id, 1))
+
+
+def tries_by_job(ledger_entries):
+    """Reservations per job id over the whole ledger (every plan and invocation sharing it)."""
+    res, _ = ledger_view(ledger_entries)
+    out = {}
+    for le in res.values():
+        m = LABEL_RE.match(str(le.get('job')))
+        if m:
+            out[m.group(1)] = out.get(m.group(1), 0) + 1
+    return out
+
+
 def cap_refusal(plan, ap, entries, ledger_entries, job, t):
     """Before each reservation: the approval's caps hold CUMULATIVELY (every earlier invocation's charges and holds),
     with room kept for every remaining mandatory job at its full reservation. Returns a reason or None."""
@@ -1234,18 +1265,31 @@ def cap_refusal(plan, ap, entries, ledger_entries, job, t):
     remaining = [j for j in plan['jobs'] if j['job'] not in done]
     lim, caps = ap['limits'], ap.get('caps') or {}
     used, n = spent_of(plan, ledger_entries)
-    need = {u: sum(reservation_of(j, ap)[u] for j in remaining) for u in UNITS}
+    made = tries_by_job(ledger_entries)
+    # every remaining job keeps room for its PLANNED tries (plannedTries: an interrupted control's resume is planned
+    # work, never a retry), at least one; the job about to reserve counts its own try (made excludes it)
+    left = {j['job']: max(1, planned_tries(ap, j['job']) - made.get(j['job'], 0)) for j in remaining}
+    need = {u: sum(reservation_of(j, ap)[u] * left[j['job']] for j in remaining) for u in UNITS}
     for u in UNITS:
         if used[u] + need[u] > lim[u]:
             return f'approval cap {u}: {used[u]:,} used + {need[u]:,} for the {len(remaining)} remaining jobs > ' \
                    f'{lim[u]:,} approved'
     if 'maxTriesPerJob' in caps and t > caps['maxTriesPerJob']:
         return f'{job["job"]}: try {t} > {caps["maxTriesPerJob"]} allowed (one neutral retry at most)'
-    if 'jobs' in caps and n + len(remaining) > caps['jobs']:
-        return f'job-count cap: {n} reservations made + {len(remaining)} remaining > {caps["jobs"]}'
+    if 'retries' in caps:
+        # neutral retries = tries beyond a job's planned tries, counted over the whole package (retryPool: every plan
+        # of the package shares one ledger), this try included
+        pool = set(ap.get('retryPool') or [j['job'] for j in plan['jobs']]) | {job['job']}
+        extra = sum(max(0, k - planned_tries(ap, jid)) for jid, k in made.items() if jid in pool and jid != job['job'])
+        extra += max(0, t - planned_tries(ap, job['job']))
+        if extra > caps['retries']:
+            return f'{job["job"]}: try {t} would be neutral retry {extra} of the package; {caps["retries"]} allowed'
+    if 'jobs' in caps and n + sum(left.values()) > caps['jobs']:
+        return f'job-count cap: {n} reservations made + {sum(left.values())} planned for the {len(remaining)} ' \
+               f'remaining jobs > {caps["jobs"]}'
     if 'elapsedSeconds' in caps:
         el = sum(float(e.get('wallSeconds') or 0) for e in entries if e.get('kind') == 'settle')
-        nd = sum(deadline_of(wall_limit_of(j, ap)) for j in remaining)
+        nd = sum(deadline_of(wall_limit_of(j, ap)) * left[j['job']] for j in remaining)
         if el + nd > caps['elapsedSeconds']:
             return f'elapsed cap: {el:.0f} s used + {nd} s of remaining deadlines > {caps["elapsedSeconds"]} s'
     for g, key in (('byKind', lambda j: j['kind']), ('byItem', lambda j: j.get('item')),
@@ -1255,7 +1299,7 @@ def cap_refusal(plan, ap, entries, ledger_entries, job, t):
             used_g, _ = spent_of(plan, ledger_entries, members)
             rem_g = [j for j in remaining if key(j) == name]
             for u, v in lim_g.items():
-                need_g = sum(reservation_of(j, ap)[u] for j in rem_g)
+                need_g = sum(reservation_of(j, ap)[u] * left[j['job']] for j in rem_g)
                 if used_g[u] + need_g > v:
                     return f'{g} cap {name}.{u}: {used_g[u]:,} used + {need_g:,} remaining > {v:,}'
     return None

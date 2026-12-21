@@ -1,0 +1,491 @@
+{
+ "schema": "msd1-a05a-pilot-spec/3",
+ "status": "INERT: not authorized (G3b deferred; D1: allowance 0 requested evaluations, 0 GPU jobs, 0 GPU-job seconds, no market data). Planned only for after the platform evaluation and a successful, separately approved EA (D4). Nothing may start, queue or reserve resources.",
+ "supersedes": {
+  "path": "research/multi-security-d1-pool/assignment05a/engineering/pilot/PILOT_SPEC.v2.json",
+  "sha256": "0659309c1e135ef633f9ea0a24301bb210eacd397a1484b8b28ad54ac8e490c3",
+  "bytes": 14983,
+  "role": "superseded, preserved",
+  "recurse": false,
+  "why": "PA retired (D4); exact jobs and gates; EA credit only at matching scope and fidelity; P5 on a sealed prior fold; full-length calibration P8; CPU detail sample P5c; inconclusive outcome; amendments A2/A3/O3/O4 appended"
+ },
+ "pins": {
+  "protocol": {
+   "path": "research/multi-security-d1-pool/assignment05a/PROTOCOL.md",
+   "sha256": "28fbf047e5686387fa9c21ff9438c37be01faf74e5da873c3be310aa6b15a4c0",
+   "bytes": 20792,
+   "role": "frozen protocol",
+   "recurse": false
+  },
+  "amendments": {
+   "path": "research/multi-security-d1-pool/assignment05a/AMENDMENTS.md",
+   "sha256": "91154a30564ff04ae6245e93acb40a1c4d6da4afa179ca27c17e040e6822e955",
+   "bytes": 6890,
+   "role": "amendment log, full current bytes",
+   "recurse": false
+  },
+  "jobMatrix": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/plan/job-matrix.json",
+   "sha256": "b59e6cc6ab3b498622f8ea4b3d0504d19b8549918e683b1301fbf23cbfdbc1ee",
+   "bytes": 1098470,
+   "role": "the 960-job matrix",
+   "recurse": false
+  },
+  "plan": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/plan/plan.json",
+   "sha256": "8447740a8ee264ac399094af2d03d718ee1b1588b3a76bae26705c0ecbe4220b",
+   "bytes": 13768,
+   "role": "planning model (MODEL)",
+   "recurse": false
+  },
+  "hostThresholds": {
+   "path": "research/multi-security-d1-pool/assignment05a/preparation/host/THRESHOLDS-v2.json",
+   "sha256": "bd04a3743969d1078fd719a9dfa44201dd4fb8c4f38aee98c1b47fd6516808bf",
+   "bytes": 10890,
+   "role": "host guard thresholds",
+   "recurse": false
+  },
+  "eaProposal": {
+   "path": "research/multi-security-d1-pool/assignment05a/engineering2/acceptance/EA_PROPOSAL.v2.json",
+   "sha256": "8f8ec206351749d6673aa74a101a2516f5c28494b1e2a51be0466fd911d7aa8f",
+   "bytes": 33234,
+   "role": "the inert EA proposal v2",
+   "recurse": false
+  },
+  "priorFold": {
+   "path": "research/multi-security-d1-pool/assignment05a/engineering2/pilot/P5_PRIOR_FOLD.v3.json",
+   "sha256": "5ef7046e8accd150545d91be300e6f178f501f77b321585bd2e48f22cc921dbc",
+   "bytes": 923,
+   "role": "sealed prior-fold fixture for P5",
+   "recurse": false
+  }
+ },
+ "representative": {
+  "composition": "SD05-38",
+  "cutoff": "C24",
+  "arm": "unseeded",
+  "rule": "the first size-5 composition in registry order; fixed before any outcome"
+ },
+ "sizingSubjects": [
+  "SD05-01",
+  "SD05-12",
+  "SD05-24",
+  "SD05-32",
+  "SD05-38"
+ ],
+ "jobRequested": {
+  "truncated": 16413,
+  "full": 52589,
+  "confirmation13WithSupplement": 5421
+ },
+ "components": [
+  {
+   "component": "P0 smoke and attestation",
+   "purpose": "official gate (28 pool parity subjects + 1 smoke), device, acceptance record and door pins per door; no search",
+   "gates": [
+    "G1"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P0-D19",
+    "a05a-pilot-P0-D21",
+    "a05a-pilot-P0-D23",
+    "a05a-pilot-P0-D24"
+   ],
+   "notes": "one retry per door (each a full gate)",
+   "eaCredit": {
+    "credited": "D19 only: EA-1's official gate on D19 is the same check at the same fidelity",
+    "condition": "EA passed with the same tree digest, acceptance record (76ff80fd…) and gb14 binary (3bdfc8bd…) as the pilot; otherwise P0 D19 runs",
+    "requested": 29,
+    "attempts": 1
+   },
+   "attempts": {
+    "normal": 4,
+    "extra": 4
+   },
+   "extraDoors": {
+    "D19": 1,
+    "D21": 1,
+    "D23": 1,
+    "D24": 1
+   },
+   "normalRequested": 116,
+   "worstRequested": 232,
+   "normalGpuS": 47,
+   "worstGpuS": 152,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P1 sizing by size × door (truncated)",
+   "purpose": "per-call rates by book count and door; checkpoint time per safe point",
+   "gates": [
+    "G3"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P1-D19-SD05-01-unseeded",
+    "a05a-pilot-P1-D19-SD05-12-unseeded",
+    "a05a-pilot-P1-D19-SD05-24-unseeded",
+    "a05a-pilot-P1-D19-SD05-32-unseeded",
+    "a05a-pilot-P1-D19-SD05-38-unseeded",
+    "a05a-pilot-P1-D24-SD05-01-unseeded",
+    "a05a-pilot-P1-D24-SD05-12-unseeded",
+    "a05a-pilot-P1-D24-SD05-24-unseeded",
+    "a05a-pilot-P1-D24-SD05-32-unseeded",
+    "a05a-pilot-P1-D24-SD05-38-unseeded"
+   ],
+   "notes": "truncated: screen 3 × 4,096 + rung 4 × 1,024 + gate; both retries at D24, the most expensive door",
+   "eaCredit": null,
+   "attempts": {
+    "normal": 10,
+    "extra": 2
+   },
+   "extraDoors": {
+    "D24": 2
+   },
+   "normalRequested": 164130,
+   "worstRequested": 196956,
+   "normalGpuS": 264,
+   "worstGpuS": 782,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P2 worker/batch sweep (truncated)",
+   "purpose": "GpuPool workers {4, 8} × batch {4096, 8192}: the approved stable-throughput rule",
+   "gates": [
+    "G3"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P2-D24-SD05-38-unseeded-w4-b4096",
+    "a05a-pilot-P2-D24-SD05-38-unseeded-w4-b8192",
+    "a05a-pilot-P2-D24-SD05-38-unseeded-w8-b4096",
+    "a05a-pilot-P2-D24-SD05-38-unseeded-w8-b8192"
+   ],
+   "notes": "SD05-38 unseeded at C24",
+   "eaCredit": null,
+   "attempts": {
+    "normal": 4,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 65652,
+   "worstRequested": 82065,
+   "normalGpuS": 137,
+   "worstGpuS": 385,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P3 determinism repeat (G8)",
+   "purpose": "canonical records and optimizer state identical on a repeat at pilot fidelity",
+   "gates": [
+    "G8"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P3-D24-SD05-38-unseeded-repeat"
+   ],
+   "notes": "repeats P2's chosen setting; the uninterrupted control for P4",
+   "eaCredit": {
+    "credited": null,
+    "why": "EA-3 is MINI on D19: every call fits one GPU batch; the pilot's 4,096-item calls span several batches on the longest door"
+   },
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 16413,
+   "worstRequested": 32826,
+   "normalGpuS": 35,
+   "worstGpuS": 154,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P4 recovery: graceful stop, unit kill, own evaluator-server child kill (G7)",
+   "purpose": "identical resumption vs the P3 control",
+   "gates": [
+    "G7"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P4-D24-SD05-38-unseeded-stop",
+    "a05a-pilot-P4-D24-SD05-38-unseeded-kill",
+    "a05a-pilot-P4-D24-SD05-38-unseeded-lose"
+   ],
+   "notes": "each interruption = an interrupted attempt and its resumed completion (plannedTries 2), each charged planned bound + gate; worst: one more attempt per interruption. Fresh points 6,000 / 10,000 / 14,000 fire at the distinct call boundaries 8,192 / 12,288 / 14,336 inside the 16,384 fresh evaluations",
+   "eaCredit": {
+    "credited": null,
+    "why": "EA-3 proves targeting, checkpoint validity and exact resume at MINI scale; the multi-batch call boundaries and D24 checkpoints are not covered"
+   },
+   "attempts": {
+    "normal": 6,
+    "extra": 3
+   },
+   "extraDoors": {
+    "D24": 3
+   },
+   "normalRequested": 98478,
+   "worstRequested": 147717,
+   "normalGpuS": 205,
+   "worstGpuS": 693,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P5 confirmation job sizing (full size, prior sealed fold)",
+   "purpose": "confirmation of 13 centres (10 pooled + 3 arm-leader supplement), 8 slice rows, §5.9 neighbourhood 256, causal reruns, five-book downstream memory",
+   "gates": [
+    "G3",
+    "G6"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P5-D24-SD05-38-confirm"
+   ],
+   "notes": "SD05-38 at C24 on the sealed prior-fold fixture P5_PRIOR_FOLD.v3.json (SD04 C23); centres: the P2 outputs' top 13 distinct centres (never ranked); peak host RSS and VRAM recorded",
+   "eaCredit": null,
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 5421,
+   "worstRequested": 10842,
+   "normalGpuS": 35,
+   "worstGpuS": 115,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P5c CPU detail sample (option b, report-only)",
+   "purpose": "the §9.2 CPU detail of the P5 prior fold (8 rows: composition + 3 stand-ins × legacy/flat): CPU time per row-path for the separately priced report-only diagnostic",
+   "gates": [
+    "G6"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P5c-D24-SD05-38-detail (CPU reference)"
+   ],
+   "notes": "CPU only: no GPU-job seconds",
+   "eaCredit": null,
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "normalRequested": 0,
+   "worstRequested": 0,
+   "normalCpuRequested": 8,
+   "worstCpuRequested": 16,
+   "normalGpuS": 0,
+   "worstGpuS": 0
+  },
+  {
+   "component": "P6 causal prefix invariance (G2)",
+   "purpose": "a C19 truncated job on the D21 door with its training window cut at C19 equals its D19 run decision for decision (optimizer trajectory)",
+   "gates": [
+    "G2"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P6-D21-SD05-01-unseeded-C19cut"
+   ],
+   "notes": "SD05-01 at C19; its D19 twin is P1's a05a-pilot-P1-D19-SD05-01-unseeded",
+   "eaCredit": {
+    "credited": null,
+    "why": "EA-5 G2 compares 8 candidates' decisions, not a whole optimization trajectory"
+   },
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D21": 1
+   },
+   "normalRequested": 16413,
+   "worstRequested": 32826,
+   "normalGpuS": 26,
+   "worstGpuS": 120,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P7 identity checks at D24 (G4, G5)",
+   "purpose": "single-book identity and superset-door identity on the longest door",
+   "gates": [
+    "G4",
+    "G5"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P7-D24-identities"
+   ],
+   "notes": "SD05-01, SD05-12, SD05-24, SD05-32, SD05-38 (G4 with the non-vacuity control)",
+   "eaCredit": {
+    "credited": null,
+    "why": "EA-5 ran on D19; the door differs"
+   },
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 67,
+   "worstRequested": 134,
+   "normalGpuS": 17,
+   "worstGpuS": 54,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  },
+  {
+   "component": "P8 representative full-length calibration",
+   "purpose": "measured full search-job time (excluded from research: never ranked, selected or reported as evidence)",
+   "gates": [
+    "G3"
+   ],
+   "normal": null,
+   "extra": null,
+   "jobs": [
+    "a05a-pilot-P8-D24-SD05-38-unseeded-full"
+   ],
+   "notes": "needed because P1/P2 are truncated and cannot supply a measured full-job time",
+   "eaCredit": null,
+   "attempts": {
+    "normal": 1,
+    "extra": 1
+   },
+   "extraDoors": {
+    "D24": 1
+   },
+   "normalRequested": 52589,
+   "worstRequested": 105178,
+   "normalGpuS": 84,
+   "worstGpuS": 450,
+   "normalCpuRequested": 0,
+   "worstCpuRequested": 0
+  }
+ ],
+ "totals": {
+  "all": {
+   "normalRequested": 419279,
+   "worstRequested": 608776,
+   "normalCpuRequested": 8,
+   "worstCpuRequested": 16,
+   "normalGpuS": 850,
+   "worstGpuS": 2905
+  },
+  "withEaCreditP0D19": {
+   "normalRequested": 419250,
+   "worstRequested": 608776,
+   "normalCpuRequested": 8,
+   "worstCpuRequested": 16,
+   "normalGpuS": 843,
+   "worstGpuS": 2905
+  },
+  "creditNote": "only P0's D19 gate can be credited, and only under its condition; every other control stays priced"
+ },
+ "paRetired": {
+  "decision": "D4 (2026-12-20)",
+  "removed": [
+   "PA component",
+   "PA charges",
+   "PA approval template",
+   "PA defaults",
+   "paired-window rules"
+  ],
+  "history": "preparation/pilot/PILOT_SPEC.json and engineering/pilot/PILOT_SPEC.v2.json keep PA, its overlap rule and the 10/20/30 % bands unchanged as history"
+ },
+ "stableThroughputRule": "unchanged (approved): among the safe settings (GpuPool workers {4, 8} × batch {4096, 8192}; host workers ≤ 8; slice 44G/48G/0 swap; one GPU job) the fastest whose three consecutive steady batch rates lie within ±5 % of their median and whose memory and pressure stay inside THRESHOLDS-v2 for the whole run; ties → fewer workers, then the smaller batch; changed only by an O* amendment",
+ "timingSeparation": {
+  "truncated": "P1, P2, P3, P4, P6: per-call rates and overheads only; never reported as a full-job time",
+  "measuredFullJob": "P8 (search) and P5 (confirmation): measured full-job GPU-job seconds",
+  "extrapolation": "per door, the forecast uses the larger of (a) the P1 truncated rates applied to the full call list and (b) P8's measured full-job time scaled by sessions; a disagreement above 30 % is reported"
+ },
+ "inconclusive": {
+  "outcome": "INCONCLUSIVE: no forecast is published as measured; the study stops at the sizing gate for an owner decision (no automatic extra runs)",
+  "when": [
+   "the stable-throughput rule is not met by any setting in P2 (and its one retry)",
+   "P8 or P5 does not complete within its hard stop, or fails",
+   "the truncated and full-length extrapolations disagree by more than 30 % at D24",
+   "any timing attempt overlaps a host-guard hold, a pressure warning or a resource adjustment (the attempt is kept, classified and charged, never used as a rate)",
+   "the evidence for any door × size cell is missing"
+  ]
+ },
+ "wallCpuStorage": {
+  "gpuAttempts": 44,
+  "hardStopRule": "per attempt ceil(1.5 × conservative attempt seconds), deadline grace 10 % (5–60 s)",
+  "totalWallHoursMax": 1.36,
+  "cpuRequestedMax": 16,
+  "storageMiB": 2538,
+  "storageNote": "fixture record bytes per evaluation; archives compressed at the end"
+ },
+ "gateCoverage": {
+  "G1": [
+   "P0 smoke and attestation"
+  ],
+  "G2": [
+   "P6 causal prefix invariance (G2)"
+  ],
+  "G3": [
+   "P1 sizing by size × door (truncated)",
+   "P2 worker/batch sweep (truncated)",
+   "P5 confirmation job sizing (full size, prior sealed fold)",
+   "P8 representative full-length calibration"
+  ],
+  "G4": [
+   "P7 identity checks at D24 (G4, G5)"
+  ],
+  "G5": [
+   "P7 identity checks at D24 (G4, G5)"
+  ],
+  "G6": [
+   "P5 confirmation job sizing (full size, prior sealed fold)",
+   "P5c CPU detail sample (option b, report-only)"
+  ],
+  "G7": [
+   "P4 recovery: graceful stop, unit kill, own evaluator-server child kill (G7)"
+  ],
+  "G8": [
+   "P3 determinism repeat (G8)"
+  ]
+ },
+ "approvalTemplate": {
+  "schema": "msd1-a05a-approval-template/2",
+  "phase": "pilot",
+  "status": "TEMPLATE — inert: not an approval; the runner refuses this schema",
+  "limits": {
+   "requestedEvaluations": null,
+   "gpuJobSeconds": null
+  },
+  "perJobGpuSeconds": {
+   "search": null,
+   "confirmation": null
+  },
+  "plannedTries": {},
+  "caps": {
+   "retries": null
+  },
+  "decision": null
+ }
+}
