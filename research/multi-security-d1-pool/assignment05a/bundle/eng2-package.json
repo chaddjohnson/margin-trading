@@ -1,0 +1,107 @@
+{
+ "bytes": 19514647,
+ "entries": 6262,
+ "offlineReproduction": {
+  "command": "inside multi-security-d1-pool-a05a-engineering-partial-handoff-2/ (after `npm ci` for the TypeScript suites): python3 -I -B tools/multi-security-d1-pool/a05a/plan.py --repo . --out OUT; python3 -I -B tools/multi-security-d1-pool/a05a/eng2/pilot_spec_v3.py --out OUT2; python3 -I -B tools/multi-security-d1-pool/a05a/eng2/ea_proposal_v2.py --out OUT3; python3 -I -B tools/multi-security-d1-pool/a05a/eng2/matrix_json_v2.py research/multi-security-d1-pool/assignment05a/engineering2/MATRIX.md OUT4.json; python3 -I -B tools/multi-security-d1-pool/a05a/pins.py check --root . research/multi-security-d1-pool/assignment05a/engineering2/integrity/PINS.v3.json; python3 -I -B tools/multi-security-d1-pool/a05a/runner_v2.py self-test; python3 -I -B tools/multi-security-d1-pool/a05a/selection.py; python3 -I -B tools/multi-security-d1-pool/a05a/measure_b.py self-test --vectors V; python3 -I -B -m unittest discover -s tools/multi-security-d1-pool/a05a/tests; python3 -I -B -m unittest discover -s tools/campaign/tests; python3 -I -B -m unittest discover -s tools/storage -p \"test_*.py\"; node --no-maglev --experimental-transform-types --test src/multi-security-d1-pool-a05a/tests/*.test.ts; python3 -I -B tools/multi-security-d1-pool/a05a/regressions/review_regressions.py --adapter tools/multi-security-d1-pool/a05a/regressions/adapter_v3.py --root . --out R1.json",
+  "identical": true,
+  "nodeModules": "symlink to the packaging checkout (read-only use)",
+  "steps": [
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "plan.py regenerates plan.json and job-matrix.json"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "pilot_spec_v3.py regenerates the 5 pilot v3 / forecast v3 files"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "ea_proposal_v2.py regenerates the 3 EA proposal files"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "matrix_json_v2.py regenerates MATRIX.json"
+   },
+   {
+    "detail": "[]",
+    "exit": 0,
+    "identical": true,
+    "step": "pins.py check PINS.v3.json: no stale nested pin"
+   },
+   {
+    "detail": "[]",
+    "exit": 0,
+    "identical": true,
+    "step": "pins.py check PILOT_SPEC.v3.json: no stale nested pin"
+   },
+   {
+    "detail": "[]",
+    "exit": 0,
+    "identical": true,
+    "step": "pins.py check EA_PROPOSAL.v2.json: no stale nested pin"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "runner_v2.py self-test"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "selection.py self-test"
+   },
+   {
+    "detail": "",
+    "exit": 0,
+    "identical": true,
+    "step": "measure_b.py self-test"
+   },
+   {
+    "detail": "ran 112, failures [('test_official_backend_refused_without_authority', 'test_ts_integration.TsIntegration.test_official_backend_refused_without_authority')]",
+    "exit": 1,
+    "identical": true,
+    "step": "A05A Python suite: 112 tests, the only failure the environment-only official refusal (exit 3 preflight instead of exit 6 authority; refused either way)"
+   },
+   {
+    "detail": "ran 264, skipped 2, ok True, failures []",
+    "exit": 0,
+    "identical": true,
+    "step": "campaign suite: 264 tests OK"
+   },
+   {
+    "detail": "ran 40, skipped 0, ok True, failures []",
+    "exit": 0,
+    "identical": true,
+    "step": "storage helper suites: 40 tests OK"
+   },
+   {
+    "detail": "tests 50 pass 50 fail 0",
+    "exit": 0,
+    "identical": true,
+    "step": "A05A TypeScript tests: 50 pass"
+   },
+   {
+    "detail": "{'fail': 0, 'failed': [], 'pass': 39, 'scenarios': 39}",
+    "exit": 0,
+    "identical": true,
+    "step": "review-1 regressions (adapter_v3): 39/39"
+   }
+  ]
+ },
+ "remoteAtPackaging": "8e8af49e486ea20faf183a2a302f0008aaf5c670",
+ "schema": "msd1-a05a-eng-package/1",
+ "sha256": "2e3186f88060242b92496e3434cd486e63c34ff3f9f406abc9b9f700b1016d09",
+ "sourceCommit": "8e8af49e486ea20faf183a2a302f0008aaf5c670",
+ "verification": "6260 files verified on fresh extraction (safe paths, exact membership, sizes, hashes)",
+ "zip": "research/multi-security-d1-pool/assignment05a/bundle/multi-security-d1-pool-a05a-engineering-partial-handoff-2.zip"
+}
